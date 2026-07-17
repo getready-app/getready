@@ -86,16 +86,32 @@
             color: rgba(255, 255, 255, 0.9);
         }
 
+        .trip-title-container {
+            cursor: pointer;
+            display: inline-block;
+            transition: opacity 0.2s;
+        }
+
+        .trip-title-container:active {
+            opacity: 0.7;
+        }
+
         .trip-title {
             font-size: 1.6rem;
             font-weight: 800;
             margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .trip-dates {
             font-size: 1rem;
             color: rgba(255, 255, 255, 0.80);
             font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .page-header {
@@ -272,6 +288,73 @@
             padding: 0 8px;
             color: #888;
             font-size: 0.85rem;
+        }
+
+        /* Styles Spécifiques pour la fiche détail Vol */
+        .flight-detail-segment {
+            position: relative;
+            padding-left: 24px;
+            margin-bottom: 25px;
+        }
+
+        .flight-detail-segment::before {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 6px;
+            bottom: -20px;
+            width: 2px;
+            background: repeating-linear-gradient(to bottom, #7d9385, #7d9385 4px, transparent 4px, transparent 8px);
+        }
+
+        .flight-detail-segment:last-child::before {
+            display: none;
+        }
+
+        .segment-dot {
+            position: absolute;
+            left: 0;
+            top: 4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: var(--accent-green);
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px var(--accent-green);
+        }
+
+        .layover-card {
+            background-color: #fcebeb;
+            color: var(--accent);
+            padding: 10px 15px;
+            border-radius: 12px;
+            margin: 15px 0;
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .flight-meta-pill {
+            background-color: #f2f2f2;
+            padding: 10px 14px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .flight-meta-pill span:first-child {
+            color: var(--text-muted);
+        }
+
+        .flight-meta-pill span:last-child {
+            color: var(--text-main);
+            font-weight: 700;
         }
 
         .timeline {
@@ -702,13 +785,15 @@
                     <span class="countdown-number" id="days-count">45</span>
                     <span class="countdown-text">jours avant le départ</span>
                 </div>
-                <div class="trip-title">Notre voyage au Japon</div>
-                <div class="trip-dates">31 août — 14 sept. 2026</div>
+                <div class="trip-title-container" onclick="openEditTripModal()">
+                    <div class="trip-title" id="display-trip-title">Notre voyage au Japon <i class="fa-solid fa-pen-to-square" style="font-size: 1rem; opacity: 0.8;"></i></div>
+                    <div class="trip-dates" id="display-trip-dates">31 août — 14 sept. 2026</div>
+                </div>
             </div>
         </div>
 
         <div class="content-container" style="margin-top: 20px;">
-            <h2 class="section-title">Vols (Appuie pour modifier)</h2>
+            <h2 class="section-title">Vols</h2>
             <div id="vols-list"></div>
         </div>
     </div>
@@ -827,7 +912,44 @@
         </div>
     </nav>
 
-    <!-- ================= MODAL VOLS (MODIFICATION) ================= -->
+    <!-- ================= MODAL DATES DU VOYAGE (MODIFICATION) ================= -->
+    <div class="modal" id="modal-edit-trip">
+        <div class="modal-content">
+            <h3>Modifier le Voyage</h3>
+            <div class="input-group">
+                <label>Nom du Voyage</label>
+                <input type="text" id="edit-trip-title">
+            </div>
+            <div class="input-group">
+                <label>Date de Départ (YYYY-MM-DD)</label>
+                <input type="date" id="edit-trip-start">
+            </div>
+            <div class="input-group">
+                <label>Date de Retour (YYYY-MM-DD)</label>
+                <input type="date" id="edit-trip-end">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-modal cancel" onclick="closeModal('modal-edit-trip')">Annuler</button>
+                <button class="btn-modal save" onclick="saveTripDates()">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL APERÇU DÉTAILLÉ DU VOL ================= -->
+    <div class="modal" id="modal-view-vol">
+        <div class="modal-content">
+            <h3 id="view-vol-title">Fiche de Vol</h3>
+            <div id="view-vol-details">
+                <!-- Rempli dynamiquement -->
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-modal cancel" onclick="closeModal('modal-view-vol')">Fermer</button>
+                <button class="btn-modal save" id="btn-trigger-edit-vol" style="background-color: var(--accent-green); color: white;">Modifier</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL VOLS (MODIFICATION COMPLÈTE) ================= -->
     <div class="modal" id="modal-vol">
         <div class="modal-content">
             <h3>Modifier le vol</h3>
@@ -835,32 +957,99 @@
             
             <div class="input-group">
                 <label>Compagnie Aérienne</label>
-                <input type="text" id="vol-compagnie" placeholder="Ex: Air France">
+                <input type="text" id="vol-compagnie">
             </div>
             <div class="input-group">
-                <label>Date et Heure</label>
-                <input type="text" id="vol-date" placeholder="Ex: 31 août - 14h20">
+                <label>Date Générale d'Affichage</label>
+                <input type="text" id="vol-date">
+            </div>
+
+            <!-- Segment 1 -->
+            <h4 class="section-title" style="margin-top: 15px; margin-bottom: 5px;">Segment 1 (Décollage)</h4>
+            <div style="display: flex; gap: 10px;">
+                <div class="input-group" style="flex: 1;">
+                    <label>Code</label>
+                    <input type="text" id="vol-dep">
+                </div>
+                <div class="input-group" style="flex: 2;">
+                    <label>Ville</label>
+                    <input type="text" id="vol-dep-city">
+                </div>
             </div>
             <div style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label>Code Départ</label>
-                    <input type="text" id="vol-dep" placeholder="Ex: CDG">
+                    <label>Terminal</label>
+                    <input type="text" id="vol-dep-terminal">
                 </div>
-                <div class="input-group" style="flex: 2;">
-                    <label>Ville Départ</label>
-                    <input type="text" id="vol-dep-city" placeholder="Ex: Paris">
+                <div class="input-group" style="flex: 1;">
+                    <label>Heure</label>
+                    <input type="text" id="vol-dep-time">
+                </div>
+                <div class="input-group" style="flex: 1;">
+                    <label>Num Vol 1</label>
+                    <input type="text" id="vol-num-1">
                 </div>
             </div>
+
+            <!-- Escale -->
+            <h4 class="section-title" style="margin-top: 15px; margin-bottom: 5px;">Escale</h4>
+            <div style="display: flex; gap: 10px;">
+                <div class="input-group" style="flex: 1;">
+                    <label>Code Escale</label>
+                    <input type="text" id="vol-layover-code">
+                </div>
+                <div class="input-group" style="flex: 2;">
+                    <label>Durée Escale</label>
+                    <input type="text" id="vol-layover-duration">
+                </div>
+            </div>
+
+            <!-- Segment 2 -->
+            <h4 class="section-title" style="margin-top: 15px; margin-bottom: 5px;">Segment 2 (Arrivée finale)</h4>
             <div style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
                     <label>Code Arrivée</label>
-                    <input type="text" id="vol-arr" placeholder="Ex: KIX">
+                    <input type="text" id="vol-arr">
                 </div>
                 <div class="input-group" style="flex: 2;">
                     <label>Ville Arrivée</label>
-                    <input type="text" id="vol-arr-city" placeholder="Ex: Osaka">
+                    <input type="text" id="vol-arr-city">
                 </div>
             </div>
+            <div style="display: flex; gap: 10px;">
+                <div class="input-group" style="flex: 1;">
+                    <label>Terminal</label>
+                    <input type="text" id="vol-arr-terminal">
+                </div>
+                <div class="input-group" style="flex: 1;">
+                    <label>Heure</label>
+                    <input type="text" id="vol-arr-time">
+                </div>
+                <div class="input-group" style="flex: 1;">
+                    <label>Num Vol 2</label>
+                    <input type="text" id="vol-num-2">
+                </div>
+            </div>
+
+            <!-- Équipement & Privé -->
+            <h4 class="section-title" style="margin-top: 15px; margin-bottom: 5px;">Détails & Infos Privées</h4>
+            <div class="input-group">
+                <label>Appareil / Avion</label>
+                <input type="text" id="vol-aircraft" placeholder="Ex: Airbus A380 / A350">
+            </div>
+            <div class="input-group">
+                <label>Numéro de Siège(s)</label>
+                <input type="text" id="vol-seats" placeholder="Ex: 24A, 24B">
+            </div>
+            <div class="input-group">
+                <label>Référence de Réservation (PNR)</label>
+                <input type="text" id="vol-pnr" placeholder="Ex: XY7Z9B">
+            </div>
+            <div class="input-group">
+                <label>Lien du Billet Électronique</label>
+                <input type="text" id="vol-ticket-link" placeholder="Ex: https://...">
+            </div>
+
             <div class="modal-buttons">
                 <button class="btn-modal cancel" onclick="closeModal('modal-vol')">Annuler</button>
                 <button class="btn-modal save" onclick="saveVol()">Enregistrer</button>
@@ -957,13 +1146,56 @@
 
     <!-- ================= LOGIQUE JS ================= -->
     <script>
-        // Taux par défaut si l'API échoue ou si l'utilisateur est hors-ligne
         let TAUX_CHANGE = 186.0;
 
+        // Pré-remplissage complet des vols Qatar Airways avec escales et détails réels
         const defaultData = {
+            tripTitle: "Exemple 1",
+            tripStart: "2026-01-09",
+            tripEnd: "2026-01-10",
             vols: [
-                { type: "Aller", compagnie: "Exemple 1", date: "7 janv.", dep: "XAB", depCity: "Exemple 1", arr: "XAB", arrCity: "Exemple 1" },
-                { type: "Retour", compagnie: "Exemple 1", date: "8 janv.", dep: "XAC", depCity: "Exemple 2", arr: "XAC", arrCity: "Exemple 2" }
+                { 
+                    type: "Aller", 
+                    compagnie: "Exemple 2", 
+                    date: "3 janv.", 
+                    dep: "XAB", 
+                    depCity: "Exemple 1", 
+                    depTerminal: "Exemple 1",
+                    depTime: "09:00",
+                    arr: "XAB", 
+                    arrCity: "Exemple 1", 
+                    arrTerminal: "Exemple 1",
+                    arrTime: "10:00",
+                    layoverCode: "XAB",
+                    layoverDuration: "Exemple 1",
+                    num1: "XX101",
+                    num2: "XX101",
+                    aircraft: "Exemple 1",
+                    seats: "",
+                    pnr: "",
+                    ticketLink: ""
+                },
+                { 
+                    type: "Retour", 
+                    compagnie: "Exemple 2", 
+                    date: "11 janv.", 
+                    dep: "XAD", 
+                    depCity: "Exemple 2", 
+                    depTerminal: "Exemple 2",
+                    depTime: "11:00",
+                    arr: "XAC", 
+                    arrCity: "Exemple 2", 
+                    arrTerminal: "Exemple 1",
+                    arrTime: "12:00",
+                    layoverCode: "XAB",
+                    layoverDuration: "Exemple 2",
+                    num1: "XX102",
+                    num2: "XX102",
+                    aircraft: "Exemple 2",
+                    seats: "",
+                    pnr: "",
+                    ticketLink: ""
+                }
             ],
             programme: [
                 { id: 1, ville: "Exemple 1", hotel: "Exemple 1", date: "3 janv." },
@@ -991,6 +1223,11 @@
 
         let appData = JSON.parse(localStorage.getItem('voyage_japon_data')) || defaultData;
 
+        // Rétrocompatibilité si d'anciennes données sans dates globales existent
+        if (!appData.tripTitle) appData.tripTitle = defaultData.tripTitle;
+        if (!appData.tripStart) appData.tripStart = defaultData.tripStart;
+        if (!appData.tripEnd) appData.tripEnd = defaultData.tripEnd;
+
         function saveToLocalStorage() {
             localStorage.setItem('voyage_japon_data', JSON.stringify(appData));
         }
@@ -1007,47 +1244,69 @@
             }
         }
 
+        // --- GESTION DES DATES & COMPTE À REBOURS ---
         function updateCountdown() {
-            const dateDepart = new Date("2026-08-31T00:00:00");
+            const dateDepart = new Date(appData.tripStart + "T00:00:00");
             const aujourdhui = new Date();
             const difference = dateDepart - aujourdhui;
             const joursRestants = Math.ceil(difference / (1000 * 60 * 60 * 24));
             document.getElementById('days-count').innerText = joursRestants > 0 ? joursRestants : 0;
+            
+            // Formatage propre de l'affichage des dates du voyage
+            const startOpt = { day: 'numeric', month: 'short' };
+            const endOpt = { day: 'numeric', month: 'short', year: 'numeric' };
+            const startDate = new Date(appData.tripStart).toLocaleDateString('fr-FR', startOpt);
+            const endDate = new Date(appData.tripEnd).toLocaleDateString('fr-FR', endOpt);
+            
+            document.getElementById('display-trip-title').innerHTML = `${appData.tripTitle} <i class="fa-solid fa-pen-to-square" style="font-size: 0.9rem; opacity: 0.5; margin-left: 5px;"></i>`;
+            document.getElementById('display-trip-dates').innerText = `${startDate} — ${endDate}`;
         }
 
-        // --- RECUPERATION AUTOMATIQUE DU TAUX EN DIRECT (API) ---
+        function openEditTripModal() {
+            document.getElementById('edit-trip-title').value = appData.tripTitle;
+            document.getElementById('edit-trip-start').value = appData.tripStart;
+            document.getElementById('edit-trip-end').value = appData.tripEnd;
+            openModal('modal-edit-trip');
+        }
+
+        function saveTripDates() {
+            const title = document.getElementById('edit-trip-title').value;
+            const start = document.getElementById('edit-trip-start').value;
+            const end = document.getElementById('edit-trip-end').value;
+
+            if (title && start && end) {
+                appData.tripTitle = title;
+                appData.tripStart = start;
+                appData.tripEnd = end;
+                saveToLocalStorage();
+                updateCountdown();
+                closeModal('modal-edit-trip');
+            }
+        }
+
+        // --- RECUPERATION DU TAUX EN DIRECT ---
         async function fetchExchangeRate() {
             const dot = document.getElementById('rate-dot');
             const text = document.getElementById('rate-text');
-            
-            // Animation rouge "mise à jour..."
             if (dot) dot.classList.add('updating');
-            
             try {
-                // Utilisation d'une API gratuite, ultra-rapide et sans clé obligatoire
                 const response = await fetch('https://open.er-api.com/v6/latest/EUR');
                 if (!response.ok) throw new Error('Erreur réseau');
-                
                 const data = await response.json();
                 if (data && data.rates && data.rates.JPY) {
-                    // Récupère et arrondit à 1 décimale (ex: 185.9)
                     TAUX_CHANGE = parseFloat(data.rates.JPY.toFixed(1));
-                    
                     if (text) text.innerText = `1 € = ${TAUX_CHANGE} ¥ (en direct)`;
                     if (dot) {
                         dot.classList.remove('updating');
-                        dot.style.backgroundColor = '#72aa51'; // Repasse au vert
+                        dot.style.backgroundColor = '#72aa51';
                     }
-                    
-                    // Met à jour l'écran de conversion si l'utilisateur est déjà dessus
                     updateBudgetUI();
                 }
             } catch (error) {
-                console.log("Impossible de récupérer le taux en direct, utilisation du taux par défaut :", error);
                 if (text) text.innerText = `1 € = ${TAUX_CHANGE} ¥ (mode hors-ligne)`;
                 if (dot) {
                     dot.classList.remove('updating');
-                    dot.style.backgroundColor = '#e60012'; // Couleur rouge/orange d'alerte (hors ligne)
+                    dot.style.backgroundColor = '#e60012';
                 }
             }
         }
@@ -1060,17 +1319,103 @@
             document.getElementById(modalId).classList.remove('active');
         }
 
-        // --- EDITION DE VOLS ---
+        // --- APERÇU ET EDITION DES VOLS ---
+        function viewVolDetails(index) {
+            const vol = appData.vols[index];
+            if (!vol) return;
+
+            document.getElementById('view-vol-title').innerText = `Vol ${vol.type} — ${vol.compagnie}`;
+            
+            const pnrHtml = vol.pnr ? `<div class="flight-meta-pill"><span>Réservation (PNR)</span><span>${vol.pnr}</span></div>` : '';
+            const seatsHtml = vol.seats ? `<div class="flight-meta-pill"><span>Siège(s)</span><span>${vol.seats}</span></div>` : '';
+            const ticketHtml = vol.ticketLink ? `<div class="flight-meta-pill"><span>Billet Électronique</span><span><a href="${vol.ticketLink}" target="_blank" style="color: var(--accent-green); text-decoration: underline;">Ouvrir</a></span></div>` : '';
+
+            let detailsHtml = `
+                <div style="margin-bottom: 20px; font-weight: 600; color: var(--text-muted); font-size: 0.9rem;">
+                    Date : ${vol.date}
+                </div>
+
+                <!-- SEGMENT 1 -->
+                <div class="flight-detail-segment">
+                    <div class="segment-dot"></div>
+                    <div style="font-weight: 800; font-size: 1.1rem; display: flex; justify-content: space-between;">
+                        <span>${vol.depCity} (${vol.dep})</span>
+                        <span style="color: var(--accent-green);">${vol.depTime || ''}</span>
+                    </div>
+                    <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; margin-top: 2px;">
+                        ${vol.depTerminal || ''} • Vol ${vol.num1 || ''}
+                    </div>
+                </div>
+            `;
+
+            if (vol.layoverCode) {
+                detailsHtml += `
+                    <!-- ESCALE -->
+                    <div class="layover-card">
+                        <i class="fa-solid fa-clock"></i>
+                        <span>Escale à ${vol.layoverCode} (${vol.layoverDuration || ''})</span>
+                    </div>
+
+                    <!-- SEGMENT 2 -->
+                    <div class="flight-detail-segment">
+                        <div class="segment-dot"></div>
+                        <div style="font-weight: 800; font-size: 1.1rem; display: flex; justify-content: space-between;">
+                            <span>${vol.arrCity} (${vol.arr})</span>
+                            <span style="color: var(--accent-green);">${vol.arrTime || ''}</span>
+                        </div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; margin-top: 2px;">
+                            ${vol.arrTerminal || ''} • Vol ${vol.num2 || ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            detailsHtml += `
+                <h4 class="section-title" style="margin-top: 25px;">Infos Logistiques</h4>
+                <div class="flight-meta-pill"><span>Appareils</span><span>${vol.aircraft || 'Non renseigné'}</span></div>
+                ${pnrHtml}
+                ${seatsHtml}
+                ${ticketHtml}
+            `;
+
+            document.getElementById('view-vol-details').innerHTML = detailsHtml;
+
+            // Associe le bouton "Modifier" du visualiseur à l'édition réelle
+            document.getElementById('btn-trigger-edit-vol').onclick = function() {
+                closeModal('modal-view-vol');
+                openEditVolModal(index);
+            };
+
+            openModal('modal-view-vol');
+        }
+
         function openEditVolModal(index) {
             const vol = appData.vols[index];
             if (vol) {
                 document.getElementById('vol-edit-index').value = index;
-                document.getElementById('vol-compagnie').value = vol.compagnie;
-                document.getElementById('vol-date').value = vol.date;
-                document.getElementById('vol-dep').value = vol.dep;
-                document.getElementById('vol-dep-city').value = vol.depCity || vol['dep-city'] || "";
-                document.getElementById('vol-arr').value = vol.arr;
-                document.getElementById('vol-arr-city').value = vol.arrCity || vol['arr-city'] || "";
+                document.getElementById('vol-compagnie').value = vol.compagnie || '';
+                document.getElementById('vol-date').value = vol.date || '';
+                
+                document.getElementById('vol-dep').value = vol.dep || '';
+                document.getElementById('vol-dep-city').value = vol.depCity || '';
+                document.getElementById('vol-dep-terminal').value = vol.depTerminal || '';
+                document.getElementById('vol-dep-time').value = vol.depTime || '';
+                document.getElementById('vol-num-1').value = vol.num1 || '';
+
+                document.getElementById('vol-layover-code').value = vol.layoverCode || '';
+                document.getElementById('vol-layover-duration').value = vol.layoverDuration || '';
+
+                document.getElementById('vol-arr').value = vol.arr || '';
+                document.getElementById('vol-arr-city').value = vol.arrCity || '';
+                document.getElementById('vol-arr-terminal').value = vol.arrTerminal || '';
+                document.getElementById('vol-arr-time').value = vol.arrTime || '';
+                document.getElementById('vol-num-2').value = vol.num2 || '';
+
+                document.getElementById('vol-aircraft').value = vol.aircraft || '';
+                document.getElementById('vol-seats').value = vol.seats || '';
+                document.getElementById('vol-pnr').value = vol.pnr || '';
+                document.getElementById('vol-ticket-link').value = vol.ticketLink || '';
+
                 openModal('modal-vol');
             }
         }
@@ -1081,12 +1426,26 @@
                 const i = parseInt(index);
                 appData.vols[i].compagnie = document.getElementById('vol-compagnie').value;
                 appData.vols[i].date = document.getElementById('vol-date').value;
+                
                 appData.vols[i].dep = document.getElementById('vol-dep').value;
                 appData.vols[i].depCity = document.getElementById('vol-dep-city').value;
-                appData.vols[i]['dep-city'] = document.getElementById('vol-dep-city').value;
+                appData.vols[i].depTerminal = document.getElementById('vol-dep-terminal').value;
+                appData.vols[i].depTime = document.getElementById('vol-dep-time').value;
+                appData.vols[i].num1 = document.getElementById('vol-num-1').value;
+
+                appData.vols[i].layoverCode = document.getElementById('vol-layover-code').value;
+                appData.vols[i].layoverDuration = document.getElementById('vol-layover-duration').value;
+
                 appData.vols[i].arr = document.getElementById('vol-arr').value;
                 appData.vols[i].arrCity = document.getElementById('vol-arr-city').value;
-                appData.vols[i]['arr-city'] = document.getElementById('vol-arr-city').value;
+                appData.vols[i].arrTerminal = document.getElementById('vol-arr-terminal').value;
+                appData.vols[i].arrTime = document.getElementById('vol-arr-time').value;
+                appData.vols[i].num2 = document.getElementById('vol-num-2').value;
+
+                appData.vols[i].aircraft = document.getElementById('vol-aircraft').value;
+                appData.vols[i].seats = document.getElementById('vol-seats').value;
+                appData.vols[i].pnr = document.getElementById('vol-pnr').value;
+                appData.vols[i].ticketLink = document.getElementById('vol-ticket-link').value;
 
                 saveToLocalStorage();
                 renderVols();
@@ -1094,7 +1453,42 @@
             }
         }
 
-        // --- MODE PROGRAMME ---
+        function renderVols() {
+            const list = document.getElementById('vols-list');
+            list.innerHTML = '';
+            appData.vols.forEach((vol, index) => {
+                list.innerHTML += `
+                    <div class="card clickable" onclick="viewVolDetails(${index})">
+                        <div class="card-header-row">
+                            <div class="card-title-group">
+                                <div class="card-icon"><i class="fa-solid fa-plane"></i></div>
+                                <div>
+                                    <div class="card-title">${vol.type} — ${vol.compagnie}</div>
+                                    <div class="card-subtitle" style="font-weight: 700; color: var(--accent-green);">${vol.num1} ${vol.num2 ? ' & ' + vol.num2 : ''}</div>
+                                </div>
+                            </div>
+                            <span class="card-date">${vol.date}</span>
+                        </div>
+                        <div class="flight-route">
+                            <div class="flight-airport">
+                                <div class="airport-code">${vol.dep}</div>
+                                <div class="airport-city">${vol.depCity}</div>
+                            </div>
+                            <div class="flight-line-container">
+                                <div class="flight-line"></div>
+                                <i class="fa-solid fa-plane flight-icon-center"></i>
+                            </div>
+                            <div class="flight-airport right">
+                                <div class="airport-code">${vol.arr}</div>
+                                <div class="airport-city">${vol.arrCity}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // --- PROGRAMME ---
         function openAddProgrammeModal() {
             document.getElementById('prog-modal-title').innerText = "Ajouter un itinéraire";
             document.getElementById('prog-edit-id').value = "";
@@ -1114,45 +1508,6 @@
                 document.getElementById('prog-date').value = item.date;
                 openModal('modal-programme');
             }
-        }
-
-        // ================= RENDUS DES LISTES =================
-
-        function renderVols() {
-            const list = document.getElementById('vols-list');
-            list.innerHTML = '';
-            appData.vols.forEach((vol, index) => {
-                const depCityName = vol.depCity || vol['dep-city'] || "";
-                const arrCityName = vol.arrCity || vol['arr-city'] || "";
-                list.innerHTML += `
-                    <div class="card clickable" onclick="openEditVolModal(${index})">
-                        <div class="card-header-row">
-                            <div class="card-title-group">
-                                <div class="card-icon"><i class="fa-solid fa-plane"></i></div>
-                                <div>
-                                    <div class="card-title">${vol.type} — ${vol.compagnie}</div>
-                                    <div class="card-subtitle">Appuie pour modifier</div>
-                                </div>
-                            </div>
-                            <span class="card-date">${vol.date}</span>
-                        </div>
-                        <div class="flight-route">
-                            <div class="flight-airport">
-                                <div class="airport-code">${vol.dep}</div>
-                                <div class="airport-city">${depCityName}</div>
-                            </div>
-                            <div class="flight-line-container">
-                                <div class="flight-line"></div>
-                                <i class="fa-solid fa-plane flight-icon-center"></i>
-                            </div>
-                            <div class="flight-airport right">
-                                <div class="airport-code">${vol.arr}</div>
-                                <div class="airport-city">${arrCityName}</div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
         }
 
         function renderProgramme() {
@@ -1178,6 +1533,7 @@
             });
         }
 
+        // --- CHECKLIST ---
         function renderChecklist() {
             const container = document.getElementById('checklist-categories');
             container.innerHTML = '';
@@ -1217,6 +1573,7 @@
             }
         }
 
+        // --- BUDGET ---
         let currentEurInput = "0";
 
         function updateBudgetUI() {
@@ -1272,6 +1629,7 @@
             updateBudgetUI();
         }
 
+        // --- INFOS ---
         function renderInfos() {
             const list = document.getElementById('infos-list');
             list.innerHTML = '';
@@ -1321,7 +1679,7 @@
             }
         }
 
-        // ================= ENREGISTREMENTS =================
+        // ================= SAVE ACTIONS =================
 
         function saveProgramme() {
             const editId = document.getElementById('prog-edit-id').value;
@@ -1338,13 +1696,12 @@
                         item.date = date;
                     }
                 } else {
-                    const newItem = {
+                    appData.programme.push({
                         id: Date.now(),
                         ville: ville,
                         hotel: hotel,
                         date: date
-                    };
-                    appData.programme.push(newItem);
+                    });
                 }
                 
                 saveToLocalStorage();
@@ -1358,13 +1715,12 @@
             const text = document.getElementById('check-text').value;
 
             if (text) {
-                const newItem = {
+                appData.checklist.push({
                     id: Date.now(),
                     categorie: cat,
                     texte: text,
                     checked: false
-                };
-                appData.checklist.push(newItem);
+                });
                 saveToLocalStorage();
                 renderChecklist();
                 closeModal('modal-checklist');
@@ -1377,12 +1733,11 @@
             const amount = parseFloat(document.getElementById('bud-amount').value);
 
             if (name && amount) {
-                const newItem = {
+                appData.budget.push({
                     id: Date.now(),
                     nom: name,
                     eur: amount
-                };
-                appData.budget.push(newItem);
+                });
                 saveToLocalStorage();
                 updateBudgetUI();
                 closeModal('modal-budget');
@@ -1396,12 +1751,11 @@
             const desc = document.getElementById('info-desc').value;
 
             if (title && desc) {
-                const newItem = {
+                appData.infos.push({
                     id: Date.now(),
                     titre: title,
                     desc: desc
-                };
-                appData.infos.push(newItem);
+                });
                 saveToLocalStorage();
                 renderInfos();
                 closeModal('modal-infos');
@@ -1434,6 +1788,7 @@
                         appData = importedData;
                         saveToLocalStorage();
                         
+                        updateCountdown();
                         renderVols();
                         renderProgramme();
                         renderChecklist();
@@ -1458,8 +1813,6 @@
             renderChecklist();
             updateBudgetUI();
             renderInfos();
-            
-            // Lancement de la mise à jour automatique en direct du yen
             fetchExchangeRate();
         };
     </script>
