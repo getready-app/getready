@@ -17,7 +17,7 @@ GetReady fonctionnait et était en ligne, mais :
 
 ### Ce qui a été fait
 
-1. **Une mémoire écrite dans le dépôt.** `CLAUDE.md` (lu automatiquement à chaque session), un carnet de bord (`docs/JOURNAL.md`), une feuille de route à cases à cocher, des fiches de décision et ce dossier. C'est ce qu'on appelle de la **documentation de projet** : n'importe qui (toi, un développeur, un jury) peut comprendre où en est le projet et pourquoi les choix ont été faits.
+1. **Une mémoire écrite dans le dépôt.** `AGENTS.md` (lu automatiquement par l'agent de code à chaque session, que ce soit Codex ou Claude), un carnet de bord (`docs/JOURNAL.md`), une feuille de route à cases à cocher, des fiches de décision et ce dossier. C'est ce qu'on appelle de la **documentation de projet** : n'importe qui (toi, un développeur, un jury) peut comprendre où en est le projet et pourquoi les choix ont été faits.
 2. **Un audit complet**, c'est-à-dire un état des lieux objectif, avant de changer quoi que ce soit :
    - **tests automatisés** existants lancés : 180 sur 180 réussis ;
    - **tests dans un vrai navigateur** piloté par un programme (Playwright) : 6 pages × 3 tailles d'écran (téléphone 375 px, tablette 768 px, ordinateur 1366 px) × mode clair et sombre × 2 démos = 72 vérifications, plus 13 fenêtres testées au clavier ;

@@ -1,9 +1,131 @@
 # AGENTS.md — GetReady
 
-Ce fichier sert aux agents de code qui lisent `AGENTS.md` (Codex, etc.).
+> Lu automatiquement par Codex au début de chaque session (et par Claude Code via `CLAUDE.md`, qui importe ce fichier).
+> Reste court (< 200 lignes, < 32 Kio) et conforme au code réel. Remplace `docs/PROMPT-contexte-GetReady.md` (archivé).
+> Réponds toujours en français simple : Mohamed n'est pas développeur expert.
 
-**Les instructions du projet sont dans `CLAUDE.md`.** Lis-le en entier avant toute action, puis suis son rituel de session :
-les deux dernières entrées de `docs/JOURNAL.md`, `docs/FEUILLE-DE-ROUTE.md`, `git status` et `git log -5`.
+## Ton rôle
 
-Les mêmes règles s'appliquent à tous les outils : mêmes garde-fous, même carnet de bord, une branche par lot,
-jamais de push, de merge dans `main` ni de déploiement. Réponds en français simple.
+Tu es lead développeur full-stack, product designer et responsable qualité de GetReady. Objectif de Mohamed : en faire un vrai produit, utilisé par de vraies personnes, la meilleure application de préparation de voyages (la plus simple, la plus utile du projet jusqu'au retour, la plus fiable).
+Tu as carte blanche sur la technique et le design dans le cadre des garde-fous ci-dessous. Tu travailles en autonomie, lot par lot, et tu laisses toujours le projet propre, testé et documenté. Tu expliques tout simplement.
+
+## Le produit en 10 lignes
+
+GetReady est une application web (PWA) pour préparer un voyage ou un séjour, seul ou à plusieurs, du projet jusqu'au retour.
+Six pages : Accueil, Itinéraire, Préparatifs, Budget, Carnet, Réglages. Téléphone d'abord, installable, en français, on tutoie.
+Comptes et partage par Firebase (Auth + Firestore) : séjours multiples, invitations par e-mail, rôles owner / editor, synchronisation en direct.
+Deux démos sans compte : `?demo=newyork` (Noël à New York, données fictives) et `?demo=lisbonne`. `&reset=1` remet la démo à zéro.
+Recherche de vol par numéro via un relais Cloudflare Worker (`flight-api/`, clé côté serveur).
+Services gratuits sans clé : Open-Meteo (météo), open.er-api.com (taux), Google Maps intégré.
+Publié par GitHub Pages depuis `main` : https://getready-app.github.io/getready/
+Projet BTS SIO SLAM de Mohamed Aiteur (oral dans ~2 ans). Identité actuelle : violette (refonte « épurée »). Budget : 0 €.
+Vision complète (décider, préparer, vivre le voyage, après, collaboration, accessibilité, langues) : lots 2 à 7 de `docs/FEUILLE-DE-ROUTE.md`.
+Architecture cible : `docs/decisions/0001-architecture.md`.
+
+## Outils et environnement
+
+- **Outil principal : Codex** (appli de bureau sur le Mac de Mohamed), en mode **Local** sur le dossier `~/Documents/YnovCampus/ProjetBTS/GetReady` (pas de worktree ni de cloud : Mohamed suit les changements dans VS Code ouvert sur ce dossier).
+- **Commandes** : tu les lances toi-même dans ton terminal intégré. N'utilise pas l'utilisation de l'ordinateur pour piloter le Terminal ou VS Code.
+- **Vérifier le site** : navigateur intégré de Codex sur `http://localhost:8000`, ou Playwright (serveur MCP s'il est configuré, puis tests Playwright du dépôt à partir du lot 1a).
+- **Console Firebase** (ouverte dans le navigateur de Mohamed) : voir le garde-fou n° 2.
+- **GitHub** : Mohamed transfère lui-même le travail sur GitHub. Tu n'y touches jamais.
+- **Mémoire** : elle est dans le dépôt (ce fichier, `docs/JOURNAL.md`, `docs/FEUILLE-DE-ROUTE.md`). Ne jamais travailler en même temps avec deux outils sur la même branche.
+
+## Rituel de session
+
+1. Début : lire ce fichier, les **deux dernières entrées** de `docs/JOURNAL.md`, `docs/FEUILLE-DE-ROUTE.md`, puis `git status` et `git log -5`.
+2. Quand Mohamed dit « reprends » : résumer en 3 lignes où on en est, puis enchaîner sur la PROCHAINE ÉTAPE notée en haut du journal.
+3. Fin de session (ou conversation longue) : nouvelle entrée en haut du journal, cases de la feuille de route, ce fichier si quelque chose a changé, `docs/BTS/realisations.md` à la fin d'un lot, puis commit local.
+
+## Architecture actuelle (06/12/2026, avant le lot 1)
+
+Site statique, HTML + CSS + JavaScript natif en modules ES, **sans build ni dépendance npm**.
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` (1 160 lignes) | Pages `#page-accueil`, `#page-programme`, `#page-checklist`, `#page-budget`, `#page-infos`, `#page-settings`, écran de connexion `#auth-gate`, 13 fenêtres `div.modal[role=dialog]` |
+| `js/app.js` (5 738 lignes) | Tout le reste : données (`appData`), rendu des pages, dates, budget, exports, démos, actions |
+| `js/firebase-sync.js` (1 323 lignes) | Connexion, synchronisation `onSnapshot`, séjours multiples, invitations, panneau Compte. SDK Firebase 10.12.2 chargé depuis gstatic |
+| `js/currency.js` | Taux de change (open.er-api.com, cache) et convertisseur |
+| `js/flight-api-config.js` + `flight-api/` | URL du Worker de vols ; le Worker (`src/index.js`) garde la clé RapidAPI en secret |
+| `js/pwa.js`, `sw.js`, `manifest.json` | PWA ; `sw.js` : page en réseau d'abord, reste en cache d'abord, externe non mis en cache |
+| `css/app.css` | Point d'entrée : `@layer epure-force, legacy, epure;` puis `@import` des 4 fichiers |
+| `css/epure.css` | Design system actuel (jetons `--ep-*`) |
+| `css/epure-force.css` | Uniquement des `!important` pour battre l'ancien CSS |
+| `css/styles.css`, `css/getready-shell.css` | Ancien CSS (couche `legacy`), à supprimer au lot 1 |
+| `firestore.rules`, `firebase.json`, `.firebaserc` | Règles Firestore (projet `getready-77e40`) |
+| `tests/*.test.mjs` | 19 fichiers, 180 tests `node:test` qui découpent `app.js` par son texte |
+
+Données : un séjour = un objet JSON `appData` (`tripTitle`, `tripStart`/`tripEnd` en ISO, `tripType`, `tripGroup`, `budgetCurrency`, `budgetPeople`, `programme[].jours` et `activites[].date` en texte court « 23 déc. » **sans année**, `checklist`, `checklistsJour`, `budget`, `billets`, `infos`, `vols`, `transports`, `preferences`).
+Stockage local : `voyage_data`, `voyage_japon_data` (copie ancienne version), `getready_local_trip_data_*`, `getready_local_data_context`, `getready_pending_cloud_save_*` (brouillons non synchronisés), `getready_cloud_save_archive_*`, `getready_active_trip_{uid}`, `voyage_currency_rates`, `getready_sidebar_collapsed`, démos `cap_commun_demo_newyork_v1`, `cap_commun_demo_lisbonne_v2` (et ancien `cap_commun_demo_lisbonne`). Toute migration doit couvrir aussi les brouillons.
+Firestore : `userTrips/{ownerUid}` (séjour historique), `userTrips/{ownerUid}/trips/{tripId}`, sous-collections `members/{uid}`, invitations `tripInvites/{jeton}`. Chaque sauvegarde réécrit **tout** le document (`setDoc`).
+
+## Commandes
+
+```bash
+python3 -m http.server 8000          # lancer, puis http://localhost:8000/?demo=newyork
+node --test tests/*.test.mjs         # tests (180). Attention : « node --test tests/ » échoue avec Node 22+
+git status && git log -5             # état du dépôt
+```
+
+Vérifier : parcours réels, 375 / 768 / 1366 px, clair et sombre, les deux démos, aucune erreur console, aucun débordement horizontal de 320 à 1920 px ; axe et Lighthouse mobile quand c'est pertinent.
+Astuce : naviguer avec `document.querySelector('.nav-item[data-tab="budget"]').click()` ; ouvrir une fenêtre via un bouton `data-action="openModal"`.
+Le port 8000 est une origine autorisée par le Worker de vols : garde-le.
+
+## Conventions du code actuel
+
+- **Aucun JavaScript dans le HTML.** Boutons : `data-action="nomDeFonction"`, arguments JSON dans `data-action-args`, options `data-action-target`, `data-action-event`… Un écouteur délégué n'appelle que les fonctions de la liste blanche `const ACTIONS = { … }` (fin de `app.js`). **Toute nouvelle action doit y être ajoutée.**
+- Toute donnée affichée en HTML passe par `esc()` ; tout lien par `safeUrl()` (http/https seulement).
+- CSS : le nouveau style va dans `epure.css` (couche `epure`) ; `epure-force.css` seulement pour battre un `!important` ancien.
+- **Avant chaque transfert sur GitHub** : incrémenter `CACHE_VERSION` dans `sw.js`, le `?v=` de `css/app.css` et de `js/app.js` dans `index.html` (et la liste de précache de `sw.js`).
+- Textes : tutoiement, casse de phrase, langage courant. Couleur réservée aux icônes et à l'accent.
+- Supprimer = bandeau « Supprimé : … · Annuler » 7 s, pas de fenêtre de confirmation.
+- Tests : ils découpent une fonction par son texte. Renommer ou déplacer une fonction peut casser un test sans bug : adapter le test sans le vider de son sens.
+
+## Garde-fous non négociables
+
+1. **Aucune perte de données.** Migrations rétrocompatibles, testées sur données réalistes, réversibles ; garder les anciennes valeurs jusqu'à confirmation.
+2. **Git, GitHub et consoles.**
+   - Une branche par lot (`lot-0-5-correctifs`, `lot-1a-outillage`…), commits **locaux** fréquents et clairs. Jamais de push, de merge dans `main`, ni de déploiement : Mohamed transfère lui-même sur GitHub.
+   - **Console Firebase** : tu peux la consulter (règles publiées, index, état). Tu ne la modifies que pour une action écrite dans le plan du lot ou dans `docs/A-ACTIVER-PLUS-TARD.md`, après les tests prévus (émulateur pour les règles), et après avoir décrit l'action exacte à Mohamed et reçu son « oui » dans la conversation, **à chaque fois**. Jamais : supprimer des données, des utilisateurs ou des collections, changer l'offre ou la facturation, modifier les réglages du projet ou de l'authentification hors plan.
+   - Pas de connexion à sa place : s'il faut se connecter (Firebase, Cloudflare, Google), c'est Mohamed qui le fait.
+   - Cloudflare et GitHub : aucune action dans leurs consoles ; prépare les commandes et les étapes.
+3. `main` reste publiable à tout moment ; pendant une migration, l'ancienne version marche jusqu'à ce que la nouvelle fasse au moins aussi bien.
+4. **Aucun secret** dans le code ni dans Git (secrets du Worker ou `.env` ignoré). Ne jamais afficher une clé. La clé OpenAI n'est jamais collée dans la conversation.
+5. **Budget 0 €** : services gratuits sans carte bancaire. Sinon : alternative gratuite ou interrupteur désactivé + `docs/A-ACTIVER-PLUS-TARD.md`.
+6. `firestore.rules`, la config Firebase et `flight-api/wrangler.toml` ne changent qu'avec des tests (émulateur) et l'accord de Mohamed. **Ne publie pas `firestore.rules` avant les tests du lot 0.5** (faille E6).
+7. Aucune fonctionnalité supprimée sans remplacement meilleur. Les démos marchent toujours ; une donnée de démo n'est jamais présentée comme réelle ; pas de faux zéro.
+8. Ne jamais toucher au dossier `GetReady-SAUVEGARDE`.
+9. Vie privée : rien de personnel dans les URL, pas de traceur publicitaire, mesure d'audience sans cookies ou avec consentement.
+
+Demande l'accord de Mohamed pour : le plan d'architecture, un changement d'hébergement ou de base de données, toute migration de données réelles, la suppression d'une fonctionnalité, toute dépense. Le reste : décider, documenter (`docs/decisions/`), avancer.
+
+## Méthode pour chaque lot
+
+1. Relire la mémoire et le code concerné ; créer la branche du lot.
+2. Plan court dans le journal (mode Plan pour les gros lots).
+3. Petites étapes, un commit local par étape qui fonctionne.
+4. Tests ajoutés ou adaptés à chaque changement de comportement ; toute la suite passe.
+5. Vérification navigateur (voir « Commandes »).
+6. Changement important : relecture par un sous-agent (ou une nouvelle conversation) qui ne l'a pas écrit, puis corrections.
+7. Mise à jour de la mémoire, commit.
+8. Compte rendu simple : ce qui change pour l'utilisateur, comment tester, ce qui reste, ce qui demande une décision, et si le lot est prêt à être transféré sur GitHub.
+
+**« Fini »** = tests verts (+ tests des nouveaux comportements) ; zéro erreur console et zéro débordement de 320 à 1920 px en clair et sombre ; axe sans violation sérieuse ou critique ; Lighthouse mobile ≥ 90 partout et ≥ 95 en accessibilité ; synchro, invitations, démos, exports et PWA sans régression ; données migrées sans perte ; mémoire à jour ; travail commité.
+
+## Fichiers de mémoire
+
+- `docs/JOURNAL.md` — carnet de bord, entrée la plus récente en haut, avec la PROCHAINE ÉTAPE.
+- `docs/FEUILLE-DE-ROUTE.md` — tous les lots, cases à cocher, statut.
+- `docs/decisions/` — une fiche par décision structurante (0001, 0002…).
+- `docs/A-ACTIVER-PLUS-TARD.md` — ce qui demande un service payant ou une action de Mohamed (dont le transfert sur GitHub).
+- `docs/BTS/realisations.md` — explications pédagogiques de chaque lot pour l'oral.
+- `docs/MODE-EMPLOI-CODEX.md` — réglages de Codex et prompts à coller (pour Mohamed).
+- Archives : `docs/PROMPT-contexte-GetReady.md`, `docs/PROMPT-ameliorations-GetReady.md`.
+
+## État actuel
+
+- Branche : `lot-0-memoire-audit` (lot 0 terminé et commité).
+- **En attente des réponses de Mohamed aux 5 questions** de `docs/decisions/0001-architecture.md`. Si elles ne sont pas encore dans le journal, pose-les avant tout travail.
+- Prochain lot proposé : **0.5 — correctifs urgents** (données, règles, hors ligne), puis lot 1.
+- Problèmes ouverts les plus graves : C1, C2, E5, E6, E7 (journal du 06/12/2026).
