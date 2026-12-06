@@ -5290,6 +5290,9 @@ function initializeApp() {
     if (DEMO_PREVIEW) {
         document.body.classList.add('demo-preview');
         document.getElementById('demo-banner')?.removeAttribute('hidden');
+        // La démo n'est jamais enregistrée en ligne : on ne le laisse pas croire (Réglages → Copie de secours).
+        const backupSummary = document.querySelector('.trip-backup-summary');
+        if (backupSummary) backupSummary.textContent = 'Démo : rien n’est enregistré en ligne, tes essais restent dans ce navigateur.';
         renderDashboardTrips({
             trips: [{ ownerUid: 'demo-local', tripId: 'demo', title: appData.tripTitle, tripStart: appData.tripStart, tripEnd: appData.tripEnd, destination: appData.programme?.[0]?.ville || '', isOwner: true, demo: true }],
             selected: { ownerUid: 'demo-local', tripId: 'demo' },

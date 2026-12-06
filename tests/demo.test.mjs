@@ -91,3 +91,9 @@ test('la démo est annoncée comme fictive sur la page', () => {
     assert.match(htmlSource, /<strong>Démo · Printemps au Japon<\/strong><span>Données fictives, rien n’est réservé\.<\/span>/);
     assert.match(htmlSource, /<a class="auth-demo-link" href="\?demo=japon">/);
 });
+
+test('en démo, Réglages ne prétend pas que le séjour est enregistré en ligne', () => {
+    assert.match(appSource, /if \(backupSummary\) backupSummary\.textContent = 'Démo : rien n’est enregistré en ligne, tes essais restent dans ce navigateur\.';/);
+    assert.match(htmlSource, /<span class="trip-backup-summary">Facultatif : ton séjour est déjà enregistré en ligne\.<\/span>/, 'texte par défaut pour un compte');
+});
+
