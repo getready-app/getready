@@ -125,7 +125,6 @@ Demande l'accord de Mohamed pour : le plan d'architecture, un changement d'hébe
 
 ## État actuel
 
-- Branche : `lot-0-memoire-audit` (lot 0 terminé et commité).
-- **En attente des réponses de Mohamed aux 5 questions** de `docs/decisions/0001-architecture.md`. Si elles ne sont pas encore dans le journal, pose-les avant tout travail.
-- Prochain lot proposé : **0.5 — correctifs urgents** (données, règles, hors ligne), puis lot 1.
+- Lot 0 terminé ; **0001 acceptée le 06/12/2026** (option A ; bascule GitHub Actions à décider par Mohamed à la fin du lot 1a ; Font Awesome gardé ; présence de séjours d'autres personnes dans Firestore inconnue).
+- Lot en cours : **0.5 — correctifs urgents** (données, règles, hors ligne) sur `lot-0-5-correctifs`, puis lot 1.
 - Problèmes ouverts les plus graves : C1, C2, E5, E6, E7 (journal du 06/12/2026).

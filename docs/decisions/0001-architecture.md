@@ -1,6 +1,6 @@
 # 0001 — Architecture cible et plan de migration
 
-- **Statut :** proposée le 06/12/2026, **en attente de l'accord de Mohamed** (voir « Questions à valider » en bas).
+- **Statut :** **acceptée** le 06/12/2026 par Mohamed (option A, lot 0.5 compris). Seule la bascule de la publication vers GitHub Actions reste à décider, à la fin du lot 1a. Réponses détaillées : section « Réponses de Mohamed » en bas et journal du 06/12/2026 (3e session).
 - **Lot :** 0 (préparation du lot 1 et des suivants).
 
 ## En deux phrases
@@ -223,3 +223,11 @@ Négatives et risques :
 3. **Migration des dates :** d'accord pour le principe (migration automatique dans le navigateur avec sauvegarde ; données Firestore réelles seulement après ton feu vert au lot 1c) ? Sais-tu s'il existe déjà de vrais séjours dans Firestore, en dehors des tiens ?
 4. **Icônes :** d'accord pour garder le style Font Awesome, hébergé dans le projet (lot 0.5) puis réduit aux icônes utilisées (lot 1d) ? L'autre choix, Lucide, a un style au trait différent.
 5. **Lot 0.5 :** d'accord pour commencer par ces correctifs urgents (C1, C2, E1, E2, E6, E7) avant le lot 1, y compris l'ajout d'un champ `revision` aux séjours dans Firestore ?
+
+## Réponses de Mohamed (06/12/2026)
+
+1. Architecture : **oui, option A**.
+2. Publication par GitHub Actions : **à décider à la fin du lot 1a**. Le lot 1a prépare tout (workflow, étapes, retour arrière) ; tant que la bascule n'est pas faite, le site publié depuis `main` doit marcher sans build (règle n° 2 du plan de migration).
+3. Migration des dates : **oui pour le principe**. Présence de vrais séjours d'autres personnes dans Firestore : **inconnue** ; à vérifier avant le lot 1c, sans ouvrir le contenu des séjours. En attendant, on suppose qu'il y en a.
+4. Icônes : **Font Awesome gardé** (hébergé au lot 0.5, réduit au lot 1d).
+5. Lot 0.5 : **oui, en entier**, champ `revision` compris.
