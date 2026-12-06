@@ -271,7 +271,7 @@ function renderTodayCard() {
     const itemsHtml = showItems.map(i => {
         const isActivity = i.type === 'activity';
         const tag = isActivity ? 'button' : 'div';
-        const action = isActivity ? `${actionAttrs('openDashboardActivity', [i.programmeId, i.activityDate])} aria-label="Ouvrir ${esc(i.label)} dans l’itinéraire"` : '';
+        const action = isActivity ? actionAttrs('openDashboardActivity', [i.programmeId, i.activityDate]) : '';
         return `
         <${tag} class="today-item${isActivity ? ' today-item-action' : ''}" ${action}>
             <div class="today-item-icon" aria-hidden="true"><i class="fa-solid ${i.icon}"></i></div>
@@ -280,6 +280,7 @@ function renderTodayCard() {
                 ${i.sub ? `<div class="today-item-sub">${esc(i.sub)}</div>` : ''}
             </div>
             ${i.time ? `<div class="today-item-time">${esc(i.time)}</div>` : ''}
+            ${isActivity ? '<span class="visually-hidden"> · ouvrir dans l’itinéraire</span>' : ''}
         </${tag}>
     `;
     }).join('');
@@ -1538,7 +1539,7 @@ function renderDashboardMiniCalendar() {
         if (sameDay(date, pending)) classes.push('is-pending');
         const label = date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
         const value = dateToPickerValue(date);
-        cells.push(`<button type="button" class="${classes.join(' ')}" role="gridcell" data-action="pickCalendarDate" data-action-args='["${value}"]' aria-label="${label}${inTrip(date) ? ', dates du séjour' : ''}"${sameDay(date, today) ? ' aria-current="date"' : ''}>${date.getDate()}</button>`);
+        cells.push(`<button type="button" class="${classes.join(' ')}" data-action="pickCalendarDate" data-action-args='["${value}"]' aria-label="${label}${inTrip(date) ? ', dates du séjour' : ''}"${sameDay(date, today) ? ' aria-current="date"' : ''}>${date.getDate()}</button>`);
     }
     calendar.innerHTML = cells.join('');
 }
@@ -1555,6 +1556,7 @@ function renderDashboardTripShell() {
     const date = document.getElementById('app-topbar-trip-date');
     if (title) title.textContent = appData.tripTitle || 'Mon séjour';
     if (date) date.textContent = dateLabel;
+    updateTripButtonLabel();
     renderDashboardMiniCalendar();
 }
 
@@ -1720,16 +1722,25 @@ function renderDashboardUpcomingActivities() {
         const label = item.label || 'Activité du séjour';
         // Le nom du séjour est déjà en haut de l'écran : on ne le répète pas sur chaque ligne.
         const placeLine = place;
-        const context = [date, time, placeLine].filter(Boolean).join(' · ');
         const timeLabel = time ? ' · ' + esc(time) : '';
         return '<button type="button" class="dashboard-upcoming-item" ' +
             actionAttrs('openDashboardActivity', [item.programmeId, item.activityDate]) +
-            ' aria-label="' + esc('Ouvrir ' + label + ' dans l’itinéraire · ' + context) + '">' +
+            '>' +
             '<span class="dashboard-upcoming-icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>' +
             '<span class="dashboard-upcoming-copy"><small>' + esc(date) + timeLabel + '</small>' +
             '<strong>' + esc(label) + '</strong><span>' + esc(placeLine) + '</span></span>' +
+            '<span class="visually-hidden"> · ouvrir dans l’itinéraire</span>' +
             '<i class="fa-solid fa-arrow-right dashboard-upcoming-arrow" aria-hidden="true"></i></button>';
     }).join('');
+}
+
+// Nom du bouton du séjour actif : il commence par le titre affiché (WCAG 2.5.3), puis dit ce que fait le bouton.
+function updateTripButtonLabel() {
+    const tripButton = document.getElementById('app-topbar-trip');
+    if (!tripButton) return;
+    const shownTitle = document.getElementById('app-topbar-trip-title')?.textContent?.trim() || 'Mon séjour';
+    const action = tripButton.dataset.switchable === 'true' ? 'changer de séjour actif' : 'modifier le séjour actif';
+    tripButton.setAttribute('aria-label', `${shownTitle} · ${action}`);
 }
 
 function renderDashboardTrips({ trips = [], selected = null, complete = true, signedOut = false, loading = false } = {}) {
@@ -1737,9 +1748,9 @@ function renderDashboardTrips({ trips = [], selected = null, complete = true, si
     const tripButton = document.querySelector('.app-topbar-trip');
     const canSwitchTrips = !DEMO_PREVIEW && dashboardTripsSnapshot.trips.length > 1;
     if (tripButton) {
-        tripButton.setAttribute('aria-label', canSwitchTrips ? 'Changer de séjour actif' : 'Modifier le séjour actif');
-        tripButton.setAttribute('aria-expanded', 'false');
         tripButton.dataset.switchable = String(canSwitchTrips);
+        updateTripButtonLabel();
+        tripButton.setAttribute('aria-expanded', 'false');
         if (canSwitchTrips) {
             tripButton.setAttribute('aria-haspopup', 'dialog');
             tripButton.setAttribute('aria-controls', 'modal-trip-switcher');
@@ -3703,8 +3714,8 @@ function renderDestinationDayBar(progId) {
     const itineraryMapLabel = focusActivity?.texte || prog.ville || 'cette étape';
     container.innerHTML = `
         <section class="itinerary-day-picker-section" id="itinerary-day-choice">
-            <div class="itinerary-section-title"><div><h3>Choisis ta journée</h3></div><span class="itinerary-day-total">${jours.length} jour${jours.length === 1 ? '' : 's'}${progMapsUrl ? ` · <a class="itinerary-stage-map-link" href="${progMapsUrl}" target="_blank" rel="noopener" aria-label="${esc(`Ouvrir l’étape ${prog.ville || ''} dans Google Maps`)}">Carte de l’étape</a>` : ''}</span></div>
-            <div class="itinerary-date-rail" aria-label="Dates de cette étape">${daysHtml}</div>
+            <div class="itinerary-section-title"><div><h3>Choisis ta journée</h3></div><span class="itinerary-day-total">${jours.length} jour${jours.length === 1 ? '' : 's'}${progMapsUrl ? ` · <a class="itinerary-stage-map-link" href="${progMapsUrl}" target="_blank" rel="noopener" aria-label="${esc(`Carte de l’étape ${prog.ville || ''} · Google Maps`)}">Carte de l’étape</a>` : ''}</span></div>
+            <div class="itinerary-date-rail" role="group" aria-label="Dates de cette étape">${daysHtml}</div>
         </section>
         <section class="itinerary-day-plan">
             ${dayTools}
@@ -4168,10 +4179,11 @@ function updateBudgetUI() {
         const amountLabel = formatCurrency(amount, currency);
         list.innerHTML += `
             <div class="expense-row${exp.paid ? ' is-paid' : ''}">
-                <button type="button" class="expense-row-main" ${actionAttrs('openEditBudgetModal', [exp.id])} aria-label="${esc(`Modifier ${exp.nom || 'la dépense'} · ${amountLabel}`)}">
+                <button type="button" class="expense-row-main" ${actionAttrs('openEditBudgetModal', [exp.id])}>
                     <span class="expense-row-icon is-${tile}" aria-hidden="true"><i class="fa-solid ${icon}"></i></span>
                     <span class="expense-row-copy"><strong>${esc(exp.nom)}</strong><small>${esc(details)}</small></span>
                     <span class="expense-row-amount"><strong>${esc(amountLabel)}</strong>${convertedNote ? `<small>${esc(convertedNote)}</small>` : ''}</span>
+                    <span class="visually-hidden"> · modifier la dépense</span>
                 </button>
                 <button type="button" class="expense-paid-pill ${exp.paid ? 'paid' : ''}" ${actionAttrs('toggleBudgetPaid', [exp.id])} aria-pressed="${exp.paid ? 'true' : 'false'}" aria-label="${esc(`${exp.nom || 'Dépense'} : ${exp.paid ? 'payée' : 'à payer'}. Changer le statut`)}"><i class="${exp.paid ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'}" aria-hidden="true"></i><span>${exp.paid ? 'Payé' : 'À payer'}</span></button>
             </div>
@@ -4470,7 +4482,7 @@ function renderBudgetSplit(paidByPerson, settlements) {
         <div class="card budget-split">
             <div class="section-title">Avances payées</div>
             ${rowsHtml}
-            <div class="budget-settlement-list" aria-label="Remboursements entre participants">${transferHtml}</div>
+            <div class="budget-settlement-list" role="group" aria-label="Remboursements entre participants">${transferHtml}</div>
         </div>
     `;
 }
@@ -4616,7 +4628,7 @@ function renderInfos() {
                 </summary>
                 <div class="notebook-row-body">
                     ${info.desc ? `<p class="notebook-text">${esc(info.desc)}</p>` : ''}
-                    ${sourcesHtml ? `<div class="info-source-list" aria-label="Sources officielles">${sourcesHtml}</div>` : ''}
+                    ${sourcesHtml ? `<div class="info-source-list" role="group" aria-label="Sources officielles">${sourcesHtml}</div>` : ''}
                     <div class="notebook-row-actions">
                         <button type="button" class="notebook-row-edit" ${actionAttrs('openEditInfoModal', [info.id])}><i class="fa-solid fa-pen" aria-hidden="true"></i> Modifier</button>
                     </div>

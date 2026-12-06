@@ -16,7 +16,7 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=28">
+    <link rel="stylesheet" href="css/app.css?v=29">
 </head>
 <body>
 
@@ -24,7 +24,7 @@
         <div class="auth-gate-card">
             <div class="auth-gate-visual" aria-hidden="true"></div>
             <div class="auth-gate-content">
-            <a class="brand-lockup auth-gate-brand" href="#" aria-label="GetReady">
+            <a class="brand-lockup auth-gate-brand" href="#" aria-label="GetReady · Prêt·e à partir ?">
                 <span class="brand-mark"><i class="fa-solid fa-plane" aria-hidden="true"></i></span>
                 <span class="brand-type">GET<span>READY</span><small>PRÊT·E À PARTIR ?</small></span>
             </a>
@@ -55,7 +55,7 @@
     <header class="app-topbar" aria-label="Barre d’outils du séjour">
         <div class="app-topbar-context">
             <span class="app-topbar-kicker">GetReady <i class="fa-solid fa-angle-right" aria-hidden="true"></i> séjour actif</span>
-            <button type="button" class="app-topbar-trip" data-action="openTripSwitcherOrEdit" data-switchable="false" aria-label="Modifier le séjour actif" aria-expanded="false">
+            <button type="button" class="app-topbar-trip" id="app-topbar-trip" data-action="openTripSwitcherOrEdit" data-switchable="false" aria-label="Modifier le séjour actif" aria-expanded="false">
                 <span id="app-topbar-trip-title">Mon séjour</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
             </button>
         </div>
@@ -71,7 +71,7 @@
         <div class="home-header">
             <div class="home-header-content">
                 <div class="dashboard-topline">
-                    <a class="brand-lockup" href="#" data-action="switchDashboardTab" data-action-args='["accueil"]' data-action-prevent-default aria-label="GetReady, accueil">
+                    <a class="brand-lockup" href="#" data-action="switchDashboardTab" data-action-args='["accueil"]' data-action-prevent-default aria-label="GetReady · Prêt·e à partir ? · accueil">
                         <span class="brand-mark"><i class="fa-solid fa-plane" aria-hidden="true"></i></span>
                         <span class="brand-type">GET<span>READY</span><small>PRÊT·E À PARTIR ?</small></span>
                     </a>
@@ -128,7 +128,7 @@
                     <button type="button" class="dashboard-calendar-arrow" data-action="shiftDashboardCalendar" data-action-args="[12]" aria-label="Année suivante"><i class="fa-solid fa-angles-right" aria-hidden="true"></i></button>
                 </div>
                 <div class="dashboard-calendar-weekdays" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
-                <div class="dashboard-mini-calendar" id="dashboard-mini-calendar" role="grid" aria-label="Calendrier : touche le départ puis le retour"></div>
+                <div class="dashboard-mini-calendar" id="dashboard-mini-calendar" role="group" aria-label="Calendrier : touche le départ puis le retour"></div>
                 <div class="dashboard-calendar-hint"><span id="dashboard-calendar-hint" role="status" aria-live="polite">Touche deux jours pour changer les dates.</span><button type="button" class="dashboard-calendar-cancel" id="dashboard-calendar-cancel" data-action="cancelCalendarPick" hidden>Annuler</button></div>
             </section>
 
@@ -173,7 +173,7 @@
                 <button type="button" class="dashboard-stat" data-action="switchDashboardTab" data-action-args='["programme","day"]'><span class="stat-icon stat-blue"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></span><span class="stat-copy"><small>ACTIVITÉS</small><strong id="dashboard-activities">—</strong><small class="dashboard-stat-detail" id="dashboard-activities-detail">Mise à jour du séjour</small></span><i class="fa-solid fa-arrow-up-right-from-square stat-arrow" aria-hidden="true"></i></button>
             </div>
             <section class="dashboard-budget-card" aria-labelledby="dashboard-budget-title">
-                <div class="dashboard-section-heading"><h2 id="dashboard-budget-title">Budget</h2><button type="button" class="dashboard-upcoming-all" data-action="switchDashboardTab" data-action-args='["budget"]' aria-label="Ouvrir le budget">Détails <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>
+                <div class="dashboard-section-heading"><h2 id="dashboard-budget-title">Budget</h2><button type="button" class="dashboard-upcoming-all" data-action="switchDashboardTab" data-action-args='["budget"]' aria-label="Détails du budget">Détails <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>
                 <div class="dashboard-budget-body" id="dashboard-budget-body"></div>
             </section>
             <div class="dashboard-home-modules">
@@ -219,7 +219,7 @@
             </div>
         </div>
         <div class="prep-workspace">
-            <div class="checklist-selector-bar" id="checklist-selector-bar" aria-label="Choisir une liste"></div>
+            <div class="checklist-selector-bar" id="checklist-selector-bar" role="group" aria-label="Choisir une liste"></div>
             <div class="prep-tools-row">
                 <label class="prep-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="checklist-search" placeholder="Rechercher un préparatif…" aria-label="Rechercher un préparatif" data-action="setChecklistSearch" data-action-event="input" data-action-target></label>
                 <div class="prep-tools-actions">
@@ -301,7 +301,7 @@
                 <span id="budget-export-status" role="status" aria-live="polite"></span>
             </div>
 
-            <div class="budget-filter-toolbar" aria-label="Rechercher et filtrer les dépenses">
+            <div class="budget-filter-toolbar" role="group" aria-label="Rechercher et filtrer les dépenses">
                 <label class="budget-search-field"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="budget-search" placeholder="Rechercher une dépense…" aria-label="Rechercher par dépense ou participant" data-budget-filter="query" data-action="updateBudgetFilter" data-action-event="input" data-action-target></label>
                 <button type="button" class="list-filter-toggle" id="budget-filter-toggle" data-action="toggleListFilters" data-action-target aria-expanded="false" aria-controls="budget-filter-options"><i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Filtres</span></button>
                 <div class="list-filter-options" id="budget-filter-options" hidden>
@@ -358,14 +358,14 @@
                 </div>
 
                 <div class="input-group">
-                    <label>Hébergement ou point de départ</label>
+                    <label for="map-hotel-select">Hébergement ou point de départ</label>
                     <select id="map-hotel-select" data-action="updateMapFromHotelSelect" data-action-event="change">
                         <option value="">-- Choisir une destination --</option>
                     </select>
                 </div>
 
                 <div class="input-group">
-                    <label>Activité de l’itinéraire (point d’arrivée)</label>
+                    <label for="map-itinerary-select">Activité de l’itinéraire (point d’arrivée)</label>
                     <select id="map-itinerary-select" data-action="updateMapFromItinerarySelect" data-action-event="change">
                         <option value="">-- Choisir une activité --</option>
                     </select>
@@ -388,7 +388,7 @@
                 <span id="billet-export-status" role="status" aria-live="polite"></span>
                 <span id="billet-share-status" role="status" aria-live="polite"></span>
             </div>
-            <div class="billet-filter-toolbar" data-notebook-panel="reservations" aria-label="Rechercher et filtrer les réservations">
+            <div class="billet-filter-toolbar" data-notebook-panel="reservations" role="group" aria-label="Rechercher et filtrer les réservations">
                 <label class="billet-search-field"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="billet-search" placeholder="Rechercher une réservation…" aria-label="Rechercher par billet, adresse ou référence" data-action="updateBilletFilter" data-action-event="input" data-action-target data-billet-filter="query"></label>
                 <button type="button" class="list-filter-toggle" id="billet-filter-toggle" data-action="toggleListFilters" data-action-target aria-expanded="false" aria-controls="billet-filter-options"><i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Filtres</span></button>
                 <div class="list-filter-options" id="billet-filter-options" hidden>
@@ -474,13 +474,13 @@
 
     <!-- ================= NAV BAR ================= -->
     <nav class="nav-bar" aria-label="Navigation principale">
-        <a class="nav-brand brand-lockup" href="#" data-action="switchDashboardTab" data-action-args='["accueil"]' data-action-prevent-default aria-label="GetReady, accueil">
+        <a class="nav-brand brand-lockup" href="#" data-action="switchDashboardTab" data-action-args='["accueil"]' data-action-prevent-default aria-label="GetReady · Prêt·e à partir ? · accueil">
             <span class="brand-mark"><i class="fa-solid fa-plane" aria-hidden="true"></i></span>
             <span class="brand-type">GET<span>READY</span><small>PRÊT·E À PARTIR ?</small></span>
         </a>
         <button type="button" class="nav-new-trip" data-action="startNewTrip"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>Nouveau séjour</span></button>
         <button type="button" class="nav-collapse-button" data-action="toggleSidebar" data-action-event-object aria-label="Réduire le menu" aria-expanded="true"><i class="fa-solid fa-angles-left" aria-hidden="true"></i></button>
-        <button type="button" class="nav-item active" data-tab="accueil" aria-label="Vue d’ensemble" aria-current="page" data-action="switchTab" data-action-args='["accueil"]' data-action-target>
+        <button type="button" class="nav-item active" data-tab="accueil" aria-label="Accueil · vue d’ensemble" aria-current="page" data-action="switchTab" data-action-args='["accueil"]' data-action-target>
             <i class="fa-solid fa-house" aria-hidden="true"></i>
             <span class="nav-label-wide">Vue d'ensemble</span><span class="nav-label-compact" aria-hidden="true">Accueil</span>
         </button>
@@ -532,11 +532,11 @@
         <div class="modal-content">
             <h3 id="trip-modal-heading">Modifier le séjour</h3>
             <div class="input-group">
-                <label>Nom du voyage ou de l'événement</label>
+                <label for="edit-trip-title">Nom du voyage ou de l'événement</label>
                 <input type="text" id="edit-trip-title">
             </div>
             <div class="input-group">
-                <label>Type de séjour</label>
+                <label for="edit-trip-type">Type de séjour</label>
                 <select id="edit-trip-type">
                     <option value="Vacances">Vacances</option>
                     <option value="Week-end">Week-end</option>
@@ -547,7 +547,7 @@
                 </select>
             </div>
             <div class="input-group">
-                <label>Avec qui ?</label>
+                <label for="edit-trip-group">Avec qui ?</label>
                 <select id="edit-trip-group">
                     <option value="Solo">En solo</option>
                     <option value="Couple">En couple</option>
@@ -558,11 +558,11 @@
                 </select>
             </div>
             <div class="input-group">
-                <label>Date de départ</label>
+                <label for="edit-trip-start">Date de départ</label>
                 <input type="date" id="edit-trip-start">
             </div>
             <div class="input-group">
-                <label>Date de retour</label>
+                <label for="edit-trip-end">Date de retour</label>
                 <input type="date" id="edit-trip-end">
             </div>
             <div class="input-group trip-photo-group">
@@ -620,7 +620,7 @@
                 <button type="button" class="flight-lookup-submit" id="vol-flight-search" data-action="searchFlightByNumber"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Rechercher le vol</span></button>
                 <p class="flight-lookup-note">Les portes et comptoirs sont parfois publiés près du départ. Les sièges, le PNR et le billet viennent de ta réservation.</p>
                 <div id="vol-lookup-feedback" class="flight-lookup-feedback" role="status" aria-live="polite"></div>
-                <div id="vol-lookup-results" class="flight-lookup-results" aria-label="Résultats de la recherche"></div>
+                <div id="vol-lookup-results" class="flight-lookup-results" role="group" aria-label="Résultats de la recherche"></div>
             </section>
 
             <details class="flight-paste-details">
@@ -634,32 +634,32 @@
             </details>
 
             <div class="input-group">
-                <label>Type de vol</label>
+                <label for="vol-type">Type de vol</label>
                 <input type="text" id="vol-type" placeholder="Ex: Aller, Retour, Vol interne">
             </div>
             <div class="input-group">
-                <label>Compagnie Aérienne</label>
+                <label for="vol-compagnie">Compagnie Aérienne</label>
                 <input type="text" id="vol-compagnie">
             </div>
             <!-- Segment 1 -->
             <h4 class="section-title" style="margin-top: 15px; margin-bottom: 5px;">Segment 1 (Décollage)</h4>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label>Code</label>
+                    <label for="vol-dep">Code</label>
                     <input type="text" id="vol-dep">
                 </div>
                 <div class="input-group" style="flex: 2;">
-                    <label>Ville de départ</label>
+                    <label for="vol-dep-city">Ville de départ</label>
                     <input type="text" id="vol-dep-city">
                 </div>
             </div>
             <div class="input-group">
-                <label>Aéroport de départ</label>
+                <label for="vol-dep-airport">Aéroport de départ</label>
                 <input type="text" id="vol-dep-airport" placeholder="Nom de l'aéroport">
             </div>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label>Terminal</label>
+                    <label for="vol-dep-terminal">Terminal</label>
                     <input type="text" id="vol-dep-terminal">
                 </div>
                 <div class="input-group" style="flex: 1;">
@@ -670,17 +670,17 @@
                     </div>
                 </div>
                 <div class="input-group" style="flex: 1;">
-                    <label>Num Vol 1</label>
+                    <label for="vol-num-1">Num Vol 1</label>
                     <input type="text" id="vol-num-1">
                 </div>
             </div>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label>Porte d’embarquement</label>
+                    <label for="vol-dep-gate">Porte d’embarquement</label>
                     <input type="text" id="vol-dep-gate">
                 </div>
                 <div class="input-group" style="flex: 1;">
-                    <label>Comptoir d’enregistrement</label>
+                    <label for="vol-dep-checkin">Comptoir d’enregistrement</label>
                     <input type="text" id="vol-dep-checkin">
                 </div>
             </div>
@@ -689,11 +689,11 @@
             <h4 class="section-title" style="margin-top: 15px; margin-bottom: 5px;">Escale</h4>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label>Code Escale</label>
+                    <label for="vol-layover-code">Code Escale</label>
                     <input type="text" id="vol-layover-code">
                 </div>
                 <div class="input-group" style="flex: 2;">
-                    <label>Durée Escale</label>
+                    <label for="vol-layover-duration">Durée Escale</label>
                     <input type="text" id="vol-layover-duration">
                 </div>
             </div>
@@ -718,21 +718,21 @@
             <h4 class="section-title" style="margin-top: 15px; margin-bottom: 5px;">Segment 2 (Arrivée finale)</h4>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label>Code Arrivée</label>
+                    <label for="vol-arr">Code Arrivée</label>
                     <input type="text" id="vol-arr">
                 </div>
                 <div class="input-group" style="flex: 2;">
-                    <label>Ville Arrivée</label>
+                    <label for="vol-arr-city">Ville Arrivée</label>
                     <input type="text" id="vol-arr-city">
                 </div>
             </div>
             <div class="input-group">
-                <label>Aéroport d’arrivée</label>
+                <label for="vol-arr-airport">Aéroport d’arrivée</label>
                 <input type="text" id="vol-arr-airport" placeholder="Nom de l'aéroport">
             </div>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label>Terminal</label>
+                    <label for="vol-arr-terminal">Terminal</label>
                     <input type="text" id="vol-arr-terminal">
                 </div>
                 <div class="input-group" style="flex: 1;">
@@ -743,17 +743,17 @@
                     </div>
                 </div>
                 <div class="input-group" style="flex: 1;">
-                    <label>Num Vol 2</label>
+                    <label for="vol-num-2">Num Vol 2</label>
                     <input type="text" id="vol-num-2">
                 </div>
             </div>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label>Porte d’arrivée</label>
+                    <label for="vol-arr-gate">Porte d’arrivée</label>
                     <input type="text" id="vol-arr-gate">
                 </div>
                 <div class="input-group" style="flex: 1;">
-                    <label>Tapis à bagages</label>
+                    <label for="vol-arr-baggage">Tapis à bagages</label>
                     <input type="text" id="vol-arr-baggage">
                 </div>
             </div>
@@ -761,26 +761,26 @@
             <!-- Équipement & Privé -->
             <h4 class="section-title" style="margin-top: 15px; margin-bottom: 5px;">Détails & Infos Privées</h4>
             <div class="input-group">
-                <label>Appareil / Avion</label>
+                <label for="vol-aircraft">Appareil / Avion</label>
                 <input type="text" id="vol-aircraft" placeholder="Ex: Airbus A380 / A350">
             </div>
             <div class="input-group">
-                <label>Immatriculation de l’appareil</label>
+                <label for="vol-aircraft-registration">Immatriculation de l’appareil</label>
                 <input type="text" id="vol-aircraft-registration" placeholder="Ex. : F-GTXY">
             </div>
             <input type="hidden" id="vol-status">
             <input type="hidden" id="vol-status-updated">
             <input type="hidden" id="vol-data-quality">
             <div class="input-group">
-                <label>Numéro de Siège(s)</label>
+                <label for="vol-seats">Numéro de Siège(s)</label>
                 <input type="text" id="vol-seats" placeholder="Ex: 24A, 24B">
             </div>
             <div class="input-group">
-                <label>Référence de Réservation (PNR)</label>
+                <label for="vol-pnr">Référence de Réservation (PNR)</label>
                 <input type="text" id="vol-pnr" placeholder="Ex: XY7Z9B">
             </div>
             <div class="input-group">
-                <label>Lien du Billet Électronique</label>
+                <label for="vol-ticket-link">Lien du Billet Électronique</label>
                 <input type="text" id="vol-ticket-link" placeholder="Ex: https://...">
             </div>
             </div>
@@ -856,11 +856,11 @@
             <input type="hidden" id="billet-edit-id" value="">
 
             <div class="input-group">
-                <label>Lieu ou activité</label>
+                <label for="billet-nom">Lieu ou activité</label>
                 <input type="text" id="billet-nom" placeholder="Ex : musée, spectacle, excursion">
             </div>
             <div class="input-group">
-                <label>Adresse / lieu précis (facultatif)</label>
+                <label for="billet-lieu">Adresse / lieu précis (facultatif)</label>
                 <input type="text" id="billet-lieu" placeholder="Ex. : 12 rue de la Paix, Lisbonne">
             </div>
             <div class="input-group">
@@ -886,15 +886,15 @@
                 </select>
             </div>
             <div class="input-group">
-                <label>Référence / N° de confirmation</label>
+                <label for="billet-reference">Référence / N° de confirmation</label>
                 <input type="text" id="billet-reference" placeholder="Ex: ABC123456">
             </div>
             <div class="input-group">
-                <label>Lien du billet (e-mail, appli...)</label>
+                <label for="billet-lien">Lien du billet (e-mail, appli...)</label>
                 <input type="text" id="billet-lien" placeholder="https://...">
             </div>
             <div class="input-group">
-                <label>Notes</label>
+                <label for="billet-notes">Notes</label>
                 <textarea id="billet-notes" rows="2" placeholder="Ex: Fast Pass inclus, à retirer au guichet..."></textarea>
             </div>
 
@@ -914,7 +914,7 @@
             <input type="hidden" id="transport-edit-id" value="">
 
             <div class="input-group">
-                <label>Mode de transport</label>
+                <label for="transport-type">Mode de transport</label>
                 <select id="transport-type">
                     <option value="Train">Train</option>
                     <option value="Métro">Métro</option>
@@ -925,7 +925,7 @@
                 </select>
             </div>
             <div class="input-group">
-                <label>Nom ou référence (facultatif)</label>
+                <label for="transport-nom">Nom ou référence (facultatif)</label>
                 <input type="text" id="transport-nom" placeholder="Ex. : navette aéroport, métro, bus 42">
             </div>
             <div class="input-group">
@@ -938,7 +938,7 @@
 
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 2;">
-                    <label>Départ</label>
+                    <label for="transport-dep-gare">Départ</label>
                     <input type="text" id="transport-dep-gare" placeholder="Ex : adresse ou point de départ">
                 </div>
                 <div class="input-group" style="flex: 1;">
@@ -950,13 +950,13 @@
                 </div>
             </div>
             <div class="input-group">
-                <label>Quai, voie ou point de départ (facultatif)</label>
+                <label for="transport-dep-voie">Quai, voie ou point de départ (facultatif)</label>
                 <input type="text" id="transport-dep-voie" placeholder="Ex : quai 14, parking P2">
             </div>
 
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 2;">
-                    <label>Arrivée</label>
+                    <label for="transport-arr-gare">Arrivée</label>
                     <input type="text" id="transport-arr-gare" placeholder="Ex : adresse ou destination">
                 </div>
                 <div class="input-group" style="flex: 1;">
@@ -968,16 +968,16 @@
                 </div>
             </div>
             <div class="input-group">
-                <label>Voie / Quai d'arrivée</label>
+                <label for="transport-arr-voie">Voie / Quai d'arrivée</label>
                 <input type="text" id="transport-arr-voie" placeholder="Ex: Voie 20">
             </div>
 
             <div class="input-group">
-                <label>Siège / Voiture</label>
+                <label for="transport-siege">Siège / Voiture</label>
                 <input type="text" id="transport-siege" placeholder="Ex: Voiture 8, Siège 5A">
             </div>
             <div class="input-group">
-                <label>Notes</label>
+                <label for="transport-notes">Notes</label>
                 <textarea id="transport-notes" rows="2" placeholder="Ex. : billet à acheter, horaires à vérifier"></textarea>
             </div>
 
@@ -997,11 +997,11 @@
             <input type="hidden" id="prog-edit-id" value="">
             
             <div class="input-group">
-                <label>Destination ou lieu</label>
+                <label for="prog-ville">Destination ou lieu</label>
                 <input type="text" id="prog-ville" placeholder="Ex : Lisbonne, Alpes, chez des amis">
             </div>
             <div class="input-group">
-                <label>Hébergement ou adresse de référence</label>
+                <label for="prog-hotel">Hébergement ou adresse de référence</label>
                 <input type="text" id="prog-hotel" placeholder="Ex : hôtel, location, salle de réunion">
             </div>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
@@ -1022,7 +1022,7 @@
             </div>
 
             <div class="input-group">
-                <label>Lien Google Maps</label>
+                <label for="prog-maps">Lien Google Maps</label>
                 <input type="text" id="prog-maps" placeholder="Lien Maps ou coordonnées (ex: 34.9671, 135.7727)">
                 <p style="font-size:0.75rem; color: var(--text-muted); margin-top:6px;">⚠️ Un lien raccourci copié depuis l'appli (maps.app.goo.gl) ne permet pas de retrouver le point exact. Pour un pin précis : appui long sur le lieu dans Google Maps, puis tape les coordonnées affichées en bas pour les copier, et colle-les ici.</p>
             </div>
@@ -1050,13 +1050,13 @@
         <div class="modal-content">
             <h3 id="checklist-modal-heading">Ajouter un élément</h3>
             <div class="input-group">
-                <label>Associer à</label>
+                <label for="check-scope">Associer à</label>
                 <select id="check-scope" data-action="updateChecklistScopeVisibility" data-action-event="change">
                     <option value="voyage">🧳 Checklist du voyage</option>
                 </select>
             </div>
             <div class="input-group" id="check-cat-group">
-                <label>Catégorie</label>
+                <label for="check-cat">Catégorie</label>
                 <select id="check-cat">
                     <option value="ÉLECTRONIQUE">ÉLECTRONIQUE</option>
                     <option value="VÊTEMENTS">VÊTEMENTS</option>
@@ -1065,7 +1065,7 @@
                 </select>
             </div>
             <div class="input-group">
-                <label>Nom de l'élément</label>
+                <label for="check-text">Nom de l'élément</label>
                 <input type="text" id="check-text" placeholder="Ex. : chargeur, lunettes de soleil">
             </div>
             <div class="modal-buttons">
@@ -1081,15 +1081,15 @@
             <h3 id="budget-modal-title">Ajouter une dépense</h3>
             <input type="hidden" id="bud-edit-id" value="">
             <div class="input-group">
-                <label>Nom de la dépense</label>
+                <label for="bud-name">Nom de la dépense</label>
                 <input type="text" id="bud-name" placeholder="Ex. : musée, repas, transport">
             </div>
             <div class="input-group">
-                <label>Montant et devise</label>
+                <label for="bud-amount">Montant et devise</label>
                 <div class="budget-amount-row"><input type="number" id="bud-amount" placeholder="Ex : 212" min="0" step="any"><select id="bud-currency" aria-label="Devise de la dépense"></select></div>
             </div>
             <div class="input-group">
-                <label>Catégorie</label>
+                <label for="bud-cat">Catégorie</label>
                 <select id="bud-cat">
                     <option value="Transport">🚆 Transport</option>
                     <option value="Hébergement">🏨 Hébergement</option>
@@ -1100,18 +1100,18 @@
                 </select>
             </div>
             <div class="input-group">
-                <label>Payé par</label>
-                <div id="bud-payeurs-picker" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+                <label id="bud-payeurs-label">Payé par</label>
+                <div id="bud-payeurs-picker" role="group" aria-labelledby="bud-payeurs-label" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
                 <p id="bud-payeurs-hint" style="display:none; font-size:0.78rem; color:var(--text-muted); margin-top:6px;">Ajoute des prénoms dans le bloc « Qui participe aux dépenses ? » du Budget pour pouvoir les sélectionner ici.</p>
             </div>
             <div class="input-group">
-                <label>Partagé entre</label>
-                <div id="bud-beneficiaires-picker" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+                <label id="bud-beneficiaires-label">Partagé entre</label>
+                <div id="bud-beneficiaires-picker" role="group" aria-labelledby="bud-beneficiaires-label" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
                 <p class="budget-split-hint">Chaque personne reçoit 1 part par défaut. Mets 2 pour une part double, 0,5 pour une demi-part.</p>
                 <p id="bud-beneficiaires-hint" style="display:none; font-size:0.78rem; color:var(--text-muted); margin-top:6px;">Ajoute des participants dans le Budget pour répartir cette dépense.</p>
             </div>
             <div class="input-group">
-                <label>Moyen de paiement</label>
+                <label for="bud-methode">Moyen de paiement</label>
                 <select id="bud-methode">
                     <option value="">-- Non précisé --</option>
                     <option value="Carte bleue">💳 Carte bleue</option>
@@ -1136,11 +1136,11 @@
             <h3 id="info-modal-title">Ajouter une info utile</h3>
             <input type="hidden" id="info-edit-id" value="">
             <div class="input-group">
-                <label>Type d'information (Titre)</label>
+                <label for="info-title">Type d'information (Titre)</label>
                 <input type="text" id="info-title" placeholder="Ex. : adresse, billet ou idée à garder">
             </div>
             <div class="input-group">
-                <label>Détails / Description</label>
+                <label for="info-desc">Détails / Description</label>
                 <textarea id="info-desc" rows="3" placeholder="Ex : les adresses importantes…"></textarea>
             </div>
             <button type="button" class="modal-delete-button" id="info-delete" data-action="deleteFromEditModal" data-action-args='["infos"]' hidden><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Supprimer cette info</button>
@@ -1152,7 +1152,7 @@
     </div>
 
     <script src="js/flight-api-config.js"></script>
-    <script type="module" src="js/app.js?v=130"></script>
+    <script type="module" src="js/app.js?v=131"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
     <script src="js/pwa.js"></script>

@@ -992,3 +992,10 @@ html .input-group textarea:focus-visible {
     }
     body[data-page="accueil"] #page-accueil .hero-primary-cta { justify-self:start; margin-top:8px; }
 }
+
+/* F3 — Pastille des taux de change : orange quand les taux viennent du cache, rouge quand ils sont indisponibles
+   (js/currency.js écrit data-state). Même couche et sélecteurs plus précis que les règles vertes ci-dessus. */
+#page-budget .page-header .live-dot[data-state="cache"],
+html[data-theme] body[data-page] #page-budget > .page-header .live-dot[data-state="cache"] { background: var(--ep-warning-ink, #8A5A00) !important; }
+#page-budget .page-header .live-dot[data-state="error"],
+html[data-theme] body[data-page] #page-budget > .page-header .live-dot[data-state="error"] { background: var(--ep-danger, #C9302C) !important; }
