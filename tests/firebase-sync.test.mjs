@@ -54,6 +54,8 @@ globalThis.__syncTestHooks = {
     latestTimer() { return [...timers.keys()].at(-1); },
     save(data) { window.saveToCloud(data); },
     setWriteGate(gate) { firestoreSdk.writeGate = gate; },
+    // Hors ligne pour getDocFromServer (le vrai SDK la rejette avec « unavailable » quand le serveur est injoignable).
+    setServerReachable(reachable) { firestoreSdk.serverUnreachable = !reachable; },
     getCloudData(ownerUid) { return cloudDocuments.get('userTrips/' + ownerUid) || null; }
 };`;
 
@@ -69,6 +71,8 @@ globalThis.__syncTestHooks = {
     const tripSelect = { innerHTML: '', value: '', options: [] };
     const memberList = { innerHTML: '' };
     const memberStatus = { textContent: '' };
+    // Message de synchronisation montré à l’utilisateur (#cloud-sync-status, écrit par setStatus).
+    const syncStatus = { textContent: '', dataset: {} };
     const memberDocs = options.memberDocs || new Map();
     const deletedDocs = [];
     const windowListeners = new Map();
@@ -134,6 +138,11 @@ globalThis.__syncTestHooks = {
             const saved = cloudDocuments.get(ref.path);
             return { exists: () => !!saved, data: () => saved || {} };
         },
+        async getDocFromServer(ref) {
+            if (firestoreSdk.serverUnreachable) throw Object.assign(new Error('offline'), { code: 'unavailable' });
+            const saved = cloudDocuments.get(ref.path);
+            return { exists: () => !!saved, data: () => saved || {}, metadata: { hasPendingWrites: false, fromCache: false } };
+        },
         async setDocForTests() {}
     };
     const document = {
@@ -142,6 +151,7 @@ globalThis.__syncTestHooks = {
             if (id === 'cloud-trip-select') return tripSelect;
             if (id === 'cloud-members-list') return memberList;
             if (id === 'cloud-members-status') return memberStatus;
+            if (id === 'cloud-sync-status') return syncStatus;
             return null;
         },
         querySelector() { return null; }
@@ -204,6 +214,7 @@ globalThis.__syncTestHooks = {
     sandbox.__clearedTimers = clearedTimers;
     sandbox.__memberList = memberList;
     sandbox.__memberStatus = memberStatus;
+    sandbox.__syncStatus = syncStatus;
     sandbox.__tripSelect = tripSelect;
     sandbox.__dispatchedEvents = dispatchedEvents;
     sandbox.__deletedMemberDocs = deletedDocs;
@@ -475,7 +486,9 @@ test('B — une édition avant le snapshot initial reste locale et déclenche le
     assert.equal(JSON.parse(h.__localStorageMap.get('getready_pending_cloud_save_user-a_user-a')).data.tripTitle, 'Édition avant synchronisation');
 });
 
-test('C — une édition initiale reste associée au séjour A après le passage au séjour B', async () => {
+// D2 (corrigé à l’étape 2 du lot 0.5) : pendant le chargement de B, l’écran montre un séjour vide qui n’appartient à
+// aucun séjour. Une saisie faite dessus ne doit jamais remplacer le brouillon non envoyé de A.
+test('C — une saisie sur l’écran vide d’un séjour en chargement ne remplace pas le brouillon du séjour précédent', async () => {
     const h = await makeHarness();
     await h.__syncTestHooks.handleUserState({ uid: 'user-a', email: 'a@example.test' });
     h.window.appData = { tripTitle: 'Brouillon du séjour A' };
@@ -488,11 +501,12 @@ test('C — une édition initiale reste associée au séjour A après le passage
 
     assert.equal(h.window.appData.tripTitle, 'Séjour B distant');
     assert.equal(h.__writes.length, 0);
-    assert.equal(h.__syncTestHooks.getState().pendingCloudSaves.get('user-a:user-a')?.data.tripTitle, 'Autre édition pendant le chargement de B');
+    assert.equal(h.__syncTestHooks.getState().pendingCloudSaves.get('user-a:user-a')?.data.tripTitle, 'Brouillon du séjour A', 'le brouillon de A est intact');
+    assert.equal(JSON.parse(h.__localStorageMap.get('getready_pending_cloud_save_user-a_user-a')).data.tripTitle, 'Brouillon du séjour A', 'son journal aussi');
     assert.equal(h.__syncTestHooks.getState().pendingCloudSaves.has('user-a:owner-b'), false);
 });
 
-test('D — un snapshot local retardé ne réintroduit pas le brouillon après le choix distant', async () => {
+test('D — un instantané du serveur portant l’ancien brouillon ne le réintroduit pas après le choix distant', async () => {
     const h = await makeHarness();
     await connectAndReady(h, { uid: 'user-a', email: 'a@example.test' });
     const localEdit = { tripTitle: 'Ancien brouillon local' };
@@ -501,7 +515,8 @@ test('D — un snapshot local retardé ne réintroduit pas le brouillon après l
     h.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Version distante validée' });
     h.__syncTestHooks.loadRemoteData();
 
-    h.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Ancien brouillon local' }, true, false);
+    // Instantané du serveur (pas un écho local, que l’écoute ignore dès sa première ligne).
+    h.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Ancien brouillon local' }, true, false, 'legacy', FROM_SERVER);
     assert.equal(h.window.appData.tripTitle, 'Version distante validée');
     assert.equal(h.__syncTestHooks.getState().syncReady, true);
     assert.equal(h.__syncTestHooks.getCloudData('user-a').data.tripTitle, 'Version distante validée');
@@ -733,6 +748,12 @@ test('les outils de partage déplacés dans « Partager le séjour » restent br
 const USER_A = { uid: 'user-a', email: 'a@example.test' };
 const LOCAL_ECHO = { hasPendingWrites: true, fromCache: false };
 const FROM_SERVER = { hasPendingWrites: false, fromCache: false };
+// Écoute qui (re)démarre pendant qu’une écriture de cet appareil attend encore le serveur (retour sur un séjour,
+// reconnexion) : son premier instantané vient du cache et contient l’écriture en attente. Hors ligne, un document
+// jamais lu sur cet appareil est d’abord annoncé « inexistant », depuis le cache. Vérifié avec le vrai SDK 13.4.0,
+// réseau coupé (aucun serveur ni émulateur).
+const CACHE_WITH_PENDING_WRITE = { hasPendingWrites: true, fromCache: true };
+const FROM_CACHE = { hasPendingWrites: false, fromCache: true };
 
 function deferred() {
     let resolve;
@@ -774,6 +795,64 @@ function editLikeApp(harness, data) {
     return harness.__syncTestHooks.latestTimer();
 }
 
+// Vide les minuteurs, y compris ceux que leurs envois programment à leur tour.
+async function drainTimers(harness) {
+    for (let i = 0; i < 5 && harness.timers.size > 0; i++) {
+        await runPendingTimers(harness);
+        await flushMicrotasks();
+    }
+}
+
+// Instantané du serveur une fois ses réponses données : la dernière version du séjour qu’il a enregistrée.
+function emitServerVersion(harness) {
+    harness.__syncTestHooks.emitSnapshot('user-a', harness.__syncTestHooks.getCloudData('user-a').data, true, false, 'legacy', FROM_SERVER);
+}
+
+// Écritures du séjour historique de USER_A (sans la fiche owner), dans l’ordre d’envoi.
+function tripWrites(harness) {
+    return harness.__writes.filter(write => write.ref.path === 'userTrips/user-a').map(write => write.data.data);
+}
+
+const OWNER_RECORD_PATH = 'userTrips/user-a/members/user-a';
+
+// Règles réelles (M13) : le propriétaire ne peut pas réécrire sa fiche owner existante (setDoc = mise à jour refusée).
+function refuseOwnerRecordRewrite(harness) {
+    const sdk = harness.__fakeFirestore;
+    const setDoc = sdk.setDoc;
+    sdk.setDoc = async function (ref, data) {
+        if (ref.path.includes('/members/') && harness.__cloudDocuments.has(ref.path)) {
+            harness.__writes.push({ ref, data: structuredClone(data), refused: true });
+            throw permissionDenied();
+        }
+        return setDoc.call(this, ref, data);
+    };
+}
+
+// La lecture de la fiche owner par « Sauvegarder ce séjour sur Firebase » prend un aller-retour réseau : elle attend
+// `gate` (et échoue ensuite si `fails`). Pendant ce temps, l’écoute peut livrer des instantanés.
+function delayOwnerRecordRead(harness, gate, { fails = false } = {}) {
+    const sdk = harness.__fakeFirestore;
+    const getDoc = sdk.getDoc;
+    sdk.getDoc = async function (ref) {
+        if (ref.path === OWNER_RECORD_PATH) {
+            await gate;
+            if (fails) throw Object.assign(new Error('Failed to get document because the client is offline.'), { code: 'unavailable' });
+        }
+        return getDoc.call(this, ref);
+    };
+}
+
+// Mêmes données, clés de chaque objet dans un autre ordre (triées) : en production, Firestore renvoie les clés dans
+// son propre ordre (constaté sur le site en ligne le 06/12/2026 : contenu identique, texte différent). L’émulateur,
+// lui, garde l’ordre d’écriture : seule la simulation peut reproduire ce cas.
+function withSortedKeys(value) {
+    if (Array.isArray(value)) return value.map(withSortedKeys);
+    if (value && typeof value === 'object') {
+        return Object.fromEntries(Object.keys(value).sort().map(key => [key, withSortedKeys(value[key])]));
+    }
+    return value;
+}
+
 test('C2 — une écriture refusée par Firebase ne fait pas disparaître la modification', async () => {
     const h = await makeHarness();
     h.window.appData = { tripTitle: 'Version enregistrée' };
@@ -811,6 +890,7 @@ test('C2 — une écriture refusée par Firebase ne fait pas disparaître la mod
     // S’il portait une version écrite entre-temps par un autre membre (le SDK relit son cache, tenu à jour par
     // l’écoute), ce serait un vrai conflit : voir les tests « … si l’annulation porte la version d’un autre membre ».
     assert.equal(syncStates(h).at(-1), 'error', 'l’erreur reste affichée après le retour à la version du serveur');
+    assert.equal(h.__syncStatus.textContent, 'Firebase a refusé tes modifications. Elles sont gardées sur cet appareil.', 'le message du refus reste affiché');
     assert.equal(h.__syncTestHooks.getState().pendingCloudData, null, 'aucun faux choix « Deux versions… » après un refus');
 });
 
@@ -846,7 +926,7 @@ test('C2 — un refus est signalé même si une nouvelle saisie a été tapée e
     assert.notEqual(syncStates(h).at(-1), 'success', 'l’appli n’affiche pas « synchronisé » après un refus');
 });
 
-// Garde-fou (passe aujourd’hui) : il empêche une correction de C2 qui ignorerait tout instantané après un refus.
+// Garde-fou : il empêche une correction de C2 qui ignorerait tout instantané après un refus.
 // Au refus, le SDK relit le document depuis son cache, que l’écoute a tenu à jour : si un autre membre a écrit
 // pendant l’envoi refusé, l’instantané d’annulation porte SA version. L’ignorer, puis envoyer la saisie 2
 // (setDoc réécrit tout le document), effacerait sa modification sans bruit.
@@ -909,8 +989,11 @@ test('C2 — si le délai de 350 ms expire avant le refus, la modification refus
     const sending = h.__syncTestHooks.runTimer(editLikeApp(h, edit));
     await flushMicrotasks();
     h.__syncTestHooks.emitSnapshot('user-a', edit, true, false, 'legacy', LOCAL_ECHO);
+    // Juste après l’écho, aucun minuteur n’existe : l’écho est ignoré et l’envoi est en cours. Le réseau revient
+    // alors (événement « online ») : sans la garde save.sending, il programmerait un second envoi de la même version.
+    h.__syncTestHooks.dispatchOnline();
 
-    // Le serveur met plus de 350 ms à refuser : les minuteurs en attente expirent avant sa réponse.
+    // Le serveur met plus de 350 ms à refuser : un minuteur programmé entre-temps aurait expiré avant sa réponse.
     const expiredTimers = runPendingTimers(h);
     await flushMicrotasks();
     server.reject(permissionDenied());
@@ -927,6 +1010,134 @@ test('C2 — si le délai de 350 ms expire avant le refus, la modification refus
     }
 
     assert.equal(h.__writes.length, 1, 'la modification refusée n’est envoyée qu’une fois');
+});
+
+// Garde-fou : seul un refus définitif (droits, données invalides) bloque les nouveaux essais automatiques. Une erreur
+// passagère, elle, est réessayée au retour de la connexion (test « une sauvegarde échouée est réessayée… »).
+test('C2 — une modification refusée définitivement n’est pas renvoyée au retour de la connexion', async () => {
+    const h = await makeHarness();
+    h.window.appData = { tripTitle: 'Version enregistrée' };
+    await connectAndReady(h, USER_A);
+    const server = deferred();
+    h.__syncTestHooks.setWriteGate(server.promise);
+    const edit = { tripTitle: 'Modification refusée' };
+    const sending = h.__syncTestHooks.runTimer(editLikeApp(h, edit));
+    await flushMicrotasks();
+    h.__syncTestHooks.emitSnapshot('user-a', edit, true, false, 'legacy', LOCAL_ECHO);
+    server.reject(permissionDenied());
+    await sending;
+    h.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Version enregistrée' }, true, false, 'legacy', FROM_SERVER);
+    h.__syncTestHooks.setWriteGate(null);
+
+    h.__syncTestHooks.dispatchOnline();
+    await drainTimers(h);
+
+    assert.equal(h.__writes.length, 1, 'la version refusée n’est pas renvoyée');
+    assert.equal(syncStates(h).at(-1), 'error', 'le refus reste affiché');
+    assert.equal(pendingJournal(h).disposition, 'pending', 'la modification reste gardée sur l’appareil');
+});
+
+// Garde-fou : la fin de l’envoi de la saisie 1 relance la saisie suivante (finally de schedulePendingSave). Si
+// celle-ci est déjà en cours d’envoi, la garde save.sending empêche de la programmer une seconde fois.
+test('C2 — une saisie déjà en cours d’envoi n’est pas reprogrammée, et n’est envoyée qu’une fois si elle est refusée', async () => {
+    const h = await makeHarness();
+    h.window.appData = { tripTitle: 'Version enregistrée' };
+    await connectAndReady(h, USER_A);
+    const server = deferred();
+    h.__syncTestHooks.setWriteGate(server.promise);
+    const sending = h.__syncTestHooks.runTimer(editLikeApp(h, { tripTitle: 'Saisie 1' }));
+    await flushMicrotasks();
+    // Le délai de la saisie 2 expire avant la réponse du serveur : son écriture attend dans la file.
+    const sendingSecond = h.__syncTestHooks.runTimer(editLikeApp(h, { tripTitle: 'Saisie 2' }));
+    await flushMicrotasks();
+    const secondServer = deferred();
+    h.__syncTestHooks.setWriteGate(secondServer.promise);
+
+    server.resolve();
+    await sending;
+    await flushMicrotasks();
+    assert.equal(h.timers.size, 0, 'rien n’est reprogrammé pendant l’envoi de la saisie 2');
+    secondServer.reject(permissionDenied());
+    await sendingSecond;
+    h.__syncTestHooks.setWriteGate(null);
+    await drainTimers(h);
+
+    assert.deepEqual(tripWrites(h).map(data => data.tripTitle), ['Saisie 1', 'Saisie 2'], 'la saisie 2 refusée n’est envoyée qu’une fois');
+});
+
+// La saisie 1 est acceptée, mais sa confirmation est masquée par l’écho de la saisie 2 (partie juste derrière) ; un
+// autre membre revient alors exactement à la version de départ, puis la saisie 2 est refusée. Le contenu ne dit pas
+// qui a écrit : cette version, déjà vue, est un vrai changement de l’autre membre.
+test('C2 — après un refus, si un autre membre est revenu exactement à une version déjà vue, le conflit est proposé', async () => {
+    const h = await makeHarness();
+    const initial = { tripTitle: 'Séjour', checklist: ['Passeport'] };
+    h.window.appData = structuredClone(initial);
+    await connectAndReady(h, USER_A);
+    const firstServer = deferred();
+    h.__syncTestHooks.setWriteGate(firstServer.promise);
+
+    const firstInput = { tripTitle: 'Séjour', checklist: ['Passeport', 'Visa'] };
+    const sendingFirst = h.__syncTestHooks.runTimer(editLikeApp(h, firstInput));
+    await flushMicrotasks();
+    h.__syncTestHooks.emitSnapshot('user-a', firstInput, true, false, 'legacy', LOCAL_ECHO);
+    // Le délai de la saisie 2 expire avant la réponse du serveur : son écriture attend dans la file.
+    const secondInput = { tripTitle: 'Séjour', checklist: ['Passeport', 'Visa'], notes: 'refusée par les règles' };
+    const sendingSecond = h.__syncTestHooks.runTimer(editLikeApp(h, secondInput));
+    const secondServer = deferred();
+    h.__syncTestHooks.setWriteGate(secondServer.promise);
+
+    // Le serveur accepte la saisie 1 ; setDoc(saisie 2) part aussitôt et son écho masque la confirmation de la saisie 1.
+    firstServer.resolve();
+    await sendingFirst;
+    await flushMicrotasks();
+    assert.equal(h.__writes.length, 2, 'la saisie 2 part dès la réponse à la saisie 1');
+    h.__syncTestHooks.emitSnapshot('user-a', secondInput, true, false, 'legacy', LOCAL_ECHO);
+
+    // Pendant l’envoi de la saisie 2, un autre membre retire « Visa » : le séjour redevient exactement la version de départ.
+    h.__cloudDocuments.set('userTrips/user-a', { data: structuredClone(initial) });
+    secondServer.reject(permissionDenied());
+    await sendingSecond;
+    // Annulation : le SDK revient à la version du serveur, celle de l’autre membre.
+    h.__syncTestHooks.emitSnapshot('user-a', initial, true, false, 'legacy', FROM_SERVER);
+    h.__syncTestHooks.setWriteGate(null);
+
+    assert.deepEqual(h.window.appData, secondInput, 'la saisie refusée reste affichée');
+    assert.deepEqual(h.__syncTestHooks.getState().pendingCloudData?.data, initial, 'le changement de l’autre membre est proposé comme conflit');
+    await drainTimers(h);
+    assert.equal(h.__writes.length, 2, 'rien n’écrase la version de l’autre membre');
+});
+
+test('C2 — aller-retour de séjour pendant un envoi refusé : le refus reste affiché, sans faux « Deux versions… » ni nouvel envoi', async () => {
+    const h = await makeHarness();
+    h.window.appData = { tripTitle: 'Version enregistrée' };
+    await connectAndReady(h, USER_A);
+    const server = deferred();
+    h.__syncTestHooks.setWriteGate(server.promise);
+    const edit = { tripTitle: 'Modification refusée' };
+    const sending = h.__syncTestHooks.runTimer(editLikeApp(h, edit));
+    await flushMicrotasks();
+    h.__syncTestHooks.emitSnapshot('user-a', edit, true, false, 'legacy', LOCAL_ECHO);
+
+    // Pendant l’envoi, l’utilisateur ouvre un autre séjour, puis revient.
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    h.__syncTestHooks.emitSnapshot('owner-b', { tripTitle: 'Séjour B' }, true, true, 'legacy', FROM_SERVER);
+    await h.__syncTestHooks.changeActiveTrip('user-a');
+    assert.deepEqual(h.window.appData, edit, 'la modification est réaffichée au retour');
+    h.__syncTestHooks.emitSnapshot('user-a', edit, true, false, 'legacy', CACHE_WITH_PENDING_WRITE);
+
+    // Le serveur refuse, puis le SDK revient à sa version.
+    server.reject(permissionDenied());
+    await sending;
+    h.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Version enregistrée' }, true, false, 'legacy', FROM_SERVER);
+    h.__syncTestHooks.setWriteGate(null);
+    await drainTimers(h);
+
+    assert.deepEqual(h.window.appData, edit, 'la modification refusée reste affichée');
+    assert.equal(pendingJournal(h).disposition, 'pending', 'elle reste à synchroniser');
+    assert.equal(syncStates(h).at(-1), 'error', 'le refus reste affiché');
+    assert.equal(h.__syncStatus.textContent, 'Firebase a refusé tes modifications. Elles sont gardées sur cet appareil.');
+    assert.equal(h.__syncTestHooks.getState().pendingCloudData, null, 'aucun faux choix « Deux versions… »');
+    assert.equal(tripWrites(h).length, 1, 'la modification refusée n’est pas renvoyée');
 });
 
 test('M11 — après la reprise d’un brouillon, la modification d’un autre membre ne crée pas de faux conflit', async () => {
@@ -1105,6 +1316,339 @@ test('M11 — un vrai changement d’un autre membre juste après la confirmatio
     assert.equal(h.__syncTestHooks.getCloudData('user-a').data.tripTitle, fromOtherMember.tripTitle, 'le serveur garde la version de l’autre membre');
 });
 
+// Retour sur un séjour pendant qu’une écriture attend le serveur (réseau lent ou coupé) : la nouvelle écoute reçoit
+// d’abord son cache, avec l’écriture en attente. Quand le serveur répond, c’est la saisie 1 de cet appareil qu’il
+// confirme : rien de nouveau, la saisie faite entre-temps part sans question.
+test('M11 — retour sur un séjour pendant un envoi, puis saisie : aucune question, la saisie part ensuite', async () => {
+    for (const tripBLoaded of [true, false]) {
+        const variant = tripBLoaded ? 'séjour B chargé' : 'séjour B encore vide (hors ligne)';
+        const h = await makeHarness();
+        h.window.appData = { tripTitle: 'Version enregistrée' };
+        await connectAndReady(h, USER_A);
+        const server = deferred();
+        h.__syncTestHooks.setWriteGate(server.promise);
+        const firstInput = { tripTitle: 'Saisie 1 en attente du serveur' };
+        const sending = h.__syncTestHooks.runTimer(editLikeApp(h, firstInput));
+        await flushMicrotasks();
+        h.__syncTestHooks.emitSnapshot('user-a', firstInput, true, false, 'legacy', LOCAL_ECHO);
+
+        // L’utilisateur ouvre un autre de ses séjours, puis revient.
+        await h.__syncTestHooks.changeActiveTrip('user-a', 'trip-b');
+        if (tripBLoaded) h.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Séjour B' }, true, true, 'trip-b', FROM_SERVER);
+        else h.__syncTestHooks.emitSnapshot('user-a', null, false, false, 'trip-b', FROM_CACHE);
+        await h.__syncTestHooks.changeActiveTrip('user-a');
+        assert.deepEqual(h.window.appData, firstInput, `${variant} : la saisie 1 est réaffichée au retour`);
+        const statesAfterReturn = syncStates(h).length;
+        h.__syncTestHooks.emitSnapshot('user-a', firstInput, true, false, 'legacy', CACHE_WITH_PENDING_WRITE);
+
+        // Saisie 2 pendant l’attente, faite à partir de l’écran ; le délai de 350 ms s’écoule (sans attendre la fin
+        // d’un envoi qu’il lancerait : il attendrait lui-même la réponse à la saisie 1).
+        const secondInput = { ...h.window.appData, notes: 'Saisie 2 après le retour' };
+        editLikeApp(h, secondInput);
+        const expiredTimers = runPendingTimers(h);
+        await flushMicrotasks();
+
+        // Le réseau revient : le serveur accepte la saisie 1, puis la confirme.
+        server.resolve();
+        await sending;
+        await expiredTimers;
+        await flushMicrotasks();
+        h.__syncTestHooks.setWriteGate(null);
+        emitServerVersion(h);
+        assert.equal(h.__syncTestHooks.getState().pendingCloudData, null, `${variant} : aucune question face à sa propre saisie 1`);
+        assert.equal(h.__syncTestHooks.getState().syncReady, true, `${variant} : la synchronisation reprend`);
+
+        // La saisie 2 part ensuite, puis le serveur la confirme.
+        await drainTimers(h);
+        emitServerVersion(h);
+        assert.deepEqual(tripWrites(h), [firstInput, secondInput], `${variant} : la saisie 2 est envoyée une fois, après la saisie 1`);
+        assert.equal(syncStates(h).slice(statesAfterReturn).includes('pending'), false, `${variant} : aucun choix « Deux versions… », même bref`);
+        assert.equal(pendingJournal(h).disposition, 'synced', `${variant} : la saisie 2 est réglée`);
+        assert.equal(syncStates(h).at(-1), 'success', `${variant} : l’appli annonce « synchronisé »`);
+    }
+});
+
+test('M11 — séjour encore vide puis retour pendant un envoi : le brouillon est réaffiché, la saisie suivante n’envoie jamais de données neutres', async () => {
+    const h = await makeHarness();
+    h.window.appData = { tripTitle: 'Version enregistrée' };
+    await connectAndReady(h, USER_A);
+    const server = deferred();
+    h.__syncTestHooks.setWriteGate(server.promise);
+    const firstInput = { tripTitle: 'Saisie 1 envoyée hors ligne', checklist: ['Passeport'] };
+    const sending = h.__syncTestHooks.runTimer(editLikeApp(h, firstInput));
+    await flushMicrotasks();
+    h.__syncTestHooks.emitSnapshot('user-a', firstInput, true, false, 'legacy', LOCAL_ECHO);
+
+    // Hors ligne, l’utilisateur ouvre un séjour B jamais ouvert sur cet appareil : l’écran montre un séjour vide.
+    await h.__syncTestHooks.changeActiveTrip('user-a', 'trip-b');
+    h.__syncTestHooks.emitSnapshot('user-a', null, false, false, 'trip-b', FROM_CACHE);
+    assert.equal(h.window.appData.tripTitle, 'Données neutres');
+    // De retour sur A, l’écran doit montrer le brouillon de A : la saisie suivante part de ce qui est affiché.
+    await h.__syncTestHooks.changeActiveTrip('user-a');
+    assert.deepEqual(h.window.appData, firstInput, 'au retour sur A, le brouillon de A est affiché');
+    h.__syncTestHooks.emitSnapshot('user-a', firstInput, true, false, 'legacy', CACHE_WITH_PENDING_WRITE);
+
+    // Le réseau revient : le serveur accepte la saisie 1 et la confirme.
+    server.resolve();
+    await sending;
+    await flushMicrotasks();
+    h.__syncTestHooks.setWriteGate(null);
+    emitServerVersion(h);
+    assert.equal(h.__syncTestHooks.getState().pendingCloudData, null, 'aucune question');
+    assert.equal(syncStates(h).at(-1), 'success', 'le séjour est synchronisé');
+
+    // L’utilisateur modifie ce qu’il voit (saveToLocalStorage de js/app.js envoie tout le séjour affiché).
+    const edited = { ...h.window.appData, notes: 'ajout après le retour du réseau' };
+    await h.__syncTestHooks.runTimer(editLikeApp(h, edited));
+    assert.deepEqual(h.__syncTestHooks.getCloudData('user-a').data, edited, 'le serveur reçoit le séjour A modifié');
+    assert.equal(h.__writes.some(write => write.data.data?.tripTitle === 'Données neutres'), false, 'aucune écriture ne porte les données neutres');
+});
+
+test('M11 — déconnexion puis reconnexion du même compte pendant un envoi, puis saisie : aucune question', async () => {
+    // Fiche owner déjà présente : sinon loadMemberships() la crée à la reconnexion et attend la réponse du serveur.
+    const h = await makeHarness({ cloudDocuments: new Map([[OWNER_RECORD_PATH, { uid: 'user-a', ownerUid: 'user-a', role: 'owner' }]]) });
+    h.window.appData = { tripTitle: 'Version enregistrée' };
+    await connectAndReady(h, USER_A);
+    const server = deferred();
+    h.__syncTestHooks.setWriteGate(server.promise);
+    const firstInput = { tripTitle: 'Saisie 1 en attente du serveur' };
+    const sending = h.__syncTestHooks.runTimer(editLikeApp(h, firstInput));
+    await flushMicrotasks();
+    h.__syncTestHooks.emitSnapshot('user-a', firstInput, true, false, 'legacy', LOCAL_ECHO);
+
+    await h.__syncTestHooks.handleUserState(null);
+    await h.__syncTestHooks.handleUserState(USER_A);
+    // Le SDK garde les écritures en attente de chaque compte et les réapplique quand ce compte revient.
+    h.__syncTestHooks.emitSnapshot('user-a', firstInput, true, false, 'legacy', CACHE_WITH_PENDING_WRITE);
+    // Saisie 2 pendant l’attente ; le délai de 350 ms s’écoule (sans attendre la fin d’un envoi qu’il lancerait).
+    const secondInput = { tripTitle: 'Saisie 2 après la reconnexion' };
+    editLikeApp(h, secondInput);
+    const expiredTimers = runPendingTimers(h);
+    await flushMicrotasks();
+
+    server.resolve();
+    await sending;
+    await expiredTimers;
+    await flushMicrotasks();
+    h.__syncTestHooks.setWriteGate(null);
+    emitServerVersion(h);
+    assert.deepEqual(h.window.appData, secondInput, 'la saisie 2 reste affichée');
+    assert.equal(h.__syncTestHooks.getState().pendingCloudData, null, 'aucune question face à sa propre saisie 1');
+
+    await drainTimers(h);
+    emitServerVersion(h);
+    assert.deepEqual(tripWrites(h), [firstInput, secondInput], 'la saisie 2 part ensuite');
+    assert.equal(syncStates(h).at(-1), 'success');
+});
+
+// Garde-fou : la « dernière version connue du serveur » est oubliée quand un choix est proposé. Sinon, au retour sur
+// le séjour, le premier instantané (la version proposée, inchangée) passerait pour « rien de nouveau », et la
+// version de l’appareil partirait sans que l’utilisateur ait choisi.
+test('M11 — un choix non tranché n’est pas réglé par un aller-retour de séjour : il est reproposé, rien n’est envoyé', async () => {
+    const serverVersion = { tripTitle: 'Version d’un autre membre' };
+    for (const choice of ['Deux versions…', 'Choisis la version…']) {
+        let h;
+        if (choice === 'Deux versions…') {
+            // Une modification locale attend quand la version d’un autre membre arrive.
+            h = await makeHarness();
+            h.window.appData = { tripTitle: 'Version enregistrée' };
+            await connectAndReady(h, USER_A);
+            editLikeApp(h, { tripTitle: 'Brouillon local' });
+            h.__syncTestHooks.emitSnapshot('user-a', serverVersion, true, true, 'legacy', FROM_SERVER);
+        } else {
+            // Au premier instantané, le séjour de l’appareil et celui du serveur diffèrent ; l’utilisateur continue à
+            // modifier son séjour sans avoir choisi.
+            h = await makeHarness({ cloudDocuments: new Map([['userTrips/user-a', { ownerUid: 'user-a', data: structuredClone(serverVersion) }]]) });
+            h.window.appData = { tripTitle: 'Version de cet appareil' };
+            await h.__syncTestHooks.handleUserState(USER_A);
+            h.__syncTestHooks.emitSnapshot('user-a', serverVersion, true, false, 'legacy', FROM_SERVER);
+            editLikeApp(h, { tripTitle: 'Version de cet appareil, modifiée pendant le choix' });
+        }
+        assert.deepEqual(h.__syncTestHooks.getState().pendingCloudData?.data, serverVersion, `${choice} : le choix est proposé`);
+
+        // L’utilisateur ouvre un autre séjour sans avoir choisi, puis revient : le serveur n’a pas changé.
+        await h.__syncTestHooks.changeActiveTrip('owner-b');
+        h.__syncTestHooks.emitSnapshot('owner-b', { tripTitle: 'Séjour B' }, true, true, 'legacy', FROM_SERVER);
+        await h.__syncTestHooks.changeActiveTrip('user-a');
+        h.__syncTestHooks.emitSnapshot('user-a', serverVersion, true, false, 'legacy', FROM_SERVER);
+        await drainTimers(h);
+
+        assert.deepEqual(h.__syncTestHooks.getState().pendingCloudData?.data, serverVersion, `${choice} : le choix est reproposé`);
+        assert.equal(tripWrites(h).length, 0, `${choice} : rien n’est envoyé sans choix`);
+        assert.deepEqual(h.__syncTestHooks.getCloudData('user-a').data, serverVersion, `${choice} : la version du serveur reste intacte`);
+    }
+});
+
+// Garde-fou (D2) : une saisie faite sur l’écran vide affiché pendant le chargement d’un autre séjour n’est rattachée
+// à aucun séjour. Au retour sur A, rien n’est envoyé, aucune question n’est posée et A reste intact.
+test('M11 — une saisie sur l’écran vide pendant le chargement d’un autre séjour n’est rattachée à aucun séjour', async () => {
+    const savedTrip = { tripTitle: 'Séjour A enregistré', checklist: ['Passeport'] };
+    const h = await makeHarness();
+    h.window.appData = structuredClone(savedTrip);
+    await connectAndReady(h, USER_A);
+
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    assert.equal(h.window.appData.tripTitle, 'Données neutres');
+    editLikeApp(h, { ...h.window.appData, notes: 'saisie pendant le chargement de B' });
+    assert.equal(h.__syncTestHooks.getState().pendingCloudSaves.size, 0, 'aucun brouillon n’est créé');
+    h.__syncTestHooks.emitSnapshot('owner-b', { tripTitle: 'Séjour B' }, true, true, 'legacy', FROM_SERVER);
+
+    await h.__syncTestHooks.changeActiveTrip('user-a');
+    h.__syncTestHooks.emitSnapshot('user-a', savedTrip, true, false, 'legacy', FROM_SERVER);
+    await drainTimers(h);
+
+    assert.deepEqual(h.window.appData, savedTrip, 'le séjour A est réaffiché tel qu’enregistré');
+    assert.equal(h.__syncTestHooks.getState().pendingCloudData, null, 'aucune question');
+    assert.equal(tripWrites(h).length, 0, 'rien n’est envoyé');
+    assert.deepEqual(h.__syncTestHooks.getCloudData('user-a').data, savedTrip, 'le séjour A reste intact sur le serveur');
+});
+
+// Le contenu ne dit pas qui a écrit : un autre membre qui revient exactement à une version que cet appareil a
+// envoyée plus tôt fait un vrai changement. Il doit être proposé, et la saisie suivante ne doit pas l’écraser.
+test('M11 — un autre membre décoche ce que l’on vient de cocher : son changement est proposé, rien n’est écrasé', async () => {
+    const h = await makeHarness();
+    const item = (id, checked) => ({ id, categorie: 'Documents', texte: `Objet ${id}`, checked });
+    const initial = { tripTitle: 'Séjour', checklist: [item(1, false), item(2, false), item(3, false)] };
+    const checkedOne = { tripTitle: 'Séjour', checklist: [item(1, true), item(2, false), item(3, false)] };
+    const checkedTwo = { tripTitle: 'Séjour', checklist: [item(1, true), item(2, true), item(3, false)] };
+    const checkedThree = { tripTitle: 'Séjour', checklist: [item(1, true), item(2, true), item(3, true)] };
+    h.window.appData = structuredClone(initial);
+    await connectAndReady(h, USER_A);
+
+    // L’utilisateur coche l’objet 1 (envoyé), puis l’objet 2 pendant l’envoi : le serveur confirme l’objet 1.
+    const firstServer = deferred();
+    h.__syncTestHooks.setWriteGate(firstServer.promise);
+    const sendingFirst = h.__syncTestHooks.runTimer(editLikeApp(h, checkedOne));
+    await flushMicrotasks();
+    h.__syncTestHooks.emitSnapshot('user-a', checkedOne, true, false, 'legacy', LOCAL_ECHO);
+    editLikeApp(h, checkedTwo);
+    firstServer.resolve();
+    await sendingFirst;
+    await flushMicrotasks();
+    h.__syncTestHooks.emitSnapshot('user-a', checkedOne, true, true, 'legacy', FROM_SERVER);
+
+    // L’objet 2 part ; l’utilisateur coche l’objet 3 pendant l’envoi : le serveur confirme l’objet 2.
+    const secondServer = deferred();
+    h.__syncTestHooks.setWriteGate(secondServer.promise);
+    const sendingSecond = h.__syncTestHooks.runTimer(h.__syncTestHooks.latestTimer());
+    await flushMicrotasks();
+    h.__syncTestHooks.emitSnapshot('user-a', checkedTwo, true, false, 'legacy', LOCAL_ECHO);
+    editLikeApp(h, checkedThree);
+    secondServer.resolve();
+    await sendingSecond;
+    await flushMicrotasks();
+    h.__syncTestHooks.setWriteGate(null);
+    h.__syncTestHooks.emitSnapshot('user-a', checkedTwo, true, true, 'legacy', FROM_SERVER);
+    assert.equal(h.__syncTestHooks.getState().pendingCloudData, null, 'ses propres confirmations ne créent pas de conflit');
+
+    // Un autre membre, qui voit l’objet 2 coché, le décoche : le séjour redevient exactement la version « objet 1 coché ».
+    h.__syncTestHooks.emitSnapshot('user-a', structuredClone(checkedOne), true, true, 'legacy', FROM_SERVER);
+    assert.deepEqual(h.__syncTestHooks.getState().pendingCloudData?.data, checkedOne, 'le changement de l’autre membre est proposé comme conflit');
+    assert.deepEqual(h.window.appData, checkedThree, 'la saisie de l’utilisateur reste affichée');
+    await drainTimers(h);
+    assert.equal(tripWrites(h).length, 2, 'la saisie suivante n’écrase pas le changement de l’autre membre');
+    assert.deepEqual(h.__syncTestHooks.getCloudData('user-a').data, checkedOne);
+});
+
+test('M11 — après « Charger le séjour depuis le cloud », l’« Annuler » d’un autre membre est proposé et n’est pas écrasé', async () => {
+    const h = await makeHarness();
+    const base = { tripTitle: 'Lisbonne', tripStart: '2027-05-01', tripEnd: '2027-05-05' };
+    h.window.appData = { ...base };
+    await connectAndReady(h, USER_A);
+    const server = deferred();
+    h.__syncTestHooks.setWriteGate(server.promise);
+
+    // Saisie 1 envoyée, saisie 2 tapée avant la réponse du serveur : la confirmation de la saisie 1 est la sienne.
+    const firstInput = { ...base, tripTitle: 'Lisbonne en mai' };
+    const sending = h.__syncTestHooks.runTimer(editLikeApp(h, firstInput));
+    await flushMicrotasks();
+    h.__syncTestHooks.emitSnapshot('user-a', firstInput, true, false, 'legacy', LOCAL_ECHO);
+    editLikeApp(h, { ...firstInput, tripTitle: 'Lisbonne en mai, avec Éléa' });
+    server.resolve();
+    await sending;
+    h.__syncTestHooks.setWriteGate(null);
+    h.__syncTestHooks.emitSnapshot('user-a', firstInput, true, true, 'legacy', FROM_SERVER);
+    assert.equal(h.__syncTestHooks.getState().pendingCloudData, null, 'sa propre confirmation ne crée pas de conflit');
+
+    // Un autre membre décale les dates : vrai conflit ; l’utilisateur garde la version du cloud.
+    const fromOtherMember = { ...firstInput, tripStart: '2027-05-02', tripEnd: '2027-05-06' };
+    h.__syncTestHooks.emitSnapshot('user-a', fromOtherMember, true, true, 'legacy', FROM_SERVER);
+    assert.deepEqual(h.__syncTestHooks.getState().pendingCloudData?.data, fromOtherMember, 'le conflit avec l’autre membre est proposé');
+    h.__syncTestHooks.loadRemoteData();
+    assert.deepEqual(h.window.appData, fromOtherMember, 'la version du cloud est chargée');
+
+    // L’utilisateur retouche le titre (envoi prévu dans 350 ms)… pendant que l’autre membre clique « Annuler » : le
+    // séjour redevient exactement la saisie 1, une version que cet appareil a envoyée plus tôt.
+    const retouchTimer = editLikeApp(h, { ...fromOtherMember, tripTitle: 'Lisbonne en mai (retouché)' });
+    h.__syncTestHooks.emitSnapshot('user-a', firstInput, true, true, 'legacy', FROM_SERVER);
+    assert.deepEqual(h.__syncTestHooks.getState().pendingCloudData?.data, firstInput, 'l’« Annuler » de l’autre membre est proposé comme conflit');
+
+    await h.__syncTestHooks.runTimer(retouchTimer);
+    await flushMicrotasks();
+    assert.deepEqual(h.__syncTestHooks.getCloudData('user-a').data, firstInput, 'l’« Annuler » de l’autre membre n’est pas écrasé');
+});
+
+test('M11 — mêmes données, clés dans un autre ordre : aucune question au rechargement, aucun faux conflit pendant une saisie rapide', async () => {
+    // 1) Le séjour est synchronisé, puis la page est rechargée : la copie locale du séjour est reprise.
+    const first = await makeHarness();
+    first.window.appData = { tripTitle: 'Séjour' };
+    await connectAndReady(first, USER_A);
+    const trip = { tripTitle: 'Lisbonne', tripStart: '2027-05-01', checklist: [{ id: 1, texte: 'Passeport', categorie: 'Papiers', checked: false }] };
+    await first.__syncTestHooks.runTimer(editLikeApp(first, trip));
+    assert.equal(pendingJournal(first).disposition, 'synced');
+
+    const second = await makeHarness({ storage: first.__localStorageMap });
+    second.window.appData = JSON.parse(first.__localStorageMap.get('voyage_data'));
+    await second.__syncTestHooks.handleUserState(USER_A);
+    const fromServer = withSortedKeys(trip);
+    assert.notEqual(JSON.stringify(fromServer), JSON.stringify(second.window.appData), 'même contenu, texte différent');
+    second.__syncTestHooks.emitSnapshot('user-a', fromServer, true, true, 'legacy', FROM_SERVER);
+    assert.equal(second.__syncTestHooks.getState().pendingCloudData, null, 'aucun « Choisis la version à conserver » au rechargement');
+    assert.equal(second.__syncTestHooks.getState().syncReady, true);
+    assert.equal(syncStates(second).at(-1), 'success');
+
+    // 2) Saisie rapide : la saisie 2 est tapée avant la réponse du serveur à la saisie 1.
+    const server = deferred();
+    second.__syncTestHooks.setWriteGate(server.promise);
+    const firstInput = { ...trip, checklist: [{ ...trip.checklist[0], checked: true }] };
+    const sending = second.__syncTestHooks.runTimer(editLikeApp(second, firstInput));
+    await flushMicrotasks();
+    second.__syncTestHooks.emitSnapshot('user-a', firstInput, true, false, 'legacy', LOCAL_ECHO);
+    const secondInput = { ...firstInput, tripEnd: '2027-05-05' };
+    editLikeApp(second, secondInput);
+    server.resolve();
+    await sending;
+    second.__syncTestHooks.setWriteGate(null);
+    second.__syncTestHooks.emitSnapshot('user-a', withSortedKeys(firstInput), true, true, 'legacy', FROM_SERVER);
+    assert.equal(second.__syncTestHooks.getState().pendingCloudData, null, 'aucun faux conflit entre ses propres saisies');
+    assert.equal(second.__syncTestHooks.getState().syncReady, true);
+
+    // La saisie 2 part, puis le serveur la confirme, clés triées : tout est réglé.
+    await drainTimers(second);
+    second.__syncTestHooks.emitSnapshot('user-a', withSortedKeys(secondInput), true, true, 'legacy', FROM_SERVER);
+    assert.deepEqual(second.window.appData, secondInput, 'la saisie 2 reste affichée');
+    assert.equal(pendingJournal(second).disposition, 'synced');
+    assert.equal(syncStates(second).at(-1), 'success');
+});
+
+test('M11 — au redémarrage, un brouillon que le serveur a déjà, renvoyé avec les clés dans un autre ordre, est réglé sans question', async () => {
+    // L’onglet est fermé avant la réponse du serveur : le journal du brouillon est resté « pending ».
+    const first = await makeHarness();
+    first.window.appData = { tripTitle: 'Séjour', checklist: [] };
+    await connectAndReady(first, USER_A);
+    const draft = { tripTitle: 'Séjour', checklist: [{ id: 1, categorie: 'PAPIERS', texte: 'Passeport', checked: false }] };
+    editLikeApp(first, draft);
+
+    const second = await makeHarness({ storage: first.__localStorageMap });
+    await second.__syncTestHooks.handleUserState(USER_A);
+    second.__syncTestHooks.emitSnapshot('user-a', withSortedKeys(draft), true, true, 'legacy', FROM_SERVER);
+
+    assert.equal(second.__syncTestHooks.getState().pendingCloudData, null, 'aucun choix « Deux versions… » au démarrage');
+    assert.equal(second.__syncTestHooks.getState().pendingCloudSaves.has('user-a:user-a'), false, 'le brouillon est réglé');
+    assert.equal(pendingJournal(second).disposition, 'synced');
+    assert.equal(syncStates(second).at(-1), 'success');
+});
+
 // ——— Lot 0.5 · M13 : « Sauvegarder ce séjour sur Firebase » ———
 // Les règles refusent de réécrire la fiche owner (mise à jour) : uploadLocalData() ne doit la créer que si elle
 // manque, sinon l’appli affichait « Firebase refuse l’accès » alors que le séjour était bien enregistré.
@@ -1135,4 +1679,577 @@ test('M13 — l’envoi du séjour crée la fiche owner quand elle manque', asyn
     assert.deepEqual(h.__writes.map(write => write.ref.path), ['userTrips/user-a', 'userTrips/user-a/members/user-a']);
     assert.equal(h.__writes[1].data.role, 'owner');
     assert.equal(syncStates(h).at(-1), 'success');
+});
+
+test('M13 — si la lecture de la fiche owner échoue, le séjour est sauvegardé et la synchronisation continue', async () => {
+    const h = await makeHarness({ cloudDocuments: new Map([
+        ['userTrips/user-a', { ownerUid: 'user-a', tripId: 'legacy', data: { tripTitle: 'Version du serveur' } }],
+        [OWNER_RECORD_PATH, { uid: 'user-a', ownerUid: 'user-a', role: 'owner' }]
+    ]) });
+    refuseOwnerRecordRewrite(h);
+    h.window.appData = { tripTitle: 'Version de cet appareil' };
+    await h.__syncTestHooks.handleUserState(USER_A);
+    h.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Version du serveur' }, true, false, 'legacy', FROM_SERVER);
+    assert.ok(h.__syncTestHooks.getState().pendingCloudData, 'le choix entre les deux versions est proposé');
+
+    // Le réseau tombe juste après l’envoi du séjour : la lecture de la fiche owner échoue.
+    const ownerRecordRead = deferred();
+    delayOwnerRecordRead(h, ownerRecordRead.promise, { fails: true });
+    const statesBeforeClick = syncStates(h).length;
+    const upload = h.__syncTestHooks.uploadLocalData();
+    await flushMicrotasks();
+    emitServerVersion(h); // confirmation de l’envoi, reçue pendant la lecture de la fiche
+    ownerRecordRead.resolve();
+    await upload;
+
+    assert.equal(h.__syncTestHooks.getCloudData('user-a').data.tripTitle, 'Version de cet appareil', 'le séjour est enregistré');
+    assert.equal(syncStates(h).slice(statesBeforeClick).includes('error'), false, 'aucun faux message d’échec');
+    assert.equal(syncStates(h).at(-1), 'success');
+    assert.equal(h.__syncTestHooks.getState().pendingCloudData, null);
+    assert.equal(h.__syncTestHooks.getState().syncReady, true);
+
+    // La synchronisation continue : la modification suivante part.
+    await h.__syncTestHooks.runTimer(editLikeApp(h, { tripTitle: 'Modification suivante' }));
+    assert.equal(h.__syncTestHooks.getCloudData('user-a').data.tripTitle, 'Modification suivante');
+});
+
+// ——— Lot 0.5 · « Sauvegarder ce séjour sur Firebase » pendant que l’utilisateur continue ———
+// uploadLocalData() ne règle que la version envoyée : une saisie faite pendant l’envoi part juste après, une autre
+// version arrivée entre-temps reste proposée, et un refus reste affiché.
+
+test('« Sauvegarder ce séjour sur Firebase » — séjour encore local : une saisie faite pendant le premier envoi part ensuite', async () => {
+    const h = await harnessWithLocalTripOnly(new Map());
+    const uploaded = structuredClone(h.window.appData);
+    const server = deferred();
+    h.__syncTestHooks.setWriteGate(server.promise);
+    const upload = h.__syncTestHooks.uploadLocalData();
+    await flushMicrotasks();
+    h.__syncTestHooks.emitSnapshot('user-a', uploaded, true, false, 'legacy', LOCAL_ECHO);
+
+    // Pendant l’envoi, l’utilisateur ajoute un élément.
+    const typed = { ...uploaded, checklist: ['Ajouté pendant l’envoi'] };
+    editLikeApp(h, typed);
+    server.resolve();
+    await upload;
+    h.__syncTestHooks.setWriteGate(null);
+    assert.equal(pendingJournal(h).disposition, 'pending', 'la saisie n’est pas réglée sans avoir été envoyée');
+    emitServerVersion(h); // le serveur confirme le séjour envoyé
+    assert.deepEqual(h.window.appData, typed, 'la saisie reste affichée');
+
+    await drainTimers(h);
+    emitServerVersion(h);
+    assert.deepEqual(tripWrites(h), [uploaded, typed], 'la saisie part juste après l’envoi');
+    assert.deepEqual(h.window.appData, typed);
+    assert.equal(pendingJournal(h).disposition, 'synced');
+    assert.equal(syncStates(h).at(-1), 'success');
+});
+
+test('« Sauvegarder ce séjour sur Firebase » — choix affiché : une saisie faite pendant l’envoi part ensuite et survit au changement suivant d’un autre membre', async () => {
+    for (const confirmedDuringOwnerRecordRead of [true, false]) {
+        const variant = confirmedDuringOwnerRecordRead ? 'confirmation pendant la lecture de la fiche owner' : 'confirmation après la fin de l’envoi';
+        const h = await makeHarness({ cloudDocuments: new Map([[OWNER_RECORD_PATH, { uid: 'user-a', ownerUid: 'user-a', role: 'owner' }]]) });
+        refuseOwnerRecordRewrite(h);
+        h.window.appData = { tripTitle: 'Version enregistrée' };
+        await connectAndReady(h, USER_A);
+        const ownerRecordRead = deferred();
+        delayOwnerRecordRead(h, ownerRecordRead.promise);
+
+        // Un brouillon local et la version d’un autre membre : choix « Deux versions… ».
+        const draft = { tripTitle: 'Brouillon local' };
+        editLikeApp(h, draft);
+        h.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Version d’un autre membre' }, true, true, 'legacy', FROM_SERVER);
+        assert.ok(h.__syncTestHooks.getState().pendingCloudData, `${variant} : le choix est proposé`);
+
+        // Clic sur « Sauvegarder ce séjour sur Firebase » ; réseau lent.
+        const server = deferred();
+        h.__syncTestHooks.setWriteGate(server.promise);
+        const upload = h.__syncTestHooks.uploadLocalData();
+        await flushMicrotasks();
+        h.__syncTestHooks.emitSnapshot('user-a', draft, true, false, 'legacy', LOCAL_ECHO);
+        // Pendant l’envoi, l’utilisateur ajoute un élément ; le délai de 350 ms s’écoule (sans attendre la fin d’un
+        // envoi qu’il lancerait : il attendrait lui-même la réponse au séjour envoyé).
+        const typed = { ...draft, checklist: ['Ajouté pendant l’envoi'] };
+        editLikeApp(h, typed);
+        const expiredTimers = runPendingTimers(h);
+        await flushMicrotasks();
+
+        // Le serveur accepte le séjour envoyé ; uploadLocalData() lit ensuite la fiche owner.
+        server.resolve();
+        await flushMicrotasks();
+        h.__syncTestHooks.setWriteGate(null);
+        if (confirmedDuringOwnerRecordRead) emitServerVersion(h);
+        ownerRecordRead.resolve();
+        await upload;
+        await expiredTimers;
+        if (!confirmedDuringOwnerRecordRead) emitServerVersion(h);
+        assert.equal(h.__syncTestHooks.getState().pendingCloudData, null, `${variant} : plus de choix à faire`);
+        assert.deepEqual(h.window.appData, typed, `${variant} : la saisie reste affichée`);
+
+        // La saisie part ensuite, puis le serveur la confirme.
+        await drainTimers(h);
+        emitServerVersion(h);
+        assert.deepEqual(tripWrites(h), [draft, typed], `${variant} : la saisie faite pendant l’envoi est envoyée juste après`);
+        assert.equal(pendingJournal(h).disposition, 'synced', `${variant} : elle est réglée une fois envoyée`);
+        assert.equal(h.__writes.some(write => write.refused), false, `${variant} : la fiche owner existante n’est pas réécrite (M13)`);
+        assert.equal(syncStates(h).at(-1), 'success', `${variant} : l’appli annonce « synchronisé »`);
+
+        // Plus tard, un autre membre modifie un autre champ, à partir de la version du serveur.
+        const fromOtherMember = { ...typed, tripStart: '2027-05-01' };
+        h.__syncTestHooks.emitSnapshot('user-a', fromOtherMember, true, true, 'legacy', FROM_SERVER);
+        assert.deepEqual(h.window.appData, fromOtherMember, `${variant} : son changement est appliqué sans effacer la saisie`);
+    }
+});
+
+test('« Sauvegarder ce séjour sur Firebase » — la version d’un autre membre reçue pendant la lecture de la fiche owner reste proposée', async () => {
+    const h = await makeHarness({ cloudDocuments: new Map([[OWNER_RECORD_PATH, { uid: 'user-a', ownerUid: 'user-a', role: 'owner' }]]) });
+    refuseOwnerRecordRewrite(h);
+    h.window.appData = { tripTitle: 'Version enregistrée' };
+    await connectAndReady(h, USER_A);
+    const ownerRecordRead = deferred();
+    delayOwnerRecordRead(h, ownerRecordRead.promise);
+    const draft = { tripTitle: 'Brouillon local' };
+    editLikeApp(h, draft);
+    h.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Version d’un autre membre' }, true, true, 'legacy', FROM_SERVER);
+
+    const server = deferred();
+    h.__syncTestHooks.setWriteGate(server.promise);
+    const upload = h.__syncTestHooks.uploadLocalData();
+    await flushMicrotasks();
+    h.__syncTestHooks.emitSnapshot('user-a', draft, true, false, 'legacy', LOCAL_ECHO);
+    const typed = { ...draft, checklist: ['Ajouté pendant l’envoi'] };
+    editLikeApp(h, typed);
+    server.resolve();
+    await flushMicrotasks();
+    h.__syncTestHooks.setWriteGate(null);
+
+    // Pendant la lecture de la fiche owner, un autre membre écrit par-dessus le séjour envoyé.
+    const fromOtherMember = { ...draft, notes: 'ajout d’un autre membre après l’envoi' };
+    h.__syncTestHooks.emitSnapshot('user-a', fromOtherMember, true, true, 'legacy', FROM_SERVER);
+    ownerRecordRead.resolve();
+    await upload;
+    await drainTimers(h);
+
+    assert.deepEqual(h.__syncTestHooks.getState().pendingCloudData?.data, fromOtherMember, 'la version de l’autre membre reste proposée');
+    assert.deepEqual(h.window.appData, typed, 'la saisie reste affichée');
+    assert.equal(pendingJournal(h).disposition, 'pending', 'la saisie reste à synchroniser');
+    assert.deepEqual(tripWrites(h), [draft], 'rien n’écrase la version de l’autre membre');
+    assert.equal(syncStates(h).at(-1), 'pending', 'le choix entre les deux versions reste affiché');
+});
+
+test('« Sauvegarder ce séjour sur Firebase » — après un refus et un rechargement, le nouveau refus reste affiché', async () => {
+    // 1) Une modification est refusée par le serveur ; elle reste en attente sur l’appareil.
+    const first = await makeHarness();
+    first.window.appData = { tripTitle: 'Version enregistrée' };
+    await connectAndReady(first, USER_A);
+    const server = deferred();
+    first.__syncTestHooks.setWriteGate(server.promise);
+    const edit = { tripTitle: 'Modification refusée' };
+    const sending = first.__syncTestHooks.runTimer(editLikeApp(first, edit));
+    await flushMicrotasks();
+    first.__syncTestHooks.emitSnapshot('user-a', edit, true, false, 'legacy', LOCAL_ECHO);
+    server.reject(permissionDenied());
+    await sending;
+    first.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Version enregistrée' }, true, false, 'legacy', FROM_SERVER);
+
+    // 2) Rechargement : la modification est reprise, le choix entre les deux versions est proposé.
+    const second = await makeHarness({ storage: first.__localStorageMap, cloudDocuments: first.__cloudDocuments });
+    await second.__syncTestHooks.handleUserState(USER_A);
+    second.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Version enregistrée' }, true, false, 'legacy', FROM_SERVER);
+    assert.equal(second.__syncTestHooks.getState().pendingCloudData?.data.tripTitle, 'Version enregistrée', 'le choix est proposé');
+
+    // 3) « Sauvegarder ce séjour sur Firebase » : le serveur refuse encore, puis le SDK revient à sa version.
+    const retry = deferred();
+    second.__syncTestHooks.setWriteGate(retry.promise);
+    const upload = second.__syncTestHooks.uploadLocalData();
+    await flushMicrotasks();
+    second.__syncTestHooks.emitSnapshot('user-a', edit, true, false, 'legacy', LOCAL_ECHO);
+    retry.reject(permissionDenied());
+    await upload;
+    second.__syncTestHooks.setWriteGate(null);
+    second.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Version enregistrée' }, true, false, 'legacy', FROM_SERVER);
+
+    assert.equal(syncStates(second).at(-1), 'error', 'le refus reste affiché');
+    assert.deepEqual(second.window.appData, edit, 'la modification reste affichée');
+    assert.equal(pendingJournal(second).disposition, 'pending', 'elle reste à synchroniser');
+    assert.equal(second.__syncTestHooks.getState().pendingCloudData?.data.tripTitle, 'Version enregistrée', 'le choix reste proposé');
+});
+
+test('« Sauvegarder ce séjour sur Firebase » — séjour encore local : le refus du premier envoi reste affiché', async () => {
+    const h = await harnessWithLocalTripOnly(new Map());
+    const server = deferred();
+    h.__syncTestHooks.setWriteGate(server.promise);
+    const upload = h.__syncTestHooks.uploadLocalData();
+    await flushMicrotasks();
+    h.__syncTestHooks.emitSnapshot('user-a', h.window.appData, true, false, 'legacy', LOCAL_ECHO);
+    server.reject(permissionDenied());
+    await upload;
+    h.__syncTestHooks.setWriteGate(null);
+    // Annulation : pour le serveur, le document n’existe toujours pas.
+    h.__syncTestHooks.emitSnapshot('user-a', null, false, false, 'legacy', FROM_SERVER);
+
+    assert.equal(syncStates(h).at(-1), 'error', 'le refus n’est pas remplacé par « séjour encore local »');
+    assert.equal(h.window.appData.tripTitle, 'Séjour encore local', 'le séjour reste affiché');
+    assert.equal(h.__writes.length, 1, 'rien n’est renvoyé tout seul');
+});
+
+// ——— Contrôles : parcours voisins, qui doivent continuer à marcher ———
+
+test('contrôle — invitation acceptée : le séjour partagé remplace les données locales, puis la modification d’un autre membre est appliquée', async () => {
+    const USER_B = { uid: 'user-b', email: 'b@example.test' };
+    const h = await makeHarness({ cloudDocuments: new Map([
+        ['tripInvites/invitation-porto', { ownerUid: 'owner-o', tripId: 'legacy', inviteeEmail: 'b@example.test', tripTitle: 'Porto', expiresAt: { toDate: () => new Date(Date.now() + 86_400_000) } }],
+        ['userTrips/owner-o', { ownerUid: 'owner-o', data: { tripTitle: 'Porto' } }]
+    ]) });
+    h.window.location.href = 'https://getready.example/?invite=invitation-porto';
+    h.window.appData = { tripTitle: 'Ancienne démo restée dans le navigateur' };
+    await h.__syncTestHooks.handleUserState(USER_B);
+    assert.equal(h.__syncTestHooks.getState().activeOwnerUid, 'owner-o');
+    assert.ok(h.__cloudDocuments.has('userTrips/owner-o/members/user-b'), 'la fiche de membre est créée');
+
+    h.__syncTestHooks.emitSnapshot('owner-o', { tripTitle: 'Porto' }, true, false, 'legacy', FROM_SERVER);
+    assert.equal(h.window.appData.tripTitle, 'Porto', 'le séjour partagé remplace les données locales');
+    assert.equal(h.__syncTestHooks.getState().syncReady, true);
+    h.__syncTestHooks.emitSnapshot('owner-o', { tripTitle: 'Porto modifié' }, true, true, 'legacy', FROM_SERVER);
+    assert.equal(h.window.appData.tripTitle, 'Porto modifié', 'la modification de l’autre membre est appliquée');
+    assert.equal(h.__syncTestHooks.getState().pendingCloudData, null);
+    assert.equal(h.__writes.some(write => write.ref.path === 'userTrips/owner-o'), false, 'rien n’est écrit dans le séjour partagé');
+});
+
+test('contrôle — retour de la connexion pendant un envoi accepté : pas de second envoi, puis « synchronisé »', async () => {
+    const h = await makeHarness();
+    h.window.appData = { tripTitle: 'Version enregistrée' };
+    await connectAndReady(h, USER_A);
+    const server = deferred();
+    h.__syncTestHooks.setWriteGate(server.promise);
+    const edit = { tripTitle: 'Envoyée sur un réseau lent' };
+    const sending = h.__syncTestHooks.runTimer(editLikeApp(h, edit));
+    await flushMicrotasks();
+    h.__syncTestHooks.emitSnapshot('user-a', edit, true, false, 'legacy', LOCAL_ECHO);
+    h.__syncTestHooks.dispatchOnline();
+    const expiredTimers = runPendingTimers(h);
+    server.resolve();
+    await sending;
+    await expiredTimers;
+    await flushMicrotasks();
+    h.__syncTestHooks.setWriteGate(null);
+    emitServerVersion(h);
+
+    assert.equal(h.__writes.length, 1, 'un seul envoi');
+    assert.equal(h.__syncTestHooks.getState().pendingCloudSaves.size, 0);
+    assert.equal(pendingJournal(h).disposition, 'synced');
+    assert.equal(syncStates(h).at(-1), 'success');
+});
+
+// ——— Lot 0.5 · défauts D1, D2, D3 trouvés pendant le portage des scénarios (corrigés à l’étape 2) ———
+// État résumé de la synchronisation, pour des assertions lisibles.
+function stateOf(h) {
+    const s = h.__syncTestHooks.getState();
+    return {
+        écran: JSON.stringify(h.window.appData),
+        syncReady: s.syncReady,
+        choix: s.pendingCloudData ? JSON.stringify(s.pendingCloudData.data) : null,
+        brouillon: s.pendingCloudSaves.get('user-a:user-a')?.data ? JSON.stringify(s.pendingCloudSaves.get('user-a:user-a').data) : null,
+        journal: (() => { try { return pendingJournal(h).disposition; } catch { return null; } })(),
+        serveur: JSON.stringify(h.__syncTestHooks.getCloudData('user-a')?.data ?? null),
+        écritures: tripWrites(h).map(d => d.tripTitle).join(' | '),
+        états: syncStates(h).slice(-5).join(' → '),
+        message: h.__syncStatus.textContent
+    };
+}
+
+// D1-a : conflit non tranché, un instantané identique arrive (autre membre qui réécrit la même version), puis aller-retour.
+test('D1 — un choix non tranché n’est pas réglé par un instantané identique suivi d’un aller-retour de séjour', async () => {
+    const h = await makeHarness();
+    h.window.appData = { tripTitle: 'Version enregistrée' };
+    await connectAndReady(h, USER_A);
+    const draft = { tripTitle: 'Brouillon local' };
+    editLikeApp(h, draft);
+    const fromOtherMember = { tripTitle: 'Version d’un autre membre' };
+    h.__syncTestHooks.emitSnapshot('user-a', fromOtherMember, true, true, 'legacy', FROM_SERVER);
+    assert.ok(h.__syncTestHooks.getState().pendingCloudData, 'choix proposé');
+    // Même contenu, autre instantané (par exemple l’autre membre réenregistre la même version : updatedAt change).
+    h.__syncTestHooks.emitSnapshot('user-a', fromOtherMember, true, true, 'legacy', FROM_SERVER);
+    // L’utilisateur ouvre un autre séjour sans avoir choisi, puis revient.
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    h.__syncTestHooks.emitSnapshot('owner-b', { tripTitle: 'Séjour B' }, true, true, 'legacy', FROM_SERVER);
+    await h.__syncTestHooks.changeActiveTrip('user-a');
+    h.__syncTestHooks.emitSnapshot('user-a', fromOtherMember, true, false, 'legacy', FROM_SERVER);
+    const auRetour = stateOf(h);
+    await drainTimers(h);
+    const fin = stateOf(h);
+
+    assert.ok(auRetour.choix, 'le choix entre les deux versions est reproposé');
+    assert.equal(fin.serveur, JSON.stringify(fromOtherMember), 'la version de l’autre membre n’est pas écrasée sans choix');
+});
+
+// D1-b : « Sauvegarder » refusé (l’erreur reste affichée), puis aller-retour : le brouillon refusé repart-il tout seul ?
+test('D1 — après un « Sauvegarder » refusé et un aller-retour de séjour, la version refusée ne repart pas toute seule', async () => {
+    const h = await makeHarness();
+    h.window.appData = { tripTitle: 'Version enregistrée' };
+    await connectAndReady(h, USER_A);
+    const draft = { tripTitle: 'Brouillon refusé' };
+    editLikeApp(h, draft);
+    const fromOtherMember = { tripTitle: 'Version d’un autre membre' };
+    h.__syncTestHooks.emitSnapshot('user-a', fromOtherMember, true, true, 'legacy', FROM_SERVER);
+    const server = deferred();
+    h.__syncTestHooks.setWriteGate(server.promise);
+    const upload = h.__syncTestHooks.uploadLocalData();
+    await flushMicrotasks();
+    h.__syncTestHooks.emitSnapshot('user-a', draft, true, false, 'legacy', LOCAL_ECHO);
+    server.reject(permissionDenied());
+    await upload;
+    h.__syncTestHooks.setWriteGate(null);
+    h.__syncTestHooks.emitSnapshot('user-a', fromOtherMember, true, false, 'legacy', FROM_SERVER);
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    h.__syncTestHooks.emitSnapshot('owner-b', { tripTitle: 'Séjour B' }, true, true, 'legacy', FROM_SERVER);
+    await h.__syncTestHooks.changeActiveTrip('user-a');
+    // Les règles refusent toujours cette version.
+    const again = deferred();
+    again.promise.catch(() => {}); // refus prêt, même si aucune écriture ne l’attend
+    h.__syncTestHooks.setWriteGate(again.promise);
+    h.__syncTestHooks.emitSnapshot('user-a', fromOtherMember, true, false, 'legacy', FROM_SERVER);
+    const auRetour = stateOf(h);
+    const timersDone = runPendingTimers(h);
+    await flushMicrotasks();
+    again.reject(permissionDenied());
+    await timersDone;
+    await flushMicrotasks();
+    h.__syncTestHooks.setWriteGate(null);
+    h.__syncTestHooks.emitSnapshot('user-a', fromOtherMember, true, false, 'legacy', FROM_SERVER);
+    const fin = stateOf(h);
+
+    assert.ok(fin.choix, 'le choix entre les deux versions reste proposé');
+    assert.equal(tripWrites(h).length, 1, 'la version refusée n’est pas renvoyée sans action');
+});
+
+// D1-c : même chose via « Choisis la version » (aucun brouillon au premier instantané), saisie pendant le choix.
+test('D1 — « Choisis la version » non tranché, saisie pendant le choix, instantané identique, aller-retour : le choix est reproposé', async () => {
+    const h = await makeHarness({ cloudDocuments: new Map([['userTrips/user-a', { ownerUid: 'user-a', data: { tripTitle: 'Version du serveur' } }]]) });
+    h.window.appData = { tripTitle: 'Version de cet appareil' };
+    await h.__syncTestHooks.handleUserState(USER_A);
+    h.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Version du serveur' }, true, false, 'legacy', FROM_SERVER);
+    assert.ok(h.__syncTestHooks.getState().pendingCloudData);
+    editLikeApp(h, { tripTitle: 'Version de cet appareil, retouchée pendant le choix' });
+    h.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Version du serveur' }, true, false, 'legacy', FROM_SERVER);
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    h.__syncTestHooks.emitSnapshot('owner-b', { tripTitle: 'Séjour B' }, true, true, 'legacy', FROM_SERVER);
+    await h.__syncTestHooks.changeActiveTrip('user-a');
+    h.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Version du serveur' }, true, false, 'legacy', FROM_SERVER);
+    await drainTimers(h);
+    const fin = stateOf(h);
+
+    assert.ok(fin.choix, 'le choix est reproposé');
+    assert.equal(JSON.parse(fin.serveur).tripTitle, 'Version du serveur', 'la version du serveur n’est pas écrasée sans choix');
+});
+// D2 : saisie sur l’écran vide d’un séjour B en cours de chargement (ou vide hors ligne), juste après une saisie sur A
+// encore non envoyée (changement de séjour moins de 350 ms après la saisie, ou hors ligne).
+test('D2 — une saisie sur l’écran vide de B ne fait pas disparaître le brouillon non envoyé de A', async () => {
+    const h = await makeHarness();
+    const savedTrip = { tripTitle: 'Séjour A', checklist: ['Passeport'] };
+    h.window.appData = structuredClone(savedTrip);
+    await connectAndReady(h, USER_A);
+    // Saisie S1 sur A ; l’utilisateur change de séjour avant la fin du délai de 350 ms.
+    const s1 = { ...savedTrip, checklist: ['Passeport', 'Visa (S1)'] };
+    editLikeApp(h, s1);
+    await h.__syncTestHooks.changeActiveTrip('user-a', 'trip-b');
+    // Hors ligne, B n’a jamais été ouvert ici : écran vide, message « appartiennent à un autre séjour ».
+    h.__syncTestHooks.emitSnapshot('user-a', null, false, false, 'trip-b', FROM_CACHE);
+    editLikeApp(h, { ...h.window.appData, checklist: ['Ajouté sur B'] });
+    // Retour sur A.
+    await h.__syncTestHooks.changeActiveTrip('user-a');
+    h.__syncTestHooks.emitSnapshot('user-a', savedTrip, true, false, 'legacy', FROM_SERVER);
+    const s = h.__syncTestHooks.getState();
+    const s1Quelquepart = [...h.__localStorageMap.values()].some(v => v.includes('Visa (S1)')) || tripWrites(h).some(d => JSON.stringify(d).includes('Visa (S1)'));
+
+    assert.ok(s1Quelquepart, 'la saisie S1 de A existe encore quelque part');
+});
+// D3 : copie locale du séjour (getready_local_trip_data_*) restée à une ancienne version, sans aucun brouillon en
+// attente ; le serveur a reçu entre-temps la modification d’un autre membre.
+// Limite voulue de D3 : après un rechargement, la version connue du serveur est perdue (gardée en mémoire seulement).
+// Une copie locale écrite par l’ancienne version du site peut contenir une saisie jamais envoyée (C2) : on demande.
+test('D3 — au rechargement, sans version connue du serveur, le choix reste proposé (prudence)', async () => {
+    const first = await makeHarness();
+    first.window.appData = { tripTitle: 'Séjour' };
+    await connectAndReady(first, USER_A);
+    const v1 = { tripTitle: 'Séjour', notes: 'v1' };
+    await first.__syncTestHooks.runTimer(editLikeApp(first, v1));
+    assert.equal(pendingJournal(first).disposition, 'synced');
+    const second = await makeHarness({ storage: first.__localStorageMap });
+    second.window.appData = JSON.parse(first.__localStorageMap.get('voyage_data'));
+    await second.__syncTestHooks.handleUserState(USER_A);
+    const v2 = { tripTitle: 'Séjour', notes: 'v2 écrite par un autre membre' };
+    second.__syncTestHooks.emitSnapshot('user-a', v2, true, true, 'legacy', FROM_SERVER);
+    const s = second.__syncTestHooks.getState();
+
+    assert.equal(s.pendingCloudData?.data.notes, 'v2 écrite par un autre membre', 'la question est posée');
+    assert.equal(second.window.appData.notes, 'v1', 'la copie de cet appareil reste affichée');
+    assert.equal(second.__writes.length, 0, 'rien n’est envoyé');
+});
+
+test('D3 — après un aller-retour de séjour, la modification d’un autre membre s’applique sans question si rien n’attend', async () => {
+    const h = await makeHarness();
+    h.window.appData = { tripTitle: 'Séjour' };
+    await connectAndReady(h, USER_A);
+    await h.__syncTestHooks.runTimer(editLikeApp(h, { tripTitle: 'Séjour', notes: 'v1' }));
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    h.__syncTestHooks.emitSnapshot('owner-b', { tripTitle: 'Séjour B' }, true, true, 'legacy', FROM_SERVER);
+    await h.__syncTestHooks.changeActiveTrip('user-a');
+    const v2 = { tripTitle: 'Séjour', notes: 'v2 écrite par un autre membre' };
+    h.__syncTestHooks.emitSnapshot('user-a', v2, true, true, 'legacy', FROM_SERVER);
+    const s = h.__syncTestHooks.getState();
+
+    assert.equal(s.pendingCloudData, null, 'pas de question : aucune modification locale n’attend');
+});
+
+// ——— Lot 0.5 · constats de la contre-relecture (corrigés à l’étape 2) ———
+
+// Constat 4 : un envoi confirmé pendant que l’on est sur un autre séjour est réglé. Au retour, si un autre membre a
+// écrit après lui, sa version s’applique sans faux choix.
+test('M11 — un envoi confirmé pendant que l’on est sur un autre séjour est réglé : aucun faux choix au retour', async () => {
+    const h = await makeHarness();
+    h.window.appData = { tripTitle: 'Séjour A', notes: 'v0' };
+    await connectAndReady(h, USER_A);
+    const server = deferred();
+    h.__syncTestHooks.setWriteGate(server.promise);
+    const v1 = { tripTitle: 'Séjour A', notes: 'v1 de cet appareil' };
+    const sending = h.__syncTestHooks.runTimer(editLikeApp(h, v1));
+    await flushMicrotasks();
+    h.__syncTestHooks.emitSnapshot('user-a', v1, true, false, 'legacy', LOCAL_ECHO);
+
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    h.__syncTestHooks.emitSnapshot('owner-b', { tripTitle: 'Séjour B' }, true, true, 'legacy', FROM_SERVER);
+    server.resolve(); // le serveur confirme v1 pendant que l’on est sur B
+    await sending;
+    h.__syncTestHooks.setWriteGate(null);
+    assert.equal(pendingJournal(h).disposition, 'synced', 'v1 est réglée dès la réponse du serveur');
+
+    const v2 = { tripTitle: 'Séjour A', notes: 'v2 d’un autre membre' };
+    await h.__syncTestHooks.changeActiveTrip('user-a');
+    h.__syncTestHooks.emitSnapshot('user-a', v2, true, true, 'legacy', FROM_SERVER);
+    await drainTimers(h);
+
+    assert.equal(h.__syncTestHooks.getState().pendingCloudData, null, 'aucune question');
+    assert.deepEqual(h.window.appData, v2, 'la version de l’autre membre s’applique');
+    assert.equal(tripWrites(h).length, 1, 'rien n’est renvoyé');
+});
+
+// Constat 3 : app.js modifie le séjour affiché sur place. Au retour sur un séjour pendant un envoi, l’écran ne doit
+// pas partager l’objet en cours d’envoi, sinon la « version connue » devient la saisie suivante (faux choix).
+test('M11 — retour sur un séjour pendant un envoi, puis saisie faite sur place comme app.js : aucune question', async () => {
+    const h = await makeHarness();
+    const saved = { tripTitle: 'Séjour A', budget: [] };
+    h.window.appData = structuredClone(saved);
+    await connectAndReady(h, USER_A);
+    const server = deferred();
+    h.__syncTestHooks.setWriteGate(server.promise);
+    const v1 = { tripTitle: 'Séjour A', budget: [{ id: 1, nom: 'Musée' }] };
+    const sending = h.__syncTestHooks.runTimer(editLikeApp(h, v1));
+    await flushMicrotasks();
+    h.__syncTestHooks.emitSnapshot('user-a', v1, true, false, 'legacy', LOCAL_ECHO);
+
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    h.__syncTestHooks.emitSnapshot('owner-b', { tripTitle: 'Séjour B' }, true, true, 'legacy', FROM_SERVER);
+    await h.__syncTestHooks.changeActiveTrip('user-a');
+    h.__syncTestHooks.emitSnapshot('user-a', v1, true, false, 'legacy', CACHE_WITH_PENDING_WRITE);
+    // Comme app.js : modification sur place, puis copie envoyée à saveToCloud.
+    h.window.appData.budget.push({ id: 2, nom: 'Taxi' });
+    h.__syncTestHooks.save(JSON.parse(JSON.stringify(h.window.appData)));
+
+    server.resolve();
+    await sending;
+    h.__syncTestHooks.setWriteGate(null);
+    h.__syncTestHooks.emitSnapshot('user-a', v1, true, true, 'legacy', FROM_SERVER);
+    await drainTimers(h);
+
+    assert.equal(h.__syncTestHooks.getState().pendingCloudData, null, 'aucun faux choix entre ses propres saisies');
+    assert.deepEqual(h.__syncTestHooks.getCloudData('user-a').data.budget.map(item => item.nom), ['Musée', 'Taxi'], 'la saisie faite sur place part ensuite');
+});
+
+// Constat 5 : hors ligne, un séjour absent du cache n’est pas « encore local ». Rien n’est proposé à l’envoi ; au retour
+// de la connexion, l’écoute est relancée et la version du serveur s’applique.
+test('hors ligne, un séjour absent du cache n’est pas présenté comme « encore local » ; au retour de la connexion, il est vérifié', async () => {
+    const h = await makeHarness();
+    h.window.appData = { tripTitle: 'Séjour A', notes: 'v0' };
+    await connectAndReady(h, USER_A);
+    await h.__syncTestHooks.runTimer(editLikeApp(h, { tripTitle: 'Séjour A', notes: 'v1' }));
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    h.__syncTestHooks.emitSnapshot('owner-b', { tripTitle: 'Séjour B' }, true, true, 'legacy', FROM_SERVER);
+
+    // Retour sur A hors ligne : le SDK n’a plus le document en cache, et le serveur est injoignable.
+    h.__syncTestHooks.setServerReachable(false);
+    await h.__syncTestHooks.changeActiveTrip('user-a');
+    h.__syncTestHooks.emitSnapshot('user-a', null, false, false, 'legacy', FROM_CACHE);
+    await flushMicrotasks();
+    assert.doesNotMatch(h.__syncStatus.textContent, /encore local/, 'pas de « séjour encore local »');
+    assert.match(h.__syncStatus.textContent, /Hors connexion/);
+    assert.equal(h.window.appData.notes, 'v1', 'les données de l’appareil restent affichées');
+    // « Sauvegarder ce séjour sur Firebase » n’envoie rien tant que le serveur n’a pas pu être consulté.
+    await h.__syncTestHooks.uploadLocalData();
+    assert.equal(tripWrites(h).length, 1, 'aucun envoi hors ligne par-dessus la version en ligne');
+    assert.match(h.__syncStatus.textContent, /Rien n’est envoyé/);
+
+    // Retour du réseau : l’écoute est relancée (après un court délai), le serveur a une version plus récente.
+    h.__syncTestHooks.setServerReachable(true);
+    h.__syncTestHooks.dispatchOnline();
+    await drainTimers(h);
+    const v2 = { tripTitle: 'Séjour A', notes: 'v2 d’un autre membre' };
+    h.__syncTestHooks.emitSnapshot('user-a', v2, true, true, 'legacy', FROM_SERVER);
+    await drainTimers(h);
+    assert.deepEqual(h.window.appData, v2);
+    assert.equal(h.__syncTestHooks.getState().pendingCloudData, null);
+    assert.equal(tripWrites(h).length, 1, 'rien n’est envoyé par-dessus la version en ligne');
+});
+
+// Constat 5, en ligne : avec le cache du SDK (LRU), une absence déjà vue est relue dans le cache (fromCache), même en
+// ligne, et le serveur ne renvoie pas d’instantané identique. L’appli lui demande donc confirmation avant de conclure.
+test('absence lue dans le cache alors que l’on est en ligne : confirmée par le serveur, l’envoi est proposé', async () => {
+    const h = await makeHarness();
+    h.window.appData = { tripTitle: 'Séjour encore local' };
+    await h.__syncTestHooks.handleUserState(USER_A);
+    h.__syncTestHooks.emitSnapshot('user-a', null, false, false, 'legacy', FROM_CACHE);
+    assert.match(h.__syncStatus.textContent, /Vérification/, 'rien n’est conclu avant la réponse du serveur');
+    await flushMicrotasks();
+    assert.match(h.__syncStatus.textContent, /séjour encore local/);
+    await h.__syncTestHooks.uploadLocalData();
+    assert.deepEqual(tripWrites(h), [{ tripTitle: 'Séjour encore local' }], 'le séjour de l’appareil peut être envoyé');
+});
+
+test('absence lue dans le cache, mais le serveur a le séjour : rien n’est conclu, sa version arrive par l’écoute', async () => {
+    const cloudDocuments = new Map([['userTrips/user-a', { data: { tripTitle: 'Séjour en ligne' } }]]);
+    const h = await makeHarness({ cloudDocuments });
+    h.window.appData = { tripTitle: 'Copie de cet appareil' };
+    await h.__syncTestHooks.handleUserState(USER_A);
+    h.__syncTestHooks.emitSnapshot('user-a', null, false, false, 'legacy', FROM_CACHE);
+    await flushMicrotasks();
+    assert.doesNotMatch(h.__syncStatus.textContent, /encore local|Hors connexion/, 'ni « encore local » ni « hors connexion »');
+    await h.__syncTestHooks.uploadLocalData();
+    // (La fiche owner du séjour existant est créée à la connexion : seul l’envoi du séjour compte ici.)
+    assert.equal(tripWrites(h).length, 0, 'aucun envoi du séjour tant que la version du serveur n’est pas arrivée');
+
+    h.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Séjour en ligne' }, true, false, 'legacy', FROM_SERVER);
+    assert.ok(h.__syncTestHooks.getState().pendingCloudData, 'la vraie question est posée, avec la version en ligne');
+    assert.equal(h.__syncTestHooks.getState().pendingCloudData.data.tripTitle, 'Séjour en ligne');
+});
+
+// Garde-fou (protection que la relecture des tests n’attrapait pas) : après « Charger le séjour depuis le cloud », la
+// version chargée devient la version connue du serveur. Au retour sur le séjour, un changement d’un autre membre
+// s’applique donc sans fausse question.
+test('après « Charger le séjour depuis le cloud », un changement d’un autre membre s’applique sans question au retour sur le séjour', async () => {
+    const h = await makeHarness();
+    h.window.appData = { tripTitle: 'Ancienne copie de cet appareil' };
+    await h.__syncTestHooks.handleUserState(USER_A);
+    h.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Version en ligne' }, true, true, 'legacy', FROM_SERVER);
+    assert.ok(h.__syncTestHooks.getState().pendingCloudData, 'le choix est proposé à la première connexion');
+    await h.__syncTestHooks.loadRemoteData();
+    await drainTimers(h);
+
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    h.__syncTestHooks.emitSnapshot('owner-b', { tripTitle: 'Séjour B' }, true, true, 'legacy', FROM_SERVER);
+    await h.__syncTestHooks.changeActiveTrip('user-a');
+    const v2 = { tripTitle: 'Version en ligne', notes: 'ajout d’un autre membre' };
+    h.__syncTestHooks.emitSnapshot('user-a', v2, true, true, 'legacy', FROM_SERVER);
+
+    assert.equal(h.__syncTestHooks.getState().pendingCloudData, null, 'aucune question');
+    assert.deepEqual(h.window.appData, v2);
+    assert.equal(tripWrites(h).length, 0, 'rien n’est envoyé');
 });

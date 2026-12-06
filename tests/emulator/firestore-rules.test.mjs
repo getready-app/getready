@@ -457,11 +457,11 @@ describe('retrait d’un membre (removeTripMember)', () => {
     });
 });
 
-// M13 (côté code) : uploadLocalData() réécrit toujours la fiche du propriétaire. Si elle existe déjà (créée par
-// loadMemberships, createPersonalTrip ou un envoi précédent), ce setDoc est une mise à jour, que L59-61 et
-// L95-97 refusent (memberUid != ownerUid) : le séjour est bien écrit, mais l'appli affiche le faux message
-// « Firebase refuse l’accès : publie firestore.rules… ». La correction prévue est de ne créer cette fiche
-// que si elle est absente, comme loadMemberships, et non d'élargir la règle : ces deux tests figent ce contrat.
+// M13 (corrigé à l'étape 2 du lot 0.5, côté code) : uploadLocalData() ne crée la fiche du propriétaire que si elle
+// manque, comme loadMemberships. Si elle existe déjà (créée par loadMemberships, createPersonalTrip ou un envoi
+// précédent), un setDoc serait une mise à jour, que L59-61 et L95-97 refusent (memberUid != ownerUid) : avant la
+// correction, le séjour était bien écrit, mais l'appli affichait le faux message « Firebase refuse l’accès :
+// publie firestore.rules… ». La règle n'est pas élargie : ces deux tests figent ce contrat.
 describe('fiches des propriétaires (contrat de M13)', () => {
     test('le propriétaire ne peut pas réécrire sa fiche owner existante (setDoc d’un document existant = mise à jour)', async () => {
         const db = dbFor(OWNER);
