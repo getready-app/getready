@@ -32,6 +32,7 @@
 - [x] Audit navigateur : 72 combinaisons pages + 52 cas de fenêtres, axe, Lighthouse
 - [x] Audit du code : sécurité, données, performance, accessibilité
 - [x] Architecture cible et plan de migration (`0001-architecture.md`)
+- [x] Passage à Codex comme outil principal : `AGENTS.md` principal, `CLAUDE.md` l'importe, `docs/MODE-EMPLOI-CODEX.md`
 - [ ] **Accord de Mohamed sur 0001** — en attente
 
 ## Lot 0.5 — Correctifs urgents, sans build · `lot-0-5-correctifs` · à faire

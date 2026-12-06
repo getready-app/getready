@@ -1,4 +1,4 @@
-> **ARCHIVÉ le 06/12/2026.** Ce fichier est remplacé par `CLAUDE.md` (à la racine du dépôt), tenu à jour à chaque session. Il est conservé pour l'historique ; certaines informations y sont dépassées (identité « Ocean Teal », nombres de lignes et de tests).
+> **ARCHIVÉ le 06/12/2026.** Ce fichier est remplacé par `AGENTS.md` (à la racine du dépôt), tenu à jour à chaque session. Il est conservé pour l'historique ; certaines informations y sont dépassées (identité « Ocean Teal », nombres de lignes et de tests).
 
 # Prompt de contexte — GetReady
 

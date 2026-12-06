@@ -2,16 +2,28 @@
 
 > Ce qui est prêt ou prévu mais demande **un service payant** ou **une action de Mohamed** (console GitHub, Firebase, Cloudflare, clé…).
 > Règle du projet : budget 0 €, aucun service qui exige une carte bancaire. Les coûts sont des ordres de grandeur : à revérifier au moment d'activer.
-> Claude prépare les commandes ; Mohamed les lance.
+> L'agent de code (Codex) prépare les commandes et les étapes ; Mohamed les lance, ou autorise l'agent à faire une action précise dans la console Firebase en répondant « oui » (règle n° 2 de `AGENTS.md`).
 
 ## Actions gratuites de Mohamed (prévues)
+
+### Transférer le travail sur GitHub — à la fin de chaque lot validé
+- **Pourquoi :** le site en ligne ne change que quand `main` change sur GitHub. Les correctifs du lot 0.5 ne protégeront les vrais utilisateurs qu'une fois transférés : n'attends pas la fin de tous les lots.
+- **Coût :** 0 €.
+- **Méthode conseillée (garde l'historique et les branches) :** dans le Terminal, dans le dossier GetReady :
+  1. `git status` doit dire « nothing to commit » (sinon, demande à Codex de faire le commit) ;
+  2. `git push -u origin <nom-de-la-branche>` (ex. `lot-0-memoire-audit`) ;
+  3. sur GitHub, ouvre une *Pull Request* de la branche vers `main`, relis, puis *Merge*. Ou, en local : `git checkout main`, `git merge <nom-de-la-branche>`, `git push`.
+  L'appli gratuite GitHub Desktop fait la même chose avec des boutons.
+- **Déconseillé : l'envoi manuel de fichiers par le site GitHub** (*Add file → Upload files*). L'historique est perdu, les fichiers cachés sont facilement oubliés (`.gitignore`, puis `.github/workflows/` à partir du lot 1a) et les fichiers supprimés en local restent en ligne.
+- **Ne jamais envoyer :** `node_modules/`, `.env`, `dist/` (à partir du lot 1a), le dossier `.claude/`.
+- **Avant le transfert d'un lot qui change le site :** Codex incrémente les versions de cache (`CACHE_VERSION`, `?v=`) ; à partir du lot 1a, suivre aussi le point 1 ci-dessous.
 
 ### 0. URGENT — Réparer la liste des séjours en ligne (audit E5)
 - **Pourquoi :** sur le site publié, les séjours partagés et les séjours créés après le premier ne s'affichent pas (deux erreurs Firestore dans la console).
 - **Coût :** 0 €.
 - **Étapes :**
-  1. Console Firebase → projet `getready-77e40` → *Firestore Database* → *Index* → *Exemptions d'index uniques* (ou le lien affiché dans la console du navigateur) : ajouter une exemption pour le groupe de collections `members`, champ `uid`, portée « groupe de collections », ordre croissant. Sans risque pour les données.
-  2. *Firestore Database* → *Règles* : copier le texte publié dans la conversation pour que Claude le compare avec `firestore.rules` du dépôt.
+  1. Console Firebase → projet `getready-77e40` → *Firestore Database* → *Index* → *Exemptions d'index uniques* (ou le lien affiché dans la console du navigateur) : ajouter une exemption pour le groupe de collections `members`, champ `uid`, portée « groupe de collections », ordre croissant. Sans risque pour les données. Toi, ou Codex après ton « oui ».
+  2. *Firestore Database* → *Règles* : Codex lit le texte publié dans la console (ou tu le copies dans la conversation) et le compare avec `firestore.rules` du dépôt. Il note les différences dans le journal.
   3. **Ne pas publier les règles du dépôt pour l'instant** : elles contiennent une faille (audit E6) et n'ont jamais été testées. Garde-fou n° 6 : elles seront corrigées et testées à l'émulateur au lot 0.5, puis publiées par toi (`firebase deploy --only firestore:rules` ou bouton *Publier*).
   4. Recharger le site connecté : l'erreur d'index doit disparaître de la console ; l'erreur de permission disparaîtra avec la publication des règles testées.
 

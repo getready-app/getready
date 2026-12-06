@@ -5,6 +5,42 @@
 
 ---
 
+## 06/12/2026 (suite) — Passage à Codex comme outil principal
+
+**Branche :** `lot-0-memoire-audit`. **Outil :** Claude (appli de bureau), dossier GetReady connecté.
+
+### Ce qui a été fait
+
+**Côté utilisateur :** rien ne change sur le site (aucun fichier de code modifié).
+
+**Côté projet :**
+- Mohamed préfère continuer avec **Codex**. `AGENTS.md` devient le fichier d'instructions principal (Codex le lit automatiquement) ; `CLAUDE.md` l'importe (`@AGENTS.md`) pour garder les mêmes règles si Claude Code est réutilisé.
+- `AGENTS.md` : ajout d'une section « Ton rôle » (reprise de la mission) et d'une section « Outils et environnement » (Codex en mode Local, navigateur intégré, VS Code pour suivre, pas de pilotage du Terminal).
+- Garde-fou n° 2 adapté : Mohamed transfère lui-même sur GitHub (commits locaux seulement) ; la console Firebase peut être **consultée** par l'agent et **modifiée** uniquement pour une action prévue, testée, décrite à Mohamed et acceptée par un « oui » à chaque fois ; jamais de connexion à sa place.
+- Nouveau `docs/MODE-EMPLOI-CODEX.md` : réglages à faire une fois, prompt de démarrage, prompt de reprise.
+- `docs/A-ACTIVER-PLUS-TARD.md` : nouvelle section « Transférer le travail sur GitHub » (méthode Git conseillée, envoi manuel déconseillé) ; point 0 adapté à Codex.
+- En-têtes d'archive des anciens prompts : renvoi vers `AGENTS.md`.
+
+### Tests
+
+Aucun code modifié ; `node --test tests/*.test.mjs` : 180 / 180.
+
+### Décisions prises
+
+- Codex = outil principal (choix de Mohamed). La mémoire reste dans le dépôt, commune à tous les outils.
+- Transfert sur GitHub par Mohamed ; recommandation : après chaque lot validé, **au plus tard dès la fin du lot 0.5** (les correctifs de données n'agissent en ligne qu'une fois transférés).
+
+### Non vérifié
+
+- Que Codex charge bien `AGENTS.md` sur le Mac de Mohamed (à vérifier en début de première session).
+- Disponibilité de l'utilisation de l'ordinateur de Codex en France (au lancement, elle était exclue de l'Espace économique européen) ; sinon, Mohamed fait lui-même les actions Firebase.
+
+### PROCHAINE ÉTAPE
+
+Première session **Codex** avec le prompt de démarrage de `docs/MODE-EMPLOI-CODEX.md` : poser les 5 questions de 0001 et noter les réponses, traiter le point 0 de `docs/A-ACTIVER-PLUS-TARD.md` (exemption d'index ; comparaison des règles, sans rien publier), puis, si le lot 0.5 est validé, créer `lot-0-5-correctifs` et commencer par son étape 1.
+
+---
+
 ## 06/12/2026 — Lot 0 : mémoire et audit
 
 **Branche :** `lot-0-memoire-audit` (créée depuis `main` = `8b1c543`, identique à `origin/main`).

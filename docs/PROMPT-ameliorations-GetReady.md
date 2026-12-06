@@ -1,4 +1,4 @@
-> **REMPLACÉ le 06/12/2026.** La liste des chantiers de ce fichier est remplacée par `docs/FEUILLE-DE-ROUTE.md`, et le contexte par `CLAUDE.md`. Conservé pour l'historique.
+> **REMPLACÉ le 06/12/2026.** La liste des chantiers de ce fichier est remplacée par `docs/FEUILLE-DE-ROUTE.md`, et le contexte par `AGENTS.md`. Conservé pour l'historique.
 
 # Prompt — Faire de GetReady la plateforme d'organisation de voyage la plus simple et la plus accessible
 
