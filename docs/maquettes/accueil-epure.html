@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — Accueil épuré</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+/* ---------- Jetons : neutres façon Apple, couleur uniquement en accent ---------- */
+:root {
+    color-scheme: light dark;
+    --bg: #F2F2F7;            /* fond groupé iOS */
+    --surface: #FFFFFF;
+    --surface-2: #F7F7FA;
+    --ink: #1D1D1F;
+    --ink-2: #6E6E73;
+    --ink-3: #8E8E93;
+    --line: rgba(60, 60, 67, .13);
+    --fill: rgba(120, 120, 128, .12);
+    --accent: #167E76;        /* Ocean Teal : actions, sélection, progression */
+    --accent-ink: #FFFFFF;
+    --tile-teal: #167E76;
+    --tile-coral: #F08B68;
+    --tile-lavender: #7965BD;
+    --tile-yellow: #E9B85B;
+    --tile-gray: #8E8E93;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.04);
+    --radius: 16px;
+    --sidebar-bg: rgba(246, 246, 248, .86);
+    --tabbar-bg: rgba(249, 249, 251, .86);
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #000000;
+        --surface: #1C1C1E;
+        --surface-2: #2C2C2E;
+        --ink: #F5F5F7;
+        --ink-2: #98989D;
+        --ink-3: #7C7C80;
+        --line: rgba(84, 84, 88, .55);
+        --fill: rgba(118, 118, 128, .24);
+        --accent: #3EB1A6;
+        --accent-ink: #00201D;
+        --shadow: none;
+        --sidebar-bg: rgba(28, 28, 30, .82);
+        --tabbar-bg: rgba(22, 22, 24, .86);
+    }
+}
+:root[data-theme="dark"] {
+    --bg: #000000;
+    --surface: #1C1C1E;
+    --surface-2: #2C2C2E;
+    --ink: #F5F5F7;
+    --ink-2: #98989D;
+    --ink-3: #7C7C80;
+    --line: rgba(84, 84, 88, .55);
+    --fill: rgba(118, 118, 128, .24);
+    --accent: #3EB1A6;
+    --accent-ink: #00201D;
+    --shadow: none;
+    --sidebar-bg: rgba(28, 28, 30, .82);
+    --tabbar-bg: rgba(22, 22, 24, .86);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; border-radius: 10px; }
+
+/* Tuile d'icône colorée (comme Réglages iOS) */
+.tile {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 14px;
+}
+.tile.teal { background: var(--tile-teal); }
+.tile.coral { background: var(--tile-coral); }
+.tile.lavender { background: var(--tile-lavender); }
+.tile.yellow { background: var(--tile-yellow); color: #3A2A00; }
+.tile.gray { background: var(--tile-gray); }
+.tile.lg { width: 36px; height: 36px; border-radius: 10px; font-size: 16px; }
+
+/* ---------- Mise en page ---------- */
+.app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+    position: sticky; top: 0; height: 100vh;
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 18px 12px;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--line);
+    backdrop-filter: saturate(180%) blur(20px);
+}
+.brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 18px; font-weight: 700; font-size: 17px; letter-spacing: -.02em; }
+.brand .tile { border-radius: 9px; }
+.nav-item {
+    display: flex; align-items: center; gap: 11px;
+    width: 100%; padding: 7px 10px;
+    border: 0; border-radius: 10px;
+    background: transparent; text-align: left; cursor: pointer;
+    font-size: 14.5px;
+}
+.nav-item .tile { width: 26px; height: 26px; border-radius: 7px; font-size: 12px; }
+.nav-item:hover { background: var(--fill); }
+.nav-item[aria-current="page"] { background: var(--fill); font-weight: 600; }
+.sidebar-section { margin: 16px 10px 6px; color: var(--ink-3); font-size: 12px; font-weight: 600; }
+.new-trip {
+    margin-top: auto;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px; border: 0; border-radius: 12px;
+    background: var(--accent); color: var(--accent-ink); font-weight: 600; cursor: pointer;
+}
+
+.main { padding: 28px clamp(16px, 3vw, 40px) 60px; max-width: 1180px; }
+.topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.eyebrow { color: var(--ink-2); font-size: 13px; font-weight: 500; }
+h1 { margin: 2px 0 22px; font-size: clamp(28px, 3.2vw, 34px); letter-spacing: -.03em; line-height: 1.1; }
+h2 { margin: 0; font-size: 20px; letter-spacing: -.02em; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 30px 2px 10px; }
+.link { border: 0; background: none; color: var(--accent); font-weight: 500; cursor: pointer; padding: 4px; }
+
+.segmented { display: inline-flex; padding: 2px; border-radius: 9px; background: var(--fill); }
+.segmented button { border: 0; padding: 5px 11px; border-radius: 7px; background: transparent; font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.segmented button[aria-pressed="true"] { background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+
+.card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+/* Voyage principal : photo + infos, surface neutre */
+.hero { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; gap: 22px; align-items: center; padding: 14px; }
+.hero-photo { position: relative; height: 150px; border-radius: 12px; overflow: hidden; background: var(--surface-2); }
+.hero-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-info { min-width: 0; }
+.hero-info .label { color: var(--ink-2); font-size: 13px; font-weight: 500; }
+.hero-title { margin: 4px 0 6px; font-size: 24px; font-weight: 700; letter-spacing: -.025em; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--ink-2); font-size: 14px; }
+.meta i { width: 16px; color: var(--ink-3); }
+.progress { margin-top: 14px; max-width: 360px; }
+.progress-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+.track { height: 6px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+.track > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.countdown { text-align: center; padding: 0 18px; border-left: 1px solid var(--line); }
+.countdown strong { display: block; font-size: 44px; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+.countdown span { color: var(--ink-2); font-size: 13px; }
+.hero-actions { display: flex; gap: 10px; margin-top: 16px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px; border: 0; font-weight: 600; font-size: 14px; cursor: pointer; }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-secondary { background: var(--fill); color: var(--ink); }
+
+/* Indicateurs */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.stat { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 0; text-align: left; cursor: pointer; }
+.stat:hover { background: var(--surface-2); }
+.stat-top { display: flex; align-items: center; justify-content: space-between; }
+.stat-top i.fa-chevron-right { color: var(--ink-3); font-size: 12px; }
+.stat small { color: var(--ink-2); font-size: 13px; font-weight: 500; }
+.stat strong { font-size: 22px; letter-spacing: -.02em; }
+.stat .detail { color: var(--ink-2); font-size: 13px; }
+
+/* Listes groupées façon iOS */
+.columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+.list { overflow: hidden; }
+.row {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; padding: 11px 14px;
+    border: 0; background: transparent; text-align: left; cursor: pointer;
+}
+.row + .row { border-top: 1px solid var(--line); }
+.row:hover { background: var(--surface-2); }
+.row-copy { flex: 1; min-width: 0; }
+.row-copy strong { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-copy span { color: var(--ink-2); font-size: 13px; }
+.row .when { color: var(--ink-2); font-size: 13px; white-space: nowrap; }
+.row .fa-chevron-right { color: var(--ink-3); font-size: 12px; }
+.date-chip { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--fill); line-height: 1; }
+.date-chip b { font-size: 15px; }
+.date-chip small { color: var(--accent); font-size: 10px; font-weight: 700; text-transform: uppercase; }
+
+/* Mes séjours */
+.trips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.trip { display: flex; gap: 12px; align-items: center; padding: 10px; border: 0; text-align: left; cursor: pointer; }
+.trip img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
+.trip .badge { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-size: 11.5px; font-weight: 600; }
+.trip.add { justify-content: center; color: var(--accent); font-weight: 600; border: 1.5px dashed var(--line); background: transparent; box-shadow: none; }
+
+.note { margin-top: 26px; color: var(--ink-3); font-size: 12.5px; text-align: center; }
+
+/* Barre d'onglets mobile */
+.tabbar { display: none; }
+
+@media (max-width: 1100px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .trips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+    .app { grid-template-columns: minmax(0, 1fr); }
+    .stats { gap: 10px; }
+    .stat strong { font-size: 19px; }
+    .sidebar { display: none; }
+    .main { padding: 18px 16px 96px; }
+    .hero { grid-template-columns: 1fr; gap: 14px; }
+    .hero-photo { height: 170px; }
+    .countdown { border-left: 0; border-top: 1px solid var(--line); padding: 12px 0 2px; display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+    .countdown strong { display: inline; font-size: 32px; }
+    .columns { grid-template-columns: minmax(0, 1fr); }
+    .trips { grid-template-columns: minmax(0, 1fr); }
+    .tabbar {
+        position: fixed; left: 0; right: 0; bottom: 0;
+        display: grid; grid-template-columns: repeat(5, 1fr);
+        padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+        background: var(--tabbar-bg);
+        border-top: 1px solid var(--line);
+        backdrop-filter: saturate(180%) blur(20px);
+    }
+    .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0; border: 0; background: none; color: var(--ink-3); font-size: 10.5px; font-weight: 500; }
+    .tab i { font-size: 19px; }
+    .tab[aria-current="page"] { color: var(--accent); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .stat, .row, .trip, .nav-item { transition: background-color .15s ease; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+    <nav class="sidebar" aria-label="Navigation principale">
+        <div class="brand"><span class="tile teal"><i class="fa-solid fa-compass" aria-hidden="true"></i></span>GetReady</div>
+        <button class="nav-item" aria-current="page"><span class="tile gray"><i class="fa-solid fa-house" aria-hidden="true"></i></span>Accueil</button>
+        <button class="nav-item"><span class="tile teal"><i class="fa-solid fa-map" aria-hidden="true"></i></span>Itinéraire</button>
+        <button class="nav-item"><span class="tile yellow"><i class="fa-solid fa-list-check" aria-hidden="true"></i></span>Préparatifs</button>
+        <button class="nav-item"><span class="tile coral"><i class="fa-solid fa-wallet" aria-hidden="true"></i></span>Budget</button>
+        <button class="nav-item"><span class="tile lavender"><i class="fa-solid fa-ticket" aria-hidden="true"></i></span>Carnet</button>
+        <div class="sidebar-section">Compte</div>
+        <button class="nav-item"><span class="tile gray"><i class="fa-solid fa-gear" aria-hidden="true"></i></span>Réglages</button>
+        <button class="new-trip"><i class="fa-solid fa-plus" aria-hidden="true"></i>Nouveau séjour</button>
+    </nav>
+
+    <main class="main">
+        <div class="topline">
+            <span class="eyebrow">Mercredi 25 novembre</span>
+            <div class="segmented" role="group" aria-label="Apparence">
+                <button data-theme-choice="auto" aria-pressed="true">Auto</button>
+                <button data-theme-choice="light" aria-pressed="false">Clair</button>
+                <button data-theme-choice="dark" aria-pressed="false">Sombre</button>
+            </div>
+        </div>
+        <h1>Bonsoir</h1>
+
+        <section class="card hero" aria-label="Prochain voyage">
+            <div class="hero-photo"><img src="../../images/travel/journey.jpg" alt=""></div>
+            <div class="hero-info">
+                <span class="label">Prochain voyage</span>
+                <div class="hero-title">Noël à New York 🎄</div>
+                <div class="meta">
+                    <span><i class="fa-regular fa-calendar" aria-hidden="true"></i>23 – 30 déc. 2026</span>
+                    <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i>New York</span>
+                    <span><i class="fa-solid fa-user-group" aria-hidden="true"></i>2 participants</span>
+                </div>
+                <div class="progress">
+                    <div class="progress-top"><span>Préparatifs</span><span>1 sur 11</span></div>
+                    <div class="track" role="progressbar" aria-valuenow="9" aria-valuemin="0" aria-valuemax="100"><span style="width:9%"></span></div>
+                </div>
+                <div class="hero-actions">
+                    <button class="btn btn-primary">Ouvrir l’itinéraire</button>
+                    <button class="btn btn-secondary"><i class="fa-solid fa-pen" aria-hidden="true"></i>Modifier</button>
+                </div>
+            </div>
+            <div class="countdown"><strong>28</strong><span>jours avant le départ</span></div>
+        </section>
+
+        <div class="stats">
+            <button class="card stat">
+                <span class="stat-top"><span class="tile coral"><i class="fa-solid fa-wallet" aria-hidden="true"></i></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+                <span><small>Budget prévu</small><br><strong>5 000 €</strong></span>
+                <span class="detail">0 € payé · 5 000 € restant</span>
+            </button>
+            <button class="card stat">
+                <span class="stat-top"><span class="tile lavender"><i class="fa-solid fa-ticket" aria-hidden="true"></i></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+                <span><small>Réservations</small><br><strong>3 à réserver</strong></span>
+                <span class="detail">0 confirmée</span>
+            </button>
+            <button class="card stat">
+                <span class="stat-top"><span class="tile yellow"><i class="fa-solid fa-list-check" aria-hidden="true"></i></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+                <span><small>Préparatifs</small><br><strong>10 à faire</strong></span>
+                <span class="detail">1 sur 11 terminé</span>
+            </button>
+            <button class="card stat">
+                <span class="stat-top"><span class="tile teal"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+                <span><small>Activités</small><br><strong>15</strong></span>
+                <span class="detail">4 étapes</span>
+            </button>
+        </div>
+
+        <div class="columns">
+            <section>
+                <div class="section-head"><h2>À faire ensuite</h2><button class="link">Tout voir</button></div>
+                <div class="card list">
+                    <button class="row"><span class="tile lavender"><i class="fa-solid fa-ticket" aria-hidden="true"></i></span><span class="row-copy"><strong>Vols aller-retour à choisir</strong><span>3 réservations à effectuer</span></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                    <button class="row"><span class="tile yellow"><i class="fa-solid fa-passport" aria-hidden="true"></i></span><span class="row-copy"><strong>Vérifier les formalités de voyage</strong><span>Préparatifs · Tout le séjour</span></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                    <button class="row"><span class="tile yellow"><i class="fa-solid fa-list-check" aria-hidden="true"></i></span><span class="row-copy"><strong>Comparer puis réserver les vols</strong><span>Préparatifs · Tout le séjour</span></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                </div>
+            </section>
+            <section>
+                <div class="section-head"><h2>À venir</h2><button class="link">Itinéraire</button></div>
+                <div class="card list">
+                    <button class="row"><span class="date-chip"><small>déc.</small><b>24</b></span><span class="row-copy"><strong>Bryant Park et la Public Library</strong><span>New York</span></span><span class="when">10:00</span></button>
+                    <button class="row"><span class="date-chip"><small>déc.</small><b>24</b></span><span class="row-copy"><strong>5th Avenue et le sapin du Rockefeller Center</strong><span>New York</span></span><span class="when">15:00</span></button>
+                    <button class="row"><span class="date-chip"><small>déc.</small><b>25</b></span><span class="row-copy"><strong>Promenade de Noël à Central Park</strong><span>New York</span></span><span class="when">11:00</span></button>
+                </div>
+            </section>
+        </div>
+
+        <div class="section-head"><h2>Mes séjours</h2></div>
+        <div class="trips">
+            <button class="card trip"><img src="../../images/travel/journey.jpg" alt=""><span class="row-copy"><strong>Noël à New York</strong><span>23 – 30 déc. 2026</span><br><span class="badge">Principal</span></span></button>
+            <button class="card trip"><img src="../../images/travel/lisbon.jpg" alt=""><span class="row-copy"><strong>Lisbonne et Sintra</strong><span>16 – 20 avr. 2027</span></span></button>
+            <button class="card trip add"><i class="fa-solid fa-plus" aria-hidden="true"></i>Nouveau séjour</button>
+        </div>
+
+        <p class="note">Maquette de direction visuelle — données de la démo New York, non fonctionnelle.</p>
+    </main>
+</div>
+
+<nav class="tabbar" aria-label="Navigation">
+    <button class="tab" aria-current="page"><i class="fa-solid fa-house" aria-hidden="true"></i>Accueil</button>
+    <button class="tab"><i class="fa-solid fa-map" aria-hidden="true"></i>Itinéraire</button>
+    <button class="tab"><i class="fa-solid fa-list-check" aria-hidden="true"></i>Prépa</button>
+    <button class="tab"><i class="fa-solid fa-wallet" aria-hidden="true"></i>Budget</button>
+    <button class="tab"><i class="fa-solid fa-ticket" aria-hidden="true"></i>Carnet</button>
+</nav>
+
+<script>
+document.querySelectorAll('[data-theme-choice]').forEach(button => {
+    button.addEventListener('click', () => {
+        const choice = button.dataset.themeChoice;
+        if (choice === 'auto') document.documentElement.removeAttribute('data-theme');
+        else document.documentElement.dataset.theme = choice;
+        document.querySelectorAll('[data-theme-choice]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+# Réalisations GetReady — dossier pour le BTS SIO SLAM
+
+> Pour chaque lot : ce qui a été fait, pourquoi, avec quelles technologies et quelles compétences.
+> But : que tu comprennes le travail et que tu puisses le présenter et le défendre à l'oral.
+> Compétences : référentiel BTS SIO de 2019 (blocs 1, 2 option SLAM, 3). Vérifie avec ton établissement le référentiel et les attendus de l'épreuve E6 pour ta session (l'épreuve s'appuie sur deux réalisations professionnelles).
+
+---
+
+## Lot 0 — Mémoire du projet et audit (06/12/2026)
+
+### Le problème de départ
+
+GetReady fonctionnait et était en ligne, mais :
+- tout le code tenait dans quelques très gros fichiers (5 738 lignes pour `app.js`), difficiles à faire évoluer sans casser quelque chose ;
+- personne n'avait mesuré objectivement la qualité du site (accessibilité, performance, sécurité) ;
+- une IA ne se souvient de rien d'une conversation à l'autre : sans notes, chaque session repartait de zéro.
+
+### Ce qui a été fait
+
+1. **Une mémoire écrite dans le dépôt.** `CLAUDE.md` (lu automatiquement à chaque session), un carnet de bord (`docs/JOURNAL.md`), une feuille de route à cases à cocher, des fiches de décision et ce dossier. C'est ce qu'on appelle de la **documentation de projet** : n'importe qui (toi, un développeur, un jury) peut comprendre où en est le projet et pourquoi les choix ont été faits.
+2. **Un audit complet**, c'est-à-dire un état des lieux objectif, avant de changer quoi que ce soit :
+   - **tests automatisés** existants lancés : 180 sur 180 réussis ;
+   - **tests dans un vrai navigateur** piloté par un programme (Playwright) : 6 pages × 3 tailles d'écran (téléphone 375 px, tablette 768 px, ordinateur 1366 px) × mode clair et sombre × 2 démos = 72 vérifications, plus 13 fenêtres testées au clavier ;
+   - **accessibilité** mesurée avec axe (outil de référence) et Lighthouse (outil de Google) : 87/100 ;
+   - **performance** mesurée avec Lighthouse : 51/100 sur mobile ;
+   - **relecture de sécurité** : règles d'accès à la base de données, gestion des clés, services tiers.
+3. **Un classement des problèmes par gravité** (critique, élevée, moyenne, faible), pour traiter d'abord ce qui peut faire perdre des données ou bloquer un utilisateur.
+4. **Une proposition d'architecture** (`docs/decisions/0001-architecture.md`) : comment moderniser l'application **sans la réécrire d'un coup**, avec deux alternatives comparées.
+5. **Une relecture indépendante** (revue de code) : un second relecteur, qui n'avait pas écrit l'audit, a revérifié chaque constat dans le code. Il a confirmé l'essentiel, corrigé quelques chiffres et trouvé trois problèmes de plus (dont une faille dans les règles d'invitation). C'est la pratique des équipes professionnelles : on ne valide pas son propre travail seul.
+6. **Une vérification sur le site en ligne**, qui a révélé que la liste des séjours ne se charge pas entièrement en production (index manquant, règles publiées différentes de celles du dépôt). D'où un **lot 0.5 de correctifs urgents** avant la grande refonte.
+
+### Ce qu'on a découvert (exemples à raconter)
+
+- **Le plus grave :** quand deux personnes modifient le même séjour en même temps, la dernière sauvegarde efface celle de l'autre. Cause : l'appli renvoie tout le séjour à chaque sauvegarde au lieu de la seule modification. C'est un problème classique de **concurrence** (accès simultanés à une même donnée).
+- **Une invitation donnait trop de droits** : les règles d'accès ne vérifiaient pas pour quel séjour l'invitation avait été créée. Une personne invitée à un séjour pouvait s'ajouter au séjour principal du propriétaire. C'est un problème de **contrôle d'accès** (principe du moindre privilège).
+- **Hors connexion, les icônes disparaissent**, car elles viennent d'un serveur externe (CDN) que l'appli ne garde pas en mémoire. Pour une appli de voyage utilisée sans réseau, c'est important.
+- **Si Firebase ne répond pas, l'appli reste bloquée** sur l'écran de connexion, même si les données sont déjà dans le téléphone : c'est un problème de **disponibilité**.
+- **Points forts :** les données saisies sont systématiquement « échappées » avant affichage (protection contre l'injection de code, XSS), la clé du service de vols n'est jamais dans le site mais sur un serveur relais, les invitations utilisent des jetons aléatoires qui expirent.
+
+### Pourquoi ces choix
+
+- **Auditer avant de coder :** on ne corrige bien que ce qu'on a mesuré. L'audit sert aussi de point de comparaison pour prouver plus tard que le site s'est amélioré (avant / après).
+- **Migration progressive plutôt que réécriture :** le site est en ligne et des données existent peut-être déjà. Tout refaire d'un coup risquerait de tout casser pendant des semaines ; lot par lot, le site marche à chaque étape.
+- **Une validation humaine sur l'architecture :** c'est la décision la plus coûteuse à défaire, donc c'est toi qui la valides.
+
+### Technologies et outils rencontrés
+
+| Outil | À quoi il sert |
+|---|---|
+| Git (branches, commits) | historique du code, une branche par lot pour travailler sans casser `main` |
+| `node:test` | tests automatisés intégrés à Node.js |
+| Playwright | piloter un navigateur par programme pour tester comme un utilisateur |
+| axe-core | détecter automatiquement les problèmes d'accessibilité (WCAG) |
+| Lighthouse | noter performance, accessibilité, bonnes pratiques et référencement |
+| Firebase Auth / Firestore | comptes utilisateurs et base de données en ligne, avec règles d'accès |
+| Cloudflare Workers | petit serveur relais qui cache la clé du fournisseur de vols |
+| PWA (service worker, manifest) | application installable qui fonctionne en partie hors ligne |
+
+### Compétences mobilisées
+
+- **Bloc 1 — Support et mise à disposition de services informatiques**
+  - *Travailler en mode projet* : feuille de route, lots, carnet de bord, fiches de décision.
+  - *Gérer le patrimoine informatique* : inventaire du code, des services utilisés, des dépendances et de leurs licences.
+  - *Mettre à disposition des utilisateurs un service informatique* : vérification que le service en ligne reste disponible (problème E2) et utilisable sur tous les écrans.
+- **Bloc 2 — Conception et développement d'applications (SLAM)**
+  - *Assurer la maintenance corrective ou évolutive d'une solution applicative* : audit, classement des anomalies, plan de correction.
+  - *Concevoir et développer une solution applicative* : proposition d'architecture cible et comparaison de solutions techniques.
+  - *Gérer les données* : analyse du modèle de données (dates sans année, document unique réécrit à chaque sauvegarde) et plan de migration sans perte.
+- **Bloc 3 — Cybersécurité des services informatiques**
+  - *Assurer la cybersécurité d'une solution applicative et de son développement* : relecture des règles Firestore, protection XSS, gestion des secrets.
+  - *Protéger les données à caractère personnel* : repérage d'un service tiers qui reçoit des liens saisis par l'utilisateur, plan RGPD.
+  - *Garantir la disponibilité, l'intégrité et la confidentialité des services et des données* : risque d'écrasement entre collaborateurs (intégrité), blocage si Firebase est indisponible (disponibilité), invitations et e-mail non vérifié (confidentialité).
+
+### Pour l'oral : questions qu'on pourrait te poser
+
+- *Pourquoi ne pas tout réécrire avec un framework moderne ?* → risques pour les données et pour le site en ligne ; la migration progressive garde un site fonctionnel à chaque étape (voir 0001).
+- *Comment avez-vous mesuré la qualité ?* → tests automatisés, Playwright sur 72 combinaisons, axe, Lighthouse, avec des chiffres « avant » qui serviront de comparaison.
+- *Quel est le problème le plus grave et comment le corriger ?* → l'écrasement entre collaborateurs ; solution prévue au lot 2 : n'envoyer que les éléments modifiés ou fusionner, et tester les règles d'accès avec l'émulateur Firebase.
+
+### Petit lexique
+
+- **Audit** : état des lieux objectif et mesuré.
+- **Accessibilité (WCAG)** : règles pour qu'un site soit utilisable par tous, y compris au clavier, avec un lecteur d'écran ou une mauvaise vue.
+- **CDN** : serveur externe qui fournit des fichiers communs (ici les icônes).
+- **Migration de données** : transformer des données d'un ancien format vers un nouveau sans rien perdre.
+- **Store** : endroit unique où l'application garde l'état des données, que toutes les parties consultent.
+- **Service worker** : script qui permet à une appli web de fonctionner hors ligne et de se mettre à jour.
