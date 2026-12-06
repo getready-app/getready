@@ -25,7 +25,7 @@
 - [x] Règles publiées comparées le 06/12/2026 : version du 14/11 (= commit `2ad28e8`), sans le bloc des séjours multiples (`db7765b`, 17/11)
 - [ ] Publier les règles corrigées et testées (après l'étape 4 du lot 0.5) — action de Mohamed ; fera disparaître l'erreur de permission (E5)
 - [ ] Ajouter `firestore.indexes.json` et le déclarer dans `firebase.json` pour versionner l'index — avec accord (configuration Firebase)
-- [ ] M14 : le séjour affiché sur le site publié dans le navigateur de Mohamed (« Lisbonne entre copines 🌞 ») est l'ancienne démo du 04/11, enregistrée comme vrai séjour ; ne pas l'envoyer en ligne. À prévoir : reconnaître cette ancienne démo et proposer de l'effacer ; récupérer le voyage au Japon depuis l'historique Git si Mohamed le veut — décision de Mohamed
+- [ ] M14 : le séjour affiché sur le site publié dans le navigateur de Mohamed (« Lisbonne entre copines 🌞 ») est l'ancienne démo du 04/11, enregistrée comme vrai séjour ; ne pas l'envoyer en ligne. À prévoir : reconnaître cette ancienne démo et proposer de l'effacer ; voyage au Japon récupéré le 06/12/2026 (fichier `notre-voyage-au-japon-cap-commun.json` à côté du dossier GetReady, testé) : import à faire par Mohamed s'il le veut
 - [ ] Transfert sur GitHub : **en pause** (décision de Mohamed du 06/12/2026)
 
 ## Lot 0 — Mémoire et audit · `lot-0-memoire-audit` · fait

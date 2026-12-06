@@ -45,6 +45,12 @@ Constats au passage (rien modifié) :
 - Le voyage au Japon existe encore dans **l'historique Git** (`index.html` jusqu'au commit `6fa3cf6`, 03/11/2026) et peut-être dans le navigateur d'un autre appareil utilisé à l'époque ; pas dans Firestore (le compte n'a aucun séjour en ligne).
 - Nouveau problème **M14** (voir plus bas). Recommandation : ne pas envoyer ce séjour Lisbonne en ligne comme s'il était réel.
 
+**Récupération du voyage au Japon (demandée par Mohamed) :**
+- Données extraites de `index.html` dans la dernière version qui les contenait (commit `784a901`, 20/07/2026, identique jusqu'au 03/11) : c'est le **séjour préparé**, pas un carnet complet. Titre « Notre voyage au Japon », 31/08 → 14/09/2026, 2 vols Qatar Airways (QR040/QR802 et QR813/QR039), 3 étapes avec hôtels (Osaka, Kyoto, Tokyo ; rien n'est prévu le 2 septembre, comme dans l'original), 4 préparatifs, 2 dépenses (Disney 212 €, USJ 580 €), 4 infos utiles. Aucune activité détaillée : celles ajoutées dans l'appli à l'époque restaient dans le navigateur utilisé alors.
+- Fichier prêt à importer, au format de « Télécharger une copie » (`cap-commun-backup`, version 1) : `~/Documents/YnovCampus/ProjetBTS/notre-voyage-au-japon-cap-commun.json`. Il est **hors du dépôt** (données personnelles, rien de commité).
+- Vérifié dans l'appli locale (navigateur intégré, démo New York, sans compte ni Firebase) : import accepté ; accueil « Terminé » ; itinéraire avec 2 jours à Osaka, 5 à Kyoto, 7 à Tokyo (jours créés par l'appli à l'ouverture de chaque étape) ; vols, infos, préparatifs, budget (792 €) ; aucune erreur dans la console. Démo New York remise à zéro ensuite.
+- **Reste à faire par Mohamed, s'il le veut**, dans son Chrome sur le site publié : Réglages → Copie de secours → « Télécharger une copie » (sauvegarde du séjour Lisbonne actuel), puis importer le fichier du Japon, puis, pour le mettre en ligne, « Sauvegarder ce séjour sur Firebase » (si un message rouge « Firebase refuse l'accès » apparaît, c'est M13 : recharger la page, le séjour est en général bien enregistré). Son compte n'ayant aucun séjour en ligne, l'import n'écrase rien sur Firebase (E7 sans conséquence ici).
+
 ### Lot 0.5 — étape 1 : émulateur et tests qui reproduisent les bugs
 
 **Plan :** outillage de test sans toucher au site → règles testées à l'émulateur (E6 + parcours actuels à protéger) → contrat du vrai SDK (écho local, refus) → reproductions de C2 et M11 dans la simulation existante → relecture indépendante.
@@ -102,7 +108,7 @@ Constats au passage (rien modifié) :
 - retirer les 7 marqueurs `expectFailure` de `tests/firebase-sync.test.mjs` dans le même commit que la correction ; ajouter le test de bout en bout vrai SDK + `firebase-sync.js` + émulateur ;
 - **fini quand** `npm test` donne `fail 0` sans aucun `EXPECTED FAILURE` restant pour C2/M11, puis relecture indépendante.
 
-En attente de Mohamed (rien d'urgent) : que faire du séjour « Lisbonne entre copines 🌞 » de son navigateur (M14) ; récupérer ou non le voyage au Japon depuis l'historique Git ; transfert GitHub en pause (sa décision).
+En attente de Mohamed (rien d'urgent) : importer ou non le voyage au Japon récupéré (fichier prêt, étapes ci-dessus), à la place du séjour « Lisbonne entre copines 🌞 » de son navigateur (M14) ; transfert GitHub en pause (sa décision).
 
 ---
 
