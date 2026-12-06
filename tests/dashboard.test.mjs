@@ -541,7 +541,9 @@ test('le mini-calendrier s’arrête au dimanche de la dernière semaine, sans l
             dateToPickerValue: pickerValue,
             document: { getElementById: id => elements[id], querySelector: () => null }
         });
-        const cells = (elements['dashboard-mini-calendar'].innerHTML.match(/role="gridcell"/g) || []).length;
+        // Une case = un bouton de jour (groupe de boutons nommés, sans rôle grid incomplet : E4).
+        const cells = (elements['dashboard-mini-calendar'].innerHTML.match(/class="dashboard-calendar-day[ "]/g) || []).length;
+        assert.doesNotMatch(elements['dashboard-mini-calendar'].innerHTML, /role="gridcell"/);
         assert.equal(cells % 7, 0, `mois ${month}: ${cells} cases`);
         assert.ok(cells <= 42 && cells >= 28, `mois ${month}: ${cells} cases`);
         const lastMonthDay = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
