@@ -114,10 +114,11 @@ Versions : dernière version stable au moment de l'installation. Poids : ordres 
 | Vitest | tests unitaires | 0 (outil) | MIT | très active | 1a |
 | Playwright + @axe-core/playwright | tests de bout en bout + accessibilité | 0 (outil) | Apache-2.0 / MPL-2.0 | Microsoft / Deque | 1a |
 | @lhci/cli (Lighthouse CI) | performance en intégration continue | 0 (outil) | Apache-2.0 | Google | 1a |
-| firebase-tools (émulateur) | tester règles et synchronisation sans toucher aux vraies données (Java requis) | 0 (outil) | MIT | Google | 0.5 |
+| firebase-tools (émulateur) | tester règles et synchronisation sans toucher aux vraies données (Java 21 requis) ; installé globalement (Homebrew) au lot 0.5 | 0 (outil) | MIT | Google | 0.5 |
+| @firebase/rules-unit-testing (ajouté le 06/12/2026) | outil officiel pour tester les règles avec de faux utilisateurs dans l'émulateur | 0 (outil) | Apache-2.0 | Google | 0.5 |
 | vite-plugin-static-copy | copier les fichiers non traités par Vite sans les déplacer | 0 (outil) | MIT | active | 1a |
 | vite-plugin-pwa (Workbox) | service worker généré, précache versionné | ~5-10 Ko | MIT | active | 1a |
-| SDK Firebase via npm | remplace le chargement depuis gstatic ; seules les fonctions utilisées sont incluses | déjà payé aujourd'hui (~100 Ko) | Apache-2.0 | Google | 1f |
+| SDK Firebase via npm | remplace le chargement depuis gstatic ; seules les fonctions utilisées sont incluses. Déjà installé au lot 0.5 pour les tests seulement (dépendance obligatoire de rules-unit-testing) | déjà payé aujourd'hui (~100 Ko) | Apache-2.0 | Google | 0.5 (tests) / 1f (appli) |
 | date-fns + @date-fns/tz | dates ISO et fuseaux horaires | ~1 Ko par fonction | MIT | active | 1c |
 | Font Awesome Free hébergé localement, puis sous-ensemble SVG | icônes hors ligne (0.5), puis seulement celles utilisées (1d) | ~0,3-0,5 Ko par icône en 1d | icônes CC BY 4.0, polices OFL, code MIT | active | 0.5 / 1d |
 | Vue 3 + Pinia | composants et état réactif | ~30 Ko compressés | MIT | très active | 2 |

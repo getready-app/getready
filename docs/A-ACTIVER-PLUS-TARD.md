@@ -7,6 +7,7 @@
 ## Actions gratuites de Mohamed (prévues)
 
 ### Transférer le travail sur GitHub — à la fin de chaque lot validé
+- **⏸ En pause (décision de Mohamed du 06/12/2026) : pas de transfert sur GitHub pour l'instant.** Le site en ligne garde la version du 26/11 ; les correctifs du lot 0.5 n'y arriveront qu'après un transfert. La méthode ci-dessous reste valable le jour où tu le décides.
 - **Pourquoi :** le site en ligne ne change que quand `main` change sur GitHub. Les correctifs du lot 0.5 ne protégeront les vrais utilisateurs qu'une fois transférés : n'attends pas la fin de tous les lots.
 - **Coût :** 0 €.
 - **Méthode conseillée (garde l'historique et les branches) :** dans le Terminal, dans le dossier GetReady :
@@ -18,14 +19,14 @@
 - **Ne jamais envoyer :** `node_modules/`, `.env`, `dist/` (à partir du lot 1a), le dossier `.claude/`.
 - **Avant le transfert d'un lot qui change le site :** Codex incrémente les versions de cache (`CACHE_VERSION`, `?v=`) ; à partir du lot 1a, suivre aussi le point 1 ci-dessous.
 
-### 0. URGENT — Réparer la liste des séjours en ligne (audit E5)
+### 0. URGENT — Réparer la liste des séjours en ligne (audit E5) — étapes 1, 2 et 4 faites le 06/12/2026
 - **Pourquoi :** sur le site publié, les séjours partagés et les séjours créés après le premier ne s'affichent pas (deux erreurs Firestore dans la console).
 - **Coût :** 0 €.
 - **Étapes :**
-  1. Console Firebase → projet `getready-77e40` → *Firestore Database* → *Index* → *Exemptions d'index uniques* (ou le lien affiché dans la console du navigateur) : ajouter une exemption pour le groupe de collections `members`, champ `uid`, portée « groupe de collections », ordre croissant. Sans risque pour les données. Toi, ou Codex après ton « oui ».
-  2. *Firestore Database* → *Règles* : Codex lit le texte publié dans la console (ou tu le copies dans la conversation) et le compare avec `firestore.rules` du dépôt. Il note les différences dans le journal.
-  3. **Ne pas publier les règles du dépôt pour l'instant** : elles contiennent une faille (audit E6) et n'ont jamais été testées. Garde-fou n° 6 : elles seront corrigées et testées à l'émulateur au lot 0.5, puis publiées par toi (`firebase deploy --only firestore:rules` ou bouton *Publier*).
-  4. Recharger le site connecté : l'erreur d'index doit disparaître de la console ; l'erreur de permission disparaîtra avec la publication des règles testées.
+  1. ✅ **Fait le 06/12/2026** (par l'agent, après le « oui » de Mohamed) : console Firebase → *Firestore* → *Index* → *Automatiques* → *Exceptions* : `members` / `uid`, portée « collection » inchangée, portée « groupe de collections » : Croissant activé. Index construit en moins de 10 minutes. Pour l'annuler : menu ⋮ de la ligne → supprimer l'exception.
+  2. ✅ **Fait le 06/12/2026** : les règles publiées (version du 14/11/2026) sont celles du commit `2ad28e8` ; il leur manque le bloc des séjours multiples (`trips/{tripId}`, `hasValidTripInvite`, contrôle du `tripId` des invitations) ajouté le 17/11 (`db7765b`). Détail dans le journal du 06/12/2026 (3e session).
+  3. ⏳ **Ne pas publier les règles du dépôt pour l'instant** : elles contiennent une faille (audit E6, reproduite à l'émulateur le 06/12/2026). Garde-fou n° 6 : elles seront corrigées et testées à l'émulateur au lot 0.5 (étape 4), puis publiées par toi (`firebase deploy --only firestore:rules` ou bouton *Publier*).
+  4. ✅ **Vérifié le 06/12/2026** sur le site publié : l'erreur d'index (« séjours associés ») a disparu ; l'erreur de permission (« séjours personnels ») disparaîtra avec la publication des règles testées.
 
 ### 1. Publier le site avec GitHub Actions — fin du lot 1a
 - **Pourquoi :** à partir du lot 1, le site doit être « construit » (Vite) avant d'être publié. GitHub Pages ne peut plus publier directement la branche `main`.

@@ -23,7 +23,86 @@ Autres accords donnés pendant la session :
 - consultation de la console Firebase en **lecture seule** (règles publiées, index) ; toute modification reste soumise à un « oui » action par action ;
 - téléchargements pour l'étape 1 du lot 0.5 : Java 21 (JRE Eclipse Temurin 21.0.13.1, 47,9 Mo, empreinte SHA-256 vérifiée, installé dans `~/Library/Java/JavaVirtualMachines` sans droits administrateur), émulateur Firestore (`cloud-firestore-emulator-v1.22.0.jar`, 137 Mo, via firebase-tools), paquets npm de test `firebase` 13.4.0 et `@firebase/rules-unit-testing` 6.0.0 (Apache-2.0, jamais chargés par le site).
 
-*(Suite de l'entrée : point 0 Firebase et lot 0.5, complétée en fin de session.)*
+### Point 0 de `A-ACTIVER-PLUS-TARD.md` (console Firebase)
+
+Fait dans le Chrome de Mohamed (déjà connecté), chaque action décrite avant et acceptée :
+1. **Règles publiées lues et comparées** (lecture seule). La version publiée date du **14/11/2026 14:52** (historique de la console : 04/11 22:17, 04/11 22:46, 14/11 14:52). Elle est identique, à l'indentation près, au `firestore.rules` du commit `2ad28e8` (14/11). Il lui manque tout ce que le commit `db7765b` (17/11, séjours multiples) a ajouté et qui n'a jamais été publié : la fonction `hasValidTripInvite`, tout le bloc `match /trips/{tripId}` avec sa sous-collection `members`, et le contrôle facultatif `tripId is string` à la création d'une invitation. Conséquence en ligne depuis le 17/11 : tout accès à `userTrips/{uid}/trips/…` est refusé (créer un 2e séjour, lister ses séjours, rejoindre un séjour autre que l'historique). C'est la cause de l'erreur de permission de E5. Le reste est identique, **faille E6 comprise** (elle est donc aussi en ligne).
+2. **Exemption d'index créée** : *Firestore → Index → Automatiques → Exceptions* → `members` / `uid` ; portée « collection » : aucune modification par rapport aux réglages automatiques ; portée « groupe de collections » : Croissant activé. Index construit en moins de 10 minutes.
+3. **Aucune règle publiée** (garde-fou n° 6, E6 d'abord).
+4. **Vérifié sur le site publié** (compte de Mohamed) : l'erreur « Lecture des séjours associés impossible » (`firebase-sync.js:788`) a disparu ; reste « Lecture des séjours personnels impossible : Missing or insufficient permissions » (`:817`), qui partira avec la publication des règles testées (étape 4 du lot 0.5).
+
+Constats au passage (rien modifié) :
+- Sur ce navigateur, l'appli affiche « Compte prêt · séjour encore local » et « Aucun séjour n'est encore sauvegardé ici » : le séjour affiché (« Lisbonne entre copines ») n'existe que dans le stockage local de ce navigateur, pas dans Firestore. **À Mohamed de décider** s'il l'envoie en ligne (Réglages → « Sauvegarder ce séjour sur Firebase », après une copie de secours ; écriture sur le séjour historique, autorisée par les règles publiées).
+- La page *Données* de Firestore semblait ne lister aucune collection (vu en passant, sans ouvrir de document) : à confirmer avant le lot 1c (question 3).
+- Les liens directs vers une page de la console renvoient à l'accueil du projet : passer par le menu *Firestore*.
+
+### Question de Mohamed : pourquoi le site en ligne montre Lisbonne et pas le Japon ?
+
+- **Jusqu'au 03/11/2026**, l'appli s'appelait « Notre Voyage au Japon » : le vrai voyage de Mohamed (vols Qatar Airways Paris → Osaka, Osaka, Kyoto, Tokyo, du 31/08 au 14/09/2026) était écrit **dans `index.html`** comme données par défaut.
+- **Le 04/11/2026** (commit `49e5e65`), l'appli est devenue GetReady : le Japon a été retiré du code, remplacé par une démo fictive « Lisbonne entre copines 🌞 » (16 → 20/04/2027). Défaut de cette version : un navigateur **sans séjour enregistré** recevait cette démo comme s'il s'agissait de son propre séjour (`… || defaultData`), puis l'enregistrait dans `voyage_data`.
+- **Le 17/11/2026** (commit `db7765b`), c'est corrigé pour les nouveaux visiteurs (séjour vide, démo seulement avec `?demo=lisbonne`, renommée « Lisbonne & Sintra entre amies 🌞 »). Mais les navigateurs qui avaient déjà la copie la gardent : c'est ce que montre le Chrome de Mohamed (« séjour encore local »).
+- **Aujourd'hui, `index.html` ne contient plus aucun séjour** : ce qui s'affiche vient de la mémoire du navigateur (`localStorage`) ou du compte (Firestore), jamais du HTML.
+- Le voyage au Japon existe encore dans **l'historique Git** (`index.html` jusqu'au commit `6fa3cf6`, 03/11/2026) et peut-être dans le navigateur d'un autre appareil utilisé à l'époque ; pas dans Firestore (le compte n'a aucun séjour en ligne).
+- Nouveau problème **M14** (voir plus bas). Recommandation : ne pas envoyer ce séjour Lisbonne en ligne comme s'il était réel.
+
+### Lot 0.5 — étape 1 : émulateur et tests qui reproduisent les bugs
+
+**Plan :** outillage de test sans toucher au site → règles testées à l'émulateur (E6 + parcours actuels à protéger) → contrat du vrai SDK (écho local, refus) → reproductions de C2 et M11 dans la simulation existante → relecture indépendante.
+
+**Côté utilisateur :** rien ne change sur le site (aucun fichier du site modifié).
+
+**Côté code :**
+- Java 21 (JRE Eclipse Temurin 21.0.13.1, empreinte SHA-256 vérifiée) installé dans `~/Library/Java/JavaVirtualMachines` (sans droits administrateur ; `/usr/bin/java` le trouve seul). Émulateur Firestore v1.22.0 téléchargé par firebase-tools 15.37.0 (Homebrew).
+- `package.json` (outils de test seulement) : `npm test`, `npm run test:emulator` (démarre l'émulateur, lance `tests/emulator/*.test.mjs`, l'arrête), `npm run emulator`. Dépendances de développement : `firebase` 13.4.0 et `@firebase/rules-unit-testing` 6.0.0 (Apache-2.0, Google), versions exactes, `package-lock.json` commité. 227 Mo dans `node_modules` (ignoré par Git) ; le site n'en charge rien.
+- `tests/emulator/firestore-rules.test.mjs` (46 tests, dont 4 « échecs attendus ») : règles du dépôt testées dans le projet fictif `demo-getready-rules` (l'outil de test ne parle qu'à l'émulateur : rien ne sort de la machine) : séjour historique, séjours multiples, invitations, règles `tripInvites`, retrait d'un membre, fiches owner, parcours réels de l'appli (mêmes champs que le code), appartenances `collectionGroup`. **E6 reproduit sous 3 formes** (fiche avec `tripId` « legacy », « trip-1 », sans `tripId`) et **M12 reproduit**.
+- `tests/emulator/firestore-sdk-echo.test.mjs` (3 tests) : contrat du vrai SDK (projet `demo-getready-sdk`) : écriture acceptée : écho local `hasPendingWrites`, promesse résolue, **puis** instantané confirmé ; écriture refusée : écho, promesse rejetée, **puis** retour à la version du serveur (ordres stables sur plus de 5 exécutions) ; sans changement de données, la confirmation n'émet aucun instantané (la promesse de `setDoc` est le seul signal fiable).
+- `tests/firebase-sync.test.mjs` (simulation, qui transmet maintenant `snapshot.metadata`) : 7 reproductions en « échec attendu » : **C2** ×3 (la modification refusée disparaît, remplacée par la version du serveur, sans message ; refus après une nouvelle saisie ; refus quand un autre membre a écrit entre-temps), **M11** ×4 (brouillon repris, puis « Charger le séjour depuis le cloud », saisie rapide, ordre « réseau lent ») ; 3 garde-fous qui passent déjà (pas de double envoi d'une modification refusée ; un vrai conflit avec un autre membre reste proposé, après une confirmation comme après un refus).
+
+**Décisions :**
+- Convention des tests de reproduction : d'abord `todo`, remplacé après la relecture par `expectFailure` (Node ≥ 24.14, `engines` dans `package.json`). Le test décrit le comportement attendu et « échoue comme prévu » ; dès qu'une correction le fait passer, la suite devient rouge jusqu'à ce qu'on retire le marqueur. Plus sûr que `todo`, qui laissait la suite verte même si le test échouait pour une mauvaise raison ou continuait d'échouer après la correction.
+- Tests d'émulateur à part dans `tests/emulator/` : `npm test` reste rapide, sans Java ni réseau.
+- `package.json` arrive dès le lot 0.5 (prévu au 1a), pour les seules dépendances de test ; le site reste sans build ni paquet npm. Dépendances justifiées : `@firebase/rules-unit-testing` est l'outil officiel de test des règles, `firebase` son complément obligatoire (il servira aussi à l'appli au lot 1f). Ajoutées au tableau de 0001.
+- firebase-tools reste installé globalement (Homebrew) ; il entrera dans `package.json` ou l'intégration continue au lot 1a.
+- **Décision de Mohamed (06/12/2026) : pas de transfert sur GitHub pour l'instant.** Conséquence : le site en ligne garde la version du 26/11 (`main` = `8b1c543`) ; les correctifs du lot 0.5 ne l'atteindront qu'après un transfert, quand il le décidera. Les actions dans la console Firebase (index, et plus tard les règles) agissent, elles, tout de suite sur le site en ligne : les règles publiées devront rester compatibles avec la version `8b1c543` (même code de synchronisation qu'aujourd'hui, `js/` inchangé).
+
+**Relecture indépendante (workflow de 6 agents : 3 relecteurs, puis 3 vérificateurs adverses) :** 21 constats, **tous confirmés**, aucun réfuté. Les relecteurs ont écrit de fausses corrections de `firebase-sync.js` qui faisaient passer mes premiers tests : la preuve qu'ils étaient trop faibles. Tout a été intégré par un second workflow (2 implémenteurs, puis 2 contrôleurs adverses) :
+- *Synchronisation* (`npm test` : 190 tests, 0 échec, dont 7 « échecs attendus ») : assertions juste après l'écho local (C2) ; **décision produit** : après un refus du serveur, l'état final est « error » et l'appli ne propose pas un faux « Deux versions… » quand l'instantané d'annulation est identique à la dernière version déjà reçue ; s'il porte une version écrite entre-temps par un autre membre (le SDK relit son cache, tenu à jour par l'écoute), c'est un vrai conflit, qui doit être proposé (garde-fou ajouté sur demande du contrôleur) ; nouvelles reproductions : refus après une nouvelle saisie, brouillon repris puis « Charger le séjour depuis le cloud », saisie 2 réellement envoyée puis confirmée, ordre « réseau lent » ; garde-fous qui passent déjà : un vrai changement d'un autre membre juste après une confirmation reste un conflit (sinon perte de données), une modification refusée n'est pas renvoyée en double.
+- *Banc d'essai* : les relecteurs ont fabriqué des variantes de `firebase-sync.js` (corrections plausibles et fausses). Avec les tests finaux, le code actuel échoue exactement aux 7 reproductions ; deux corrections complètes (« R_strict », « S_strict ») passent les 38 tests ; les 10 fausses corrections du banc final (6 des relecteurs, 4 inventées par le contrôleur : ignorer l'instantané suivant un refus, tout geler après un refus, réessayer automatiquement de deux façons) sont toutes attrapées. Banc gardé dans le dossier temporaire de la session (non commité ; méthode décrite ici, à refaire si besoin à l'étape 2).
+- *Outillage* : `expectFailure` au lieu de `todo` ; `engines` Node ≥ 24.14 ; `.claude/` ignoré par Git ; prérequis, ports et avertissement `npm audit fix --force` dans `AGENTS.md` ; commentaire corrigé (ce ne sont pas les identifiants `demo-*` qui protègent, c'est rules-unit-testing qui ne parle qu'à l'émulateur ; `npm run emulator` ne redirige pas le site local).
+
+- *Règles* (`npm run test:emulator` : 49 tests, 0 échec, dont 4 « échecs attendus ») : E6 sous ses 3 formes d'attaque ; garde-fous : ancienne appli (fiche sans `tripId`), invitations « pirates » créées à son propre nom, règles `tripInvites` (création, lecture, liste, suppression), retrait d'un membre (séjour historique et `trips/`), contrat des fiches owner (M13), parcours réels (création par lot, écritures d'un éditeur, listes du propriétaire dont la requête refusée en ligne par E5). Le contrôleur a retiré une à une 25 conditions des règles (« mutations ») : chaque retrait ne fait échouer que le test qui la vise ; les bonnes corrections (E6 par le chemin, M12) ne font tomber que leurs marqueurs ; les mauvaises corrections plausibles sont toutes détectées. Deux trous signalés (retrait sur `trips/`, listes du propriétaire) ont été comblés.
+
+**Tests (fin de session, relancés par l'agent principal) :** `npm test` → 190 tests, 190 réussis, 0 échec (7 « échecs attendus ») ; `npm run test:emulator` → 49 tests, 49 réussis, 0 échec (4 « échecs attendus »). Aucun fichier du site modifié depuis `main` (`js/`, `css/`, `index.html`, `sw.js`, `firestore.rules`, `firebase.json` : diff vide).
+
+**Nouveaux problèmes trouvés pendant la session (absents de l'audit) :**
+- **M12 — Retrait impossible si l'invitation n'existe plus.** `removeTripMember` supprime d'abord l'invitation, puis la fiche. Supprimer une invitation déjà absente est refusé (`firestore.rules` L128 lit `resource.data`, qui est vide), donc « Retirer » échoue à chaque essai. Cas typique : une personne entrée par E6, dont l'invitation a déjà été supprimée. Correction prévue avec E6 (étape 4) : `resource == null || …`.
+- **M13 — Faux refus de « Sauvegarder ce séjour sur Firebase ».** `uploadLocalData` réécrit toujours la fiche owner ; si elle existe déjà, la règle refuse la mise à jour et l'appli affiche « Firebase refuse l'accès » alors que le séjour est bien enregistré. Correction prévue dans le code : créer la fiche seulement si elle est absente.
+- **M14 — Démo enregistrée comme vrai séjour.** Les versions du 04/11 au 17/11/2026 donnaient la démo « Lisbonne entre copines 🌞 » à tout navigateur sans séjour enregistré, qui la gardait ensuite comme son propre séjour (`voyage_data`). Ces copies existent encore (constaté chez Mohamed) et peuvent être envoyées en ligne par « Sauvegarder ce séjour sur Firebase ». Contraire au garde-fou n° 7 (une démo n'est jamais présentée comme réelle). Correction à prévoir (lot 0.5 ou 1c) : reconnaître cette ancienne démo au chargement (titre et références « EXEMPLES FICTIFS ») et proposer de l'effacer ou de la garder, sans jamais l'envoyer seule. Récupération possible du voyage au Japon depuis l'historique Git, si Mohamed le souhaite.
+
+**À savoir pour l'étape 2 :** l'ancien test « A bis » simule une version distante pendant une écriture locale en vol, ce que le vrai SDK masque : une correction juste le casse, c'est le test qu'il faudra adapter (pas la correction). Le cœur de M11 n'est pas de « remettre `localPendingSave` à zéro » mais de supprimer le repli `|| localPendingSave` (`firebase-sync.js:1025`). La promesse de `setDoc` est le seul signal fiable de confirmation (test de contrat).
+
+**Non vérifié :**
+- Pas encore de test de bout en bout « vrai SDK + code de l'appli (`firebase-sync.js`) + émulateur » : la simulation est validée par le test de contrat. Piège technique noté : exécuter `firebase-sync.js` dans un bac à sable `vm` avec le vrai SDK bute sur le contrôle « objet simple » de Firestore (objets créés dans un autre contexte JavaScript) ; prévoir une copie des données vers le contexte principal.
+- Le contenu réel de Firestore (vrais séjours d'autres personnes) : non regardé.
+- Les tests sous Node 24 n'ont été rejoués que par un agent (Node 24.22.0 présent dans `/usr/local/bin`) ; la vérification finale a été faite sous Node 26.13.1.
+
+**Problèmes rencontrés :**
+- Les liens directs vers une page de la console Firebase renvoient à l'accueil du projet : passer par le menu.
+- L'extension Chrome refuse de renvoyer le texte des règles lu par script (filtre « cookie / query string ») : lecture par le texte affiché, en faisant défiler l'éditeur.
+- Le second workflow a duré environ 5 h 40 (le premier 40 min), probablement à cause de pauses ou de la mise en veille du Mac : garder le Mac éveillé pendant les longs travaux.
+- `npm install` annonce 5 vulnérabilités « élevées » : toutes dans `@grpc/grpc-js` côté serveur, sans risque pour nos tests ; ne jamais lancer `npm audit fix --force` (noté dans `AGENTS.md`).
+
+### PROCHAINE ÉTAPE
+
+**Étape 2 du lot 0.5 : corriger C2 et M11 dans `js/firebase-sync.js`** (branche `lot-0-5-correctifs`) :
+- l'écho local (`snapshot.metadata.hasPendingWrites`) n'est plus une confirmation ; le brouillon reste « pending » jusqu'à la résolution de la promesse de `setDoc` ;
+- refus du serveur : erreur affichée et gardée (état final « error »), modification jamais écrasée ; un instantané d'annulation identique à la dernière version connue est ignoré ; s'il porte la version d'un autre membre, le vrai conflit est proposé ;
+- M11 : supprimer le repli `|| localPendingSave` ; reconnaître la confirmation de ses propres écritures, y compris quand l'écriture suivante est déjà partie ;
+- en profiter pour M13 (créer la fiche owner seulement si elle est absente) ; adapter l'ancien test « A bis » ;
+- retirer les 7 marqueurs `expectFailure` de `tests/firebase-sync.test.mjs` dans le même commit que la correction ; ajouter le test de bout en bout vrai SDK + `firebase-sync.js` + émulateur ;
+- **fini quand** `npm test` donne `fail 0` sans aucun `EXPECTED FAILURE` restant pour C2/M11, puis relecture indépendante.
+
+En attente de Mohamed (rien d'urgent) : que faire du séjour « Lisbonne entre copines 🌞 » de son navigateur (M14) ; récupérer ou non le voyage au Japon depuis l'historique Git ; transfert GitHub en pause (sa décision).
 
 ---
 

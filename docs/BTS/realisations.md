@@ -85,3 +85,37 @@ GetReady fonctionnait et était en ligne, mais :
 - **Migration de données** : transformer des données d'un ancien format vers un nouveau sans rien perdre.
 - **Store** : endroit unique où l'application garde l'état des données, que toutes les parties consultent.
 - **Service worker** : script qui permet à une appli web de fonctionner hors ligne et de se mettre à jour.
+
+---
+
+## Lot 0.5 — Correctifs urgents (en cours, commencé le 06/12/2026)
+
+> Section complétée à la fin du lot. Pour l'instant : l'étape 1 et la réparation en ligne (point 0).
+
+### Réparer la production sans rien casser (point 0)
+
+- **Diagnostic par comparaison :** les règles d'accès publiées dans Firebase ont été recopiées depuis la console et comparées automatiquement (`diff`) au fichier du dépôt. Résultat : la version en ligne date du 14/11 ; la mise à jour du 17/11 (« séjours multiples ») n'avait jamais été publiée. Cela explique l'erreur « permissions insuffisantes » vue en ligne.
+- **Index de base de données :** une requête qui cherche « toutes mes appartenances, dans tous les séjours » a besoin d'un **index** (comme l'index d'un livre, il permet de trouver vite sans tout relire). Il a été créé dans la console, après une description précise et ton accord. Vérifié ensuite sur le site en ligne : l'erreur a disparu.
+- **Pourquoi ne pas publier tout de suite les règles du dépôt ?** Elles contiennent une faille (E6). Publier sans tester aurait corrigé un problème en laissant une faille de sécurité : on teste d'abord.
+
+### Étape 1 — Prouver les bugs avant de les corriger
+
+- **Émulateur Firebase :** une copie locale de la base de données qui tourne sur le Mac (Java). On peut y tester les règles d'accès avec de faux utilisateurs, sans aucun risque pour les vraies données (projets nommés `demo-…`, qui ne correspondent à aucun vrai projet ; l'outil de test ne parle qu'à l'émulateur).
+- **Tests de reproduction :** pour chaque bug (E6, C2, M11), un test décrit le **comportement attendu**. Aujourd'hui il échoue : c'est la preuve que le bug existe. Il est marqué « échec attendu » (`expectFailure`) : la suite reste verte tant qu'il échoue pour la bonne raison. Quand la correction sera faite, il passera, et l'outil obligera à retirer la marque : c'est la preuve qu'elle marche. C'est l'esprit du **TDD** (développement piloté par les tests : le test d'abord, le code ensuite).
+- **Test de contrat :** l'appli est testée avec une **simulation** de Firebase (rapide, sans réseau). Pour être sûr que la simulation dit vrai, un test vérifie dans l'émulateur le comportement réel du SDK : quand on enregistre, Firestore affiche tout de suite la modification (« écho local », c'est la **compensation de latence**), puis le serveur confirme ou refuse ; s'il refuse, Firestore revient à l'ancienne version. Le bug C2 vient de là : l'appli prenait l'écho local pour une confirmation.
+- **Tests de non-régression :** en plus des bugs, une cinquantaine de tests vérifient que ce qui marche déjà (rejoindre un séjour avec une bonne invitation, refuser une mauvaise adresse ou une invitation expirée, retirer un membre, enregistrer en tant qu'éditeur…) continuera de marcher après la correction.
+- **Tester les tests :** une **relecture adverse** (des agents chargés de démolir le travail) a écrit de fausses corrections ; tant qu'une fausse correction passait les tests, on renforçait les tests. Pour les règles, on a aussi fait des **mutations** : retirer une à une les conditions des règles et vérifier que le bon test échoue à chaque fois. 21 constats ont ainsi été trouvés (tests trop faibles, cas oubliés, deux nouveaux bugs), puis intégrés.
+
+### Compétences mobilisées (lot 0.5, étape 1)
+
+- **Bloc 2** — *Assurer la maintenance corrective* : reproduction des anomalies par des tests avant correction ; *Gérer les données* : comprendre la synchronisation (écho local, confirmation, annulation).
+- **Bloc 3** — *Assurer la cybersécurité d'une solution applicative* : test des règles d'accès (contrôle d'accès, moindre privilège) ; *Garantir la disponibilité, l'intégrité et la confidentialité* : correction en production (index) sans exposer de faille.
+- **Bloc 1** — *Gérer le patrimoine informatique* : dépendances ajoutées justifiées (licence Apache-2.0, éditeur Google), installées seulement pour les tests.
+
+### Petit lexique (suite)
+
+- **Émulateur** : logiciel qui imite un service en ligne sur sa propre machine, pour tester sans risque.
+- **Index (base de données)** : structure qui permet de retrouver rapidement des documents sans tous les lire.
+- **Compensation de latence** : afficher une modification tout de suite, avant la réponse du serveur, pour que l'appli paraisse instantanée.
+- **Test de non-régression** : test qui vérifie qu'une correction ne casse pas ce qui marchait.
+- **Test de mutation** : on abîme volontairement le code (ou les règles) pour vérifier que les tests le remarquent ; un test qui reste vert ne protège rien.

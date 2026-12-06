@@ -21,8 +21,12 @@
 
 ## Urgent — en dehors des lots
 
-- [ ] **Liste des séjours cassée en ligne** (E5) : créer l'exemption d'index `members.uid` (groupe de collections) et copier les règles publiées pour comparaison — actions de Mohamed, étapes dans `A-ACTIVER-PLUS-TARD.md` (point 0). Publication des règles : seulement après les tests du lot 0.5
+- [x] **Liste des séjours cassée en ligne** (E5), partie index : exemption `members.uid` (groupe de collections) créée et construite le 06/12/2026 ; l'erreur d'index a disparu en ligne
+- [x] Règles publiées comparées le 06/12/2026 : version du 14/11 (= commit `2ad28e8`), sans le bloc des séjours multiples (`db7765b`, 17/11)
+- [ ] Publier les règles corrigées et testées (après l'étape 4 du lot 0.5) — action de Mohamed ; fera disparaître l'erreur de permission (E5)
 - [ ] Ajouter `firestore.indexes.json` et le déclarer dans `firebase.json` pour versionner l'index — avec accord (configuration Firebase)
+- [ ] M14 : le séjour affiché sur le site publié dans le navigateur de Mohamed (« Lisbonne entre copines 🌞 ») est l'ancienne démo du 04/11, enregistrée comme vrai séjour ; ne pas l'envoyer en ligne. À prévoir : reconnaître cette ancienne démo et proposer de l'effacer ; récupérer le voyage au Japon depuis l'historique Git si Mohamed le veut — décision de Mohamed
+- [ ] Transfert sur GitHub : **en pause** (décision de Mohamed du 06/12/2026)
 
 ## Lot 0 — Mémoire et audit · `lot-0-memoire-audit` · fait
 
@@ -37,14 +41,15 @@
 
 ## Lot 0.5 — Correctifs urgents, sans build · `lot-0-5-correctifs` · en cours
 
-- [ ] Émulateur Firestore (`firebase-tools`, Java) + tests qui reproduisent C2, E6, M11 avant correction
-- [ ] C2 : l'écho local n'est plus une confirmation, brouillon gardé jusqu'à confirmation, erreur affichée ; M11 : `localPendingSave` remis à zéro, instantanés obsolètes ignorés
-- [ ] C1 (atténuation) : transaction + champ `revision`, pas d'écrasement silencieux — accord de Mohamed (champ ajouté dans Firestore)
-- [ ] E6 : une invitation n'ouvre que le séjour visé (règles + tests émulateur) ; règles publiées par Mohamed après comparaison (E5)
+- [x] Émulateur Firestore (firebase-tools 15.37.0, Java 21) + tests qui reproduisent C2, E6, M11 avant correction — 06/12/2026 ; relus par 6 agents, 21 constats confirmés et intégrés (journal)
+- [ ] C2 : l'écho local n'est plus une confirmation, brouillon gardé jusqu'à la résolution de `setDoc`, refus affiché (état final « error », pas de faux « Deux versions… ») ; M11 : supprimer le repli `|| localPendingSave` (le remettre à zéro ne suffit pas), reconnaître la confirmation de ses propres écritures ; adapter l'ancien test « A bis » ; test de bout en bout vrai SDK + `firebase-sync.js` + émulateur. **Fini quand** `npm test` donne `fail 0` sans aucun `EXPECTED FAILURE` restant pour C2/M11
+- [ ] M13 (trouvé par la relecture) : « Sauvegarder ce séjour sur Firebase » ne crée la fiche owner que si elle est absente (aujourd'hui, faux message « Firebase refuse l'accès » alors que le séjour est enregistré)
+- [ ] C1 (atténuation) : transaction + champ `revision`, pas d'écrasement silencieux — accord de Mohamed (champ ajouté dans Firestore) ; avant : test de contrat `runTransaction` (pas d'écho local, échec hors ligne) et `runTransaction` dans la simulation
+- [ ] E6 : une invitation n'ouvre que le séjour visé, en s'appuyant sur le chemin (séjour historique = invitation `legacy` ou sans `tripId`), jamais sur le `tripId` écrit dans la fiche ; M12 (trouvé par la relecture) : supprimer une invitation absente doit réussir (règle `resource == null || …`), sinon « Retirer » échoue — accord de Mohamed (règles). **Fini quand** `npm run test:emulator` donne `fail 0` sans `EXPECTED FAILURE` restant ; ensuite repérer dans la console les fiches `members` déjà créées grâce à E6 ; règles publiées par Mohamed
 - [ ] E7 : sauvegarde automatique avant import JSON, message clair pour un séjour partagé
 - [ ] E1 : Font Awesome hébergé dans le dépôt et mis en cache
 - [ ] E2 : appli ouverte avec les données du navigateur si Firebase ne charge pas
-- [ ] Aucune régression : 180 tests + vérification navigateur
+- [ ] Aucune régression : `npm test` (190 tests) et `npm run test:emulator` (49 tests) sans échec ni « échec attendu » restant + vérification navigateur
 
 ## Lot 1 — Fondations · à faire
 

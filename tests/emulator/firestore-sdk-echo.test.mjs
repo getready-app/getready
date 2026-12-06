@@ -1,6 +1,7 @@
 // Contrat : comment le vrai SDK Firestore signale une écriture, vérifié dans l'émulateur.
-// La simulation de tests/firebase-sync.test.mjs (sans réseau) imite exactement ce comportement :
-// si ces tests changent, la simulation doit changer aussi.
+// La simulation de tests/firebase-sync.test.mjs (sans réseau) en imite l'essentiel : hasPendingWrites et
+// l'ordre écho → promesse → instantané ; updatedAt n'est pas simulé (l'appli ne le lit pas).
+// Si ces tests changent, la simulation doit changer aussi.
 // Lancer : npm run test:emulator.
 //
 // Remarque : le site charge le SDK 10.12.2 depuis gstatic ; ces tests utilisent le paquet npm 13.4.0.
@@ -14,6 +15,8 @@ import { doc, onSnapshot, serverTimestamp, setDoc, setLogLevel } from 'firebase/
 // Pour voir le détail d'évaluation des règles : FIRESTORE_DEBUG=1 npm run test:emulator
 setLogLevel(process.env.FIRESTORE_DEBUG ? 'debug' : 'error');
 
+// Projet fictif, distinct de celui de firestore-rules.test.mjs : l'émulateur charge les règles par projet,
+// et les deux fichiers tournent en même temps avec des règles différentes.
 const PROJECT_ID = 'demo-getready-sdk';
 const REFUSED_TITLE = 'Refusée par le serveur';
 // Règles de test : tout le monde connecté peut lire et écrire, sauf un titre précis que le serveur refuse.
@@ -69,16 +72,24 @@ function recordSnapshots(ref, options = {}) {
     };
 }
 
+// Résumé lisible de la suite d'événements, pour t.diagnostic.
+function describeEvents(events) {
+    return events.map(event => event.type === 'snapshot'
+        ? `instantané(${event.title}, enAttente=${event.hasPendingWrites})`
+        : event.type).join(' → ');
+}
+
 function tripRef() {
     return doc(testEnv.authenticatedContext('user-a').firestore(), 'trips', 'trip-1');
 }
 
-test('écriture acceptée : écho local (hasPendingWrites) puis instantané confirmé par le serveur', async () => {
+test('écriture acceptée : écho local (hasPendingWrites) puis instantané confirmé par le serveur', async t => {
     const ref = tripRef();
     const recorder = recordSnapshots(ref);
     await recorder.waitFor(snapshots => snapshots.some(s => s.title === 'Version du serveur'));
 
-    await setDoc(ref, { data: { tripTitle: 'Version locale' }, updatedAt: serverTimestamp() });
+    await setDoc(ref, { data: { tripTitle: 'Version locale' }, updatedAt: serverTimestamp() })
+        .then(() => recorder.events.push({ type: 'write-resolved' }));
     await recorder.waitFor(snapshots => snapshots.some(s => s.title === 'Version locale' && !s.hasPendingWrites));
     recorder.stop();
 
@@ -89,6 +100,8 @@ test('écriture acceptée : écho local (hasPendingWrites) puis instantané conf
     assert.equal(snapshots[echoIndex].updatedAtSet, false, 'dans l’écho local, serverTimestamp() vaut encore null');
     assert.ok(confirmedIndex > echoIndex, 'la confirmation arrive après l’écho');
     assert.equal(snapshots[confirmedIndex].updatedAtSet, true, 'la confirmation porte l’heure du serveur');
+    // Ordre promesse / instantané confirmé noté pour information, sans assertion.
+    t.diagnostic(`ordre observé : ${describeEvents(recorder.events)}`);
 });
 
 test('écriture refusée : écho local, promesse rejetée, puis retour à la version du serveur', async t => {
@@ -113,7 +126,7 @@ test('écriture refusée : écho local, promesse rejetée, puis retour à la ver
     assert.equal(snapshots.at(-1).title, 'Version du serveur', 'le SDK annule l’écho et revient à la version du serveur');
     assert.equal(snapshots.at(-1).hasPendingWrites, false);
     assert.equal(recorder.events.some(event => event.type === 'listen-error'), false, 'l’écouteur ne reçoit aucune erreur : seule la promesse de setDoc échoue');
-    t.diagnostic(`ordre observé : ${recorder.events.map(event => event.type === 'snapshot' ? `instantané(${event.title}, enAttente=${event.hasPendingWrites})` : event.type).join(' → ')}`);
+    t.diagnostic(`ordre observé : ${describeEvents(recorder.events)}`);
 });
 
 test('sans changement de données, la confirmation du serveur n’émet aucun instantané (options par défaut)', async () => {
