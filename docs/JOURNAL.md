@@ -98,6 +98,16 @@ Constats au passage (rien modifié) :
 - Le second workflow a duré environ 5 h 40 (le premier 40 min), probablement à cause de pauses ou de la mise en veille du Mac : garder le Mac éveillé pendant les longs travaux.
 - `npm install` annonce 5 vulnérabilités « élevées » : toutes dans `@grpc/grpc-js` côté serveur, sans risque pour nos tests ; ne jamais lancer `npm audit fix --force` (noté dans `AGENTS.md`).
 
+### Lot 0.5 — étape 2 : corriger C2 et M11 (commencée dans la même session, à la demande de Mohamed)
+
+**Plan :**
+1. C2 — dans l'écouteur de `startTripSync`, un instantané `hasPendingWrites` (écho local) est ignoré : ce n'est ni une confirmation ni une nouveauté du serveur. La confirmation vient uniquement de la promesse de `setDoc`. Un refus garde le brouillon en attente, affiche l'erreur (même si une saisie plus récente existe) et ne renvoie pas la modification refusée.
+2. C2 et M11 — l'écouteur retient la dernière version reçue du serveur et les versions que l'appli a elle-même envoyées. Si une modification locale attend encore, un instantané serveur identique à la dernière version connue (annulation après refus) ou à l'une de nos propres écritures (confirmation dépassée par une saisie plus récente) n'est pas un conflit. Toute autre version distante reste un vrai conflit.
+3. M11 — supprimer le repli `|| localPendingSave`.
+4. M13 — `uploadLocalData` crée la fiche owner seulement si elle est absente.
+5. Retirer les marqueurs `expectFailure` corrigés ; adapter « A bis » si besoin ; tests de M13 ; test de bout en bout vrai SDK + `firebase-sync.js` + émulateur.
+6. Relecture indépendante, vérification des démos dans le navigateur, journal, commit.
+
 ### PROCHAINE ÉTAPE
 
 **Étape 2 du lot 0.5 : corriger C2 et M11 dans `js/firebase-sync.js`** (branche `lot-0-5-correctifs`) :
