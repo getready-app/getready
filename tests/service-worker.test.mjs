@@ -46,8 +46,12 @@ test('l’installation met en cache la coquille et les modules essentiels', asyn
     assert.equal(sw.openedCaches.at(-1), currentCacheName);
     const urls = sw.assetsAdded.map(request => request.url);
     assert.ok(urls.includes('./index.html'));
-    assert.ok(urls.includes('./js/app.js'));
+    assert.ok(urls.includes('./js/app.js?v=131'));
     assert.ok(urls.includes('./js/firebase-sync.js'));
+    // Icônes hors connexion (E1).
+    assert.ok(urls.includes('./vendor/fontawesome-free-6.4.0/css/all.min.css'));
+    assert.ok(urls.includes('./vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2'));
+    assert.ok(urls.includes('./vendor/fontawesome-free-6.4.0/webfonts/fa-regular-400.woff2'));
     assert.ok(sw.assetsAdded.every(request => request.cache === 'reload'), 'fichiers frais du réseau, jamais du cache HTTP');
 });
 
@@ -103,5 +107,66 @@ test('une réponse en erreur n’est jamais mise en cache (M6)', async () => {
     }
     await new Promise(resolve => setTimeout(resolve, 0));
     assert.deepEqual(sw.putRequests, []);
+});
+
+// Hors connexion, la page ne retrouve un fichier dans le cache que sous l’adresse exacte qu’elle demande
+// (paramètre ?v= compris) ; un fichier absent du dépôt ferait échouer toute l’installation (cache.addAll).
+async function precachedUrls() {
+    const sw = makeServiceWorker();
+    let completion;
+    sw.handlers.get('install')({ waitUntil(promise) { completion = promise; } });
+    await completion;
+    return sw.assetsAdded.map(request => request.url);
+}
+
+// Casse exacte, dossier par dossier : GitHub Pages distingue les majuscules, le disque d’un Mac non.
+async function existsWithExactCase(relativePath) {
+    const { readdir } = await import('node:fs/promises');
+    let directory = new URL('../', import.meta.url);
+    const parts = relativePath.split('/');
+    for (const [index, part] of parts.entries()) {
+        const names = await readdir(directory).catch(() => []);
+        if (!names.includes(part)) return false;
+        directory = new URL(part + (index < parts.length - 1 ? '/' : ''), directory);
+    }
+    return true;
+}
+
+test('chaque fichier du précache existe dans le dépôt, casse comprise (sinon l’installation entière échoue)', async () => {
+    const missing = [];
+    for (const url of await precachedUrls()) {
+        const path = url.replace(/^\.\//, '').replace(/\?.*$/, '') || 'index.html';
+        if (!(await existsWithExactCase(path))) missing.push(url);
+    }
+    assert.deepEqual(missing, []);
+});
+
+test('chaque fichier du site demandé par index.html est précaché sous la même adresse', async () => {
+    const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+    const requested = [...html.matchAll(/<(?:link|script)\b[^>]*?\b(?:href|src)="([^"]+)"/g)]
+        .map(match => match[1])
+        .filter(url => !/^(?:[a-z]+:)?\/\//i.test(url) && !url.startsWith('#'));
+    assert.ok(requested.includes('js/app.js?v=131'), 'la page charge bien app.js avec son ?v=');
+    const precached = new Set((await precachedUrls()).map(url => url.replace(/^\.\//, '')));
+    assert.deepEqual(requested.filter(url => !precached.has(url)), []);
+});
+
+test('chaque fichier appelé par les feuilles de style et les scripts du site est précaché sous la même adresse', async () => {
+    const { readdir } = await import('node:fs/promises');
+    const precached = new Set((await precachedUrls()).map(url => url.replace(/^\.\//, '')));
+    const needed = new Set();
+    for (const name of (await readdir(new URL('../css/', import.meta.url))).filter(file => file.endsWith('.css'))) {
+        const css = await readFile(new URL(`../css/${name}`, import.meta.url), 'utf8');
+        for (const [, address] of css.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) {
+            if (/^(?:data:|[a-z]+:|\/\/|#)/i.test(address)) continue;
+            needed.add(new URL(address, `https://getready.example/css/${name}`).pathname.slice(1));
+        }
+    }
+    for (const name of (await readdir(new URL('../js/', import.meta.url))).filter(file => file.endsWith('.js'))) {
+        const js = await readFile(new URL(`../js/${name}`, import.meta.url), 'utf8');
+        for (const [, path] of js.matchAll(/['"`](images\/[\w./-]+\.(?:jpe?g|png|webp|svg|gif|avif))['"`]/g)) needed.add(path);
+    }
+    assert.ok(needed.has('images/fuji-sakura.webp') && needed.has('css/epure.css'), 'les adresses des feuilles et des scripts sont bien lues');
+    assert.deepEqual([...needed].filter(path => !precached.has(path)), []);
 });
 

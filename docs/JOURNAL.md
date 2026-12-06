@@ -135,9 +135,24 @@ Constats au passage (rien modifié) :
 - Vérifié dans le navigateur intégré (démo, serveur local neuf) : 6 pages à 320, 375, 1366 et 1920 px, en clair et en sombre : aucun débordement horizontal, aucune erreur dans la console.
 - **Propositions qui attendent le choix de Mohamed** : (1) remplacer les 9 fenêtres natives du navigateur (`prompt`, `confirm`, `alert`) par des fenêtres de l'appli (M9) ; (2) un seul nom pour l'accueil (« Accueil » sur téléphone, « Vue d'ensemble » sur ordinateur) ; (3) icônes disponibles hors connexion (E1 : Font Awesome dans le dépôt, moins d'1 Mo à télécharger) ; (4) vitesse sur téléphone (E3 : photos plus légères, CSS regroupé).
 
+### E1 — Icônes hors connexion (choix de Mohamed parmi les propositions)
+
+**Côté utilisateur :** sans réseau, les boutons qui n'ont qu'une icône ne deviennent plus des ronds vides ; la page s'ouvre et l'appli fonctionne depuis le cache.
+
+**Téléchargement** (accord de Mohamed donné dans la conversation, fichiers, source et taille annoncés avant) : Font Awesome Free 6.4.0, la version déjà utilisée, soit `css/all.min.css` et 4 polices `woff2` depuis cdnjs.cloudflare.com (le serveur que le site utilisait), plus `LICENSE.txt` depuis cdn.jsdelivr.net : 397 108 octets. Les 6 fichiers ont exactement les empreintes SHA-256 publiées pour le paquet npm officiel `@fortawesome/fontawesome-free@6.4.0` ; un relecteur l'a revérifié (et les noms internes des polices).
+
+**Côté code :**
+- `vendor/fontawesome-free-6.4.0/` (fichiers jamais modifiés ; pas de `.ttf`, jamais demandés par les navigateurs qui font tourner l'appli) ; `index.html` : préchargement de la police principale et feuille locale, toujours hors des couches CSS, avant `css/app.css` ;
+- `sw.js` (v171) : la feuille et les 4 polices précachées, ainsi que l'image du bandeau de connexion (`images/fuji-sakura.webp`, oubliée jusque-là) ; **`js/app.js?v=131` précaché sous l'adresse exacte que demande la page** (avant : `./js/app.js`, que le cache ne retrouvait pas : hors connexion juste après une mise à jour, l'appli pouvait ne pas démarrer — problème ancien, signalé par la relecture) ;
+- tests : empreintes figées, aucune feuille ni script d'une autre origine dans `index.html`, toutes les polices précachées, chaque fichier du précache existe avec la bonne casse (GitHub Pages distingue les majuscules), chaque fichier demandé par `index.html`, par les feuilles de style ou par les scripts est précaché sous la même adresse. Chaque test a été vérifié en abîmant une copie (script externe ajouté, police retirée du précache, `?v=` oublié, majuscule en trop).
+
+**Vérifié dans le navigateur intégré :** sur un port neuf, aucune requête vers une autre origine ; puis serveur local coupé (connexion refusée) et page rechargée : la page, `js/app.js?v=131` et les polices viennent du service worker, l'appli fonctionne (démo Japon), les icônes s'affichent (familles 900 et 400).
+
+**Relecture indépendante** (3 relecteurs : hors connexion, affichage, intégrité et tests ; puis vérification adverse) : aucun défaut bloquant ; le seul constat « important » (fichiers nouveaux pas encore suivis par Git) a été écarté par le vérificateur : c'est une question de rigueur au moment du commit (nommer `vendor/` et vérifier `git ls-tree`) ; les deux améliorations de tests proposées sont faites. Le relecteur « affichage » a comparé pixel par pixel les captures en ligne et hors ligne (identiques), confirmé que le préchargement est réutilisé sans double requête, et que GitHub Pages servira bien `vendor/` ; il a signalé l'image du bandeau de connexion, ajoutée au précache.
+
 ### Tests (fin de session)
 
-- `npm test` : 248 tests, 0 échec, aucun « échec attendu ».
+- `npm test` : 255 tests, 0 échec, aucun « échec attendu ».
 - `npm run test:emulator` (cache LRU) et `npm run test:emulator:eager` : 70 tests chacun, 0 échec ; 5 « échecs attendus » restent, prévus : C1 (étape 3), E6 ×3 et M12 (étape 4).
 
 ### Non vérifié
@@ -159,7 +174,7 @@ Constats au passage (rien modifié) :
 
 Ensuite : étape 4 (règles E6 + M12 testées à l'émulateur, publication par Mohamed), puis E7, E1, E2.
 
-En attente de Mohamed : choisir parmi les 4 propositions de design et UX ; transfert sur GitHub (en pause, sa décision) ; regarder dans *Authentication* s'il existe des comptes d'autres personnes (avant le lot 1c).
+En attente de Mohamed : choisir parmi les 3 propositions de design et UX restantes (fenêtres de l'appli, nom de l'accueil, vitesse sur téléphone) ; transfert sur GitHub (en pause, sa décision) ; regarder dans *Authentication* s'il existe des comptes d'autres personnes (avant le lot 1c).
 
 ---
 
