@@ -36,7 +36,8 @@
 - [x] Écran d'attente pendant le chargement d'un séjour (pages inertes, message) ; l'écran vide n'est plus jamais pris pour un séjour
 - [x] Itinéraire sur téléphone : nom de l'activité sur 3 lignes au lieu de 6 ; en démo, Réglages ne prétend plus que le séjour est en ligne
 - [x] Icônes hors connexion (E1), choisi par Mohamed le 06/12/2026 : voir lot 0.5
-- [ ] **Choix de Mohamed attendu** parmi : (1) fenêtres de l'appli à la place des 9 fenêtres natives (M9) ; (2) un seul nom pour l'accueil (« Accueil » / « Vue d'ensemble ») ; (4) vitesse sur téléphone (E3 : photos plus légères, CSS regroupé)
+- [ ] **En cours** (choisi par Mohamed le 06/12/2026) : fenêtres de l'appli à la place des 9 fenêtres natives (M9) — remplacées et testées, restent émulateur, navigateur et relecture (journal)
+- [ ] **Choix de Mohamed attendu** parmi : (2) un seul nom pour l'accueil (« Accueil » / « Vue d'ensemble ») ; (4) vitesse sur téléphone (E3 : photos plus légères, CSS regroupé)
 
 ## Lot 0 — Mémoire et audit · `lot-0-memoire-audit` · fait
 

@@ -2335,3 +2335,192 @@ test('un écran vide affiché en attendant un séjour n’est jamais proposé co
     assert.equal(h.__writes.filter(write => write.ref.path === 'userTrips/owner-c').length, 0, 'C n’est jamais réécrit');
 });
 
+
+// ——— Fenêtres de l’appli (M9) ———
+// Les questions passent par window.getReadyDialogs (js/dialogs.js). Contrairement aux fenêtres du navigateur, elles ne
+// bloquent pas la page : pendant qu’une question attend, la version en ligne, le séjour ou le compte peuvent changer.
+// Chaque réponse est donc revérifiée avant d’écrire.
+function controlledDialogs(harness) {
+    const questions = [];
+    const ask = kind => options => {
+        const answer = deferred();
+        questions.push({ kind, options, answer });
+        return answer.promise;
+    };
+    harness.window.getReadyDialogs = { askConfirm: ask('confirm'), askText: ask('text'), showMessage: ask('message') };
+    return questions;
+}
+
+async function withPendingChoice() {
+    const h = await makeHarness();
+    h.window.appData = { tripTitle: 'Version enregistrée' };
+    await connectAndReady(h, USER_A);
+    editLikeApp(h, { tripTitle: 'Brouillon local' });
+    h.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Version d’un autre membre' }, true, true, 'legacy', FROM_SERVER);
+    assert.ok(h.__syncTestHooks.getState().pendingCloudData, 'le choix « Deux versions… » est proposé');
+    return h;
+}
+
+test('fenêtres de l’appli — « Remplacer la version en ligne ? » : une autre version arrivée pendant la question n’est jamais écrasée', async () => {
+    const h = await withPendingChoice();
+    const questions = controlledDialogs(h);
+    const writesBefore = tripWrites(h).length;
+    const upload = h.__syncTestHooks.uploadLocalData();
+    await flushMicrotasks();
+    assert.equal(questions.length, 1);
+    assert.equal(questions[0].options.title, 'Remplacer la version en ligne ?');
+    assert.equal(questions[0].options.danger, true, 'action qui remplace des données : bouton rouge');
+
+    // Pendant la question, un autre membre enregistre encore une autre version.
+    h.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Nouvelle version d’un autre membre' }, true, true, 'legacy', FROM_SERVER);
+    questions[0].answer.resolve(true);
+    await upload;
+
+    assert.equal(tripWrites(h).length, writesBefore, 'rien n’est envoyé');
+    assert.equal(h.__syncTestHooks.getState().pendingCloudData.data.tripTitle, 'Nouvelle version d’un autre membre', 'la nouvelle version est proposée');
+    assert.match(h.__syncStatus.textContent, /Une nouvelle version est arrivée pendant ta réponse/);
+    assert.equal(pendingJournal(h).data.tripTitle, 'Brouillon local', 'le brouillon reste intact');
+});
+
+test('fenêtres de l’appli — la même version renvoyée pendant la question ne bloque pas le remplacement ; « Annuler » n’envoie rien', async () => {
+    const h = await withPendingChoice();
+    const questions = controlledDialogs(h);
+    const writesBefore = tripWrites(h).length;
+    const cancelled = h.__syncTestHooks.uploadLocalData();
+    await flushMicrotasks();
+    questions[0].answer.resolve(false);
+    await cancelled;
+    assert.equal(tripWrites(h).length, writesBefore, '« Annuler » : rien n’est envoyé');
+
+    const upload = h.__syncTestHooks.uploadLocalData();
+    await flushMicrotasks();
+    h.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Version d’un autre membre' }, true, false, 'legacy', FROM_SERVER);
+    questions[1].answer.resolve(true);
+    await upload;
+    assert.deepEqual(tripWrites(h).slice(writesBefore), [{ tripTitle: 'Brouillon local' }], 'la version de cet appareil part une fois');
+});
+
+test('fenêtres de l’appli — retirer une personne : rien n’est supprimé si l’on change de séjour pendant la question', async () => {
+    const people = () => new Map([['userTrips/user-a/members', [
+        { id: 'user-a', data: { uid: 'user-a', ownerUid: 'user-a', role: 'owner', email: 'owner@example.test' } },
+        { id: 'member-b', data: { uid: 'member-b', ownerUid: 'user-a', role: 'editor', email: 'ami@example.test' } }
+    ]]]);
+    const h = await makeHarness({ memberDocs: people() });
+    await connectAndReady(h, { uid: 'user-a', email: 'owner@example.test' });
+    const questions = controlledDialogs(h);
+    const removal = h.__syncTestHooks.removeMember('member-b');
+    await flushMicrotasks();
+    assert.equal(questions[0].options.title, 'Retirer cette personne ?');
+    assert.equal(questions[0].options.danger, true);
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    questions[0].answer.resolve(true);
+    await removal;
+    assert.deepEqual(h.__deletedMemberDocs, [], 'aucune suppression sur un séjour qui n’est plus ouvert');
+
+    const confirmed = await makeHarness({ memberDocs: people() });
+    await connectAndReady(confirmed, { uid: 'user-a', email: 'owner@example.test' });
+    const asked = controlledDialogs(confirmed);
+    const done = confirmed.__syncTestHooks.removeMember('member-b');
+    await flushMicrotasks();
+    asked[0].answer.resolve(true);
+    await done;
+    assert.deepEqual(confirmed.__deletedMemberDocs, ['userTrips/user-a/members/member-b']);
+});
+
+test('fenêtres de l’appli — nouveau séjour : nom demandé dans la fenêtre ; rien n’est créé après une déconnexion ou « Annuler »', async () => {
+    const created = h => h.__writes.filter(write => write.ref.path.startsWith('userTrips/user-a/trips/'));
+    const h = await makeHarness();
+    await connectAndReady(h, USER_A);
+    const questions = controlledDialogs(h);
+    const creation = h.__syncTestHooks.createTrip();
+    await flushMicrotasks();
+    assert.equal(questions[0].kind, 'text');
+    assert.equal(questions[0].options.label, 'Nom du séjour');
+    assert.equal(questions[0].options.confirmLabel, 'Créer le séjour');
+    await h.__syncTestHooks.handleUserState(null);
+    questions[0].answer.resolve('Voyage de printemps');
+    await creation;
+    assert.equal(created(h).length, 0, 'déconnexion pendant la question : aucun séjour créé');
+
+    const other = await makeHarness();
+    await connectAndReady(other, USER_A);
+    const asked = controlledDialogs(other);
+    const cancelled = other.__syncTestHooks.createTrip();
+    await flushMicrotasks();
+    asked[0].answer.resolve(null);
+    await cancelled;
+    assert.equal(created(other).length, 0, '« Annuler » : aucun séjour créé');
+    const accepted = other.__syncTestHooks.createTrip();
+    await flushMicrotasks();
+    asked[1].answer.resolve('Kyoto en avril');
+    await accepted;
+    assert.equal(created(other).find(write => !write.ref.path.includes('/members/'))?.data.tripTitle, 'Kyoto en avril');
+});
+
+test('fenêtres de l’appli — rejoindre un séjour : rien n’est écrit après une déconnexion pendant la question ni après « Pas maintenant »', async () => {
+    const invite = { inviteeEmail: 'a@example.test', ownerUid: 'owner-b', tripId: 'legacy', tripTitle: 'Séjour de B' };
+    const memberPath = 'userTrips/owner-b/members/user-a';
+    for (const scenario of ['déconnexion', 'pas maintenant', 'rejoindre']) {
+        const h = await makeHarness({ cloudDocuments: new Map([['tripInvites/jeton-1', invite]]) });
+        h.window.location.href = 'https://getready.example/?invite=jeton-1';
+        const questions = controlledDialogs(h);
+        const signIn = h.__syncTestHooks.handleUserState(USER_A);
+        for (let i = 0; i < 5 && !questions.length; i++) await flushMicrotasks();
+        assert.equal(questions[0]?.options.title, 'Rejoindre ce séjour ?', scenario);
+        assert.match(questions[0].options.message, /« Séjour de B » avec l’adresse a@example\.test/);
+        if (scenario === 'déconnexion') await h.__syncTestHooks.handleUserState(null);
+        questions[0].answer.resolve(scenario !== 'pas maintenant');
+        await signIn;
+        const wrote = h.__writes.some(write => write.ref.path === memberPath);
+        assert.equal(wrote, scenario === 'rejoindre', scenario);
+    }
+});
+
+test('fenêtres de l’appli — copier les données affichées dans un séjour vide : rien n’est copié si l’on change de séjour pendant la question', async () => {
+    const h = await makeHarness();
+    h.window.appData = { tripTitle: 'Séjour A' };
+    await connectAndReady(h, USER_A);
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    h.__syncTestHooks.emitSnapshot('owner-b', null, false, false, 'legacy', FROM_SERVER);
+    const questions = controlledDialogs(h);
+    const upload = h.__syncTestHooks.uploadLocalData();
+    await flushMicrotasks();
+    assert.equal(questions[0].options.title, 'Initialiser ce séjour avec ces données ?');
+    await h.__syncTestHooks.changeActiveTrip('user-a');
+    questions[0].answer.resolve(true);
+    await upload;
+    assert.equal(h.__writes.some(write => write.ref.path === 'userTrips/owner-b'), false);
+});
+
+test('fenêtres de l’appli — copie : passage à un autre séjour lui aussi vide pendant la question, rien n’est copié nulle part', async () => {
+    const h = await makeHarness();
+    h.window.appData = { tripTitle: 'Séjour A' };
+    await connectAndReady(h, USER_A);
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    h.__syncTestHooks.emitSnapshot('owner-b', null, false, false, 'legacy', FROM_SERVER);
+    const questions = controlledDialogs(h);
+    const upload = h.__syncTestHooks.uploadLocalData();
+    await flushMicrotasks();
+    // Le séjour C n’a pas de copie sur l’appareil : l’écran reste un séjour vide, comme pour B.
+    await h.__syncTestHooks.changeActiveTrip('owner-c');
+    questions[0].answer.resolve(true);
+    await upload;
+    assert.equal(h.__writes.some(write => ['userTrips/owner-b', 'userTrips/owner-c'].includes(write.ref.path)), false);
+});
+
+test('fenêtres de l’appli — copie demandée pendant le chargement : si les données du séjour arrivent entre-temps, rien n’est copié', async () => {
+    const h = await makeHarness();
+    h.window.appData = { tripTitle: 'Séjour A' };
+    await connectAndReady(h, USER_A);
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    const questions = controlledDialogs(h);
+    const upload = h.__syncTestHooks.uploadLocalData();
+    await flushMicrotasks();
+    assert.equal(questions[0].options.title, 'Initialiser ce séjour avec ces données ?');
+    // Les données de B arrivent pendant la question : l’écran les affiche.
+    h.__syncTestHooks.emitSnapshot('owner-b', { tripTitle: 'Séjour B en ligne' }, true, false, 'legacy', FROM_SERVER);
+    assert.equal(h.window.appData.tripTitle, 'Séjour B en ligne');
+    questions[0].answer.resolve(true);
+    await upload;
+    assert.equal(h.__writes.some(write => write.ref.path === 'userTrips/owner-b'), false, 'rien n’est réécrit');
+});

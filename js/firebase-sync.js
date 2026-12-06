@@ -328,10 +328,31 @@ async function loadTripMembers(context = activeSyncContext) {
     }
 }
 
+// Fenêtres de l'appli (js/dialogs.js, chargé par app.js avant ce module, M9). Repli sur celles du navigateur si
+// elles manquent (pages de test). Une question reste ouverte le temps que la personne réponde : le séjour, le compte
+// ou la version en ligne peuvent changer entre-temps, d'où les vérifications faites après chaque réponse.
+function askConfirmDialog(options) {
+    const dialogs = window.getReadyDialogs;
+    return dialogs?.askConfirm ? dialogs.askConfirm(options) : Promise.resolve(window.confirm(options.message));
+}
+
+function askTextDialog(options) {
+    const dialogs = window.getReadyDialogs;
+    if (dialogs?.askText) return dialogs.askText(options);
+    const answer = window.prompt(options.label || options.title || '', options.value || '');
+    return Promise.resolve(answer === null ? null : (String(answer).trim() || null));
+}
+
 async function removeTripMember(memberUid, button = null) {
     const context = activeSyncContext;
     if (!context || context.userUid !== context.ownerUid || memberUid === context.ownerUid || !isCurrentSyncContext(context)) return;
-    if (!window.confirm('Retirer cette personne du séjour et invalider le lien utilisé pour le rejoindre ?')) return;
+    const confirmed = await askConfirmDialog({
+        title: 'Retirer cette personne ?',
+        message: 'Elle n’aura plus accès au séjour, et le lien qu’elle a utilisé pour le rejoindre ne marchera plus.',
+        confirmLabel: 'Retirer',
+        danger: true
+    });
+    if (!confirmed || !isCurrentSyncContext(context)) return;
     if (button) button.disabled = true;
     let inviteRevoked = false;
     try {
@@ -807,8 +828,18 @@ async function redeemPendingInvite(user) {
         const memberRef = tripMemberRef(invite.ownerUid, tripId, user.uid);
         const memberSnap = await firestoreSdk.getDoc(memberRef);
         if (!memberSnap.exists()) {
-            const accepted = window.confirm(`Rejoindre « ${invite.tripTitle || 'ce séjour GetReady'} » avec ${user.email} ?`);
-            if (!accepted) return null;
+            const accepted = await askConfirmDialog({
+                title: 'Rejoindre ce séjour ?',
+                message: `Tu vas rejoindre « ${invite.tripTitle || 'ce séjour GetReady'} » avec l’adresse ${user.email}.`,
+                confirmLabel: 'Rejoindre',
+                cancelLabel: 'Pas maintenant'
+            });
+            // Pendant la question, on a pu se déconnecter ou changer de compte : rien n'est écrit pour un autre compte.
+            if (activeUser?.uid !== user.uid) return null;
+            if (!accepted) {
+                setStatus('Invitation laissée de côté. Rouvre le même lien pour rejoindre ce séjour plus tard.', 'ready');
+                return null;
+            }
             await firestoreSdk.setDoc(memberRef, {
                 uid: user.uid,
                 ownerUid: invite.ownerUid,
@@ -978,8 +1009,16 @@ async function changeActiveTrip(event) {
 
 async function createPersonalTrip() {
     if (!activeUser || activeOwnerUid !== activeUser.uid) return;
-    const title = window.prompt('Quel est le nom de ce séjour ?')?.trim();
-    if (!title) return;
+    const user = activeUser;
+    const title = await askTextDialog({
+        title: 'Nouveau séjour',
+        label: 'Nom du séjour',
+        placeholder: 'Ex. : Printemps au Japon',
+        confirmLabel: 'Créer le séjour',
+        maxLength: 80
+    });
+    // Pendant la question, on a pu se déconnecter, changer de compte ou ouvrir le séjour de quelqu'un d'autre.
+    if (!title || activeUser !== user || activeOwnerUid !== user.uid) return;
     const tripId = crypto.randomUUID();
     const trip = { ...(window.createEmptyTripData?.() || { tripTitle: title }), tripTitle: title };
     const ref = tripDocumentRef(activeUser.uid, tripId);
@@ -1345,12 +1384,38 @@ async function uploadLocalData() {
         return;
     }
     if (appDataContextKey !== context.key) {
-        if (pendingCloudData || !window.confirm('Les données affichées proviennent d’un autre séjour. Les copier pour initialiser le séjour sélectionné ?')) {
+        const screenKey = appDataContextKey;
+        const copy = !pendingCloudData && await askConfirmDialog({
+            title: 'Initialiser ce séjour avec ces données ?',
+            message: 'Les données affichées viennent d’un autre séjour. Elles seront copiées dans le séjour sélectionné ; l’autre séjour ne change pas.',
+            confirmLabel: 'Copier les données'
+        });
+        // Pendant la question, l'écran ou le séjour ont pu changer (données du séjour arrivées, autre séjour ouvert) :
+        // on ne copie que ce qui a été vu.
+        if (!copy || !isCurrentSyncContext(context) || pendingCloudData || appDataContextKey !== screenKey) {
             return setStatus('Aucune donnée n’a été transférée vers ce séjour.', 'ready');
         }
     }
     const remoteAtClick = pendingCloudData;
-    if (remoteAtClick && !window.confirm('Remplacer le séjour enregistré dans Firebase par celui de cet appareil ?')) return;
+    if (remoteAtClick) {
+        const replace = await askConfirmDialog({
+            title: 'Remplacer la version en ligne ?',
+            message: 'La version enregistrée en ligne sera remplacée par celle de cet appareil, sur tous les appareils et pour toutes les personnes du séjour.',
+            confirmLabel: 'Remplacer',
+            danger: true
+        });
+        if (!replace || !isCurrentSyncContext(context)) return;
+        // Une autre version est arrivée pendant la question (ou le choix a été réglé) : on ne remplace jamais une
+        // version que la personne n'a pas vue.
+        if (pendingCloudData !== remoteAtClick) {
+            setSyncStatus('Une nouvelle version est arrivée pendant ta réponse : regarde-la avant de choisir.', 'pending');
+            return;
+        }
+    }
+    if (missingFromCache) {
+        setSyncStatus('Hors connexion : impossible de vérifier ce séjour en ligne. Rien n’est envoyé pour l’instant.', 'pending');
+        return;
+    }
     const button = document.getElementById('cloud-upload-local');
     if (button) button.disabled = true;
     setSyncStatus('Sauvegarde du séjour sur Firebase…', 'saving');
