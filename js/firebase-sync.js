@@ -209,7 +209,8 @@ function setAuthGate(state, user = null) {
 
 function isDemoPreviewUrl(href) {
     try {
-        return ['lisbonne', 'newyork'].includes(new URL(href).searchParams.get('demo'));
+        // La démo Japon, et les anciens liens des démos retirées qui y mènent.
+        return ['japon', 'lisbonne', 'newyork'].includes(new URL(href).searchParams.get('demo'));
     } catch {
         return false;
     }

@@ -31,7 +31,7 @@ Tu es un développeur senior full-stack et designer produit, spécialisé en acc
 - **Carnet :** réservations avec statuts (`a-reserver`, `confirme`, `annule`), billets, notes, filtres, tri, partage (`navigator.share`), export.
 - **Réglages :** 3 palettes (« Escapade » est alignée sur la charte Ocean Teal `#167E76`), mode clair ou sombre, réduction des animations, compte, synchronisation, import et export JSON.
 - **Collaboration :** invitations (`tripInvites`), rôles `owner` et `editor`, synchronisation temps réel (`onSnapshot`).
-- **Démos sans compte :** `?demo=newyork` et `?demo=lisbonne`.
+- **Démo sans compte :** `?demo=japon` (les anciens liens `?demo=newyork` et `?demo=lisbonne` y mènent).
 - **Tests :** 138 tests `node --test tests/`. Ils extraient des fonctions de `js/app.js` par marqueurs de texte : respecte les noms et l'ordre des fonctions, ou mets les tests à jour en même temps.
 
 **Dette technique connue** (confirmée par un audit du 25/11/2026) :

@@ -421,217 +421,133 @@ async function fetchAndShowWeather() {
 }
 
 const demoUrl = new URL(window.location.href);
-const DEMO_SCENARIO = demoUrl.searchParams.get('demo');
-const DEMO_PREVIEW = ['lisbonne', 'newyork'].includes(DEMO_SCENARIO);
+// Une seule démonstration publique : le Japon (demande de Mohamed, 06/12/2026). Les anciens liens
+// ?demo=lisbonne et ?demo=newyork, peut-être déjà partagés, y mènent aussi.
+const DEMO_ALIASES = { japon: 'japon', lisbonne: 'japon', newyork: 'japon' };
+const DEMO_SCENARIO = DEMO_ALIASES[demoUrl.searchParams.get('demo')] || null;
+const DEMO_PREVIEW = DEMO_SCENARIO === 'japon';
 const DEMO_STORAGE_KEYS = {
-    lisbonne: 'cap_commun_demo_lisbonne_v2',
-    newyork: 'cap_commun_demo_newyork_v1'
+    japon: 'getready_demo_japon_v1'
 };
+// Les anciennes démos (Lisbonne, New York) n'existent plus : leurs données fictives sont effacées des navigateurs.
+['cap_commun_demo_lisbonne', 'cap_commun_demo_lisbonne_v2', 'cap_commun_demo_newyork_v1'].forEach(key => {
+    try { localStorage.removeItem(key); } catch {}
+});
+if (DEMO_PREVIEW && demoUrl.searchParams.get('demo') !== DEMO_SCENARIO) {
+    demoUrl.searchParams.set('demo', DEMO_SCENARIO);
+    window.history.replaceState(window.history.state, '', demoUrl);
+}
 const RESET_DEMO_PREVIEW = DEMO_PREVIEW && demoUrl.searchParams.get('reset') === '1';
 if (RESET_DEMO_PREVIEW) {
-    if (DEMO_SCENARIO === 'lisbonne') localStorage.removeItem('cap_commun_demo_lisbonne');
     localStorage.removeItem(DEMO_STORAGE_KEYS[DEMO_SCENARIO]);
     demoUrl.searchParams.delete('reset');
     window.history.replaceState(window.history.state, '', demoUrl);
 }
 
-// Scénario fictif réservé à l'aperçu public du mode démonstration.
-const defaultData = {
-    tripTitle: "Lisbonne & Sintra entre amies 🌞",
-    tripStart: "2027-04-16",
-    tripEnd: "2027-04-20",
+// Seule démonstration publique (demande de Mohamed, 06/12/2026) : un séjour FICTIF au Japon, inspiré de son
+// propre voyage (Osaka, Kyoto, Tokyo) mais sans aucune donnée personnelle. Voyageurs, hébergements, vols et
+// montants sont inventés ; les lieux cités sont publics. Rien n'est réservé.
+const japanDemoData = {
+    tripTitle: "Printemps au Japon 🌸",
+    tripStart: "2027-03-29",
+    tripEnd: "2027-04-09",
     tripType: "Vacances",
     tripGroup: "Amis",
     budgetCurrency: "EUR",
-    budgetPeople: ["Léa", "Inès", "Maya", "Zoé"],
-    // Aucun vol n’est inventé : les cartes de vols restent vides jusqu’à une vraie réservation.
+    budgetPeople: ["Léa", "Yanis"],
     vols: [],
     programme: [
         {
-            id: 701, ville: "Lisbonne", hotel: "Baixa · hébergement à choisir", dateStart: "16 avr.", dateEnd: "18 avr.",
-            maps: "https://maps.google.com/?q=Baixa+Lisbon+Portugal", jours: ["16 avr.", "17 avr.", "18 avr."],
+            id: 2701, ville: "Osaka", hotel: "Namba · hébergement à choisir", dateStart: "29 mars", dateEnd: "31 mars",
+            maps: "https://maps.google.com/?q=Namba+Osaka", jours: ["29 mars", "30 mars", "31 mars"],
             activites: [
-                { id: 7101, date: "16 avr.", heure: "15:00", texte: "Poser ses affaires à Baixa · hébergement à réserver", lien: "https://maps.google.com/?q=Baixa+Lisbon+Portugal" },
-                { id: 7102, date: "16 avr.", heure: "17:00", texte: "Praça do Comércio et promenade au bord du Tage", lien: "https://maps.google.com/?q=Pra%C3%A7a+do+Com%C3%A9rcio+Lisbon" },
-                { id: 7103, date: "17 avr.", heure: "09:30", texte: "Belém · balade le long du Tage", lien: "https://maps.google.com/?q=Belem+Lisbon" },
-                { id: 7104, date: "17 avr.", heure: "10:30", texte: "Visiter le Padrão dos Descobrimentos", lien: "https://maps.google.com/?q=Padrao+dos+Descobrimentos+Lisbon" },
-                { id: 7105, date: "17 avr.", heure: "12:00", texte: "Pause chez Pastéis de Belém · Rua de Belém 84–92", lien: "https://maps.google.com/?q=Pasteis+de+Belem" },
-                { id: 7106, date: "18 avr.", heure: "09:30", texte: "Flâner dans les ruelles d’Alfama", lien: "https://maps.google.com/?q=Alfama+Lisbon" },
-                { id: 7107, date: "18 avr.", heure: "11:30", texte: "Miradouro de Santa Luzia · vue et azulejos", lien: "https://maps.google.com/?q=Miradouro+de+Santa+Luzia+Lisbon" },
-                { id: 7108, date: "18 avr.", heure: "17:30", texte: "Miradouro da Senhora do Monte · fin de journée", lien: "https://maps.google.com/?q=Miradouro+da+Senhora+do+Monte" }
+                { id: 27101, date: "29 mars", heure: "17:00", texte: "Arrivée à l’aéroport du Kansai · transfert vers Namba à organiser", lien: "https://maps.google.com/?q=Kansai+International+Airport" },
+                { id: 27102, date: "29 mars", heure: "19:30", texte: "Première balade le long du canal de Dōtonbori", lien: "https://maps.google.com/?q=Dotonbori+Osaka" },
+                { id: 27103, date: "30 mars", heure: "09:30", texte: "Château d’Osaka et parc Nishinomaru · cerisiers selon la floraison", lien: "https://maps.google.com/?q=Osaka+Castle" },
+                { id: 27104, date: "30 mars", heure: "13:00", texte: "Déjeuner au marché Kuromon", lien: "https://maps.google.com/?q=Kuromon+Market+Osaka" },
+                { id: 27105, date: "31 mars", heure: "09:00", texte: "Excursion à Nara : parc aux daims et temple Tōdai-ji · trajet en train à vérifier", lien: "https://maps.google.com/?q=Todai-ji+Nara" }
             ]
         },
         {
-            id: 702, ville: "Sintra", hotel: "Excursion à la journée · retour à Lisbonne", dateStart: "19 avr.", dateEnd: "19 avr.",
-            maps: "https://maps.google.com/?q=Sintra+Portugal", jours: ["19 avr."],
+            id: 2702, ville: "Kyoto", hotel: "Gion · ryokan à choisir", dateStart: "1 avr.", dateEnd: "4 avr.",
+            maps: "https://maps.google.com/?q=Gion+Kyoto", jours: ["1 avr.", "2 avr.", "3 avr.", "4 avr."],
             activites: [
-                { id: 7201, date: "19 avr.", heure: "09:00", texte: "Train depuis Lisboa–Rossio · horaire à choisir", lien: "https://maps.google.com/?q=Rossio+Station+Lisbon" },
-                { id: 7202, date: "19 avr.", heure: "11:30", texte: "Palais national de Pena · créneau d’entrée à réserver", lien: "https://maps.google.com/?q=Pena+Palace+Sintra" },
-                { id: 7203, date: "19 avr.", heure: "15:30", texte: "Pause et balade dans le centre historique de Sintra", lien: "https://maps.google.com/?q=Sintra+historic+centre" }
+                { id: 27201, date: "1 avr.", heure: "10:00", texte: "Trajet Osaka → Kyoto en train · environ 15 min en Shinkansen, ou train local", lien: "https://maps.google.com/?q=Kyoto+Station" },
+                { id: 27202, date: "1 avr.", heure: "17:00", texte: "Quartier de Gion et ruelle Hanamikōji en fin de journée", lien: "https://maps.google.com/?q=Hanamikoji+Kyoto" },
+                { id: 27203, date: "2 avr.", heure: "07:30", texte: "Sanctuaire Fushimi Inari tôt le matin, pour éviter la foule", lien: "https://maps.google.com/?q=Fushimi+Inari+Taisha" },
+                { id: 27204, date: "2 avr.", heure: "14:00", texte: "Temple Kiyomizu-dera et ruelles de Higashiyama", lien: "https://maps.google.com/?q=Kiyomizu-dera" },
+                { id: 27205, date: "3 avr.", heure: "08:30", texte: "Forêt de bambous d’Arashiyama et pont Togetsukyō", lien: "https://maps.google.com/?q=Arashiyama+Bamboo+Grove" },
+                { id: 27206, date: "3 avr.", heure: "16:00", texte: "Chemin de la Philosophie sous les cerisiers", lien: "https://maps.google.com/?q=Philosopher%27s+Path+Kyoto" },
+                { id: 27207, date: "4 avr.", heure: "10:00", texte: "Pavillon d’or (Kinkaku-ji) · horaires à vérifier", lien: "https://maps.google.com/?q=Kinkaku-ji" }
             ]
         },
         {
-            id: 703, ville: "Lisbonne", hotel: "Fin du séjour · départ à confirmer", dateStart: "20 avr.", dateEnd: "20 avr.",
-            maps: "https://maps.google.com/?q=Lisbon+Portugal", jours: ["20 avr."],
+            id: 2703, ville: "Tokyo", hotel: "Shinjuku · hôtel à choisir", dateStart: "5 avr.", dateEnd: "9 avr.",
+            maps: "https://maps.google.com/?q=Shinjuku+Tokyo", jours: ["5 avr.", "6 avr.", "7 avr.", "8 avr.", "9 avr."],
             activites: [
-                { id: 7301, date: "20 avr.", heure: "09:30", texte: "Dernier café et temps libre avant le départ", lien: "https://maps.google.com/?q=Lisbon+Portugal" }
+                { id: 27301, date: "5 avr.", heure: "10:00", texte: "Trajet Kyoto → Tokyo en Shinkansen · environ 2 h 15, places à réserver", lien: "https://maps.google.com/?q=Tokyo+Station" },
+                { id: 27302, date: "5 avr.", heure: "17:30", texte: "Carrefour de Shibuya à la tombée de la nuit", lien: "https://maps.google.com/?q=Shibuya+Crossing" },
+                { id: 27303, date: "6 avr.", heure: "09:00", texte: "Temple Sensō-ji et quartier d’Asakusa", lien: "https://maps.google.com/?q=Senso-ji+Asakusa" },
+                { id: 27304, date: "6 avr.", heure: "15:00", texte: "Hanami au parc d’Ueno · selon la floraison", lien: "https://maps.google.com/?q=Ueno+Park+Tokyo" },
+                { id: 27305, date: "7 avr.", heure: "10:00", texte: "Sanctuaire Meiji-jingū puis rue Takeshita à Harajuku", lien: "https://maps.google.com/?q=Meiji+Jingu" },
+                { id: 27306, date: "7 avr.", heure: "15:30", texte: "Jardin national Shinjuku Gyoen · entrée payante, horaires à vérifier", lien: "https://maps.google.com/?q=Shinjuku+Gyoen" },
+                { id: 27307, date: "8 avr.", heure: "10:00", texte: "Journée libre : Akihabara, un musée ou une excursion à choisir", lien: "https://maps.google.com/?q=Akihabara+Tokyo" },
+                { id: 27308, date: "9 avr.", heure: "11:00", texte: "Départ de Tokyo · vol et transfert vers l’aéroport à confirmer", lien: "https://maps.google.com/?q=Haneda+Airport" }
             ]
         }
     ],
     checklist: [
-        { id: 1, categorie: "PAPIERS & RÉSERVATIONS", texte: "Vérifier les documents de voyage selon sa nationalité", checked: false },
+        { id: 1, categorie: "PAPIERS & RÉSERVATIONS", texte: "Vérifier la validité du passeport et les formalités pour sa nationalité", checked: true },
         { id: 2, categorie: "PAPIERS & RÉSERVATIONS", texte: "Comparer puis réserver les vols aller-retour", checked: false },
-        { id: 3, categorie: "PAPIERS & RÉSERVATIONS", texte: "Choisir un hébergement à Lisbonne", checked: false },
-        { id: 4, categorie: "À GLISSER DANS LE SAC", texte: "Chapeau, lunettes et crème solaire", checked: false },
-        { id: 5, categorie: "À GLISSER DANS LE SAC", texte: "Chaussures confortables pour les pavés et Sintra", checked: false },
-        { id: 6, categorie: "À GLISSER DANS LE SAC", texte: "Batterie externe et adaptateur", checked: false },
-        { id: 7, categorie: "PETITS PLAISIRS", texte: "Créer une playlist pour le trajet", checked: true },
-        { id: 8, categorie: "PETITS PLAISIRS", texte: "Garder une place pour les pastéis 🍮", checked: false }
+        { id: 3, categorie: "PAPIERS & RÉSERVATIONS", texte: "Réserver les hébergements : Osaka, Kyoto (ryokan), Tokyo", checked: false },
+        { id: 4, categorie: "PAPIERS & RÉSERVATIONS", texte: "Choisir entre JR Pass et billets à l’unité selon les trajets", checked: false },
+        { id: 5, categorie: "PAPIERS & RÉSERVATIONS", texte: "Souscrire une assurance voyage", checked: false },
+        { id: 6, categorie: "À GLISSER DANS LE SAC", texte: "Adaptateur de prise type A (100 V)", checked: true },
+        { id: 7, categorie: "À GLISSER DANS LE SAC", texte: "Batterie externe", checked: false },
+        { id: 8, categorie: "À GLISSER DANS LE SAC", texte: "Chaussures confortables pour marcher toute la journée", checked: false },
+        { id: 9, categorie: "SUR PLACE", texte: "Carte IC (Suica, ICOCA) ou équivalent sur téléphone · disponibilité à vérifier", checked: false },
+        { id: 10, categorie: "SUR PLACE", texte: "eSIM ou Pocket Wi-Fi", checked: false },
+        { id: 11, categorie: "SUR PLACE", texte: "Un peu d’espèces en yens : certains lieux n’acceptent pas la carte", checked: false },
+        { id: 12, categorie: "PETITS PLAISIRS", texte: "Liste des spécialités à goûter : okonomiyaki, takoyaki, matcha…", checked: true }
     ],
     checklistsJour: {
-        701: [
-            { id: 1, texte: "Chapeau, eau et appareil photo", checked: false },
-            { id: 2, texte: "Repérer le tram vers Belém", checked: true }
-        ],
-        702: [
-            { id: 3, texte: "Vérifier les billets du palais", checked: false },
-            { id: 4, texte: "Chaussures de marche pour Sintra", checked: false }
-        ]
+        2701: [{ id: 1, texte: "Vérifier les prévisions de floraison des cerisiers", checked: false }],
+        2702: [{ id: 2, texte: "Demander au ryokan si le dîner est compris", checked: false }],
+        2703: [{ id: 3, texte: "Réserver les places du Shinkansen Kyoto → Tokyo", checked: false }]
     },
     budget: [
-        { id: 801, nom: "Vols · enveloppe de démonstration pour 4", amount: 560, currency: "EUR", eur: 560, categorie: "Transport", payeurs: ["Léa"], methode: "Carte bleue", paid: false },
-        { id: 802, nom: "Hébergement · enveloppe pour 4 nuits", amount: 640, currency: "EUR", eur: 640, categorie: "Hébergement", payeurs: ["Inès"], methode: "Carte bleue", paid: false },
-        { id: 803, nom: "Repas & pauses gourmandes", amount: 320, currency: "EUR", eur: 320, categorie: "Nourriture", payeurs: ["Maya"], methode: "Espèces", paid: false },
-        { id: 804, nom: "Transports et visites", amount: 180, currency: "EUR", eur: 180, categorie: "Activités & Billets", payeurs: ["Zoé"], methode: "Carte bleue", paid: false },
-        { id: 805, nom: "Petits extras & souvenirs", amount: 160, currency: "EUR", eur: 160, categorie: "Shopping", payeurs: [], methode: "", paid: false }
+        { id: 27801, nom: "Vols aller-retour · estimation pour deux", amount: 1800, currency: "EUR", eur: 1800, categorie: "Transport", payeurs: [], methode: "", paid: false },
+        { id: 27802, nom: "Hébergements · 11 nuits · estimation", amount: 1900, currency: "EUR", eur: 1900, categorie: "Hébergement", payeurs: [], methode: "", paid: false },
+        { id: 27803, nom: "Trains (Shinkansen et lignes locales) · estimation", amount: 550, currency: "EUR", eur: 550, categorie: "Transport", payeurs: [], methode: "", paid: false },
+        { id: 27804, nom: "Repas et pauses · estimation", amount: 650, currency: "EUR", eur: 650, categorie: "Nourriture", payeurs: [], methode: "", paid: false },
+        { id: 27805, nom: "Visites et activités · estimation", amount: 200, currency: "EUR", eur: 200, categorie: "Activités & Billets", payeurs: [], methode: "", paid: false },
+        { id: 27806, nom: "Marge pour imprévus · estimation", amount: 100, currency: "EUR", eur: 100, categorie: "Autre", payeurs: [], methode: "", paid: false }
     ],
     infos: [
         {
-            id: 901,
-            titre: "Repères publics · sources officielles",
-            desc: "Itinéraire proposé pour un séjour fictif du 16 au 20 avril 2027. Les lieux et repères ci-dessous ont été consultés le 16 novembre 2026. Les heures de l’itinéraire sont des suggestions, pas des horaires de rendez-vous ou de transport. Les horaires, tarifs et conditions d’accès peuvent évoluer avant le voyage : revalide-les auprès des organismes officiels.",
+            id: 27901,
+            titre: "Japon au printemps · repères",
+            desc: "Séjour fictif du 29 mars au 9 avril 2027 pour deux voyageurs. Les créneaux sont des suggestions, pas des horaires confirmés : ouvertures, prix et trajets restent à vérifier avant le départ. La floraison des cerisiers change chaque année.",
             sources: [
-                { label: "Métro de Lisbonne · depuis l’aéroport", url: "https://www.metrolisboa.pt/lisboa-de-metro-desde-o-aeroporto/" },
-                { label: "CP · trains vers Sintra", url: "https://www.cp.pt/info/documents/d/cp/completo-comboios-urbanos-lisboa" },
-                { label: "Padrão · adresse et horaires", url: "https://padraodosdescobrimentos.pt/en/contacts-schedules/" },
-                { label: "Pastéis de Belém · adresse et horaires", url: "https://pasteisdebelem.pt/en/contact/" },
-                { label: "Parques de Sintra · Pena", url: "https://www.parquesdesintra.pt/en/plan-your-visit/opening-times-and-prices/" },
-                { label: "Visit Lisboa · Alfama", url: "https://www.visitlisboa.com/en/places/alfama" }
+                { label: "Office national du tourisme japonais (JNTO)", url: "https://www.japan.travel/fr/" },
+                { label: "France Diplomatie · conseils aux voyageurs", url: "https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/" },
+                { label: "Ambassade de France au Japon", url: "https://jp.ambafrance.org/" },
+                { label: "Japan Rail Pass · site officiel", url: "https://japanrailpass.net/" }
             ]
         },
-        { id: 902, titre: "Hébergement · à choisir", desc: "Baixa est seulement un quartier repère pour la démonstration. Aucune adresse ni aucun hébergement ne sont renseignés ou réservés." },
-        { id: 903, titre: "Budget · enveloppe fictive", desc: "Les 1 860 € affichés sont un exemple de budget de groupe pour 4 personnes, sans devis ni tarifs vérifiés. Remplace ces montants par les prix réellement trouvés avant de partager les dépenses." },
-        { id: 904, titre: "Organisation du groupe 💛", desc: "Léa, Inès, Maya et Zoé sont des profils fictifs. Chacune peut proposer une pause, signaler une contrainte ou ajuster le programme." }
+        { id: 27902, titre: "Numéros utiles", desc: "Police : 110\nAmbulance et pompiers : 119\nAmbassade de France à Tokyo : coordonnées sur jp.ambafrance.org" },
+        { id: 27903, titre: "Hébergements · à réserver", desc: "Namba (Osaka), Gion (Kyoto) et Shinjuku (Tokyo) servent seulement de quartiers repères. Aucun établissement ni aucune nuit ne sont réservés." },
+        { id: 27904, titre: "Budget · 5 200 € indicatifs", desc: "Les lignes totalisent 5 200 € pour deux personnes : ce sont des enveloppes fictives, pas des devis ni des achats. Remplace-les par les tarifs réellement trouvés." },
+        { id: 27905, titre: "Voyageurs 🌸", desc: "Léa et Yanis sont les voyageurs fictifs de cette démonstration. Les dates, le programme et les montants peuvent être modifiés dans les pages GetReady." }
     ],
     transports: [
-        { id: 1001, type: "Métro", train: "Aéroport → Baixa-Chiado · trajet à planifier", date: "16 avr.", depStation: "Aéroport (ligne rouge)", depTime: "", depPlatform: "À confirmer", arrStation: "Baixa-Chiado", arrTime: "", arrPlatform: "À confirmer", seat: "—", notes: "La page officielle indique actuellement environ 31 min via Alameda et 1,92 € par trajet. Repères du 16/11/2026, à revalider en 2027." },
-        { id: 1002, type: "Train", train: "Lisboa–Rossio → Sintra · horaire à choisir", date: "19 avr.", depStation: "Lisboa–Rossio", depTime: "", depPlatform: "À vérifier", arrStation: "Sintra", arrTime: "", arrPlatform: "À vérifier", seat: "—", notes: "Ligne desservie par CP. Les horaires d’avril 2027 ne sont pas encore ajoutés : consulter le calendrier officiel avant le départ." }
+        { id: 27701, type: "Train", train: "Shin-Osaka → Kyoto · Shinkansen ou train local", date: "1 avr.", depStation: "Shin-Osaka", depTime: "", depPlatform: "À vérifier", arrStation: "Kyoto", arrTime: "", arrPlatform: "À vérifier", seat: "—", notes: "Trajet court. Billet à l’unité ou JR Pass à décider. Aucun billet n’est acheté." },
+        { id: 27702, type: "Train", train: "Kyoto → Tokyo · Shinkansen", date: "5 avr.", depStation: "Kyoto", depTime: "", depPlatform: "À vérifier", arrStation: "Tokyo", arrTime: "", arrPlatform: "À vérifier", seat: "À réserver", notes: "Environ 2 h 15 selon le train. Réserver les places, surtout pendant la floraison. Aucun billet n’est acheté." }
     ],
     billets: [
-        { id: 1101, nom: "Palais & Parc de Pena · billet à choisir", date: "19 avr. 2027", statut: "a-reserver", lien: "https://www.parquesdesintra.pt/en/plan-your-visit/opening-times-and-prices/", notes: "La visite de l’intérieur du palais se fait sur créneau choisi à l’avance. Horaires et tarifs affichés par le site officiel à revalider avant avril 2027." },
-        { id: 1102, nom: "Vols Paris–Lisbonne · aller-retour à choisir", date: "16 avr. 2027", statut: "a-reserver", lien: "", notes: "Dates prévues : aller le 16 avril, retour le 20 avril. Aucune compagnie, aucun horaire et aucun billet ne sont renseignés. Ajouter les vrais détails après réservation." }
-    ]
-};
-
-// Scénario de démonstration demandé : Mohamed et Mélissa à New York à Noël.
-// Les enveloppes sont des estimations fictives et aucune réservation n’est créée.
-const newYorkDemoData = {
-    tripTitle: "Noël à New York 🎄",
-    tripStart: "2026-12-23",
-    tripEnd: "2026-12-30",
-    tripType: "Vacances",
-    tripGroup: "Couple",
-    budgetCurrency: "EUR",
-    budgetPeople: ["Mohamed", "Mélissa"],
-    vols: [],
-    programme: [
-        {
-            id: 1301, ville: "New York", hotel: "Manhattan · hébergement à choisir", dateStart: "23 déc.", dateEnd: "25 déc.",
-            maps: "https://maps.google.com/?q=Manhattan+New+York", jours: ["23 déc.", "24 déc.", "25 déc."],
-            activites: [
-                { id: 13101, date: "23 déc.", heure: "16:00", texte: "Arrivée à New York · vol et transfert à organiser", lien: "https://maps.google.com/?q=Manhattan+New+York" },
-                { id: 13102, date: "23 déc.", heure: "18:00", texte: "Installation dans un hébergement à Manhattan · à réserver", lien: "https://maps.google.com/?q=Manhattan+New+York" },
-                { id: 13103, date: "24 déc.", heure: "10:00", texte: "Balade autour de Bryant Park et de la New York Public Library", lien: "https://maps.google.com/?q=Bryant+Park+New+York" },
-                { id: 13104, date: "24 déc.", heure: "15:00", texte: "Découvrir les décorations de la 5th Avenue et le sapin du Rockefeller Center · accès public gratuit", lien: "https://www.rockefellercenter.com/holidays/rockefeller-center-christmas-tree/" },
-                { id: 13105, date: "25 déc.", heure: "11:00", texte: "Promenade de Noël à Central Park · vérifier la météo et les accès le jour même", lien: "https://www.centralparknyc.org/visit" }
-            ]
-        },
-        {
-            id: 1302, ville: "New York", hotel: "Manhattan · hébergement à choisir", dateStart: "26 déc.", dateEnd: "27 déc.",
-            maps: "https://maps.google.com/?q=Lower+Manhattan+New+York", jours: ["26 déc.", "27 déc."],
-            activites: [
-                { id: 13201, date: "26 déc.", heure: "09:00", texte: "Statue de la Liberté et Ellis Island · ferry officiel à réserver, horaires à vérifier", lien: "https://www.nps.gov/stli/planyourvisit/index.htm" },
-                { id: 13202, date: "26 déc.", heure: "16:00", texte: "Retour à Battery Park et balade dans le sud de Manhattan", lien: "https://maps.google.com/?q=Battery+Park+New+York" },
-                { id: 13203, date: "27 déc.", heure: "10:00", texte: "Découvrir le Financial District et le mémorial du 11-Septembre · vérifier les conditions d’accès", lien: "https://maps.google.com/?q=9%2F11+Memorial+New+York" },
-                { id: 13204, date: "27 déc.", heure: "14:00", texte: "Temps libre à Chinatown et dans le Lower East Side", lien: "https://maps.google.com/?q=Chinatown+New+York" }
-            ]
-        },
-        {
-            id: 1303, ville: "New York", hotel: "Manhattan · hébergement à choisir", dateStart: "28 déc.", dateEnd: "28 déc.",
-            maps: "https://maps.google.com/?q=DUMBO+Brooklyn+New+York", jours: ["28 déc."],
-            activites: [
-                { id: 13301, date: "28 déc.", heure: "10:00", texte: "Traverser le Brooklyn Bridge à pied · prévoir des vêtements chauds", lien: "https://maps.google.com/?q=Brooklyn+Bridge+New+York" },
-                { id: 13302, date: "28 déc.", heure: "13:00", texte: "Explorer DUMBO et les quais de Brooklyn Bridge Park", lien: "https://maps.google.com/?q=Brooklyn+Bridge+Park+New+York" },
-                { id: 13303, date: "28 déc.", heure: "17:00", texte: "Admirer la vue sur Manhattan avant le retour", lien: "https://maps.google.com/?q=Main+Street+Park+DUMBO" }
-            ]
-        },
-        {
-            id: 1304, ville: "New York", hotel: "Manhattan · hébergement à choisir", dateStart: "29 déc.", dateEnd: "30 déc.",
-            maps: "https://maps.google.com/?q=Midtown+Manhattan+New+York", jours: ["29 déc.", "30 déc."],
-            activites: [
-                { id: 13401, date: "29 déc.", heure: "10:00", texte: "Découvrir le High Line et le quartier de Chelsea · accès et météo à vérifier", lien: "https://maps.google.com/?q=The+High+Line+New+York" },
-                { id: 13402, date: "29 déc.", heure: "15:00", texte: "Dernier après-midi libre · musée ou quartier à choisir selon les ouvertures", lien: "https://maps.google.com/?q=New+York+City+Museums" },
-                { id: 13403, date: "30 déc.", heure: "09:00", texte: "Départ de New York · vol et transfert à confirmer", lien: "https://maps.google.com/?q=New+York+City+Airport" }
-            ]
-        }
-    ],
-    checklist: [
-        { id: 1, categorie: "PAPIERS & RÉSERVATIONS", texte: "Vérifier les formalités de voyage applicables à sa nationalité", checked: false },
-        { id: 2, categorie: "PAPIERS & RÉSERVATIONS", texte: "Comparer puis réserver les vols aller-retour", checked: false },
-        { id: 3, categorie: "PAPIERS & RÉSERVATIONS", texte: "Choisir et réserver un hébergement pour 7 nuits", checked: false },
-        { id: 4, categorie: "PAPIERS & RÉSERVATIONS", texte: "Vérifier les horaires de Noël des lieux et réserver les billets utiles", checked: false },
-        { id: 5, categorie: "À GLISSER DANS LE SAC", texte: "Prévoir des vêtements chauds, des gants et des chaussures adaptées", checked: false },
-        { id: 6, categorie: "À GLISSER DANS LE SAC", texte: "Préparer adaptateur électrique et batterie externe", checked: false },
-        { id: 7, categorie: "PETITS PLAISIRS", texte: "Créer une playlist pour le vol", checked: true },
-        { id: 8, categorie: "PETITS PLAISIRS", texte: "Garder un créneau pour un chocolat chaud de Noël", checked: false }
-    ],
-    checklistsJour: {
-        1301: [{ id: 1, texte: "Vérifier la météo et les horaires spéciaux du 24–25 décembre", checked: false }],
-        1302: [{ id: 2, texte: "Réserver le ferry officiel pour Liberty et Ellis Islands", checked: false }],
-        1303: [{ id: 3, texte: "Prévoir une couche chaude pour la marche sur le pont", checked: false }]
-    },
-    budget: [
-        { id: 13801, nom: "Vols aller-retour · estimation pour deux", amount: 1500, currency: "EUR", eur: 1500, categorie: "Transport", payeurs: [], methode: "", paid: false },
-        { id: 13802, nom: "Hébergement · 7 nuits · estimation", amount: 2300, currency: "EUR", eur: 2300, categorie: "Hébergement", payeurs: [], methode: "", paid: false },
-        { id: 13803, nom: "Transports locaux · estimation", amount: 200, currency: "EUR", eur: 200, categorie: "Transport", payeurs: [], methode: "", paid: false },
-        { id: 13804, nom: "Repas et pauses · estimation", amount: 700, currency: "EUR", eur: 700, categorie: "Nourriture", payeurs: [], methode: "", paid: false },
-        { id: 13805, nom: "Visites et activités · estimation", amount: 200, currency: "EUR", eur: 200, categorie: "Activités & Billets", payeurs: [], methode: "", paid: false },
-        { id: 13806, nom: "Marge pour imprévus · estimation", amount: 100, currency: "EUR", eur: 100, categorie: "Shopping", payeurs: [], methode: "", paid: false }
-    ],
-    infos: [
-        {
-            id: 13901,
-            titre: "New York à Noël · repères officiels",
-            desc: "Séjour fictif du 23 au 30 décembre 2026 pour Mohamed et Mélissa. Repères consultés le 17 novembre 2026. Les créneaux sont des suggestions, pas des horaires confirmés. Le 25 décembre, le site de la Statue de la Liberté est fermé selon le National Park Service ; les horaires et ouvertures de chaque lieu restent à revérifier avant le départ.",
-            sources: [
-                { label: "Rockefeller Center · sapin 2026", url: "https://www.rockefellercenter.com/holidays/rockefeller-center-christmas-tree/" },
-                { label: "Central Park Conservancy · visite et horaires", url: "https://www.centralparknyc.org/visit" },
-                { label: "NPS · horaires et fermetures de la Statue de la Liberté", url: "https://www.nps.gov/stli/planyourvisit/hours.htm" },
-                { label: "NPS · préparer la visite et billets de ferry officiels", url: "https://www.nps.gov/stli/planyourvisit/index.htm" },
-                { label: "MTA · tarifs et OMNY", url: "https://www.mta.info/fares" }
-            ]
-        },
-        { id: 13902, titre: "Hébergement · à réserver", desc: "Manhattan sert uniquement de quartier repère. Aucune adresse, aucun établissement et aucune nuitée ne sont réservés." },
-        { id: 13903, titre: "Budget · 5 000 € indicatifs", desc: "Les lignes totalisent 5 000 € pour deux personnes, mais ce sont des enveloppes fictives et non des devis, prix en direct ou achats réalisés. Les vols et l’hébergement de Noël peuvent varier fortement : remplace-les par les tarifs réellement trouvés." },
-        { id: 13904, titre: "Voyageurs 💛", desc: "Mohamed et Mélissa sont les deux voyageurs de cette simulation. Les dates, le programme et les montants peuvent être modifiés dans les pages GetReady." }
-    ],
-    transports: [
-        { id: 13701, type: "Métro", train: "Réseau MTA · trajets à planifier", date: "23 déc.", depStation: "Aéroport à confirmer", depTime: "", depPlatform: "À vérifier", arrStation: "Manhattan", arrTime: "", arrPlatform: "À vérifier", seat: "—", notes: "La MTA annonce un tarif de base métro/bus local de 3 USD à partir du 4 janvier 2026. Prévoir une enveloppe indicative et revérifier les tarifs, le moyen de paiement OMNY et l’itinéraire avant le départ. Aucun trajet n’est réservé." }
-    ],
-    billets: [
-        { id: 13911, nom: "Vols aller-retour · à choisir", date: "23 déc. 2026", statut: "a-reserver", lien: "", notes: "Dates prévues : départ le 23 décembre, retour le 30 décembre 2026. Aucun aéroport de départ, compagnie, horaire ou tarif n’est renseigné. Ajouter les vrais détails après réservation." },
-        { id: 13912, nom: "Ferry Statue de la Liberté & Ellis Island · à réserver", date: "26 déc. 2026", statut: "a-reserver", lien: "https://www.nps.gov/stli/planyourvisit/index.htm", notes: "Le National Park Service désigne Statue City Cruises comme vendeur et opérateur officiel. Vérifier les départs, tarifs et disponibilités pour la date avant toute réservation." },
-        { id: 13913, nom: "Top of the Rock · optionnel", date: "24 déc. 2026", statut: "a-reserver", lien: "https://www.rockefellercenter.com/holiday-top-of-the-rock/", notes: "Le sapin est visible gratuitement depuis les espaces publics du Rockefeller Center. Le billet de l’observatoire est une option payante ; aucun billet n’est acheté." }
+        { id: 27911, nom: "Vols aller-retour · à choisir", date: "29 mars 2027", statut: "a-reserver", lien: "", notes: "Arrivée prévue à Osaka (Kansai), retour depuis Tokyo le 9 avril 2027. Aucune compagnie, aucun horaire ni tarif n’est renseigné." },
+        { id: 27912, nom: "Nuit en ryokan à Kyoto · à réserver", date: "1 avr. 2027", statut: "a-reserver", lien: "", notes: "Auberge traditionnelle, souvent avec dîner et petit-déjeuner. Établissement à choisir." },
+        { id: 27913, nom: "Musée Ghibli · optionnel", date: "8 avr. 2027", statut: "a-reserver", lien: "https://www.ghibli-museum.jp/en/", notes: "Billets à horaire fixe, mis en vente longtemps à l’avance. Vérifier les conditions sur le site officiel." }
     ]
 };
 
@@ -658,7 +574,7 @@ function createEmptyTripData() {
 }
 if (typeof window !== 'undefined') window.createEmptyTripData = createEmptyTripData;
 
-function createInitialTripData(isDemoPreview, savedData, demoSeed = defaultData) {
+function createInitialTripData(isDemoPreview, savedData, demoSeed = japanDemoData) {
     if (savedData) {
         const parsed = JSON.parse(savedData);
         if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
@@ -668,7 +584,7 @@ function createInitialTripData(isDemoPreview, savedData, demoSeed = defaultData)
 
 const savedTripData = localStorage.getItem(STORAGE_KEY)
     || (!DEMO_PREVIEW ? localStorage.getItem('voyage_japon_data') : null);
-let appData = createInitialTripData(DEMO_PREVIEW, savedTripData, DEMO_SCENARIO === 'newyork' ? newYorkDemoData : defaultData);
+let appData = createInitialTripData(DEMO_PREVIEW, savedTripData, japanDemoData);
 Object.defineProperty(window, 'appData', { configurable: true, get: () => appData, set: value => { appData = value; } });
 
 // Rétrocompatibilité : complète les champs manquants sur d'anciennes
@@ -5362,12 +5278,6 @@ function initializeApp() {
     if (DEMO_PREVIEW) {
         document.body.classList.add('demo-preview');
         document.getElementById('demo-banner')?.removeAttribute('hidden');
-        if (DEMO_SCENARIO === 'newyork') {
-            const bannerTitle = document.querySelector('#demo-banner strong');
-            const bannerCopy = document.querySelector('#demo-banner span:not(.demo-banner-icon)');
-            if (bannerTitle) bannerTitle.textContent = 'Démo · Noël à New York';
-            if (bannerCopy) bannerCopy.textContent = 'Données fictives, rien n’est réservé.';
-        }
         renderDashboardTrips({
             trips: [{ ownerUid: 'demo-local', tripId: 'demo', title: appData.tripTitle, tripStart: appData.tripStart, tripEnd: appData.tripEnd, destination: appData.programme?.[0]?.ville || '', isOwner: true, demo: true }],
             selected: { ownerUid: 'demo-local', tripId: 'demo' },
