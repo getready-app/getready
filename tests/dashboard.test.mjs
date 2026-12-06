@@ -509,7 +509,7 @@ test('Nouveau séjour ouvre la vraie création de séjour et jamais l’ajout de
     assert.deepEqual(calls, ['create']);
 
     const demoCalls = [];
-    const location = { pathname: '/', href: '/?demo=newyork' };
+    const location = { pathname: '/', href: '/?demo=japon' };
     vm.runInNewContext(`${helper}\nstartNewTrip();`, {
         DEMO_PREVIEW: true,
         document: { getElementById() { demoCalls.push('lookup'); return null; } },

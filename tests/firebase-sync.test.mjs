@@ -239,7 +239,10 @@ test('le mode démo ouvre l’application sans lancer Firebase', async () => {
     const h = await makeHarness();
     const source = await readFile(sourceUrl, 'utf8');
 
+    assert.equal(h.__syncTestHooks.shouldBypassFirebaseForDemo('https://getready.example/?demo=japon'), true);
+    // Anciens liens des démos retirées : ils mènent à la démo Japon, toujours sans Firebase.
     assert.equal(h.__syncTestHooks.shouldBypassFirebaseForDemo('https://getready.example/?demo=lisbonne'), true);
+    assert.equal(h.__syncTestHooks.shouldBypassFirebaseForDemo('https://getready.example/?demo=newyork'), true);
     assert.equal(h.__syncTestHooks.shouldBypassFirebaseForDemo('https://getready.example/?demo=autre'), false);
     assert.equal(h.__syncTestHooks.shouldBypassFirebaseForDemo('https://getready.example/'), false);
     assert.match(source, /if \(isDemoPreviewUrl\(window\.location\.href\)\) \{[\s\S]*?setAuthGate\('open'\);\s*\} else \{[\s\S]*?initializeFirebase\(\);/);

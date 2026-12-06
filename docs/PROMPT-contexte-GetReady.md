@@ -11,7 +11,7 @@
 Tu vas m'aider sur **GetReady**, mon projet de BTS : une application web de préparation et d'organisation de voyages et de séjours. Lis tout ce contexte avant de répondre. Quand une information manque, demande-la ou lis le fichier concerné plutôt que de deviner. Réponds en français.
 
 - Site en ligne : https://getready-app.github.io/getready/
-- Démo sans compte : https://getready-app.github.io/getready/?demo=newyork
+- Démo sans compte : https://getready-app.github.io/getready/?demo=japon
 - Dépôt : https://github.com/getready-app/getready (branche publiée : `main`)
 
 ## 2. Le produit en bref
@@ -29,7 +29,7 @@ Principes qui guident toutes les décisions :
 ## 3. Parcours de l'utilisateur
 
 1. **Connexion.** Un écran demande l'e-mail et le mot de passe (Firebase Authentication). On peut aussi créer un compte ou réinitialiser le mot de passe. Trois lignes expliquent l'intérêt de l'appli, et un lien ouvre la démo sans compte.
-2. **Démo.** `?demo=newyork` charge Noël à New York du 23 au 30/12/2026 pour Mohamed et Camille, avec un budget fictif de 5 000 €. `?demo=lisbonne` charge Lisbonne–Sintra. Ajouter `&reset=1` remet les données de départ. La démo n'est jamais synchronisée : ses données restent dans le navigateur.
+2. **Démo.** `?demo=japon` charge un printemps au Japon fictif (Osaka, Kyoto, Tokyo) du 29/03 au 09/04/2027 pour Léa et Yanis, avec un budget fictif de 5 200 €. Les anciens liens `?demo=newyork` et `?demo=lisbonne` y mènent. Ajouter `&reset=1` remet les données de départ. La démo n'est jamais synchronisée : ses données restent dans le navigateur.
 3. **Premier séjour.** L'accueil affiche le guide « Ton séjour commence ici » avec deux étapes : donner un nom et des dates, puis ajouter une première destination.
 4. **Navigation.**
    - Sur téléphone (moins de 1080 px) :
@@ -208,12 +208,12 @@ Un séjour est **un seul objet JSON** (`appData`). Il est stocké en entier dans
 
 - `voyage_data` : le séjour en cours.
 - `voyage_japon_data` : une copie gardée pour la compatibilité avec une ancienne version.
-- `cap_commun_demo_*` : les démos. « Cap Commun » est l'ancien nom du projet.
+- `getready_demo_japon_v1` : la démo. Les anciennes clés `cap_commun_demo_*` (« Cap Commun » est l'ancien nom du projet) sont effacées au chargement.
 
 ## 7. Architecture technique
 
 - **Sans framework ni build.** HTML, CSS et JavaScript natif, avec des modules ES. Le site est statique, publié par **GitHub Pages** depuis `main`.
-- **Lancer en local** : `python3 -m http.server 8000`, puis http://127.0.0.1:8000/?demo=newyork
+- **Lancer en local** : `python3 -m http.server 8000`, puis http://127.0.0.1:8000/?demo=japon
 
 | Fichier | Rôle |
 |---|---|

@@ -61,7 +61,7 @@ test('hors ligne, la navigation utilise la page conservée en cache', async () =
     const sw = makeServiceWorker({ fetchImpl: async () => { throw new Error('offline'); }, cachedResponse: cachedShell });
     let responsePromise;
     sw.handlers.get('fetch')({
-        request: { method: 'GET', mode: 'navigate', url: 'https://getready.example/?demo=lisbonne' },
+        request: { method: 'GET', mode: 'navigate', url: 'https://getready.example/?demo=japon' },
         respondWith(promise) { responsePromise = promise; }
     });
 

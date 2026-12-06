@@ -11,9 +11,9 @@ test('la connexion propose une découverte du séjour fictif sans compte', () =>
     assert.ok(gateStart >= 0 && gateEnd > gateStart, 'expected the authentication gate to be present');
     const gate = html.slice(gateStart, gateEnd);
 
-    assert.match(gate, /<a class="auth-demo-link" href="\?demo=newyork">/);
+    assert.match(gate, /<a class="auth-demo-link" href="\?demo=japon">/);
     assert.match(gate, /Découvrir GetReady sans créer de compte/);
-    assert.match(gate, /simulation de Noël à New York/);
+    assert.match(gate, /simulation d’un printemps au Japon/);
     assert.match(gate, /aucune réservation effectuée/);
 });
 

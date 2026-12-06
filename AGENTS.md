@@ -14,7 +14,7 @@ Tu as carte blanche sur la technique et le design dans le cadre des garde-fous c
 GetReady est une application web (PWA) pour préparer un voyage ou un séjour, seul ou à plusieurs, du projet jusqu'au retour.
 Six pages : Accueil, Itinéraire, Préparatifs, Budget, Carnet, Réglages. Téléphone d'abord, installable, en français, on tutoie.
 Comptes et partage par Firebase (Auth + Firestore) : séjours multiples, invitations par e-mail, rôles owner / editor, synchronisation en direct.
-Deux démos sans compte : `?demo=newyork` (Noël à New York, données fictives) et `?demo=lisbonne`. `&reset=1` remet la démo à zéro.
+Une démo sans compte : `?demo=japon` (Printemps au Japon, données fictives ; les anciens liens `?demo=newyork` et `?demo=lisbonne` y mènent). `&reset=1` remet la démo à zéro.
 Recherche de vol par numéro via un relais Cloudflare Worker (`flight-api/`, clé côté serveur).
 Services gratuits sans clé : Open-Meteo (météo), open.er-api.com (taux), Google Maps intégré.
 Publié par GitHub Pages depuis `main` : https://getready-app.github.io/getready/
@@ -59,13 +59,13 @@ Site statique, HTML + CSS + JavaScript natif en modules ES, **sans build ni dép
 | `tests/emulator/*.test.mjs` | Règles Firestore et contrat du SDK testés dans l'émulateur (projets `demo-*`) : 49 tests, dont 4 « échecs attendus » (E6, M12) |
 
 Données : un séjour = un objet JSON `appData` (`tripTitle`, `tripStart`/`tripEnd` en ISO, `tripType`, `tripGroup`, `budgetCurrency`, `budgetPeople`, `programme[].jours` et `activites[].date` en texte court « 23 déc. » **sans année**, `checklist`, `checklistsJour`, `budget`, `billets`, `infos`, `vols`, `transports`, `preferences`).
-Stockage local : `voyage_data`, `voyage_japon_data` (copie ancienne version), `getready_local_trip_data_*`, `getready_local_data_context`, `getready_pending_cloud_save_*` (brouillons non synchronisés), `getready_cloud_save_archive_*`, `getready_active_trip_{uid}`, `voyage_currency_rates`, `getready_sidebar_collapsed`, démos `cap_commun_demo_newyork_v1`, `cap_commun_demo_lisbonne_v2` (et ancien `cap_commun_demo_lisbonne`). Toute migration doit couvrir aussi les brouillons.
+Stockage local : `voyage_data`, `voyage_japon_data` (copie ancienne version), `getready_local_trip_data_*`, `getready_local_data_context`, `getready_pending_cloud_save_*` (brouillons non synchronisés), `getready_cloud_save_archive_*`, `getready_active_trip_{uid}`, `voyage_currency_rates`, `getready_sidebar_collapsed`, démo `getready_demo_japon_v1` (les anciennes clés `cap_commun_demo_newyork_v1`, `cap_commun_demo_lisbonne_v2` et `cap_commun_demo_lisbonne` sont effacées au chargement). Toute migration doit couvrir aussi les brouillons.
 Firestore : `userTrips/{ownerUid}` (séjour historique), `userTrips/{ownerUid}/trips/{tripId}`, sous-collections `members/{uid}`, invitations `tripInvites/{jeton}`. Chaque sauvegarde réécrit **tout** le document (`setDoc`).
 
 ## Commandes
 
 ```bash
-python3 -m http.server 8000          # lancer, puis http://localhost:8000/?demo=newyork
+python3 -m http.server 8000          # lancer, puis http://localhost:8000/?demo=japon
 npm test                             # = node --test tests/*.test.mjs (« node --test tests/ » échoue avec Node 22+)
 npm run test:emulator                # tests à l'émulateur Firestore (démarre, teste, arrête ; ~6 s)
 git status && git log -5             # état du dépôt
