@@ -5,6 +5,28 @@
 
 ---
 
+## 06/12/2026 (3e session) — Accord sur 0001, point 0 Firebase, début du lot 0.5
+
+**Branches :** `lot-0-memoire-audit` (réponses aux questions), puis `lot-0-5-correctifs`. **Outil :** Claude Code (appli de bureau Claude) ; Codex était ouvert sur le Mac mais n'a pas travaillé sur le projet pendant la session.
+
+### Réponses de Mohamed aux 5 questions de 0001 (06/12/2026)
+
+1. **Architecture : option A acceptée** (Vite + TypeScript au lot 1, puis Vue 3 écran par écran à partir du lot 2).
+2. **Publication par GitHub Actions : décision reportée à la fin du lot 1a** (« je déciderai à la fin du 1a »). On prépare tout au lot 1a ; tant que la bascule n'est pas faite, le site publié doit continuer à marcher sans build.
+3. **Migration des dates : principe accepté** (migration automatique dans le navigateur avec sauvegarde, anciens champs gardés ; données Firestore réelles seulement après son feu vert au lot 1c). Existe-t-il de vrais séjours d'autres personnes dans Firestore ? **Mohamed ne sait pas** : à vérifier avant le lot 1c (nombre de comptes dans *Authentication*, sans ouvrir le contenu des séjours). D'ici là, on fait comme s'il y en avait.
+4. **Icônes : Font Awesome gardé** (hébergé dans le projet au lot 0.5, puis réduit aux icônes utilisées au lot 1d).
+5. **Lot 0.5 : validé en entier**, y compris l'ajout d'un champ `revision` aux séjours dans Firestore.
+
+Conséquence : `docs/decisions/0001-architecture.md` passe en « Acceptée » (bascule de publication à décider à la fin du 1a).
+
+Autres accords donnés pendant la session :
+- consultation de la console Firebase en **lecture seule** (règles publiées, index) ; toute modification reste soumise à un « oui » action par action ;
+- téléchargements pour l'étape 1 du lot 0.5 : Java 21 (JRE Eclipse Temurin 21.0.13.1, 47,9 Mo, empreinte SHA-256 vérifiée, installé dans `~/Library/Java/JavaVirtualMachines` sans droits administrateur), émulateur Firestore (`cloud-firestore-emulator-v1.22.0.jar`, 137 Mo, via firebase-tools), paquets npm de test `firebase` 13.4.0 et `@firebase/rules-unit-testing` 6.0.0 (Apache-2.0, jamais chargés par le site).
+
+*(Suite de l'entrée : point 0 Firebase et lot 0.5, complétée en fin de session.)*
+
+---
+
 ## 06/12/2026 (suite) — Passage à Codex comme outil principal
 
 **Branche :** `lot-0-memoire-audit`. **Outil :** Claude (appli de bureau), dossier GetReady connecté.
