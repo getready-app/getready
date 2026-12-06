@@ -119,6 +119,8 @@ GetReady fonctionnait et était en ligne, mais :
 - **Écran d'attente** : pendant le chargement d'un séjour, la page vide est inerte et un message s'affiche. Avant, une saisie faite à ce moment pouvait se perdre ou écraser le brouillon d'un autre séjour : un problème de données réglé par un choix d'interface.
 - **Lisibilité sur téléphone** : dans l'itinéraire, une tuile décorative prenait la place du texte ; le nom d'une activité passe de 6 lignes à 3.
 
+- **Icônes hors connexion (E1)** : les icônes venaient d'un serveur extérieur (CDN) que le service worker ne garde pas : sans réseau, les boutons devenaient des ronds vides. Elles sont maintenant dans le projet. Démarche : téléchargement accepté par Mohamed (fichiers, source et taille annoncés), **vérification d'intégrité** par empreintes SHA-256 comparées à celles du paquet officiel, respect des licences (CC BY 4.0, OFL 1.1, MIT : fichier de licence fourni avec les polices), puis test réel en coupant le serveur.
+
 ### Compétences mobilisées (lot 0.5, étape 2 et design)
 
 - **Bloc 2** — *Assurer la maintenance corrective* : correction guidée par les tests, tests de bout en bout avec le vrai SDK ; *Concevoir et développer une solution applicative* : interface accessible (WCAG), états de chargement et d'erreur.

@@ -3,11 +3,15 @@
 //  - index.html (la coquille de l'appli) : réseau d'abord, secours sur le cache
 //    si hors-ligne, pour toujours servir la dernière version en priorité.
 //  - images/manifest : cache d'abord, car ils changent rarement.
-//  - tout le reste (Firebase, CDN Font Awesome, APIs météo/change/maps) : on ne
-//    touche pas, laissé au réseau normal.
+//  - les fichiers du site (scripts, styles, icônes Font Awesome hébergées dans
+//    vendor/, images appelées par la page, les styles ou les scripts) : précachés
+//    à l'installation, sous l'adresse exacte demandée (paramètre ?v= compris),
+//    puis servis depuis le cache. tests/service-worker.test.mjs le vérifie.
+//  - les autres origines (Firebase, APIs météo/change/maps) : on ne touche pas,
+//    laissé au réseau normal.
 // CACHE_VERSION doit être incrémenté à chaque modification de ce fichier pour
 // forcer le nettoyage de l'ancien cache.
-const CACHE_VERSION = 'v168';
+const CACHE_VERSION = 'v171';
 const CACHE_NAME = `cap-commun-cache-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
@@ -19,7 +23,15 @@ const PRECACHE_URLS = [
     './css/getready-shell.css',
     './css/epure.css',
     './css/epure-force.css',
-    './js/app.js',
+    // Icônes (E1) : la feuille de Font Awesome et toutes ses polices woff2 (solid et regular sont utilisées ;
+    // brands et v4compatibility, légères, sont gardées pour qu'une icône ajoutée plus tard marche aussi hors ligne).
+    './vendor/fontawesome-free-6.4.0/css/all.min.css',
+    './vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2',
+    './vendor/fontawesome-free-6.4.0/webfonts/fa-regular-400.woff2',
+    './vendor/fontawesome-free-6.4.0/webfonts/fa-brands-400.woff2',
+    './vendor/fontawesome-free-6.4.0/webfonts/fa-v4compatibility.woff2',
+    // Même adresse que dans index.html : sans le ?v=, le cache ne la retrouvait pas (M6).
+    './js/app.js?v=131',
     './js/firebase-sync.js',
     './js/flight-api-config.js',
     './js/currency.js',
@@ -32,7 +44,9 @@ const PRECACHE_URLS = [
     './images/travel/lisbon.jpg',
     './images/travel/tokyo.jpg',
     './images/travel/coast.jpg',
-    './images/travel/journey.jpg'
+    './images/travel/journey.jpg',
+    // Fond du bandeau de l'écran de connexion (css/epure.css).
+    './images/fuji-sakura.webp'
 ];
 
 self.addEventListener('install', event => {

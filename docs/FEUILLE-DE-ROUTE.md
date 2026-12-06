@@ -35,7 +35,8 @@
 - [x] Accessibilité : étiquettes, noms lus, groupes, calendrier (voir lot 1e) ; F3 : pastille des taux orange ou rouge
 - [x] Écran d'attente pendant le chargement d'un séjour (pages inertes, message) ; l'écran vide n'est plus jamais pris pour un séjour
 - [x] Itinéraire sur téléphone : nom de l'activité sur 3 lignes au lieu de 6 ; en démo, Réglages ne prétend plus que le séjour est en ligne
-- [ ] **Choix de Mohamed attendu** parmi : (1) fenêtres de l'appli à la place des 9 fenêtres natives (M9) ; (2) un seul nom pour l'accueil (« Accueil » / « Vue d'ensemble ») ; (3) icônes hors connexion (E1, Font Awesome dans le dépôt, moins d’1 Mo à télécharger) ; (4) vitesse sur téléphone (E3 : photos plus légères, CSS regroupé)
+- [x] Icônes hors connexion (E1), choisi par Mohamed le 06/12/2026 : voir lot 0.5
+- [ ] **Choix de Mohamed attendu** parmi : (1) fenêtres de l'appli à la place des 9 fenêtres natives (M9) ; (2) un seul nom pour l'accueil (« Accueil » / « Vue d'ensemble ») ; (4) vitesse sur téléphone (E3 : photos plus légères, CSS regroupé)
 
 ## Lot 0 — Mémoire et audit · `lot-0-memoire-audit` · fait
 
@@ -57,7 +58,7 @@
 - [ ] C1 (atténuation) : transaction + champ `revision`, pas d'écrasement silencieux — accord de Mohamed (champ ajouté dans Firestore) ; avant : test de contrat `runTransaction` (pas d'écho local, échec hors ligne) et `runTransaction` dans la simulation
 - [ ] E6 : une invitation n'ouvre que le séjour visé, en s'appuyant sur le chemin (séjour historique = invitation `legacy` ou sans `tripId`), jamais sur le `tripId` écrit dans la fiche ; M12 (trouvé par la relecture) : supprimer une invitation absente doit réussir (règle `resource == null || …`), sinon « Retirer » échoue — accord de Mohamed (règles). **Fini quand** `npm run test:emulator` donne `fail 0` sans `EXPECTED FAILURE` restant ; ensuite repérer dans la console les fiches `members` déjà créées grâce à E6 ; règles publiées par Mohamed
 - [ ] E7 : sauvegarde automatique avant import JSON, message clair pour un séjour partagé
-- [ ] E1 : Font Awesome hébergé dans le dépôt et mis en cache
+- [x] E1 (06/12/2026) : Font Awesome Free 6.4.0 hébergé dans `vendor/` (fichiers vérifiés identiques au paquet officiel) et précaché ; testé serveur coupé : page, script et icônes servis par le service worker. Au passage : `js/app.js?v=…` précaché sous sa vraie adresse (M6), et plus aucune feuille ni script d'une autre origine dans `index.html` (F2 pour Font Awesome)
 - [ ] E2 : appli ouverte avec les données du navigateur si Firebase ne charge pas
 - [ ] Aucune régression : `npm test` (248 tests au 06/12) et `npm run test:emulator` + `:eager` (70 tests chacun) sans échec ni « échec attendu » restant + vérification navigateur
 
