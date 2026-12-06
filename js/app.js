@@ -8,6 +8,8 @@ import {
     fetchExchangeRate,
     populateCurrencySelectors
 } from './currency.js';
+// Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
+import { askConfirm, showMessage } from './dialogs.js';
 import './firebase-sync.js';
 
 /**
@@ -1130,7 +1132,13 @@ function importTripBackup(fileInput) {
                 requiredLists.some(key => !Array.isArray(data[key]))) {
                 throw new Error('Ce fichier ne ressemble pas à une sauvegarde Cap Commun valide.');
             }
-            if (!confirm(`Importer « ${data.tripTitle} » et remplacer le séjour actuellement enregistré dans ce navigateur ?`)) {
+            const confirmed = await askConfirm({
+                title: 'Importer cette copie ?',
+                message: `« ${data.tripTitle} » remplacera le séjour affiché. S’il est enregistré en ligne, la version en ligne sera aussi remplacée, pour toutes les personnes du séjour.`,
+                confirmLabel: 'Importer et remplacer',
+                danger: true
+            });
+            if (!confirmed) {
                 setTripBackupFeedback('Import annulé. Tes données actuelles n’ont pas été remplacées.');
                 return;
             }
@@ -1916,9 +1924,13 @@ function openTripSwitcherOrEdit() {
     openEditTripModal();
 }
 
-function resetDemoScenario() {
+async function resetDemoScenario() {
     if (!DEMO_PREVIEW) return;
-    const confirmed = window.confirm('Restaurer cette simulation à son état de départ ? Les modifications de cette démo seront remplacées. Tes séjours personnels ne seront pas touchés.');
+    const confirmed = await askConfirm({
+        title: 'Restaurer la démo ?',
+        message: 'La simulation revient à son état de départ : tes essais dans la démo seront effacés. Tes séjours personnels ne sont pas touchés.',
+        confirmLabel: 'Restaurer la démo'
+    });
     if (!confirmed) return;
     const resetUrl = new URL(window.location.href);
     resetUrl.searchParams.set('reset', '1');
@@ -2047,11 +2059,15 @@ window.addEventListener('getready:user', event => {
     renderDashboardGreeting();
 });
 
-function startNewTrip() {
+async function startNewTrip() {
     if (DEMO_PREVIEW) {
-        if (window.confirm('La démonstration ne crée pas de vrai séjour.\nTe connecter pour créer ton propre séjour ?')) {
-            window.location.href = window.location.pathname;
-        }
+        const confirmed = await askConfirm({
+            title: 'Créer ton propre séjour ?',
+            message: 'La démonstration ne crée pas de vrai séjour. Connecte-toi pour créer le tien.',
+            confirmLabel: 'Me connecter',
+            cancelLabel: 'Rester dans la démo'
+        });
+        if (confirmed) window.location.href = window.location.pathname;
         return;
     }
     const createButton = document.getElementById('cloud-create-trip');
@@ -3533,7 +3549,7 @@ function saveEditDay(progId, oldDate) {
 
     if (newDate !== oldDate) {
         if ((prog.jours || []).includes(newDate)) {
-            alert("Cette date existe déjà pour cette destination.");
+            showMessage({ title: 'Date déjà utilisée', message: 'Cette date existe déjà pour cette destination. Choisis-en une autre.' });
             return;
         }
         prog.jours = (prog.jours || []).map(d => d === oldDate ? newDate : d);

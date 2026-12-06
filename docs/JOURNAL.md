@@ -150,6 +150,16 @@ Constats au passage (rien modifié) :
 
 **Relecture indépendante** (3 relecteurs : hors connexion, affichage, intégrité et tests ; puis vérification adverse) : aucun défaut bloquant ; le seul constat « important » (fichiers nouveaux pas encore suivis par Git) a été écarté par le vérificateur : c'est une question de rigueur au moment du commit (nommer `vendor/` et vérifier `git ls-tree`) ; les deux améliorations de tests proposées sont faites. Le relecteur « affichage » a comparé pixel par pixel les captures en ligne et hors ligne (identiques), confirmé que le préchargement est réutilisé sans double requête, et que GitHub Pages servira bien `vendor/` ; il a signalé l'image du bandeau de connexion, ajoutée au précache.
 
+### M9 — Fenêtres de l'appli à la place des fenêtres du navigateur (EN COURS, pause demandée par Mohamed)
+
+**Fait (commit « en cours ») :**
+- `js/dialogs.js` : `askConfirm`, `askText`, `showMessage`, élément `<dialog>` (fond inerte, Échap, toucher le fond = annuler, focus rendu), une question à la fois, textes posés avec `textContent`, repli sur les fenêtres du navigateur si `<dialog>` manque ; style dans `css/epure.css` (feuille en bas d'écran sur téléphone, bouton rouge pour les actions qui effacent).
+- Les 9 fenêtres du navigateur remplacées : import d'une copie, remise à zéro de la démo, « Nouveau séjour » en démo, date en double (`js/app.js`) ; rejoindre un séjour, nouveau séjour (nom dans la fenêtre), retirer une personne, copier les données affichées, remplacer la version en ligne (`js/firebase-sync.js`).
+- Comme une question ne bloque plus la page, chaque réponse est revérifiée avant d'écrire (séjour, compte, version en ligne arrivée pendant la question).
+- Tests : `tests/dialogs.test.mjs` (9), 8 tests de « course » dans la simulation ; `npm test` : 272 tests, 0 échec. Chaque vérification après réponse est attrapée par un test quand on la retire, sauf celle du contexte dans la copie, doublée par la vérification de `enqueueCloudWrite`.
+
+**Reste à faire avant de cocher M9 :** `npm run test:emulator` et `:eager` (le code de synchronisation a changé) ; vérification dans le navigateur (téléphone, ordinateur, clair et sombre, clavier, lecteur d'écran) ; relecture indépendante ; mise à jour d'AGENTS.md.
+
 ### Tests (fin de session)
 
 - `npm test` : 255 tests, 0 échec, aucun « échec attendu ».
@@ -167,14 +177,16 @@ Constats au passage (rien modifié) :
 
 ### PROCHAINE ÉTAPE
 
-**Étape 3 du lot 0.5 : C1 (atténuation)**, branche `lot-0-5-correctifs` ; l'accord pour le champ `revision` est déjà donné (question 5) :
+**D'abord, finir M9** (fenêtres de l'appli, commit « en cours ») : tests à l'émulateur dans les deux réglages de cache, vérification dans le navigateur, relecture indépendante, puis commit final.
+
+**Ensuite, étape 3 du lot 0.5 : C1 (atténuation)**, branche `lot-0-5-correctifs` ; l'accord pour le champ `revision` est déjà donné (question 5) :
 - d'abord un test de contrat `runTransaction` à l'émulateur (pas d'écho local, échec hors ligne), puis `runTransaction` dans la simulation ;
 - écriture par transaction avec un champ `revision` : si un autre appareil a écrit entre-temps, pas d'écrasement silencieux (le choix est proposé) ; prévoir le cas hors ligne (la transaction échoue sans réseau) ;
 - **fini quand** le test « C1 de bout en bout » passe sans marqueur `expectFailure`, avec `npm run test:emulator` et `npm run test:emulator:eager`, puis relecture indépendante.
 
 Ensuite : étape 4 (règles E6 + M12 testées à l'émulateur, publication par Mohamed), puis E7, E1, E2.
 
-En attente de Mohamed : choisir parmi les 3 propositions de design et UX restantes (fenêtres de l'appli, nom de l'accueil, vitesse sur téléphone) ; transfert sur GitHub (en pause, sa décision) ; regarder dans *Authentication* s'il existe des comptes d'autres personnes (avant le lot 1c).
+En attente de Mohamed : choisir parmi les 2 propositions de design et UX restantes (nom de l'accueil, vitesse sur téléphone) ; transfert sur GitHub (en pause, sa décision) ; regarder dans *Authentication* s'il existe des comptes d'autres personnes (avant le lot 1c).
 
 ---
 

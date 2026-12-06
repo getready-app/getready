@@ -2681,6 +2681,62 @@ body.reduce-motion * { transition: none; animation: none; }
 .btn-modal.save:hover { background: color-mix(in srgb, var(--ep-accent) 88%, #000); }
 .btn-modal.cancel { color: var(--ep-ink); background: var(--ep-fill); }
 
+/* Fenêtres de l'appli (js/dialogs.js) : questions et messages à la place de confirm(), prompt() et alert() du
+   navigateur (M9). Élément <dialog> ouvert en modal : il passe au-dessus de tout, sans z-index. La carte remplit
+   toute la fenêtre : un toucher en dehors d'elle touche le fond et annule. Sur téléphone, feuille en bas d'écran. */
+.app-dialog {
+    width: min(440px, calc(100% - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 0;
+    border-radius: var(--ep-radius-lg);
+    color: var(--ep-ink);
+    background: var(--ep-surface);
+    box-shadow: var(--ep-shadow-pop);
+}
+:root[data-color-mode="dark"] .app-dialog { box-shadow: 0 0 0 1px var(--ep-line), var(--ep-shadow-pop); }
+.app-dialog::backdrop { background: rgba(0, 0, 0, .32); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+:root[data-color-mode="dark"] .app-dialog::backdrop { background: rgba(0, 0, 0, .6); }
+.app-dialog-card { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 22px 20px 18px; }
+.app-dialog-title { margin: 0; color: var(--ep-ink); font-family: var(--ep-font); font-size: 20px; font-weight: 700; line-height: 1.25; letter-spacing: -.02em; }
+.app-dialog-message { margin: 0; color: var(--ep-ink-2); font-size: 15px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.app-dialog-field { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.app-dialog-label { color: var(--ep-ink-2); font-size: 13px; font-weight: 500; }
+.app-dialog-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    color: var(--ep-ink);
+    background-color: var(--ep-fill);
+    font: 16px var(--ep-font);
+}
+.app-dialog-input::placeholder { color: var(--ep-ink-3); }
+.app-dialog-input:focus { outline: 0; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ep-accent) 40%, transparent); }
+.app-dialog-input[aria-invalid="true"] { box-shadow: 0 0 0 2px var(--ep-danger); }
+.app-dialog-error { margin: 0; color: var(--ep-danger); font-size: 13px; font-weight: 600; }
+.app-dialog-buttons { margin-top: 14px; }
+/* hidden doit gagner contre les display: flex ci-dessus (et inline-flex des boutons). */
+.app-dialog :is(.app-dialog-message, .app-dialog-field, .app-dialog-error, .btn-modal)[hidden] { display: none; }
+/* Action qui efface ou remplace des données : rouge fixe, texte blanc (5,8:1), dans les deux thèmes. */
+.btn-modal.danger { color: #FFFFFF; background: #C9302C; }
+.btn-modal.danger:hover { background: #B02824; }
+@media (max-width: 600px) {
+    .app-dialog { width: 100%; max-height: calc(100dvh - 24px); margin: auto 0 0; border-radius: var(--ep-radius-lg) var(--ep-radius-lg) 0 0; }
+    .app-dialog-card { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    body:not(.reduce-motion) .app-dialog[open] { animation: app-dialog-in .18s ease-out; }
+}
+@keyframes app-dialog-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+
 /* Fenêtres « Qu'est-ce que tu veux ajouter ? » : liste d'options */
 #modal-choose-type .modal-buttons:first-of-type,
 #modal-choose-info-type .modal-buttons:first-of-type { flex-direction: column; gap: 8px; margin-top: 0; }

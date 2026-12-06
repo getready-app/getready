@@ -485,7 +485,7 @@ test('l’ajout et la suppression d’une réservation actualisent les priorité
 
 const greetingStart = appSource.indexOf('function getDashboardGreeting(');
 const greetingEnd = appSource.indexOf('\nfunction renderDashboardGreeting(', greetingStart);
-const startTripStart = appSource.indexOf('function startNewTrip() {');
+const startTripStart = appSource.indexOf('async function startNewTrip() {');
 const startTripEnd = appSource.indexOf('\n// --- GESTION DES DATES', startTripStart);
 
 test('la salutation s’adapte au moment de la journée et au prénom quand il est connu', () => {
@@ -496,28 +496,34 @@ test('la salutation s’adapte au moment de la journée et au prénom quand il e
     assert.equal(greet(new Date(2026, 0, 1, 9), '  Mohamed Aiteur '), 'Bonjour Mohamed !');
 });
 
-test('Nouveau séjour ouvre la vraie création de séjour et jamais l’ajout de transport', () => {
+test('Nouveau séjour ouvre la vraie création de séjour et jamais l’ajout de transport', async () => {
     assert.ok(startTripStart >= 0 && startTripEnd > startTripStart);
     const helper = appSource.slice(startTripStart, startTripEnd);
     const calls = [];
-    vm.runInNewContext(`${helper}\nstartNewTrip();`, {
+    // Fenêtres du navigateur interdites : la question passe par la fenêtre de l’appli (askConfirm, M9).
+    const noNativeDialog = { confirm() { throw new Error('fenêtre du navigateur'); }, prompt() { throw new Error('fenêtre du navigateur'); }, alert() { throw new Error('fenêtre du navigateur'); } };
+    await vm.runInNewContext(`${helper}\nstartNewTrip();`, {
         DEMO_PREVIEW: false,
+        askConfirm() { throw new Error('aucune question hors de la démo'); },
         document: { getElementById(id) { return id === 'cloud-create-trip' ? { disabled: false, click() { calls.push('create'); } } : null; } },
         switchDashboardTab(tab) { calls.push(['switch', tab]); },
-        window: { confirm() { throw new Error('no confirm outside demo'); } }
+        window: { ...noNativeDialog }
     });
     assert.deepEqual(calls, ['create']);
 
-    const demoCalls = [];
-    const location = { pathname: '/', href: '/?demo=japon' };
-    vm.runInNewContext(`${helper}\nstartNewTrip();`, {
-        DEMO_PREVIEW: true,
-        document: { getElementById() { demoCalls.push('lookup'); return null; } },
-        switchDashboardTab() { demoCalls.push('switch'); },
-        window: { confirm() { demoCalls.push('confirm'); return true; }, location }
-    });
-    assert.deepEqual(demoCalls, ['confirm']);
-    assert.equal(location.href, '/');
+    for (const answer of [false, true]) {
+        const demoCalls = [];
+        const location = { pathname: '/', href: '/?demo=japon' };
+        await vm.runInNewContext(`${helper}\nstartNewTrip();`, {
+            DEMO_PREVIEW: true,
+            async askConfirm(options) { demoCalls.push(['question', options.title, options.confirmLabel, options.cancelLabel]); return answer; },
+            document: { getElementById() { demoCalls.push('lookup'); return null; } },
+            switchDashboardTab() { demoCalls.push('switch'); },
+            window: { ...noNativeDialog, location }
+        });
+        assert.deepEqual(demoCalls, [['question', 'Créer ton propre séjour ?', 'Me connecter', 'Rester dans la démo']]);
+        assert.equal(location.href, answer ? '/' : '/?demo=japon', answer ? 'connexion' : 'on reste dans la démo');
+    }
 
     assert.doesNotMatch(htmlSource, /class="nav-new-trip" data-action="openModal"/);
     assert.match(htmlSource, /class="nav-new-trip" data-action="startNewTrip"/);

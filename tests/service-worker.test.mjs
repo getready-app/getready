@@ -46,7 +46,7 @@ test('l’installation met en cache la coquille et les modules essentiels', asyn
     assert.equal(sw.openedCaches.at(-1), currentCacheName);
     const urls = sw.assetsAdded.map(request => request.url);
     assert.ok(urls.includes('./index.html'));
-    assert.ok(urls.includes('./js/app.js?v=131'));
+    assert.ok(urls.includes('./js/app.js?v=132'));
     assert.ok(urls.includes('./js/firebase-sync.js'));
     // Icônes hors connexion (E1).
     assert.ok(urls.includes('./vendor/fontawesome-free-6.4.0/css/all.min.css'));
@@ -146,7 +146,7 @@ test('chaque fichier du site demandé par index.html est précaché sous la mêm
     const requested = [...html.matchAll(/<(?:link|script)\b[^>]*?\b(?:href|src)="([^"]+)"/g)]
         .map(match => match[1])
         .filter(url => !/^(?:[a-z]+:)?\/\//i.test(url) && !url.startsWith('#'));
-    assert.ok(requested.includes('js/app.js?v=131'), 'la page charge bien app.js avec son ?v=');
+    assert.ok(requested.includes('js/app.js?v=132'), 'la page charge bien app.js avec son ?v=');
     const precached = new Set((await precachedUrls()).map(url => url.replace(/^\.\//, '')));
     assert.deepEqual(requested.filter(url => !precached.has(url)), []);
 });
@@ -165,8 +165,13 @@ test('chaque fichier appelé par les feuilles de style et les scripts du site es
     for (const name of (await readdir(new URL('../js/', import.meta.url))).filter(file => file.endsWith('.js'))) {
         const js = await readFile(new URL(`../js/${name}`, import.meta.url), 'utf8');
         for (const [, path] of js.matchAll(/['"`](images\/[\w./-]+\.(?:jpe?g|png|webp|svg|gif|avif))['"`]/g)) needed.add(path);
+        // Modules importés (import … from './x.js' ou import './x.js') : chargés sans ?v=, depuis js/.
+        for (const [, path] of js.matchAll(/^\s*import\s+(?:[^'"]*?\s+from\s+)?['"](\.\/[\w./-]+\.js)['"]/gm)) {
+            needed.add(new URL(path, 'https://getready.example/js/').pathname.slice(1));
+        }
     }
-    assert.ok(needed.has('images/fuji-sakura.webp') && needed.has('css/epure.css'), 'les adresses des feuilles et des scripts sont bien lues');
+    assert.ok(needed.has('images/fuji-sakura.webp') && needed.has('css/epure.css') && needed.has('js/dialogs.js') && needed.has('js/firebase-sync.js'),
+        'les adresses des feuilles, des images et des modules sont bien lues');
     assert.deepEqual([...needed].filter(path => !precached.has(path)), []);
 });
 

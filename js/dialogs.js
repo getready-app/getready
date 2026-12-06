@@ -1,0 +1,167 @@
+// Fenêtres de l'appli à la place de confirm(), prompt() et alert() du navigateur (M9).
+// Même style que les autres fenêtres (css/epure.css, « Fenêtres de l'appli ») ; élément <dialog> ouvert avec
+// showModal() : le reste de la page devient inerte, Échap annule, le focus reste dans la fenêtre puis revient à
+// l'élément d'origine. Une seule question à la fois : les suivantes attendent leur tour.
+// Les textes sont posés avec textContent (jamais innerHTML) : un titre de séjour ne peut pas injecter de HTML.
+// Le module s'expose aussi dans window.getReadyDialogs pour js/firebase-sync.js.
+
+const queue = [];
+let active = null;
+let parts = null;
+
+function element(tag, className, attributes = {}) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    return node;
+}
+
+function build() {
+    if (parts) return parts;
+    const dialog = element('dialog', 'app-dialog', { id: 'app-dialog', 'aria-labelledby': 'app-dialog-title' });
+    const form = element('form', 'app-dialog-card', { method: 'dialog', novalidate: '' });
+    const title = element('h2', 'app-dialog-title', { id: 'app-dialog-title' });
+    const message = element('p', 'app-dialog-message', { id: 'app-dialog-message' });
+    const field = element('div', 'app-dialog-field');
+    const label = element('label', 'app-dialog-label', { for: 'app-dialog-input' });
+    const input = element('input', 'app-dialog-input', { id: 'app-dialog-input', type: 'text', autocomplete: 'off', enterkeyhint: 'done' });
+    const error = element('p', 'app-dialog-error', { id: 'app-dialog-error' });
+    const buttons = element('div', 'modal-buttons app-dialog-buttons');
+    const cancel = element('button', 'btn-modal cancel app-dialog-cancel', { type: 'button' });
+    const confirm = element('button', 'btn-modal save app-dialog-confirm', { type: 'submit' });
+    field.append(label, input, error);
+    buttons.append(cancel, confirm);
+    form.append(title, message, field, buttons);
+    dialog.append(form);
+    document.body.append(dialog);
+    parts = { dialog, form, title, message, field, label, input, error, cancel, confirm };
+    return parts;
+}
+
+function supported() {
+    const Dialog = window.HTMLDialogElement;
+    return typeof Dialog === 'function' && typeof Dialog.prototype?.showModal === 'function';
+}
+
+// Navigateur sans <dialog> (très ancien) : on garde les fenêtres du navigateur plutôt que de bloquer l'appli.
+function nativeAnswer(kind, options) {
+    const text = [options.title, options.message].filter(Boolean).join('\n\n');
+    if (kind === 'confirm') return window.confirm(text);
+    if (kind === 'text') {
+        const value = window.prompt(text || options.label || '', options.value || '');
+        return value === null ? null : (value.trim() || null);
+    }
+    window.alert(text);
+    return undefined;
+}
+
+function show(request) {
+    const p = build();
+    const { kind } = request;
+    const cancelValue = kind === 'confirm' ? false : kind === 'text' ? null : undefined;
+
+    p.title.textContent = request.title || '';
+    p.message.textContent = request.message || '';
+    p.message.hidden = !request.message;
+    if (request.message) p.dialog.setAttribute('aria-describedby', 'app-dialog-message');
+    else p.dialog.removeAttribute('aria-describedby');
+
+    p.field.hidden = kind !== 'text';
+    p.input.value = kind === 'text' ? String(request.value || '') : '';
+    p.input.removeAttribute('aria-invalid');
+    p.input.removeAttribute('aria-describedby');
+    p.error.textContent = '';
+    p.error.hidden = true;
+    if (kind === 'text') {
+        p.label.textContent = request.label || request.title || '';
+        p.input.placeholder = request.placeholder || '';
+        if (request.maxLength) p.input.setAttribute('maxlength', String(request.maxLength));
+        else p.input.removeAttribute('maxlength');
+    }
+
+    p.cancel.hidden = kind === 'message';
+    p.cancel.textContent = request.cancelLabel || 'Annuler';
+    p.confirm.textContent = request.confirmLabel || (kind === 'message' ? 'Compris' : 'Confirmer');
+    p.confirm.classList.toggle('danger', Boolean(request.danger));
+    p.confirm.classList.toggle('save', !request.danger);
+
+    const returnFocus = document.activeElement;
+    const controller = new AbortController();
+    const { signal } = controller;
+    let settled = false;
+    const finish = value => {
+        if (settled) return;
+        settled = true;
+        controller.abort();
+        if (p.dialog.open) p.dialog.close();
+        if (returnFocus && returnFocus !== document.body && typeof returnFocus.focus === 'function' && returnFocus.isConnected !== false) {
+            returnFocus.focus();
+        }
+        active = null;
+        request.resolve(value);
+        next();
+    };
+
+    p.cancel.addEventListener('click', () => finish(cancelValue), { signal });
+    p.form.addEventListener('submit', event => {
+        event.preventDefault();
+        if (kind !== 'text') return finish(kind === 'confirm' ? true : undefined);
+        const value = p.input.value.trim();
+        if (!value && request.required !== false) {
+            p.input.setAttribute('aria-invalid', 'true');
+            p.input.setAttribute('aria-describedby', 'app-dialog-error');
+            p.error.textContent = request.requiredMessage || 'Ce champ ne peut pas rester vide.';
+            p.error.hidden = false;
+            p.input.focus();
+            return undefined;
+        }
+        return finish(value || null);
+    }, { signal });
+    // Échap (événement « cancel » du <dialog>) : même effet qu'« Annuler ».
+    p.dialog.addEventListener('cancel', event => {
+        event.preventDefault();
+        finish(cancelValue);
+    }, { signal });
+    // Toucher le fond, en dehors de la carte : annuler (la carte remplit toute la fenêtre).
+    p.dialog.addEventListener('click', event => {
+        if (event.target === p.dialog) finish(cancelValue);
+    }, { signal });
+
+    try {
+        p.dialog.showModal();
+    } catch (error) {
+        console.warn('Fenêtre de l’appli indisponible, fenêtre du navigateur à la place :', error);
+        controller.abort();
+        settled = true;
+        active = null;
+        request.resolve(nativeAnswer(kind, request));
+        next();
+        return;
+    }
+    const focusTarget = kind === 'text' ? p.input : (request.danger ? p.cancel : p.confirm);
+    focusTarget.focus();
+    if (kind === 'text') p.input.select?.();
+}
+
+function next() {
+    if (active || !queue.length) return;
+    active = queue.shift();
+    show(active);
+}
+
+function open(kind, options = {}) {
+    if (!supported()) return Promise.resolve(nativeAnswer(kind, options));
+    return new Promise(resolve => {
+        queue.push({ ...options, kind, resolve });
+        next();
+    });
+}
+
+// Question oui / non. Résout true (confirmer) ou false (annuler, Échap, fond).
+export function askConfirm(options) { return open('confirm', options); }
+// Question avec un champ texte. Résout le texte saisi, sans espaces autour, ou null (annuler).
+export function askText(options) { return open('text', options); }
+// Simple message. Résout quand la personne l'a fermé.
+export function showMessage(options) { return open('message', options); }
+
+window.getReadyDialogs = { askConfirm, askText, showMessage };
