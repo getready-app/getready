@@ -78,6 +78,7 @@ Tests à l'émulateur, prérequis : Node ≥ 24.14 ; `npm ci` une fois (installe
 
 Vérifier : parcours réels, 375 / 768 / 1366 px, clair et sombre, les deux démos, aucune erreur console, aucun débordement horizontal de 320 à 1920 px ; axe et Lighthouse mobile quand c'est pertinent.
 Astuce : naviguer avec `document.querySelector('.nav-item[data-tab="budget"]').click()` ; ouvrir une fenêtre via un bouton `data-action="openModal"`.
+Piège : en local, le service worker sert les fichiers JS depuis son cache (`js/firebase-sync.js` est importé sans `?v=`) ; après une modification, tester sur une origine neuve (autre port, ex. 8001) ou désinscrire le service worker et vider les caches, puis vérifier que la page exécute bien le nouveau code. Même raison en ligne : incrémenter `CACHE_VERSION` avant tout transfert.
 Le port 8000 est une origine autorisée par le Worker de vols : garde-le.
 
 ## Conventions du code actuel

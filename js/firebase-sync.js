@@ -30,11 +30,13 @@ let activeSyncContext = null;
 let syncContextGeneration = 0;
 let pendingCloudSaves = new Map();
 let cloudWriteChains = new Map();
-// Versions du séjour (JSON de `data`) que cet appareil a lui-même envoyées, par séjour, tant que le serveur
-// ne les a pas toutes rattrapées. Elles servent à reconnaître dans l'écoute la confirmation d'une de nos
-// propres écritures, déjà dépassée par une saisie plus récente : ce n'est pas un conflit (M11).
-let sentCloudPayloads = new Map();
-const MAX_SENT_PAYLOADS = 10;
+// Dernière version du séjour que l'on sait présente sur le serveur (texte de stableJson), par séjour
+// (context.key). Mise à jour par chaque instantané du serveur et par chaque réponse positive de setDoc ;
+// oubliée dès qu'un conflit est proposé. Elle permet de reconnaître un instantané qui n'apporte rien de
+// nouveau pendant qu'une modification locale attend (C2, M11).
+let lastKnownServerJson = new Map();
+// Refus définitifs du serveur : réessayer la même version donnerait le même refus.
+const PERMANENT_WRITE_ERRORS = new Set(['permission-denied', 'invalid-argument', 'failed-precondition', 'out-of-range', 'unauthenticated']);
 let remoteVersionChoices = new Map();
 let appDataContextKey = null;
 let appDataSyncContext = null;
@@ -584,7 +586,7 @@ function readPendingSave(context) {
         if (saved?.userUid !== context.userUid || saved?.ownerUid !== context.ownerUid
             || (saved.tripId && saved.tripId !== context.tripId) || !saved.data || typeof saved.data !== 'object') return null;
         if (saved.disposition && saved.disposition !== 'pending') return null;
-        return { ...saved, context, timer: null };
+        return { ...saved, context, timer: null, sending: false };
     } catch {
         return null;
     }
@@ -640,7 +642,8 @@ function invalidateActiveSyncContext() {
 function schedulePendingSave(save) {
     if (!isCurrentSyncContext(save.context) || !syncReady) return;
     // Déjà en cours d'envoi : la fin de cet envoi décidera de la suite (pas de second envoi identique).
-    if (save.sending) return;
+    // Déjà refusée par le serveur : pas de nouvel essai automatique de la même version (C2).
+    if (save.sending || save.refused) return;
     if (save.timer) clearTimeout(save.timer);
     save.timer = setTimeout(async () => {
         save.timer = null;
@@ -661,16 +664,24 @@ function schedulePendingSave(save) {
                 setSyncStatus('Toutes les modifications sont synchronisées.', 'success');
             }
         } catch (error) {
-            // Refus du serveur (C2) : la modification reste en attente sur cet appareil (journal « pending »)
-            // et on le signale, même si une saisie plus récente attend déjà son tour. Pas de nouvel essai
-            // automatique de la modification refusée : elle repartira avec la prochaine modification ou au
-            // retour de la connexion.
-            if (isCurrentSyncContext(save.context) && pendingCloudSaves.has(save.context.key)) {
-                setSyncStatus(error?.code === 'permission-denied'
-                    ? 'Firebase a refusé cette modification. Elle reste gardée sur cet appareil.'
-                    : 'Modification gardée sur cet appareil. La synchronisation a échoué.', 'error');
-                console.error('Erreur de synchronisation Firebase :', error);
+            // Refus du serveur (C2). La version refusée reste en attente sur cet appareil (journal « pending »)
+            // et n'est pas renvoyée telle quelle : elle repartira avec la prochaine modification (setDoc envoie
+            // tout le séjour). Sans nouvelle saisie, au prochain démarrage, le choix entre les deux versions est
+            // proposé. Le refus est signalé même si une saisie plus récente attend, et même après un
+            // aller-retour vers un autre séjour (nouveau contexte pour le même séjour).
+            // Seul un refus définitif (droits, données invalides) bloque les nouveaux essais automatiques ;
+            // une autre erreur sera réessayée au retour de la connexion.
+            const current = pendingCloudSaves.get(save.context.key);
+            if (PERMANENT_WRITE_ERRORS.has(error?.code)) {
+                save.refused = true;
+                if (current?.mutationId === save.mutationId) current.refused = true;
             }
+            if (current && activeSyncContext?.key === save.context.key) {
+                setSyncStatus(error?.code === 'permission-denied'
+                    ? 'Firebase a refusé tes modifications. Elles sont gardées sur cet appareil.'
+                    : 'La synchronisation a échoué. Tes modifications sont gardées sur cet appareil.', 'error');
+            }
+            console.error('Erreur de synchronisation Firebase :', error);
         } finally {
             save.sending = false;
             const newerSave = pendingCloudSaves.get(save.context.key);
@@ -693,21 +704,17 @@ function enqueueCloudWrite(context, data, isStillValid = () => isCurrentSyncCont
     const previousWrite = cloudWriteChains.get(writeKey) || Promise.resolve();
     const write = previousWrite.catch(() => {}).then(async () => {
         if (!isStillValid() || !isCurrentSyncContext(context)) return false;
-        const payloadJson = JSON.stringify(data);
-        rememberSentPayload(writeKey, payloadJson);
-        try {
-            await firestoreSdk.setDoc(context.tripRef, {
-                ownerUid: context.ownerUid,
-                tripId: context.tripId,
-                tripTitle: data?.tripTitle || 'Séjour GetReady',
-                data,
-                updatedAt: firestoreSdk.serverTimestamp()
-            });
-        } catch (error) {
-            // Le serveur n'a jamais accepté cette version : elle ne doit plus passer pour l'une des nôtres.
-            sentCloudPayloads.get(writeKey)?.delete(payloadJson);
-            throw error;
-        }
+        await firestoreSdk.setDoc(context.tripRef, {
+            ownerUid: context.ownerUid,
+            tripId: context.tripId,
+            tripTitle: data?.tripTitle || 'Séjour GetReady',
+            data,
+            updatedAt: firestoreSdk.serverTimestamp()
+        });
+        // Réponse positive du serveur : il a maintenant cette version. L'instantané qui la confirme (livré
+        // juste après par l'écoute) ne sera pas pris pour une nouveauté, même si une saisie plus récente
+        // attend déjà (M11). Les écritures d'un même séjour partent une par une.
+        lastKnownServerJson.set(context.key, stableJson(data));
         return true;
     });
     cloudWriteChains.set(writeKey, write);
@@ -719,12 +726,14 @@ function enqueueCloudWrite(context, data, isStillValid = () => isCurrentSyncCont
     return write;
 }
 
-function rememberSentPayload(writeKey, payloadJson) {
-    const sent = sentCloudPayloads.get(writeKey) || new Set();
-    sent.delete(payloadJson);
-    sent.add(payloadJson);
-    while (sent.size > MAX_SENT_PAYLOADS) sent.delete(sent.values().next().value);
-    sentCloudPayloads.set(writeKey, sent);
+// Texte JSON aux clés triées, pour comparer deux versions du séjour. Firestore ne renvoie pas les clés dans
+// l'ordre où elles ont été écrites (constaté sur le site en ligne le 06/12/2026) : deux versions identiques
+// donnaient deux textes différents, d'où de faux conflits (M11). Sert uniquement à comparer ;
+// l'enregistrement local garde JSON.stringify.
+function stableJson(value) {
+    return JSON.stringify(value, (_key, entry) => (entry && typeof entry === 'object' && !Array.isArray(entry)
+        ? Object.fromEntries(Object.keys(entry).sort().map(key => [key, entry[key]]))
+        : entry));
 }
 
 function persistRemoteChoice(choice) {
@@ -1005,16 +1014,22 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
     if (shareTools) shareTools.hidden = true;
     setSyncStatus('Vérification du séjour en ligne…', 'loading');
     let firstSnapshot = true;
-    // Données (JSON) du dernier instantané confirmé par le serveur pour ce séjour.
-    let lastServerJson = null;
+    // Le dernier instantané reçu disait « aucun document » (pour ne pas réafficher le même état).
+    let lastSnapshotMissing = false;
 
     // Restore an interrupted local cloud save only for the exact same account
     // and trip. It remains a local candidate until the normal initial choice.
-    let localPendingSave = pendingCloudSaves.get(context.key) || readPendingSave(context);
-    if (localPendingSave) {
-        localPendingSave = { ...localPendingSave, context, timer: null, sending: false };
-        pendingCloudSaves.set(context.key, localPendingSave);
-        if (appDataContextKey !== context.key) applyRemoteData(localPendingSave.data, context);
+    const savedDraft = pendingCloudSaves.get(context.key) || readPendingSave(context);
+    if (savedDraft) {
+        // Copie rattachée au nouveau contexte. Elle n'est pas en cours d'envoi ici : un envoi lancé par
+        // l'ancien contexte se termine sur l'ancien objet (sending: false).
+        const resumedSave = { ...savedDraft, context, timer: null, sending: false };
+        pendingCloudSaves.set(context.key, resumedSave);
+        // Réafficher le brouillon dès que l'écran ne le montre pas, par exemple après un passage par un
+        // séjour encore vide : sinon la saisie suivante partirait des données affichées par erreur.
+        if (appDataContextKey !== context.key || stableJson(window.appData) !== stableJson(resumedSave.data)) {
+            applyRemoteData(resumedSave.data, context);
+        }
     } else {
         const localTripData = readLocalTripData(context);
         if (localTripData) {
@@ -1035,8 +1050,16 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
         // Écho local d'une de nos écritures que le serveur n'a pas encore confirmée (hasPendingWrites) :
         // ce n'est ni une confirmation ni une nouveauté venue du serveur. Seule la réponse de setDoc
         // confirme une écriture ; un refus est suivi d'un instantané du serveur (C2).
-        if (snapshot.metadata?.hasPendingWrites) return;
+        if (snapshot.metadata?.hasPendingWrites) {
+            if (firstSnapshot) setSyncStatus('Synchronisation des modifications…', 'saving');
+            return;
+        }
         if (!snapshot.exists()) {
+            lastKnownServerJson.delete(context.key);
+            // Toujours aucun document (par exemple après le refus d'un premier envoi) : rien de nouveau, on
+            // garde l'affichage, et donc un éventuel message d'erreur.
+            if (lastSnapshotMissing && !firstSnapshot) return;
+            lastSnapshotMissing = true;
             pendingCloudData = null;
             const isDataForTrip = appDataContextKey === context.key;
             showSyncChoice(isDataForTrip
@@ -1057,20 +1080,21 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             return;
         }
 
-        const remoteJson = JSON.stringify(remoteData);
-        const localJson = JSON.stringify(window.appData);
-        const previousServerJson = lastServerJson;
-        lastServerJson = remoteJson;
-        const writeKey = `${context.ownerUid}:${context.tripId}`;
-        if (remoteJson === localJson) sentCloudPayloads.delete(writeKey);
-        // Un brouillon repris au démarrage est déjà dans pendingCloudSaves : pas de repli sur une ancienne
-        // copie, sinon il passerait pour une modification en attente même une fois réglé (M11).
+        lastSnapshotMissing = false;
+        // Comparaisons sur le texte aux clés triées : Firestore renvoie les clés dans son propre ordre.
+        const remoteJson = stableJson(remoteData);
+        const localJson = stableJson(window.appData);
+        const knownServerJson = lastKnownServerJson.get(context.key);
+        lastKnownServerJson.set(context.key, remoteJson);
+        // Toujours relire pendingCloudSaves, la seule liste à jour : le brouillon repris au démarrage y est
+        // déjà, et il en sort dès qu'il est réglé (M11).
         const currentLocalSave = pendingCloudSaves.get(context.key);
         const remoteChoice = remoteVersionChoices.get(context.key);
         if (remoteChoice && remoteJson === remoteChoice.discardedLocalJson && remoteJson !== remoteChoice.dataJson) {
-            // Ignore a delayed local echo from a write that had already entered
-            // Firestore before the user explicitly chose the remote version.
-            if (JSON.stringify(window.appData) !== remoteChoice.dataJson) applyRemoteData(remoteChoice.data, context);
+            // Instantané du serveur portant le brouillon écarté (par exemple la confirmation tardive d'une
+            // écriture partie avant le choix de la version distante ; les échos locaux sont ignorés plus haut) :
+            // on réaffiche la version choisie et on la réécrit si besoin.
+            if (stableJson(window.appData) !== remoteChoice.dataJson) applyRemoteData(remoteChoice.data, context);
             if (remoteChoice.needsPersistence) persistRemoteChoice(remoteChoice);
             firstSnapshot = false;
             return;
@@ -1079,14 +1103,35 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             remoteVersionChoices.delete(context.key);
         }
 
-        if (!firstSnapshot && syncReady && currentLocalSave && remoteJson !== localJson
-            && (remoteJson === previousServerJson || sentCloudPayloads.get(writeKey)?.has(remoteJson))) {
-            // Rien de nouveau à distance pendant qu'une modification locale attend : soit le retour à la
-            // version du serveur déjà connue (annulation après un refus, C2), soit la confirmation d'une de
-            // nos propres écritures, déjà dépassée par une saisie plus récente (M11). La modification locale
-            // reste affichée et en attente. Toute autre version distante reste un vrai conflit (plus bas).
+        // Rien de nouveau à distance : le serveur a exactement la version que l'on savait déjà chez lui
+        // (retour à la version connue après un refus, C2 ; confirmation de notre propre écriture alors qu'une
+        // saisie plus récente attend, M11). La modification locale reste affichée et en attente. Toute autre
+        // version distante reste un vrai conflit (branches plus bas).
+        const localEditWaiting = !!currentLocalSave && remoteJson !== localJson;
+        const nothingNewOnServer = knownServerJson !== undefined && remoteJson === knownServerJson;
+        if (localEditWaiting && nothingNewOnServer && !firstSnapshot && syncReady) return;
+        if (localEditWaiting && nothingNewOnServer && firstSnapshot && !currentLocalSave.foreignContext) {
+            // Premier instantané après un retour sur ce séjour (changement de séjour, reconnexion) pendant
+            // un envoi : le serveur n'a rien reçu d'autre que ce que l'on connaissait, et le brouillon a été
+            // tapé sur ce séjour. La synchronisation reprend sans poser de question.
+            firstSnapshot = false;
+            syncReady = true;
+            pendingCloudData = null;
+            clearSyncChoice();
+            if (currentLocalSave.refused) {
+                setSyncStatus('Firebase a refusé tes modifications. Elles sont gardées sur cet appareil.', 'error');
+            } else {
+                setSyncStatus('Synchronisation des modifications…', 'saving');
+                schedulePendingSave(currentLocalSave);
+            }
+            if (shareTools) shareTools.hidden = ownerUid !== user.uid;
+            if (ownerUid === user.uid) loadTripMembers(context);
             return;
         }
+        // Le même choix est déjà affiché pour cette version : on ne touche pas à l'affichage (un message
+        // d'erreur, par exemple après un envoi refusé, reste visible).
+        if (!firstSnapshot && !syncReady && pendingCloudData && remoteJson !== localJson
+            && stableJson(pendingCloudData.data) === remoteJson) return;
 
         const forcedCloudLoad = firstSnapshot && forceCloudLoadForOwner === ownerUid && !currentLocalSave;
         if (forcedCloudLoad) {
@@ -1105,6 +1150,8 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
         } else if (currentLocalSave && remoteJson !== localJson) {
             // Preserve the local draft and stop its timer until the user chooses
             // which version to keep. This is a guard, not an automatic merge.
+            // Tant que l'utilisateur n'a pas choisi, on ne prétend pas savoir quelle version fait foi.
+            lastKnownServerJson.delete(context.key);
             syncReady = false;
             pendingCloudData = { context, data: remoteData };
             showSyncChoice('Une modification locale et une version distante sont en attente. Choisis laquelle conserver.', true);
@@ -1119,6 +1166,7 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             clearSyncChoice();
             setSyncStatus('Séjour synchronisé avec Firebase.', 'success');
         } else {
+            lastKnownServerJson.delete(context.key);
             syncReady = false;
             pendingCloudData = { context, data: remoteData };
             showSyncChoice('Un séjour est déjà enregistré ici. Choisis la version à conserver pour éviter d’écraser des données.', true);
@@ -1174,38 +1222,53 @@ async function uploadLocalData() {
             return setStatus('Aucune donnée n’a été transférée vers ce séjour.', 'ready');
         }
     }
-    const hasRemote = !!pendingCloudData;
-    if (hasRemote && !window.confirm('Remplacer le séjour enregistré dans Firebase par celui de cet appareil ?')) return;
+    const remoteAtClick = pendingCloudData;
+    if (remoteAtClick && !window.confirm('Remplacer le séjour enregistré dans Firebase par celui de cet appareil ?')) return;
     const button = document.getElementById('cloud-upload-local');
     if (button) button.disabled = true;
     setSyncStatus('Sauvegarde du séjour sur Firebase…', 'saving');
     try {
         const data = JSON.parse(JSON.stringify(window.appData));
+        const sentJson = stableJson(data);
         const written = await enqueueCloudWrite(context, data, () => isCurrentSyncContext(context));
         if (!written) return;
         if (!isCurrentSyncContext(context)) return;
-        if (context.userUid === context.ownerUid) {
-            // La fiche owner n'est créée que si elle manque : les règles refusent de la réécrire, ce qui
-            // affichait un faux « Firebase refuse l'accès » alors que le séjour était enregistré (M13).
-            const memberRef = tripMemberRef(context.ownerUid, context.tripId, context.userUid);
-            const member = await firestoreSdk.getDoc(memberRef);
-            if (!isCurrentSyncContext(context)) return;
-            if (!member.exists()) {
-                await firestoreSdk.setDoc(memberRef, { uid: context.userUid, ownerUid: context.ownerUid, tripId: context.tripId, role: 'owner', email: activeUser?.email || '', joinedAt: firestoreSdk.serverTimestamp() });
-                if (!isCurrentSyncContext(context)) return;
-            }
+        // Une autre version est arrivée pendant l'envoi (vrai conflit affiché par l'écoute) : on ne la masque
+        // pas, le choix reste proposé et rien n'est réglé.
+        if (pendingCloudData && stableJson(pendingCloudData.data) !== sentJson
+            && (!remoteAtClick || stableJson(pendingCloudData.data) !== stableJson(remoteAtClick.data))) {
+            setSyncStatus('Séjour envoyé, mais une autre version est arrivée entre-temps. Choisis laquelle conserver.', 'pending');
+            return;
         }
+        // Le serveur a la version envoyée : la synchronisation reprend. Seul le brouillon réellement envoyé est
+        // réglé ; une saisie faite pendant l'envoi reste en attente et part juste après.
         pendingCloudData = null;
         syncReady = true;
         appDataContextKey = context.key;
         appDataSyncContext = context;
         const queued = pendingCloudSaves.get(context.key);
-        if (queued) clearPendingSave(queued);
+        if (queued && stableJson(queued.data) === sentJson) clearPendingSave(queued);
         clearSyncChoice();
         const shareTools = document.getElementById('cloud-share-tools');
         if (shareTools) shareTools.hidden = context.userUid !== context.ownerUid;
-        if (context.userUid === context.ownerUid) loadTripMembers(context);
         setSyncStatus('Séjour sauvegardé. La synchronisation est active.', 'success');
+        const newerSave = pendingCloudSaves.get(context.key);
+        if (newerSave) schedulePendingSave(newerSave);
+        if (context.userUid === context.ownerUid) {
+            // La fiche owner n'est créée que si elle manque : les règles refusent de la réécrire, ce qui
+            // affichait un faux « Firebase refuse l'accès » alors que le séjour était enregistré (M13).
+            // Le séjour est déjà enregistré : un échec ici ne remet pas en cause la synchronisation.
+            try {
+                const memberRef = tripMemberRef(context.ownerUid, context.tripId, context.userUid);
+                const member = await firestoreSdk.getDoc(memberRef);
+                if (!member.exists()) {
+                    await firestoreSdk.setDoc(memberRef, { uid: context.userUid, ownerUid: context.ownerUid, tripId: context.tripId, role: 'owner', email: activeUser?.email || '', joinedAt: firestoreSdk.serverTimestamp() });
+                }
+            } catch (memberError) {
+                console.error('Création de la fiche owner impossible :', memberError);
+            }
+            if (isCurrentSyncContext(context)) loadTripMembers(context);
+        }
     } catch (error) {
         if (!isCurrentSyncContext(context)) return;
         setSyncStatus(error?.code === 'permission-denied'
@@ -1237,12 +1300,14 @@ function loadRemoteData() {
         context,
         token: `${context.generation}-${Date.now()}-${++saveMutationSequence}`,
         data: selectedData,
-        dataJson: JSON.stringify(selectedData),
-        discardedLocalJson: localSave?.data ? JSON.stringify(localSave.data) : previousChoice?.discardedLocalJson || null,
+        dataJson: stableJson(selectedData),
+        discardedLocalJson: localSave?.data ? stableJson(localSave.data) : previousChoice?.discardedLocalJson || null,
         needsPersistence: cloudWriteChains.has(`${context.ownerUid}:${context.tripId}`) || !!previousChoice?.needsPersistence,
         writePending: false
     };
     remoteVersionChoices.set(context.key, choice);
+    // Sans écriture locale en vol, le serveur a la version choisie : elle redevient la version connue.
+    if (!choice.needsPersistence) lastKnownServerJson.set(context.key, choice.dataJson);
     if (!applyRemoteData(selectedData, context)) return;
     pendingCloudData = null;
     syncReady = true;
@@ -1328,7 +1393,11 @@ window.saveToCloud = function (data) {
         mutationId: `${context.generation}-${Date.now()}-${++saveMutationSequence}`,
         data: safeData,
         queuedAt: new Date().toISOString(),
-        timer: null
+        timer: null,
+        sending: false,
+        // Saisie rattachée au séjour précédent pendant le chargement d'un autre séjour (l'écran ne montrait
+        // pas ce séjour-là) : elle ne repartira jamais sans le choix de l'utilisateur.
+        foreignContext: context !== activeContext
     };
     const previous = pendingCloudSaves.get(context.key);
     if (previous?.timer) clearTimeout(previous.timer);
