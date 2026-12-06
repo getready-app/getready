@@ -63,3 +63,9 @@ test('calendrier de l’accueil : un groupe de boutons nommés (pas de grille in
     assert.doesNotMatch(app, /role="gridcell"/);
     assert.match(epureCss, /#page-accueil \.dashboard-calendar-day\.is-outside-month \{ color: var\(--ep-ink-3\); \}/, 'sans opacité : contraste ≥ 4,5:1');
 });
+
+test('écran d’attente d’un séjour : message lisible et voile sur les pages, Réglages reste utilisable', () => {
+    assert.match(epureCss, /#main-content\.is-trip-waiting::before \{\s*content: attr\(data-trip-screen\);/);
+    assert.match(epureCss, /#main-content\.is-trip-waiting::after \{\s*content: ""; position: fixed; inset: 0; z-index: 30; pointer-events: none;/);
+    assert.match(epureCss, /body\[data-page="settings"\] #main-content\.is-trip-waiting::after \{ display: none; \}/);
+});

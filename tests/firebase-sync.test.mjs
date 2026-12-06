@@ -73,6 +73,14 @@ globalThis.__syncTestHooks = {
     const memberStatus = { textContent: '' };
     // Message de synchronisation montré à l’utilisateur (#cloud-sync-status, écrit par setStatus).
     const syncStatus = { textContent: '', dataset: {} };
+    // Zone principale et pages du séjour (écran d’attente, setTripScreenState).
+    const mainContent = {
+        dataset: {}, attributes: {}, classes: new Set(),
+        classList: { toggle(name, on) { if (on) mainContent.classes.add(name); else mainContent.classes.delete(name); } },
+        setAttribute(name, value) { this.attributes[name] = value; },
+        removeAttribute(name) { delete this.attributes[name]; }
+    };
+    const tripPages = new Map(['page-accueil', 'page-programme', 'page-checklist', 'page-budget', 'page-infos'].map(id => [id, { inert: false }]));
     const memberDocs = options.memberDocs || new Map();
     const deletedDocs = [];
     const windowListeners = new Map();
@@ -152,6 +160,8 @@ globalThis.__syncTestHooks = {
             if (id === 'cloud-members-list') return memberList;
             if (id === 'cloud-members-status') return memberStatus;
             if (id === 'cloud-sync-status') return syncStatus;
+            if (id === 'main-content') return mainContent;
+            if (tripPages.has(id)) return tripPages.get(id);
             return null;
         },
         querySelector() { return null; }
@@ -215,6 +225,8 @@ globalThis.__syncTestHooks = {
     sandbox.__memberList = memberList;
     sandbox.__memberStatus = memberStatus;
     sandbox.__syncStatus = syncStatus;
+    sandbox.__mainContent = mainContent;
+    sandbox.__tripPages = tripPages;
     sandbox.__tripSelect = tripSelect;
     sandbox.__dispatchedEvents = dispatchedEvents;
     sandbox.__deletedMemberDocs = deletedDocs;
@@ -2256,3 +2268,70 @@ test('après « Charger le séjour depuis le cloud », un changement d’un autr
     assert.deepEqual(h.window.appData, v2);
     assert.equal(tripWrites(h).length, 0, 'rien n’est envoyé');
 });
+
+// Écran d’attente (suite de D2) : pendant le chargement d’un séjour sans copie sur cet appareil, l’écran vide
+// n’appartient à aucun séjour. Les pages du séjour sont inertes (aucune saisie ne peut s’y perdre) et un message
+// l’annonce ; tout redevient normal dès que les données du séjour sont affichées.
+function waitingState(h) {
+    const pages = [...h.__tripPages.values()];
+    return {
+        inert: pages.every(page => page.inert) ? 'toutes' : pages.some(page => page.inert) ? 'certaines' : 'aucune',
+        waiting: h.__mainContent.classes.has('is-trip-waiting'),
+        message: h.__mainContent.dataset.tripScreen || null,
+        busy: h.__mainContent.attributes['aria-busy'] || null
+    };
+}
+
+test('écran d’attente : séjour sans copie sur l’appareil, pages inertes jusqu’à l’arrivée de ses données', async () => {
+    const h = await makeHarness();
+    await connectAndReady(h, USER_A);
+    assert.deepEqual(waitingState(h), { inert: 'aucune', waiting: false, message: null, busy: null }, 'séjour A affiché');
+
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    assert.deepEqual(waitingState(h), { inert: 'toutes', waiting: true, message: 'Chargement du séjour…', busy: 'true' });
+
+    h.__syncTestHooks.emitSnapshot('owner-b', { tripTitle: 'Séjour B' }, true, true, 'legacy', FROM_SERVER);
+    assert.deepEqual(waitingState(h), { inert: 'aucune', waiting: false, message: null, busy: null }, 'données de B affichées');
+});
+
+test('écran d’attente : un séjour qui a une copie sur l’appareil s’affiche tout de suite, sans attente', async () => {
+    const h = await makeHarness();
+    h.window.appData = { tripTitle: 'Séjour A' };
+    await connectAndReady(h, USER_A);
+    // Une saisie confirmée : l’appareil garde une copie de A.
+    await h.__syncTestHooks.runTimer(editLikeApp(h, { tripTitle: 'Séjour A', notes: 'v1' }));
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    h.__syncTestHooks.emitSnapshot('owner-b', { tripTitle: 'Séjour B' }, true, true, 'legacy', FROM_SERVER);
+    await h.__syncTestHooks.changeActiveTrip('user-a');
+    assert.equal(waitingState(h).waiting, false, 'la copie locale de A est affichée');
+    assert.equal(h.window.appData.notes, 'v1');
+});
+
+test('écran d’attente : séjour vide confirmé par le serveur, puis hors connexion', async () => {
+    const h = await makeHarness();
+    await connectAndReady(h, USER_A);
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    h.__syncTestHooks.emitSnapshot('owner-b', null, false, false, 'legacy', FROM_SERVER);
+    assert.deepEqual(waitingState(h), { inert: 'toutes', waiting: true, message: 'Ce séjour est vide. Tu peux l’initialiser depuis Réglages ou choisir un autre séjour.', busy: 'false' });
+
+    h.__syncTestHooks.setServerReachable(false);
+    await h.__syncTestHooks.changeActiveTrip('owner-c');
+    h.__syncTestHooks.emitSnapshot('owner-c', null, false, false, 'legacy', FROM_CACHE);
+    await flushMicrotasks();
+    assert.deepEqual(waitingState(h), { inert: 'toutes', waiting: true, message: 'Hors connexion : ce séjour n’est pas encore sur cet appareil.', busy: 'false' });
+});
+
+// L’écran vide affiché en attendant un séjour B n’est jamais pris pour la version locale d’un séjour C ouvert ensuite
+// (sinon « Choisis la version à conserver » proposerait d’écraser C avec un séjour vide).
+test('un écran vide affiché en attendant un séjour n’est jamais proposé comme version locale du séjour suivant', async () => {
+    const h = await makeHarness();
+    await connectAndReady(h, USER_A);
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    await h.__syncTestHooks.changeActiveTrip('owner-c');
+    h.__syncTestHooks.emitSnapshot('owner-c', { tripTitle: 'Séjour C', notes: 'programme complet' }, true, true, 'legacy', FROM_SERVER);
+    const s = h.__syncTestHooks.getState();
+    assert.equal(s.pendingCloudData, null, 'aucune question');
+    assert.equal(h.window.appData.tripTitle, 'Séjour C', 'C s’affiche');
+    assert.equal(h.__writes.filter(write => write.ref.path === 'userTrips/owner-c').length, 0, 'C n’est jamais réécrit');
+});
+

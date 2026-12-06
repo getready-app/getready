@@ -9,14 +9,15 @@ assert.ok(version, 'expected the service-worker cache version to be present');
 const currentCacheName = `cap-commun-cache-v${version}`;
 const oldCacheNames = Array.from({ length: Math.max(0, Number(version) - 61) }, (_, index) => `cap-commun-cache-v${index + 61}`);
 
-function makeServiceWorker({ fetchImpl = async () => ({ clone() { return this; } }), cachedResponse = null } = {}) {
+function makeServiceWorker({ fetchImpl = async () => ({ ok: true, clone() { return this; } }), cachedResponse = null } = {}) {
     const handlers = new Map();
     const openedCaches = [];
     const deletedCaches = [];
     const assetsAdded = [];
+    const putRequests = [];
     const cache = {
-        async addAll(urls) { assetsAdded.push(...Array.from(urls)); },
-        async put() {},
+        async addAll(requests) { assetsAdded.push(...Array.from(requests)); },
+        async put(request) { putRequests.push(request); },
         async match() { return cachedResponse; }
     };
     const caches = {
@@ -31,8 +32,9 @@ function makeServiceWorker({ fetchImpl = async () => ({ clone() { return this; }
         addEventListener(name, handler) { handlers.set(name, handler); },
         async skipWaiting() {}
     };
-    vm.runInNewContext(source, { self, caches, fetch: fetchImpl, URL });
-    return { handlers, openedCaches, deletedCaches, assetsAdded };
+    class Request { constructor(url, init = {}) { this.url = url; this.cache = init.cache; } }
+    vm.runInNewContext(source, { self, caches, fetch: fetchImpl, URL, Request });
+    return { handlers, openedCaches, deletedCaches, assetsAdded, putRequests };
 }
 
 test('l’installation met en cache la coquille et les modules essentiels', async () => {
@@ -42,9 +44,11 @@ test('l’installation met en cache la coquille et les modules essentiels', asyn
     await completion;
 
     assert.equal(sw.openedCaches.at(-1), currentCacheName);
-    assert.ok(sw.assetsAdded.includes('./index.html'));
-    assert.ok(sw.assetsAdded.includes('./js/app.js'));
-    assert.ok(sw.assetsAdded.includes('./js/firebase-sync.js'));
+    const urls = sw.assetsAdded.map(request => request.url);
+    assert.ok(urls.includes('./index.html'));
+    assert.ok(urls.includes('./js/app.js'));
+    assert.ok(urls.includes('./js/firebase-sync.js'));
+    assert.ok(sw.assetsAdded.every(request => request.cache === 'reload'), 'fichiers frais du réseau, jamais du cache HTTP');
 });
 
 test('l’activation supprime l’ancienne version du cache', async () => {
@@ -85,3 +89,19 @@ test('les ressources locales utilisent le cache avant le réseau et les domaines
     });
     assert.equal(externalIntercepted, false);
 });
+
+test('une réponse en erreur n’est jamais mise en cache (M6)', async () => {
+    const failing = { ok: false, status: 404, clone() { return this; } };
+    const sw = makeServiceWorker({ fetchImpl: async () => failing });
+    for (const request of [
+        { method: 'GET', mode: 'navigate', url: 'https://getready.example/' },
+        { method: 'GET', mode: 'no-cors', url: 'https://getready.example/css/inconnu.css' }
+    ]) {
+        let responsePromise;
+        sw.handlers.get('fetch')({ request, respondWith(promise) { responsePromise = promise; } });
+        assert.equal(await responsePromise, failing, 'la réponse est rendue telle quelle');
+    }
+    await new Promise(resolve => setTimeout(resolve, 0));
+    assert.deepEqual(sw.putRequests, []);
+});
+

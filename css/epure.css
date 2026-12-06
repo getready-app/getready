@@ -4548,3 +4548,25 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
     margin: -1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important;
     clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important;
 }
+
+/* Écran d'attente pendant le chargement d'un séjour sans copie sur l'appareil (js/firebase-sync.js,
+   setTripScreenState) : voile sur les pages (inertes), boutons d'ajout atténués, message au-dessus de la barre du bas.
+   Un voile plutôt qu'une opacité sur les pages : leur animation d'entrée (epure-force.css) l'écraserait.
+   La barre du haut (choix du séjour) et Réglages restent utilisables. */
+#main-content.is-trip-waiting .app-topbar-add,
+#main-content.is-trip-waiting .app-topbar-edit { opacity: .4; }
+#main-content.is-trip-waiting::after {
+    content: ""; position: fixed; inset: 0; z-index: 30; pointer-events: none;
+    background: color-mix(in srgb, var(--ep-bg) 62%, transparent);
+}
+body[data-page="settings"] #main-content.is-trip-waiting::after { display: none; }
+#main-content.is-trip-waiting::before {
+    content: attr(data-trip-screen);
+    position: fixed; z-index: 45; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+    width: max-content; max-width: min(92vw, 440px); padding: 10px 16px; border-radius: 999px;
+    color: var(--ep-ink); background: var(--ep-surface); box-shadow: 0 8px 28px rgba(0, 0, 0, .16);
+    font-size: 14px; font-weight: 600; line-height: 1.35; text-align: center; white-space: normal;
+}
+@media (min-width: 1080px) {
+    #main-content.is-trip-waiting::before { bottom: 32px; }
+}
