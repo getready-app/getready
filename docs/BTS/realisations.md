@@ -106,6 +106,24 @@ GetReady fonctionnait et était en ligne, mais :
 - **Tests de non-régression :** en plus des bugs, une cinquantaine de tests vérifient que ce qui marche déjà (rejoindre un séjour avec une bonne invitation, refuser une mauvaise adresse ou une invitation expirée, retirer un membre, enregistrer en tant qu'éditeur…) continuera de marcher après la correction.
 - **Tester les tests :** une **relecture adverse** (des agents chargés de démolir le travail) a écrit de fausses corrections ; tant qu'une fausse correction passait les tests, on renforçait les tests. Pour les règles, on a aussi fait des **mutations** : retirer une à une les conditions des règles et vérifier que le bon test échoue à chaque fois. 21 constats ont ainsi été trouvés (tests trop faibles, cas oubliés, deux nouveaux bugs), puis intégrés.
 
+### Étape 2 — Corriger la synchronisation, puis faire démolir la correction
+
+- **Le bug (C2)** : l'appli croyait une modification enregistrée dès qu'elle s'affichait (« compensation de latence »), avant la réponse du serveur. Si Firebase refusait, la modification disparaissait sans message. Correction : seule la réponse du serveur confirme ; un refus garde la modification sur l'appareil et l'affiche.
+- **Les faux conflits (M11)** : « Deux versions du séjour… » apparaissait alors qu'il n'y avait qu'une seule personne. On a trouvé une cause surprenante **en observant le vrai site** : Firebase renvoie les champs d'un objet dans un autre ordre que celui envoyé, donc deux textes JSON différents pour les mêmes données. Correction : comparer un texte aux clés triées.
+- **La contre-relecture** : des agents ont rejoué des parcours réels (changer de séjour pendant un envoi, perdre le réseau, deux appareils) avec le vrai SDK et l'émulateur. Ils ont trouvé deux régressions dans la première correction ; chacune a reçu un test qui échouait avant et passe après. Leçon : une correction de synchronisation se teste en conditions réelles, y compris avec deux réglages de cache du SDK.
+- **Une démo honnête** : une seule démonstration, « Printemps au Japon », fictive et annoncée comme telle (règle : une donnée de démo n'est jamais présentée comme réelle).
+
+### Design et UX (06/12/2026)
+
+- **Accessibilité** : 55 champs n'avaient pas d'étiquette reliée (un lecteur d'écran annonçait « champ texte » sans dire lequel) ; des boutons étaient annoncés avec un autre texte que celui affiché (critère WCAG 2.5.3, « le nom contient l'étiquette visible »). Tout est corrigé et protégé par des tests.
+- **Écran d'attente** : pendant le chargement d'un séjour, la page vide est inerte et un message s'affiche. Avant, une saisie faite à ce moment pouvait se perdre ou écraser le brouillon d'un autre séjour : un problème de données réglé par un choix d'interface.
+- **Lisibilité sur téléphone** : dans l'itinéraire, une tuile décorative prenait la place du texte ; le nom d'une activité passe de 6 lignes à 3.
+
+### Compétences mobilisées (lot 0.5, étape 2 et design)
+
+- **Bloc 2** — *Assurer la maintenance corrective* : correction guidée par les tests, tests de bout en bout avec le vrai SDK ; *Concevoir et développer une solution applicative* : interface accessible (WCAG), états de chargement et d'erreur.
+- **Bloc 3** — *Garantir l'intégrité des données* : aucune modification perdue ni écrasée sans choix de l'utilisateur.
+
 ### Compétences mobilisées (lot 0.5, étape 1)
 
 - **Bloc 2** — *Assurer la maintenance corrective* : reproduction des anomalies par des tests avant correction ; *Gérer les données* : comprendre la synchronisation (écho local, confirmation, annulation).

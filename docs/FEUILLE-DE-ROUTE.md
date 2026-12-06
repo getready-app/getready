@@ -25,8 +25,17 @@
 - [x] Règles publiées comparées le 06/12/2026 : version du 14/11 (= commit `2ad28e8`), sans le bloc des séjours multiples (`db7765b`, 17/11)
 - [ ] Publier les règles corrigées et testées (après l'étape 4 du lot 0.5) — action de Mohamed ; fera disparaître l'erreur de permission (E5)
 - [ ] Ajouter `firestore.indexes.json` et le déclarer dans `firebase.json` pour versionner l'index — avec accord (configuration Firebase)
-- [ ] M14 : le séjour affiché sur le site publié dans le navigateur de Mohamed (« Lisbonne entre copines 🌞 ») est l'ancienne démo du 04/11, enregistrée comme vrai séjour ; ne pas l'envoyer en ligne. À prévoir : reconnaître cette ancienne démo et proposer de l'effacer ; voyage au Japon récupéré le 06/12/2026 (fichier `notre-voyage-au-japon-cap-commun.json` à côté du dossier GetReady, testé) : import à faire par Mohamed s'il le veut
+- [x] M14 chez Mohamed : l'ancienne démo « Lisbonne entre copines 🌞 » retirée de son navigateur et son voyage au Japon remis en ligne (06/12/2026, avec son accord ; copie `notre-voyage-au-japon-cap-commun.json` à côté du dossier GetReady)
+- [ ] M14 ailleurs : reconnaître cette ancienne démo dans les autres navigateurs (titre, « EXEMPLES FICTIFS ») et proposer de l'effacer, sans jamais l'envoyer en ligne (lot 1c)
 - [ ] Transfert sur GitHub : **en pause** (décision de Mohamed du 06/12/2026)
+- [x] **Démo unique au Japon** (demande de Mohamed du 06/12/2026, fait le 06/12, `4e106dd`) : supprimer les démos Lisbonne et New York, les remplacer par une démo **fictive** inspirée de son voyage (Osaka, Kyoto, Tokyo ; dates à venir ; vols et hôtels fictifs ; « données fictives » affiché) ; les anciens liens `?demo=lisbonne` et `?demo=newyork` mènent à la nouvelle démo ; mettre à jour tests, `AGENTS.md`, README et procédures de vérification
+
+## Design et UX — demande de Mohamed (06/12/2026)
+
+- [x] Accessibilité : étiquettes, noms lus, groupes, calendrier (voir lot 1e) ; F3 : pastille des taux orange ou rouge
+- [x] Écran d'attente pendant le chargement d'un séjour (pages inertes, message) ; l'écran vide n'est plus jamais pris pour un séjour
+- [x] Itinéraire sur téléphone : nom de l'activité sur 3 lignes au lieu de 6 ; en démo, Réglages ne prétend plus que le séjour est en ligne
+- [ ] **Choix de Mohamed attendu** parmi : (1) fenêtres de l'appli à la place des 9 fenêtres natives (M9) ; (2) un seul nom pour l'accueil (« Accueil » / « Vue d'ensemble ») ; (3) icônes hors connexion (E1, Font Awesome dans le dépôt, moins d’1 Mo à télécharger) ; (4) vitesse sur téléphone (E3 : photos plus légères, CSS regroupé)
 
 ## Lot 0 — Mémoire et audit · `lot-0-memoire-audit` · fait
 
@@ -42,20 +51,21 @@
 ## Lot 0.5 — Correctifs urgents, sans build · `lot-0-5-correctifs` · en cours
 
 - [x] Émulateur Firestore (firebase-tools 15.37.0, Java 21) + tests qui reproduisent C2, E6, M11 avant correction — 06/12/2026 ; relus par 6 agents, 21 constats confirmés et intégrés (journal)
-- [ ] C2 : l'écho local n'est plus une confirmation, brouillon gardé jusqu'à la résolution de `setDoc`, refus affiché (état final « error », pas de faux « Deux versions… ») ; M11 : supprimer le repli `|| localPendingSave` (le remettre à zéro ne suffit pas), reconnaître la confirmation de ses propres écritures ; adapter l'ancien test « A bis » ; test de bout en bout vrai SDK + `firebase-sync.js` + émulateur. **Fini quand** `npm test` donne `fail 0` sans aucun `EXPECTED FAILURE` restant pour C2/M11
-- [ ] M13 (trouvé par la relecture) : « Sauvegarder ce séjour sur Firebase » ne crée la fiche owner que si elle est absente (aujourd'hui, faux message « Firebase refuse l'accès » alors que le séjour est enregistré)
+- [x] C2 (06/12/2026, `56441ea`, `5746428`, `f448357`) : l'écho local n'est plus une confirmation, brouillon gardé jusqu'à la résolution de `setDoc`, refus affiché (état final « error », pas de faux « Deux versions… ») ; M11 : supprimer le repli `|| localPendingSave` (le remettre à zéro ne suffit pas), reconnaître la confirmation de ses propres écritures ; adapter l'ancien test « A bis » ; test de bout en bout vrai SDK + `firebase-sync.js` + émulateur. **Fini quand** `npm test` donne `fail 0` sans aucun `EXPECTED FAILURE` restant pour C2/M11
+- [x] M13 (trouvé par la relecture, corrigé le 06/12/2026) : « Sauvegarder ce séjour sur Firebase » ne crée la fiche owner que si elle est absente (aujourd'hui, faux message « Firebase refuse l'accès » alors que le séjour est enregistré)
+- [x] Contre-relecture de la correction (06/12/2026) : D1 (choix non tranché réglé tout seul), D2 (saisie sur l'écran vide d'un séjour en chargement), D3 (faux choix au retour sur un séjour modifié par un autre membre) et 5 constats (ordre des clés, saisie sur place d'`app.js`, envoi confirmé sur un autre séjour, hors connexion) corrigés ; scénarios dans `tests/emulator/sync-scenarios.test.mjs` ; cache « eager » testé (`npm run test:emulator:eager`)
 - [ ] C1 (atténuation) : transaction + champ `revision`, pas d'écrasement silencieux — accord de Mohamed (champ ajouté dans Firestore) ; avant : test de contrat `runTransaction` (pas d'écho local, échec hors ligne) et `runTransaction` dans la simulation
 - [ ] E6 : une invitation n'ouvre que le séjour visé, en s'appuyant sur le chemin (séjour historique = invitation `legacy` ou sans `tripId`), jamais sur le `tripId` écrit dans la fiche ; M12 (trouvé par la relecture) : supprimer une invitation absente doit réussir (règle `resource == null || …`), sinon « Retirer » échoue — accord de Mohamed (règles). **Fini quand** `npm run test:emulator` donne `fail 0` sans `EXPECTED FAILURE` restant ; ensuite repérer dans la console les fiches `members` déjà créées grâce à E6 ; règles publiées par Mohamed
 - [ ] E7 : sauvegarde automatique avant import JSON, message clair pour un séjour partagé
 - [ ] E1 : Font Awesome hébergé dans le dépôt et mis en cache
 - [ ] E2 : appli ouverte avec les données du navigateur si Firebase ne charge pas
-- [ ] Aucune régression : `npm test` (190 tests) et `npm run test:emulator` (49 tests) sans échec ni « échec attendu » restant + vérification navigateur
+- [ ] Aucune régression : `npm test` (248 tests au 06/12) et `npm run test:emulator` + `:eager` (70 tests chacun) sans échec ni « échec attendu » restant + vérification navigateur
 
 ## Lot 1 — Fondations · à faire
 
 ### 1a — Outillage, intégration continue, service worker généré · `lot-1a-outillage`
 - [ ] `package.json`, `.nvmrc`, Vite sert le site actuel à l'identique (port 8000), `npm run build` → `dist/`, fichiers statiques copiés sans être déplacés
-- [ ] Service worker généré (vite-plugin-pwa) : précache versionné, pas de cache des erreurs, suppression des caches `cap-commun-cache-*`, « Nouvelle version disponible » (M6)
+- [ ] Service worker généré (vite-plugin-pwa) : précache versionné, pas de cache des erreurs (début fait le 06/12/2026 dans `sw.js` : précache tiré du réseau, réponses en erreur jamais gardées), suppression des caches `cap-commun-cache-*`, « Nouvelle version disponible » (M6)
 - [ ] Prettier et ESLint (sans formater `js/` avant 1b), TypeScript strict pour `src/`
 - [ ] Vitest ; l'ancienne suite `node:test` tourne toujours
 - [ ] Playwright : fumée (2 démos × 6 pages × 3 tailles × 2 thèmes), axe avec liste des problèmes connus, 4 parcours démo, hors ligne sur la version construite
@@ -80,12 +90,12 @@
 - [ ] `tokens.css` + composants de base
 - [ ] Migration page par page avec captures comparées ; suppression de `styles.css`, `getready-shell.css`, `epure-force.css`, des `!important` et des 54 styles en ligne (M8)
 - [ ] Icônes SVG embarquées, seulement celles utilisées (style Font Awesome conservé, sauf choix contraire), y compris celles posées par le CSS (F2)
-- [ ] Contrastes AA (calendrier), photos WebP/AVIF + `srcset`, précache allégé (E3)
+- [ ] Contrastes AA (calendrier : jours hors du mois corrigés le 06/12/2026), photos WebP/AVIF + `srcset`, précache allégé (E3)
 
 ### 1e — Fenêtres `<dialog>` et fin des boîtes natives · `lot-1e-dialogues`
 - [ ] Composant fenêtre `<dialog>` pour les 13 fenêtres (F1)
 - [ ] `askConfirm()` / `askText()` à la place des 9 `prompt` / `confirm` / `alert` ; création de séjour par formulaire (M9)
-- [ ] Corrections axe : 25 champs sans étiquette, grille du calendrier, noms accessibles (E4)
+- [x] Corrections axe faites en avance le 06/12/2026 (`98c5867`) : 55 champs reliés à leur étiquette, calendrier en groupe de boutons, noms accessibles, zones nommées (E4) — à recontrôler avec axe au lot 1a (Playwright)
 
 ### 1f — Résilience et finitions · `lot-1f-resilience`
 - [ ] Mode hors connexion complet de la coquille : bandeau, modifications en attente visibles, nouvelle tentative (suite de E2)

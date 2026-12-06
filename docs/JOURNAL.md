@@ -5,7 +5,7 @@
 
 ---
 
-## 06/12/2026 (3e session) — Accord sur 0001, point 0 Firebase, début du lot 0.5
+## 06/12/2026 (3e session) — Accord sur 0001, point 0 Firebase, lot 0.5 étapes 1 et 2, démo Japon, design et UX
 
 **Branches :** `lot-0-memoire-audit` (réponses aux questions), puis `lot-0-5-correctifs`. **Outil :** Claude Code (appli de bureau Claude) ; Codex était ouvert sur le Mac mais n'a pas travaillé sur le projet pendant la session.
 
@@ -98,27 +98,68 @@ Constats au passage (rien modifié) :
 - Le second workflow a duré environ 5 h 40 (le premier 40 min), probablement à cause de pauses ou de la mise en veille du Mac : garder le Mac éveillé pendant les longs travaux.
 - `npm install` annonce 5 vulnérabilités « élevées » : toutes dans `@grpc/grpc-js` côté serveur, sans risque pour nos tests ; ne jamais lancer `npm audit fix --force` (noté dans `AGENTS.md`).
 
-### Lot 0.5 — étape 2 : corriger C2 et M11 (commencée dans la même session, à la demande de Mohamed)
+### Lot 0.5 — étape 2 : C2, M11 et M13 corrigés (commits `56441ea`, `5746428`, `f448357`)
 
-**Plan :**
-1. C2 — dans l'écouteur de `startTripSync`, un instantané `hasPendingWrites` (écho local) est ignoré : ce n'est ni une confirmation ni une nouveauté du serveur. La confirmation vient uniquement de la promesse de `setDoc`. Un refus garde le brouillon en attente, affiche l'erreur (même si une saisie plus récente existe) et ne renvoie pas la modification refusée.
-2. C2 et M11 — l'écouteur retient la dernière version reçue du serveur et les versions que l'appli a elle-même envoyées. Si une modification locale attend encore, un instantané serveur identique à la dernière version connue (annulation après refus) ou à l'une de nos propres écritures (confirmation dépassée par une saisie plus récente) n'est pas un conflit. Toute autre version distante reste un vrai conflit.
-3. M11 — supprimer le repli `|| localPendingSave`.
-4. M13 — `uploadLocalData` crée la fiche owner seulement si elle est absente.
-5. Retirer les marqueurs `expectFailure` corrigés ; adapter « A bis » si besoin ; tests de M13 ; test de bout en bout vrai SDK + `firebase-sync.js` + émulateur.
-6. Relecture indépendante, vérification des démos dans le navigateur, journal, commit.
+**Côté utilisateur** (quand le code sera en ligne) : une modification refusée par Firebase n'est plus perdue (« Firebase a refusé tes modifications. Elles sont gardées sur cet appareil. ») ; plus de faux « Deux versions… » ni de faux « Choisis la version à conserver » (changement de séjour pendant un envoi, rechargement, ordre des champs renvoyé par Firebase) ; « Sauvegarder ce séjour sur Firebase » n'affiche plus de faux refus (M13). **Rien n'est encore en ligne** (transfert GitHub en pause).
+
+**Côté code** (`js/firebase-sync.js`) :
+- l'écho local n'est plus une confirmation : seule la réponse de `setDoc` règle un brouillon, même si l'on a changé de séjour entre-temps ; un refus définitif (`permission-denied`…) garde le brouillon, marqué refusé, jamais renvoyé tout seul ;
+- « dernière version connue du serveur » par séjour (`lastKnownServerJson`), comparée sur un texte aux clés triées (`stableJson`) : **Firebase renvoie les champs dans un autre ordre que celui écrit** (constaté en ligne), d'où les faux « Choisis la version » ; elle est oubliée dès qu'un choix est affiché (D1) ;
+- reprise sans question au retour sur un séjour pendant un envoi, si le serveur n'a rien reçu d'autre ; jamais pour une saisie faite sur un autre écran (`foreignContext`, transmis aux saisies suivantes) ;
+- l'écran vide affiché pendant le chargement d'un séjour n'appartient à aucun séjour (D2) et n'est jamais pris pour les données locales du séjour suivant ;
+- retour sur un séjour modifié par un autre membre : sa version s'applique sans question si l'écran montre exactement la dernière version connue (D3). **Après un rechargement, le choix reste proposé**, par prudence : la version connue n'est gardée qu'en mémoire, et une copie écrite par l'ancienne version du site peut contenir une saisie jamais envoyée ;
+- `app.js` modifie le séjour affiché sur place : la version envoyée est figée avant l'envoi, et l'écran reçoit des copies ;
+- un « document absent » lu dans le cache du SDK est confirmé auprès du serveur (`getDocFromServer`) avant de proposer l'envoi ; hors ligne, rien n'est envoyé (« Hors connexion : impossible de vérifier ce séjour en ligne ») et l'écoute est relancée au retour de la connexion ;
+- M13 : la fiche owner n'est créée que si elle manque.
+
+**Relectures :** une contre-relecture adverse de `5746428` (vrai SDK, émulateur, deux réglages de cache) a trouvé 6 constats, dont 2 régressions (un choix non tranché réglé tout seul après un aller-retour de séjour ; `foreignContext` perdu). En parallèle, un agent a porté les scénarios des relecteurs en tests (40 → 61) et trouvé D1, D2 et D3. Tout est corrigé dans `f448357` ; chaque nouveau test échoue sur l'ancien code et passe sur le nouveau (11 tests vérifiés ainsi, plus 2 garde-fous contrôlés en retirant la protection qu'ils visent). Les scénarios de la contre-relecture sont dans `tests/emulator/sync-scenarios.test.mjs`.
+
+**Décision technique :** le cache du SDK change le comportement (le paquet 13.4.0 garde les documents, « LRU » ; un cache vidé dès la fin d'une écoute, « eager », montre d'autres défauts). Les deux réglages sont testés (`npm run test:emulator:eager`). Le réglage du SDK 10.12.2 chargé par le site n'est pas vérifié : le code gère les deux.
+
+### Voyage au Japon remis en ligne (demande de Mohamed, avec son accord)
+
+- Dans son Chrome, sur le site publié : l'ancienne démo « Lisbonne entre copines 🌞 » (M14) a été retirée, et le voyage au Japon a été importé puis envoyé sur Firebase (séjour historique de son compte). Copie de secours : `~/Documents/YnovCampus/ProjetBTS/notre-voyage-au-japon-cap-commun.json`.
+- Sur le site en ligne (ancien code), un faux « Choisis la version à conserver » peut apparaître au rechargement (ordre des champs) : choisir « Charger le séjour depuis le cloud » est sans risque. C'est corrigé dans la branche, pas encore en ligne.
+
+### Démo unique « Printemps au Japon » (`4e106dd`, `8f39adc`)
+
+- Demande de Mohamed : supprimer les démos Lisbonne et New York, garder le Japon ; son choix : une démo **fictive, inspirée de son voyage**.
+- `?demo=japon` : Osaka, Kyoto, Tokyo, du 29/03 au 09/04/2027, Léa et Yanis (fictifs), 20 activités, 5 200 € indicatifs, rien de réservé ; bannière « Démo · Printemps au Japon · Données fictives, rien n'est réservé » ; les anciens liens y mènent ; les anciennes données de démo sont effacées des navigateurs ; en démo, Réglages ne prétend plus que le séjour est enregistré en ligne.
+
+### Design et UX (demande de Mohamed en cours de session)
+
+- Accessibilité, en avance sur le lot 1e (`98c5867`) : 55 champs reliés à leur étiquette ; 19 boutons dont le nom lu contient enfin le texte affiché (par exemple « Détails », annoncé avant « Ouvrir le budget ») ; 7 zones nommées en groupe ; calendrier de l'accueil en groupe de boutons, jours hors du mois lisibles (contraste ≥ 4,5:1). F3 : pastille des taux orange (taux en cache) ou rouge (indisponibles), au lieu du vert imposé par les feuilles de style.
+- Écran d'attente pendant le chargement d'un séjour (`8b16fb1`) : pages voilées et inertes (aucune saisie ne peut s'y perdre), message (« Chargement du séjour… », séjour vide, hors connexion, erreur) ; le choix du séjour et Réglages restent utilisables.
+- Service worker : précache tiré du réseau, réponses en erreur jamais mises en cache (début de M6).
+- Itinéraire sur téléphone (`0637170`) : le nom de l'activité tient sur 3 lignes au lieu de 6.
+- Vérifié dans le navigateur intégré (démo, serveur local neuf) : 6 pages à 320, 375, 1366 et 1920 px, en clair et en sombre : aucun débordement horizontal, aucune erreur dans la console.
+- **Propositions qui attendent le choix de Mohamed** : (1) remplacer les 9 fenêtres natives du navigateur (`prompt`, `confirm`, `alert`) par des fenêtres de l'appli (M9) ; (2) un seul nom pour l'accueil (« Accueil » sur téléphone, « Vue d'ensemble » sur ordinateur) ; (3) icônes disponibles hors connexion (E1 : Font Awesome dans le dépôt, moins d'1 Mo à télécharger) ; (4) vitesse sur téléphone (E3 : photos plus légères, CSS regroupé).
+
+### Tests (fin de session)
+
+- `npm test` : 248 tests, 0 échec, aucun « échec attendu ».
+- `npm run test:emulator` (cache LRU) et `npm run test:emulator:eager` : 70 tests chacun, 0 échec ; 5 « échecs attendus » restent, prévus : C1 (étape 3), E6 ×3 et M12 (étape 4).
+
+### Non vérifié
+
+- L'écran d'attente avec un vrai compte (la démo ne change jamais de séjour) : vérifié par les tests et par un affichage simulé dans le navigateur.
+- Le réglage du cache du SDK 10.12.2 chargé par le site.
+- Rien n'est en ligne : le site publié garde `8b1c543`.
+
+### Problème rencontré
+
+- Pendant les vérifications locales, le service worker resservait d'anciennes feuilles de style (même nom de fichier, cache du navigateur) : utiliser un port neuf, ou désinscrire le service worker et recharger les fichiers avec `fetch(…, { cache: 'reload' })`. Le précache tire maintenant ses fichiers du réseau.
 
 ### PROCHAINE ÉTAPE
 
-**Étape 2 du lot 0.5 : corriger C2 et M11 dans `js/firebase-sync.js`** (branche `lot-0-5-correctifs`) :
-- l'écho local (`snapshot.metadata.hasPendingWrites`) n'est plus une confirmation ; le brouillon reste « pending » jusqu'à la résolution de la promesse de `setDoc` ;
-- refus du serveur : erreur affichée et gardée (état final « error »), modification jamais écrasée ; un instantané d'annulation identique à la dernière version connue est ignoré ; s'il porte la version d'un autre membre, le vrai conflit est proposé ;
-- M11 : supprimer le repli `|| localPendingSave` ; reconnaître la confirmation de ses propres écritures, y compris quand l'écriture suivante est déjà partie ;
-- en profiter pour M13 (créer la fiche owner seulement si elle est absente) ; adapter l'ancien test « A bis » ;
-- retirer les 7 marqueurs `expectFailure` de `tests/firebase-sync.test.mjs` dans le même commit que la correction ; ajouter le test de bout en bout vrai SDK + `firebase-sync.js` + émulateur ;
-- **fini quand** `npm test` donne `fail 0` sans aucun `EXPECTED FAILURE` restant pour C2/M11, puis relecture indépendante.
+**Étape 3 du lot 0.5 : C1 (atténuation)**, branche `lot-0-5-correctifs` ; l'accord pour le champ `revision` est déjà donné (question 5) :
+- d'abord un test de contrat `runTransaction` à l'émulateur (pas d'écho local, échec hors ligne), puis `runTransaction` dans la simulation ;
+- écriture par transaction avec un champ `revision` : si un autre appareil a écrit entre-temps, pas d'écrasement silencieux (le choix est proposé) ; prévoir le cas hors ligne (la transaction échoue sans réseau) ;
+- **fini quand** le test « C1 de bout en bout » passe sans marqueur `expectFailure`, avec `npm run test:emulator` et `npm run test:emulator:eager`, puis relecture indépendante.
 
-En attente de Mohamed (rien d'urgent) : importer ou non le voyage au Japon récupéré (fichier prêt, étapes ci-dessus), à la place du séjour « Lisbonne entre copines 🌞 » de son navigateur (M14) ; transfert GitHub en pause (sa décision).
+Ensuite : étape 4 (règles E6 + M12 testées à l'émulateur, publication par Mohamed), puis E7, E1, E2.
+
+En attente de Mohamed : choisir parmi les 4 propositions de design et UX ; transfert sur GitHub (en pause, sa décision) ; regarder dans *Authentication* s'il existe des comptes d'autres personnes (avant le lot 1c).
 
 ---
 
