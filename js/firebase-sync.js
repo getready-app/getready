@@ -35,6 +35,9 @@ let cloudWriteChains = new Map();
 // oubliée dès qu'un conflit est proposé. Elle permet de reconnaître un instantané qui n'apporte rien de
 // nouveau pendant qu'une modification locale attend (C2, M11).
 let lastKnownServerJson = new Map();
+// Le séjour actif est absent du cache de cet appareil et le serveur n'a pas encore confirmé cette absence (hors
+// ligne, ou vérification en cours) : rien n'est proposé à l'envoi. Au retour de la connexion, l'écoute est relancée.
+let missingFromCache = false;
 // Refus définitifs du serveur : réessayer la même version donnerait le même refus.
 const PERMANENT_WRITE_ERRORS = new Set(['permission-denied', 'invalid-argument', 'failed-precondition', 'out-of-range', 'unauthenticated']);
 let remoteVersionChoices = new Map();
@@ -658,10 +661,11 @@ function schedulePendingSave(save) {
                 && pendingCloudSaves.get(save.context.key)?.mutationId === save.mutationId
             );
             // Seule la réponse du serveur (la promesse de setDoc) confirme l'écriture, jamais l'écho local (C2).
-            if (written && isCurrentSyncContext(save.context)
-                && pendingCloudSaves.get(save.context.key)?.mutationId === save.mutationId) {
+            // Réglé d'après son identifiant, même si l'on a changé de séjour pendant l'envoi : sinon il serait
+            // repris au retour comme s'il attendait encore, d'où un faux choix (contre-relecture, constat 4).
+            if (written && pendingCloudSaves.get(save.context.key)?.mutationId === save.mutationId) {
                 clearPendingSave(save);
-                setSyncStatus('Toutes les modifications sont synchronisées.', 'success');
+                if (isCurrentSyncContext(save.context)) setSyncStatus('Toutes les modifications sont synchronisées.', 'success');
             }
         } catch (error) {
             // Refus du serveur (C2). La version refusée reste en attente sur cet appareil (journal « pending »)
@@ -692,8 +696,20 @@ function schedulePendingSave(save) {
     }, 350);
 }
 
+// Délai avant de relancer l'écoute d'un séjour resté invérifiable hors ligne : le SDK doit d'abord rétablir sa
+// connexion, sinon la nouvelle écoute ne relirait que son cache.
+const RECHECK_AFTER_ONLINE_MS = 1500;
+
 function retryPendingSaveOnReconnect() {
     const context = activeSyncContext;
+    if (context && missingFromCache && activeUser && isCurrentSyncContext(context)) {
+        const user = activeUser;
+        setTimeout(() => {
+            if (!missingFromCache || activeUser !== user || !isCurrentSyncContext(context)) return;
+            void startTripSync(user, context.ownerUid, context.tripId);
+        }, RECHECK_AFTER_ONLINE_MS);
+        return;
+    }
     if (!context || !syncReady || !isCurrentSyncContext(context)) return;
     const save = pendingCloudSaves.get(context.key);
     if (save) schedulePendingSave(save);
@@ -704,6 +720,9 @@ function enqueueCloudWrite(context, data, isStillValid = () => isCurrentSyncCont
     const previousWrite = cloudWriteChains.get(writeKey) || Promise.resolve();
     const write = previousWrite.catch(() => {}).then(async () => {
         if (!isStillValid() || !isCurrentSyncContext(context)) return false;
+        // Texte de la version envoyée, figé avant l'envoi : app.js modifie l'objet affiché sur place, et cet
+        // objet peut être celui que l'on envoie (contre-relecture, constat 3).
+        const sentJson = stableJson(data);
         await firestoreSdk.setDoc(context.tripRef, {
             ownerUid: context.ownerUid,
             tripId: context.tripId,
@@ -714,7 +733,7 @@ function enqueueCloudWrite(context, data, isStillValid = () => isCurrentSyncCont
         // Réponse positive du serveur : il a maintenant cette version. L'instantané qui la confirme (livré
         // juste après par l'écoute) ne sera pas pris pour une nouveauté, même si une saisie plus récente
         // attend déjà (M11). Les écritures d'un même séjour partent une par une.
-        lastKnownServerJson.set(context.key, stableJson(data));
+        lastKnownServerJson.set(context.key, sentJson);
         return true;
     });
     cloudWriteChains.set(writeKey, write);
@@ -1013,12 +1032,15 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
     const shareTools = document.getElementById('cloud-share-tools');
     if (shareTools) shareTools.hidden = true;
     setSyncStatus('Vérification du séjour en ligne…', 'loading');
+    missingFromCache = false;
     let firstSnapshot = true;
     // Le dernier instantané reçu disait « aucun document » (pour ne pas réafficher le même état).
     let lastSnapshotMissing = false;
 
     // Restore an interrupted local cloud save only for the exact same account
     // and trip. It remains a local candidate until the normal initial choice.
+    // Copie locale reprise sans brouillon en attente : simple cache d'une version du serveur (D3).
+    let restoredFromCache = false;
     const savedDraft = pendingCloudSaves.get(context.key) || readPendingSave(context);
     if (savedDraft) {
         // Copie rattachée au nouveau contexte. Elle n'est pas en cours d'envoi ici : un envoi lancé par
@@ -1028,12 +1050,14 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
         // Réafficher le brouillon dès que l'écran ne le montre pas, par exemple après un passage par un
         // séjour encore vide : sinon la saisie suivante partirait des données affichées par erreur.
         if (appDataContextKey !== context.key || stableJson(window.appData) !== stableJson(resumedSave.data)) {
-            applyRemoteData(resumedSave.data, context);
+            // Une copie : l'écran ne doit jamais partager l'objet du brouillon en cours d'envoi.
+            applyRemoteData(JSON.parse(JSON.stringify(resumedSave.data)), context);
         }
     } else {
         const localTripData = readLocalTripData(context);
         if (localTripData) {
             applyRemoteData(localTripData, context);
+            restoredFromCache = true;
         } else if (appDataContextKey === null && !localStorage.getItem('getready_local_data_context')) {
             // On the first authenticated session, existing local data is the
             // user's candidate for this trip. Later trip changes are never treated
@@ -1042,11 +1066,19 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             appDataSyncContext = context;
         } else if (appDataContextKey !== context.key) {
             if (window.resetAppDataForSyncContext) window.resetAppDataForSyncContext();
+            // L'écran vide affiché en attendant ce séjour n'appartient à aucun séjour : une saisie faite dessus
+            // ne doit jamais remplacer le brouillon non envoyé du séjour précédent (D2).
+            appDataContextKey = null;
+            appDataSyncContext = null;
         }
     }
 
-    stopTripListener = firestoreSdk.onSnapshot(context.tripRef, snapshot => {
+    // Nombre d'instantanés reçus par cette écoute : la réponse d'une vérification auprès du serveur n'est utilisée
+    // que si aucun instantané plus récent n'est arrivé entre-temps.
+    let snapshotCount = 0;
+    const handleTripSnapshot = snapshot => {
         if (!isCurrentSyncContext(context)) return;
+        snapshotCount += 1;
         // Écho local d'une de nos écritures que le serveur n'a pas encore confirmée (hasPendingWrites) :
         // ce n'est ni une confirmation ni une nouveauté venue du serveur. Seule la réponse de setDoc
         // confirme une écriture ; un refus est suivi d'un instantané du serveur (C2).
@@ -1054,6 +1086,19 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             if (firstSnapshot) setSyncStatus('Synchronisation des modifications…', 'saving');
             return;
         }
+        if (!snapshot.exists() && snapshot.metadata?.fromCache) {
+            // Absence lue dans le cache de cet appareil : elle peut être ancienne, ou venir d'une coupure réseau.
+            // On ne conclut rien sans le serveur, et l'envoi n'est pas proposé : il écraserait la version en
+            // ligne au retour du réseau (contre-relecture, constat 5).
+            missingFromCache = true;
+            const uploadButton = document.getElementById('cloud-upload-local');
+            if (uploadButton) uploadButton.hidden = true;
+            void confirmMissingTripOnServer(snapshotCount);
+            return;
+        }
+        missingFromCache = false;
+        const uploadButton = document.getElementById('cloud-upload-local');
+        if (uploadButton) uploadButton.hidden = false;
         if (!snapshot.exists()) {
             lastKnownServerJson.delete(context.key);
             // Toujours aucun document (par exemple après le refus d'un premier envoi) : rien de nouveau, on
@@ -1131,7 +1176,12 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
         // Le même choix est déjà affiché pour cette version : on ne touche pas à l'affichage (un message
         // d'erreur, par exemple après un envoi refusé, reste visible).
         if (!firstSnapshot && !syncReady && pendingCloudData && remoteJson !== localJson
-            && stableJson(pendingCloudData.data) === remoteJson) return;
+            && stableJson(pendingCloudData.data) === remoteJson) {
+            // Le choix n'est pas tranché : cette version ne devient pas « connue », sinon un aller-retour de
+            // séjour réglerait le choix tout seul en faveur de cet appareil (D1).
+            lastKnownServerJson.delete(context.key);
+            return;
+        }
 
         const forcedCloudLoad = firstSnapshot && forceCloudLoadForOwner === ownerUid && !currentLocalSave;
         if (forcedCloudLoad) {
@@ -1147,6 +1197,17 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             syncReady = true;
             clearSyncChoice();
             setSyncStatus('Séjour chargé depuis Firebase.', 'success');
+        } else if (firstSnapshot && restoredFromCache && !currentLocalSave && remoteJson !== localJson
+            && knownServerJson !== undefined && localJson === knownServerJson) {
+            // Rien n'attend sur cet appareil, et l'écran montre exactement la dernière version connue du serveur :
+            // celle reçue est simplement plus récente (par exemple modifiée entre-temps par un autre membre). Elle
+            // s'applique sans question (D3). Après un rechargement, la version connue est perdue (elle n'est gardée
+            // qu'en mémoire) et le choix reste proposé, par prudence : une copie locale écrite par l'ancienne
+            // version du site peut contenir une saisie jamais envoyée (C2).
+            applyRemoteData(remoteData, context);
+            syncReady = true;
+            clearSyncChoice();
+            setSyncStatus('Séjour mis à jour depuis Firebase.', 'success');
         } else if (currentLocalSave && remoteJson !== localJson) {
             // Preserve the local draft and stop its timer until the user chooses
             // which version to keep. This is a guard, not an automatic merge.
@@ -1179,7 +1240,27 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             schedulePendingSave(latestLocalSave);
         }
         firstSnapshot = false;
-    }, error => {
+    };
+
+    const confirmMissingTripOnServer = async checkedCount => {
+        let serverSnapshot;
+        try {
+            serverSnapshot = await firestoreSdk.getDocFromServer(context.tripRef);
+        } catch (error) {
+            if (!isCurrentSyncContext(context) || snapshotCount !== checkedCount) return;
+            // Serveur injoignable : on attend le retour de la connexion (retryPendingSaveOnReconnect).
+            showSyncChoice('Hors connexion : impossible de vérifier ce séjour en ligne. Tes données restent sur cet appareil.', false);
+            setSyncStatus('Hors connexion · séjour affiché depuis cet appareil.', 'pending');
+            console.warn('Vérification du séjour auprès de Firebase impossible :', error);
+            return;
+        }
+        if (!isCurrentSyncContext(context) || snapshotCount !== checkedCount) return;
+        // Absence confirmée par le serveur : traitée comme un instantané du serveur. Un document présent est livré
+        // par l'écoute elle-même, juste avant cette réponse.
+        if (!serverSnapshot.exists()) handleTripSnapshot(serverSnapshot);
+    };
+
+    stopTripListener = firestoreSdk.onSnapshot(context.tripRef, handleTripSnapshot, error => {
         if (!isCurrentSyncContext(context)) return;
         syncReady = false;
         const permissionDenied = error?.code === 'permission-denied';
@@ -1217,6 +1298,11 @@ function applyRemoteData(data, context = activeSyncContext) {
 async function uploadLocalData() {
     const context = activeSyncContext;
     if (!context || !isCurrentSyncContext(context)) return;
+    if (missingFromCache) {
+        // Le serveur n'a pas pu être consulté : un envoi maintenant pourrait écraser la version en ligne.
+        setSyncStatus('Hors connexion : impossible de vérifier ce séjour en ligne. Rien n’est envoyé pour l’instant.', 'pending');
+        return;
+    }
     if (appDataContextKey !== context.key) {
         if (pendingCloudData || !window.confirm('Les données affichées proviennent d’un autre séjour. Les copier pour initialiser le séjour sélectionné ?')) {
             return setStatus('Aucune donnée n’a été transférée vers ce séjour.', 'ready');
@@ -1227,9 +1313,10 @@ async function uploadLocalData() {
     const button = document.getElementById('cloud-upload-local');
     if (button) button.disabled = true;
     setSyncStatus('Sauvegarde du séjour sur Firebase…', 'saving');
+    let sentJson = null;
     try {
         const data = JSON.parse(JSON.stringify(window.appData));
-        const sentJson = stableJson(data);
+        sentJson = stableJson(data);
         const written = await enqueueCloudWrite(context, data, () => isCurrentSyncContext(context));
         if (!written) return;
         if (!isCurrentSyncContext(context)) return;
@@ -1270,11 +1357,14 @@ async function uploadLocalData() {
             if (isCurrentSyncContext(context)) loadTripMembers(context);
         }
     } catch (error) {
+        // Refus définitif : la version envoyée ne repartira pas toute seule (même après un aller-retour, D1).
+        const queued = pendingCloudSaves.get(context.key);
+        if (PERMANENT_WRITE_ERRORS.has(error?.code) && queued && sentJson && stableJson(queued.data) === sentJson) queued.refused = true;
+        console.error('Erreur de sauvegarde Firebase :', error);
         if (!isCurrentSyncContext(context)) return;
         setSyncStatus(error?.code === 'permission-denied'
-            ? 'Firebase refuse l’accès : publie firestore.rules sur le projet getready-77e40.'
+            ? 'Firebase a refusé tes modifications. Elles sont gardées sur cet appareil.'
             : 'La sauvegarde a échoué. Vérifie ta connexion et réessaie.', 'error');
-        console.error('Erreur de sauvegarde Firebase :', error);
     } finally {
         if (button) button.disabled = false;
     }
@@ -1308,7 +1398,8 @@ function loadRemoteData() {
     remoteVersionChoices.set(context.key, choice);
     // Sans écriture locale en vol, le serveur a la version choisie : elle redevient la version connue.
     if (!choice.needsPersistence) lastKnownServerJson.set(context.key, choice.dataJson);
-    if (!applyRemoteData(selectedData, context)) return;
+    // Une copie : l'objet réécrit par persistRemoteChoice ne doit pas être modifié par les saisies suivantes.
+    if (!applyRemoteData(JSON.parse(JSON.stringify(selectedData)), context)) return;
     pendingCloudData = null;
     syncReady = true;
     clearSyncChoice();
@@ -1397,7 +1488,7 @@ window.saveToCloud = function (data) {
         sending: false,
         // Saisie rattachée au séjour précédent pendant le chargement d'un autre séjour (l'écran ne montrait
         // pas ce séjour-là) : elle ne repartira jamais sans le choix de l'utilisateur.
-        foreignContext: context !== activeContext
+        foreignContext: context !== activeContext || !!pendingCloudSaves.get(context.key)?.foreignContext
     };
     const previous = pendingCloudSaves.get(context.key);
     if (previous?.timer) clearTimeout(previous.timer);

@@ -32,6 +32,8 @@ return {
     handleUserState(user) { return handleUserState(user); },
     loadRemoteData() { return loadRemoteData(); },
     uploadLocalData() { return uploadLocalData(); },
+    // Changement de séjour, comme le menu « Séjour » du panneau compte.
+    changeActiveTrip(ownerUid, tripId) { return changeActiveTrip({ target: { value: JSON.stringify([ownerUid, tripId]) } }); },
     getState() {
         return {
             activeUserUid: activeUser?.uid ?? null,
@@ -49,6 +51,14 @@ return {
         };
     }
 };`;
+
+// Cache du SDK : par défaut, le paquet 13.4.0 garde les documents (LRU) et livre au retour une copie périmée, ce qui
+// masque des défauts. GETREADY_FIRESTORE_GC=eager les oublie dès qu'ils ne sont plus écoutés, comme le cache mémoire
+// par défaut de certaines versions du SDK (npm run test:emulator:eager). Les deux réglages doivent passer.
+export const CACHE_MODE = process.env.GETREADY_FIRESTORE_GC === 'eager' ? 'eager' : 'lru';
+const FIRESTORE_SETTINGS = CACHE_MODE === 'eager'
+    ? { localCache: firestore.memoryLocalCache({ garbageCollector: firestore.memoryEagerGarbageCollector() }) }
+    : undefined;
 
 let createAppInstance = null;
 
@@ -329,7 +339,7 @@ export async function createDevice(testEnv, { name, user, appData, storage: save
         }
     };
 
-    const db = testEnv.authenticatedContext(user.uid, { email: user.email }).firestore();
+    const db = testEnv.authenticatedContext(user.uid, { email: user.email }).firestore(FIRESTORE_SETTINGS);
     const app = createApp(window, document, localStorage, CustomEvent, deviceConsole);
     app.configure(sdk, db);
 
