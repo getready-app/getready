@@ -16,6 +16,7 @@ globalThis.__syncTestHooks = {
     async handleUserState(user) { return handleUserState(user); },
     async changeActiveTrip(ownerUid, tripId = 'legacy') { return changeActiveTrip({ target: { value: tripId === 'legacy' ? ownerUid : JSON.stringify([ownerUid, tripId]) } }); },
     loadRemoteData() { return loadRemoteData(); },
+    async uploadLocalData() { return uploadLocalData(); },
     async loadMembers() { return loadTripMembers(); },
     async createTrip() { return createPersonalTrip(); },
     async removeMember(uid) { return removeTripMember(uid); },
@@ -720,12 +721,11 @@ test('les outils de partage déplacés dans « Partager le séjour » restent br
     assert.match(body, /inPanels\('#cloud-create-invite'\)\.addEventListener\('click', createInvite\)/);
 });
 
-// ——— Lot 0.5 · reproductions de l’audit du 06/12/2026 (C2, M11) ———
-// Ces tests décrivent le comportement attendu. Ceux marqués « expectFailure » échouent aujourd’hui sur
-// l’assertion visée par « match », ce qui compte comme une réussite : ils prouvent que le problème existe.
-// Un échec pour une autre raison, ou un test qui se met à passer, rend la suite rouge. L’étape 2 du lot 0.5
-// doit les faire passer ; on retire alors « expectFailure » dans le même commit que la correction.
-// Les garde-fous, sans option, passent déjà et doivent continuer à passer après la correction.
+// ——— Lot 0.5 · C2 et M11 (audit du 06/12/2026) ———
+// Ces tests ont d’abord reproduit les bugs (marqués « expectFailure » à l’étape 1 du lot 0.5), puis sont
+// passés au vert avec la correction de l’étape 2 : ce sont désormais des tests de non-régression ordinaires.
+// Les garde-fous empêchent une correction qui perdrait la version d’un autre membre ou renverrait en boucle
+// une modification refusée.
 // La séquence d’instantanés imite le vrai SDK. Refus, vérifié dans l’émulateur
 // (tests/emulator/firestore-sdk-echo.test.mjs) : écho local, promesse rejetée, retour à la version du serveur.
 // Écriture acceptée : écho local, promesse résolue, puis instantané confirmé par le serveur.
@@ -774,12 +774,7 @@ function editLikeApp(harness, data) {
     return harness.__syncTestHooks.latestTimer();
 }
 
-test('C2 — une écriture refusée par Firebase ne fait pas disparaître la modification', {
-    expectFailure: {
-        label: 'C2 reproduit (audit du 06/12/2026) : à corriger à l’étape 2 du lot 0.5',
-        match: /l’écho local ne règle pas le brouillon/
-    }
-}, async () => {
+test('C2 — une écriture refusée par Firebase ne fait pas disparaître la modification', async () => {
     const h = await makeHarness();
     h.window.appData = { tripTitle: 'Version enregistrée' };
     await connectAndReady(h, USER_A);
@@ -819,12 +814,7 @@ test('C2 — une écriture refusée par Firebase ne fait pas disparaître la mod
     assert.equal(h.__syncTestHooks.getState().pendingCloudData, null, 'aucun faux choix « Deux versions… » après un refus');
 });
 
-test('C2 — un refus est signalé même si une nouvelle saisie a été tapée entre-temps', {
-    expectFailure: {
-        label: 'C2 reproduit (audit du 06/12/2026) : à corriger à l’étape 2 du lot 0.5',
-        match: /le refus de la saisie 1 est signalé/
-    }
-}, async () => {
+test('C2 — un refus est signalé même si une nouvelle saisie a été tapée entre-temps', async () => {
     const h = await makeHarness();
     h.window.appData = { tripTitle: 'Version enregistrée' };
     await connectAndReady(h, USER_A);
@@ -887,12 +877,7 @@ test('C2 — après un refus, si l’annulation porte la version d’un autre me
     assert.equal(h.__writes.length, 1, 'aucune écriture n’écrase la version de l’autre membre');
 });
 
-test('C2 — refus sans nouvelle saisie : si l’annulation porte la version d’un autre membre, le conflit est proposé', {
-    expectFailure: {
-        label: 'C2 reproduit (audit du 06/12/2026) : à corriger à l’étape 2 du lot 0.5',
-        match: /la modification refusée reste affichée face à la version de l’autre membre/
-    }
-}, async () => {
+test('C2 — refus sans nouvelle saisie : si l’annulation porte la version d’un autre membre, le conflit est proposé', async () => {
     const h = await makeHarness();
     h.window.appData = { tripTitle: 'Version enregistrée' };
     await connectAndReady(h, USER_A);
@@ -944,12 +929,7 @@ test('C2 — si le délai de 350 ms expire avant le refus, la modification refus
     assert.equal(h.__writes.length, 1, 'la modification refusée n’est envoyée qu’une fois');
 });
 
-test('M11 — après la reprise d’un brouillon, la modification d’un autre membre ne crée pas de faux conflit', {
-    expectFailure: {
-        label: 'M11 reproduit (audit du 06/12/2026) : à corriger à l’étape 2 du lot 0.5',
-        match: /la modification de l’autre membre est appliquée/
-    }
-}, async () => {
+test('M11 — après la reprise d’un brouillon, la modification d’un autre membre ne crée pas de faux conflit', async () => {
     // 1) Cas réel : la modification a été envoyée et enregistrée par le serveur, mais l’onglet a été fermé
     //    avant la confirmation. Son journal est donc resté « pending » (l’envoi lui-même n’est pas simulé).
     const first = await makeHarness();
@@ -975,12 +955,7 @@ test('M11 — après la reprise d’un brouillon, la modification d’un autre m
     assert.equal(second.__syncTestHooks.getState().pendingCloudData, null, 'aucun choix « Deux versions… » n’est demandé');
 });
 
-test('M11 — après « Charger le séjour depuis le cloud » au redémarrage, la modification d’un autre membre est appliquée', {
-    expectFailure: {
-        label: 'M11 reproduit (audit du 06/12/2026) : à corriger à l’étape 2 du lot 0.5',
-        match: /après le choix du cloud, la modification de l’autre membre est appliquée/
-    }
-}, async () => {
+test('M11 — après « Charger le séjour depuis le cloud » au redémarrage, la modification d’un autre membre est appliquée', async () => {
     // 1) Une modification reste en brouillon (journal « pending ») quand l’onglet est fermé.
     const first = await makeHarness();
     first.window.appData = { tripTitle: 'Version enregistrée' };
@@ -1008,12 +983,7 @@ test('M11 — après « Charger le séjour depuis le cloud » au redémarrage, l
     assert.equal(second.__syncTestHooks.getState().syncReady, true, 'la synchronisation reste active');
 });
 
-test('M11 — pendant une saisie rapide, la confirmation de l’écriture précédente ne crée pas de faux conflit', {
-    expectFailure: {
-        label: 'M11 reproduit (audit du 06/12/2026) : à corriger à l’étape 2 du lot 0.5',
-        match: /la synchronisation n’est pas bloquée/
-    }
-}, async () => {
+test('M11 — pendant une saisie rapide, la confirmation de l’écriture précédente ne crée pas de faux conflit', async () => {
     const h = await makeHarness();
     h.window.appData = { tripTitle: 'Version enregistrée' };
     await connectAndReady(h, USER_A);
@@ -1063,12 +1033,7 @@ test('M11 — pendant une saisie rapide, la confirmation de l’écriture préc�
     assert.equal(syncStates(h).at(-1), 'success', 'l’appli annonce « synchronisé » une fois la saisie 2 confirmée');
 });
 
-test('M11 — la saisie 2 part avant la confirmation de la saisie 1 (réseau lent, retour du réseau) : aucun faux conflit', {
-    expectFailure: {
-        label: 'M11 reproduit (audit du 06/12/2026) : à corriger à l’étape 2 du lot 0.5',
-        match: /aucun choix « Deux versions… », même bref/
-    }
-}, async () => {
+test('M11 — la saisie 2 part avant la confirmation de la saisie 1 (réseau lent, retour du réseau) : aucun faux conflit', async () => {
     const h = await makeHarness();
     h.window.appData = { tripTitle: 'Version enregistrée' };
     await connectAndReady(h, USER_A);
@@ -1138,4 +1103,36 @@ test('M11 — un vrai changement d’un autre membre juste après la confirmatio
     await flushMicrotasks();
     assert.equal(h.__writes.length, 1, 'la saisie 2 n’écrase pas la version de l’autre membre');
     assert.equal(h.__syncTestHooks.getCloudData('user-a').data.tripTitle, fromOtherMember.tripTitle, 'le serveur garde la version de l’autre membre');
+});
+
+// ——— Lot 0.5 · M13 : « Sauvegarder ce séjour sur Firebase » ———
+// Les règles refusent de réécrire la fiche owner (mise à jour) : uploadLocalData() ne doit la créer que si elle
+// manque, sinon l’appli affichait « Firebase refuse l’accès » alors que le séjour était bien enregistré.
+async function harnessWithLocalTripOnly(cloudDocuments) {
+    const h = await makeHarness({ cloudDocuments });
+    await h.__syncTestHooks.handleUserState(USER_A);
+    h.__syncTestHooks.emitSnapshot('user-a', null, false); // aucun séjour en ligne : « séjour encore local »
+    h.window.appData = { tripTitle: 'Séjour encore local' };
+    return h;
+}
+
+test('M13 — l’envoi du séjour ne réécrit pas la fiche owner existante', async () => {
+    const memberPath = 'userTrips/user-a/members/user-a';
+    const h = await harnessWithLocalTripOnly(new Map([[memberPath, { uid: 'user-a', ownerUid: 'user-a', role: 'owner' }]]));
+
+    await h.__syncTestHooks.uploadLocalData();
+
+    assert.deepEqual(h.__writes.map(write => write.ref.path), ['userTrips/user-a'], 'seul le séjour est écrit');
+    assert.equal(syncStates(h).at(-1), 'success', 'aucun faux message de refus');
+    assert.equal(h.__syncTestHooks.getState().syncReady, true);
+});
+
+test('M13 — l’envoi du séjour crée la fiche owner quand elle manque', async () => {
+    const h = await harnessWithLocalTripOnly(new Map());
+
+    await h.__syncTestHooks.uploadLocalData();
+
+    assert.deepEqual(h.__writes.map(write => write.ref.path), ['userTrips/user-a', 'userTrips/user-a/members/user-a']);
+    assert.equal(h.__writes[1].data.role, 'owner');
+    assert.equal(syncStates(h).at(-1), 'success');
 });
