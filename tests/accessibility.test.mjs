@@ -69,3 +69,8 @@ test('écran d’attente d’un séjour : message lisible et voile sur les pages
     assert.match(epureCss, /#main-content\.is-trip-waiting::after \{\s*content: ""; position: fixed; inset: 0; z-index: 30; pointer-events: none;/);
     assert.match(epureCss, /body\[data-page="settings"\] #main-content\.is-trip-waiting::after \{ display: none; \}/);
 });
+
+test('itinéraire sur téléphone : le texte de l’activité récupère la place de la tuile décorative', () => {
+    assert.match(epureCss, /@media \(max-width: 480px\) \{\s*#page-programme \.itinerary-activity-main \{ grid-template-columns: 44px 14px minmax\(0, 1fr\); gap: 0 10px; \}\s*#page-programme \.itinerary-activity-tile \{ display: none; \}/);
+    assert.match(app, /<span class="itinerary-activity-tile" aria-hidden="true"><i class="fa-solid fa-location-dot"><\/i><\/span>/, 'la tuile reste purement décorative');
+});
