@@ -38,6 +38,9 @@ let lastKnownServerJson = new Map();
 // Le séjour actif est absent du cache de cet appareil et le serveur n'a pas encore confirmé cette absence (hors
 // ligne, ou vérification en cours) : rien n'est proposé à l'envoi. Au retour de la connexion, l'écoute est relancée.
 let missingFromCache = false;
+// L'écran montre le séjour vide affiché en attendant un séjour (D2) : il n'appartient à aucun séjour et ne doit jamais
+// être pris pour les données locales d'un autre séjour.
+let placeholderOnScreen = false;
 // Refus définitifs du serveur : réessayer la même version donnerait le même refus.
 const PERMANENT_WRITE_ERRORS = new Set(['permission-denied', 'invalid-argument', 'failed-precondition', 'out-of-range', 'unauthenticated']);
 let remoteVersionChoices = new Map();
@@ -1059,7 +1062,7 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
         if (localTripData) {
             applyRemoteData(localTripData, context);
             restoredFromCache = true;
-        } else if (appDataContextKey === null && !localStorage.getItem('getready_local_data_context')) {
+        } else if (appDataContextKey === null && !placeholderOnScreen && !localStorage.getItem('getready_local_data_context')) {
             // On the first authenticated session, existing local data is the
             // user's candidate for this trip. Later trip changes are never treated
             // as belonging to the newly selected trip automatically.
@@ -1067,12 +1070,14 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             appDataSyncContext = context;
         } else if (appDataContextKey !== context.key) {
             if (window.resetAppDataForSyncContext) window.resetAppDataForSyncContext();
+            placeholderOnScreen = true;
             // L'écran vide affiché en attendant ce séjour n'appartient à aucun séjour : une saisie faite dessus
             // ne doit jamais remplacer le brouillon non envoyé du séjour précédent (D2).
             appDataContextKey = null;
             appDataSyncContext = null;
         }
     }
+    setTripScreenState(appDataContextKey === null ? 'loading' : null);
 
     // Nombre d'instantanés reçus par cette écoute : la réponse d'une vérification auprès du serveur n'est utilisée
     // que si aucun instantané plus récent n'est arrivé entre-temps.
@@ -1108,6 +1113,7 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             lastSnapshotMissing = true;
             pendingCloudData = null;
             const isDataForTrip = appDataContextKey === context.key;
+            setTripScreenState(isDataForTrip ? null : 'empty');
             showSyncChoice(isDataForTrip
                 ? 'Aucun séjour n’est encore sauvegardé ici. Tu peux envoyer celui de cet appareil.'
                 : 'Ce séjour ne contient pas encore de données. Les données affichées appartiennent à un autre séjour.', false);
@@ -1250,6 +1256,7 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
         } catch (error) {
             if (!isCurrentSyncContext(context) || snapshotCount !== checkedCount) return;
             // Serveur injoignable : on attend le retour de la connexion (retryPendingSaveOnReconnect).
+            if (appDataContextKey === null) setTripScreenState('offline');
             showSyncChoice('Hors connexion : impossible de vérifier ce séjour en ligne. Tes données restent sur cet appareil.', false);
             setSyncStatus('Hors connexion · séjour affiché depuis cet appareil.', 'pending');
             console.warn('Vérification du séjour auprès de Firebase impossible :', error);
@@ -1264,12 +1271,43 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
     stopTripListener = firestoreSdk.onSnapshot(context.tripRef, handleTripSnapshot, error => {
         if (!isCurrentSyncContext(context)) return;
         syncReady = false;
+        if (appDataContextKey === null) setTripScreenState('error');
         const permissionDenied = error?.code === 'permission-denied';
         setSyncStatus(permissionDenied
             ? 'Firebase refuse l’accès : les règles firestore.rules doivent être publiées sur le projet getready-77e40.'
             : 'Impossible de lire Firestore. Vérifie la connexion et les règles de la base.', 'error');
         console.error('Erreur Firestore GetReady :', error);
     });
+}
+
+// Pages qui montrent les données du séjour (Réglages reste utilisable) et boutons qui ajoutent au séjour.
+const TRIP_PAGE_IDS = ['page-accueil', 'page-programme', 'page-checklist', 'page-budget', 'page-infos'];
+const TRIP_SCREEN_LABELS = {
+    loading: 'Chargement du séjour…',
+    empty: 'Ce séjour est vide. Tu peux l’initialiser depuis Réglages ou choisir un autre séjour.',
+    offline: 'Hors connexion : ce séjour n’est pas encore sur cet appareil.',
+    error: 'Impossible de charger ce séjour pour l’instant.'
+};
+
+// Écran d'attente (D2) : pendant le chargement d'un séjour dont l'appareil n'a aucune copie, l'écran vide n'appartient
+// à aucun séjour. Il est atténué, annoncé comme occupé et rendu inerte : aucune saisie ne peut s'y perdre.
+function setTripScreenState(state) {
+    const waiting = state !== null;
+    for (const id of TRIP_PAGE_IDS) {
+        const page = document.getElementById(id);
+        if (page) page.inert = waiting;
+    }
+    (document.querySelectorAll?.('.app-topbar-add, .app-topbar-edit') || []).forEach(button => { button.inert = waiting; });
+    const main = document.getElementById('main-content');
+    if (!main) return;
+    main.classList?.toggle('is-trip-waiting', waiting);
+    if (waiting) {
+        main.setAttribute?.('aria-busy', state === 'loading' ? 'true' : 'false');
+        main.dataset.tripScreen = TRIP_SCREEN_LABELS[state];
+    } else {
+        main.removeAttribute?.('aria-busy');
+        delete main.dataset.tripScreen;
+    }
 }
 
 function applyRemoteData(data, context = activeSyncContext) {
@@ -1289,6 +1327,8 @@ function applyRemoteData(data, context = activeSyncContext) {
             localStorage.setItem(localTripDataStorageKey(context), serialized);
             localStorage.setItem('getready_local_data_context', context.key);
             updateTripSelectTitle(context, window.appData?.tripTitle);
+            placeholderOnScreen = false;
+            setTripScreenState(null);
         }
     } finally {
         applyingCloudData = false;
@@ -1334,6 +1374,8 @@ async function uploadLocalData() {
         syncReady = true;
         appDataContextKey = context.key;
         appDataSyncContext = context;
+        placeholderOnScreen = false;
+        setTripScreenState(null);
         const queued = pendingCloudSaves.get(context.key);
         if (queued && stableJson(queued.data) === sentJson) clearPendingSave(queued);
         clearSyncChoice();

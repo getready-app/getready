@@ -7,7 +7,7 @@
 //    touche pas, laissé au réseau normal.
 // CACHE_VERSION doit être incrémenté à chaque modification de ce fichier pour
 // forcer le nettoyage de l'ancien cache.
-const CACHE_VERSION = 'v167';
+const CACHE_VERSION = 'v168';
 const CACHE_NAME = `cap-commun-cache-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
@@ -38,7 +38,9 @@ const PRECACHE_URLS = [
 self.addEventListener('install', event => {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then(cache => cache.addAll(PRECACHE_URLS))
+            // cache: 'reload' : chaque fichier vient du réseau, jamais d'une ancienne copie du cache HTTP du
+            // navigateur (sinon une nouvelle version pouvait garder d'anciens styles ou scripts).
+            .then(cache => cache.addAll(PRECACHE_URLS.map(url => new Request(url, { cache: 'reload' }))))
             .then(() => self.skipWaiting())
     );
 });
@@ -64,8 +66,11 @@ self.addEventListener('fetch', event => {
         event.respondWith(
             fetch(req)
                 .then(res => {
-                    const clone = res.clone();
-                    caches.open(CACHE_NAME).then(cache => cache.put(req, clone));
+                    // Seules les réponses réussies sont gardées (une page d'erreur ne remplace jamais la coquille, M6).
+                    if (res.ok) {
+                        const clone = res.clone();
+                        caches.open(CACHE_NAME).then(cache => cache.put(req, clone));
+                    }
                     return res;
                 })
                 .catch(() => caches.match(req).then(cached => cached || caches.match('./index.html')))
@@ -75,8 +80,10 @@ self.addEventListener('fetch', event => {
 
     event.respondWith(
         caches.match(req).then(cached => cached || fetch(req).then(res => {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(req, clone));
+            if (res.ok) {
+                const clone = res.clone();
+                caches.open(CACHE_NAME).then(cache => cache.put(req, clone));
+            }
             return res;
         }))
     );
