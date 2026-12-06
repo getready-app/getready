@@ -28,7 +28,7 @@ Architecture cible : `docs/decisions/0001-architecture.md`.
 - **Commandes** : tu les lances toi-même dans ton terminal intégré. N'utilise pas l'utilisation de l'ordinateur pour piloter le Terminal ou VS Code.
 - **Vérifier le site** : navigateur intégré de Codex sur `http://localhost:8000`, ou Playwright (serveur MCP s'il est configuré, puis tests Playwright du dépôt à partir du lot 1a).
 - **Console Firebase** (ouverte dans le navigateur de Mohamed) : voir le garde-fou n° 2.
-- **GitHub** : Mohamed transfère lui-même le travail sur GitHub. Tu n'y touches jamais.
+- **GitHub** : Mohamed transfère lui-même le travail sur GitHub. Tu n'y touches jamais. Transfert en pause depuis le 06/12/2026 (sa décision).
 - **Mémoire** : elle est dans le dépôt (ce fichier, `docs/JOURNAL.md`, `docs/FEUILLE-DE-ROUTE.md`). Ne jamais travailler en même temps avec deux outils sur la même branche.
 
 ## Rituel de session
@@ -54,7 +54,9 @@ Site statique, HTML + CSS + JavaScript natif en modules ES, **sans build ni dép
 | `css/epure-force.css` | Uniquement des `!important` pour battre l'ancien CSS |
 | `css/styles.css`, `css/getready-shell.css` | Ancien CSS (couche `legacy`), à supprimer au lot 1 |
 | `firestore.rules`, `firebase.json`, `.firebaserc` | Règles Firestore (projet `getready-77e40`) |
-| `tests/*.test.mjs` | 19 fichiers, 180 tests `node:test` qui découpent `app.js` par son texte |
+| `package.json` | Outils de **test** seulement (depuis le lot 0.5) : `firebase`, `@firebase/rules-unit-testing`. Le site n'en charge rien |
+| `tests/*.test.mjs` | 19 fichiers `node:test` (simulations sans réseau, découpent `app.js` par son texte) : 190 tests, dont 7 « échecs attendus » (C2, M11) |
+| `tests/emulator/*.test.mjs` | Règles Firestore et contrat du SDK testés dans l'émulateur (projets `demo-*`) : 49 tests, dont 4 « échecs attendus » (E6, M12) |
 
 Données : un séjour = un objet JSON `appData` (`tripTitle`, `tripStart`/`tripEnd` en ISO, `tripType`, `tripGroup`, `budgetCurrency`, `budgetPeople`, `programme[].jours` et `activites[].date` en texte court « 23 déc. » **sans année**, `checklist`, `checklistsJour`, `budget`, `billets`, `infos`, `vols`, `transports`, `preferences`).
 Stockage local : `voyage_data`, `voyage_japon_data` (copie ancienne version), `getready_local_trip_data_*`, `getready_local_data_context`, `getready_pending_cloud_save_*` (brouillons non synchronisés), `getready_cloud_save_archive_*`, `getready_active_trip_{uid}`, `voyage_currency_rates`, `getready_sidebar_collapsed`, démos `cap_commun_demo_newyork_v1`, `cap_commun_demo_lisbonne_v2` (et ancien `cap_commun_demo_lisbonne`). Toute migration doit couvrir aussi les brouillons.
@@ -64,9 +66,15 @@ Firestore : `userTrips/{ownerUid}` (séjour historique), `userTrips/{ownerUid}/t
 
 ```bash
 python3 -m http.server 8000          # lancer, puis http://localhost:8000/?demo=newyork
-node --test tests/*.test.mjs         # tests (180). Attention : « node --test tests/ » échoue avec Node 22+
+npm test                             # = node --test tests/*.test.mjs (« node --test tests/ » échoue avec Node 22+)
+npm run test:emulator                # tests à l'émulateur Firestore (démarre, teste, arrête ; ~6 s)
 git status && git log -5             # état du dépôt
 ```
+
+Tests à l'émulateur, prérequis : Node ≥ 24.14 ; `npm ci` une fois (installe exactement `package-lock.json`) ; Java ≥ 21 (`java -version` ; JRE Temurin dans `~/Library/Java/JavaVirtualMachines`) ; firebase-tools 15.37.0 (Homebrew `firebase-cli`, qui télécharge l'émulateur 1.22.0, 137 Mo, au premier lancement ; `brew pin firebase-cli` évite une mise à jour surprise) ; ports libres 8080, 4400, 4500, 9150 (et 4000 avec `npm run emulator`).
+- Rien ne sort de la machine : `@firebase/rules-unit-testing` ne parle qu'à l'émulateur, avec des projets `demo-*`. Mais `npm run emulator` ne redirige **pas** le site local, qui parle toujours au vrai projet.
+- Un test `expectFailure` reproduit un bug connu : il « échoue comme prévu » et la suite reste verte. Quand la correction le fait passer, la suite devient rouge : retirer le marqueur dans le même commit que la correction. Fin d'étape = `fail 0` et plus aucun `EXPECTED FAILURE` pour les bugs corrigés.
+- Ne jamais lancer `npm audit fix --force` : les 5 alertes viennent de `@grpc/grpc-js` côté serveur (sans risque pour nos tests en local) et la commande rétrograderait `firebase` et casserait les tests.
 
 Vérifier : parcours réels, 375 / 768 / 1366 px, clair et sombre, les deux démos, aucune erreur console, aucun débordement horizontal de 320 à 1920 px ; axe et Lighthouse mobile quand c'est pertinent.
 Astuce : naviguer avec `document.querySelector('.nav-item[data-tab="budget"]').click()` ; ouvrir une fenêtre via un bouton `data-action="openModal"`.
@@ -86,7 +94,7 @@ Le port 8000 est une origine autorisée par le Worker de vols : garde-le.
 
 1. **Aucune perte de données.** Migrations rétrocompatibles, testées sur données réalistes, réversibles ; garder les anciennes valeurs jusqu'à confirmation.
 2. **Git, GitHub et consoles.**
-   - Une branche par lot (`lot-0-5-correctifs`, `lot-1a-outillage`…), commits **locaux** fréquents et clairs. Jamais de push, de merge dans `main`, ni de déploiement : Mohamed transfère lui-même sur GitHub.
+   - Une branche par lot (`lot-0-5-correctifs`, `lot-1a-outillage`…), commits **locaux** fréquents et clairs. Jamais de push, de merge dans `main`, ni de déploiement : Mohamed transfère lui-même sur GitHub. **Décision du 06/12/2026 : il ne veut pas transférer sur GitHub pour l'instant** ; ne le propose pas. Le site en ligne reste donc la version du 26/11 (`main` = `8b1c543`) : toute règle Firestore publiée doit rester compatible avec elle.
    - **Console Firebase** : tu peux la consulter (règles publiées, index, état). Tu ne la modifies que pour une action écrite dans le plan du lot ou dans `docs/A-ACTIVER-PLUS-TARD.md`, après les tests prévus (émulateur pour les règles), et après avoir décrit l'action exacte à Mohamed et reçu son « oui » dans la conversation, **à chaque fois**. Jamais : supprimer des données, des utilisateurs ou des collections, changer l'offre ou la facturation, modifier les réglages du projet ou de l'authentification hors plan.
    - Pas de connexion à sa place : s'il faut se connecter (Firebase, Cloudflare, Google), c'est Mohamed qui le fait.
    - Cloudflare et GitHub : aucune action dans leurs consoles ; prépare les commandes et les étapes.
@@ -126,5 +134,7 @@ Demande l'accord de Mohamed pour : le plan d'architecture, un changement d'hébe
 ## État actuel
 
 - Lot 0 terminé ; **0001 acceptée le 06/12/2026** (option A ; bascule GitHub Actions à décider par Mohamed à la fin du lot 1a ; Font Awesome gardé ; présence de séjours d'autres personnes dans Firestore inconnue).
-- Lot en cours : **0.5 — correctifs urgents** (données, règles, hors ligne) sur `lot-0-5-correctifs`, puis lot 1.
+- Lot en cours : **0.5 — correctifs urgents** sur `lot-0-5-correctifs`. Étape 1 faite (émulateur + tests de reproduction marqués `expectFailure`) ; prochaine : **étape 2, corriger C2 et M11** (voir le haut du journal).
+- Point 0 (console Firebase) fait le 06/12/2026 : exemption d'index créée ; règles publiées = version du 14/11 (sans les séjours multiples) ; **ne pas publier avant l'étape 4**.
+- Le séjour « Lisbonne entre copines 🌞 » affiché sur le site publié dans le navigateur de Mohamed est l'ancienne démo enregistrée comme vrai séjour (M14, journal du 06/12) : ne jamais l'envoyer en ligne sans son accord.
 - Problèmes ouverts les plus graves : C1, C2, E5, E6, E7 (journal du 06/12/2026).

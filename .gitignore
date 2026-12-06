@@ -9,3 +9,6 @@ node_modules/
 # Cloudflare Wrangler
 flight-api/.wrangler/
 **/.dev.vars
+
+# Réglages locaux des agents (Claude Code, etc.) : jamais sur GitHub
+.claude/
