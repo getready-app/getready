@@ -24,7 +24,7 @@ Architecture cible : `docs/decisions/0001-architecture.md`.
 
 ## Outils et environnement
 
-- **Outil principal : Codex** (appli de bureau sur le Mac de Mohamed), en mode **Local** sur le dossier `~/Documents/YnovCampus/ProjetBTS/GetReady` (pas de worktree ni de cloud : Mohamed suit les changements dans VS Code ouvert sur ce dossier).
+- **Outil principal : Codex** (appli de bureau sur le Mac de Mohamed), en mode **Local** sur le dossier `~/Documents/Moi/ProjetBTS/GetReady` (déplacé par Mohamed, constaté le 14/12/2026 ; avant : `~/Documents/YnovCampus/ProjetBTS/`). `~/Documents/GetReady 2.0` est **un autre projet** : ne pas l'ouvrir ni s'en servir (pas de worktree ni de cloud : Mohamed suit les changements dans VS Code ouvert sur ce dossier).
 - **Commandes** : tu les lances toi-même dans ton terminal intégré. N'utilise pas l'utilisation de l'ordinateur pour piloter le Terminal ou VS Code.
 - **Vérifier le site** : navigateur intégré de Codex sur `http://localhost:8000`, ou Playwright (serveur MCP s'il est configuré, puis tests Playwright du dépôt à partir du lot 1a).
 - **Console Firebase** (ouverte dans le navigateur de Mohamed) : voir le garde-fou n° 2.
@@ -56,7 +56,7 @@ Site statique, HTML + CSS + JavaScript natif en modules ES, **sans build ni dép
 | `css/styles.css`, `css/getready-shell.css` | Ancien CSS (couche `legacy`), à supprimer au lot 1 |
 | `firestore.rules`, `firebase.json`, `.firebaserc` | Règles Firestore (projet `getready-77e40`) |
 | `package.json` | Outils de **test** seulement (depuis le lot 0.5) : `firebase`, `@firebase/rules-unit-testing`. Le site n'en charge rien |
-| `tests/*.test.mjs` | 22 fichiers `node:test` (simulations sans réseau, découpent `app.js` par son texte) : 255 tests, aucun « échec attendu » |
+| `tests/*.test.mjs` | 23 fichiers `node:test` (simulations sans réseau, découpent `app.js` par son texte) : 272 tests, aucun « échec attendu » |
 | `tests/emulator/*.test.mjs` | Dans l'émulateur (projets `demo-*`) : règles Firestore, contrat du SDK, synchronisation de bout en bout et scénarios des relectures (vrai `firebase-sync.js` + vrai SDK, harnais `tests/emulator/aides/harnais-sync.mjs`) : 70 tests, dont 5 « échecs attendus » (C1, E6 ×3, M12) |
 
 Données : un séjour = un objet JSON `appData` (`tripTitle`, `tripStart`/`tripEnd` en ISO, `tripType`, `tripGroup`, `budgetCurrency`, `budgetPeople`, `programme[].jours` et `activites[].date` en texte court « 23 déc. » **sans année**, `checklist`, `checklistsJour`, `budget`, `billets`, `infos`, `vols`, `transports`, `preferences`).
@@ -106,7 +106,7 @@ Le port 8000 est une origine autorisée par le Worker de vols : garde-le.
 5. **Budget 0 €** : services gratuits sans carte bancaire. Sinon : alternative gratuite ou interrupteur désactivé + `docs/A-ACTIVER-PLUS-TARD.md`.
 6. `firestore.rules`, la config Firebase et `flight-api/wrangler.toml` ne changent qu'avec des tests (émulateur) et l'accord de Mohamed. **Ne publie pas `firestore.rules` avant les tests du lot 0.5** (faille E6).
 7. Aucune fonctionnalité supprimée sans remplacement meilleur. Les démos marchent toujours ; une donnée de démo n'est jamais présentée comme réelle ; pas de faux zéro.
-8. Ne jamais toucher au dossier `GetReady-SAUVEGARDE`.
+8. Ne jamais toucher au dossier `GetReady-SAUVEGARDE` (introuvable sur le Mac le 14/12/2026 : ne pas compter dessus).
 9. Vie privée : rien de personnel dans les URL, pas de traceur publicitaire, mesure d'audience sans cookies ou avec consentement.
 
 Demande l'accord de Mohamed pour : le plan d'architecture, un changement d'hébergement ou de base de données, toute migration de données réelles, la suppression d'une fonctionnalité, toute dépense. Le reste : décider, documenter (`docs/decisions/`), avancer.
@@ -137,9 +137,9 @@ Demande l'accord de Mohamed pour : le plan d'architecture, un changement d'hébe
 ## État actuel
 
 - Lot 0 terminé ; **0001 acceptée le 06/12/2026** (option A ; bascule GitHub Actions à décider par Mohamed à la fin du lot 1a ; Font Awesome gardé ; présence de séjours d'autres personnes dans Firestore inconnue).
-- Lot en cours : **0.5 — correctifs urgents** sur `lot-0-5-correctifs`. Étapes 1 et 2 faites (émulateur ; C2, M11, M13 corrigés, puis les constats D1–D3 de la contre-relecture) ; prochaine : **étape 3, C1** (voir le haut du journal). Rien n'est en ligne : le site publié garde `8b1c543`.
+- Lot en cours : **0.5 — correctifs urgents** sur `lot-0-5-correctifs`. Étapes 1 et 2 faites (émulateur ; C2, M11, M13 corrigés, puis les constats D1–D3 de la contre-relecture) ; **M9 en cours** (fenêtres de l'appli, `js/dialogs.js`, commit `977a752` : restent émulateur, navigateur et relecture) ; ensuite : **étape 3, C1** (voir le haut du journal). Rien n'est en ligne : le site publié garde `8b1c543`.
 - Démo publique unique : **« Printemps au Japon »** (`?demo=japon`, fictive) ; les anciens liens New York et Lisbonne y mènent.
-- Design et UX (06/12/2026) : étiquettes et noms accessibles, écran d'attente pendant le chargement d'un séjour, itinéraire plus lisible sur téléphone ; icônes hors connexion (E1, Font Awesome dans `vendor/`) ; **3 propositions attendent le choix de Mohamed** (journal du 06/12, 3e session).
+- Design et UX (06/12/2026) : étiquettes et noms accessibles, écran d'attente pendant le chargement d'un séjour, itinéraire plus lisible sur téléphone ; icônes hors connexion (E1, Font Awesome dans `vendor/`) ; **2 propositions attendent le choix de Mohamed** (nom de l'accueil, vitesse sur téléphone).
 - Point 0 (console Firebase) fait le 06/12/2026 : exemption d'index créée ; règles publiées = version du 14/11 (sans les séjours multiples) ; **ne pas publier avant l'étape 4**.
 - M14 : dans le navigateur de Mohamed, l'ancienne démo « Lisbonne entre copines 🌞 » a été retirée et son voyage au Japon remis en ligne (06/12/2026, avec son accord). D'autres navigateurs peuvent encore garder cette ancienne démo comme vrai séjour : ne jamais l'envoyer en ligne.
 - Problèmes ouverts les plus graves : C1, E5 (règles à publier), E6, E7 (journal du 06/12/2026).

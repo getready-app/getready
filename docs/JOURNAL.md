@@ -5,6 +5,30 @@
 
 ---
 
+## 14/12/2026 — Projet déplacé, reprise reportée (aucun code modifié)
+
+**Branche :** `lot-0-5-correctifs`. **Outil :** Claude Code (appli de bureau Claude).
+
+- **Le dossier a changé de place** : `~/Documents/Moi/ProjetBTS/GetReady` (avant : `~/Documents/YnovCampus/ProjetBTS/`). Les chemins des entrées plus anciennes du journal sont donc périmés. La copie du voyage au Japon (`notre-voyage-au-japon-cap-commun.json`) est toujours à côté du projet.
+- **`~/Documents/GetReady 2.0` est un autre projet** (précision de Mohamed) : ne pas en tenir compte.
+- Vérifié après le déplacement : même commit qu'à la pause (`977a752`), aucun fichier modifié, `npm test` → 272 tests, 0 échec. Pas relancé : les tests à l'émulateur.
+- **`GetReady-SAUVEGARDE` est introuvable sur le Mac** (cherché par nom). Comme rien n'est envoyé sur GitHub, le travail depuis le 06/12 n'existe que dans ce dossier. Conseillé à Mohamed : le copier sur un disque externe ou une clé USB, et retrouver l'ancienne sauvegarde.
+- Autre copie vue, plus ancienne : `~/Music/test` (dépôt Git arrêté à `2cb9d57`, fin du lot 0) : pas une sauvegarde à jour.
+- Chemins et état corrigés dans `AGENTS.md` et `docs/MODE-EMPLOI-CODEX.md`.
+
+### PROCHAINE ÉTAPE
+
+**1. Finir M9** (fenêtres de l'appli ; détail dans l'entrée du 06/12, 3e session) :
+- `npm run test:emulator` et `npm run test:emulator:eager` (la synchronisation a changé) ;
+- vérification dans le navigateur, sur un port neuf : téléphone et ordinateur, clair et sombre, clavier (Échap, Entrée, focus), les fenêtres de la démo ;
+- relecture indépendante, corrections, puis commit final et case M9 cochée.
+
+**2. Étape 3 du lot 0.5 : C1** (transaction + champ `revision`, accord déjà donné), puis étape 4 (règles E6 + M12, publication par Mohamed), E7 et E2 (E1 est fait).
+
+En attente de Mohamed : nom de l'accueil et vitesse sur téléphone (design) ; transfert sur GitHub (en pause) ; sauvegarde à faire ; comptes d'autres personnes dans *Authentication* (avant le lot 1c).
+
+---
+
 ## 06/12/2026 (3e session) — Accord sur 0001, point 0 Firebase, lot 0.5 étapes 1 et 2, démo Japon, design et UX
 
 **Branches :** `lot-0-memoire-audit` (réponses aux questions), puis `lot-0-5-correctifs`. **Outil :** Claude Code (appli de bureau Claude) ; Codex était ouvert sur le Mac mais n'a pas travaillé sur le projet pendant la session.

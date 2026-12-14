@@ -4,9 +4,9 @@
 
 ## À faire une seule fois
 
-1. **Ouvrir le projet dans Codex.** Ajoute le dossier `~/Documents/YnovCampus/ProjetBTS/GetReady` comme projet et travaille en mode **Local** (pas Worktree, pas Cloud). Ainsi, chaque modification arrive directement dans ton dossier, et tu la vois dans VS Code.
+1. **Ouvrir le projet dans Codex.** Ajoute le dossier `~/Documents/Moi/ProjetBTS/GetReady` comme projet (il a changé de place en décembre 2026 : si Codex ouvre l'ancien, rajoute-le) et travaille en mode **Local** (pas Worktree, pas Cloud). Ainsi, chaque modification arrive directement dans ton dossier, et tu la vois dans VS Code.
 2. **Vérifier que Codex a lu les règles.** Demande-lui : « Quelles instructions de projet as-tu chargées ? ». Il doit citer `AGENTS.md`. Sinon, redémarre Codex depuis le dossier GetReady.
-3. **Navigateur pour vérifier le site.** Codex a un navigateur intégré : c'est lui qu'il utilise pour regarder le site en local (`http://localhost:8000/?demo=newyork`). Pour les vérifications sur plusieurs tailles d'écran, tu peux aussi lui demander : « Ajoute le serveur MCP Playwright (@playwright/mcp) à ma configuration Codex », puis redémarrer Codex (il faut Node.js ; Codex te dira s'il manque).
+3. **Navigateur pour vérifier le site.** Codex a un navigateur intégré : c'est lui qu'il utilise pour regarder le site en local (`http://localhost:8000/?demo=japon`). Pour les vérifications sur plusieurs tailles d'écran, tu peux aussi lui demander : « Ajoute le serveur MCP Playwright (@playwright/mcp) à ma configuration Codex », puis redémarrer Codex (il faut Node.js ; Codex te dira s'il manque).
 4. **Utilisation de l'ordinateur (pour la console Firebase).** Dans les réglages de Codex, rubrique *Computer Use*, installe le module, puis autorise *Enregistrement de l'écran* et *Accessibilité* dans les Réglages Système du Mac. Si l'option n'apparaît pas pour ton pays, pas grave : Codex te donnera les étapes Firebase et tu cliqueras toi-même.
 5. **Ce qui reste ouvert pendant qu'il travaille.**
    - La console Firebase dans ton navigateur, **déjà connectée** : Codex ne se connecte jamais à ta place.
