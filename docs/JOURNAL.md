@@ -15,6 +15,13 @@
 - **`GetReady-SAUVEGARDE` est introuvable sur le Mac** (cherché par nom). Comme rien n'est envoyé sur GitHub, le travail depuis le 06/12 n'existe que dans ce dossier. Conseillé à Mohamed : le copier sur un disque externe ou une clé USB, et retrouver l'ancienne sauvegarde.
 - Autre copie vue, plus ancienne : `~/Music/test` (dépôt Git arrêté à `2cb9d57`, fin du lot 0) : pas une sauvegarde à jour.
 - Chemins et état corrigés dans `AGENTS.md` et `docs/MODE-EMPLOI-CODEX.md`.
+- **Fiche de suivi BTS remplie** (demande de Mohamed) : `../Fiche de Suivi/Japan_Sync_Roadmap_BTS_SIO_SLAM.html`, 147 cases sur 312, chacune avec sa preuve ou ce qui reste dans les notes de la semaine (l'original vide est gardé à côté). À lui de décocher ce qu'il ne sait pas encore expliquer.
+- Trouvé en la remplissant :
+  - aucun mot de passe ni clé secrète dans tout l'historique Git (seulement des clés web Firebase, publiques par nature), mais **son vrai voyage au Japon (vols, hôtels, dates) reste lisible dans l'historique public** sur GitHub ;
+  - la démo encore en ligne affiche deux vrais prénoms, jusqu'à la publication de la nouvelle ;
+  - aucun test de règles n'essaie avec un **visiteur sans compte** (à ajouter à l'étape 4) ;
+  - le README actuel ne dit plus comment l'IA a été utilisée (celui de juillet le disait) ;
+  - documents BTS manquants : MVP, profils d'utilisateurs, cahier des charges, schéma d'architecture, matrice de tests, guide utilisateur.
 
 ### PROCHAINE ÉTAPE
 
