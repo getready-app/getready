@@ -1,0 +1,209 @@
+# Notes du projet GetReady
+
+> **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
+> Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
+> Dernière mise à jour : 17/12/2026.
+
+---
+
+## 1. Le projet en bref
+
+- **Origine :** en 2026, Mohamed prépare un voyage au Japon avec sa compagne et ne veut pas payer d'abonnement. Il crée sa propre appli, « Notre Voyage au Japon » / **Japan_Sync** (juillet 2026). « Sync » : les infos se synchronisent entre leurs téléphones.
+- **Objectif aujourd'hui :** faire de **GetReady** une vraie appli de préparation de voyages, pour tout le monde et toutes les destinations (seul ou à plusieurs, week-end, famille, road trip…), simple, belle, fiable et accessible.
+- **Deuxième objectif :** réussir le **BTS SIO option SLAM** (commencé en octobre 2026) avec ce projet. Mohamed doit comprendre et savoir expliquer chaque partie au jury.
+- **Ce que fait l'appli :** séjours (dates, type, groupe), itinéraire jour par jour avec carte, préparatifs à cocher, budget partagé avec remboursements et devises, carnet (réservations, billets, vols, transports, infos utiles), comptes et partage par invitation. Elle s'installe sur le téléphone (PWA) et marche en partie sans réseau.
+- **Démo sans compte :** `?demo=japon`, « Printemps au Japon », séjour **fictif** (Léa et Yanis, rien de réservé). `&reset=1` remet la démo à zéro.
+- **Liens :** site https://getready-app.github.io/getready/ · dépôt https://github.com/getready-app/getready (branche `main`).
+- **Source du contexte :** `../Fiche de Suivi/CONTEXTE COMPLET DU PROJET.pdf` (texte de Mohamed).
+
+### Garde-fous principaux (détail : `AGENTS.md`)
+
+- Budget 0 € : services gratuits, sans carte bancaire.
+- **Aucune perte de données.** Aucune fonctionnalité supprimée sans un remplacement meilleur ; les démos marchent toujours ; une donnée de démo n'est jamais présentée comme réelle.
+- Commits **locaux** seulement. **Pas d'envoi sur GitHub pour l'instant** (décision de Mohamed du 06/12/2026) ; c'est lui qui transfère.
+- Pas de connexion aux comptes de Mohamed à sa place. Console Firebase : rien sans son « oui », à chaque action.
+- Ne pas publier `firestore.rules` avant la correction et les tests de la faille E6. Ne jamais lancer `npm audit fix --force`.
+- **`~/Documents/GetReady 2.0` est un autre projet : ne pas s'en servir.**
+
+## 2. Organisation en deux phases
+
+**Décidé par Mohamed le 17/12/2026 :**
+- **Phase 1 — design et fonctionnalités · en cours.** Terminer complètement le design (mise en page, couleurs, typographie, cohérence entre les pages, affichage sur mobile) et faire marcher de bout en bout tous les écrans, boutons, formulaires et la navigation, **avec des données fictives en local à la place de Firebase**.
+- **Phase 2 — sécurité, Firebase et back-end · après validation de la phase 1.** Authentification, base de données, règles d'accès, synchronisation et tout ce qui va avec.
+
+**Proposé le 17/12, à valider par Mohamed** (voir section 9) :
+- La phase 1 porte sur l'appli **existante**. Les nouvelles fonctionnalités des lots 2 à 7 (assistant de création, modèles de séjour, carte interactive, mode « Aujourd'hui », groupe, IA…) et la modernisation technique (lots 1a sauf les tests Playwright, 1b, Vue 3) ne sont dans aucune phase : à décider à la fin de la phase 1. L'architecture choisie le 06/12 (option A) reste acceptée ; seul le moment est à choisir.
+- Données fictives : partir de la démo `?demo=japon`, déjà locale et sans Firebase, et la compléter pour que chaque écran soit testable (plusieurs séjours, création de séjour, écrans Compte et Partager simulés), tout marqué « données fictives ». En mode fictif, la recherche de vol par numéro renvoie un vol fictif au lieu d'appeler le Worker (pour ne pas consommer son quota gratuit). Pour la météo, les taux de change et les liens Google Maps : réponses fictives ou vrais appels en petit nombre, à décider.
+- Migration des dates (lot 1c) : en phase 2 (elle touche aux données enregistrées). Autre choix possible : modèle, affichage et migration locale en phase 1, et seulement l'activation sur Firestore en phase 2.
+- Une seule branche pour la phase 1 : `phase-1-design`, créée à partir de `lot-0-5-correctifs` (exception à « une branche par lot »). La phase 2 partira de la fin de la phase 1.
+
+**Règle pendant la phase 1 :**
+- On ne modifie pas ce qui lit ou écrit dans Firebase : dans `js/firebase-sync.js`, la connexion, la synchronisation, les séjours, les invitations et les membres ; `firestore.rules`, `firebase.json`, `.firebaserc` ; la console Firebase ; le Worker de vols (`flight-api/`) ; GitHub.
+- On peut modifier les **textes, le HTML et le style** des écrans écrits dans `js/firebase-sync.js` (panneau Compte, Partager, formulaire de connexion, fenêtres), sans toucher à leur logique.
+- Les parcours réels avec un compte doivent continuer de marcher comme aujourd'hui. On le vérifie avec `npm test`, et avec `npm run test:emulator` et `:eager` dès que `js/firebase-sync.js` est touché.
+
+**Phase 1 finie quand :** chaque écran, bouton, formulaire et fenêtre marche avec les données fictives ; aucune erreur dans la console ; aucun débordement de 320 à 1920 px, en clair et en sombre ; axe sans problème sérieux ; Lighthouse mobile ≥ 90 et accessibilité ≥ 95 (point de départ, audit du 06/12 : vitesse 51, accessibilité 87) ; puis **validation par Mohamed**.
+
+## 3. Où on en est
+
+### Terminé
+
+- **Appli existante** (juillet à novembre 2026) : toutes les pages (Accueil, Itinéraire, Préparatifs, Budget, Carnet, Réglages), comptes par e-mail, invitations, démo, PWA. Séjours multiples et invitation à un autre séjour : code fait, mais **bloqués en ligne** tant que les règles corrigées ne sont pas publiées (E5, phase 2).
+- **Design** (25-26/11) : refonte épurée en 7 étapes, identité violette, accueil v2, navigation téléphone (5 onglets), iPhone (Dynamic Island).
+- **Mémoire et audit** (lot 0, 06/12) : règles de travail, journal, feuille de route, audit complet classé par gravité, architecture cible acceptée (`docs/decisions/0001-architecture.md`).
+- **Lot 0.5, étapes 1 et 2** (06/12) : émulateur Firebase et tests qui prouvent les bugs ; corrections C2, M11, M13 et constats D1 à D3. La suite du lot 0.5 est **en pause** jusqu'à la phase 2.
+- **Démo unique « Printemps au Japon »**, fictive (06/12).
+- **Design et accessibilité** (06/12) : 55 champs reliés à leur étiquette, noms lus corrects, calendrier, pastille des taux, écran d'attente pendant le chargement d'un séjour, itinéraire lisible sur téléphone.
+- **Icônes hors connexion** (E1, 06/12) : Font Awesome dans `vendor/`.
+- **Fiche de suivi BTS** remplie avec preuves (14/12) : 147 cases sur 312, dans `../Fiche de Suivi/Japan_Sync_Roadmap_BTS_SIO_SLAM.html`.
+
+### En cours
+
+- **Fenêtres de l'appli (M9)** à la place des 9 fenêtres du navigateur : faites, 272 tests passent (commit `977a752`, « en cours »).
+  - Émulateur lancé le 17/12 : 69 sur 70. Le test qui échoue est « M13 de bout en bout — garder la version de l'appareil face à celle du serveur » (`tests/emulator/sync-e2e.test.mjs:500`). **Cause trouvée : il attend encore l'ancien texte de la fenêtre** (ligne 516), alors que la fenêtre a un nouveau texte. Pas un bug de synchronisation, mais un test à mettre à jour. Les vérifications suivantes de ce test n'ont pas encore tourné.
+  - Restent : adapter ce test, relancer l'émulateur (attendu : 70 sur 70, avec les 5 « échecs attendus » : C1, E6 ×3, M12), vérifier dans le navigateur (téléphone, ordinateur, clair, sombre, clavier), relecture.
+
+### À faire — phase 1 (dans l'ordre)
+
+1. Finir M9 (voir « En cours »).
+2. Environnement local de test avec données fictives (section 2).
+3. Décisions de Mohamed : valider le découpage ; nom de l'accueil (« Accueil » ou « Vue d'ensemble ») ; vitesse sur téléphone (photos plus légères, CSS regroupé, E3).
+4. Premiers tests dans un vrai navigateur (Playwright : parcours et captures). **Téléchargement à faire accepter par Mohamed** (fichiers, source et taille annoncés avant).
+5. Tour complet de l'appli : chaque page, bouton, formulaire, fenêtre et navigation, de 320 à 1920 px, clair et sombre. Liste des défauts dans le journal.
+6. Corriger ces défauts un par un, chacun avec un test.
+7. Passer les 13 autres fenêtres en `<dialog>` (F1).
+8. Design unifié : cohérence entre les pages, typographie, couleurs, espacements ; un seul système de styles (lot 1d, avec les captures avant/après) ; contrastes.
+9. Copie de sauvegarde automatique avant l'import d'un fichier, avec un bouton « revenir à la version d'avant » (partie locale de E7).
+10. Nouvelle mesure de l'accessibilité et de la vitesse (axe, Lighthouse) ; meta description (F4).
+11. Essai sur de vrais téléphones (iPhone, Android), appli installée.
+12. **Validation de la phase 1 par Mohamed**, puis choix des nouvelles fonctionnalités.
+
+### À faire — phase 2
+
+1. Règles d'accès : faille E6, M12, test avec un visiteur sans compte ; puis **1re publication des règles par Mohamed** (répare E5 en ligne) ; `firestore.indexes.json`.
+2. C1 : deux personnes qui modifient en même temps (transaction + champ `revision`, accord déjà donné), puis fin des écrasements (lot 2) ; identifiants en double possibles (F5).
+3. E2 (appli utilisable si Firebase ne répond pas), hors connexion complet, indicateur de synchronisation, écran « état du service » (lot 1f).
+4. E7 pour un séjour partagé (message clair et sauvegarde avant de remplacer la version en ligne).
+5. Dates fiables : dates ISO et fuseaux, migration (lot 1c ; principe accepté le 06/12, accord de Mohamed à demander avant de toucher aux vraies données) ; reconnaître l'ancienne démo « Lisbonne » restée dans d'autres navigateurs (M14).
+6. Sécurité du lot 2 : validation des données (M3), e-mail vérifié (M2), **2e publication des règles** seulement quand la version qui envoie l'e-mail de vérification est en ligne ; RGPD ; Worker de vols (M4, M5) ; clé Firebase restreinte ; SDK Firebase par npm ; CSP.
+7. Envoi sur GitHub et publication (Mohamed). Proposer à Mohamed d'effacer ou non son vrai voyage de l'historique public (c'est lui qui agit sur GitHub).
+
+### À faire — BTS (en dehors des deux phases)
+
+- Documents manquants : MVP, 3 profils d'utilisateurs, cahier des charges, schéma d'architecture, matrice de tests, guide utilisateur.
+- README : dire comment l'IA a été utilisée (le README de juillet le disait, plus l'actuel) et ajouter des captures.
+- Fiche de suivi : Mohamed décoche ce qu'il ne sait pas encore expliquer.
+
+## 4. Pour reprendre une session
+
+- Dossier : `~/Documents/Moi/ProjetBTS/GetReady` (déplacé en décembre 2026 ; avant : `~/Documents/YnovCampus/ProjetBTS/`, chemin encore cité dans d'anciennes entrées du journal).
+- Branche actuelle : `lot-0-5-correctifs`. Phase 1 prévue sur `phase-1-design` (à valider). `main` = `8b1c543` = version en ligne (26/11/2026).
+- Lancer le site : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
+- Tests : `npm test` (272 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (70 tests chacun, Java 21 requis).
+- Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
+
+## 5. Choix validés, et pourquoi
+
+| Choix | Pourquoi | Quand |
+|---|---|---|
+| Faire évoluer le site existant pas à pas, sans tout réécrire | Le site reste utilisable à chaque étape, aucun risque pour les données | 06/12 (0001) |
+| Architecture cible : Vite + TypeScript, puis Vue 3 écran par écran (option A) | Migration progressive, proche du HTML, documentation en français, utile pour le BTS et l'emploi | 06/12, accord de Mohamed |
+| Publication par GitHub Actions : décision reportée à la fin du lot 1a | Le site doit marcher sans build tant que ce n'est pas basculé | 06/12 |
+| Migration des dates : automatique dans le navigateur, sauvegarde avant, anciens champs gardés ; vraies données Firestore seulement avec le feu vert de Mohamed ; on fait comme si d'autres personnes avaient des séjours | Aucune perte de données, retour en arrière possible, une ancienne version de l'appli continue de marcher | 06/12, accord de Mohamed |
+| Firebase (comptes + base) et GitHub Pages gardés | Gratuits, déjà en place | 06/12 |
+| Font Awesome gardé, hébergé dans le projet (puis réduit aux icônes utilisées) | Même rendu ; les icônes marchent sans réseau | 06/12 |
+| Une seule démo, **fictive, inspirée du voyage au Japon** | Une donnée de démo n'est jamais présentée comme réelle ; pas de prénoms réels | 06/12, choix de Mohamed |
+| Fenêtres de l'appli à la place de celles du navigateur | Même style partout, lisibles au clavier et par les lecteurs d'écran | 06/12, choix de Mohamed |
+| Pas d'envoi sur GitHub pour l'instant | Décision de Mohamed ; le site en ligne garde la version du 26/11 | 06/12 |
+| Principe des deux phases : design et fonctionnalités d'abord, Firebase ensuite | Finir et valider ce qui se voit avant la partie sécurité | 17/12, décision de Mohamed (le classement des tâches reste à valider) |
+| Codex comme outil principal ; règles dans `AGENTS.md`, que `CLAUDE.md` importe (Claude Code s'en sert aussi) ; jamais deux outils en même temps sur la même branche | Mêmes règles pour tous les outils, pas de modifications qui se marchent dessus | 06/12, choix de Mohamed |
+| Style : épuré façon Apple, identité violette, téléphone d'abord, tutoiement, casse de phrase, couleur réservée aux icônes et à l'accent | Simple et accessible à tous | novembre 2026 |
+| Supprimer = immédiat, avec un bandeau « Annuler » de 7 s, sans fenêtre de confirmation | Pardonner les erreurs sans ralentir | novembre 2026 |
+| Code : aucun JavaScript dans le HTML (chaque bouton passe par `data-action`, et chaque nouvelle action est ajoutée à la liste `ACTIONS` d'`app.js`, sinon le bouton ne fait rien) ; textes affichés avec `esc()`, liens avec `safeUrl()` ; nouveaux styles dans `epure.css` ; tout nouveau fichier ajouté au précache de `sw.js` | Pas de code injecté possible ; l'appli marche hors connexion | juillet à décembre 2026 |
+| Synchronisation : seule la réponse du serveur confirme ; comparaison des versions avec les champs triés | Corrige les pertes silencieuses (C2) et les faux conflits (M11) | 06/12 |
+| Tests : `node:test` sans dépendance ; émulateur Firebase pour le réel ; un test qui prouve chaque bug avant sa correction | On prouve qu'un bug existe, puis qu'il est corrigé | `node:test` depuis le 14/11 ; émulateur et tests de preuve le 06/12 |
+| Mémoire écrite dans le dépôt (ces notes, journal, feuille de route) | Une IA oublie d'une session à l'autre | 06/12 ; ces notes le 17/12 |
+
+## 6. Structure des fichiers
+
+| Fichier ou dossier | Rôle |
+|---|---|
+| `index.html` (~1 160 lignes) | Toutes les pages, la navigation, l'écran de connexion et 13 fenêtres |
+| `js/app.js` (~5 680 lignes) | Données du séjour (`appData`), affichage de chaque page, dates, budget, exports, démo, actions des boutons |
+| `js/firebase-sync.js` | Comptes, synchronisation avec Firestore, séjours multiples, invitations ; il écrit aussi le HTML des écrans Compte et Partager (logique : phase 2 ; textes et style : modifiables en phase 1) |
+| `js/dialogs.js` | Fenêtres de l'appli : question oui/non, question avec champ, message (M9) |
+| `js/currency.js` | Taux de change et convertisseur de devises |
+| `js/flight-api-config.js` + `flight-api/` | Recherche de vols par numéro, via un relais Cloudflare qui garde la clé secrète (phase 2) |
+| `js/pwa.js`, `sw.js`, `manifest.json` | Appli installable et hors connexion (cache) |
+| `css/app.css` | Point d'entrée des styles |
+| `css/epure.css` | Le design system actuel (couleurs, espacements, composants) |
+| `css/epure-force.css` | Règles qui battent l'ancien CSS ; à supprimer aussi avec le design unifié |
+| `css/styles.css`, `css/getready-shell.css` | Ancien CSS, à supprimer (design unifié, phase 1) |
+| `vendor/fontawesome-free-6.4.0/` | Icônes, hébergées dans le projet (ne jamais modifier ces fichiers) |
+| `images/` | Photos de destination, icônes de l'appli |
+| `firestore.rules`, `firebase.json`, `.firebaserc` | Règles d'accès à la base (phase 2) |
+| `tests/*.test.mjs` | 272 tests automatiques sans réseau (`npm test`) |
+| `tests/emulator/` | 70 tests avec l'émulateur Firebase ; `aides/harnais-sync.mjs` fait tourner le vrai `firebase-sync.js` avec le vrai SDK |
+| `package.json`, `package-lock.json` | Outils de test seulement (versions exactes) ; le site n'en charge rien |
+| `README.md` | Présentation publique du projet (portfolio) |
+| `AGENTS.md` | Règles de travail pour l'IA, garde-fous, état actuel |
+| `CLAUDE.md` | Fait lire `AGENTS.md` à Claude Code |
+| `NOTES_PROJET.md` | Ce fichier : le résumé à relire en début de session |
+| `docs/JOURNAL.md` | Détail de chaque session |
+| `docs/FEUILLE-DE-ROUTE.md` | Toutes les tâches, avec cases à cocher |
+| `docs/decisions/0001-architecture.md` | Architecture cible et plan de migration |
+| `docs/A-ACTIVER-PLUS-TARD.md` | Ce qui demande une action de Mohamed ou un service payant |
+| `docs/BTS/realisations.md` | Explications pour l'oral du BTS |
+| `docs/maquettes/accueil-epure.html` | Maquette de l'accueil épuré (référence de design) |
+| `docs/MODE-EMPLOI-CODEX.md` | Réglages de Codex et texte de reprise à coller |
+| `docs/PROMPT-*.md` | Anciens textes de contexte, archivés |
+
+## 7. Problèmes rencontrés et solutions
+
+| Problème | Solution | Quand |
+|---|---|---|
+| Script suspect injecté dans la page ; injection de code possible (XSS) | Script retiré ; textes affichés avec `esc()`, liens filtrés avec `safeUrl()` | juillet |
+| Base Firestore ouverte à tout le monde | Connexion anonyme de Firebase et règles d'accès (18/07), puis modifications réservées à un compte avec mot de passe (20/07) | juillet |
+| Ancienne démo « Lisbonne » enregistrée comme vrai séjour (M14) | Réglé **chez Mohamed seulement** : démo retirée, son vrai voyage récupéré dans l'historique Git et remis en ligne ; une seule démo fictive. Reste à faire dans les autres navigateurs (phase 2) | 06/12 |
+| La démo encore en ligne affiche deux vrais prénoms | Corrigé dans la branche (démo fictive) ; disparaîtra en ligne à la prochaine publication | 14/12 |
+| En ligne, liste des séjours incomplète (E5) | Index Firestore créé ; les règles publiées sont anciennes : à publier après la correction de E6 (phase 2) | 06/12 |
+| Faille E6 : une invitation à un séjour peut ouvrir le séjour principal du propriétaire | Prouvée par des tests ; **pas encore corrigée** (phase 2) | 06/12 |
+| C1, le plus grave : deux personnes modifient en même temps, la dernière sauvegarde efface l'autre sans prévenir | **Pas encore corrigé** : transaction + champ `revision` (accord donné), puis fin des écrasements (phase 2) | 06/12 |
+| E7 : importer une copie remplace le séjour, même partagé en ligne, sans sauvegarde | **Pas encore corrigé** : sauvegarde avant import (phase 1), message pour un séjour partagé (phase 2) | 06/12 |
+| E2 : si Firebase ne répond pas, l'appli reste bloquée sur l'écran de connexion | **Pas encore corrigé** (phase 2) | 06/12 |
+| M12 : « Retirer » une personne échoue si son invitation a déjà été supprimée | Prouvé par un test ; **pas encore corrigé** (phase 2, avec E6) | 06/12 |
+| M13 : faux message « Firebase refuse l'accès » après « Sauvegarder ce séjour » | Corrigé : la fiche du propriétaire n'est créée que si elle manque | 06/12 |
+| C2 : modification perdue sans message si Firebase refuse | Seule la réponse du serveur confirme ; le refus est affiché | 06/12 |
+| M11 : faux « Deux versions… » (un ancien brouillon restait considéré comme en attente ; Firebase renvoie les champs dans un autre ordre) | Le repli qui gardait l'ancien brouillon est supprimé ; seule la confirmation du serveur compte ; versions comparées avec les champs triés | 06/12 |
+| Défauts trouvés par la contre-relecture (D1 à D3, hors connexion) | Corrigés, chacun avec son test | 06/12 |
+| Icônes vides sans réseau (E1) | Font Awesome hébergé dans le projet et gardé en cache | 06/12 |
+| En local, le service worker resservait d'anciens fichiers | Tester sur un port neuf ; le cache se remplit maintenant depuis le réseau | 06/12 |
+| Script principal pas retrouvé dans le cache hors connexion | Gardé sous sa vraie adresse (`app.js?v=…`) | 06/12 |
+| `node --test tests/` ne marche plus avec Node 22+ | Commande `npm test` | 06/12 |
+| Une relecture a duré environ 5 h 40 au lieu de 40 min, probablement à cause de pauses ou de la mise en veille du Mac | Garder le Mac éveillé pendant les longs travaux | 06/12 |
+| Projet déplacé ; dossier `GetReady-SAUVEGARDE` introuvable | Nouveaux chemins notés ; **copie sur clé USB ou disque externe conseillée** | 14/12 |
+| Vrai voyage (vols, hôtels, dates) encore lisible dans l'historique public GitHub | À décider par Mohamed (phase 2) | 14/12 |
+| Test « M13 de bout en bout » qui échoue depuis les fenêtres de l'appli | Cause trouvée : il attend l'ancien texte de la fenêtre ; à mettre à jour (phase 1, fin de M9) | 17/12 |
+
+## 8. Journal daté (une ligne par session)
+
+- **17-20/07/2026** — Création de Japan_Sync pour le voyage au Japon : itinéraire, budget, checklists, vols, carte, PWA, synchronisation Firebase ; audit de sécurité.
+- **11/10 et 03/11/2026** — Liens du README mis à jour.
+- **04/11/2026** — L'appli devient « Cap Commun », pour tous les voyages.
+- **14/11/2026** — Nouveau nom « GetReady », comptes par e-mail, invitation par lien (valable 7 jours), premières règles Firestore et premiers tests.
+- **17/11/2026** — Séjours multiples (avec une invitation propre à chaque séjour), icône de l'appli.
+- **25/11/2026** — Dashboard 2.0, dates fiables, refonte épurée en 7 étapes.
+- **26/11/2026** — Accueil v2, identité violette, prise en main sur téléphone, iPhone (dernière version en ligne).
+- **06/12/2026 (1re session)** — Lot 0 : mémoire du projet, audit complet classé par gravité, architecture proposée.
+- **06/12/2026 (2e session)** — Passage à Codex comme outil principal (`AGENTS.md` principal, `CLAUDE.md` l'importe, mode d'emploi de Codex).
+- **06/12/2026 (3e session)** — Réponses aux questions d'architecture ; index Firebase ; lot 0.5 étapes 1 et 2 ; démo Japon ; accessibilité et design ; icônes hors connexion ; fenêtres de l'appli commencées.
+- **14/12/2026** — Projet retrouvé à son nouvel emplacement ; sauvegarde introuvable ; fiche de suivi BTS remplie (147 cases sur 312, avec preuves).
+- **17/12/2026** — Tests à l'émulateur : 69 sur 70 (cause trouvée : un test attend l'ancien texte d'une fenêtre) ; **découpage en deux phases** ; création de ce fichier, relu par trois agents.
+
+## 9. En attente de Mohamed
+
+- **Valider le classement des tâches proposé le 17/12** (section 2) : phase 1 = l'appli existante ; données fictives à partir de la démo, avec vol fictif ; lot 1c en phase 2 (ou en partie en phase 1) ; une seule branche `phase-1-design`.
+- Phase 1 : nom de l'accueil ; vitesse sur téléphone ; accord pour télécharger Playwright ; à la fin, validation de la phase 1 et choix des nouvelles fonctionnalités.
+- Copie du dossier GetReady sur une clé USB ou un disque externe ; retrouver l'ancienne sauvegarde `GetReady-SAUVEGARDE`.
+- Fiche de suivi BTS : décocher ce qu'il ne sait pas encore expliquer.
+- Plus tard : envoi sur GitHub ; effacer ou non son vrai voyage de l'historique public ; compter les comptes d'autres personnes dans Firebase *Authentication* (avant la migration des dates).

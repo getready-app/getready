@@ -5,14 +5,47 @@
 > Une branche par lot ou sous-lot. Les détails techniques du lot 1 sont dans `docs/decisions/0001-architecture.md`.
 > Repères d'audit (C1, E1…) : voir l'entrée du 06/12/2026 dans `docs/JOURNAL.md`.
 
+## Organisation en deux phases
+
+Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
+- **Décidé par Mohamed le 17/12/2026 :** phase 1 = design et fonctionnalités, avec des données fictives en local à la place de Firebase ; phase 2 = sécurité, Firebase et tout ce qui va avec, après validation de la phase 1.
+- **Proposé, à valider par Mohamed :** le classement des tâches ci-dessous (phase 1 = l'appli existante ; lot 1c en phase 2 ; une seule branche `phase-1-design`).
+- Les sous-lots 1a à 1f portent leur phase ; pour le lot 0.5, voir les listes ci-dessous ; lots 2 à 7 : « Pas encore placé », sauf leurs tâches de sécurité (phase 2).
+
+### Phase 1 — Design et fonctionnalités, avec des données fictives en local · **en cours**
+- [ ] Finir M9 : adapter le test « M13 de bout en bout » (`tests/emulator/sync-e2e.test.mjs:516` attend l'ancien texte de la fenêtre), relancer l'émulateur (attendu 70/70 dont 5 « échecs attendus »), vérifier dans le navigateur (téléphone, ordinateur, clair, sombre, clavier), relecture
+- [ ] Environnement local de test sans Firebase, à partir de la démo `?demo=japon` : plusieurs séjours fictifs, création de séjour, écrans Compte et Partager simulés, vol fictif à la place du Worker, tout marqué « données fictives »
+- [ ] Décisions de Mohamed : valider le classement ; nom de l'accueil (« Accueil » / « Vue d'ensemble ») ; vitesse sur téléphone (E3)
+- [ ] Premiers tests dans un vrai navigateur (Playwright : parcours et captures ; partie du lot 1a) — téléchargement à faire accepter par Mohamed
+- [ ] Tour complet de bout en bout : chaque page, bouton, formulaire, fenêtre et navigation, de 320 à 1920 px, clair et sombre ; défauts listés dans le journal
+- [ ] Corriger les défauts trouvés, un par un, avec un test pour chacun
+- [ ] Les 13 autres fenêtres en `<dialog>` (F1, lot 1e)
+- [ ] Design unifié : cohérence entre les pages, typographie, couleurs, espacements ; CSS unique (lot 1d) ; contrastes
+- [ ] Copie de sauvegarde automatique avant l'import d'un fichier, avec retour à la version d'avant (partie locale de E7 ; reprend l'idée « sauvegarde horodatée » ci-dessous)
+- [ ] Nouvelle mesure axe et Lighthouse (E3, E4), meta description (F4)
+- [ ] Essai sur de vrais téléphones (iPhone, Android), appli installée
+- [ ] **Validation de la phase 1 par Mohamed**, puis choix des nouvelles fonctionnalités (lots 2 à 7)
+
+### Phase 2 — Sécurité, Firebase et back-end · après la phase 1
+- [ ] Règles : E6 + M12 + test avec un visiteur sans compte ; **1re publication par Mohamed** (répare E5) ; `firestore.indexes.json`
+- [ ] C1 (transaction + `revision`), puis fin des écrasements (lot 2) ; identifiants en double possibles (F5, `Date.now()`)
+- [ ] E2, hors connexion complet, indicateur de synchronisation, écran « état du service » (lot 1f)
+- [ ] E7 pour un séjour partagé (message et sauvegarde avant de remplacer la version en ligne)
+- [ ] Lot 1c (dates ISO et migration ; à valider : tout en phase 2, ou partie locale en phase 1) ; M14 dans les autres navigateurs
+- [ ] Lot 2 côté sécurité : M3, M2 (**2e publication des règles** quand la version qui envoie l'e-mail de vérification est en ligne), RGPD ; Worker de vols (M4, M5) ; clé Firebase restreinte ; SDK par npm ; CSP
+- [ ] Envoi sur GitHub et publication (Mohamed) ; proposer d'effacer ou non le vrai voyage de l'historique public (décision de Mohamed)
+
+### Pas encore placé (à décider avec Mohamed à la fin de la phase 1)
+- Lot 1a sauf les tests Playwright (Vite, TypeScript, intégration continue, publication par GitHub Actions), lot 1b (découpage), Vue 3, et les nouvelles fonctionnalités des lots 2 à 7. L'architecture option A reste acceptée depuis le 06/12 : seul le moment est à choisir.
+
 ## Vue d'ensemble
 
 | Lot | Thème | Statut |
 |---|---|---|
 | 0 | Mémoire et audit | **fait** — 0001 acceptée le 06/12/2026 |
-| 0.5 | Correctifs urgents (données, règles, hors ligne) | **en cours** (validé le 06/12/2026) |
-| 1 | Fondations (1a à 1f) | à faire |
-| 2 | Socle produit | à faire |
+| 0.5 | Correctifs urgents (données, règles, hors ligne) | **en pause** : étapes 1-2 faites ; partie locale de E7 en phase 1, le reste en phase 2 |
+| 1 | Fondations (1a à 1f) | 1d, 1e (en cours) et les tests de 1a : **phase 1** ; 1c : **phase 2** (à valider) ; 1f : **phase 2**, sauf vitesse et meta description (phase 1) ; reste de 1a, 1b : à décider |
+| 2 | Socle produit | sécurité : **phase 2** ; fonctionnalités : à décider |
 | 3 | Cœur de l'expérience | à faire |
 | 4 | Groupe | à faire |
 | 5 | Effet waouh | à faire |
@@ -36,7 +69,7 @@
 - [x] Écran d'attente pendant le chargement d'un séjour (pages inertes, message) ; l'écran vide n'est plus jamais pris pour un séjour
 - [x] Itinéraire sur téléphone : nom de l'activité sur 3 lignes au lieu de 6 ; en démo, Réglages ne prétend plus que le séjour est en ligne
 - [x] Icônes hors connexion (E1), choisi par Mohamed le 06/12/2026 : voir lot 0.5
-- [ ] **En cours** (choisi par Mohamed le 06/12/2026) : fenêtres de l'appli à la place des 9 fenêtres natives (M9) — remplacées et testées, restent émulateur, navigateur et relecture (journal)
+- [ ] **En cours** (choisi par Mohamed le 06/12/2026) : fenêtres de l'appli à la place des 9 fenêtres natives (M9) — remplacées, 272 tests ; émulateur le 17/12 : 69/70, un test attend l'ancien texte de la fenêtre (à adapter) ; restent navigateur et relecture (phase 1)
 - [ ] **Choix de Mohamed attendu** parmi : (2) un seul nom pour l'accueil (« Accueil » / « Vue d'ensemble ») ; (4) vitesse sur téléphone (E3 : photos plus légères, CSS regroupé)
 
 ## Lot 0 — Mémoire et audit · `lot-0-memoire-audit` · fait
@@ -50,7 +83,7 @@
 - [x] Passage à Codex comme outil principal : `AGENTS.md` principal, `CLAUDE.md` l'importe, `docs/MODE-EMPLOI-CODEX.md`
 - [x] **Accord de Mohamed sur 0001** — 06/12/2026 : option A, dates, Font Awesome, lot 0.5 complet ; bascule GitHub Actions à décider à la fin du lot 1a
 
-## Lot 0.5 — Correctifs urgents, sans build · `lot-0-5-correctifs` · en cours
+## Lot 0.5 — Correctifs urgents, sans build · `lot-0-5-correctifs` · **en pause** (étapes 1-2 faites ; suite en phase 2)
 
 - [x] Émulateur Firestore (firebase-tools 15.37.0, Java 21) + tests qui reproduisent C2, E6, M11 avant correction — 06/12/2026 ; relus par 6 agents, 21 constats confirmés et intégrés (journal)
 - [x] C2 (06/12/2026, `56441ea`, `5746428`, `f448357`) : l'écho local n'est plus une confirmation, brouillon gardé jusqu'à la résolution de `setDoc`, refus affiché (état final « error », pas de faux « Deux versions… ») ; M11 : supprimer le repli `|| localPendingSave` (le remettre à zéro ne suffit pas), reconnaître la confirmation de ses propres écritures ; adapter l'ancien test « A bis » ; test de bout en bout vrai SDK + `firebase-sync.js` + émulateur. **Fini quand** `npm test` donne `fail 0` sans aucun `EXPECTED FAILURE` restant pour C2/M11
@@ -58,14 +91,15 @@
 - [x] Contre-relecture de la correction (06/12/2026) : D1 (choix non tranché réglé tout seul), D2 (saisie sur l'écran vide d'un séjour en chargement), D3 (faux choix au retour sur un séjour modifié par un autre membre) et 5 constats (ordre des clés, saisie sur place d'`app.js`, envoi confirmé sur un autre séjour, hors connexion) corrigés ; scénarios dans `tests/emulator/sync-scenarios.test.mjs` ; cache « eager » testé (`npm run test:emulator:eager`)
 - [ ] C1 (atténuation) : transaction + champ `revision`, pas d'écrasement silencieux — accord de Mohamed (champ ajouté dans Firestore) ; avant : test de contrat `runTransaction` (pas d'écho local, échec hors ligne) et `runTransaction` dans la simulation
 - [ ] E6 : une invitation n'ouvre que le séjour visé, en s'appuyant sur le chemin (séjour historique = invitation `legacy` ou sans `tripId`), jamais sur le `tripId` écrit dans la fiche ; M12 (trouvé par la relecture) : supprimer une invitation absente doit réussir (règle `resource == null || …`), sinon « Retirer » échoue — accord de Mohamed (règles). **Fini quand** `npm run test:emulator` donne `fail 0` sans `EXPECTED FAILURE` restant ; ensuite repérer dans la console les fiches `members` déjà créées grâce à E6 ; règles publiées par Mohamed
-- [ ] E7 : sauvegarde automatique avant import JSON, message clair pour un séjour partagé
+- [ ] E7, partie locale (**phase 1**) : sauvegarde automatique avant import JSON
+- [ ] E7, séjour partagé (**phase 2**) : message clair et sauvegarde avant de remplacer la version en ligne
 - [x] E1 (06/12/2026) : Font Awesome Free 6.4.0 hébergé dans `vendor/` (fichiers vérifiés identiques au paquet officiel) et précaché ; testé serveur coupé : page, script et icônes servis par le service worker. Au passage : `js/app.js?v=…` précaché sous sa vraie adresse (M6), et plus aucune feuille ni script d'une autre origine dans `index.html` (F2 pour Font Awesome)
 - [ ] E2 : appli ouverte avec les données du navigateur si Firebase ne charge pas
 - [ ] Aucune régression : `npm test` (248 tests au 06/12) et `npm run test:emulator` + `:eager` (70 tests chacun) sans échec ni « échec attendu » restant + vérification navigateur
 
-## Lot 1 — Fondations · à faire
+## Lot 1 — Fondations · 1d et 1e en phase 1 (1e en cours), voir chaque sous-lot
 
-### 1a — Outillage, intégration continue, service worker généré · `lot-1a-outillage`
+### 1a — Outillage, intégration continue, service worker généré · `lot-1a-outillage` · **tests Playwright en phase 1, le reste à décider**
 - [ ] `package.json`, `.nvmrc`, Vite sert le site actuel à l'identique (port 8000), `npm run build` → `dist/`, fichiers statiques copiés sans être déplacés
 - [ ] Service worker généré (vite-plugin-pwa) : précache versionné, pas de cache des erreurs (début fait le 06/12/2026 dans `sw.js` : précache tiré du réseau, réponses en erreur jamais gardées), suppression des caches `cap-commun-cache-*`, « Nouvelle version disponible » (M6)
 - [ ] Prettier et ESLint (sans formater `js/` avant 1b), TypeScript strict pour `src/`
@@ -74,32 +108,32 @@
 - [ ] GitHub Actions : lint, tests, émulateur, build, Playwright, Lighthouse CI
 - [ ] Workflow de publication GitHub Pages prêt (bascule par Mohamed, voir `A-ACTIVER-PLUS-TARD.md`) — **décision de Mohamed attendue à la fin du 1a**
 
-### 1b — Store central et découpage d'`app.js` · `lot-1b-decoupage`
+### 1b — Store central et découpage d'`app.js` · `lot-1b-decoupage` · **à décider**
 - [ ] Fonctions pures dans `src/domain/` (dates, budget, remboursements, exports, filtres, accueil) + tests qui les importent
 - [ ] 180 anciens tests portés sans perte de cas (M10)
 - [ ] `src/data/store.ts` + stockage local (mêmes clés) ; `firebase-sync.js` passe par le store
 - [ ] Rendu découpé par page (`src/ui/legacy/`), registre d'actions par page
 - [ ] Parité Playwright : interface identique
 
-### 1c — Dates ISO, fuseaux et migration · `lot-1c-dates`
+### 1c — Dates ISO, fuseaux et migration · `lot-1c-dates` · **phase 2 (à valider)**
 - [ ] Modèle : `days` ISO, `day` + `time`, `timeZone` IANA ; affichage via `Intl` (M1)
 - [ ] Migration `schemaVersion` 1 → 2, pure, testée sur démos + cas limites
 - [ ] Sauvegarde avant migration (brouillons compris), double écriture des anciens champs, empreinte pour détecter les modifications faites par une ancienne version, comparaison normalisée, retour arrière documenté
 - [ ] Firestore : migration à la lecture derrière un interrupteur — **activation réelle avec accord de Mohamed**
 - [ ] Avant d'activer : vérifier s'il existe des séjours d'autres personnes (nombre de comptes dans *Authentication*, sans ouvrir les séjours) — Mohamed ne le sait pas (06/12/2026)
 
-### 1d — CSS unifié et icônes embarquées · `lot-1d-css`
+### 1d — CSS unifié et icônes embarquées · `lot-1d-css` · **phase 1**
 - [ ] `tokens.css` + composants de base
 - [ ] Migration page par page avec captures comparées ; suppression de `styles.css`, `getready-shell.css`, `epure-force.css`, des `!important` et des 54 styles en ligne (M8)
 - [ ] Icônes SVG embarquées, seulement celles utilisées (style Font Awesome conservé, sauf choix contraire), y compris celles posées par le CSS (F2)
 - [ ] Contrastes AA (calendrier : jours hors du mois corrigés le 06/12/2026), photos WebP/AVIF + `srcset`, précache allégé (E3)
 
-### 1e — Fenêtres `<dialog>` et fin des boîtes natives · `lot-1e-dialogues`
+### 1e — Fenêtres `<dialog>` et fin des boîtes natives · `lot-1e-dialogues` · **phase 1**
 - [ ] Composant fenêtre `<dialog>` pour les 13 fenêtres (F1)
 - [ ] `askConfirm()` / `askText()` à la place des 9 `prompt` / `confirm` / `alert` ; création de séjour par formulaire (M9)
 - [x] Corrections axe faites en avance le 06/12/2026 (`98c5867`) : 55 champs reliés à leur étiquette, calendrier en groupe de boutons, noms accessibles, zones nommées (E4) — à recontrôler avec axe au lot 1a (Playwright)
 
-### 1f — Résilience et finitions · `lot-1f-resilience`
+### 1f — Résilience et finitions · `lot-1f-resilience` · **phase 2, sauf la vitesse et la meta description : phase 1**
 - [ ] Mode hors connexion complet de la coquille : bandeau, modifications en attente visibles, nouvelle tentative (suite de E2)
 - [ ] Indicateur de synchronisation toujours visible
 - [ ] SDK Firebase via npm (évaluer son cache local persistant avant Dexie), `meta description` (F4), CSP si possible (F2)
