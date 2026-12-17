@@ -25,7 +25,8 @@ function build() {
     const field = element('div', 'app-dialog-field');
     const label = element('label', 'app-dialog-label', { for: 'app-dialog-input' });
     const input = element('input', 'app-dialog-input', { id: 'app-dialog-input', type: 'text', autocomplete: 'off', enterkeyhint: 'done' });
-    const error = element('p', 'app-dialog-error', { id: 'app-dialog-error' });
+    // role="alert" : l'erreur est lue dès qu'elle apparaît, même si le focus est déjà dans le champ.
+    const error = element('p', 'app-dialog-error', { id: 'app-dialog-error', role: 'alert' });
     const buttons = element('div', 'modal-buttons app-dialog-buttons');
     const cancel = element('button', 'btn-modal cancel app-dialog-cancel', { type: 'button' });
     const confirm = element('button', 'btn-modal save app-dialog-confirm', { type: 'submit' });
@@ -78,8 +79,11 @@ function show(request) {
         if (request.maxLength) p.input.setAttribute('maxlength', String(request.maxLength));
         else p.input.removeAttribute('maxlength');
     }
+    if (kind === 'text' && request.required !== false) p.input.setAttribute('aria-required', 'true');
+    else p.input.removeAttribute('aria-required');
 
     p.cancel.hidden = kind === 'message';
+    p.cancel.style.display = kind === 'message' ? 'none' : '';
     p.cancel.textContent = request.cancelLabel || 'Annuler';
     p.confirm.textContent = request.confirmLabel || (kind === 'message' ? 'Compris' : 'Confirmer');
     p.confirm.classList.toggle('danger', Boolean(request.danger));
@@ -110,8 +114,8 @@ function show(request) {
         if (!value && request.required !== false) {
             p.input.setAttribute('aria-invalid', 'true');
             p.input.setAttribute('aria-describedby', 'app-dialog-error');
-            p.error.textContent = request.requiredMessage || 'Ce champ ne peut pas rester vide.';
             p.error.hidden = false;
+            p.error.textContent = request.requiredMessage || 'Ce champ ne peut pas rester vide.';
             p.input.focus();
             return undefined;
         }
@@ -122,9 +126,13 @@ function show(request) {
         event.preventDefault();
         finish(cancelValue);
     }, { signal });
-    // Toucher le fond, en dehors de la carte : annuler (la carte remplit toute la fenêtre).
+    // Toucher le fond, en dehors de la carte : annuler (la carte remplit toute la fenêtre). Seulement si l'appui a
+    // commencé sur le fond : un glisser depuis la carte (sélection du texte du champ) envoie aussi un clic au <dialog>.
+    // Et pas le 2e clic d'un double-clic : la fenêtre s'ouvre dès le 1er, le 2e tomberait sur le fond.
+    let pressedOnBackdrop = false;
+    p.dialog.addEventListener('pointerdown', event => { pressedOnBackdrop = event.target === p.dialog; }, { signal });
     p.dialog.addEventListener('click', event => {
-        if (event.target === p.dialog) finish(cancelValue);
+        if (event.target === p.dialog && pressedOnBackdrop && event.detail <= 1) finish(cancelValue);
     }, { signal });
 
     try {

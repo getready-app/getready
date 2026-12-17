@@ -2705,25 +2705,17 @@ body.reduce-motion * { transition: none; animation: none; }
 .app-dialog-message { margin: 0; color: var(--ep-ink-2); font-size: 15px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
 .app-dialog-field { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
 .app-dialog-label { color: var(--ep-ink-2); font-size: 13px; font-weight: 500; }
-.app-dialog-input {
-    width: 100%;
-    min-height: 44px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: 10px;
-    color: var(--ep-ink);
-    background-color: var(--ep-fill);
-    font: 16px var(--ep-font);
-}
-.app-dialog-input::placeholder { color: var(--ep-ink-3); }
-.app-dialog-input:focus { outline: 0; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ep-accent) 40%, transparent); }
-.app-dialog-input[aria-invalid="true"] { box-shadow: 0 0 0 2px var(--ep-danger); }
+/* Bordure, fond et focus : section « Champs de saisie » et css/epure-force.css, comme les autres fenêtres. */
+.app-dialog-input { width: 100%; padding: 0 12px; font: 16px var(--ep-font); }
 .app-dialog-error { margin: 0; color: var(--ep-danger); font-size: 13px; font-weight: 600; }
 .app-dialog-buttons { margin-top: 14px; }
+/* Chaque bouton prend la largeur de son libellé ; s'ils ne tiennent pas côte à côte, chacun passe sur sa ligne. */
+.app-dialog-buttons .btn-modal { flex: 1 1 auto; padding-block: 10px; }
 /* hidden doit gagner contre les display: flex ci-dessus (et inline-flex des boutons). */
 .app-dialog :is(.app-dialog-message, .app-dialog-field, .app-dialog-error, .btn-modal)[hidden] { display: none; }
-/* Action qui efface ou remplace des données : rouge fixe, texte blanc (5,8:1), dans les deux thèmes. */
-.btn-modal.danger { color: #FFFFFF; background: #C9302C; }
+/* Action qui efface ou remplace des données : rouge fixe, texte blanc (5,3:1), dans les deux thèmes ; pilule comme
+   les autres boutons principaux. */
+.btn-modal.danger { color: #FFFFFF; background: #C9302C; border-radius: 999px; box-shadow: 0 6px 16px rgba(201, 48, 44, .24); }
 .btn-modal.danger:hover { background: #B02824; }
 @media (max-width: 600px) {
     .app-dialog { width: 100%; max-height: calc(100dvh - 24px); margin: auto 0 0; border-radius: var(--ep-radius-lg) var(--ep-radius-lg) 0 0; }
@@ -3759,7 +3751,7 @@ button[aria-busy="true"]::after {
 }
 
 /* --- Champs de saisie : blancs, bordure fine, anneau violet au focus --- */
-:is(.modal, .auth-gate, #firebase-account-panel, .budget-filter-select, .billet-status-filter, .billet-sort-filter,
+:is(.modal, .app-dialog, .auth-gate, #firebase-account-panel, .budget-filter-select, .billet-status-filter, .billet-sort-filter,
     .currency-tool, .budget-currency-setting, .budget-people-add-row, .notebook-map-card, .prep-day-add-row)
     :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]), select, textarea) {
     min-height: 44px;
@@ -3770,7 +3762,7 @@ button[aria-busy="true"]::after {
     box-shadow: none;
     transition: border-color .15s ease, box-shadow .15s ease;
 }
-:is(.modal, .auth-gate, #firebase-account-panel, .budget-filter-select, .billet-status-filter, .billet-sort-filter,
+:is(.modal, .app-dialog, .auth-gate, #firebase-account-panel, .budget-filter-select, .billet-status-filter, .billet-sort-filter,
     .currency-tool, .budget-currency-setting, .budget-people-add-row, .notebook-map-card, .prep-day-add-row)
     :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus { outline: none; border-color: var(--ep-accent); box-shadow: var(--ep-ring); }
 :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--ep-danger) !important; box-shadow: 0 0 0 4px var(--ep-danger-soft) !important; }
@@ -4365,8 +4357,8 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 .modal label:not(:has(input, select, textarea)) { color: var(--ep-ink-2); font-size: 13px; font-weight: 600; }
 .modal-content > .modal-buttons:last-of-type { margin-top: 20px; }
 @media (min-width: 601px) {
-    .modal-content > .modal-buttons:last-of-type { justify-content: flex-end; }
-    .modal-content > .modal-buttons:last-of-type .btn-modal { flex: 0 0 auto; min-width: 124px; }
+    :is(.modal-content > .modal-buttons:last-of-type, .app-dialog-buttons) { justify-content: flex-end; }
+    :is(.modal-content > .modal-buttons:last-of-type, .app-dialog-buttons) .btn-modal { flex: 0 0 auto; min-width: 124px; }
 }
 #modal-choose-type .modal-buttons:first-of-type .btn-modal i,
 #modal-choose-info-type .modal-buttons:first-of-type .btn-modal i { color: var(--ep-tile-fg); background: var(--ep-tile-bg); }

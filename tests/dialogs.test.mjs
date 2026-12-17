@@ -22,6 +22,7 @@ function makeDom() {
             this.value = '';
             this.placeholder = '';
             this.isConnected = true;
+            this.style = {};
             doc.created.push(this);
         }
         get classList() {
@@ -46,8 +47,8 @@ function makeDom() {
             this.listeners.push(entry);
             options.signal?.addEventListener('abort', () => { this.listeners = this.listeners.filter(item => item !== entry); });
         }
-        dispatch(type, target = this) {
-            const event = { type, target, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+        dispatch(type, target = this, extra = {}) {
+            const event = { type, target, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...extra };
             for (const { listener } of this.listeners.filter(item => item.type === type)) listener(event);
             return event;
         }
@@ -105,11 +106,15 @@ test('« Annuler », Échap et un toucher sur le fond répondent non ; un touche
     for (const close of ['annuler', 'echap', 'fond']) {
         const d = loadDialogs();
         const answer = d.api.askConfirm({ title: 'Retirer ?' });
-        d.dialog().dispatch('click', d.part('app-dialog-card'));
+        d.dialog().dispatch('pointerdown', d.part('app-dialog-card'));
+        d.dialog().dispatch('click', d.part('app-dialog-card'), { detail: 1 });
         assert.equal(d.dialog().open, true, 'toucher la carte ne ferme pas');
         if (close === 'annuler') d.part('app-dialog-cancel').dispatch('click');
         if (close === 'echap') assert.equal(d.dialog().dispatch('cancel').defaultPrevented, true, 'Échap passe par la même fermeture');
-        if (close === 'fond') d.dialog().dispatch('click', d.dialog());
+        if (close === 'fond') {
+            d.dialog().dispatch('pointerdown', d.dialog());
+            d.dialog().dispatch('click', d.dialog(), { detail: 1 });
+        }
         assert.equal(await answer, false, close);
         assert.equal(d.dialog().open, false, close);
     }
@@ -165,10 +170,68 @@ test('simple message : un seul bouton « Compris »', async () => {
     const d = loadDialogs();
     const done = d.api.showMessage({ title: 'Date déjà utilisée', message: 'Cette date existe déjà pour cette destination.' });
     assert.equal(d.part('app-dialog-cancel').hidden, true);
+    assert.equal(d.part('app-dialog-cancel').style.display, 'none', 'caché même si l’ancien CSS est encore en cache');
     assert.equal(d.part('app-dialog-field').hidden, true);
     assert.equal(d.part('app-dialog-confirm').textContent, 'Compris');
     d.part('app-dialog-card').dispatch('submit');
     assert.equal(await done, undefined);
+    const next = d.api.askConfirm({ title: 'Question suivante' });
+    assert.equal(d.part('app-dialog-cancel').hidden, false);
+    assert.equal(d.part('app-dialog-cancel').style.display, '', '« Annuler » revient pour une question');
+    d.part('app-dialog-cancel').dispatch('click');
+    assert.equal(await next, false);
+});
+
+test('toucher le fond n’annule pas un glisser commencé dans la carte, ni le 2e clic d’un double-clic', async () => {
+    const d = loadDialogs();
+    const answer = d.api.askText({ title: 'Nouveau séjour', label: 'Nom du séjour' });
+    // Sélection du texte du champ à la souris, relâchée sur le fond : le navigateur envoie le clic au <dialog>.
+    d.dialog().dispatch('pointerdown', d.part('app-dialog-input'));
+    d.dialog().dispatch('click', d.dialog(), { detail: 1 });
+    assert.equal(d.dialog().open, true, 'le glisser ne ferme pas la fenêtre');
+    // Double-clic sur le bouton qui ouvre la fenêtre : le 2e clic tombe sur le fond.
+    d.dialog().dispatch('pointerdown', d.dialog());
+    d.dialog().dispatch('click', d.dialog(), { detail: 2 });
+    assert.equal(d.dialog().open, true, 'le 2e clic d’un double-clic ne ferme pas');
+    // Clavier (detail 0) ou vrai toucher sur le fond : annuler.
+    d.dialog().dispatch('pointerdown', d.dialog());
+    d.dialog().dispatch('click', d.dialog(), { detail: 1 });
+    assert.equal(await answer, null);
+});
+
+test('champ obligatoire annoncé ; erreur lue par les lecteurs d’écran ; réglages d’une question effacés à la suivante', async () => {
+    const d = loadDialogs();
+    assert.equal(d.part('app-dialog-error'), undefined, 'rien n’est créé avant la première question');
+    const first = d.api.askText({ title: 'Nom', label: 'Nom', maxLength: 80, requiredMessage: 'Donne un nom au séjour.' });
+    const input = d.part('app-dialog-input');
+    assert.equal(d.part('app-dialog-error').getAttribute('role'), 'alert');
+    assert.equal(input.getAttribute('aria-required'), 'true');
+    d.part('app-dialog-card').dispatch('submit');
+    assert.equal(d.part('app-dialog-error').textContent, 'Donne un nom au séjour.');
+    d.part('app-dialog-cancel').dispatch('click');
+    assert.equal(await first, null);
+
+    const optional = d.api.askText({ title: 'Note', label: 'Note', required: false });
+    assert.equal(input.getAttribute('maxlength'), null, 'la longueur maximale de la question précédente est retirée');
+    assert.equal(input.getAttribute('aria-required'), null);
+    d.part('app-dialog-card').dispatch('submit');
+    assert.equal(await optional, null, 'un champ facultatif laissé vide répond null');
+
+    const yesNo = d.api.askConfirm({ title: 'Oui ou non ?' });
+    assert.equal(input.getAttribute('aria-required'), null, 'pas de champ obligatoire pour une question oui / non');
+    d.part('app-dialog-cancel').dispatch('click');
+    assert.equal(await yesNo, false);
+});
+
+test('le focus ne revient pas à un élément retiré de la page pendant la question', async () => {
+    const d = loadDialogs();
+    const trigger = d.dom.document.createElement('button');
+    trigger.focus();
+    const answer = d.api.askConfirm({ title: 'Retirer ?' });
+    trigger.isConnected = false;
+    d.part('app-dialog-card').dispatch('submit');
+    assert.equal(await answer, true);
+    assert.notEqual(d.dom.document.activeElement, trigger);
 });
 
 test('une seule question à la fois : la suivante attend la réponse à la première', async () => {
@@ -233,4 +296,112 @@ test('l’appli n’appelle plus jamais confirm(), prompt() ou alert() du naviga
         'dialogs.js': ['confirm', 'prompt', 'alert'],
         'firebase-sync.js': ['confirm', 'prompt']
     }, 'seuls le repli de js/dialogs.js et celui de js/firebase-sync.js (pages de test) peuvent les appeler');
+});
+
+// --- Appels des fenêtres dans js/app.js et règle CSS de l'écran de connexion (relecture de M9, 17/12/2026) ---
+
+const appSource = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
+const sliceApp = (start, end) => {
+    const from = appSource.indexOf(start);
+    const to = appSource.indexOf(end, from);
+    assert.ok(from >= 0 && to > from, `fonction introuvable : ${start}`);
+    return appSource.slice(from, to);
+};
+
+function runImport({ answer, changeDuringQuestion = false }) {
+    const backup = { format: 'cap-commun-backup', version: 1, data: { tripTitle: 'Copie (fictif)', vols: [], programme: [], checklist: [], budget: [], transports: [], billets: [], infos: [] } };
+    const shown = { tripTitle: 'Séjour affiché (fictif)' };
+    const arrived = { tripTitle: 'Version arrivée pendant la question (fictif)' };
+    const calls = [];
+    let finished;
+    const done = new Promise(resolve => { finished = resolve; });
+    const fileInput = {
+        files: [{ size: 200, async text() { return JSON.stringify(backup); } }],
+        set value(v) { if (v === '') finished(); },
+        get value() { return ''; }
+    };
+    const context = {
+        appData: shown,
+        async askConfirm(options) {
+            calls.push(['question', options.title, options.danger]);
+            if (changeDuringQuestion) context.appData = arrived;
+            return answer;
+        },
+        setTripBackupFeedback(text, tone) { calls.push(['message', text, tone]); },
+        ensureDataShape() {}, migrateLegacyProgramme() {},
+        saveToLocalStorage() { calls.push(['enregistré', context.appData.tripTitle]); },
+        refreshAllUI() { calls.push(['affichage']); },
+        selectedItineraryDayByProgramme: {}, selectedItineraryMapActivityByProgramme: {}, selectedItineraryRouteModeByDay: {},
+        collapsedChecklistCategories: new Set(), expandedVols: {}
+    };
+    vm.runInNewContext(`${sliceApp('function importTripBackup(', "\n// Recalcule tout l'affichage")}\nimportTripBackup(fileInput);`, { ...context, fileInput, get appData() { return context.appData; }, set appData(v) { context.appData = v; } });
+    return done.then(async () => { await settle(); return { calls, context, shown, arrived }; });
+}
+
+test('import d’une copie : question rouge, « non » ne change rien, « oui » importe le séjour affiché', async () => {
+    const no = await runImport({ answer: false });
+    assert.deepEqual(no.calls[0], ['question', 'Importer cette copie ?', true]);
+    assert.equal(no.calls.some(call => call[0] === 'enregistré'), false);
+    assert.equal(no.context.appData, no.shown);
+
+    const yes = await runImport({ answer: true });
+    assert.ok(yes.calls.some(call => call[0] === 'enregistré' && call[1] === 'Copie (fictif)'));
+    assert.match(yes.calls.at(-1)[1], /a été importé/);
+});
+
+test('import d’une copie : si le séjour affiché change pendant la question, rien n’est importé ni envoyé', async () => {
+    const r = await runImport({ answer: true, changeDuringQuestion: true });
+    assert.equal(r.calls.some(call => call[0] === 'enregistré'), false, 'aucune écriture : saveToLocalStorage enverrait au séjour actif');
+    assert.equal(r.context.appData, r.arrived, 'la version arrivée reste affichée');
+    const last = r.calls.at(-1);
+    assert.equal(last[0], 'message');
+    assert.equal(last[2], 'error');
+    assert.match(last[1], /a changé pendant la question/);
+});
+
+test('« Restaurer la démo » : question rouge (elle efface les essais) ; « non » ne recharge pas, « oui » recharge avec reset=1', async () => {
+    const helper = sliceApp('async function resetDemoScenario(', '\nfunction openDashboardReservations');
+    for (const answer of [false, true]) {
+        const asked = [];
+        const location = { href: 'http://localhost:8000/?demo=japon', assigned: null, assign(url) { this.assigned = url; } };
+        await vm.runInNewContext(`${helper}\nresetDemoScenario();`, {
+            DEMO_PREVIEW: true, URL,
+            async askConfirm(options) { asked.push(options); return answer; },
+            window: { location }
+        });
+        assert.equal(asked.length, 1);
+        assert.equal(asked[0].danger, true);
+        assert.equal(asked[0].title, 'Restaurer la démo ?');
+        assert.equal(location.assigned, answer ? 'http://localhost:8000/?demo=japon&reset=1' : null);
+    }
+});
+
+test('date déjà utilisée pour une étape : message de l’appli, rien n’est enregistré', () => {
+    const helper = sliceApp('function saveEditDay(', '\nfunction addInlineDayActivite');
+    const calls = [];
+    const prog = { id: 'p1', jours: ['2027-04-01', '2027-04-02'], activites: [] };
+    vm.runInNewContext(`${helper}\nsaveEditDay('p1', '2027-04-01');`, {
+        requireEditor: () => true, safeId: value => value, dateToStoredValue: value => value,
+        document: { getElementById: () => ({ value: '2027-04-02' }) },
+        appData: { programme: [prog] },
+        showMessage(options) { calls.push(['message', options.title]); },
+        saveToLocalStorage() { calls.push(['enregistré']); },
+        renderDestinationDayBar() { calls.push(['affichage']); },
+        selectedItineraryDayByProgramme: {}, editingDay: null
+    });
+    assert.deepEqual(calls, [['message', 'Date déjà utilisée']]);
+    assert.deepEqual(prog.jours, ['2027-04-01', '2027-04-02']);
+});
+
+test('écran de connexion : la règle qui cache le reste de la page laisse visible la fenêtre de l’appli', async () => {
+    // Sinon « Rejoindre ce séjour ? », posée pendant le chargement de la connexion, serait invisible et intouchable.
+    const css = (await readFile(new URL('../css/styles.css', import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+    const hiding = [...css.matchAll(/([^{}]*html\.auth-required[^{}]*)\{([^}]*visibility\s*:\s*hidden[^}]*)\}/g)].map(match => match[1].trim());
+    assert.ok(hiding.length >= 1, 'règle de l’écran de connexion trouvée');
+    for (const selector of hiding) assert.match(selector, /:not\(#app-dialog\)/, selector);
+    for (const name of ['getready-shell.css', 'epure.css', 'epure-force.css']) {
+        const other = await readFile(new URL(`../css/${name}`, import.meta.url), 'utf8');
+        assert.doesNotMatch(other, /auth-required[^{]*\{[^}]*visibility\s*:\s*hidden/, `${name} ne doit pas recacher la fenêtre`);
+    }
+    assert.match(source, /element\('dialog', 'app-dialog', \{ id: 'app-dialog'/, 'la fenêtre garde l’id visé par la règle');
 });
