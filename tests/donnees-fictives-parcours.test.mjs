@@ -1,0 +1,542 @@
+// Parcours du VRAI js/firebase-sync.js avec le faux SDK du mode « données fictives » (sans réseau).
+//
+// Méthode (comme tests/emulator/aides/harnais-sync.mjs) : le script est évalué dans Node, enveloppé dans une fonction
+// qui reçoit un faux navigateur (window, document, localStorage). Chaque appel crée un « onglet » indépendant.
+// Une seule différence avec le navigateur : les trois import() du SDK (adresses gstatic calculées à partir de
+// FIREBASE_VERSION) passent par une fonction du test qui renvoie les faux modules, exactement comme l'import map
+// ajoutée par le serveur local. Le démarrage (initializeFirebase) est le vrai.
+// Plusieurs onglets d'un même navigateur partagent le même localStorage (base fictive et données de l'appli).
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+
+import * as appFictif from '../outils/donnees-fictives/firebase/firebase-app.mjs';
+import * as authFictif from '../outils/donnees-fictives/firebase/firebase-auth.mjs';
+import * as firestoreFictif from '../outils/donnees-fictives/firebase/firebase-firestore.mjs';
+import { CLE_BASE, CLE_REGLAGES, NOM_META, creerMagasin, creerStockageMemoire } from '../outils/donnees-fictives/firebase/magasin.mjs';
+import { INVITATIONS_FICTIVES, MOT_DE_PASSE_FICTIF } from '../outils/donnees-fictives/donnees.mjs';
+
+const CHEMIN_SYNC = fileURLToPath(new URL('../js/firebase-sync.js', import.meta.url));
+const attendre = ms => new Promise(resoudre => setTimeout(resoudre, ms));
+
+const MESSAGES = {
+    indisponible: 'Firebase est indisponible. Vérifie ta connexion ; l’accès reste verrouillé tant que le compte ne peut pas être vérifié.',
+    deconnecte: 'Connecte-toi ou crée un compte pour ouvrir GetReady.',
+    choix: 'Choisis la version à conserver.',
+    refuseEcriture: 'Firebase a refusé tes modifications. Elles sont gardées sur cet appareil.',
+    refuseLecture: 'Firebase refuse l’accès : les règles firestore.rules doivent être publiées sur le projet getready-77e40.',
+    synchro: 'Toutes les modifications sont synchronisées.',
+    autresMembres: 'Séjour synchronisé · les changements des autres membres sont à jour.',
+    partageCharge: 'Séjour partagé chargé. Les modifications sont synchronisées.',
+    horsLigne: 'Hors connexion · séjour affiché depuis cet appareil.'
+};
+
+// --- Chargement du vrai script ---
+
+let fabrique = null;
+let correspondances = null;
+
+async function chargerScript() {
+    if (fabrique) return fabrique;
+    let source = await readFile(CHEMIN_SYNC, 'utf8');
+    const version = source.match(/const FIREBASE_VERSION = '([^']+)';/)?.[1];
+    assert.ok(version, 'FIREBASE_VERSION introuvable dans js/firebase-sync.js');
+    // Mêmes clés que l'import map du serveur local : les adresses gstatic de cette version.
+    correspondances = new Map(['app', 'auth', 'firestore'].map(nom => [`https://www.gstatic.com/firebasejs/${version}/firebase-${nom}.js`, nom]));
+    const motif = /import\((`\$\{FIREBASE_BASE\}\/firebase-(?:app|auth|firestore)\.js`)\)/g;
+    assert.equal([...source.matchAll(motif)].length, 3, 'trois import() du SDK');
+    source = source.replace(motif, '__importerFictif($1)');
+    const crochets = `
+return {
+    etat() {
+        return { utilisateur: activeUser?.uid ?? null, proprietaire: activeOwnerUid, sejour: activeTripId, syncReady, pendingCloudData, appDataContextKey };
+    },
+    soumettreConnexion() { return handleAuthSubmit({ preventDefault() {} }); },
+    changerMode(mode) { setAuthMode(mode); },
+    seDeconnecter() { return authSdk?.signOut(auth); },
+    creerSejour() { return createPersonalTrip(); },
+    creerInvitation() { return createInvite(); },
+    retirerMembre(uid) { return removeTripMember(uid); },
+    chargerMembres() { return loadTripMembers(); },
+    choisirVersionDistante() { return loadRemoteData(); },
+    changerSejour(ownerUid, tripId) { return changeActiveTrip({ target: { value: JSON.stringify([ownerUid, tripId]) } }); }
+};`;
+    const enveloppe = `(function (window, document, localStorage, CustomEvent, console, __importerFictif) { 'use strict';\n${source}\n${crochets}\n})`;
+    fabrique = vm.runInThisContext(enveloppe, { filename: CHEMIN_SYNC, lineOffset: -1 });
+    return fabrique;
+}
+
+class EvenementPersonnalise {
+    constructor(type, init = {}) {
+        this.type = type;
+        this.detail = init.detail;
+    }
+}
+
+// --- Un faux navigateur et ses onglets ---
+
+// Séjour vide : mêmes champs que createEmptyTripData() de js/app.js.
+const VIDE = { tripTitle: 'Mon séjour', tripStart: '', tripEnd: '', tripType: 'Vacances', tripGroup: 'Autre', budgetCurrency: 'EUR', budgetPeople: [], vols: [], programme: [], checklist: [], checklistsJour: {}, budget: [], infos: [], transports: [], billets: [], preferences: {} };
+
+function creerNavigateur() {
+    return { stockage: creerStockageMemoire() };
+}
+
+function creerElement(id, messages) {
+    let texte = '';
+    const classes = new Set();
+    const element = {
+        id, dataset: {}, style: {}, attributs: {}, value: '', innerHTML: '', hidden: false, disabled: false, inert: false,
+        type: '', required: false, autocomplete: '', options: [],
+        classList: {
+            add: (...noms) => noms.forEach(nom => classes.add(nom)),
+            remove: (...noms) => noms.forEach(nom => classes.delete(nom)),
+            toggle: (nom, force) => ((force ?? !classes.has(nom)) ? classes.add(nom) : classes.delete(nom)),
+            contains: nom => classes.has(nom)
+        },
+        setAttribute(nom, valeur) { this.attributs[nom] = String(valeur); },
+        getAttribute(nom) { return this.attributs[nom] ?? null; },
+        removeAttribute(nom) { delete this.attributs[nom]; },
+        checkValidity() { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.value); },
+        focus() {}, select() {}, append() {}, prepend() {}, after() {}, addEventListener() {},
+        contains() { return false; },
+        querySelector() { return null; }
+    };
+    Object.defineProperty(element, 'textContent', {
+        get: () => texte,
+        set: valeur => {
+            texte = String(valeur);
+            if (id === 'cloud-sync-status') messages.push(texte);
+        }
+    });
+    return element;
+}
+
+// Ouvre un onglet sur l'adresse donnée et démarre le vrai js/firebase-sync.js.
+async function ouvrirOnglet(navigateur, { adresse = 'http://127.0.0.1:8010/', meta = true, latence = 0, reglages = null, reponses = {} } = {}) {
+    const creerApp = await chargerScript();
+    const localStorage = navigateur.stockage.onglet();
+    const sessionStorage = creerStockageMemoire().onglet();
+    if (reglages) sessionStorage.setItem(CLE_REGLAGES, JSON.stringify(reglages));
+    const messages = [];
+    const evenements = [];
+    const questions = [];
+    const erreursConsole = [];
+    const elements = new Map();
+    const element = id => {
+        if (!elements.has(id)) elements.set(id, creerElement(id, messages));
+        return elements.get(id);
+    };
+    let href = adresse;
+    const location = {
+        get href() { return href; },
+        set href(valeur) { href = String(valeur); },
+        get hostname() { return new URL(href).hostname; },
+        get search() { return new URL(href).search; },
+        reload() {},
+        replace(valeur) { href = new URL(valeur, href).toString(); }
+    };
+    const ecouteurs = new Map();
+    const documentFictif = {
+        documentElement: { dataset: {}, classList: element('html').classList },
+        getElementById: element,
+        querySelector(selecteur) {
+            if (meta && selecteur === `meta[name="${NOM_META}"]`) return { getAttribute: nom => (nom === 'content' ? '1' : null) };
+            return null;
+        },
+        querySelectorAll() { return []; }
+    };
+    const fenetre = {
+        // Comme js/app.js au premier lancement : un séjour vide (createEmptyTripData).
+        appData: JSON.parse(JSON.stringify(VIDE)),
+        location,
+        history: { state: null, replaceState(_etat, _titre, url) { href = new URL(String(url), href).toString(); } },
+        getReadyDialogs: {
+            async askConfirm(options) { questions.push(options.title); return reponses.confirmer ?? true; },
+            async askText(options) { questions.push(options.title); return reponses.texte ?? null; }
+        },
+        createEmptyTripData() { return JSON.parse(JSON.stringify(VIDE)); },
+        resetAppDataForSyncContext() { this.appData = JSON.parse(JSON.stringify(VIDE)); },
+        addEventListener(type, rappel) { if (!ecouteurs.has(type)) ecouteurs.set(type, []); ecouteurs.get(type).push(rappel); },
+        removeEventListener() {},
+        dispatchEvent(evenement) {
+            evenements.push(evenement);
+            for (const rappel of ecouteurs.get(evenement.type) || []) rappel(evenement);
+            return true;
+        }
+    };
+    const consoleOnglet = {
+        log() {}, info() {}, debug() {},
+        warn: (...args) => erreursConsole.push(args.map(String).join(' ')),
+        error: (...args) => erreursConsole.push(args.map(String).join(' '))
+    };
+    // Le magasin est créé au premier import, comme le module magasin.mjs dans le navigateur : si la garde refuse,
+    // l'import échoue (et l'appli doit afficher « Firebase est indisponible »).
+    let magasin = null;
+    const importerFictif = async url => {
+        const nom = correspondances.get(url);
+        if (!nom) throw new Error(`Adresse de module inattendue : ${url}`);
+        magasin ??= creerMagasin({ stockage: localStorage, stockageSession: sessionStorage, location, document: documentFictif, fenetre, latence, console: consoleOnglet });
+        if (nom === 'app') return { ...appFictif, initializeApp: config => appFictif.initializeApp(config, { magasin }) };
+        return nom === 'auth' ? authFictif : firestoreFictif;
+    };
+    const app = creerApp(fenetre, documentFictif, localStorage, EvenementPersonnalise, consoleOnglet, importerFictif);
+    const onglet = {
+        app, fenetre, document: documentFictif, element, messages, evenements, questions, erreursConsole, localStorage,
+        get magasin() { return magasin; },
+        get adresse() { return href; },
+        statut: () => element('cloud-sync-status').textContent,
+        sejoursPublies: () => evenements.filter(evenement => evenement.type === 'getready:trips').at(-1)?.detail ?? null,
+        base: () => JSON.parse(localStorage.getItem(CLE_BASE)),
+        async attendreMessage(attendu, delai = 4000) {
+            await attendreQue(`message « ${attendu} »`, () => messages.some(message => (attendu instanceof RegExp ? attendu.test(message) : message === attendu)), onglet, delai);
+        },
+        async connecter(email, motDePasse = MOT_DE_PASSE_FICTIF, mode = 'signin') {
+            onglet.app.changerMode(mode);
+            element('cloud-auth-email').value = email;
+            element('cloud-auth-password').value = motDePasse;
+            await onglet.app.soumettreConnexion();
+        },
+        // Comme une saisie dans l'appli : copie locale puis envoi (saveToLocalStorage de js/app.js).
+        modifier(changement) {
+            fenetre.appData = { ...JSON.parse(JSON.stringify(fenetre.appData)), ...changement };
+            fenetre.saveToCloud(JSON.parse(JSON.stringify(fenetre.appData)));
+        }
+    };
+    return onglet;
+}
+
+async function attendreQue(description, condition, onglet = null, delai = 4000) {
+    const limite = Date.now() + delai;
+    while (!(await condition())) {
+        if (Date.now() > limite) {
+            throw new Error(`Délai dépassé : ${description}${onglet ? `\nMessages : ${onglet.messages.join(' | ')}\nConsole : ${onglet.erreursConsole.join(' | ')}` : ''}`);
+        }
+        await attendre(10);
+    }
+}
+
+// Léa se connecte et ouvre son séjour en ligne (au premier lancement, l'appli demande quelle version garder).
+async function connecterLea(navigateur, options = {}) {
+    const onglet = await ouvrirOnglet(navigateur, options);
+    await onglet.attendreMessage(MESSAGES.deconnecte);
+    await onglet.connecter('lea@exemple.test');
+    await onglet.attendreMessage(MESSAGES.choix);
+    onglet.app.choisirVersionDistante();
+    await attendreQue('séjour A synchronisé', () => onglet.app.etat().syncReady && onglet.fenetre.appData.tripTitle === 'Road trip en Bretagne (fictif)', onglet);
+    return onglet;
+}
+
+// --- Parcours ---
+
+test('Léa se connecte : signal « prêt », ses 4 séjours sont publiés, le séjour en Bretagne s’ouvre', async () => {
+    const onglet = await ouvrirOnglet(creerNavigateur());
+    await onglet.attendreMessage(MESSAGES.deconnecte);
+    assert.equal(onglet.document.documentElement.dataset.fictif, 'pret');
+    assert.equal(onglet.sejoursPublies().signedOut, true);
+    assert.equal(typeof onglet.fenetre.getreadyFictif?.horsLigne, 'function', 'outil de la console installé');
+
+    await onglet.connecter('lea@exemple.test');
+    assert.ok(onglet.messages.includes('Compte connecté. Préparation du séjour…'));
+    await attendreQue('séjours publiés', () => onglet.sejoursPublies()?.trips.length === 4 && !onglet.sejoursPublies().loading, onglet);
+    const publies = onglet.sejoursPublies();
+    assert.deepEqual(publies.trips.map(sejour => sejour.title).sort(), [
+        'Anniversaire à Marseille (fictif)', 'Hiver à Montréal (fictif)', 'Idées pour l’été (fictif)', 'Road trip en Bretagne (fictif)'
+    ]);
+    assert.equal(publies.complete, true);
+    assert.deepEqual(publies.selected, { ownerUid: 'fictif-lea', tripId: 'legacy' });
+    const marseille = publies.trips.find(sejour => sejour.tripId === 'fictif-marseille');
+    assert.equal(marseille.isOwner, false);
+    assert.equal(marseille.destination, 'Marseille');
+    assert.equal(publies.trips.find(sejour => sejour.tripId === 'fictif-montreal').destination, 'Montréal');
+
+    // Premier lancement sur cet appareil : l'appli propose de choisir entre l'écran actuel et la version en ligne.
+    await onglet.attendreMessage(MESSAGES.choix);
+    onglet.app.choisirVersionDistante();
+    assert.equal(onglet.fenetre.appData.tripTitle, 'Road trip en Bretagne (fictif)');
+    assert.equal(onglet.fenetre.appData.budgetPeople.join(','), 'Léa,Yanis');
+    // Constat : après ce choix, la liste des membres n'est pas rechargée toute seule (loadRemoteData n'appelle pas
+    // loadTripMembers) ; le bouton « Actualiser » la remplit.
+    await onglet.app.chargerMembres();
+    assert.equal(onglet.element('cloud-members-status').textContent, '2 personnes ont accès à ce séjour.');
+    assert.match(onglet.element('cloud-members-list').innerHTML, /yanis@exemple\.test/);
+    assert.equal(onglet.element('cloud-share-tools').hidden, false, 'Partager visible pour l’organisatrice');
+});
+
+test('création d’un séjour : lot d’écritures, fiche « owner », 5 séjours et le nouveau séjour ouvert', async () => {
+    const navigateur = creerNavigateur();
+    const onglet = await connecterLea(navigateur, { reponses: { texte: 'Week-end improvisé (fictif)' } });
+    onglet.questions.length = 0;
+    await onglet.app.creerSejour();
+    assert.deepEqual(onglet.questions, ['Nouveau séjour']);
+    await onglet.attendreMessage('Le séjour « Week-end improvisé (fictif) » est prêt.');
+    const { sejour, proprietaire } = onglet.app.etat();
+    assert.equal(proprietaire, 'fictif-lea');
+    const documents = onglet.base().documents;
+    const cree = documents[`userTrips/fictif-lea/trips/${sejour}`];
+    assert.equal(cree.tripTitle, 'Week-end improvisé (fictif)');
+    assert.equal(cree.data.tripTitle, 'Week-end improvisé (fictif)');
+    assert.equal(cree.createdAt.__type, 'Timestamp', 'heure du serveur enregistrée');
+    assert.equal(documents[`userTrips/fictif-lea/trips/${sejour}/members/fictif-lea`].role, 'owner');
+    assert.equal(onglet.sejoursPublies().trips.length, 5);
+    await attendreQue('nouveau séjour affiché', () => onglet.fenetre.appData.tripTitle === 'Week-end improvisé (fictif)' && onglet.app.etat().syncReady, onglet);
+});
+
+test('invitation : Léa crée un lien, Sami l’ouvre dans un autre onglet (?fictif-compte=sami) et rejoint le séjour', async () => {
+    const navigateur = creerNavigateur();
+    const lea = await connecterLea(navigateur);
+    lea.element('cloud-invite-email').value = 'Sami@exemple.test';
+    await lea.app.creerInvitation();
+    assert.equal(lea.statut(), 'Invitation créée pour sami@exemple.test. Envoie le lien en privé.');
+    const lien = new URL(lea.element('cloud-invite-link').value);
+    assert.equal(lien.origin, 'http://127.0.0.1:8010');
+    assert.equal([...lien.searchParams.keys()].join(','), 'invite', 'aucun paramètre fictif-* dans le lien');
+    const jeton = lien.searchParams.get('invite');
+    const invitation = lea.base().documents[`tripInvites/${jeton}`];
+    assert.equal(invitation.inviteeEmail, 'sami@exemple.test');
+    assert.equal(invitation.tripTitle, 'Road trip en Bretagne (fictif)');
+    assert.ok(invitation.expiresAt.seconds * 1000 > Date.now() + 6 * 24 * 3600 * 1000, 'valable 7 jours');
+
+    lien.searchParams.set('fictif-compte', 'sami');
+    const sami = await ouvrirOnglet(navigateur, { adresse: lien.toString() });
+    await sami.attendreMessage(MESSAGES.partageCharge);
+    assert.deepEqual(sami.questions, ['Rejoindre ce séjour ?']);
+    assert.equal(sami.app.etat().utilisateur, 'fictif-sami');
+    assert.equal(sami.fenetre.appData.tripTitle, 'Road trip en Bretagne (fictif)');
+    assert.equal(sami.adresse, 'http://127.0.0.1:8010/', 'invitation et compte retirés de l’adresse');
+    const fiche = sami.base().documents['userTrips/fictif-lea/members/fictif-sami'];
+    assert.deepEqual({ role: fiche.role, email: fiche.email, inviteId: fiche.inviteId, tripId: fiche.tripId }, { role: 'editor', email: 'sami@exemple.test', inviteId: jeton, tripId: 'legacy' });
+    assert.equal(sami.element('cloud-share-tools').hidden, true, 'pas de panneau Partager pour un membre');
+
+    // L'onglet de Léa garde sa propre session et voit maintenant trois personnes.
+    assert.equal(lea.app.etat().utilisateur, 'fictif-lea');
+    await lea.app.chargerMembres();
+    assert.equal(lea.element('cloud-members-status').textContent, '3 personnes ont accès à ce séjour.');
+    assert.match(lea.element('cloud-members-list').innerHTML, /sami@exemple\.test/);
+});
+
+test('retirer Yanis : sa fiche et le lien qu’il a utilisé sont supprimés', async () => {
+    const lea = await connecterLea(creerNavigateur());
+    assert.ok(lea.base().documents[`tripInvites/${INVITATIONS_FICTIVES.utiliseeParYanis}`]);
+    await lea.app.retirerMembre('fictif-yanis');
+    assert.ok(lea.questions.includes('Retirer cette personne ?'));
+    assert.equal(lea.statut(), 'Accès au séjour retiré et lien utilisé invalidé.');
+    const documents = lea.base().documents;
+    assert.equal(documents['userTrips/fictif-lea/members/fictif-yanis'], undefined);
+    assert.equal(documents[`tripInvites/${INVITATIONS_FICTIVES.utiliseeParYanis}`], undefined);
+    assert.equal(lea.element('cloud-members-status').textContent, '1 personne a accès à ce séjour.');
+});
+
+test('refus forcés : écriture, lecture et invitation refusées affichent les vrais messages de l’appli', async () => {
+    const lea = await connecterLea(creerNavigateur());
+    const outil = lea.fenetre.getreadyFictif;
+
+    outil.refuser({ chemin: 'userTrips/fictif-lea', operation: 'setDoc' });
+    lea.modifier({ tripTitle: 'Bretagne refusée (fictif)' });
+    await lea.attendreMessage(MESSAGES.refuseEcriture);
+    assert.equal(lea.base().documents['userTrips/fictif-lea'].tripTitle, 'Road trip en Bretagne (fictif)', 'rien n’est enregistré');
+    assert.equal(lea.fenetre.appData.tripTitle, 'Bretagne refusée (fictif)', 'la saisie reste sur l’appareil');
+    outil.toutAccepter();
+
+    outil.refuser({ chemin: 'tripInvites/*', operation: 'setDoc' });
+    lea.element('cloud-invite-email').value = 'nora@exemple.test';
+    await lea.app.creerInvitation();
+    assert.equal(lea.statut(), 'La règle Firestore des invitations n’est pas encore publiée.');
+    outil.toutAccepter();
+
+    outil.refuser({ chemin: 'userTrips/fictif-lea/trips/fictif-montreal', operation: 'onSnapshot' });
+    await lea.app.changerSejour('fictif-lea', 'fictif-montreal');
+    await lea.attendreMessage(MESSAGES.refuseLecture);
+});
+
+test('erreurs de connexion et de création de compte : chaque message de l’écran de connexion', async () => {
+    const onglet = await ouvrirOnglet(creerNavigateur());
+    await onglet.attendreMessage(MESSAGES.deconnecte);
+    const cas = [
+        ['signin', 'lea@exemple.test', 'mauvais-mot', 'Adresse e-mail ou mot de passe incorrect.'],
+        ['signin', 'inconnu@exemple.test', MOT_DE_PASSE_FICTIF, 'Adresse e-mail ou mot de passe incorrect.'],
+        ['signin', 'lea@exemple.org', MOT_DE_PASSE_FICTIF, 'Cette adresse e-mail ne semble pas valide.'],
+        ['signin', 'bloque@exemple.test', MOT_DE_PASSE_FICTIF, 'Trop de tentatives. Réessaie un peu plus tard.'],
+        ['signin', 'reseau@exemple.test', MOT_DE_PASSE_FICTIF, 'Connexion Internet indisponible. Vérifie le réseau puis réessaie.'],
+        ['signup', 'lea@exemple.test', MOT_DE_PASSE_FICTIF, 'Cette adresse possède déjà un compte. Connecte-toi plutôt.'],
+        ['signup', 'nora@exemple.test', '12345', 'Choisis un mot de passe d’au moins 6 caractères.'],
+        ['reset', 'lea@exemple.test', '', 'Si un compte GetReady utilise cette adresse, un lien de réinitialisation vient d’être envoyé.']
+    ];
+    for (const [mode, email, motDePasse, attendu] of cas) {
+        await onglet.connecter(email, motDePasse, mode);
+        assert.equal(onglet.statut(), attendu, `${mode} ${email}`);
+    }
+    assert.equal(onglet.app.etat().utilisateur, null, 'personne n’est connecté');
+});
+
+test('Nora crée son compte avec le lien d’invitation qui lui est destiné, puis rejoint le séjour', async () => {
+    const onglet = await ouvrirOnglet(creerNavigateur(), { adresse: `http://127.0.0.1:8010/?invite=${INVITATIONS_FICTIVES.nora}` });
+    await onglet.attendreMessage(MESSAGES.deconnecte);
+    await onglet.connecter('nora@exemple.test', 'nouveau-mot', 'signup');
+    assert.ok(onglet.messages.includes('Compte créé. Tu es connecté·e à GetReady.'));
+    await onglet.attendreMessage(MESSAGES.partageCharge);
+    assert.equal(onglet.app.etat().utilisateur, 'fictif-nora');
+    assert.equal(onglet.base().documents['userTrips/fictif-lea/members/fictif-nora'].inviteId, INVITATIONS_FICTIVES.nora);
+    assert.equal(onglet.fenetre.appData.tripTitle, 'Road trip en Bretagne (fictif)');
+});
+
+// ATTENTION (constat fidelite-F1) : ces trois messages viennent bien du code de js/firebase-sync.js, mais aucun
+// utilisateur ne les voit en ligne. firestore.rules (allow get de tripInvites) refuse d'abord la lecture d'une
+// invitation expirée, destinée à une autre adresse ou absente : l'appli affiche alors le message anglais brut du SDK
+// (test suivant). Le faux SDK ne simule aucune règle : il montre ces messages, que seul ce test garde sous contrôle.
+test('invitations impossibles, messages du code (invisibles en ligne) : expirée, destinée à une autre adresse, inconnue (Sami)', async () => {
+    const navigateur = creerNavigateur();
+    const cas = [
+        [INVITATIONS_FICTIVES.expiree, 'Ce lien d’invitation a expiré. Demande-en un nouveau à la personne qui organise le séjour.'],
+        [INVITATIONS_FICTIVES.nora, 'Connecte-toi avec l’adresse nora@exemple.test pour accepter cette invitation.'],
+        ['invitation-inconnue', 'Cette invitation n’existe plus ou le lien est invalide.']
+    ];
+    for (const [jeton, attendu] of cas) {
+        const onglet = await ouvrirOnglet(navigateur, { adresse: `http://127.0.0.1:8010/?invite=${jeton}&fictif-compte=sami` });
+        await onglet.attendreMessage(attendu);
+        // Sami n'a aucun séjour : son compte est prêt, avec un séjour encore local.
+        await onglet.attendreMessage(/Compte prêt · séjour encore local\.|Séjour en attente de données locales\./);
+        assert.equal(onglet.base().documents['userTrips/fictif-lea/members/fictif-sami'], undefined, 'Sami n’a rejoint aucun séjour');
+    }
+});
+
+test('invitations impossibles comme en ligne : avec le refus des règles, l’appli affiche le message brut du SDK', async () => {
+    // Recette du mode d'emploi (LISEZMOI.md) : ouvrir le lien déconnecté, SANS ?fictif-compte (sinon la connexion
+    // se fait au chargement), poser le refus dans la console, puis se connecter avec Sami.
+    // Défaut réel à traiter (phase 2) : un message technique en anglais, au lieu d'une phrase claire.
+    for (const jeton of [INVITATIONS_FICTIVES.expiree, INVITATIONS_FICTIVES.nora, 'invitation-inconnue']) {
+        const onglet = await ouvrirOnglet(creerNavigateur(), { adresse: `http://127.0.0.1:8010/?invite=${jeton}` });
+        await onglet.attendreMessage(MESSAGES.deconnecte);
+        onglet.fenetre.getreadyFictif.refuser({ chemin: 'tripInvites/*', operation: 'getDoc' });
+        await onglet.connecter('sami@exemple.test');
+        await onglet.attendreMessage('Missing or insufficient permissions.');
+        // Navigateur neuf : le compte de Sami est prêt, avec un séjour encore local.
+        await onglet.attendreMessage('Compte prêt · séjour encore local.');
+        assert.equal(onglet.messages.some(message => /expiré|Connecte-toi avec l’adresse|n’existe plus/.test(message)), false, `${jeton} : aucun message français du code`);
+        assert.equal(onglet.base().documents['userTrips/fictif-lea/members/fictif-sami'], undefined, 'Sami n’a rejoint aucun séjour');
+    }
+});
+
+test('même navigateur : après Léa, Jules et Sami voient l’écran d’attente ; après la remise à zéro, leurs vrais états', async () => {
+    // Constat fidelite-F3 : firebase-sync.js ne prend l'écran affiché pour le séjour du compte que sur un appareil
+    // « neuf » (clé getready_local_data_context absente). D'où la consigne du mode d'emploi : remise à zéro avant
+    // d'essayer Jules ou Sami.
+    const navigateur = creerNavigateur();
+    const lea = await connecterLea(navigateur);
+    lea.app.seDeconnecter();
+    await lea.attendreMessage(MESSAGES.deconnecte);
+
+    const julesApresLea = await ouvrirOnglet(navigateur, { adresse: 'http://127.0.0.1:8010/?fictif-compte=jules' });
+    await julesApresLea.attendreMessage('Séjour en attente de données locales.');
+    assert.equal(julesApresLea.messages.includes('Le séjour partagé est introuvable.'), false);
+    const samiApresLea = await ouvrirOnglet(navigateur, { adresse: 'http://127.0.0.1:8010/?fictif-compte=sami' });
+    await samiApresLea.attendreMessage('Séjour en attente de données locales.');
+    assert.equal(samiApresLea.messages.includes('Compte prêt · séjour encore local.'), false);
+
+    // http://127.0.0.1:8010/__fictif/reinitialiser renvoie vers ?fictif-reset=1 : on repart d'un appareil neuf.
+    const jules = await ouvrirOnglet(navigateur, { adresse: 'http://127.0.0.1:8010/?fictif-reset=1&fictif-compte=jules' });
+    await jules.attendreMessage('Le séjour partagé est introuvable.');
+    assert.equal(navigateur.stockage.onglet().getItem('getready_local_data_context'), null, 'aucun séjour local après la remise à zéro');
+    // Jules n'ouvre aucun séjour existant : Sami, ensuite dans le même navigateur, voit encore l'état d'un appareil neuf.
+    const sami = await ouvrirOnglet(navigateur, { adresse: 'http://127.0.0.1:8010/?fictif-compte=sami' });
+    await sami.attendreMessage('Compte prêt · séjour encore local.');
+});
+
+test('écran « Impossible de charger ce séjour » : recette du mode d’emploi (refus de toutes les lectures de trips/* avant la connexion)', async () => {
+    // Constat fidelite-F3 : refuser seulement l'écoute d'un séjour ne suffit pas, car les lectures de la connexion
+    // (loadMemberships) l'ont déjà mis dans le cache de l'onglet. Il faut refuser toutes ses lectures AVANT de se connecter.
+    const onglet = await ouvrirOnglet(creerNavigateur());
+    await onglet.attendreMessage(MESSAGES.deconnecte);
+    onglet.fenetre.getreadyFictif.refuser({ chemin: 'userTrips/fictif-lea/trips/*' });
+    await onglet.connecter('lea@exemple.test');
+    await onglet.attendreMessage(MESSAGES.choix);
+    onglet.app.choisirVersionDistante();
+    await attendreQue('séjour A synchronisé', () => onglet.app.etat().syncReady, onglet);
+    // Effet visible à connaître : sans la lecture de leur document, Montréal et Idées s'appellent « Mon séjour ».
+    const titres = onglet.sejoursPublies().trips.map(sejour => sejour.title);
+    assert.equal(titres.filter(titre => titre === 'Mon séjour').length, 2, titres.join(', '));
+    await onglet.app.changerSejour('fictif-lea', 'fictif-montreal');
+    await onglet.attendreMessage(MESSAGES.refuseLecture);
+    assert.equal(onglet.element('main-content').dataset.tripScreen, 'Impossible de charger ce séjour pour l’instant.');
+});
+
+test('constat (cache du faux SDK) : hors connexion, un séjour déjà lu à la connexion s’ouvre « depuis Firebase »', async () => {
+    // Constat fidelite-F4 : le faux garde dans le cache de l'onglet chaque document lu (comme un cache « LRU »).
+    // Le SDK 10.12.2 du site vide peut-être ce cache dès qu'un document n'est plus écouté (mode « eager », non
+    // vérifié) : en ligne, ce changement de séjour hors connexion donnerait alors « Hors connexion · séjour affiché
+    // depuis cet appareil. » ou l'écran « Hors connexion ». Ce test fixe l'écart, écrit dans le mode d'emploi.
+    const lea = await connecterLea(creerNavigateur());
+    lea.fenetre.getreadyFictif.horsLigne(true);
+    await lea.app.changerSejour('fictif-lea', 'fictif-montreal');
+    await lea.attendreMessage('Séjour chargé depuis Firebase.');
+    assert.equal(lea.fenetre.appData.tripTitle, 'Hiver à Montréal (fictif)');
+    assert.equal(lea.messages.includes(MESSAGES.horsLigne), false);
+});
+
+test('Jules : le séjour partagé dont le document n’existe plus est signalé', async () => {
+    const onglet = await ouvrirOnglet(creerNavigateur(), { adresse: 'http://127.0.0.1:8010/?fictif-compte=jules' });
+    await onglet.attendreMessage('Le séjour partagé est introuvable.');
+    assert.deepEqual(onglet.sejoursPublies().selected, { ownerUid: 'fictif-yanis', tripId: 'fictif-supprime' });
+});
+
+test('deux onglets : Yanis modifie le séjour A, Léa reçoit la nouvelle version', async () => {
+    const navigateur = creerNavigateur();
+    const lea = await connecterLea(navigateur);
+    const yanis = await ouvrirOnglet(navigateur, { adresse: 'http://127.0.0.1:8010/?fictif-compte=yanis' });
+    await attendreQue('Yanis connecté', () => yanis.sejoursPublies()?.trips.length === 2 && !yanis.sejoursPublies().loading, yanis);
+    await yanis.app.changerSejour('fictif-lea', 'legacy');
+    await attendreQue('séjour A chez Yanis', () => yanis.app.etat().syncReady && yanis.fenetre.appData.tripTitle === 'Road trip en Bretagne (fictif)', yanis);
+    yanis.modifier({ tripTitle: 'Road trip en Bretagne, version de Yanis (fictif)' });
+    await yanis.attendreMessage(MESSAGES.synchro);
+    await lea.attendreMessage(MESSAGES.autresMembres);
+    assert.equal(lea.fenetre.appData.tripTitle, 'Road trip en Bretagne, version de Yanis (fictif)');
+    assert.equal(lea.app.etat().utilisateur, 'fictif-lea');
+});
+
+test('hors connexion : la modification attend sur l’appareil, puis part au retour du réseau', async () => {
+    const lea = await connecterLea(creerNavigateur());
+    lea.fenetre.getreadyFictif.horsLigne(true);
+    lea.modifier({ tripTitle: 'Bretagne hors ligne (fictif)' });
+    await lea.attendreMessage('Synchronisation des modifications…');
+    await attendre(150);
+    assert.equal(lea.base().documents['userTrips/fictif-lea'].tripTitle, 'Road trip en Bretagne (fictif)', 'rien n’est parti');
+    assert.equal(lea.messages.includes(MESSAGES.synchro), false);
+    lea.fenetre.getreadyFictif.horsLigne(false);
+    await lea.attendreMessage(MESSAGES.synchro);
+    assert.equal(lea.base().documents['userTrips/fictif-lea'].tripTitle, 'Bretagne hors ligne (fictif)');
+});
+
+test('hors connexion dès l’ouverture : écran « Hors connexion », puis le séjour arrive au retour du réseau', async () => {
+    const navigateur = creerNavigateur();
+    const premier = await connecterLea(navigateur);
+    premier.app.seDeconnecter();
+    await premier.attendreMessage(MESSAGES.deconnecte);
+    // Nouvel onglet de Léa, réseau coupé dès le départ : le séjour n'est pas dans le cache du SDK de cet onglet.
+    const onglet = await ouvrirOnglet(navigateur, { adresse: 'http://127.0.0.1:8010/?fictif-compte=lea', reglages: { latence: 0, horsLigne: true } });
+    await onglet.attendreMessage(MESSAGES.horsLigne);
+    assert.equal(onglet.sejoursPublies().complete, false, 'liste des séjours incomplète hors connexion');
+    assert.equal(onglet.app.etat().syncReady, false);
+    onglet.fenetre.getreadyFictif.horsLigne(false);
+    await attendreQue('séjour chargé au retour du réseau', () => onglet.app.etat().syncReady && onglet.statut() !== MESSAGES.horsLigne, onglet, 6000);
+    assert.equal(onglet.fenetre.appData.tripTitle, 'Road trip en Bretagne (fictif)');
+});
+
+test('garde : sans la balise meta, sur un autre hôte ou avec ?fictif-panne=sdk, l’appli affiche « Firebase est indisponible »', async () => {
+    const adresses = [
+        ['http://getready-app.github.io/', true],
+        ['http://192.168.1.10:8010/', true],
+        ['http://localhost.exemple.com:8010/', true],
+        ['http://127.0.0.1:8010/', false],
+        ['http://127.0.0.1:8010/?fictif-panne=sdk', true]
+    ];
+    for (const [adresse, meta] of adresses) {
+        const onglet = await ouvrirOnglet(creerNavigateur(), { adresse, meta });
+        await onglet.attendreMessage(MESSAGES.indisponible);
+        assert.equal(onglet.magasin, null, `${adresse} : aucun magasin`);
+        assert.equal(onglet.fenetre.getreadyFictif, undefined, `${adresse} : aucun outil`);
+        assert.equal(onglet.localStorage.getItem(CLE_BASE), null, `${adresse} : aucune base créée`);
+        assert.ok(onglet.erreursConsole.some(ligne => /Initialisation Firebase impossible/.test(ligne)));
+    }
+});

@@ -33,7 +33,7 @@
 
 **Proposé le 17/12 et validé par Mohamed le même jour (« Oui, on commence ») :**
 - La phase 1 porte sur l'appli **existante**. Les nouvelles fonctionnalités des lots 2 à 7 (assistant de création, modèles de séjour, carte interactive, mode « Aujourd'hui », groupe, IA…) et la modernisation technique (lots 1a sauf les tests Playwright, 1b, Vue 3) ne sont dans aucune phase : à décider à la fin de la phase 1. L'architecture choisie le 06/12 (option A) reste acceptée ; seul le moment est à choisir.
-- Données fictives : validé « partir de la démo `?demo=japon` et la compléter », avec un vol fictif à la place du Worker. **Depuis, une meilleure façon est proposée** (`docs/decisions/0002-donnees-fictives.md`, à valider) : un faux SDK Firebase servi par un petit serveur local (`npm run fictif`, http://127.0.0.1:8010), pour que le vrai code de connexion et de partage tourne sur une base fictive, sans changer `js/firebase-sync.js`.
+- Données fictives : validé « partir de la démo `?demo=japon` et la compléter », avec un vol fictif à la place du Worker. **Remplacé le 17/12 par la décision 0002, acceptée par Mohamed** (`docs/decisions/0002-donnees-fictives.md`) : un faux SDK Firebase servi par un petit serveur local (`npm run fictif`, http://127.0.0.1:8010), pour que le vrai code de connexion et de partage tourne sur une base fictive, sans changer `js/firebase-sync.js`.
 - Migration des dates (lot 1c) : en phase 2 (elle touche aux données enregistrées). Autre choix possible : modèle, affichage et migration locale en phase 1, et seulement l'activation sur Firestore en phase 2.
 - Une seule branche pour la phase 1 : `phase-1-design`, créée à partir de `lot-0-5-correctifs` (exception à « une branche par lot »). La phase 2 partira de la fin de la phase 1.
 
@@ -59,15 +59,16 @@
 
 - **Fenêtres de l'appli (M9)** (17/12) : les 9 fenêtres du navigateur remplacées ; test M13 adapté, émulateur 70 sur 70 (5 « échecs attendus ») ; vérifiées dans le navigateur (téléphone, ordinateur, clair, sombre, clavier) ; relues par 3 agents puis corrigées (commits `5cff253` et `5ef013e`, 280 tests).
 - **Inventaire de la phase 1** (17/12) : 12 écrans sur 35 et 24 actions non testables dans la démo ; trois façons de faire les données fictives comparées (`docs/decisions/0002-donnees-fictives.md`).
+- **Mode « données fictives »** (17/12, décision 0002 acceptée par Mohamed) : `npm run fictif` ouvre le site sur http://127.0.0.1:8010 avec un faux Firebase local (comptes, séjours, invitations inventés). Le vrai code de connexion et de partage tourne sans changement. Mode d'emploi : `outils/donnees-fictives/LISEZMOI.md`. Démo publique : « Rechercher le vol » renvoie un exemple fictif, sans appel au service de vols. 405 tests, émulateur 81 sur 81.
 
 ### En cours
 
-- **Données fictives en local** : la façon de faire attend le choix de Mohamed (`docs/decisions/0002-donnees-fictives.md`, 3 questions).
+- **Tour complet de l'appli** avec le mode fictif (étape 5) : à commencer. Défauts vus le 17/12 en essayant le mode fictif : (1) navigateur neuf : l'appli demande de choisir entre un séjour vide « Mon séjour » et le séjour enregistré, et l'accueil renvoie vers les Réglages (logique de `firebase-sync.js`, à confirmer à l'émulateur en phase 2) ; (2) champs de connexion nommés par leur exemple (« toi@exemple.fr ») au lieu de leur étiquette pour les lecteurs d'écran ; (3) bouton « Rechercher le vol » vert au lieu de violet ; (4) date coupée dans le petit champ « Choisir » du formulaire de vol vers 400 px de large ; (5) liste « Personnes qui partagent ce séjour » vide jusqu'au clic sur « Actualiser » après « Charger le séjour depuis le cloud » (à vérifier) ; (6) message anglais brut « Missing or insufficient permissions. » pour une invitation expirée, inconnue ou adressée à quelqu'un d'autre (voir `outils/donnees-fictives/LISEZMOI.md`).
 
 ### À faire — phase 1 (dans l'ordre)
 
 1. ~~Finir M9~~ (fait le 17/12).
-2. Environnement local de test avec données fictives (section 2 et décision 0002).
+2. ~~Environnement local de test avec données fictives~~ (fait le 17/12 : `npm run fictif`, décision 0002).
 3. Décisions de Mohamed : ~~valider le découpage~~ (fait) ; façon de faire les données fictives (0002) ; nom de l'accueil (« Accueil » ou « Vue d'ensemble ») ; vitesse sur téléphone (photos plus légères, CSS regroupé, E3).
 4. Premiers tests dans un vrai navigateur (Playwright : parcours et captures). **Téléchargement à faire accepter par Mohamed** (fichiers, source et taille annoncés avant).
 5. Tour complet de l'appli : chaque page, bouton, formulaire, fenêtre et navigation, de 320 à 1920 px, clair et sombre. Liste des défauts dans le journal.
@@ -99,9 +100,10 @@
 
 - Dossier : `~/Documents/Moi/ProjetBTS/GetReady` (déplacé en décembre 2026 ; avant : `~/Documents/YnovCampus/ProjetBTS/`, chemin encore cité dans d'anciennes entrées du journal).
 - Branche actuelle : `phase-1-design` (créée le 17/12 à partir de `lot-0-5-correctifs`, qui ne reçoit plus de commits). `main` = `8b1c543` = version en ligne (26/11/2026).
-- Lancer le site : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
+- **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
+- Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** `css/app.css` importe les autres CSS sans `?v=`. Après une modification du CSS, le navigateur peut garder l'ancienne version, même après avoir vidé le service worker. Pour vérifier, ouvrir l'autre adresse (http://127.0.0.1:8000 au lieu de http://localhost:8000) ou un autre port.
-- Tests : `npm test` (280 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (70 tests chacun, Java 21 requis).
+- Tests : `npm test` (405 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (81 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -154,7 +156,8 @@
 | `docs/JOURNAL.md` | Détail de chaque session |
 | `docs/FEUILLE-DE-ROUTE.md` | Toutes les tâches, avec cases à cocher |
 | `docs/decisions/0001-architecture.md` | Architecture cible et plan de migration |
-| `docs/decisions/0002-donnees-fictives.md` | Façon de faire les données fictives de la phase 1 (proposée, à valider) |
+| `docs/decisions/0002-donnees-fictives.md` | Façon de faire les données fictives de la phase 1 (acceptée le 17/12) |
+| `outils/donnees-fictives/` | Mode données fictives : faux SDK Firebase (`firebase/`), données inventées (`donnees.mjs`), vols fictifs (`vols.mjs`), serveur local (`serveur.mjs`), mode d'emploi (`LISEZMOI.md`). Jamais chargé par le site publié (tests de sécurité) |
 | `docs/A-ACTIVER-PLUS-TARD.md` | Ce qui demande une action de Mohamed ou un service payant |
 | `docs/BTS/realisations.md` | Explications pour l'oral du BTS |
 | `docs/maquettes/accueil-epure.html` | Maquette de l'accueil épuré (référence de design) |
@@ -191,6 +194,8 @@
 | Import d'une copie : la question ne bloque plus la page, le séjour pouvait changer pendant qu'elle était ouverte | On n'importe que si le séjour affiché est le même ; sinon message, rien n'est envoyé | 17/12 |
 | Champ des fenêtres invisible en mode sombre ; boutons sur deux lignes sur téléphone | Mêmes styles que les autres fenêtres ; boutons à la largeur du libellé | 17/12 |
 | Le navigateur gardait l'ancien CSS après une modification | Vérifier sur l'autre adresse (127.0.0.1) ; à régler avant publication : versionner les imports CSS (phase 2) | 17/12 |
+| Sur `localhost` sans `?demo`, le site parle au vrai Firebase : tester la connexion à la main créait de vraies données | Mode données fictives sur le port 8010 (faux Firebase, CSP qui bloque les vrais serveurs) | 17/12 |
+| Le serveur fictif reste « en démarrage » quand l'aperçu de l'appli Claude le lance | Le lancer soi-même (`npm run fictif`) ; dans le navigateur intégré de Claude, le service worker ne s'enregistre pas sur un serveur lancé hors aperçu (message dans la console, sans lien avec GetReady : vu aussi avec un serveur Python) | 17/12 |
 
 ## 8. Journal daté (une ligne par session)
 
@@ -206,11 +211,10 @@
 - **06/12/2026 (3e session)** — Réponses aux questions d'architecture ; index Firebase ; lot 0.5 étapes 1 et 2 ; démo Japon ; accessibilité et design ; icônes hors connexion ; fenêtres de l'appli commencées.
 - **14/12/2026** — Projet retrouvé à son nouvel emplacement ; sauvegarde introuvable ; fiche de suivi BTS remplie (147 cases sur 312, avec preuves).
 - **17/12/2026 (1re session)** — Tests à l'émulateur : 69 sur 70 (cause trouvée : un test attend l'ancien texte d'une fenêtre) ; **découpage en deux phases** ; création de ce fichier, relu par trois agents.
-- **17/12/2026 (2e session)** — Découpage validé ; branche `phase-1-design` ; M9 terminé (test adapté, 70/70, navigateur, relecture par agents, 2 vrais bugs corrigés dont l'invitation invisible) ; inventaire des écrans et proposition 0002 pour les données fictives.
+- **17/12/2026 (2e session)** — Découpage validé ; branche `phase-1-design` ; M9 terminé (test adapté, 70/70, navigateur, relecture par agents, 2 vrais bugs corrigés dont l'invitation invisible) ; inventaire des écrans et décision 0002 (acceptée) ; mode données fictives construit par 8 agents (faux Firebase, serveur local, vol fictif de la démo), relu, vérifié dans le navigateur ; 405 tests, émulateur 81/81 ; 6 défauts notés pour le tour complet.
 
 ## 9. En attente de Mohamed
 
-- **Données fictives : choisir la façon de faire** (`docs/decisions/0002-donnees-fictives.md`) : faux SDK Firebase recommandé ; vol fictif aussi dans la démo publique ? ; vrais appels gratuits pour la météo, les taux et les cartes ?
 - Phase 1 : nom de l'accueil ; vitesse sur téléphone ; accord pour télécharger Playwright ; à la fin, validation de la phase 1 et choix des nouvelles fonctionnalités.
 - Copie du dossier GetReady sur une clé USB ou un disque externe ; retrouver l'ancienne sauvegarde `GetReady-SAUVEGARDE`.
 - Fiche de suivi BTS : décocher ce qu'il ne sait pas encore expliquer.

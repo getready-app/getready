@@ -1,0 +1,586 @@
+// Serveur local du mode « données fictives » (phase 1, décision docs/decisions/0002-donnees-fictives.md).
+//
+// À quoi il sert : faire tourner le VRAI site (index.html, js/app.js, js/firebase-sync.js) sur
+// http://127.0.0.1:8010, mais branché sur une fausse base Firebase gardée dans le navigateur.
+// Lancement : npm run fictif   (mode d'emploi : outils/donnees-fictives/LISEZMOI.md)
+//
+// Comment : js/firebase-sync.js charge le SDK Firebase avec import(), depuis des adresses
+// https://www.gstatic.com/firebasejs/<version>/firebase-….js. Dans la page qu'il sert, et SEULEMENT là,
+// ce serveur ajoute une « import map » : une petite table qui dit au navigateur « quand le code demande
+// telle adresse, charge plutôt tel fichier ». Les 3 adresses du SDK mènent ainsi aux faux modules de
+// outils/donnees-fictives/firebase/. Aucun fichier du site n'est modifié.
+//
+// Les verrous de sécurité (tous testés dans tests/donnees-fictives-*.test.mjs) :
+// - il écoute seulement sur 127.0.0.1 (l'ordinateur lui-même, jamais le réseau Wi-Fi) ;
+// - il refuse les ports du vrai mode : 8000, 5500 et ceux autorisés par le Worker de vols ;
+// - il ajoute une règle de sécurité du navigateur (CSP) : si l'import map ne marchait pas, le vrai SDK
+//   serait bloqué et l'appli afficherait « Firebase est indisponible » (elle échoue « fermée ») ;
+// - il ne sert que les fichiers du dépôt : jamais « .. », un fichier caché (.git, .env…), node_modules,
+//   ni un fichier rangé à côté du dépôt (comme la vraie copie de sauvegarde du voyage) ;
+// - le vrai sw.js et la vraie configuration du Worker ne sont jamais servis, quelle que soit la façon d'écrire
+//   l'adresse (le choix se fait sur le vrai fichier visé, après realpath) ;
+// - la recherche de vol répond avec des vols inventés (vols.mjs), sans appeler le vrai service.
+//
+// Aucune dépendance : seulement des modules intégrés à Node.
+
+import http from 'node:http';
+import { readFile, realpath, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { normaliserNumero, rechercherVolFictif } from './vols.mjs';
+
+// ---------- Réglages ----------
+
+export const HOTE = '127.0.0.1';
+export const PORT_PAR_DEFAUT = 8010;
+// Ports du vrai mode, toujours refusés (en plus de ceux lus dans flight-api/wrangler.toml).
+export const PORTS_TOUJOURS_REFUSES = Object.freeze([8000, 5500]);
+// Racine du dépôt : deux dossiers au-dessus de ce fichier.
+export const RACINE_DEPOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+
+export const TEXTE_BANDEAU = "Données fictives — rien n'est enregistré en ligne";
+export const PREFIXE_TITRE = '[Données fictives]';
+// Adresse donnée à la recherche de vol (window.CAP_COMMUN_FLIGHT_API_URL) : même site, jamais le Worker.
+export const URL_VOLS_FICTIFS = '/__fictif/vols';
+export const CHEMIN_REINITIALISER = '/__fictif/reinitialiser';
+
+const BASE_GSTATIC = 'https://www.gstatic.com/firebasejs/';
+// Pour chaque fichier du SDK demandé par js/firebase-sync.js : le faux module qui le remplace.
+export const FAUX_MODULES = Object.freeze({
+    'firebase-app.js': '/outils/donnees-fictives/firebase/firebase-app.mjs',
+    'firebase-auth.js': '/outils/donnees-fictives/firebase/firebase-auth.mjs',
+    'firebase-firestore.js': '/outils/donnees-fictives/firebase/firebase-firestore.mjs'
+});
+
+// Types de fichiers servis (les autres sont refusés, par exemple .log, .toml ou .html).
+// Le HTML n'est jamais servi tel quel : seule la page d'accueil, préparée, l'est (voir plus bas).
+const TYPES = Object.freeze({
+    '.js': 'text/javascript; charset=utf-8',
+    '.mjs': 'text/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.json': 'application/json; charset=utf-8',
+    '.webmanifest': 'application/manifest+json; charset=utf-8',
+    '.svg': 'image/svg+xml',
+    '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.webp': 'image/webp',
+    '.gif': 'image/gif',
+    '.ico': 'image/x-icon',
+    '.woff2': 'font/woff2',
+    '.woff': 'font/woff',
+    '.ttf': 'font/ttf',
+    '.txt': 'text/plain; charset=utf-8',
+    '.md': 'text/plain; charset=utf-8'
+});
+const TYPE_HTML = 'text/html; charset=utf-8';
+const TYPE_TEXTE = 'text/plain; charset=utf-8';
+const TYPE_JSON = 'application/json; charset=utf-8';
+const TAILLE_MAX_RECHERCHE = 10_000; // octets : une recherche de vol fait moins de 100 octets
+
+// ---------- Préparation de la page ----------
+
+// Lit FIREBASE_VERSION dans le texte de js/firebase-sync.js, et vérifie que le SDK est toujours chargé
+// comme on le pense. Sinon, le serveur refuse de démarrer : mieux vaut une erreur claire qu'une
+// import map qui ne remplacerait rien.
+export function lireVersionFirebase(source) {
+    const texte = String(source ?? '');
+    const version = texte.match(/^const FIREBASE_VERSION = ['"](\d+\.\d+\.\d+)['"];/m)?.[1];
+    if (!version) {
+        throw new Error('FIREBASE_VERSION introuvable dans js/firebase-sync.js : impossible de savoir quelles adresses du SDK remplacer.');
+    }
+    if (!/^const FIREBASE_BASE = `https:\/\/www\.gstatic\.com\/firebasejs\/\$\{FIREBASE_VERSION\}`;/m.test(texte)) {
+        throw new Error('FIREBASE_BASE ne vaut plus https://www.gstatic.com/firebasejs/${FIREBASE_VERSION} dans js/firebase-sync.js : le mode fictif doit être revu.');
+    }
+    for (const fichier of Object.keys(FAUX_MODULES)) {
+        if (!texte.includes('import(`${FIREBASE_BASE}/' + fichier + '`)')) {
+            throw new Error(`Chargement de ${fichier} introuvable dans js/firebase-sync.js : le mode fictif doit être revu.`);
+        }
+    }
+    return version;
+}
+
+// L'import map : adresse gstatic du vrai SDK -> faux module servi par ce serveur.
+export function construireImportMap(versionFirebase) {
+    if (!/^\d+\.\d+\.\d+$/.test(String(versionFirebase ?? ''))) {
+        throw new Error('FIREBASE_VERSION manquante ou mal écrite : impossible de construire l’import map.');
+    }
+    const imports = {};
+    for (const [fichier, fauxModule] of Object.entries(FAUX_MODULES)) {
+        imports[`${BASE_GSTATIC}${versionFirebase}/${fichier}`] = fauxModule;
+    }
+    return { imports };
+}
+
+// La règle de sécurité du navigateur (Content Security Policy).
+// - script-src 'self' : seulement les scripts de ce site (donc jamais le vrai SDK sur gstatic) ;
+// - connect-src : appels autorisés = ce site + météo (Open-Meteo) + taux de change (open.er-api.com).
+//   Firebase, le Worker de vols et le relais allorigins ne sont PAS dans la liste : ils sont bloqués ;
+// - frame-src : cartes Google intégrées (iframes construites par js/app.js).
+// Avec sansExterne : tout ce qui sort du site est bloqué (pour voir les messages « hors ligne »).
+export function construireCsp({ sansExterne = false } = {}) {
+    return [
+        "script-src 'self'",
+        sansExterne ? "connect-src 'self'" : "connect-src 'self' https://api.open-meteo.com https://open.er-api.com",
+        sansExterne ? "frame-src 'self'" : 'frame-src https://www.google.com https://maps.google.com',
+        "object-src 'none'",
+        "base-uri 'self'"
+    ].join('; ');
+}
+
+// Style du bandeau. Tout est dans la couche « epure-force » (voir css/app.css) : ses !important passent
+// avant ceux de l'ancien CSS, en particulier css/styles.css qui cache tout sauf l'écran de connexion
+// (« html.auth-required body > :not(#auth-gate) { visibility:hidden!important } »).
+// Place : le bandeau est le premier élément de la page et colle en haut (sticky) en gardant sa place ;
+// la barre du haut et l'écran de connexion commencent juste en dessous ; la barre de navigation du bas
+// n'est pas touchée. Sur ordinateur, il se décale à droite de la barre latérale.
+// Hauteur : 26 px (38 px sur 2 lignes pour les écrans de 420 px et moins), plus l'encoche éventuelle.
+const CSS_BANDEAU = `@layer epure-force {
+    :root { --getready-fictif-hauteur: calc(26px + env(safe-area-inset-top, 0px)) !important; }
+    .getready-fictif-bandeau { position: sticky !important; top: 0 !important; z-index: 10001 !important; display: block !important; visibility: visible !important; pointer-events: none !important; box-sizing: border-box !important; height: var(--getready-fictif-hauteur) !important; margin: 0 !important; padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px)) !important; overflow: hidden !important; white-space: nowrap !important; text-overflow: ellipsis !important; text-align: center !important; font-family: system-ui, -apple-system, "Segoe UI", sans-serif !important; font-size: 12px !important; font-weight: 600 !important; font-style: normal !important; line-height: 26px !important; letter-spacing: 0 !important; color: #3a2a00 !important; background: #ffe7a0 !important; box-shadow: inset 0 -1px 0 #d9b44a !important; }
+    html:not(.auth-required) .getready-fictif-bandeau { z-index: 990 !important; }
+    .auth-gate { top: var(--getready-fictif-hauteur) !important; }
+    .app-topbar { top: var(--getready-fictif-hauteur) !important; }
+    @media (max-width: 420px) {
+        :root { --getready-fictif-hauteur: calc(38px + env(safe-area-inset-top, 0px)) !important; }
+        .getready-fictif-bandeau { display: flex !important; align-items: center !important; justify-content: center !important; white-space: normal !important; font-size: 11.5px !important; line-height: 15px !important; }
+    }
+    @media (min-width: 1080px) {
+        html:not(.auth-required) .getready-fictif-bandeau { margin-left: var(--ep-sidebar, 0px) !important; }
+        html:not(.auth-required) body.sidebar-collapsed .getready-fictif-bandeau { margin-left: var(--ep-sidebar-collapsed, 0px) !important; }
+    }
+}`;
+// Notes sur les z-index : 10001 passe au-dessus de l'écran de connexion (10000) ; une fois connecté,
+// 990 laisse les fenêtres (.modal, 1000) et le bandeau « Annuler » (1200) passer devant.
+
+// JSON sans « < », pour qu'il ne puisse jamais fermer la balise <script> qui le contient.
+function jsonPourHtml(valeur) {
+    return JSON.stringify(valeur).replace(/</g, '\\u003c');
+}
+
+// Prépare index.html pour le mode fictif. Fonction « pure » : elle reçoit le texte de la page et
+// renvoie un nouveau texte, sans lire de fichier (facile à tester).
+// options : { versionFirebase, sansExterne, sansImportmap }
+// Ajouts, dans cet ordre dans la page :
+//   1. dans <head>, juste après <meta charset> : la balise du mode fictif, l'import map et le style
+//      du bandeau (l'import map doit être lue avant le premier <script type="module">) ;
+//   2. le titre devient « [Données fictives] … » ;
+//   3. juste avant </head>, donc APRÈS l'import map et après le petit script en ligne d'index.html :
+//      la CSP. Placée plus haut, elle bloquerait ces deux scripts en ligne ;
+//   4. juste après <body> : le bandeau.
+// Le reste de la page ne change pas, et aucun JavaScript n'est ajouté (l'import map est du JSON).
+export function preparerPage(html, options = {}) {
+    const { versionFirebase, sansExterne = false, sansImportmap = false } = options;
+    const page = String(html ?? '');
+
+    const head = page.match(/<head(\s[^>]*)?>/i);
+    const finHead = page.search(/<\/head>/i);
+    if (!head || finHead < head.index) throw new Error('La page n’a pas de <head> … </head> : impossible d’y ajouter le mode fictif.');
+    const body = page.match(/<body(\s[^>]*)?>/i);
+    if (!body || body.index < finHead) throw new Error('La page n’a pas de <body> : impossible d’y ajouter le bandeau.');
+    if (/<script\b[^>]*type\s*=\s*["']?importmap/i.test(page)) {
+        throw new Error('La page contient déjà une import map : le navigateur n’en lit qu’une, le mode fictif doit être revu.');
+    }
+    const titre = page.match(/<title>([\s\S]*?)<\/title>/i);
+    if (!titre || titre.index > finHead) throw new Error('La page n’a pas de <title> dans <head>.');
+
+    // Point d'insertion dans <head> : après <meta charset> s'il est là, sinon juste après <head>.
+    const finBaliseHead = head.index + head[0].length;
+    const charset = page.slice(finBaliseHead, finHead).match(/<meta\s+charset\s*=\s*["']?[\w-]+["']?\s*\/?>/i);
+    const insertionHead = charset ? finBaliseHead + charset.index + charset[0].length : finBaliseHead;
+    const premierModule = page.search(/<script\b[^>]*type\s*=\s*["']?module/i);
+    if (premierModule >= 0 && premierModule < insertionHead) {
+        throw new Error('Un module est chargé avant <meta charset> : l’import map arriverait trop tard.');
+    }
+
+    const debutHead = [
+        '',
+        '    <!-- Mode données fictives : ajouté par outils/donnees-fictives/serveur.mjs, absent du site publié. -->',
+        '    <meta name="getready-donnees-fictives" content="1">',
+        ...(sansImportmap ? [] : [`    <script type="importmap">${jsonPourHtml(construireImportMap(versionFirebase))}</script>`]),
+        `    <style>${CSS_BANDEAU}</style>`
+    ].join('\n');
+    const titreActuel = titre[1].trim();
+    const nouveauTitre = titreActuel.startsWith(PREFIXE_TITRE) ? titreActuel : `${PREFIXE_TITRE} ${titreActuel}`;
+    const csp = `    <meta http-equiv="Content-Security-Policy" content="${construireCsp({ sansExterne })}">\n`;
+    const bandeau = `\n    <aside class="getready-fictif-bandeau" aria-label="Mode données fictives">${TEXTE_BANDEAU}</aside>`;
+
+    // Modifications appliquées de la fin vers le début : les positions déjà calculées restent justes.
+    const modifications = [
+        { debut: insertionHead, fin: insertionHead, texte: debutHead },
+        { debut: titre.index, fin: titre.index + titre[0].length, texte: `<title>${nouveauTitre}</title>` },
+        { debut: finHead, fin: finHead, texte: csp },
+        { debut: body.index + body[0].length, fin: body.index + body[0].length, texte: bandeau }
+    ].sort((a, b) => b.debut - a.debut);
+    let resultat = page;
+    for (const { debut, fin, texte } of modifications) {
+        resultat = resultat.slice(0, debut) + texte + resultat.slice(fin);
+    }
+    return resultat;
+}
+
+// ---------- Fichiers de remplacement ----------
+
+// Remplace js/flight-api-config.js : la recherche de vol appelle ce serveur, jamais le vrai Worker.
+const CONFIG_VOLS_FICTIFS = `// Fichier de remplacement servi par outils/donnees-fictives/serveur.mjs (mode données fictives).
+// La recherche de vol appelle le serveur local (vols inventés), jamais le vrai relais de vols.
+window.CAP_COMMUN_FLIGHT_API_URL = '${URL_VOLS_FICTIFS}';
+`;
+
+// Remplace sw.js (sauf avec --avec-sw) : pendant le travail de design, on veut toujours la dernière
+// version des fichiers. Ce service worker vide les caches de cette adresse, se désinscrit et recharge
+// les onglets qu'un ancien service worker contrôlait encore.
+const SW_NEUTRE = `// Service worker neutre du mode données fictives (servi par outils/donnees-fictives/serveur.mjs).
+// Il vide les caches de cette adresse, se désinscrit et recharge les onglets qu'un ancien service
+// worker contrôlait. Pour essayer le vrai sw.js : npm run fictif -- --avec-sw
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', event => {
+    event.waitUntil((async () => {
+        const noms = await caches.keys();
+        await Promise.all(noms.map(nom => caches.delete(nom)));
+        await self.registration.unregister();
+        const onglets = await self.clients.matchAll({ type: 'window' });
+        for (const onglet of onglets) onglet.navigate(onglet.url).catch(() => {});
+    })());
+});
+`;
+
+// ---------- Ports ----------
+
+// Ports interdits : 8000, 5500 et le port de chaque adresse de ALLOWED_ORIGINS (flight-api/wrangler.toml).
+// Sur ces adresses, le vrai site parle au vrai Firebase : les données fictives ne doivent jamais s'y mélanger.
+export function lirePortsInterdits(texteWrangler) {
+    const liste = String(texteWrangler ?? '').match(/^\s*ALLOWED_ORIGINS\s*=\s*"([^"]*)"/m)?.[1];
+    if (liste === undefined) {
+        throw new Error('ALLOWED_ORIGINS introuvable dans flight-api/wrangler.toml : impossible de vérifier les ports interdits.');
+    }
+    const ports = new Set(PORTS_TOUJOURS_REFUSES);
+    for (const origine of liste.split(',').map(texte => texte.trim()).filter(Boolean)) {
+        const adresse = new URL(origine);
+        ports.add(Number(adresse.port || (adresse.protocol === 'https:' ? 443 : 80)));
+    }
+    return ports;
+}
+
+function verifierPort(port, portsInterdits) {
+    if (!Number.isInteger(port) || port < 0 || port > 65535) {
+        throw new Error(`Numéro de port invalide : ${port}.`);
+    }
+    if (portsInterdits.has(port)) {
+        throw new Error(`Le port ${port} est réservé au vrai mode (vrai Firebase, ou adresse autorisée par le Worker de vols). Prends par exemple le port ${PORT_PAR_DEFAUT}.`);
+    }
+}
+
+// ---------- Lecture des adresses demandées ----------
+
+const refus = (statut, message) => ({ erreur: { statut, message } });
+
+// Vérifie l'adresse demandée AVANT tout accès au disque.
+// Renvoie { chemin, segments, finitParBarre } (chemin décodé, découpé en morceaux ; finitParBarre : l'adresse se
+// termine par « / ») ou { erreur: { statut, message } }.
+export function analyserChemin(cible) {
+    const brut = String(cible ?? '');
+    // Seulement « /quelque-chose » : pas d'adresse complète (http://…), pas de « //… ».
+    if (!brut.startsWith('/') || brut.startsWith('//')) return refus(400, 'Adresse invalide.');
+    const chemin = brut.split(/[?#]/, 1)[0];
+    // « .. » sert à remonter d'un dossier : toujours refusé, même encodé (%2e = « . », %2f = « / »,
+    // %5c = « \ », %00 = caractère nul).
+    if (chemin.includes('..') || /%(2e|2f|5c|00)/i.test(chemin)) return refus(403, 'Chemin refusé.');
+    let decode;
+    try {
+        decode = decodeURIComponent(chemin);
+    } catch {
+        return refus(400, 'Adresse invalide.');
+    }
+    if (decode.includes('..') || decode.includes('\\') || decode.includes('\0') || decode.includes('//')) {
+        return refus(403, 'Chemin refusé.');
+    }
+    const segments = decode.split('/').slice(1);
+    const finitParBarre = segments.at(-1) === '';
+    if (finitParBarre) segments.pop(); // « /dossier/ » -> [« dossier »]
+    for (const segment of segments) {
+        // Fichiers et dossiers cachés (.git, .env, .claude, .wrangler, .dev.vars…) et paquets npm : jamais.
+        if (segment.startsWith('.') || segment === 'node_modules') return refus(403, 'Chemin refusé.');
+    }
+    return { chemin: decode, segments, finitParBarre };
+}
+
+// Vrai si « chemin » est un fichier situé DANS « racine » (pas la racine elle-même, pas à côté).
+function estDansLeDepot(racine, chemin) {
+    const relatif = path.relative(racine, chemin);
+    if (relatif === '' || relatif.startsWith('..') || path.isAbsolute(relatif)) return false;
+    return !relatif.split(path.sep).some(morceau => morceau.startsWith('.') || morceau === 'node_modules');
+}
+
+// ---------- Réponses ----------
+
+function envoyer(res, statut, type, contenu) {
+    res.statusCode = statut;
+    res.setHeader('Content-Type', type);
+    res.setHeader('Content-Length', Buffer.byteLength(contenu));
+    res.end(contenu); // pour une requête HEAD, Node n'envoie pas le contenu
+}
+const envoyerTexte = (res, statut, message) => envoyer(res, statut, TYPE_TEXTE, message);
+const envoyerJson = (res, statut, objet) => envoyer(res, statut, TYPE_JSON, JSON.stringify(objet));
+
+// Lit le corps d'une requête POST, en refusant au-delà de « limite » octets (renvoie alors null).
+function lireCorps(req, limite) {
+    return new Promise((resolve, reject) => {
+        const morceaux = [];
+        let taille = 0;
+        req.on('data', morceau => {
+            taille += morceau.length;
+            if (taille > 1_000_000) req.destroy(); // abus manifeste : on coupe
+            else if (taille <= limite) morceaux.push(morceau);
+        });
+        req.on('end', () => resolve(taille > limite ? null : Buffer.concat(morceaux).toString('utf8')));
+        req.on('error', reject);
+    });
+}
+
+// Recherche de vol : mêmes chemin, méthode, contrôles et format de réponse que le vrai Worker
+// (flight-api/src/index.js), mais avec les vols inventés de vols.mjs.
+async function repondreRechercheDeVol(req, res) {
+    if (req.method !== 'POST') return envoyerJson(res, 404, { error: 'Adresse introuvable.' });
+    const texte = await lireCorps(req, TAILLE_MAX_RECHERCHE);
+    if (texte === null) return envoyerJson(res, 413, { error: 'Requête trop grosse.' });
+    let entree;
+    try {
+        entree = JSON.parse(texte);
+    } catch {
+        return envoyerJson(res, 400, { error: 'Requête invalide.' });
+    }
+    const numero = normaliserNumero(entree?.flightNumber);
+    const date = String(entree?.date ?? '');
+    if (!/^[A-Z0-9]{3,10}$/.test(numero) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        return envoyerJson(res, 400, { error: 'Indique un numéro de vol et une date valides.' });
+    }
+    const { statut, corps } = rechercherVolFictif({ numero, date });
+    return envoyerJson(res, statut, corps);
+}
+
+// Relit index.html et js/firebase-sync.js à chaque fois : une modification du design se voit tout de suite.
+async function lirePagePreparee(contexte) {
+    const { racine, reglages } = contexte;
+    const html = await readFile(path.join(racine, 'index.html'), 'utf8');
+    let versionFirebase;
+    if (!reglages.sansImportmap) {
+        versionFirebase = lireVersionFirebase(await readFile(path.join(racine, 'js', 'firebase-sync.js'), 'utf8'));
+    }
+    return preparerPage(html, { versionFirebase, sansExterne: reglages.sansExterne, sansImportmap: reglages.sansImportmap });
+}
+
+// Sert un fichier ordinaire du dépôt, après toutes les vérifications.
+async function servirFichier(res, contexte, segments, finitParBarre) {
+    const type = TYPES[path.extname(segments.at(-1) ?? '').toLowerCase()];
+    if (!type) return envoyerTexte(res, 404, 'Fichier introuvable.');
+    // « /sw.js/ » : une barre finale désigne un dossier. Comme un serveur ordinaire, on ne sert pas le fichier
+    // (sinon path.resolve retirerait la barre et servirait le fichier sous un autre nom).
+    if (finitParBarre) return envoyerTexte(res, 404, 'Fichier introuvable.');
+    const demande = path.resolve(contexte.racine, ...segments);
+    if (!estDansLeDepot(contexte.racine, demande)) return envoyerTexte(res, 403, 'Chemin refusé.');
+    let reel;
+    try {
+        // realpath suit les liens symboliques : un lien qui sortirait du dépôt est refusé juste après.
+        reel = await realpath(demande);
+    } catch {
+        return envoyerTexte(res, 404, 'Fichier introuvable.');
+    }
+    if (!estDansLeDepot(contexte.racine, reel)) return envoyerTexte(res, 403, 'Chemin refusé.');
+    // Remplacements décidés sur le VRAI fichier visé (chemin rendu par realpath), et pas sur le texte de l'adresse.
+    // Le disque du Mac ignore les majuscules et ramène certains caractères spéciaux à des lettres simples
+    // (« ſw.js » ou « ﬂight-api-config.js » désignent sw.js et flight-api-config.js) ; un lien peut aussi pointer
+    // vers ces fichiers. Quelle que soit l'adresse, le vrai sw.js et la vraie configuration du Worker ne sortent pas.
+    if (reel === path.join(contexte.racine, 'js', 'flight-api-config.js')) {
+        return envoyer(res, 200, TYPES['.js'], CONFIG_VOLS_FICTIFS);
+    }
+    if (reel === path.join(contexte.racine, 'sw.js') && !contexte.reglages.avecSw) {
+        return envoyer(res, 200, TYPES['.js'], SW_NEUTRE);
+    }
+    const infos = await stat(reel);
+    if (!infos.isFile()) return envoyerTexte(res, 404, 'Fichier introuvable.');
+    return envoyer(res, 200, type, await readFile(reel));
+}
+
+async function traiterRequete(req, res, contexte) {
+    // En-têtes communs à toutes les réponses :
+    // - no-store : le navigateur ne garde aucune copie (toujours la dernière version pendant le design) ;
+    // - nosniff : le navigateur respecte le type annoncé ;
+    // - no-referrer : l'adresse de la page (avec un éventuel ?invite=…) n'est envoyée à personne.
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+
+    // Seulement les noms de cette machine (protection contre le « DNS rebinding » : un site pirate
+    // qui ferait pointer son propre nom vers 127.0.0.1).
+    if (!contexte.hotesAutorises.has(String(req.headers.host ?? '').toLowerCase())) {
+        return envoyerTexte(res, 403, 'Hôte refusé : ouvre l’adresse affichée au démarrage du serveur.');
+    }
+
+    const analyse = analyserChemin(req.url);
+    if (analyse.erreur) return envoyerTexte(res, analyse.erreur.statut, analyse.erreur.message);
+    const { chemin, segments, finitParBarre } = analyse;
+    const cheminMinuscule = chemin.toLowerCase(); // le disque du Mac ne distingue pas majuscules et minuscules
+
+    if (chemin === `${URL_VOLS_FICTIFS}/api/flight-search`) return repondreRechercheDeVol(req, res);
+
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+        res.setHeader('Allow', 'GET, HEAD');
+        return envoyerTexte(res, 405, 'Méthode non autorisée.');
+    }
+    if (chemin === '/' || cheminMinuscule === '/index.html') {
+        return envoyer(res, 200, TYPE_HTML, await lirePagePreparee(contexte));
+    }
+    // Raccourcis pour les adresses demandées par la page. Les autres façons d'écrire ces deux chemins sont
+    // rattrapées dans servirFichier, sur le vrai fichier visé.
+    if (cheminMinuscule === '/js/flight-api-config.js') {
+        return envoyer(res, 200, TYPES['.js'], CONFIG_VOLS_FICTIFS);
+    }
+    if (cheminMinuscule === '/sw.js' && !contexte.reglages.avecSw) {
+        return envoyer(res, 200, TYPES['.js'], SW_NEUTRE);
+    }
+    if (chemin === CHEMIN_REINITIALISER) {
+        // La remise à zéro est faite par la fausse base elle-même (paramètre ?fictif-reset=1).
+        res.setHeader('Location', '/?fictif-reset=1');
+        return envoyerTexte(res, 302, 'Remise à zéro : /?fictif-reset=1');
+    }
+    if (cheminMinuscule.startsWith('/__fictif/')) return envoyerTexte(res, 404, 'Adresse introuvable.');
+    return servirFichier(res, contexte, segments, finitParBarre);
+}
+
+// ---------- Démarrage ----------
+
+// Crée le serveur et le démarre sur 127.0.0.1.
+// options : { sansExterne, sansImportmap, avecSw }. port : 0 = un port libre choisi par le système (tests).
+// Renvoie { serveur, port, url, fermer() }. Refuse de démarrer (promesse rejetée) si le port est interdit,
+// ou si FIREBASE_VERSION est introuvable.
+export async function creerServeur({ port = PORT_PAR_DEFAUT, racine = RACINE_DEPOT, options = {} } = {}) {
+    const racineReelle = await realpath(racine);
+    let wrangler;
+    try {
+        wrangler = await readFile(path.join(racineReelle, 'flight-api', 'wrangler.toml'), 'utf8');
+    } catch {
+        throw new Error('flight-api/wrangler.toml introuvable : impossible de vérifier les ports interdits.');
+    }
+    const portsInterdits = lirePortsInterdits(wrangler);
+    verifierPort(port, portsInterdits);
+
+    const contexte = {
+        racine: racineReelle,
+        reglages: {
+            sansExterne: Boolean(options.sansExterne),
+            sansImportmap: Boolean(options.sansImportmap),
+            avecSw: Boolean(options.avecSw)
+        },
+        hotesAutorises: new Set()
+    };
+    // Vérification avant de démarrer : la page se prépare (FIREBASE_VERSION trouvée, import map possible).
+    await lirePagePreparee(contexte);
+
+    const serveur = http.createServer((req, res) => {
+        traiterRequete(req, res, contexte).catch(erreur => {
+            console.error('Erreur du serveur fictif :', erreur);
+            if (res.headersSent) res.destroy();
+            else envoyerTexte(res, 500, `Erreur du serveur fictif : ${erreur.message}`);
+        });
+    });
+    const fermer = () => new Promise(resolve => {
+        serveur.close(() => resolve());
+        serveur.closeAllConnections();
+    });
+
+    await new Promise((resolve, reject) => {
+        serveur.once('error', reject);
+        serveur.listen({ port, host: HOTE, exclusive: true }, () => {
+            serveur.off('error', reject);
+            const portReel = serveur.address().port;
+            for (const nom of [HOTE, 'localhost', '[::1]']) contexte.hotesAutorises.add(`${nom}:${portReel}`);
+            resolve();
+        });
+    });
+    const portReel = serveur.address().port;
+    if (portsInterdits.has(portReel)) {
+        await fermer();
+        throw new Error(`Le port ${portReel} est réservé au vrai mode.`);
+    }
+    return { serveur, port: portReel, url: `http://${HOTE}:${portReel}`, fermer };
+}
+
+const AIDE = `Serveur du mode données fictives de GetReady (mode d'emploi : outils/donnees-fictives/LISEZMOI.md)
+
+Utilisation : npm run fictif [-- options]
+
+Options :
+  --port N           port à utiliser (${PORT_PAR_DEFAUT} par défaut ; 8000, 5500 et les ports du Worker sont refusés)
+  --sans-externe     bloque aussi la météo, les taux de change et les cartes (pour voir les messages « hors ligne »)
+  --sans-importmap   n'ajoute pas l'import map : sert seulement à vérifier que l'appli échoue « fermée »
+                     (« Firebase est indisponible », aucune requête vers le vrai Firebase)
+  --avec-sw          sert le vrai sw.js (par défaut, un service worker neutre vide les caches)
+  --aide             affiche cette aide`;
+
+// Lit les options de la ligne de commande (« npm run fictif -- --port 8011 --sans-externe »).
+export function lireArguments(argv = []) {
+    const options = { port: PORT_PAR_DEFAUT, sansExterne: false, sansImportmap: false, avecSw: false, aide: false };
+    for (let i = 0; i < argv.length; i += 1) {
+        const argument = argv[i];
+        if (argument === '--sans-externe') options.sansExterne = true;
+        else if (argument === '--sans-importmap') options.sansImportmap = true;
+        else if (argument === '--avec-sw') options.avecSw = true;
+        else if (argument === '--aide' || argument === '--help' || argument === '-h') options.aide = true;
+        else if (argument === '--port' || argument.startsWith('--port=')) {
+            const valeur = argument === '--port' ? argv[(i += 1)] : argument.slice('--port='.length);
+            if (!/^\d{1,5}$/.test(valeur ?? '')) throw new Error('--port attend un numéro de port, par exemple --port 8011.');
+            options.port = Number(valeur);
+        } else {
+            throw new Error(`Option inconnue : ${argument}. Tape « npm run fictif -- --aide » pour la liste.`);
+        }
+    }
+    return options;
+}
+
+async function lancer(argv) {
+    let options;
+    try {
+        options = lireArguments(argv);
+    } catch (erreur) {
+        console.error(erreur.message);
+        process.exitCode = 1;
+        return;
+    }
+    if (options.aide) {
+        console.log(AIDE);
+        return;
+    }
+    try {
+        const { url, fermer } = await creerServeur({ port: options.port, options });
+        const reglages = [
+            options.sansExterne ? 'météo, taux et cartes BLOQUÉS (--sans-externe)' : 'météo, taux et cartes : vrais services gratuits',
+            options.sansImportmap ? 'SANS import map : l’appli doit afficher « Firebase est indisponible »' : 'faux Firebase branché',
+            options.avecSw ? 'vrai sw.js (--avec-sw)' : 'service worker neutre (caches vidés)'
+        ];
+        console.log([
+            '',
+            'GetReady — mode données fictives',
+            `  Adresse : ${url}`,
+            ...reglages.map(texte => `  - ${texte}`),
+            '  Mode d’emploi : outils/donnees-fictives/LISEZMOI.md',
+            '  Rappel : ne te connecte jamais ici avec un vrai compte, et n’importe jamais ta vraie copie de sauvegarde.',
+            '  Arrêter : Ctrl + C',
+            ''
+        ].join('\n'));
+        const arreter = () => { fermer().then(() => process.exit(0)); };
+        process.once('SIGINT', arreter);
+        process.once('SIGTERM', arreter);
+    } catch (erreur) {
+        if (erreur.code === 'EADDRINUSE') {
+            console.error(`Le port ${options.port} est déjà utilisé. Arrête l’autre serveur ou choisis un autre port : npm run fictif -- --port 8011`);
+        } else {
+            console.error(`Le serveur fictif refuse de démarrer : ${erreur.message}`);
+        }
+        process.exitCode = 1;
+    }
+}
+
+// Démarre seulement quand le fichier est lancé directement (npm run fictif), pas quand un test l'importe.
+if (import.meta.main) await lancer(process.argv.slice(2));

@@ -46,6 +46,7 @@ Site statique, HTML + CSS + JavaScript natif en modules ES, **sans build ni dép
 | `index.html` (1 160 lignes) | Pages `#page-accueil`, `#page-programme`, `#page-checklist`, `#page-budget`, `#page-infos`, `#page-settings`, écran de connexion `#auth-gate`, 13 fenêtres `div.modal[role=dialog]` |
 | `js/app.js` (5 738 lignes) | Tout le reste : données (`appData`), rendu des pages, dates, budget, exports, démos, actions |
 | `js/firebase-sync.js` (1 323 lignes) | Connexion, synchronisation `onSnapshot`, séjours multiples, invitations, panneau Compte. SDK Firebase 10.12.2 chargé depuis gstatic |
+| `outils/donnees-fictives/` | Mode données fictives (phase 1, décision 0002) : faux SDK Firebase branché par une import map, données inventées, serveur local sur 127.0.0.1:8010. Jamais chargé par le site publié (tests de sécurité). |
 | `js/dialogs.js` | Fenêtres de l'appli (`askConfirm`, `askText`, `showMessage`, élément `<dialog>`) à la place de `confirm` / `prompt` / `alert` (M9) |
 | `js/currency.js` | Taux de change (open.er-api.com, cache) et convertisseur |
 | `js/flight-api-config.js` + `flight-api/` | URL du Worker de vols ; le Worker (`src/index.js`) garde la clé RapidAPI en secret |
@@ -71,6 +72,7 @@ python3 -m http.server 8000          # lancer, puis http://localhost:8000/?demo=
 npm test                             # = node --test tests/*.test.mjs (« node --test tests/ » échoue avec Node 22+)
 npm run test:emulator                # tests à l'émulateur Firestore (démarre, teste, arrête ; ~1 min)
 npm run test:emulator:eager          # les mêmes, cache du SDK vidé dès la fin d'une écoute : les deux doivent passer
+npm run fictif                       # phase 1 : site sur http://127.0.0.1:8010 avec un faux Firebase local (outils/donnees-fictives/LISEZMOI.md)
 git status && git log -5             # état du dépôt
 ```
 
@@ -143,7 +145,7 @@ Demande l'accord de Mohamed pour : le plan d'architecture, un changement d'hébe
   - **Piège du cache en local :** `css/app.css` importe les autres CSS sans `?v=` ; après une modification du CSS, vérifier sur http://127.0.0.1:8000 (autre origine, cache vide) ou un autre port.
   - **Pendant la phase 1 :** ne modifie pas ce qui lit ou écrit dans Firebase (dans `js/firebase-sync.js` : connexion, synchronisation, séjours, invitations, membres ; `firestore.rules`, `firebase.json`, `.firebaserc` ; la console), ni `flight-api/`, ni GitHub. Tu peux changer les **textes, le HTML et le style** des écrans écrits dans `js/firebase-sync.js` (panneau Compte, Partager, connexion, fenêtres), sans toucher à leur logique ; vérifie alors avec `npm run test:emulator` et `:eager`. Les parcours réels avec compte doivent marcher comme avant.
 - Lot 0 terminé ; **0001 acceptée le 06/12/2026** (option A ; bascule GitHub Actions à décider par Mohamed à la fin du lot 1a ; Font Awesome gardé ; présence de séjours d'autres personnes dans Firestore inconnue).
-- Lot **0.5 — correctifs urgents** sur `lot-0-5-correctifs`. Étapes 1 et 2 faites (émulateur ; C2, M11, M13 corrigés, puis les constats D1–D3 de la contre-relecture) ; **Travail en cours : phase 1**, sur la branche `phase-1-design` (créée le 17/12 ; `lot-0-5-correctifs` ne reçoit plus de commits). Le lot 0.5 est **en pause** jusqu'à la phase 2 (C1, E6, M12, E2, et E7 pour un séjour partagé ; la partie locale de E7 est en phase 1). **M9 terminé le 17/12** (émulateur 70/70, navigateur, relecture, corrections ; 280 tests). Prochaine étape : données fictives en local, façon de faire à valider par Mohamed (`docs/decisions/0002-donnees-fictives.md`).
+- Lot **0.5 — correctifs urgents** sur `lot-0-5-correctifs`. Étapes 1 et 2 faites (émulateur ; C2, M11, M13 corrigés, puis les constats D1–D3 de la contre-relecture) ; **Travail en cours : phase 1**, sur la branche `phase-1-design` (créée le 17/12 ; `lot-0-5-correctifs` ne reçoit plus de commits). Le lot 0.5 est **en pause** jusqu'à la phase 2 (C1, E6, M12, E2, et E7 pour un séjour partagé ; la partie locale de E7 est en phase 1). **M9 terminé le 17/12** (émulateur 70/70, navigateur, relecture, corrections ; 280 tests). Mode données fictives fait le 17/12 (`npm run fictif`, décision 0002). Prochaine étape : le tour complet de l'appli avec ce mode (défauts déjà notés dans la feuille de route).
 - Démo publique unique : **« Printemps au Japon »** (`?demo=japon`, fictive) ; les anciens liens New York et Lisbonne y mènent.
 - Design et UX (06/12/2026) : étiquettes et noms accessibles, écran d'attente pendant le chargement d'un séjour, itinéraire plus lisible sur téléphone ; icônes hors connexion (E1, Font Awesome dans `vendor/`) ; **2 propositions attendent le choix de Mohamed** (nom de l'accueil, vitesse sur téléphone).
 - Point 0 (console Firebase) fait le 06/12/2026 : exemption d'index créée ; règles publiées = version du 14/11 (sans les séjours multiples) ; **ne pas publier avant l'étape 4**.

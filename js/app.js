@@ -2636,6 +2636,37 @@ function renderFlightLookupResults() {
     }).join('');
 }
 
+// Démo publique (décision 0002, accord de Mohamed du 17/12/2026) : « Rechercher le vol » n'appelle pas le relais
+// de vols (pas de quota RapidAPI consommé, aucun vrai vol présenté dans la démo). On fabrique ici, sans réseau,
+// un exemple FICTIF avec exactement les mêmes champs qu'une réponse du relais (mapFlight dans flight-api/src/index.js).
+// Il passe donc par le même affichage (renderFlightLookupResults) et le même « Choisir » (selectFlightLookupResult).
+// Tout y est marqué comme inventé : la compagnie, les villes et les aéroports.
+const DEMO_FLIGHT_LOOKUP_LABEL = 'Exemple fictif (démo)';
+
+function buildDemoFlightLookupResult(flightNumber) {
+    // Un côté du trajet (départ ou arrivée), avec les mêmes champs que le relais ; les champs vides ne remplissent rien.
+    const side = (code, city, name, terminal, time) => ({
+        code, city, name, terminal, gate: '', checkInDesk: '', baggageBelt: '',
+        time, scheduledTime: time, revisedTime: '', runwayTime: '', quality: []
+    });
+    return {
+        number: flightNumber, // le numéro tapé, déjà nettoyé (majuscules, sans espace ni tiret)
+        airline: 'Compagnie fictive (démo)',
+        airlineCode: '',
+        status: '', // aucun état inventé (« Programmé », « En vol »…)
+        lastUpdatedUtc: '', // aucune fausse date de mise à jour
+        callSign: '',
+        codeshareStatus: '',
+        aircraft: '',
+        aircraftRegistration: '',
+        departure: side('ZZA', 'Valombre (fictif)', 'Aéroport de Valombre (fictif)', '1', '09:40'),
+        arrival: side('ZZB', 'Port-Lumière (fictif)', 'Aéroport de Port-Lumière (fictif)', '2', '13:15'),
+        // Affiché dans le résultat, puis copié dans « Source des horaires » par « Choisir » :
+        // la mention suit le vol jusque dans sa fiche, une fois enregistré.
+        quality: [DEMO_FLIGHT_LOOKUP_LABEL]
+    };
+}
+
 async function searchFlightByNumber() {
     const rawNumber = document.getElementById('vol-lookup-number')?.value || '';
     const flightNumber = rawNumber.toUpperCase().replace(/[\s-]+/g, '');
@@ -2651,6 +2682,15 @@ async function searchFlightByNumber() {
     }
     if (!date) {
         setFlightLookupFeedback('Choisis d’abord la date de départ du vol.', 'error');
+        return;
+    }
+    if (DEMO_PREVIEW) {
+        // Démo : aucun appel réseau (ni fetch, ni relais). L'exemple fictif est affiché comme un vrai résultat,
+        // avec une mention visible (le message est écrit avec textContent, le résultat avec esc()).
+        flightLookupResults = [buildDemoFlightLookupResult(flightNumber)];
+        renderFlightLookupResults();
+        const dateLabel = date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+        setFlightLookupFeedback(`${DEMO_FLIGHT_LOOKUP_LABEL} — aucun vol réel n’est recherché. Trajet inventé pour le vol ${flightNumber} du ${dateLabel} : choisis-le pour voir comment le formulaire se remplit.`, 'demo');
         return;
     }
     if (!endpoint) {

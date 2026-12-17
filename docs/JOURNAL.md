@@ -24,13 +24,22 @@
 - **Piège rencontré :** le navigateur gardait l'ancien `styles.css` (importé sans `?v=`), même après avoir vidé le service worker. Solution pour vérifier : ouvrir http://127.0.0.1:8000 (autre origine, cache vide).
 - **Inventaire de la phase 1** et **3 façons de faire les données fictives** comparées par un juge : `docs/decisions/0002-donnees-fictives.md`. Recommandation : un faux SDK Firebase, servi par un petit serveur local (`npm run fictif`), pour que le vrai code de connexion et de partage tourne sur une base fictive sans modifier `js/firebase-sync.js`. Constat important : aujourd'hui, sur `localhost` sans `?demo`, le site parle au **vrai** Firebase.
 
+- **Décision 0002 acceptée par Mohamed** : faux Firebase local ; oui au vol fictif dans la démo publique ; vrais appels gratuits pour la météo, les taux et les cartes.
+- **Mode données fictives construit** par un workflow de 8 agents : 3 constructeurs (faux SDK et données ; serveur ; vol de la démo), 1 assemblage, 2 relecteurs (sécurité, fidélité au vrai SDK), 1 vérificateur, 1 correcteur. 5 constats confirmés et corrigés (adresses de remplacement contournables, messages d'invitation différents du site en ligne, désabonnement non testé, pièges du mode d'emploi, cache).
+  - `outils/donnees-fictives/` : faux SDK (22 fonctions), base fictive (Léa, Yanis, Sami, Jules, Nora ; 4 séjours « (fictif) » ; invitations), serveur `node:http` sans dépendance (127.0.0.1:8010, import map, CSP, bandeau, vols fictifs ZZ, service worker neutre), `LISEZMOI.md`.
+  - `js/app.js` : en démo, « Rechercher le vol » renvoie un exemple fictif sans appel réseau (app.js v134, service worker v174).
+  - Tests : **405 sur 405** ; émulateur **81 sur 81** dans les deux réglages (dont 11 scénarios qui rejouent le contrat du faux SDK contre le vrai). Fichiers protégés (`js/firebase-sync.js`, `js/dialogs.js`, `css/`, `firestore.rules`, `firebase.json`, `flight-api/`) inchangés.
+- **Vérifié dans le navigateur** : bandeau et titre « [Données fictives] », connexion de Léa, ses 4 séjours, chargement du séjour Bretagne, panneau Partager, lien d'invitation local, liste des membres avec « Retirer », passage au séjour Montréal ; aucune requête hors 127.0.0.1:8010. Démo publique : exemple fictif affiché, aucune requête vers le service de vols.
+- **Notes techniques** : l'aperçu de l'appli Claude ne démarre pas le serveur fictif (reste « en démarrage ») : le lancer soi-même. Dans le navigateur intégré de Claude, le service worker ne s'enregistre pas sur un serveur lancé hors aperçu (vu aussi avec un serveur Python) : message dans la console sans lien avec GetReady.
+- **Premiers défauts vus avec le mode fictif** (feuille de route, ligne « Corriger les défauts ») : choix de version proposé sur un navigateur neuf face à un séjour vide ; champs de connexion nommés par leur exemple ; bouton de vol vert ; date coupée dans « Choisir » ; liste des membres vide jusqu'à « Actualiser » ; message anglais brut pour les invitations impossibles.
+
 ### PROCHAINE ÉTAPE
 
-Selon la réponse de Mohamed aux 3 questions de `docs/decisions/0002-donnees-fictives.md` :
-1. Écrire les tests de sécurité du mode fictif (rien ne doit arriver dans le site publié), puis le faux SDK, les données fictives et le serveur (`outils/donnees-fictives/`), comme décrit dans 0002.
-2. Puis le tour complet de l'appli avec ce mode, écran par écran.
+**Phase 1, étape 4 ou 5** (ordre dans `NOTES_PROJET.md`, section 3) :
+1. Décisions de Mohamed : nom de l'accueil ; vitesse sur téléphone ; accord pour télécharger Playwright (fichiers, source et taille à annoncer).
+2. Tour complet de l'appli avec `npm run fictif` (http://127.0.0.1:8010), écran par écran selon l'inventaire de 0002, de 320 à 1920 px, clair et sombre ; chaque défaut noté « design » ou « Firebase, à confirmer à l'émulateur (phase 2) ».
 
-En attente de Mohamed : les 3 questions de 0002 ; nom de l'accueil ; vitesse sur téléphone ; accord pour télécharger Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
 
 ## 17/12/2026 — Découpage en deux phases, fichier `NOTES_PROJET.md`
 

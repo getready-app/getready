@@ -1,8 +1,10 @@
 # 0002 — Données fictives en local pour la phase 1
 
-- **Statut :** proposée le 17/12/2026 par l'IA, **à valider par Mohamed**.
+- **Statut :** **acceptée par Mohamed le 17/12/2026** (proposée le même jour par l'IA). Ses réponses : façon A (faux Firebase local) ; oui au vol fictif dans la démo publique ; vrais appels gratuits pour la météo, les taux et les cartes.
 - **Contexte :** demande de Mohamed du 17/12/2026 : « utilise des données fictives (en local) à la place de Firebase, pour qu'on puisse tester l'application sans dépendre de la base de données ».
 - **Préparée par :** un inventaire de tous les écrans, trois propositions étudiées chacune par un agent, puis un juge qui a vérifié leurs affirmations dans le code.
+
+**Réalisée le 17/12/2026** : `outils/donnees-fictives/` (mode d'emploi : `LISEZMOI.md`), vol fictif dans `js/app.js` (démo). 405 tests ; émulateur 81/81, dont 11 scénarios qui comparent le faux SDK au vrai.
 
 ## Le problème
 
