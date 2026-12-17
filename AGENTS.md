@@ -29,13 +29,13 @@ Architecture cible : `docs/decisions/0001-architecture.md`.
 - **Vérifier le site** : navigateur intégré de Codex sur `http://localhost:8000`, ou Playwright (serveur MCP s'il est configuré, puis tests Playwright du dépôt à partir du lot 1a).
 - **Console Firebase** (ouverte dans le navigateur de Mohamed) : voir le garde-fou n° 2.
 - **GitHub** : Mohamed transfère lui-même le travail sur GitHub. Tu n'y touches jamais. Transfert en pause depuis le 06/12/2026 (sa décision).
-- **Mémoire** : elle est dans le dépôt (ce fichier, `docs/JOURNAL.md`, `docs/FEUILLE-DE-ROUTE.md`). Ne jamais travailler en même temps avec deux outils sur la même branche.
+- **Mémoire** : elle est dans le dépôt : **`NOTES_PROJET.md` (le résumé, à relire en premier)**, ce fichier, `docs/JOURNAL.md`, `docs/FEUILLE-DE-ROUTE.md`. Ne jamais travailler en même temps avec deux outils sur la même branche.
 
 ## Rituel de session
 
-1. Début : lire ce fichier, les **deux dernières entrées** de `docs/JOURNAL.md`, `docs/FEUILLE-DE-ROUTE.md`, puis `git status` et `git log -5`.
+1. Début : **relire `NOTES_PROJET.md` avant toute chose** (demande de Mohamed du 17/12/2026), puis ce fichier, les **deux dernières entrées** de `docs/JOURNAL.md`, `docs/FEUILLE-DE-ROUTE.md`, puis `git status` et `git log -5`.
 2. Quand Mohamed dit « reprends » : résumer en 3 lignes où on en est, puis enchaîner sur la PROCHAINE ÉTAPE notée en haut du journal.
-3. Fin de session (ou conversation longue) : nouvelle entrée en haut du journal, cases de la feuille de route, ce fichier si quelque chose a changé, `docs/BTS/realisations.md` à la fin d'un lot, puis commit local.
+3. Fin de session (ou conversation longue) : **mettre à jour `NOTES_PROJET.md`** (état, choix, problèmes, une ligne datée dans son journal), nouvelle entrée en haut du journal, cases de la feuille de route, ce fichier si quelque chose a changé, `docs/BTS/realisations.md` à la fin d'un lot, puis commit local.
 
 ## Architecture actuelle (06/12/2026, avant le lot 1)
 
@@ -46,6 +46,7 @@ Site statique, HTML + CSS + JavaScript natif en modules ES, **sans build ni dép
 | `index.html` (1 160 lignes) | Pages `#page-accueil`, `#page-programme`, `#page-checklist`, `#page-budget`, `#page-infos`, `#page-settings`, écran de connexion `#auth-gate`, 13 fenêtres `div.modal[role=dialog]` |
 | `js/app.js` (5 738 lignes) | Tout le reste : données (`appData`), rendu des pages, dates, budget, exports, démos, actions |
 | `js/firebase-sync.js` (1 323 lignes) | Connexion, synchronisation `onSnapshot`, séjours multiples, invitations, panneau Compte. SDK Firebase 10.12.2 chargé depuis gstatic |
+| `js/dialogs.js` | Fenêtres de l'appli (`askConfirm`, `askText`, `showMessage`, élément `<dialog>`) à la place de `confirm` / `prompt` / `alert` (M9) |
 | `js/currency.js` | Taux de change (open.er-api.com, cache) et convertisseur |
 | `js/flight-api-config.js` + `flight-api/` | URL du Worker de vols ; le Worker (`src/index.js`) garde la clé RapidAPI en secret |
 | `js/pwa.js`, `sw.js`, `manifest.json` | PWA ; `sw.js` : page en réseau d'abord, reste en cache d'abord, externe non mis en cache. Le précache doit contenir **l'adresse exacte** que demande `index.html` (`js/app.js?v=…`, `css/app.css?v=…` : changer le `?v=` aux deux endroits) et chaque fichier doit exister (casse comprise), y compris les images appelées par les CSS et les scripts : `tests/service-worker.test.mjs` le vérifie |
@@ -136,8 +137,12 @@ Demande l'accord de Mohamed pour : le plan d'architecture, un changement d'hébe
 
 ## État actuel
 
+- **Organisation en deux phases** (lire `NOTES_PROJET.md`, sections 2 et 3) :
+  - **Décidé par Mohamed le 17/12/2026 :** phase 1, en cours = design et fonctionnalités, avec des **données fictives en local à la place de Firebase** ; phase 2, après validation de la phase 1 = sécurité, Firebase et tout ce qui va avec.
+  - **Proposé, à valider par Mohamed :** phase 1 = l'appli existante ; données fictives à partir de la démo `?demo=japon` (vol fictif à la place du Worker) ; lot 1c en phase 2 ; une seule branche `phase-1-design`.
+  - **Pendant la phase 1 :** ne modifie pas ce qui lit ou écrit dans Firebase (dans `js/firebase-sync.js` : connexion, synchronisation, séjours, invitations, membres ; `firestore.rules`, `firebase.json`, `.firebaserc` ; la console), ni `flight-api/`, ni GitHub. Tu peux changer les **textes, le HTML et le style** des écrans écrits dans `js/firebase-sync.js` (panneau Compte, Partager, connexion, fenêtres), sans toucher à leur logique ; vérifie alors avec `npm run test:emulator` et `:eager`. Les parcours réels avec compte doivent marcher comme avant.
 - Lot 0 terminé ; **0001 acceptée le 06/12/2026** (option A ; bascule GitHub Actions à décider par Mohamed à la fin du lot 1a ; Font Awesome gardé ; présence de séjours d'autres personnes dans Firestore inconnue).
-- Lot en cours : **0.5 — correctifs urgents** sur `lot-0-5-correctifs`. Étapes 1 et 2 faites (émulateur ; C2, M11, M13 corrigés, puis les constats D1–D3 de la contre-relecture) ; **M9 en cours** (fenêtres de l'appli, `js/dialogs.js`, commit `977a752` : restent émulateur, navigateur et relecture) ; ensuite : **étape 3, C1** (voir le haut du journal). Rien n'est en ligne : le site publié garde `8b1c543`.
+- Lot **0.5 — correctifs urgents** sur `lot-0-5-correctifs`. Étapes 1 et 2 faites (émulateur ; C2, M11, M13 corrigés, puis les constats D1–D3 de la contre-relecture) ; **Travail en cours : phase 1** ; le lot 0.5 est **en pause** jusqu'à la phase 2 (C1, E6, M12, E2, et E7 pour un séjour partagé ; la partie locale de E7 est en phase 1). **M9 en cours** (fenêtres de l'appli, `js/dialogs.js`, commit `977a752`) : émulateur le 17/12 : 69/70, le test « M13 de bout en bout » attend encore l'ancien texte de la fenêtre (`tests/emulator/sync-e2e.test.mjs:516`) : à adapter, puis relancer, **avant tout envoi sur GitHub**. Rien n'est en ligne : le site publié garde `8b1c543`.
 - Démo publique unique : **« Printemps au Japon »** (`?demo=japon`, fictive) ; les anciens liens New York et Lisbonne y mènent.
 - Design et UX (06/12/2026) : étiquettes et noms accessibles, écran d'attente pendant le chargement d'un séjour, itinéraire plus lisible sur téléphone ; icônes hors connexion (E1, Font Awesome dans `vendor/`) ; **2 propositions attendent le choix de Mohamed** (nom de l'accueil, vitesse sur téléphone).
 - Point 0 (console Firebase) fait le 06/12/2026 : exemption d'index créée ; règles publiées = version du 14/11 (sans les séjours multiples) ; **ne pas publier avant l'étape 4**.

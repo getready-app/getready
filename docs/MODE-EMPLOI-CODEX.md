@@ -33,7 +33,7 @@ Avant de t'arrêter, mets à jour le journal et la feuille de route, puis fais u
 À coller au début de chaque nouvelle conversation :
 
 ```
-Reprends le travail sur GetReady. Lis AGENTS.md, les deux dernières entrées de docs/JOURNAL.md et docs/FEUILLE-DE-ROUTE.md, puis vérifie git status. Résume-moi en 3 lignes où on en est, puis enchaîne sur la prochaine étape notée dans le journal. Avant de t'arrêter, mets à jour le journal et la feuille de route, puis fais un commit local (pas de push).
+Reprends le travail sur GetReady. Relis d'abord NOTES_PROJET.md, puis AGENTS.md, les deux dernières entrées de docs/JOURNAL.md et docs/FEUILLE-DE-ROUTE.md, puis vérifie git status. Résume-moi en 3 lignes où on en est, puis enchaîne sur la prochaine étape notée dans le journal. Avant de t'arrêter, mets à jour NOTES_PROJET.md, le journal et la feuille de route, puis fais un commit local (pas de push).
 ```
 
 ## À savoir

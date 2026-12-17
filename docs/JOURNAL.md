@@ -5,6 +5,39 @@
 
 ---
 
+## 17/12/2026 — Découpage en deux phases, fichier `NOTES_PROJET.md`
+
+**Branche :** `lot-0-5-correctifs`. **Outil :** Claude Code (appli de bureau Claude). Aucun code de l'appli modifié.
+
+### Ce qui a été fait
+
+- **Tests à l'émulateur** relancés après les fenêtres de l'appli (`977a752`) : 69 sur 70, dans les deux réglages de cache. **Échec : « M13 de bout en bout — garder la version de l'appareil face à celle du serveur »** (`tests/emulator/sync-e2e.test.mjs`). Il passait avant ce commit. **Cause trouvée après la relecture des notes :** l'assertion de la ligne 516 attend encore l'ancien texte de la fenêtre du navigateur (« Remplacer le séjour enregistré dans Firebase par celui de cet appareil ? »), alors que la fenêtre de l'appli envoie un nouveau texte (le harnais passe par le repli `window.confirm(options.message)`). Ce n'est pas un bug de synchronisation, mais un test à adapter. Les assertions suivantes de ce test n'ont pas encore tourné. Les 5 « échecs attendus » (C1, E6 ×3, M12) sont inchangés.
+- Vérification dans le navigateur des fenêtres de l'appli : arrêtée par Mohamed avant de commencer (serveur de test arrêté, réglage temporaire supprimé).
+- **Décision de Mohamed : deux phases.**
+  - **Phase 1 — design et fonctionnalités** : finir le design (mise en page, couleurs, typographie, cohérence entre les pages, mobile) et faire marcher de bout en bout tous les écrans, boutons, formulaires et la navigation, avec des **données fictives en local à la place de Firebase**.
+  - **Phase 2 — sécurité et Firebase** : authentification, base de données, règles d'accès et tout ce qui va avec, après validation de la phase 1.
+  - Reporté dans `docs/FEUILLE-DE-ROUTE.md` (section en tête, phase des sous-lots), `AGENTS.md` (état actuel, règle de la phase 1) et `docs/MODE-EMPLOI-CODEX.md` (texte de reprise).
+- **Demande de Mohamed : un fichier de notes** `NOTES_PROJET.md` à la racine : contexte et objectif, état par phase, choix validés et pourquoi, structure des fichiers, problèmes et solutions, journal daté d'une ligne par session. À **relire au début de chaque session** et à **mettre à jour à la fin** (ajouté au rituel de `AGENTS.md`).
+
+- **Relecture des notes par 3 agents** (exactitude, oublis, cohérence du découpage) : 39 constats, dont 7 importants, intégrés. Les principaux : séparer ce que Mohamed a décidé de ce qui est proposé ; règle de la phase 1 rendue applicable (on peut changer textes et style des écrans de `js/firebase-sync.js`, pas leur logique) ; vol fictif en mode fictif ; problèmes ouverts (C1, E7, E2, M12) ajoutés ; ordre de la phase 1 réaliste ; deux publications des règles en phase 2.
+
+### Choix faits pour le découpage (à valider par Mohamed)
+
+- Phase 1 = l'appli **existante**, terminée et soignée. Les **nouvelles fonctionnalités** des lots 2 à 7 (assistant de création, modèles, carte interactive…) et la modernisation technique (lots 1a, 1b, Vue) ne sont dans aucune phase pour l'instant : à décider à la fin de la phase 1.
+- Données fictives : on part de la démo `?demo=japon`, déjà locale et sans Firebase, et on la complète pour que chaque écran soit testable.
+- La migration des dates (lot 1c) va en phase 2 : elle touche aux données enregistrées, y compris dans Firestore. Autre choix : modèle, affichage et migration locale en phase 1, seule l'activation sur Firestore en phase 2.
+- En mode fictif, la recherche de vol renvoie un vol fictif au lieu d'appeler le Worker (quota gratuit limité).
+- Une seule branche pour la phase 1 : `phase-1-design` (exception à « une branche par lot »).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1** (ordre complet dans `NOTES_PROJET.md`, section 3) :
+1. **Finir M9** : adapter l'assertion de `tests/emulator/sync-e2e.test.mjs:516` au nouveau texte de la fenêtre, relancer `npm run test:emulator` et `:eager` (attendu : 70 sur 70, dont les 5 « échecs attendus »), vérifier les fenêtres dans le navigateur (téléphone, ordinateur, clair, sombre, clavier), relecture, commit final.
+2. **Environnement local avec données fictives** : branche `phase-1-design` (si Mohamed valide) ; lister ce que la démo ne permet pas encore de tester (plusieurs séjours, « Nouveau séjour », compte, partage, membres, invitations, recherche de vol) et le simuler en local, marqué « données fictives », sans toucher à la logique Firebase.
+3. Puis le tour complet de l'appli et la liste des défauts.
+
+En attente de Mohamed : valider le découpage ci-dessus ; nom de l'accueil ; vitesse sur téléphone ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 14/12/2026 — Projet déplacé, reprise reportée (aucun code modifié)
 
 **Branche :** `lot-0-5-correctifs`. **Outil :** Claude Code (appli de bureau Claude).
