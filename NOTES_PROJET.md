@@ -31,9 +31,9 @@
 - **Phase 1 — design et fonctionnalités · en cours.** Terminer complètement le design (mise en page, couleurs, typographie, cohérence entre les pages, affichage sur mobile) et faire marcher de bout en bout tous les écrans, boutons, formulaires et la navigation, **avec des données fictives en local à la place de Firebase**.
 - **Phase 2 — sécurité, Firebase et back-end · après validation de la phase 1.** Authentification, base de données, règles d'accès, synchronisation et tout ce qui va avec.
 
-**Proposé le 17/12, à valider par Mohamed** (voir section 9) :
+**Proposé le 17/12 et validé par Mohamed le même jour (« Oui, on commence ») :**
 - La phase 1 porte sur l'appli **existante**. Les nouvelles fonctionnalités des lots 2 à 7 (assistant de création, modèles de séjour, carte interactive, mode « Aujourd'hui », groupe, IA…) et la modernisation technique (lots 1a sauf les tests Playwright, 1b, Vue 3) ne sont dans aucune phase : à décider à la fin de la phase 1. L'architecture choisie le 06/12 (option A) reste acceptée ; seul le moment est à choisir.
-- Données fictives : partir de la démo `?demo=japon`, déjà locale et sans Firebase, et la compléter pour que chaque écran soit testable (plusieurs séjours, création de séjour, écrans Compte et Partager simulés), tout marqué « données fictives ». En mode fictif, la recherche de vol par numéro renvoie un vol fictif au lieu d'appeler le Worker (pour ne pas consommer son quota gratuit). Pour la météo, les taux de change et les liens Google Maps : réponses fictives ou vrais appels en petit nombre, à décider.
+- Données fictives : validé « partir de la démo `?demo=japon` et la compléter », avec un vol fictif à la place du Worker. **Depuis, une meilleure façon est proposée** (`docs/decisions/0002-donnees-fictives.md`, à valider) : un faux SDK Firebase servi par un petit serveur local (`npm run fictif`, http://127.0.0.1:8010), pour que le vrai code de connexion et de partage tourne sur une base fictive, sans changer `js/firebase-sync.js`.
 - Migration des dates (lot 1c) : en phase 2 (elle touche aux données enregistrées). Autre choix possible : modèle, affichage et migration locale en phase 1, et seulement l'activation sur Firestore en phase 2.
 - Une seule branche pour la phase 1 : `phase-1-design`, créée à partir de `lot-0-5-correctifs` (exception à « une branche par lot »). La phase 2 partira de la fin de la phase 1.
 
@@ -57,17 +57,18 @@
 - **Icônes hors connexion** (E1, 06/12) : Font Awesome dans `vendor/`.
 - **Fiche de suivi BTS** remplie avec preuves (14/12) : 147 cases sur 312, dans `../Fiche de Suivi/Japan_Sync_Roadmap_BTS_SIO_SLAM.html`.
 
+- **Fenêtres de l'appli (M9)** (17/12) : les 9 fenêtres du navigateur remplacées ; test M13 adapté, émulateur 70 sur 70 (5 « échecs attendus ») ; vérifiées dans le navigateur (téléphone, ordinateur, clair, sombre, clavier) ; relues par 3 agents puis corrigées (commits `5cff253` et `5ef013e`, 280 tests).
+- **Inventaire de la phase 1** (17/12) : 12 écrans sur 35 et 24 actions non testables dans la démo ; trois façons de faire les données fictives comparées (`docs/decisions/0002-donnees-fictives.md`).
+
 ### En cours
 
-- **Fenêtres de l'appli (M9)** à la place des 9 fenêtres du navigateur : faites, 272 tests passent (commit `977a752`, « en cours »).
-  - Émulateur lancé le 17/12 : 69 sur 70. Le test qui échoue est « M13 de bout en bout — garder la version de l'appareil face à celle du serveur » (`tests/emulator/sync-e2e.test.mjs:500`). **Cause trouvée : il attend encore l'ancien texte de la fenêtre** (ligne 516), alors que la fenêtre a un nouveau texte. Pas un bug de synchronisation, mais un test à mettre à jour. Les vérifications suivantes de ce test n'ont pas encore tourné.
-  - Restent : adapter ce test, relancer l'émulateur (attendu : 70 sur 70, avec les 5 « échecs attendus » : C1, E6 ×3, M12), vérifier dans le navigateur (téléphone, ordinateur, clair, sombre, clavier), relecture.
+- **Données fictives en local** : la façon de faire attend le choix de Mohamed (`docs/decisions/0002-donnees-fictives.md`, 3 questions).
 
 ### À faire — phase 1 (dans l'ordre)
 
-1. Finir M9 (voir « En cours »).
-2. Environnement local de test avec données fictives (section 2).
-3. Décisions de Mohamed : valider le découpage ; nom de l'accueil (« Accueil » ou « Vue d'ensemble ») ; vitesse sur téléphone (photos plus légères, CSS regroupé, E3).
+1. ~~Finir M9~~ (fait le 17/12).
+2. Environnement local de test avec données fictives (section 2 et décision 0002).
+3. Décisions de Mohamed : ~~valider le découpage~~ (fait) ; façon de faire les données fictives (0002) ; nom de l'accueil (« Accueil » ou « Vue d'ensemble ») ; vitesse sur téléphone (photos plus légères, CSS regroupé, E3).
 4. Premiers tests dans un vrai navigateur (Playwright : parcours et captures). **Téléchargement à faire accepter par Mohamed** (fichiers, source et taille annoncés avant).
 5. Tour complet de l'appli : chaque page, bouton, formulaire, fenêtre et navigation, de 320 à 1920 px, clair et sombre. Liste des défauts dans le journal.
 6. Corriger ces défauts un par un, chacun avec un test.
@@ -97,9 +98,10 @@
 ## 4. Pour reprendre une session
 
 - Dossier : `~/Documents/Moi/ProjetBTS/GetReady` (déplacé en décembre 2026 ; avant : `~/Documents/YnovCampus/ProjetBTS/`, chemin encore cité dans d'anciennes entrées du journal).
-- Branche actuelle : `lot-0-5-correctifs`. Phase 1 prévue sur `phase-1-design` (à valider). `main` = `8b1c543` = version en ligne (26/11/2026).
+- Branche actuelle : `phase-1-design` (créée le 17/12 à partir de `lot-0-5-correctifs`, qui ne reçoit plus de commits). `main` = `8b1c543` = version en ligne (26/11/2026).
 - Lancer le site : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
-- Tests : `npm test` (272 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (70 tests chacun, Java 21 requis).
+- **Piège du cache :** `css/app.css` importe les autres CSS sans `?v=`. Après une modification du CSS, le navigateur peut garder l'ancienne version, même après avoir vidé le service worker. Pour vérifier, ouvrir l'autre adresse (http://127.0.0.1:8000 au lieu de http://localhost:8000) ou un autre port.
+- Tests : `npm test` (280 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (70 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -152,6 +154,7 @@
 | `docs/JOURNAL.md` | Détail de chaque session |
 | `docs/FEUILLE-DE-ROUTE.md` | Toutes les tâches, avec cases à cocher |
 | `docs/decisions/0001-architecture.md` | Architecture cible et plan de migration |
+| `docs/decisions/0002-donnees-fictives.md` | Façon de faire les données fictives de la phase 1 (proposée, à valider) |
 | `docs/A-ACTIVER-PLUS-TARD.md` | Ce qui demande une action de Mohamed ou un service payant |
 | `docs/BTS/realisations.md` | Explications pour l'oral du BTS |
 | `docs/maquettes/accueil-epure.html` | Maquette de l'accueil épuré (référence de design) |
@@ -183,7 +186,11 @@
 | Une relecture a duré environ 5 h 40 au lieu de 40 min, probablement à cause de pauses ou de la mise en veille du Mac | Garder le Mac éveillé pendant les longs travaux | 06/12 |
 | Projet déplacé ; dossier `GetReady-SAUVEGARDE` introuvable | Nouveaux chemins notés ; **copie sur clé USB ou disque externe conseillée** | 14/12 |
 | Vrai voyage (vols, hôtels, dates) encore lisible dans l'historique public GitHub | À décider par Mohamed (phase 2) | 14/12 |
-| Test « M13 de bout en bout » qui échoue depuis les fenêtres de l'appli | Cause trouvée : il attend l'ancien texte de la fenêtre ; à mettre à jour (phase 1, fin de M9) | 17/12 |
+| Test « M13 de bout en bout » qui échoue depuis les fenêtres de l'appli | Il attendait l'ancien texte de la fenêtre : test adapté, 70 sur 70 | 17/12 |
+| Question « Rejoindre ce séjour ? » invisible pendant l'écran de connexion (une vieille règle CSS cachait tout sauf l'écran de connexion) | Fenêtre de l'appli exclue de cette règle, test qui lit le CSS ; vérifié dans le navigateur | 17/12 |
+| Import d'une copie : la question ne bloque plus la page, le séjour pouvait changer pendant qu'elle était ouverte | On n'importe que si le séjour affiché est le même ; sinon message, rien n'est envoyé | 17/12 |
+| Champ des fenêtres invisible en mode sombre ; boutons sur deux lignes sur téléphone | Mêmes styles que les autres fenêtres ; boutons à la largeur du libellé | 17/12 |
+| Le navigateur gardait l'ancien CSS après une modification | Vérifier sur l'autre adresse (127.0.0.1) ; à régler avant publication : versionner les imports CSS (phase 2) | 17/12 |
 
 ## 8. Journal daté (une ligne par session)
 
@@ -198,11 +205,12 @@
 - **06/12/2026 (2e session)** — Passage à Codex comme outil principal (`AGENTS.md` principal, `CLAUDE.md` l'importe, mode d'emploi de Codex).
 - **06/12/2026 (3e session)** — Réponses aux questions d'architecture ; index Firebase ; lot 0.5 étapes 1 et 2 ; démo Japon ; accessibilité et design ; icônes hors connexion ; fenêtres de l'appli commencées.
 - **14/12/2026** — Projet retrouvé à son nouvel emplacement ; sauvegarde introuvable ; fiche de suivi BTS remplie (147 cases sur 312, avec preuves).
-- **17/12/2026** — Tests à l'émulateur : 69 sur 70 (cause trouvée : un test attend l'ancien texte d'une fenêtre) ; **découpage en deux phases** ; création de ce fichier, relu par trois agents.
+- **17/12/2026 (1re session)** — Tests à l'émulateur : 69 sur 70 (cause trouvée : un test attend l'ancien texte d'une fenêtre) ; **découpage en deux phases** ; création de ce fichier, relu par trois agents.
+- **17/12/2026 (2e session)** — Découpage validé ; branche `phase-1-design` ; M9 terminé (test adapté, 70/70, navigateur, relecture par agents, 2 vrais bugs corrigés dont l'invitation invisible) ; inventaire des écrans et proposition 0002 pour les données fictives.
 
 ## 9. En attente de Mohamed
 
-- **Valider le classement des tâches proposé le 17/12** (section 2) : phase 1 = l'appli existante ; données fictives à partir de la démo, avec vol fictif ; lot 1c en phase 2 (ou en partie en phase 1) ; une seule branche `phase-1-design`.
+- **Données fictives : choisir la façon de faire** (`docs/decisions/0002-donnees-fictives.md`) : faux SDK Firebase recommandé ; vol fictif aussi dans la démo publique ? ; vrais appels gratuits pour la météo, les taux et les cartes ?
 - Phase 1 : nom de l'accueil ; vitesse sur téléphone ; accord pour télécharger Playwright ; à la fin, validation de la phase 1 et choix des nouvelles fonctionnalités.
 - Copie du dossier GetReady sur une clé USB ou un disque externe ; retrouver l'ancienne sauvegarde `GetReady-SAUVEGARDE`.
 - Fiche de suivi BTS : décocher ce qu'il ne sait pas encore expliquer.

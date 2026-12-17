@@ -5,6 +5,33 @@
 
 ---
 
+## 17/12/2026 (2e session) — Phase 1 commencée : M9 terminé, inventaire, proposition pour les données fictives
+
+**Branche :** `phase-1-design` (nouvelle, créée à partir de `lot-0-5-correctifs`). **Outil :** Claude Code (appli de bureau Claude).
+
+### Ce qui a été fait
+
+- **Découpage validé par Mohamed** (« Oui, on commence ») : phase 1 = l'appli existante, lot 1c en phase 2, une seule branche `phase-1-design`.
+- **Test M13 adapté** (`5cff253`) : il attendait l'ancien texte de la fenêtre. Émulateur : **70 sur 70** dans les deux réglages de cache (5 « échecs attendus » : C1, E6 ×3, M12).
+- **Fenêtres de l'appli vérifiées dans le navigateur** (démo, 320, 375 et 1280 px, clair et sombre, clavier) : ouverture, Tab, Échap, focus rendu, champ obligatoire, file d'attente, titre avec HTML affiché en texte, import annulé, « Restaurer la démo ».
+- **Relecture de M9 par 3 agents** (logique, interface, tests) + 1 vérificateur : 22 constats, 21 confirmés. Corrigé (`5ef013e`) :
+  - **invitation invisible** : `html.auth-required body > :not(#auth-gate)` (css/styles.css) cachait aussi la fenêtre de l'appli ; la question « Rejoindre ce séjour ? », posée pendant l'écran de connexion, était invisible et intouchable. Vérifié dans le navigateur après correction ;
+  - **import d'une copie** : si le séjour affiché change pendant la question, rien n'est importé ;
+  - toucher le fond n'annule plus sur un glisser ou un double-clic ; erreur lue par les lecteurs d'écran ; champ obligatoire annoncé ;
+  - style : champ bordé (invisible en sombre avant), boutons à la largeur du libellé, à droite sur ordinateur, bouton rouge en pilule ; « Restaurer la démo » en rouge ;
+  - 8 nouveaux tests (**280 sur 280**), chacun vérifié en réintroduisant le bug (il échoue alors).
+- **Noté pour plus tard** (feuille de route) : anneau de focus trop pâle partout, fenêtres `.modal` sans marge iPhone, imports CSS à versionner avant publication, message « Invitation laissée de côté » effacé aussitôt (phase 2).
+- **Piège rencontré :** le navigateur gardait l'ancien `styles.css` (importé sans `?v=`), même après avoir vidé le service worker. Solution pour vérifier : ouvrir http://127.0.0.1:8000 (autre origine, cache vide).
+- **Inventaire de la phase 1** et **3 façons de faire les données fictives** comparées par un juge : `docs/decisions/0002-donnees-fictives.md`. Recommandation : un faux SDK Firebase, servi par un petit serveur local (`npm run fictif`), pour que le vrai code de connexion et de partage tourne sur une base fictive sans modifier `js/firebase-sync.js`. Constat important : aujourd'hui, sur `localhost` sans `?demo`, le site parle au **vrai** Firebase.
+
+### PROCHAINE ÉTAPE
+
+Selon la réponse de Mohamed aux 3 questions de `docs/decisions/0002-donnees-fictives.md` :
+1. Écrire les tests de sécurité du mode fictif (rien ne doit arriver dans le site publié), puis le faux SDK, les données fictives et le serveur (`outils/donnees-fictives/`), comme décrit dans 0002.
+2. Puis le tour complet de l'appli avec ce mode, écran par écran.
+
+En attente de Mohamed : les 3 questions de 0002 ; nom de l'accueil ; vitesse sur téléphone ; accord pour télécharger Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 17/12/2026 — Découpage en deux phases, fichier `NOTES_PROJET.md`
 
 **Branche :** `lot-0-5-correctifs`. **Outil :** Claude Code (appli de bureau Claude). Aucun code de l'appli modifié.

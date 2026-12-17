@@ -9,16 +9,16 @@
 
 Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - **Décidé par Mohamed le 17/12/2026 :** phase 1 = design et fonctionnalités, avec des données fictives en local à la place de Firebase ; phase 2 = sécurité, Firebase et tout ce qui va avec, après validation de la phase 1.
-- **Proposé, à valider par Mohamed :** le classement des tâches ci-dessous (phase 1 = l'appli existante ; lot 1c en phase 2 ; une seule branche `phase-1-design`).
+- **Proposé puis validé par Mohamed le 17/12 :** le classement des tâches ci-dessous (phase 1 = l'appli existante ; lot 1c en phase 2 ; une seule branche `phase-1-design`).
 - Les sous-lots 1a à 1f portent leur phase ; pour le lot 0.5, voir les listes ci-dessous ; lots 2 à 7 : « Pas encore placé », sauf leurs tâches de sécurité (phase 2).
 
 ### Phase 1 — Design et fonctionnalités, avec des données fictives en local · **en cours**
-- [ ] Finir M9 : adapter le test « M13 de bout en bout » (`tests/emulator/sync-e2e.test.mjs:516` attend l'ancien texte de la fenêtre), relancer l'émulateur (attendu 70/70 dont 5 « échecs attendus »), vérifier dans le navigateur (téléphone, ordinateur, clair, sombre, clavier), relecture
-- [ ] Environnement local de test sans Firebase, à partir de la démo `?demo=japon` : plusieurs séjours fictifs, création de séjour, écrans Compte et Partager simulés, vol fictif à la place du Worker, tout marqué « données fictives »
-- [ ] Décisions de Mohamed : valider le classement ; nom de l'accueil (« Accueil » / « Vue d'ensemble ») ; vitesse sur téléphone (E3)
+- [x] Finir M9 (17/12) : test M13 adapté, émulateur 70/70, navigateur (téléphone, ordinateur, clair, sombre, clavier), relecture par 3 agents, 2 bugs corrigés (invitation invisible pendant la connexion, import pendant un changement de séjour) et 9 défauts d'affichage ; 280 tests
+- [ ] Environnement local de test sans Firebase, avec données fictives : façon de faire proposée dans `docs/decisions/0002-donnees-fictives.md` (faux SDK Firebase, `npm run fictif`), **à valider par Mohamed**
+- [ ] Décisions de Mohamed : ~~valider le classement~~ (fait le 17/12) ; façon de faire les données fictives (0002) ; nom de l'accueil (« Accueil » / « Vue d'ensemble ») ; vitesse sur téléphone (E3)
 - [ ] Premiers tests dans un vrai navigateur (Playwright : parcours et captures ; partie du lot 1a) — téléchargement à faire accepter par Mohamed
 - [ ] Tour complet de bout en bout : chaque page, bouton, formulaire, fenêtre et navigation, de 320 à 1920 px, clair et sombre ; défauts listés dans le journal
-- [ ] Corriger les défauts trouvés, un par un, avec un test pour chacun
+- [ ] Corriger les défauts trouvés, un par un, avec un test pour chacun. Déjà notés par la relecture de M9 : anneau de focus clavier trop pâle partout (2,35:1, il faut 3:1) ; fenêtres `.modal` sur téléphone sans la marge du bas de l'iPhone ; 10 actions de `ACTIONS` jamais utilisées ; en démo, une vraie copie peut être importée sous le bandeau « Données fictives »
 - [ ] Les 13 autres fenêtres en `<dialog>` (F1, lot 1e)
 - [ ] Design unifié : cohérence entre les pages, typographie, couleurs, espacements ; CSS unique (lot 1d) ; contrastes
 - [ ] Copie de sauvegarde automatique avant l'import d'un fichier, avec retour à la version d'avant (partie locale de E7 ; reprend l'idée « sauvegarde horodatée » ci-dessous)
@@ -33,6 +33,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] E7 pour un séjour partagé (message et sauvegarde avant de remplacer la version en ligne)
 - [ ] Lot 1c (dates ISO et migration ; à valider : tout en phase 2, ou partie locale en phase 1) ; M14 dans les autres navigateurs
 - [ ] Lot 2 côté sécurité : M3, M2 (**2e publication des règles** quand la version qui envoie l'e-mail de vérification est en ligne), RGPD ; Worker de vols (M4, M5) ; clé Firebase restreinte ; SDK par npm ; CSP
+- [ ] Avant publication : versionner les `@import` de `css/app.css` et les imports de modules (sinon l'ancien service worker sert l'ancien CSS à la première visite) ; message « Invitation laissée de côté » effacé aussitôt (`firebase-sync.js:840`, ordre dans `handleUserState`)
 - [ ] Envoi sur GitHub et publication (Mohamed) ; proposer d'effacer ou non le vrai voyage de l'historique public (décision de Mohamed)
 
 ### Pas encore placé (à décider avec Mohamed à la fin de la phase 1)
@@ -69,7 +70,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Écran d'attente pendant le chargement d'un séjour (pages inertes, message) ; l'écran vide n'est plus jamais pris pour un séjour
 - [x] Itinéraire sur téléphone : nom de l'activité sur 3 lignes au lieu de 6 ; en démo, Réglages ne prétend plus que le séjour est en ligne
 - [x] Icônes hors connexion (E1), choisi par Mohamed le 06/12/2026 : voir lot 0.5
-- [ ] **En cours** (choisi par Mohamed le 06/12/2026) : fenêtres de l'appli à la place des 9 fenêtres natives (M9) — remplacées, 272 tests ; émulateur le 17/12 : 69/70, un test attend l'ancien texte de la fenêtre (à adapter) ; restent navigateur et relecture (phase 1)
+- [ ] **En cours** (choisi par Mohamed le 06/12/2026) : fenêtres de l'appli à la place des 9 fenêtres natives (M9) — **fait le 17/12** (émulateur 70/70, navigateur, relecture, corrections ; commits `5cff253`, `5ef013e`)
 - [ ] **Choix de Mohamed attendu** parmi : (2) un seul nom pour l'accueil (« Accueil » / « Vue d'ensemble ») ; (4) vitesse sur téléphone (E3 : photos plus légères, CSS regroupé)
 
 ## Lot 0 — Mémoire et audit · `lot-0-memoire-audit` · fait
