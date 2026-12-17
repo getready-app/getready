@@ -513,7 +513,7 @@ describe('vraies règles (firestore.rules) : « Sauvegarder ce séjour sur Fireb
         await waitForQuiet([phone]);
         report(t, [phone], [mark]);
 
-        assert.ok(phone.timeline.some(entry => entry.kind === 'confirm' && entry.text === 'Remplacer le séjour enregistré dans Firebase par celui de cet appareil ?'), 'l’appli demande confirmation avant de remplacer la version du serveur');
+        assert.ok(phone.timeline.some(entry => entry.kind === 'confirm' && entry.text === 'La version enregistrée en ligne sera remplacée par celle de cet appareil, sur tous les appareils et pour toutes les personnes du séjour.'), 'l’appli demande confirmation avant de remplacer la version du serveur');
         assert.deepEqual((await readServerDoc(realRulesEnv, 'userTrips', user.uid)).data, LOCAL_VERSION, 'le séjour est enregistré');
         assert.deepEqual(await readServerDoc(realRulesEnv, 'userTrips', user.uid, 'members', user.uid), memberBefore, 'la fiche owner est intacte');
         assert.deepEqual(phone.writes.map(write => [write.path, write.outcome]), [[`userTrips/${user.uid}`, 'acceptée']], 'seul le séjour est écrit');
