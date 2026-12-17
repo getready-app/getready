@@ -249,9 +249,12 @@ html[data-theme] body[data-page="settings"] #page-settings .settings-hero-copy p
 .btn-modal.cancel:hover { background: var(--ep-fill) !important; }
 #modal-choose-type .modal-buttons:first-of-type .btn-modal,
 #modal-choose-info-type .modal-buttons:first-of-type .btn-modal { color: var(--ep-ink) !important; background: var(--ep-surface-2) !important; box-shadow: inset 0 0 0 1px var(--ep-line) !important; }
-.modal :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select, textarea) { border: 1px solid var(--ep-line-strong) !important; color: var(--ep-ink) !important; background-color: var(--ep-surface) !important; }
-:root[data-color-mode="dark"] .modal :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select, textarea) { background-color: var(--ep-surface-2) !important; }
-.modal :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus { border-color: var(--ep-accent) !important; box-shadow: var(--ep-ring) !important; }
+/* Champs des fenêtres (.modal et fenêtres de l'appli, js/dialogs.js). Les règles :focus et [aria-invalid] répètent
+   les :not() pour être aussi précises que la première, sinon sa propriété border l'emporterait sur border-color. */
+:is(.modal, .app-dialog) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select, textarea) { border: 1px solid var(--ep-line-strong) !important; color: var(--ep-ink) !important; background-color: var(--ep-surface) !important; }
+:root[data-color-mode="dark"] :is(.modal, .app-dialog) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select, textarea) { background-color: var(--ep-surface-2) !important; }
+:is(.modal, .app-dialog) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select, textarea):focus { border-color: var(--ep-accent) !important; box-shadow: var(--ep-ring) !important; }
+:is(.modal, .app-dialog) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select, textarea)[aria-invalid="true"] { border-color: var(--ep-danger) !important; }
 .payeur-toggle-chip { border: 0 !important; color: var(--ep-ink) !important; background: var(--ep-fill) !important; }
 .payeur-toggle-chip.selected { color: var(--ep-accent-ink) !important; background: var(--ep-accent) !important; }
 .auth-gate { color: var(--ep-ink) !important; background: var(--ep-bg) !important; }

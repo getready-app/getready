@@ -1943,7 +1943,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after { 
 
 /* Écran d'entrée : aucune page GetReady n'est accessible sans connexion. */
 html.auth-required,html.auth-required body { min-height:100%; overflow:hidden; }
-html.auth-required body > :not(#auth-gate) { visibility:hidden!important; pointer-events:none!important; }
+html.auth-required body > :not(#auth-gate):not(#app-dialog) { visibility:hidden!important; pointer-events:none!important; }
 html.auth-required #auth-gate { visibility:visible!important; pointer-events:auto!important; }
 .auth-gate {
     position:fixed; inset:0; z-index:10000; display:grid; place-items:center; overflow:auto;

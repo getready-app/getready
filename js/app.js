@@ -1132,6 +1132,9 @@ function importTripBackup(fileInput) {
                 requiredLists.some(key => !Array.isArray(data[key]))) {
                 throw new Error('Ce fichier ne ressemble pas à une sauvegarde Cap Commun valide.');
             }
+            // La question ne bloque plus la page (M9) : pendant qu'elle est ouverte, une mise à jour peut arriver, ou
+            // le séjour et le compte peuvent changer (autre onglet). On n'importe que si le séjour affiché est le même.
+            const shownData = appData;
             const confirmed = await askConfirm({
                 title: 'Importer cette copie ?',
                 message: `« ${data.tripTitle} » remplacera le séjour affiché. S’il est enregistré en ligne, la version en ligne sera aussi remplacée, pour toutes les personnes du séjour.`,
@@ -1140,6 +1143,10 @@ function importTripBackup(fileInput) {
             });
             if (!confirmed) {
                 setTripBackupFeedback('Import annulé. Tes données actuelles n’ont pas été remplacées.');
+                return;
+            }
+            if (appData !== shownData) {
+                setTripBackupFeedback('Le séjour affiché a changé pendant la question (mise à jour reçue, autre séjour ou autre compte) : rien n’a été importé. Recommence l’import si besoin.', 'error');
                 return;
             }
 
@@ -1929,7 +1936,8 @@ async function resetDemoScenario() {
     const confirmed = await askConfirm({
         title: 'Restaurer la démo ?',
         message: 'La simulation revient à son état de départ : tes essais dans la démo seront effacés. Tes séjours personnels ne sont pas touchés.',
-        confirmLabel: 'Restaurer la démo'
+        confirmLabel: 'Restaurer la démo',
+        danger: true
     });
     if (!confirmed) return;
     const resetUrl = new URL(window.location.href);
