@@ -129,6 +129,7 @@
 | Synchronisation : seule la réponse du serveur confirme ; comparaison des versions avec les champs triés | Corrige les pertes silencieuses (C2) et les faux conflits (M11) | 06/12 |
 | Tests : `node:test` sans dépendance ; émulateur Firebase pour le réel ; un test qui prouve chaque bug avant sa correction | On prouve qu'un bug existe, puis qu'il est corrigé | `node:test` depuis le 14/11 ; émulateur et tests de preuve le 06/12 |
 | Mémoire écrite dans le dépôt (ces notes, journal, feuille de route) | Une IA oublie d'une session à l'autre | 06/12 ; ces notes le 17/12 |
+| Séjour sans dates : une date sans année prend sa prochaine occurrence, mais une date passée depuis 30 jours au plus reste dans l'année en cours (`RECENT_PAST_DAYS = 30` dans `js/app.js`) | Une appli de préparation regarde vers l'avenir ; la marge garde dans l'ordre les journées d'un séjour en cours. La vraie solution reste les dates avec année (lot 1c, phase 2) | 18/12 (T7, validé par Mohamed) |
 
 ## 6. Structure des fichiers
 
@@ -223,7 +224,7 @@
 
 ## 9. En attente de Mohamed
 
-- Phase 1 : valider la marge de 30 jours de T7 (une date sans année passée depuis 30 jours au plus reste dans l'année en cours ; `RECENT_PAST_DAYS` dans `js/app.js`) ; nom de l'accueil ; vitesse sur téléphone ; accord pour télécharger Playwright ; à la fin, validation de la phase 1 et choix des nouvelles fonctionnalités.
+- Phase 1 : nom de l'accueil ; vitesse sur téléphone ; accord pour télécharger Playwright ; à la fin, validation de la phase 1 et choix des nouvelles fonctionnalités.
 - Copie du dossier GetReady sur une clé USB ou un disque externe ; retrouver l'ancienne sauvegarde `GetReady-SAUVEGARDE`.
 - Fiche de suivi BTS : décocher ce qu'il ne sait pas encore expliquer.
 - Plus tard : envoi sur GitHub ; effacer ou non son vrai voyage de l'historique public ; compter les comptes d'autres personnes dans Firebase *Authentication* (avant la migration des dates).
