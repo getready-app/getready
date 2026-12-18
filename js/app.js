@@ -163,36 +163,92 @@ function dateToStoredValue(value) {
 }
 
 function syncDateText(input) {
+    clearFieldError(input);
     const picker = document.getElementById(input.dataset.datePicker);
     if (picker) picker.value = dateToPickerValue(parsePickerDate(input.value));
 }
 
 function syncDatePicker(picker) {
     const input = document.getElementById(picker.dataset.dateText);
-    if (input && picker.value) input.value = dateToStoredValue(picker.value);
+    if (input && picker.value) {
+        input.value = dateToStoredValue(picker.value);
+        clearFieldError(input);
+    }
 }
 
+// « 14:30 », « 14h30 », « 9h » ou « 9 h 30 » → « 09:30 » ; '' si ce n'est pas une heure.
 function timeToPickerValue(value) {
-    const match = String(value || '').trim().match(/^(\d{1,2})(?::|h)(\d{2})/i);
+    const match = String(value || '').trim().match(/^(\d{1,2})\s*(?::\s*(\d{2})|h\s*(\d{2})?)(?!\d)/i);
     if (!match) return '';
-    const hours = Number(match[1]), minutes = Number(match[2]);
+    const hours = Number(match[1]), minutes = Number(match[2] ?? match[3] ?? 0);
     if (hours > 23 || minutes > 59) return '';
     return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 }
 
 function syncTimeText(input) {
+    clearFieldError(input);
     const picker = document.getElementById(input.dataset.timePicker);
     if (picker) picker.value = timeToPickerValue(input.value);
 }
 
 function syncTimePicker(picker) {
     const input = document.getElementById(picker.dataset.timeText);
-    if (input) input.value = picker.value;
+    if (input) {
+        input.value = picker.value;
+        clearFieldError(input);
+    }
 }
 
 function syncPickerControls(root = document) {
     root.querySelectorAll('[data-date-picker]').forEach(syncDateText);
     root.querySelectorAll('[data-time-picker]').forEach(syncTimeText);
+}
+
+// --- Message sous un champ (T5) ---
+// Comme le champ des fenêtres de l'appli (js/dialogs.js) : bordure rouge (aria-invalid),
+// texte relié au champ (aria-describedby) et lu aussitôt (role="alert"). Le message se
+// place sous la paire champ + « Choisir », et disparaît dès qu'on corrige le champ.
+// Une <div> et pas un <p> : en mode sombre, l'ancien CSS force la couleur des <p> de la page.
+function showFieldError(input, message) {
+    if (!input) return;
+    clearFieldError(input);
+    const error = document.createElement('div');
+    error.className = 'field-error';
+    error.setAttribute('role', 'alert');
+    error.textContent = message;
+    (input.closest('.picker-pair') || input).after(error);
+    error.id = `${input.id}-error`;
+    const describedBy = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+    input.setAttribute('aria-describedby', [...describedBy, error.id].join(' '));
+    input.setAttribute('aria-invalid', 'true');
+}
+
+function clearFieldError(input) {
+    if (!input?.id) return;
+    const errorId = `${input.id}-error`;
+    document.getElementById(errorId)?.remove();
+    input.removeAttribute('aria-invalid');
+    const describedBy = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(token => token && token !== errorId);
+    if (describedBy.length) input.setAttribute('aria-describedby', describedBy.join(' '));
+    else input.removeAttribute('aria-describedby');
+}
+
+// --- Dates et heures de l'itinéraire (T5) ---
+// Une date ou une heure que l'appli ne sait pas lire n'est plus enregistrée telle quelle
+// (journée « abc », activité à « demain ») : message sous le champ, rien n'est enregistré.
+// Un champ vide est laissé aux autres vérifications. Une valeur déjà enregistrée et non
+// modifiée est gardée telle quelle, même illisible : on ne touche pas aux anciennes données.
+const ITINERARY_DATE_ERROR = 'Date non reconnue : écris 24/01 ou 24 janv.';
+const ITINERARY_TIME_ERROR = 'Heure non reconnue : écris 14:30';
+const ITINERARY_RANGE_ERROR = 'La fin est avant le début.';
+
+function checkItineraryField(input, kind, storedValue = null) {
+    clearFieldError(input);
+    const value = String(input?.value || '').trim();
+    if (!value || (storedValue !== null && storedValue !== undefined && value === String(storedValue).trim())) return true;
+    if (kind === 'time' ? timeToPickerValue(value) : parsePickerDate(value)) return true;
+    showFieldError(input, kind === 'time' ? ITINERARY_TIME_ERROR : ITINERARY_DATE_ERROR);
+    return false;
 }
 
 function tripYear() {
@@ -3497,6 +3553,10 @@ function deleteManagedDestination(progId) {
 function addManagedDay(progId) {
     if (!requireEditor()) return;
     const input = document.getElementById(`managed-new-day-${progId}`);
+    if (!checkItineraryField(input, 'date')) {
+        input.focus();
+        return;
+    }
     const date = dateToStoredValue(input?.value || '');
     const destination = (appData.programme || []).find(item => item.id === progId);
     if (!destination || !date) return;
@@ -3525,7 +3585,12 @@ function deleteManagedDay(progId, date) {
 function addManagedActivity(progId, date) {
     if (!requireEditor()) return;
     const suffix = `${progId}_${safeId(date)}`;
-    const heure = document.getElementById(`managed-activity-time-${suffix}`)?.value.trim();
+    const timeInput = document.getElementById(`managed-activity-time-${suffix}`);
+    if (!checkItineraryField(timeInput, 'time')) {
+        timeInput.focus();
+        return;
+    }
+    const heure = timeInput?.value.trim();
     const texte = document.getElementById(`managed-activity-name-${suffix}`)?.value.trim();
     const lien = document.getElementById(`managed-activity-link-${suffix}`)?.value.trim() || '';
     const destination = (appData.programme || []).find(item => item.id === progId);
@@ -3571,6 +3636,10 @@ function addDayToDestination(progId) {
     if (!requireEditor()) return;
     const input = document.getElementById('new-day-date-' + progId);
     if (!input) return;
+    if (!checkItineraryField(input, 'date')) {
+        input.focus();
+        return;
+    }
     const date = dateToStoredValue(input.value);
     if (!date) return;
     const prog = appData.programme.find(p => p.id === progId);
@@ -3617,6 +3686,10 @@ function saveEditDay(progId, oldDate) {
     const idSuffix = progId + '_' + safeId(oldDate);
     const input = document.getElementById('edit-day-date-' + idSuffix);
     if (!input) return;
+    if (!checkItineraryField(input, 'date', oldDate)) {
+        input.focus();
+        return;
+    }
     const newDate = dateToStoredValue(input.value);
     if (!newDate) return;
     const prog = appData.programme.find(p => p.id === progId);
@@ -3639,7 +3712,12 @@ function saveEditDay(progId, oldDate) {
 function addInlineDayActivite(progId, date) {
     if (!requireEditor()) return;
     const idSuffix = progId + '_' + safeId(date);
-    const heure = document.getElementById('inline-act-heure-' + idSuffix).value.trim();
+    const timeInput = document.getElementById('inline-act-heure-' + idSuffix);
+    if (!checkItineraryField(timeInput, 'time')) {
+        timeInput.focus();
+        return;
+    }
+    const heure = timeInput.value.trim();
     const texte = document.getElementById('inline-act-texte-' + idSuffix).value.trim();
     const lien = document.getElementById('inline-act-lien-' + idSuffix).value.trim();
     if (!heure || !texte) return;
@@ -3677,14 +3755,18 @@ function cancelEditActivite(progId) {
 
 function saveEditActivite(progId, activiteId) {
     if (!requireEditor()) return;
-    const heure = document.getElementById('edit-act-heure-' + activiteId).value.trim();
+    const prog = appData.programme.find(p => p.id === progId);
+    const act = (prog?.activites || []).find(a => a.id === activiteId);
+    const timeInput = document.getElementById('edit-act-heure-' + activiteId);
+    if (!checkItineraryField(timeInput, 'time', act?.heure)) {
+        timeInput.focus();
+        return;
+    }
+    const heure = timeInput.value.trim();
     const texte = document.getElementById('edit-act-texte-' + activiteId).value.trim();
     const lien = document.getElementById('edit-act-lien-' + activiteId).value.trim();
     if (!heure || !texte) return;
-    const prog = appData.programme.find(p => p.id === progId);
-    if (!prog) return;
-    const act = (prog.activites || []).find(a => a.id === activiteId);
-    if (!act) return;
+    if (!prog || !act) return;
     act.heure = heure;
     act.texte = texte;
     act.lien = lien;
@@ -5405,13 +5487,41 @@ function itineraryDatesBetween(startValue, endValue) {
     return dates;
 }
 
+// Fin avant le début d'une étape (T5) : « 25 – 20 janv. ». Comme itineraryDatesBetween, on
+// essaie d'abord la fin un an plus tard : « 30 déc. – 2 janv. » passe le Nouvel An et reste
+// acceptée ; une vraie erreur dépasse alors 60 jours.
+function itineraryEndBeforeStart(startValue, endValue) {
+    const start = parsePickerDate(startValue);
+    const end = parsePickerDate(endValue);
+    if (!start || !end || end >= start) return false;
+    const nextYear = new Date(end.getFullYear() + 1, end.getMonth(), end.getDate());
+    return nextYear < start || (nextYear - start) / 86400000 > 60;
+}
+
 function saveProgramme() {
     if (!requireEditor()) return;
     const editId = document.getElementById('prog-edit-id').value;
     const ville = document.getElementById('prog-ville').value;
     const hotel = document.getElementById('prog-hotel').value;
-    const dateStart = dateToStoredValue(document.getElementById('prog-date-start').value);
-    const dateEnd = dateToStoredValue(document.getElementById('prog-date-end').value);
+    const startInput = document.getElementById('prog-date-start');
+    const endInput = document.getElementById('prog-date-end');
+    // Dates illisibles ou fin avant le début (T5) : message sous le champ, rien n'est enregistré.
+    // En modification, une date déjà enregistrée et non modifiée est gardée telle quelle.
+    const saved = editId ? appData.programme.find(p => p.id === parseInt(editId)) : null;
+    const startOk = checkItineraryField(startInput, 'date', saved?.dateStart);
+    const endOk = checkItineraryField(endInput, 'date', saved?.dateEnd);
+    if (!startOk || !endOk) {
+        (startOk ? endInput : startInput).focus();
+        return;
+    }
+    const datesChanged = !saved || startInput.value.trim() !== String(saved.dateStart ?? '').trim() || endInput.value.trim() !== String(saved.dateEnd ?? '').trim();
+    if (datesChanged && itineraryEndBeforeStart(startInput.value, endInput.value)) {
+        showFieldError(endInput, ITINERARY_RANGE_ERROR);
+        endInput.focus();
+        return;
+    }
+    const dateStart = dateToStoredValue(startInput.value);
+    const dateEnd = dateToStoredValue(endInput.value);
     const maps = document.getElementById('prog-maps').value;
 
     if (ville && hotel && dateStart && dateEnd) {

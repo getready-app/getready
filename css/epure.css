@@ -2886,6 +2886,24 @@ body.reduce-motion * { transition: none; animation: none; }
 .date-picker-pair input[type="date"],
 .time-picker-pair input[type="time"] { flex: 0 0 auto; width: auto; }
 
+/* Date ou heure non reconnue (T5) : message sous le champ (showFieldError dans app.js).
+   Dans une ligne en flex ou en grille, il passe en dessous, sur toute la largeur. */
+.field-error {
+    flex: 1 1 100%;
+    grid-column: 1 / -1;
+    margin: 6px 0 0;
+    color: var(--ep-danger);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+@media (min-width: 601px) {
+    /* Champ et bouton(s) sur la même ligne : le message passe sous la ligne entière. */
+    :is(.itinerary-editor-add-row, .itinerary-day-edit) > .field-error { order: 1; }
+    /* Heure et nom de l'activité côte à côte : le message passe juste en dessous. */
+    .itinerary-editor-add-activity > .field-error { grid-row: 2; }
+}
+
 /* Téléphone : la fenêtre devient une feuille qui monte du bas */
 @media (max-width: 600px) {
     .modal { align-items: flex-end; padding: 0; }
