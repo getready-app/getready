@@ -302,7 +302,6 @@ a { color: var(--ep-accent-text); }
     .nav-brand .brand-type span::first-letter { text-transform: uppercase; }
     .nav-brand .brand-type span { display: inline-block; }
     .nav-new-trip {
-        order: 20;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -433,7 +432,10 @@ a { color: var(--ep-accent-text); }
         grid-template-areas:
             "header side"
             "demo side"
-            "content side";
+            "content side"
+            "more side";
+        /* La hauteur en trop de la colonne de droite va à la dernière ligne. */
+        grid-template-rows: auto auto auto 1fr;
         align-items: start;
         gap: 0 24px;
         max-width: 1320px;
@@ -443,14 +445,11 @@ a { color: var(--ep-accent-text); }
     #page-accueil .home-header { grid-area: header; }
     #page-accueil .demo-banner { grid-area: demo; }
     #page-accueil .dashboard-content { grid-area: content; }
+    #page-accueil .dashboard-content-more { grid-area: more; }
     #page-accueil .dashboard-side-column { grid-area: side; position: sticky; top: 80px; padding-top: 52px; }
 }
 @media (max-width: 1199px) {
     #page-accueil.active { display: flex; flex-direction: column; padding: 18px 16px 40px; max-width: 860px; margin: 0 auto; }
-    #page-accueil .home-header { order: 1; }
-    #page-accueil .demo-banner { order: 2; }
-    #page-accueil .dashboard-content { order: 3; }
-    #page-accueil .dashboard-side-column { order: 4; }
 }
 
 #page-accueil .home-header {
@@ -2042,8 +2041,6 @@ body.reduce-motion * { transition: none; animation: none; }
 .budget-rate-note[hidden] { display: none; }
 .budget-rate-note i { flex: none; margin-top: 2px; }
 .budget-split .budget-rate-note { margin-top: 6px; }
-/* La page Budget est réordonnée (section 20) : la note reste juste après le résumé. */
-#page-budget > .content-container > .budget-rate-note { order: 2; }
 
 /* Liste des dépenses : liste groupée façon iOS */
 #expenses-list {
@@ -3052,17 +3049,10 @@ body.reduce-motion * { transition: none; animation: none; }
     #page-accueil.active > *, #page-accueil :is(.dashboard-upcoming, .dashboard-calendar-panel, .first-trip-guide,
         .dashboard-stats, .dashboard-home-modules, .dashboard-trips, .dashboard-travel-details, .hero-main) { min-width: 0; }
     #page-accueil :is(.home-header, .home-header-content, .dashboard-content, .dashboard-side-column) { display: contents; }
-    #page-accueil .dashboard-intro { order: 1; margin: 4px 0 0; }
-    #page-accueil .first-trip-guide { order: 2; }
-    #page-accueil .hero-main { order: 3; }
-    #page-accueil .demo-banner { order: 4; }
-    #page-accueil .dashboard-sync-note { order: 5; }
-    #page-accueil .dashboard-stats { order: 6; }
-    #page-accueil .dashboard-upcoming { order: 7; }
-    #page-accueil .dashboard-home-modules { order: 8; }
-    #page-accueil .dashboard-trips { order: 9; }
-    #page-accueil .dashboard-travel-details { order: 10; }
-    #page-accueil .dashboard-calendar-panel { order: 11; }
+    /* Le HTML est dans l'ordre affiché (T19). Une seule exception : le guide de démarrage passe avant la carte du
+       séjour sur téléphone, alors qu'il la suit sur ordinateur. */
+    #page-accueil .dashboard-intro { order: -2; margin: 4px 0 0; }
+    #page-accueil .first-trip-guide { order: -1; }
     #page-accueil :is(.first-trip-guide, .demo-banner, .dashboard-sync-note, .dashboard-stats,
         .dashboard-upcoming, .dashboard-home-modules, .dashboard-trips, .dashboard-travel-details,
         .dashboard-calendar-panel) { margin: 0; }
@@ -3186,31 +3176,11 @@ body.reduce-motion * { transition: none; animation: none; }
    ========================================================================== */
 #page-settings .settings-hero-inner { min-height: 0; }
 @media (max-width: 860px) {
-    #page-budget > .content-container > .budget-expenses-title { order: 1; }
-    #page-budget > .content-container > .budget-summary-row { order: 2; }
-    #page-budget > .content-container > .budget-filter-toolbar { order: 3; }
-    #page-budget > .content-container > #expenses-list { order: 4; }
-    #page-budget > .content-container > #budget-split-card { order: 5; }
-    #page-budget > .content-container > .budget-people-card { order: 6; }
-    #page-budget > .content-container > .budget-currency-setting { order: 7; }
-    #page-budget > .content-container > .currency-tool { order: 8; }
-    #page-budget > .content-container > .budget-export-row { order: 9; }
 
     #page-infos > .content-container { display: flex; flex-direction: column; }
-    #page-infos > .content-container > .notebook-section-title { order: 1; }
-    #page-infos > .content-container > .billet-filter-toolbar { order: 2; }
-    #page-infos > .content-container > #billets-list { order: 3; }
-    #page-infos > .content-container > #infos-list { order: 4; }
-    #page-infos > .content-container > .notebook-map-card { order: 5; margin-top: 14px; }
-    #page-infos > .content-container > .billet-export-row { order: 6; }
+    #page-infos > .content-container > .notebook-map-card { margin-top: 14px; }
 
     #page-settings :is(.settings-primary-column, .settings-side-column) { display: contents; }
-    #page-settings .settings-account-panel { order: 1; }
-    #page-settings .settings-panel:has(#settings-theme-title) { order: 2; }
-    #page-settings .settings-panel:has(#settings-background-title) { order: 3; }
-    #page-settings .settings-motion-panel { order: 4; }
-    #page-settings .settings-data-panel { order: 5; }
-    #page-settings .settings-reset-button { order: 6; }
 }
 
 /* Champs de recherche du budget et du carnet : la loupe était placée par
@@ -3459,7 +3429,6 @@ body.reduce-motion * { transition: none; animation: none; }
 .notebook-infos-title { margin-top: 22px; }
 .notebook-infos-title:has(+ #infos-list:empty) { display: none; }
 #page-infos #infos-list { margin-top: 0; }
-@media (max-width: 860px) { #page-infos > .content-container > .notebook-infos-title { order: 4; } }
 
 /* ==========================================================================
    25. Lot « alléger » — itinéraire
@@ -3507,24 +3476,12 @@ body.reduce-motion * { transition: none; animation: none; }
    haut, outils (devises, participants, carte) ensuite. */
 @media (min-width: 861px) {
     #page-budget > .content-container { grid-auto-flow: row dense; }
-    #page-budget > .content-container > .budget-expenses-title { order: 1; }
-    #page-budget > .content-container > .budget-summary-row { order: 2; }
-    #page-budget > .content-container > .budget-filter-toolbar { order: 3; }
-    #page-budget > .content-container > #expenses-list { order: 4; }
-    #page-budget > .content-container > #budget-split-card { order: 5; }
-    #page-budget > .content-container > .budget-people-card { order: 6; grid-column: 2; grid-row: auto; }
-    #page-budget > .content-container > .budget-currency-setting { order: 7; grid-column: 2; grid-row: auto; }
-    #page-budget > .content-container > .currency-tool { order: 8; grid-column: 1; grid-row: span 2; }
-    #page-budget > .content-container > .budget-export-row { order: 9; }
+    #page-budget > .content-container > .budget-people-card { grid-column: 1; grid-row: auto; }
+    #page-budget > .content-container > .budget-currency-setting { grid-column: 1; grid-row: auto; }
+    #page-budget > .content-container > .currency-tool { grid-column: 2; grid-row: span 2; }
 
     #page-infos > .content-container { display: flex; flex-direction: column; }
-    #page-infos > .content-container > .notebook-section-title { order: 1; }
-    #page-infos > .content-container > .billet-filter-toolbar { order: 2; }
-    #page-infos > .content-container > #billets-list { order: 3; }
-    #page-infos > .content-container > .notebook-infos-title { order: 4; }
-    #page-infos > .content-container > #infos-list { order: 4; }
-    #page-infos > .content-container > .notebook-map-card { order: 5; margin-top: 22px; }
-    #page-infos > .content-container > .billet-export-row { order: 6; }
+    #page-infos > .content-container > .notebook-map-card { margin-top: 22px; }
 }
 
 /* ==========================================================================
@@ -3648,7 +3605,6 @@ body.reduce-motion * { transition: none; animation: none; }
 :is(.budget-breakdown-bar > span, .budget-breakdown-dot).is-teal { background: var(--ep-tile-teal); }
 :is(.budget-breakdown-bar > span, .budget-breakdown-dot).is-coral { background: var(--ep-tile-coral); }
 :is(.budget-breakdown-bar > span, .budget-breakdown-dot).is-yellow { background: var(--ep-tile-yellow); }
-#page-budget > .content-container > #budget-breakdown { order: 2; }
 
 /* ==========================================================================
    30. Lot « ajouter » — connexion : à quoi sert GetReady
@@ -4291,18 +4247,18 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
    Onglets segmentés Réservations / Vols / Infos utiles : une rubrique à la
    fois. Les vols et transports, autrefois repliés sur l'accueil, vivent ici.
    ========================================================================== */
-#page-infos .notebook-tabs { order: 0; margin: 0 0 16px; }
+#page-infos .notebook-tabs { margin: 0 0 16px; }
 #page-infos[data-notebook-tab="reservations"] [data-notebook-panel]:not([data-notebook-panel="reservations"]),
 #page-infos[data-notebook-tab="vols"] [data-notebook-panel]:not([data-notebook-panel="vols"]),
 #page-infos[data-notebook-tab="infos"] [data-notebook-panel]:not([data-notebook-panel="infos"]) { display: none !important; }
-#page-infos > .content-container > .notebook-travel { order: 3; display: flex; flex-direction: column; gap: 10px; }
+#page-infos > .content-container > .notebook-travel { display: flex; flex-direction: column; gap: 10px; }
 #page-infos .notebook-travel .notebook-section-title { margin: 6px 0 0; }
 #page-infos .notebook-travel-add { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 6px; padding: 0 16px; font-size: 14.5px; }
 #page-infos :is(#vols-list, #transports-list) { display: flex; flex-direction: column; gap: 10px; }
 #page-infos :is(#vols-list, #transports-list) > p { margin: 0; padding: 16px; border-radius: var(--ep-radius); color: var(--ep-ink-2); background: var(--ep-surface); box-shadow: var(--ep-shadow); }
 #page-infos :is(#vols-list, #transports-list) > .card { margin: 0; border: 0; border-radius: var(--ep-radius-lg); background: var(--ep-surface); box-shadow: var(--ep-shadow); }
 @media (min-width: 861px) {
-    #page-infos > .content-container > .notebook-tabs { order: 0; align-self: flex-start; min-width: 420px; }
+    #page-infos > .content-container > .notebook-tabs { align-self: flex-start; min-width: 420px; }
 }
 /* Sous les onglets, les titres « Réservations & billets » et « Infos utiles »
    répéteraient l'onglet choisi : lus par les lecteurs d'écran, masqués à l'écran. */
@@ -4473,9 +4429,6 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
    ========================================================================== */
 #page-settings .settings-layout { display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
 #page-settings :is(.settings-primary-column, .settings-side-column) { display: contents; }
-#page-settings .settings-account-panel { order: 1; }
-#page-settings .settings-share-panel { order: 2; }
-#page-settings .settings-panel:has(#settings-theme-title) { order: 3; }
 #page-settings .settings-share-panel:has(#cloud-share-tools[hidden]),
 #page-settings .settings-share-panel:not(:has(#cloud-share-tools)) { display: none; }
 #page-settings .settings-backup-card { max-width: 760px; margin-top: 14px; }
@@ -4639,11 +4592,7 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 /* Téléphone et tablette : l'essentiel d'abord — séjour, chiffres, budget,
    calendrier, prochaine journée, priorités, autres séjours. */
 @media (max-width: 1199px) {
-    #page-accueil .dashboard-budget-card { order: 7; margin: 0; }
-    #page-accueil .dashboard-calendar-panel { order: 8; }
-    #page-accueil .dashboard-upcoming { order: 9; }
-    #page-accueil .dashboard-home-modules { order: 10; }
-    #page-accueil .dashboard-trips { order: 11; }
+    #page-accueil .dashboard-budget-card { margin: 0; }
 }
 
 /* ==========================================================================
