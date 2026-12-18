@@ -273,8 +273,8 @@
             </div>
 
             <div class="card budget-people-card">
-                <div class="section-title">Qui participe ?</div>
-                <div id="budget-people-list" class="budget-people-list"></div>
+                <div class="section-title" id="budget-people-title">Qui participe ?</div>
+                <div id="budget-people-list" class="budget-people-list" role="group" aria-labelledby="budget-people-title" tabindex="-1"></div>
                 <div id="budget-people-add-row" class="budget-people-add-row">
                     <input type="text" id="budget-people-input" placeholder="Ajouter un prénom…" aria-label="Nom du participant" data-action="handleBudgetPersonEnter" data-action-event="keydown" data-action-event-object>
                     <button type="button" class="budget-people-add-button" data-action="addBudgetPerson"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter</button>
