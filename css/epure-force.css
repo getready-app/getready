@@ -375,7 +375,12 @@ html[data-color-mode="dark"] .currency-note a { color: var(--ep-accent-text) !im
    illisibles en mode sombre (état de synchronisation, libellés). */
 :is(#firebase-account-panel, #firebase-share-panel) :is(label, .cloud-trip-label, .cloud-share-note, .cloud-members-status) { color: var(--ep-ink-2) !important; }
 :is(#firebase-account-panel, #firebase-share-panel) :is(h3, .cloud-account-email) { color: var(--ep-ink) !important; }
-#firebase-account-panel .cloud-sync-status { border-color: transparent !important; color: var(--ep-ink-2) !important; background: var(--ep-fill) !important; }
+/* Gris seulement pour un état neutre (T17) : erreur, réussite et attente ont leur couleur dans epure.css. */
+#firebase-account-panel .cloud-sync-status:not([data-state="error"], [data-state="success"], [data-state="pending"]) { border-color: transparent !important; color: var(--ep-ink-2) !important; background: var(--ep-fill) !important; }
+/* En mode sombre, l'ancien CSS impose le gris à tous les paragraphes des réglages. */
+#page-settings :is(.cloud-sync-status, .trip-backup-feedback)[data-state="error"] { color: var(--ep-danger) !important; }
+#page-settings :is(.cloud-sync-status, .trip-backup-feedback)[data-state="success"] { color: var(--ep-success) !important; }
+#page-settings .cloud-sync-status[data-state="pending"] { color: var(--ep-warning-ink) !important; }
 
 /* Accueil v2 — carte Budget : l'ancien mode sombre forçait tous les <strong>
    en blanc ; on garde la hiérarchie (pourcentages en gris, reste en vert). */

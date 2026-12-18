@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 18/12/2026 (T16 corrigé).
+> Dernière mise à jour : 19/12/2026 (T17 corrigé).
 
 ---
 
@@ -66,10 +66,11 @@
 - **Mode sombre lisible (T14)** (18/12) : plus de couleurs en dur dans ces blocs, seulement les jetons `--ep-*` (règle pour tout nouveau style) ; contraste mesuré sur toutes les pages, clair et sombre. 507 tests ; `app.js?v=137`, `app.css?v=34`, service worker `v177`.
 - **Erreurs de connexion visibles (T15)** (18/12) : message juste sous le bouton, focus dans le champ à corriger. Dans `js/firebase-sync.js`, seul l'affichage a changé. 517 tests, émulateur 81 sur 81 ; `app.css?v=35`, service worker `v178`.
 - **Réponses du partage visibles (T16)** (18/12) : messages près des boutons (`setShareStatus` dans `js/firebase-sync.js`, affichage seulement) ; lien d'invitation effacé au changement de séjour (T12, en partie). 526 tests, émulateur 81 sur 81 ; `app.css?v=36`, service worker `v179`.
+- **Messages d'état en couleur (T17)** (19/12) : `data-state` `error`, `success` ou `pending` donne la couleur et l'icône ; à réutiliser pour tout nouveau message. 527 tests ; `app.css?v=37`, service worker `v180`.
 
 ### En cours
 
-- **Corriger les défauts du tour complet** (étape 6) : liste à cocher dans `docs/phase-1/tour-complet.md` (106 défauts : 1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2). 113 défauts depuis le 18/12 (T107 à T113 vus pendant les corrections). **Faits : T2 à T7, T14 à T16.** Suite : l'accessibilité (T17 à T24, dont T18), puis le reste des importants de phase 1.
+- **Corriger les défauts du tour complet** (étape 6) : liste à cocher dans `docs/phase-1/tour-complet.md` (106 défauts : 1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2). 113 défauts depuis le 18/12 (T107 à T113 vus pendant les corrections). **Faits : T2 à T7, T14 à T17.** Suite : l'accessibilité (T18 à T24), puis le reste des importants de phase 1.
 
 ### À faire — phase 1 (dans l'ordre)
 
@@ -109,7 +110,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** `css/app.css` importe les autres CSS sans `?v=`. Après une modification du CSS, le navigateur peut garder l'ancienne version, même après avoir vidé le service worker. Pour vérifier, ouvrir l'autre adresse (http://127.0.0.1:8000 au lieu de http://localhost:8000) ou un autre port.
-- Tests : `npm test` (526 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (81 tests chacun, Java 21 requis).
+- Tests : `npm test` (527 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (81 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -229,6 +230,7 @@
 - **18/12/2026 (soir, suite)** — T14 corrigé : blocs illisibles en mode sombre et textes trop pâles en mode clair ; contrastes mesurés dans le navigateur ; 507 tests.
 - **18/12/2026 (soir, fin)** — T15 corrigé : message d'erreur de connexion sous le bouton, focus dans le champ ; 517 tests, émulateur 81/81.
 - **18/12/2026 (nuit)** — T16 corrigé : réponses du partage près des boutons ; T12 en partie (lien effacé au changement de séjour) ; 526 tests, émulateur 81/81.
+- **19/12/2026** — T17 corrigé : erreurs, réussites et attentes ont leur couleur et leur icône ; 527 tests.
 
 ## 9. En attente de Mohamed
 

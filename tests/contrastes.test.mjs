@@ -68,6 +68,21 @@ for (const [ink, background] of PAIRS) {
     });
 }
 
+// T17 : erreur, réussite et attente avaient le même gris que les messages neutres.
+test('messages d’état : une couleur et une icône par état, lisibles en clair et en sombre', async () => {
+    const force = await readFile(new URL('../css/epure-force.css', import.meta.url), 'utf8');
+    assert.match(force, /\.cloud-sync-status:not\(\[data-state="error"\], \[data-state="success"\], \[data-state="pending"\]\) \{/, 'le gris forcé ne vise que l’état neutre');
+    for (const [state, ink, soft] of [['error', '--ep-danger', '--ep-danger-soft'], ['success', '--ep-success', '--ep-success-soft'], ['pending', '--ep-warning-ink', '--ep-warning-soft']]) {
+        assert.equal(declared(`.cloud-sync-status[data-state="${state}"]`, 'background'), `var(${soft})`);
+        assert.ok(force.includes(`[data-state="${state}"] { color: var(${ink}) !important; }`), `${state} : l’ancien CSS impose le gris en mode sombre`);
+        assert.match(declared(`[data-state="${state}"]`, '--ep-status-icon'), /^url\(/);
+        for (const [mode, values] of [['clair', light], ['sombre', dark]]) {
+            const ratio = contrast(values, ink, soft);
+            assert.ok(ratio >= 4.5, `${state}, ${mode} : ${ratio.toFixed(2)}:1`);
+        }
+    }
+});
+
 test('textes des listes vides : encre secondaire du thème, lisible sur une carte', () => {
     for (const selector of ['.empty-state p', '.prep-empty-state p']) assert.equal(declared(selector, 'color'), 'var(--ep-ink-2)');
     for (const values of [light, dark]) assert.ok(contrast(values, '--ep-ink-2', '--ep-surface') >= 4.5);
