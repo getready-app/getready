@@ -189,7 +189,7 @@
 .prep-filter-btn { border: 0 !important; color: var(--ep-ink-2) !important; background: transparent !important; box-shadow: none !important; }
 .prep-filter-btn b { color: var(--ep-ink-2) !important; background: none !important; border: 0 !important; }
 .prep-filter-btn.is-active { color: #FFFFFF !important; background: var(--ep-accent) !important; box-shadow: 0 2px 8px rgba(99, 82, 224, .3) !important; }
-.prep-filter-btn.is-active b { color: rgba(255, 255, 255, .85) !important; }
+.prep-filter-btn.is-active b { color: #FFFFFF !important; }
 .prep-category,
 .prep-day-category { border: 0 !important; background: var(--ep-surface) !important; }
 .prep-category-heading,
@@ -206,7 +206,7 @@
 .expense-card-footer { margin: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
 .expense-card .delete-btn { font-size: 13px !important; color: var(--ep-ink-3) !important; background: transparent !important; }
 .expense-paid-pill { border: 0 !important; color: var(--ep-ink) !important; background: var(--ep-fill) !important; }
-.expense-paid-pill.paid { color: var(--ep-success) !important; background: color-mix(in srgb, var(--ep-success) 14%, transparent) !important; }
+.expense-paid-pill.paid { color: var(--ep-success) !important; background: color-mix(in srgb, var(--ep-success) 10%, transparent) !important; }
 .swap-currencies,
 html[data-theme] body[data-page="budget"] #page-budget .swap-currencies { color: var(--ep-ink) !important; background: var(--ep-fill) !important; }
 .currency-tool-heading > i { display: inline-grid !important; place-items: center !important; line-height: 1 !important; color: var(--ep-tile-fg) !important; background: var(--ep-tile-bg) !important; }
@@ -273,6 +273,7 @@ html[data-theme] body[data-page="settings"] #page-settings .settings-hero-copy p
 #bud-beneficiaires-picker { flex-direction: column !important; align-items: flex-start !important; }
 .auth-gate-eyebrow i { display: none !important; }
 .billet-link,
+.flight-meta-pill a,
 .info-source-link { color: var(--ep-accent-text) !important; }
 #page-accueil .dashboard-travel-details :is(p, .card-subtitle, .date-badge-month) { color: var(--ep-ink-2) !important; }
 #page-accueil .dashboard-calendar-weekdays span { color: var(--ep-ink-2) !important; }

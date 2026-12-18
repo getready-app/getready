@@ -2633,7 +2633,7 @@ function buildVolDetailHtml(vol, index) {
     const pnrHtml = vol.pnr ? `<div class="flight-meta-pill"><span>Réservation (PNR)</span><span>${esc(vol.pnr)}</span></div>` : '';
     const seatsHtml = vol.seats ? `<div class="flight-meta-pill"><span>Siège(s)</span><span>${esc(vol.seats)}</span></div>` : '';
     const ticketUrl = safeUrl(vol.ticketLink);
-    const ticketHtml = ticketUrl ? `<div class="flight-meta-pill"><span>Billet Électronique</span><span><a href="${ticketUrl}" target="_blank" rel="noopener" style="color: var(--accent-primary); text-decoration: underline;">Ouvrir</a></span></div>` : '';
+    const ticketHtml = ticketUrl ? `<div class="flight-meta-pill"><span>Billet Électronique</span><span><a href="${ticketUrl}" target="_blank" rel="noopener" style="color: var(--ep-accent-text); text-decoration: underline;">Ouvrir</a></span></div>` : '';
 
     const flightStatusHtml = vol.flightStatus
         ? `<div class="flight-meta-pill"><span>État du vol</span><span>${esc(FLIGHT_STATUS_LABELS[vol.flightStatus] || vol.flightStatus)}${vol.flightLastUpdated ? ` · actualisé ${esc(vol.flightLastUpdated)}` : ''}</span></div>`
@@ -2657,7 +2657,7 @@ function buildVolDetailHtml(vol, index) {
             <div class="segment-dot"></div>
             <div style="font-weight: 800; font-size: 1rem; display: flex; justify-content: space-between;">
                 <span>${esc(vol.depCity)} (${esc(vol.dep)})</span>
-                <span style="color: var(--accent-primary);">${esc(vol.depTime || '')}</span>
+                <span style="color: var(--ep-accent-text);">${esc(vol.depTime || '')}</span>
             </div>
             <div style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600; margin-top: 2px;">
                 ${esc(departureInfo || vol.depTerminal || '')} • Vol ${esc(vol.num1 || '')}
@@ -2667,7 +2667,7 @@ function buildVolDetailHtml(vol, index) {
 
     if (vol.layoverCode) {
         const layoverTimesHtml = (vol.layoverArrTime || vol.layoverDepTime)
-            ? `<div style="font-weight: 600; font-size: 0.78rem; opacity: 0.85; margin-top: 2px;">Arrivée ${esc(vol.layoverArrTime || '—')} · Départ ${esc(vol.layoverDepTime || '—')}</div>`
+            ? `<div style="font-weight: 600; font-size: 0.78rem; margin-top: 2px;">Arrivée ${esc(vol.layoverArrTime || '—')} · Départ ${esc(vol.layoverDepTime || '—')}</div>`
             : '';
         html += `
             <div class="layover-card">
@@ -2685,7 +2685,7 @@ function buildVolDetailHtml(vol, index) {
             <div class="segment-dot"></div>
             <div style="font-weight: 800; font-size: 1rem; display: flex; justify-content: space-between;">
                 <span>${esc(vol.arrCity)} (${esc(vol.arr)})</span>
-                <span style="color: var(--accent-primary);">${esc(vol.arrTime || '')}</span>
+                <span style="color: var(--ep-accent-text);">${esc(vol.arrTime || '')}</span>
             </div>
             <div style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600; margin-top: 2px;">
                 ${esc(arrivalInfo || vol.arrTerminal || '')} • Vol ${esc(vol.num2 || '')}
@@ -3235,7 +3235,7 @@ function renderVols() {
                         <div class="airport-city">${esc(vol.arrCity)}</div>
                     </div>
                 </div>
-                <div class="travel-card-details" style="display: ${isExpanded ? 'block' : 'none'}; margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed #ddd;">
+                <div class="travel-card-details" style="display: ${isExpanded ? 'block' : 'none'}; margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed var(--ep-line-strong);">
                     ${isExpanded ? buildVolDetailHtml(vol, index) : ''}
                 </div>
                 <div style="text-align: center; margin-top: 8px; color: #ccc;">
@@ -3285,14 +3285,14 @@ function buildTransportDetailHtml(t, index) {
             <div class="segment-dot"></div>
             <div style="font-weight: 800; font-size: 1rem; display: flex; justify-content: space-between;">
                 <span>${esc(t.depStation)}</span>
-                <span style="color: var(--accent-primary);">${esc(t.depTime || '')}</span>
+                <span style="color: var(--ep-accent-text);">${esc(t.depTime || '')}</span>
             </div>
         </div>
         <div class="flight-detail-segment">
             <div class="segment-dot"></div>
             <div style="font-weight: 800; font-size: 1rem; display: flex; justify-content: space-between;">
                 <span>${esc(t.arrStation)}</span>
-                <span style="color: var(--accent-primary);">${esc(t.arrTime || '')}</span>
+                <span style="color: var(--ep-accent-text);">${esc(t.arrTime || '')}</span>
             </div>
         </div>
         ${depVoieHtml}
@@ -3347,7 +3347,7 @@ function renderTransports() {
                         <div class="airport-city">${esc(t.arrTime || '')}</div>
                     </div>
                 </div>
-                <div class="travel-card-details" style="display: ${isExpanded ? 'block' : 'none'}; margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed #ddd;">
+                <div class="travel-card-details" style="display: ${isExpanded ? 'block' : 'none'}; margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed var(--ep-line-strong);">
                     ${isExpanded ? buildTransportDetailHtml(t, index) : ''}
                 </div>
                 <div style="text-align: center; margin-top: 8px; color: #ccc;">

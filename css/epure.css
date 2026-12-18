@@ -2105,7 +2105,7 @@ body.reduce-motion * { transition: none; animation: none; }
     font-size: 12.5px;
     font-weight: 600;
 }
-.expense-paid-pill.paid { color: var(--ep-success); background: color-mix(in srgb, var(--ep-success) 14%, transparent); }
+.expense-paid-pill.paid { color: var(--ep-success); background: color-mix(in srgb, var(--ep-success) 10%, transparent); }
 .expense-payeur-pill { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; color: var(--ep-ink-2); background: var(--ep-surface-2); font-size: 12.5px; }
 .expense-card .edit-action,
 .expense-card .delete-btn {
@@ -3859,7 +3859,7 @@ button[aria-busy="true"]::after {
     box-shadow: 0 2px 8px rgba(99, 82, 224, .3);
 }
 :is(#page-settings .settings-color-mode button[aria-pressed="true"], .prep-filter-bar .prep-filter-btn.is-active) :is(i, b) { color: inherit; }
-.prep-filter-bar .prep-filter-btn.is-active b { color: rgba(255, 255, 255, .85); }
+.prep-filter-bar .prep-filter-btn.is-active b { color: #FFFFFF; }
 /* Le libellé « Mode d'affichage » reste lu par les lecteurs d'écran ; le titre de la section le dit déjà. */
 #page-settings .settings-color-mode > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -4718,3 +4718,37 @@ body[data-page="settings"] #main-content.is-trip-waiting::after { display: none;
 @media (min-width: 1080px) {
     #main-content.is-trip-waiting::before { bottom: 32px; }
 }
+
+/* ==========================================================================
+   Blocs lisibles en clair comme en sombre (T14)
+   L'ancien CSS leur donnait des couleurs claires en dur : en mode sombre, le
+   texte clair du thème tombait sur un fond resté clair. Uniquement des jetons
+   --ep-* ici (contrastes vérifiés par tests/contrastes.test.mjs).
+   ========================================================================== */
+/* Réglages > Compte : choix de la version du séjour */
+.cloud-sync-choice { border-color: var(--ep-line); background: var(--ep-surface-2); }
+.cloud-sync-choice p { color: var(--ep-ink-2); font-size: 14px; }
+/* Réglages > Partager : membres du séjour */
+.cloud-members { border-top-color: var(--ep-line); }
+.cloud-member-row { padding: 10px 12px; border-color: var(--ep-line); background: var(--ep-surface-2); }
+.cloud-member-identity strong { color: var(--ep-ink); font-size: 15px; }
+.cloud-member-identity small { color: var(--ep-ink-2); font-size: 13px; }
+.cloud-text-button.is-danger { color: var(--ep-danger); }
+/* Carnet > Vols : détail d'un vol */
+:is(.flight-meta-pill, .aircraft-chip) { color: var(--ep-ink); background: var(--ep-surface-2); }
+.flight-meta-pill { gap: 12px; }
+.flight-meta-pill span:first-child { color: var(--ep-ink-2); }
+.flight-meta-pill span:last-child { color: var(--ep-ink); text-align: right; overflow-wrap: anywhere; }
+.aircraft-chip i { color: var(--ep-accent-text); }
+.layover-card { color: var(--ep-warning-ink); background: var(--ep-warning-soft); }
+.flight-detail-segment::before { background: repeating-linear-gradient(to bottom, var(--ep-accent-text), var(--ep-accent-text) 4px, transparent 4px, transparent 8px); }
+.segment-dot { border-color: var(--ep-surface); background: var(--ep-accent-text); box-shadow: 0 0 0 2px var(--ep-accent-text); }
+/* Gérer l'itinéraire, encore vide */
+.itinerary-editor-empty > i { --fa-display: grid; align-content: center; color: var(--ep-accent-text); background: var(--ep-accent-soft); }
+.itinerary-editor-close { border-radius: 999px; color: var(--ep-ink-2); background: var(--ep-fill); }
+.itinerary-editor-close:hover { color: var(--ep-ink); background: var(--ep-fill-strong); }
+.itinerary-editor-empty strong { color: var(--ep-ink); font-size: 16px; }
+/* Textes des listes vides, trop pâles en mode clair */
+:is(.itinerary-editor-empty, .empty-state, .prep-empty-state) p { color: var(--ep-ink-2); }
+/* « Aller au contenu », visible au clavier : violet sur violet avant */
+.skip-link { color: var(--ep-accent-ink); }

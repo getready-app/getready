@@ -18,7 +18,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Décisions de Mohamed : ~~valider le classement~~ (fait le 17/12) ; façon de faire les données fictives (0002) ; nom de l'accueil (« Accueil » / « Vue d'ensemble ») ; vitesse sur téléphone (E3)
 - [ ] Premiers tests dans un vrai navigateur (Playwright : parcours et captures ; partie du lot 1a) — téléchargement à faire accepter par Mohamed
 - [x] Tour complet de bout en bout (18/12) : 106 défauts dans `docs/phase-1/tour-complet.md` (1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2)
-- [ ] Corriger les défauts trouvés, un par un, avec un test pour chacun : **liste à cocher dans `docs/phase-1/tour-complet.md`** (elle reprend les défauts notés le 17/12 et ceux de la relecture de M9) — **T2 à T7 faits le 18/12** (495 tests) ; suite : T14 à T24
+- [ ] Corriger les défauts trouvés, un par un, avec un test pour chacun : **liste à cocher dans `docs/phase-1/tour-complet.md`** (elle reprend les défauts notés le 17/12 et ceux de la relecture de M9) — **T2 à T7 et T14 faits le 18/12** (507 tests) ; suite : T15 à T24
 - [ ] Les 13 autres fenêtres en `<dialog>` (F1, lot 1e)
 - [ ] Design unifié : cohérence entre les pages, typographie, couleurs, espacements ; CSS unique (lot 1d) ; contrastes
 - [ ] Copie de sauvegarde automatique avant l'import d'un fichier, avec retour à la version d'avant (partie locale de E7 ; reprend l'idée « sauvegarde horodatée » ci-dessous)
