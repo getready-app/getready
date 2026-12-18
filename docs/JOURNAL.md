@@ -5,6 +5,31 @@
 
 ---
 
+## 18/12/2026 (suite) — Défauts de données corrigés : T2, T3, T5, T6, T7
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). 7 commits locaux (`22c9d18` à `826b345`, puis versions et notes), rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Un agent par défaut, l'un après l'autre**, chacun avec un test qui échoue avant la correction, une vérification dans un Chrome invisible (téléphone et ordinateur, clair et sombre, clavier) et son propre commit :
+  - **T2** (`22c9d18`) : retirer un participant du budget passe par le bandeau « Retiré : Nora · 2 dépenses modifiées » ; « Annuler » remet tout (payeurs, bénéficiaires, parts, remboursements).
+  - **T3** (`5d836f5`) : sans taux de change, note « Total partiel : 3 dépenses en $CA ne sont pas comptées » ; avances affichées dans leur devise ; « Remboursements à recalculer » à la place d'un faux remboursement. Le champ `eur` vaut `null` (et non 0) quand la conversion est impossible : la version en ligne ne le lit pas.
+  - **T7** (`4f99106`) : dans un séjour sans dates, « 1er août » est la prochaine occurrence (2027 vu le 18/12/2026). **Écart à valider par Mohamed** : une date passée depuis 30 jours au plus reste dans l'année en cours (`RECENT_PAST_DAYS` dans `js/app.js`), sinon un séjour en cours sans dates aurait ses journées dans le désordre.
+  - **T5** (`ae307af`) : date, heure illisible ou fin avant le début refusées dans l'itinéraire, avec un message rouge sous le champ (lu par les lecteurs d'écran). « 9h » et « 9 h 30 » sont maintenant lus comme des heures.
+  - **T6** (`c21348a`) : nouvelles dates d'une étape de même durée → question « Décaler aussi les journées ? » ; autre durée ou nouvelles dates du séjour → rien n'est déplacé ni supprimé, un message prévient et les journées hors dates sont signalées dans l'itinéraire.
+- **Garde-fou ajouté en route (perte de données évitée)** : avant, « Annuler » après un changement de séjour pendant les 7 s écrivait le budget de Montréal dans la Bretagne. Maintenant « Annuler » ne remet rien si un autre séjour est ouvert ou si quelqu'un a modifié les mêmes parties (valable pour toutes les suppressions et le calendrier).
+- **Relecture adverse par 2 agents** (données, interface), **vérification** par un 3ᵉ : 8 constats, tous confirmés. 7 corrigés dans `826b345` (« Annuler » qui disparaissait dès qu'un autre appareil modifiait n'importe quoi ; 29 février ; Échap sur la question de T6 qui enregistrait quand même ; bandeau du calendrier coupé ; message « fin avant le début » qui restait ; focus ; note de l'accueil). Le 8ᵉ (« Annuler » au clavier, 22 Tab) est noté sous T18.
+- **Ma vérification** : `npm test` 472 sur 472 ; les 5 corrections rejouées dans un Chrome invisible avec les données fictives (taux bloqués) et 4 captures regardées ; aucun appel hors de 127.0.0.1. `js/firebase-sync.js`, `firestore.rules`, `firebase.json`, `flight-api/` et `outils/` pas touchés.
+- **Versions** : `app.js?v=135`, `app.css?v=32`, service worker `v175`.
+- **5 nouveaux défauts mineurs** vus en route : T107 à T111 ajoutés à `docs/phase-1/tour-complet.md`.
+- Port 8021 pris par un service du Mac : utiliser d'autres ports pour les serveurs fictifs (8700 et plus).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T4 (« Enregistrer » silencieux quand un champ manque ; réutiliser `showFieldError` et `clearFieldError` faites pour T5), puis l'accessibilité T14 à T24 (dont T18 : « Annuler » du bandeau au clavier), puis le reste des importants de phase 1.
+
+En attente de Mohamed : valider la marge de 30 jours de T7 ; nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 18/12/2026 — Tour complet de la phase 1
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Aucun fichier de l'appli modifié pendant le tour.

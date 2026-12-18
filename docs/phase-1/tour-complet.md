@@ -1099,6 +1099,37 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Comparer avec les membres chargés avant de créer l'invitation. À confirmer à l'émulateur.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-partage-sync/s3-invitation.mjs (« deja membre yanis »).
 
+## Vus pendant les corrections du 18/12 (5, mineurs, phase 1)
+
+Les agents qui ont corrigé T2 à T7 les ont vus en vérifiant, sans les corriger (hors de leur défaut). Ils ne viennent pas du tour : les recherches dans la liste ci-dessus ne les ont pas trouvés.
+
+### [ ] T107 — Une activité à « 9h » s'affiche après « 17:30 »
+
+- **Écran :** Itinéraire, activités d'une journée · **sorte :** fonction · **phase :** 1
+- **Constaté :** la liste trie l'heure comme du texte (« 9h » > « 17:30 »). Cela existait avant T5.
+- **Correction proposée :** trier avec `timeToPickerValue`, sans changer ce qui est enregistré.
+
+### [ ] T108 — La carte « Prochaine journée » de l'accueil ne se met pas à jour après l'ajout d'une activité
+
+- **Écran :** Accueil · **sorte :** fonction · **phase :** 1
+- **Constaté :** il faut rouvrir le séjour pour voir la nouvelle activité (vu pendant T7).
+
+### [ ] T109 — À 1280 px, le sélecteur de date de « Ajouter une destination » est trop étroit pour montrer l'année
+
+- **Écran :** fenêtre « Ajouter une destination » · **sorte :** design · **phase :** 1 · **tailles :** 1280x800
+- **Constaté :** on lit « 01/08… » (vu pendant T7).
+
+### [ ] T110 — Sur l'accueil, « Aucune dépense » quand toutes les dépenses sont dans une devise sans taux
+
+- **Écran :** Accueil, carte Budget · **sorte :** fonction · **phase :** 1
+- **Constaté :** faux zéro, qui existait avant T3 (vu pendant la reprise de T3). La page Budget, elle, affiche le total partiel avec sa note.
+
+### [ ] T111 — Les taux de change ne sont redemandés qu'à l'ouverture de l'appli
+
+- **Écran :** Budget · **sorte :** fonction · **phase :** 1
+- **Constaté :** si la connexion revient, « Remboursements à recalculer » reste affiché jusqu'au prochain chargement (vu pendant T3).
+- **Correction proposée :** redemander les taux au retour de la connexion (`js/currency.js`), avec T77.
+
 ## Ce qui marche bien (vérifié pendant le tour)
 
 - Écran de connexion, 3 modes (Se connecter, Créer un compte, Mot de passe oublié) et bascules : titres, descriptions et texte du bouton adaptés, autocomplete new-password en création. Aucun débordement ni erreur console aux 10 combinaisons (320 à 1920, clair et sombre).

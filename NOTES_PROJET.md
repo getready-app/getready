@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 18/12/2026.
+> Dernière mise à jour : 18/12/2026 (fin des corrections T2-T7).
 
 ---
 
@@ -61,10 +61,11 @@
 - **Inventaire de la phase 1** (17/12) : 12 écrans sur 35 et 24 actions non testables dans la démo ; trois façons de faire les données fictives comparées (`docs/decisions/0002-donnees-fictives.md`).
 - **Mode « données fictives »** (17/12, décision 0002 acceptée par Mohamed) : `npm run fictif` ouvre le site sur http://127.0.0.1:8010 avec un faux Firebase local (comptes, séjours, invitations inventés). Le vrai code de connexion et de partage tourne sans changement. Mode d'emploi : `outils/donnees-fictives/LISEZMOI.md`. Démo publique : « Rechercher le vol » renvoie un exemple fictif, sans appel au service de vols. 405 tests, émulateur 81 sur 81.
 - **Tour complet** (18/12) : 6 agents testeurs (une zone chacun) dans des Chrome invisibles, 5 tailles en clair et en sombre, clavier, accessibilité, console ; 1 agent a fusionné les doublons et revérifié chaque défaut grave. Résultat : `docs/phase-1/tour-complet.md`. Captures des défauts graves : `~/Documents/Moi/ProjetBTS/Captures tour phase 1 (18-12-2026)/`.
+- **Défauts de données corrigés** (18/12) : T2 (retirer un participant avec « Annuler »), T3 (budget sans taux de change), T5 (dates et heures illisibles refusées), T6 (nouvelles dates d'une étape ou du séjour), T7 (séjour sans dates). Un agent par défaut, relecture par 2 agents, 7 reprises ; « Annuler » ne peut plus écrire dans un autre séjour. 472 tests ; `app.js?v=135`, `app.css?v=32`, service worker `v175`.
 
 ### En cours
 
-- **Corriger les défauts du tour complet** (étape 6) : liste à cocher dans `docs/phase-1/tour-complet.md` (106 défauts : 1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2). Ordre proposé : importants de phase 1 (T2 à T33), en commençant par les données (T2, T3, T5, T6, T7), puis les formulaires (T4) et l'accessibilité (T14 à T24).
+- **Corriger les défauts du tour complet** (étape 6) : liste à cocher dans `docs/phase-1/tour-complet.md` (106 défauts : 1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2). 111 défauts depuis le 18/12 (T107 à T111 vus pendant les corrections). **Faits : T2, T3, T5, T6, T7.** Suite : T4 (formulaires), puis l'accessibilité (T14 à T24, dont T18), puis le reste des importants de phase 1.
 
 ### À faire — phase 1 (dans l'ordre)
 
@@ -198,6 +199,9 @@
 | Le navigateur gardait l'ancien CSS après une modification | Vérifier sur l'autre adresse (127.0.0.1) ; à régler avant publication : versionner les imports CSS (phase 2) | 17/12 |
 | Sur `localhost` sans `?demo`, le site parle au vrai Firebase : tester la connexion à la main créait de vraies données | Mode données fictives sur le port 8010 (faux Firebase, CSP qui bloque les vrais serveurs) | 17/12 |
 | Le serveur fictif reste « en démarrage » quand l'aperçu de l'appli Claude le lance | Le lancer soi-même (`npm run fictif`) ; dans le navigateur intégré de Claude, le service worker ne s'enregistre pas sur un serveur lancé hors aperçu (message dans la console, sans lien avec GetReady : vu aussi avec un serveur Python) | 17/12 |
+| « Annuler » d'une suppression après avoir ouvert un autre séjour pendant les 7 s écrivait les données de l'ancien séjour dans le nouveau (vu en corrigeant T2) | « Annuler » ne remet rien si un autre séjour est ouvert, si le nom a changé ou si quelqu'un a modifié les mêmes parties ; tests à l'appui | 18/12 |
+| Échap sur une question posée au-dessus d'une fenêtre fermait aussi la fenêtre du dessous et enregistrait (T6) | Échap ne ferme plus que la question ; option `dismissValue` de `askConfirm` | 18/12 |
+| Port 8021 pris par un service du Mac : le serveur fictif refusait de démarrer | Choisir un autre port (8700 et plus) | 18/12 |
 
 ## 8. Journal daté (une ligne par session)
 
@@ -215,10 +219,11 @@
 - **17/12/2026 (1re session)** — Tests à l'émulateur : 69 sur 70 (cause trouvée : un test attend l'ancien texte d'une fenêtre) ; **découpage en deux phases** ; création de ce fichier, relu par trois agents.
 - **17/12/2026 (2e session)** — Découpage validé ; branche `phase-1-design` ; M9 terminé (test adapté, 70/70, navigateur, relecture par agents, 2 vrais bugs corrigés dont l'invitation invisible) ; inventaire des écrans et décision 0002 (acceptée) ; mode données fictives construit par 8 agents (faux Firebase, serveur local, vol fictif de la démo), relu, vérifié dans le navigateur ; 405 tests, émulateur 81/81 ; 6 défauts notés pour le tour complet.
 - **18/12/2026** — Tour complet de l'appli avec le mode fictif (7 agents, ~800 captures) : 106 défauts listés dans `docs/phase-1/tour-complet.md` (1 bloquant de phase 2 : impossible de créer son séjour quand le séjour ouvert appartient à quelqu'un d'autre).
+- **18/12/2026 (suite)** — Défauts de données T2, T3, T5, T6, T7 corrigés (un agent par défaut, relecture adverse, 7 reprises, vérifiés par moi dans le navigateur) ; garde-fou contre « Annuler » dans le mauvais séjour ; 472 tests ; versions montées ; T107 à T111 ajoutés à la liste.
 
 ## 9. En attente de Mohamed
 
-- Phase 1 : nom de l'accueil ; vitesse sur téléphone ; accord pour télécharger Playwright ; à la fin, validation de la phase 1 et choix des nouvelles fonctionnalités.
+- Phase 1 : valider la marge de 30 jours de T7 (une date sans année passée depuis 30 jours au plus reste dans l'année en cours ; `RECENT_PAST_DAYS` dans `js/app.js`) ; nom de l'accueil ; vitesse sur téléphone ; accord pour télécharger Playwright ; à la fin, validation de la phase 1 et choix des nouvelles fonctionnalités.
 - Copie du dossier GetReady sur une clé USB ou un disque externe ; retrouver l'ancienne sauvegarde `GetReady-SAUVEGARDE`.
 - Fiche de suivi BTS : décocher ce qu'il ne sait pas encore expliquer.
 - Plus tard : envoi sur GitHub ; effacer ou non son vrai voyage de l'historique public ; compter les comptes d'autres personnes dans Firebase *Authentication* (avant la migration des dates).
