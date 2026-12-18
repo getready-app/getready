@@ -36,7 +36,7 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 
 ### [x] T2 — Retirer un participant efface ses paiements et ses parts partout, sans « Annuler », et fausse les remboursements
 
-- **Corrigé le 18/12/2026** : le retrait passe par deleteWithUndo avec le bandeau « Retiré : Nora · 2 dépenses modifiées » (sur 2 lignes si besoin), « Annuler » remet le prénom, les payeurs, les bénéficiaires et les parts, le focus reste sur la liste « Qui participe ? », et « Annuler » ne remet plus rien si un autre séjour est ouvert pendant les 7 s (tests/budget-people.test.mjs).
+- **Corrigé le 18/12/2026** : le retrait passe par deleteWithUndo avec le bandeau « Retiré : Nora · 2 dépenses modifiées » (sur 2 lignes si besoin), « Annuler » remet le prénom, les payeurs, les bénéficiaires et les parts, le focus reste sur la liste « Qui participe ? », et « Annuler » ne remet plus rien si un autre séjour est ouvert pendant les 7 s ou si quelqu'un d'autre a modifié les parties à remettre, mais reste possible quand une version du même séjour arrive d'un autre appareil ou onglet sans y toucher (reprise après relecture, pour toutes les suppressions et le calendrier) (tests/budget-people.test.mjs).
 - **Écran :** Budget > Qui participe ? · **sorte :** fonction · **phase :** 1 · **tailles :** 320x640, 375x812, 768x1024, 1280x800, 1920x1080
 - **Pour le voir :** Léa > Hiver à Montréal > Budget > croix de la puce « Nora » dans « Qui participe ? », puis rajouter « Nora ».
 - **Constaté :** Suppression immédiate, sans bandeau « Annuler ». « Appartement au Plateau » (payé par Nora) passe de payeurs [Nora] à [] et de bénéficiaires [Léa, Nora] à [Léa]. Rajouter Nora ne restaure rien. Revérifié : avant {payeurs:[Nora], benef:[Léa,Nora]}, après {payeurs:[], benef:[Léa]}, bandeau masqué, focus sur BODY ; après re-ajout, toujours payeurs [].
@@ -47,7 +47,7 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 
 ### [x] T3 — Sans taux de change, le total et les remboursements sont faux, sans avertissement
 
-- **Corrigé le 18/12/2026** : sans taux, le budget affiche « Total partiel : 3 dépenses en $CA ne sont pas comptées (taux indisponible). », la carte des avances montre les montants non convertis dans leur devise (« Nora 910,00 $CA ») et remplace les faux virements par « Remboursements à recalculer », une dépense enregistrée sans taux garde son ancienne conversion ou reçoit eur: null au lieu de 0 (la version en ligne ne lit eur que si amount manque), et avec les taux rien ne change (tests/budget-rates.test.mjs).
+- **Corrigé le 18/12/2026** : sans taux, le budget affiche « Total partiel : 3 dépenses en $CA ne sont pas comptées (taux indisponible). », la carte des avances montre les montants non convertis dans leur devise (« Nora 910,00 $CA ») et remplace les faux virements par « Remboursements à recalculer », la carte Budget de l'accueil dit la même phrase « Total partiel : … » (et « Taux indisponible » dans la case du haut), une dépense enregistrée sans taux garde son ancienne conversion ou reçoit eur: null au lieu de 0 (la version en ligne ne lit eur que si amount manque), et avec les taux rien ne change (tests/budget-rates.test.mjs, tests/dashboard.test.mjs).
 
 - **Écran :** Budget (taux de change indisponibles) · **sorte :** fonction · **phase :** 1 · **tailles :** 375x812, 1280x800
 - **Pour le voir :** Bloquer open.er-api.com (navigateur neuf, sans cache des taux), puis Léa > Montréal > Budget.
@@ -69,7 +69,7 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 
 ### [x] T5 — Dates et heures illisibles acceptées sans message : journée « abc », étape « abc – demain » ou « 25 – 20 janv. » sans journée, heure « demain »
 
-- **Corrigé le 18/12/2026** : dans Ajouter ou modifier une étape, Ajouter ou modifier une journée et Ajouter ou modifier une activité, une date ou une heure illisible, ou une fin avant le début, n'est plus enregistrée : message sous le champ (« Date non reconnue : écris 24/01 ou 24 janv. », « Heure non reconnue : écris 14:30 », « La fin est avant le début. ») avec bordure rouge, aria-invalid, aria-describedby et role=alert, focus sur le champ, message effacé dès qu'on corrige ; « 9h » et « 9 h 30 » sont maintenant lus comme des heures, une ancienne valeur illisible non modifiée est gardée telle quelle et le format enregistré ne change pas (tests/itinerary-dates-heures.test.mjs).
+- **Corrigé le 18/12/2026** : dans Ajouter ou modifier une étape, Ajouter ou modifier une journée et Ajouter ou modifier une activité, une date ou une heure illisible, ou une fin avant le début, n'est plus enregistrée : message sous le champ (« Date non reconnue : écris 24/01 ou 24 janv. », « Heure non reconnue : écris 14:30 », « La fin est avant le début. ») avec bordure rouge, aria-invalid, aria-describedby et role=alert, focus sur le champ, message effacé dès qu'on corrige (« La fin est avant le début. » aussi quand on corrige la date de début) ; « 9h » et « 9 h 30 » sont maintenant lus comme des heures, une ancienne valeur illisible non modifiée est gardée telle quelle et le format enregistré ne change pas (tests/itinerary-dates-heures.test.mjs).
 
 - **Écran :** Ajouter une destination, Gérer l'itinéraire (Ajouter une date, Ajouter l'activité) · **sorte :** fonction · **phase :** 1 · **tailles :** 320x640, 375x812, 768x1024, 1280x800, 1920x1080
 - **Pour le voir :** Bretagne > Gérer l'itinéraire : Ajouter une date « abc » ; Ajouter une étape du « abc » au « demain », ou du 25/01 au 20/01 ; activité à l'heure « demain ».
@@ -81,7 +81,7 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 
 ### [x] T6 — Changer les dates d'une étape ou du séjour ne déplace pas les journées ni les activités, et ne prévient pas
 
-- **Corrigé le 18/12/2026** : rien n'est jamais supprimé ; nouvelles dates d'une étape de même durée → question « Décaler aussi les 2 journées et leurs 2 activités ? » (« Décaler » déplace journées et activités du même nombre de jours, « Garder les journées » les laisse et ajoute les nouvelles), autre durée → journées gardées, nouvelles ajoutées et message « 1 journée et 1 activité sont hors des nouvelles dates : elles sont gardées, tu peux les déplacer ou les supprimer » ; nouvelles dates du séjour → message après « Modifier le séjour » et compte dans le bandeau du calendrier, sans rien déplacer ; dans l'itinéraire, chaque journée hors des dates du séjour ou de l'étape est signalée (pastille, note avec « Changer la date » et « Supprimer », étiquette dans « Gérer l'itinéraire ») ; format enregistré inchangé (tests/itinerary-dates-decalage.test.mjs).
+- **Corrigé le 18/12/2026** : rien n'est jamais supprimé ; nouvelles dates d'une étape de même durée → question « Décaler aussi les 2 journées et leurs 2 activités ? » (« Décaler » déplace journées et activités du même nombre de jours, « Garder les journées » les laisse et ajoute les nouvelles, Échap ou le fond ne changent rien et laissent la fenêtre de l'étape ouverte avec la saisie), autre durée → journées gardées, nouvelles ajoutées et message « 1 journée et 1 activité sont hors des nouvelles dates : elles sont gardées, tu peux les déplacer ou les supprimer » ; nouvelles dates du séjour → message après « Modifier le séjour » et compte dans le bandeau du calendrier (« 7 journées hors du séjour · nouvelles dates : 10 – 12 févr. », entier sur 3 lignes au plus sous 400 px), sans rien déplacer ; dans l'itinéraire, chaque journée hors des dates du séjour ou de l'étape est signalée (pastille, note avec « Changer la date » et « Supprimer », qui mettent le focus sur le champ ou sur une journée au lieu de la page, étiquette dans « Gérer l'itinéraire ») ; format enregistré inchangé (tests/itinerary-dates-decalage.test.mjs, tests/dialogs.test.mjs).
 
 - **Écran :** Modifier la destination (Gérer l'itinéraire), Modifier le séjour et calendrier de l'accueil · **sorte :** fonction · **phase :** 1 · **tailles :** 320x640, 375x812, 768x1024, 1280x800, 1920x1080
 - **Pour le voir :** a) Bretagne > Gérer l'itinéraire > crayon de Rennes (22–23 janv.) > 28/01 et 29/01 > Enregistrer. b) Passer le séjour Bretagne du 05/02 au 08/02/2027 (Modifier le séjour ou calendrier).
@@ -93,7 +93,7 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 
 ### [x] T7 — Sans dates de séjour, « 1er août » devient le 1er août 2026, déjà passé : jours de la semaine faux et export du calendrier dans le passé
 
-- **Corrigé le 18/12/2026** : sans dates de séjour, une date sans année prend sa prochaine occurrence (« 1er août » vu le 18/12/2026 = dimanche 1er août 2027 dans les sélecteurs, la page, l'accueil et l'export .ics), sauf une date passée depuis 30 jours au plus qui reste dans l'année en cours pour qu'un séjour en cours garde ses journées dans l'ordre, et rien d'enregistré ne change (tests/trip-dates.test.mjs, tests/trip-dates-sans-dates.test.mjs).
+- **Corrigé le 18/12/2026** : sans dates de séjour, une date sans année prend sa prochaine occurrence (« 1er août » vu le 18/12/2026 = dimanche 1er août 2027 dans les sélecteurs, la page, l'accueil et l'export .ics), sauf une date passée depuis 30 jours au plus qui reste dans l'année en cours pour qu'un séjour en cours garde ses journées dans l'ordre, le 29 février prend le prochain 29 février qui existe (29 févr. 2028 vu le 18/12/2026, accepté aussi depuis le sélecteur), et rien d'enregistré ne change (tests/trip-dates.test.mjs, tests/trip-dates-sans-dates.test.mjs, tests/itinerary-dates-heures.test.mjs).
 
 - **Écran :** Itinéraire d'un séjour sans dates (« Idées pour l'été ») · **sorte :** fonction · **phase :** 1 · **tailles :** 320x640, 375x812, 768x1024, 1280x800, 1920x1080
 - **Pour le voir :** Léa > « Idées pour l'été (fictif) » > Ajouter une étape Lisbonne du « 1er août » au « 4 août ».
@@ -204,6 +204,8 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v1-connexion.mjs (« C2/C3 erreur » : couleur = couleurDesc, state null) ; `captures/zone-connexion__jules-compte-375-clair-a.png` ; `captures/zone-partage-sync__s12f-ecoute-refusee-reglages-375.png` ; `captures/zone-accueil-sejours__cap__z-import-invalide-1280.png`.
 
 ### [ ] T18 — Le focus clavier retombe sur la page (BODY) après presque chaque action ; « Annuler » du bandeau est hors d'atteinte en 7 s
+
+- **En partie fait le 18/12/2026** (reprises T2-T7) : focus sur le champ de date après « Changer la date » ou « Modifier la journée », et sur une journée après « Annuler », « Enregistrer » et « Supprimer » d'une journée ; reste tout le reste, dont « Annuler » du bandeau au clavier pour toutes les suppressions (22 Tab après le retrait d'un participant, relecture interface-R5).
 
 - **Écran :** Gérer l'itinéraire, formulaires de l'itinéraire, Préparatifs, Budget, Carnet, calendrier et Mes séjours de l'accueil, écran de connexion, Réglages (Partager) · **sorte :** accessibilité · **phase :** 1 · **tailles :** 375x812, 1280x800, toutes
 - **Pour le voir :** Au clavier : Supprimer une activité dans Gérer l'itinéraire puis Tab ; Espace sur une case de préparatif avec le filtre « À faire » ; modifier une réservation puis Enregistrer ; retirer un participant ; choisir un jour du calendrier ; ouvrir un séjour par sa carte ; se connecter avec une erreur, se déconnecter ; créer un lien d'invitation.
@@ -456,6 +458,8 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Preuve :** `zone-itineraire/F4-page-vide-apres-suppression.png` (capture temporaire) ; `zone-carnet/captures/billet-supprime-375.png` (capture temporaire) ; sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-itineraire/scenarioA.mjs.
 
 ### [ ] T43 — Texte du bandeau coupé sur téléphone, et formulations différentes de la règle « Supprimé : … »
+
+- **En partie fait le 18/12/2026** (T2 et reprises T2-T7) : texte du bandeau sur 2 lignes, 3 sous 400 px, entier de 320 à 1280 px ; reste à unifier les formulations (« Étape « Dinan » supprimée », « Journée du 19 janv. supprimée »).
 
 - **Écran :** Bandeau du bas (#undo-toast) : suppressions et nouvelles dates du calendrier · **sorte :** texte · **phase :** 1 · **tailles :** 320x640, 375x812
 - **Pour le voir :** Toucher deux jours du calendrier à 320 px ; supprimer une étape au nom long, une journée, une activité.

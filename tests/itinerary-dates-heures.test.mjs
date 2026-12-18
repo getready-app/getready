@@ -147,6 +147,7 @@ function setup(appData = bretagne()) {
         safeId: value => String(value).replace(/[^a-zA-Z0-9]/g, '_'),
         saveToLocalStorage() { calls.saved += 1; },
         renderProgramme() {}, renderItineraryEditor() {}, renderDestinationDayBar() {}, renderDashboardSummary() {}, buildChecklistSelector() {},
+        focusSelectedItineraryDay() {},
         bestItineraryDay: prog => (prog.jours || [])[0] || '',
         closeModal(id) { calls.closed.push(id); },
         showMessage(options) { calls.messages.push(options.title); }
@@ -264,6 +265,67 @@ test('séjour sans dates (T7) : « 15 – 20 nov. » et « 30 déc. – 2 janv. 
         assert.equal(app.appData.programme.length, accepted ? 1 : 0, `${first} – ${last}`);
         assert.equal(end.getAttribute('aria-invalid'), accepted ? null : 'true', `${first} – ${last}`);
     }
+});
+
+// Reprise après relecture (donnees-R2) : dans un séjour sans dates, le 29/02/2028 choisi dans le sélecteur devenait
+// « 29 févr. », relu comme illisible, et refusé avec « Date non reconnue ».
+test('séjour sans dates : le 29/02/2028 choisi dans le sélecteur est accepté par « Ajouter une date » (vu le 18/12/2026)', () => {
+    const app = setup({ tripTitle: 'Idées pour l’été (fictif)', tripStart: '', tripEnd: '', programme: [{ id: 3401, ville: 'Lisbonne (fictif)', hotel: 'Hôtel fictif', dateStart: '', dateEnd: '', maps: '', jours: [], activites: [] }] });
+    const input = app.pickerField('managed-new-day-3401', '');
+    const picker = app.doc.getElementById('managed-new-day-3401-picker');
+    picker.value = '2028-02-29';
+    app.run(`syncDatePicker(document.getElementById('managed-new-day-3401-picker'))`);
+    assert.equal(input.value, '29 févr.');
+    app.run('addManagedDay(3401)');
+    assert.deepEqual(withoutFocus(fieldState(app, input)), noError, 'pas de « Date non reconnue »');
+    assert.deepEqual(Array.from(app.appData.programme[0].jours), ['29 févr.'], 'format enregistré inchangé');
+    assert.equal(app.calls.saved, 1);
+    // Tapé à la main : « 29/02 » aussi.
+    input.value = '29/02';
+    app.appData.programme[0].jours = [];
+    app.run('addManagedDay(3401)');
+    assert.deepEqual(Array.from(app.appData.programme[0].jours), ['29 févr.']);
+});
+
+// Reprise après relecture (interface-R3) : « La fin est avant le début. » restait sous la date de fin (avec
+// aria-invalid) quand on corrigeait la date de début, souvent la vraie erreur.
+test('« La fin est avant le début » disparaît aussi quand on corrige la date de début (champ ou sélecteur)', () => {
+    for (const how of ['texte', 'sélecteur']) {
+        const app = setup();
+        app.textField('prog-edit-id', '');
+        app.textField('prog-ville', 'Dinan (essai)');
+        app.textField('prog-hotel', 'Gîte fictif');
+        app.textField('prog-maps', '');
+        const start = app.pickerField('prog-date-start', '25/01');
+        const end = app.pickerField('prog-date-end', '20/01');
+        app.run('saveProgramme()');
+        assert.equal(fieldState(app, end).message, RANGE_ERROR, how);
+        if (how === 'texte') {
+            start.value = '19/01';
+            app.run(`syncDateText(document.getElementById('prog-date-start'))`);
+        } else {
+            app.doc.getElementById('prog-date-start-picker').value = '2027-01-19';
+            app.run(`syncDatePicker(document.getElementById('prog-date-start-picker'))`);
+        }
+        assert.deepEqual(withoutFocus(fieldState(app, end)), noError, `${how} : plus d’erreur affichée sur la date de fin`);
+        assert.deepEqual(withoutFocus(fieldState(app, start)), noError, how);
+        app.run('saveProgramme()');
+        assert.equal(app.appData.programme.length, 2, `${how} : l’étape 19 – 20 janv. est enregistrée`);
+    }
+
+    // Une date de fin illisible reste signalée : corriger le début n'y change rien.
+    const app = setup();
+    app.textField('prog-edit-id', '');
+    app.textField('prog-ville', 'Dinan (essai)');
+    app.textField('prog-hotel', 'Gîte fictif');
+    app.textField('prog-maps', '');
+    const start = app.pickerField('prog-date-start', '25/01');
+    const end = app.pickerField('prog-date-end', 'abc');
+    app.run('saveProgramme()');
+    start.value = '19/01';
+    app.run(`syncDateText(document.getElementById('prog-date-start'))`);
+    assert.equal(fieldState(app, end).message, DATE_ERROR);
+    assert.equal(end.getAttribute('aria-invalid'), 'true');
 });
 
 test('modifier une étape : date illisible ou fin avant le début refusées ; l’étape garde ses dates', () => {

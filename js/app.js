@@ -99,13 +99,15 @@ function parseExactDate(value) {
 // 2026, « 1er août » est le 1er août 2027). Une date passée depuis 30 jours au
 // plus reste dans l'année en cours : le séjour est sans doute en cours, et ses
 // journées doivent rester dans l'ordre. Lecture seulement : le texte enregistré
-// (« 1 août ») ne change pas.
+// (« 1 août ») ne change pas. On cherche jusqu'à 4 ans plus loin : le 29 février
+// prend le prochain 29 février qui existe (vu le 18 déc. 2026 : 29 févr. 2028).
+// Les autres dates s'arrêtent à la première année trouvée, comme avant.
 const RECENT_PAST_DAYS = 30;
 
 function upcomingDate(day, monthIndex) {
     const now = new Date();
     const oldestKept = new Date(now.getFullYear(), now.getMonth(), now.getDate() - RECENT_PAST_DAYS);
-    for (const year of [now.getFullYear() - 1, now.getFullYear(), now.getFullYear() + 1]) {
+    for (let year = now.getFullYear() - 1; year <= now.getFullYear() + 4; year++) {
         const date = buildCalendarDate(year, monthIndex, day);
         if (date && date >= oldestKept) return date;
     }
@@ -164,6 +166,7 @@ function dateToStoredValue(value) {
 
 function syncDateText(input) {
     clearFieldError(input);
+    clearRangeErrorAfterStartChange(input);
     const picker = document.getElementById(input.dataset.datePicker);
     if (picker) picker.value = dateToPickerValue(parsePickerDate(input.value));
 }
@@ -173,6 +176,16 @@ function syncDatePicker(picker) {
     if (input && picker.value) {
         input.value = dateToStoredValue(picker.value);
         clearFieldError(input);
+        clearRangeErrorAfterStartChange(input);
+    }
+}
+
+// « La fin est avant le début. » est écrit sous la date de fin, mais l'erreur venait souvent de la date de début :
+// la corriger efface aussi ce message (le prochain « Enregistrer » revérifie). Une date de fin illisible reste signalée.
+function clearRangeErrorAfterStartChange(input) {
+    if (input?.id !== 'prog-date-start') return;
+    if (document.getElementById('prog-date-end-error')?.textContent === ITINERARY_RANGE_ERROR) {
+        clearFieldError(document.getElementById('prog-date-end'));
     }
 }
 
@@ -1406,7 +1419,7 @@ function renderDashboardSummary() {
     if (budgetDetail) {
         budgetDetail.textContent = isLoading ? 'Mise à jour du budget'
             : !hasBudgetEntries ? 'Aucune dépense'
-                : budgetConversionUnavailable ? 'Taux de conversion manquant'
+                : budgetConversionUnavailable ? 'Taux indisponible'
                     : `${formatCurrency(paidBudget, baseCurrency)} payé · ${formatCurrency(Math.max(plannedBudget - paidBudget, 0), baseCurrency)} restant`;
     }
     const checklistElement = document.getElementById('dashboard-checklist');
@@ -1464,11 +1477,14 @@ function renderDashboardBudgetCard(isLoading) {
     const totalsByCategory = {};
     let total = 0;
     let paid = 0;
-    let missingRate = false;
+    // Dépenses qu'on ne sait pas convertir (taux indisponible) : une devise par dépense, pour dire la même chose
+    // que la page Budget (« Total partiel : 3 dépenses en $CA ne sont pas comptées »).
+    const unconvertedCurrencies = [];
     (appData.budget || []).forEach(expense => {
-        const converted = convertCurrency(Number(expense.amount ?? expense.eur) || 0, expense.currency || 'EUR', baseCurrency);
+        const currency = expense.currency || 'EUR';
+        const converted = convertCurrency(Number(expense.amount ?? expense.eur) || 0, currency, baseCurrency);
         if (converted === null) {
-            missingRate = true;
+            unconvertedCurrencies.push(currency);
             return;
         }
         const category = budgetCategoryTiles[expense.categorie] ? expense.categorie : 'Autre';
@@ -1508,7 +1524,7 @@ function renderDashboardBudgetCard(isLoading) {
         <div class="dashboard-budget-paid">
             <div class="dashboard-budget-paid-row"><span>Payé <strong>${esc(rounded(paid, baseCurrency))}</strong></span><span>Reste <strong>${esc(rounded(remaining, baseCurrency))}</strong></span></div>
             <span class="ep-progress dashboard-budget-progress" role="progressbar" aria-label="Part du budget déjà payée" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${paidPercent}" aria-valuetext="${paidPercent} % payé"><span style="width:${paidPercent}%"></span></span>
-            ${missingRate ? '<small class="dashboard-budget-note">Certaines devises ne sont pas encore converties.</small>' : ''}
+            ${unconvertedCurrencies.length ? `<div class="dashboard-budget-note">Total partiel : ${esc(describeUnconvertedExpenses(unconvertedCurrencies, 'comptée'))}.</div>` : ''}
         </div>`;
 }
 
@@ -1568,15 +1584,18 @@ function pickCalendarDate(value) {
     appData.tripStart = first;
     appData.tripEnd = last;
     refresh();
-    const label = first === last ? shortCalendarLabel(parsePickerDate(first)) : `${shortCalendarLabel(parsePickerDate(first))} – ${shortCalendarLabel(parsePickerDate(last))}`;
-    // T6 : rien n'est déplacé ; le bandeau dit combien de journées tombent hors des nouvelles dates.
+    // Dates courtes (« 10 – 12 févr. ») : sur téléphone, le bandeau est le seul avertissement du calendrier.
+    const label = shortItineraryRange(shortCalendarLabel(parsePickerDate(first)), shortCalendarLabel(parsePickerDate(last)));
+    // T6 : rien n'est déplacé ; le bandeau dit d'abord combien de journées tombent hors des nouvelles dates.
     const outside = itineraryDaysOutsideTrip();
-    const outsideText = outside.days ? ` · ${outside.days} journée${outside.days > 1 ? 's' : ''} hors du séjour` : '';
-    showUndoToast(`Nouvelles dates : ${label}${outsideText}`, () => {
+    const message = outside.days
+        ? `${outside.days} journée${outside.days > 1 ? 's' : ''} hors du séjour · nouvelles dates : ${label}`
+        : `Nouvelles dates : ${label}`;
+    showUndoToast(message, () => {
         appData.tripStart = previous.tripStart;
         appData.tripEnd = previous.tripEnd;
         refresh();
-    });
+    }, ['tripStart', 'tripEnd']);
 }
 
 function cancelCalendarPick() {
@@ -2453,28 +2472,64 @@ function hideUndoToast() {
     if (toast) toast.hidden = true;
 }
 
-function showUndoToast(message, undo) {
+// Texte JSON aux clés triées : deux copies du même contenu donnent le même texte, même si les champs
+// arrivent dans un autre ordre (Firestore renvoie les champs dans son propre ordre).
+function sortedJson(value) {
+    return JSON.stringify(value, (key, item) => (item && typeof item === 'object' && !Array.isArray(item)
+        ? Object.fromEntries(Object.keys(item).sort().map(name => [name, item[name]]))
+        : item));
+}
+
+// Repère du séjour ouvert dans cet onglet : la valeur du sélecteur « Séjour ouvert » (Réglages). Elle change dès
+// qu'on choisit un autre séjour (aussi depuis l'accueil), avant même l'arrivée de ses données. null sans compte (démo).
+function currentTripMark() {
+    return document.getElementById('cloud-trip-select')?.value || null;
+}
+
+// keys : les parties du séjour que « Annuler » remet (['budget'], ['tripStart', 'tripEnd']…).
+function showUndoToast(message, undo, keys = []) {
     const toast = document.getElementById('undo-toast');
     if (!toast) return;
     hideUndoToast();
-    // tripData : le séjour affiché au moment du changement. « Annuler » ne vaut que pour lui.
-    pendingUndo = { undo, tripData: appData, timer: window.setTimeout(hideUndoToast, UNDO_DELAY_MS) };
+    // Le séjour affiché au moment du changement (objet, repère, nom) et l'état des parties touchées juste après :
+    // « Annuler » ne vaut que pour ce séjour, et seulement si personne d'autre n'a touché à ces parties.
+    pendingUndo = {
+        undo,
+        tripData: appData,
+        tripMark: currentTripMark(),
+        title: appData?.tripTitle,
+        keys,
+        after: Object.fromEntries(keys.map(key => [key, sortedJson(appData?.[key])])),
+        timer: window.setTimeout(hideUndoToast, UNDO_DELAY_MS)
+    };
     const text = toast.querySelector('.undo-toast-message');
     if (text) text.textContent = message;
     toast.hidden = false;
 }
 
-// Le séjour affiché a été remplacé (autre séjour ouvert, version reçue d'un autre appareil, import) :
-// on retire le bandeau, pour ne jamais remettre ces données dans un autre séjour.
+// Une version reçue d'un autre appareil (ou d'un autre onglet) remplace appData par un nouvel objet, même pour le
+// même séjour. « Annuler » reste possible si c'est le même séjour (même repère, même nom) et si les parties à remettre
+// n'ont pas changé : la modification de l'autre, faite ailleurs dans le séjour, est gardée. Autre séjour ouvert,
+// import, ou parties modifiées par quelqu'un d'autre : « Annuler » ne remet rien (on n'écrase rien, on n'écrit
+// jamais dans un autre séjour).
+function undoStillApplies(pending) {
+    if (pending.tripData === appData) return true;
+    if (!pending.tripMark || pending.tripMark !== currentTripMark()) return false;
+    if (!appData || pending.title !== appData.tripTitle || !pending.keys.length) return false;
+    return pending.keys.every(key => sortedJson(appData[key]) === pending.after[key]);
+}
+
+// Appelé à chaque nouvel affichage complet (autre séjour, version reçue, import) : on retire le bandeau
+// quand « Annuler » ne vaut plus.
 function hideStaleUndoToast() {
-    if (pendingUndo && pendingUndo.tripData !== appData) hideUndoToast();
+    if (pendingUndo && !undoStillApplies(pendingUndo)) hideUndoToast();
 }
 
 function undoLastDelete() {
     const current = pendingUndo;
     if (!current) return;
     hideUndoToast();
-    if (current.tripData !== appData) return;
+    if (!undoStillApplies(current)) return;
     current.undo();
 }
 
@@ -2490,7 +2545,7 @@ function deleteWithUndo(message, keys, remove, refresh) {
         });
         saveToLocalStorage();
         refresh();
-    });
+    }, keys);
 }
 
 function deletedLabel(item, fallback) {
@@ -3586,6 +3641,9 @@ function addManagedDay(progId) {
 }
 
 function editManagedDay(progId, date) {
+    // La fenêtre se ferme sans rendre le focus à son bouton d'ouverture : il va dans le champ de date (startEditDay).
+    const editor = document.getElementById('modal-itinerary-editor');
+    if (editor) editor.returnFocusElement = null;
     closeModal('modal-itinerary-editor');
     selectedItineraryProgrammeId = progId;
     selectedItineraryDayByProgramme[progId] = date;
@@ -3681,20 +3739,35 @@ function deleteDay(progId, date) {
         selectedItineraryDayByProgramme[progId] = prog.jours.includes(selectedItineraryDayByProgramme[progId])
             ? selectedItineraryDayByProgramme[progId]
             : bestItineraryDay(prog);
-    }, refreshItineraryViews);
+    }, () => {
+        refreshItineraryViews();
+        focusSelectedItineraryDay(progId);
+    });
 }
 
 let editingDay = null; // "progId|date" de la journée en cours de modification, ou null
+
+// La barre des journées vient d'être redessinée : le bouton qui avait le focus a disparu. Le focus va sur la
+// pastille de la journée choisie au lieu de retomber sur la page (T18). Pas quand « Gérer l'itinéraire » est
+// ouverte : le focus doit rester dans la fenêtre, pas sur la page derrière.
+function focusSelectedItineraryDay(progId) {
+    if (document.getElementById('modal-itinerary-editor')?.classList.contains('active')) return;
+    const date = selectedItineraryDayByProgramme[progId];
+    if (date) document.getElementById(`itinerary-day-${progId}-${safeId(date)}`)?.focus({ preventScroll: true });
+}
 
 function startEditDay(progId, date) {
     if (!requireEditor()) return;
     editingDay = progId + '|' + date;
     renderDestinationDayBar(progId);
+    // Le champ de date remplace le bouton « Changer la date » ou « Modifier la journée » : on y va directement.
+    document.getElementById(`edit-day-date-${progId}_${safeId(date)}`)?.focus();
 }
 
 function cancelEditDay(progId) {
     editingDay = null;
     renderDestinationDayBar(progId);
+    focusSelectedItineraryDay(progId);
 }
 
 function saveEditDay(progId, oldDate) {
@@ -3723,6 +3796,7 @@ function saveEditDay(progId, oldDate) {
     saveToLocalStorage();
     editingDay = null;
     renderDestinationDayBar(progId);
+    focusSelectedItineraryDay(progId);
 }
 
 function addInlineDayActivite(progId, date) {
@@ -5711,7 +5785,10 @@ async function saveProgramme() {
         dayPlan = itineraryStepDayPlan(saved, dateStart, dateEnd);
         if (dayPlan.canShift) {
             const shownData = appData;
-            shiftDays = await askConfirm(itineraryShiftQuestion(saved, dayPlan, dateStart, dateEnd));
+            // Échap ou un toucher sur le fond : retour à la fenêtre de l'étape, avec la saisie, sans rien enregistrer
+            // (« Garder les journées » est un vrai choix, pas une façon de fermer la question).
+            shiftDays = await askConfirm({ ...itineraryShiftQuestion(saved, dayPlan, dateStart, dateEnd), dismissValue: null });
+            if (shiftDays === null) return;
             // Pendant la question, une mise à jour peut arriver ou un autre séjour s'ouvrir : on n'enregistre rien,
             // et la fenêtre reste ouverte avec la saisie.
             if (appData !== shownData || !appData.programme.includes(saved)) {
@@ -5845,6 +5922,9 @@ function handleBudgetPersonEnter(event) {
 
 function handleGlobalKeydown(event) {
     if (event.key !== 'Escape') return;
+    // Une fenêtre de l'appli (question, message de js/dialogs.js) est ouverte par-dessus : Échap ne ferme qu'elle.
+    // Elle est encore ouverte pendant ce keydown ; son événement « cancel » vient juste après.
+    if (document.getElementById('app-dialog')?.open) return;
     const modal = document.querySelector('.modal.active');
     if (modal) closeModal(modal.id);
 }

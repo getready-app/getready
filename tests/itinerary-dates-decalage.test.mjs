@@ -121,7 +121,7 @@ function setup(appData = bretagne(), { answer = true, duringQuestion = null } = 
             return answer;
         },
         showMessage(options) { calls.messages.push(options); return Promise.resolve(); },
-        showUndoToast(message, undo) { calls.toasts.push(message); calls.undo = undo; }
+        showUndoToast(message, undo, keys) { calls.toasts.push(message); calls.undo = undo; calls.toastKeys = keys; }
     };
     vm.createContext(context);
     vm.runInContext(`let selectedItineraryProgrammeId = null; let editingDay = null; let editingActivite = null; let calendarPendingStart = null;
@@ -305,6 +305,47 @@ test('décalage au passage de l’année (30 déc. – 2 janv. → 6 – 9 janv.
     assert.match(march.calls.questions[0].message, /^Osaka passe au 5 – 6 mars\. Décaler : tout passe 3 jours plus tard\./);
 });
 
+// Reprise après relecture (interface-R1) : Échap ou un toucher sur le fond de la question donnaient la même réponse
+// que « Garder les journées » : nouvelles dates enregistrées, journées ajoutées, fenêtre de l'étape fermée.
+// Maintenant : retour à la fenêtre de l'étape, avec la saisie, sans rien enregistrer.
+test('Échap ou le fond sur « Décaler aussi… ? » : rien n’est enregistré, la fenêtre de l’étape reste ouverte avec la saisie', async () => {
+    // askConfirm répond dismissValue (null) pour Échap et pour le fond.
+    const app = setup(bretagne(), { answer: null });
+    const rennes = await editStep(app, 3103, '28/01', '29/01');
+    assert.equal(app.calls.questions.length, 1);
+    assert.equal(app.calls.questions[0].dismissValue, null, 'la question distingue Échap de « Garder les journées »');
+    assert.ok('dismissValue' in app.calls.questions[0]);
+    assert.deepEqual([rennes.dateStart, rennes.dateEnd], ['22 janv.', '23 janv.'], 'l’étape garde ses dates');
+    assert.deepEqual(copy(rennes.jours), ['22 janv.', '23 janv.'], 'aucune journée ajoutée');
+    assert.deepEqual(copy(rennes.activites), bretagne().programme[2].activites);
+    assert.equal(app.calls.saved, 0);
+    assert.deepEqual(app.calls.closed, [], 'la fenêtre de l’étape reste ouverte');
+    assert.deepEqual(app.calls.messages, []);
+    assert.equal(app.run(`document.getElementById('prog-date-start').value`), '28/01', 'la saisie est gardée');
+});
+
+test('Échap pendant une fenêtre de l’appli (question, message) ne ferme pas la fenêtre de l’étape en dessous', () => {
+    const closed = [];
+    const dialog = { open: true };
+    const context = vm.createContext({
+        document: {
+            querySelector: selector => (selector === '.modal.active' ? { id: 'modal-programme' } : null),
+            getElementById: id => (id === 'app-dialog' ? dialog : null)
+        },
+        closeModal(id) { closed.push(id); }
+    });
+    vm.runInContext(slice('function handleGlobalKeydown(', '\n// Ferme une fenêtre de choix'), context);
+    // La fenêtre de js/dialogs.js est encore ouverte pendant le keydown : c'est elle seule qu'Échap ferme.
+    vm.runInContext(`handleGlobalKeydown({ key: 'Escape' })`, context);
+    assert.deepEqual(closed, []);
+    // Sans fenêtre de l'appli ouverte, Échap ferme la fenêtre comme avant.
+    dialog.open = false;
+    vm.runInContext(`handleGlobalKeydown({ key: 'Escape' })`, context);
+    assert.deepEqual(closed, ['modal-programme']);
+    vm.runInContext(`handleGlobalKeydown({ key: 'Enter' })`, context);
+    assert.deepEqual(closed, ['modal-programme']);
+});
+
 test('séjour remplacé pendant la question (mise à jour reçue, autre séjour) : rien n’est enregistré, la fenêtre reste ouverte', async () => {
     const other = bretagne();
     other.tripTitle = 'Version reçue d’un autre appareil';
@@ -363,15 +404,30 @@ test('séjour (calendrier de l’accueil) : le bandeau dit combien de journées 
     const before = copy(app.appData.programme);
     app.run(`pickCalendarDate('2027-02-05'); pickCalendarDate('2027-02-08');`);
     assert.deepEqual([app.appData.tripStart, app.appData.tripEnd], ['2027-02-05', '2027-02-08']);
-    assert.deepEqual(app.calls.toasts, ['Nouvelles dates : 5 févr. – 8 févr. · 7 journées hors du séjour']);
+    // Reprise après relecture (interface-R2) : le compte d'abord, dates courtes, pour qu'il reste lisible à 320 px.
+    assert.deepEqual(app.calls.toasts, ['7 journées hors du séjour · nouvelles dates : 5 – 8 févr.']);
+    // Reprise après relecture (donnees-R1) : le bandeau sait quelles parties du séjour « Annuler » remet.
+    assert.deepEqual(Array.from(app.calls.toastKeys || []), ['tripStart', 'tripEnd']);
     assert.deepEqual(copy(app.appData.programme), before, 'rien n’est déplacé');
     assert.ok(app.calls.renders >= 1, 'l’itinéraire est redessiné (repères)');
     app.calls.undo();
     assert.deepEqual([app.appData.tripStart, app.appData.tripEnd], ['2027-01-17', '2027-01-23']);
 
-    // Dates qui couvrent tout l'itinéraire : bandeau comme avant.
+    // Dates qui couvrent tout l'itinéraire : pas de compte. Une seule journée hors du séjour : au singulier.
     app.run(`pickCalendarDate('2027-01-16'); pickCalendarDate('2027-01-25');`);
-    assert.equal(app.calls.toasts[1], 'Nouvelles dates : 16 janv. – 25 janv.');
+    assert.equal(app.calls.toasts[1], 'Nouvelles dates : 16 – 25 janv.');
+    app.run(`pickCalendarDate('2027-01-18'); pickCalendarDate('2027-01-18');`);
+    assert.equal(app.calls.toasts[2], '6 journées hors du séjour · nouvelles dates : 18 janv.');
+    app.run(`pickCalendarDate('2026-12-28'); pickCalendarDate('2027-01-22');`);
+    assert.equal(app.calls.toasts[3], '1 journée hors du séjour · nouvelles dates : 28 déc. – 22 janv.');
+});
+
+test('à 400 px et moins, le texte du bandeau peut prendre 3 lignes (interface-R2 : « … 7 journées… » coupé à 320 px)', () => {
+    const rules = [...epureCss.matchAll(/@media \(max-width: (\d+)px\) \{\s*\.undo-toast-message \{([^}]*)\}\s*\}/g)];
+    const phone = rules.find(rule => Number(rule[1]) >= 400);
+    assert.ok(phone, 'règle @media (max-width: 400px) pour .undo-toast-message dans css/epure.css');
+    assert.match(phone[2], /-webkit-line-clamp:\s*3/);
+    assert.match(phone[2], /line-clamp:\s*3/);
 });
 
 test('itinéraire : repère sur les journées hors des dates du séjour ou de l’étape, avec « Changer la date » et « Supprimer »', () => {
@@ -428,4 +484,100 @@ test('le repère a son style dans epure.css : couleur « attention », boutons d
     // de cette couche peut la colorer.
     assert.match(epureForceCss, /\n\.itinerary-date-card\.is-outside:not\(\.is-selected\) \{ border-color: var\(--ep-warning-ink\) !important; \}/);
     assert.match(epureCss, /\.itinerary-date-outside-icon \{ color: var\(--ep-warning-ink\)/);
+});
+
+// --- Reprise après relecture (interface-R4, défaut T18) ---
+// Les boutons de la note « Cette journée est hors des dates… » (T6) faisaient retomber le focus sur la page (BODY) :
+// « Changer la date » affichait le champ sans le focus ; « Annuler », « Enregistrer » et « Supprimer » aussi.
+// Faux DOM : chaque élément enregistré peut prendre le focus ; la barre des journées est redessinée (les anciens
+// boutons disparaissent, le focus tombe sur BODY), puis les nouveaux éléments sont là.
+function focusSetup({ editorOpen = false } = {}) {
+    const body = { id: 'BODY' };
+    const doc = { activeElement: body, body };
+    const elements = new Map();
+    const element = id => {
+        const node = {
+            id, value: '', attributes: new Map(), classList: { contains: () => false },
+            getAttribute(name) { return this.attributes.has(name) ? this.attributes.get(name) : null; },
+            setAttribute(name, val) { this.attributes.set(name, String(val)); },
+            removeAttribute(name) { this.attributes.delete(name); },
+            closest: () => null, after() {},
+            focus(options) { doc.activeElement = node; node.focusOptions = options; }
+        };
+        elements.set(id, node);
+        return node;
+    };
+    const editor = { id: 'modal-itinerary-editor', returnFocusElement: { id: 'opener' }, classList: { contains: name => name === 'active' && editorOpen } };
+    elements.set('modal-itinerary-editor', editor);
+    doc.getElementById = id => elements.get(id) || null;
+    const calls = { renders: 0, toasts: [], undo: null };
+    const context = vm.createContext({
+        appData: bretagne(), Date: fixedClock(), Intl, document: doc,
+        requireEditor: () => true,
+        safeId: value => String(value).replace(/[^a-zA-Z0-9]/g, '_'),
+        saveToLocalStorage() {},
+        // Nouvel affichage : le focus est perdu, puis les pastilles et le champ de modification existent de nouveau.
+        renderDestinationDayBar(progId) {
+            calls.renders += 1;
+            doc.activeElement = body;
+            for (const day of context.appData.programme.find(item => item.id === progId).jours) {
+                element(`itinerary-day-${progId}-${context.safeId(day)}`);
+                element(`edit-day-date-${progId}_${context.safeId(day)}`);
+            }
+        },
+        refreshItineraryViews() { context.renderDestinationDayBar(3103); },
+        renderProgramme() {},
+        bestItineraryDay: prog => (prog.jours || [])[0] || '',
+        closeModal() {},
+        shouldReduceMotion: () => true,
+        showMessage() {},
+        showUndoToast(message, undo) { calls.toasts.push(message); calls.undo = undo; }
+    });
+    vm.runInContext(`let selectedItineraryProgrammeId = null; let editingActivite = null;
+        const selectedItineraryDayByProgramme = {};
+        ${slice('function stripAccents(', '\nfunction tripYear(')}
+        ${slice('function deleteWithUndo(', '\nfunction deletedLabel(')}
+        ${slice('function editManagedDay(', '\nfunction deleteManagedDay(')}
+        ${slice('function deleteDay(', '\nfunction addInlineDayActivite(')}`, context);
+    context.renderDestinationDayBar(3103);
+    return { context, doc, calls, editor, run: code => vm.runInContext(code, context), focused: () => doc.activeElement.id };
+}
+
+test('note « hors des dates » : « Changer la date » met le focus dans le champ, « Annuler » et « Enregistrer » sur la journée', () => {
+    let app = focusSetup();
+    app.run(`selectedItineraryDayByProgramme[3103] = '22 janv.'; startEditDay(3103, '22 janv.')`);
+    assert.equal(app.focused(), 'edit-day-date-3103_22_janv_', 'focus dans le champ de date');
+    app.run('cancelEditDay(3103)');
+    assert.equal(app.focused(), 'itinerary-day-3103-22_janv_', 'focus sur la pastille de la journée');
+    assert.equal(app.doc.activeElement.focusOptions?.preventScroll, true, 'la page ne saute pas');
+
+    app = focusSetup();
+    app.run(`selectedItineraryDayByProgramme[3103] = '22 janv.'; startEditDay(3103, '22 janv.')`);
+    app.doc.getElementById('edit-day-date-3103_22_janv_').value = '24/01';
+    app.run(`saveEditDay(3103, '22 janv.')`);
+    assert.deepEqual(Array.from(app.context.appData.programme[2].jours), ['24 janv.', '23 janv.']);
+    assert.equal(app.focused(), 'itinerary-day-3103-24_janv_', 'focus sur la journée déplacée');
+});
+
+test('note « hors des dates » : après « Supprimer » puis après « Annuler » du bandeau, le focus va sur une journée de l’étape', () => {
+    const app = focusSetup();
+    app.run(`selectedItineraryDayByProgramme[3103] = '22 janv.'; deleteDay(3103, '22 janv.')`);
+    assert.deepEqual(Array.from(app.context.appData.programme[2].jours), ['23 janv.']);
+    assert.equal(app.focused(), 'itinerary-day-3103-23_janv_', 'focus sur la journée qui reste');
+    app.calls.undo();
+    assert.deepEqual(Array.from(app.context.appData.programme[2].jours), ['22 janv.', '23 janv.']);
+    assert.notEqual(app.focused(), 'BODY', 'après « Annuler », le focus ne retombe pas sur la page');
+});
+
+test('« Gérer l’itinéraire » ouverte : supprimer une journée ne sort pas le focus de la fenêtre ; « Modifier la journée » garde le focus dans le champ', () => {
+    const app = focusSetup({ editorOpen: true });
+    app.run(`selectedItineraryDayByProgramme[3103] = '22 janv.'; deleteDay(3103, '22 janv.')`);
+    assert.equal(app.focused(), 'BODY', 'aucune pastille de la page derrière la fenêtre ne prend le focus');
+
+    // « Modifier la journée » de la fenêtre : elle se ferme, et ne rend pas le focus à son bouton d'ouverture
+    // (ce qui l'enlèverait du champ 220 ms plus tard).
+    const managed = focusSetup({ editorOpen: true });
+    managed.run(`editManagedDay(3103, '23 janv.')`);
+    assert.equal(managed.focused(), 'edit-day-date-3103_23_janv_');
+    assert.equal(managed.editor.returnFocusElement, null);
 });
