@@ -195,7 +195,7 @@ test('la note du résumé est dans la page, cachée au départ, placée juste ap
     const noteIndex = html.indexOf(noteTag);
     assert.ok(noteIndex > html.indexOf('id="budget-total-remaining"') && noteIndex < summaryEnd, 'la note suit le résumé');
     // Sur téléphone comme sur ordinateur, la page Budget est réordonnée (order) : la note garde sa place.
-    assert.match(epure, /#page-budget > \.content-container > \.budget-rate-note\s*\{[^}]*order:\s*2/);
+    assert.doesNotMatch(epure, /\.budget-rate-note\s*\{[^}]*[;{\s]order:/, 'l’ordre vient du HTML (T19)');
     assert.match(epure, /\.budget-rate-note\[hidden\]\s*\{[^}]*display:\s*none/);
     // En mode sombre, l'ancien CSS force la couleur grise de tous les <p> de la page (!important) :
     // les deux notes sont des <div>, pour garder leur couleur d'avertissement lisible.

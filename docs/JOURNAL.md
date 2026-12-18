@@ -5,6 +5,26 @@
 
 ---
 
+## 19/12/2026 (soir) — T19 corrigé : Tab suit l'ordre affiché
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T19** : les blocs d'`index.html` sont dans l'ordre où on les voit ; le CSS ne les déplace plus. Sur ordinateur, le menu de gauche est atteint dès le 2ᵉ appui sur Tab (après « Aller au contenu »), au lieu du 59ᵉ lors du tour. Sur téléphone et tablette, il reste après le contenu, comme la barre du bas.
+- **Accueil** : `.dashboard-content` est coupé en deux (`.dashboard-content-more` pour « À faire » et « Mes séjours »), avec le calendrier et « À venir » entre les deux.
+- **Seul changement visible** : en bas du Budget, à partir de 861 px, participants et devise passent à gauche, le convertisseur à droite.
+- **Exception gardée** : guide de démarrage d'un nouveau séjour, sous 1200 px.
+- **`js/firebase-sync.js`** : ordre de deux boutons du formulaire de connexion, rien d'autre.
+- **Vérification** : `npm test` 536 sur 536, dont 3 nouveaux ; émulateur 81 sur 81 dans les deux modes ; position de chaque élément comparée avant et après à 320, 375, 768, 1100 et 1280 px ; parcours clavier de T18 rejoué. Pas de vrai lecteur d'écran, ni Safari.
+- **Versions** : `app.js?v=139`, `app.css?v=38`, service worker `v182`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T20 (aucun contour sur les champs de saisie hors des fenêtres ; en partie réglé avec T15, à remesurer), puis T21 à T24.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (suite) — T18 corrigé : on garde sa place au clavier (et T49)
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

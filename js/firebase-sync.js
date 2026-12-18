@@ -91,9 +91,9 @@ function createAccountPanel() {
                 <button class="cloud-password-toggle" id="cloud-auth-password-toggle" type="button" aria-label="Afficher le mot de passe" aria-pressed="false"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
             </div>
             <button class="cloud-action-button is-primary" id="cloud-auth-submit" type="submit">Se connecter</button>
-            <button class="cloud-text-button" id="cloud-auth-toggle" type="button">Créer un compte</button>
             <button class="cloud-text-button" id="cloud-auth-reset" type="button">Mot de passe oublié ?</button>
             <button class="cloud-text-button" id="cloud-auth-back" type="button" hidden>Retour à la connexion</button>
+            <button class="cloud-text-button" id="cloud-auth-toggle" type="button">Créer un compte</button>
         </form>
         <div id="cloud-account-connected" hidden>
             <p class="cloud-account-email" id="cloud-account-email"></p>

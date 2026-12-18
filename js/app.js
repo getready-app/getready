@@ -6049,6 +6049,24 @@ function initializeApp() {
     animatePageEntrance(document.getElementById('page-accueil'));
 }
 
+// Ordre du clavier et de lecture (T19) : menu à gauche sur ordinateur, donc avant le contenu ; barre du bas sur
+// téléphone et tablette, donc après. Sa position à l'écran vient du CSS (position: fixed), elle ne change pas.
+function placeNavigation(isWide) {
+    const nav = document.querySelector('.nav-bar');
+    const main = document.getElementById('main-content');
+    if (!nav || !main) return;
+    const focused = nav.contains(document.activeElement) ? document.activeElement : null;
+    if (isWide) main.before(nav); else main.after(nav);
+    focused?.focus({ preventScroll: true });
+}
+
+function watchNavigationPlace() {
+    const wide = window.matchMedia('(min-width: 1080px)');
+    placeNavigation(wide.matches);
+    wide.addEventListener('change', event => placeNavigation(event.matches));
+}
+
+document.addEventListener('DOMContentLoaded', watchNavigationPlace, { once: true });
 document.addEventListener('DOMContentLoaded', initializeApp, { once: true });
 
 function actionAttrs(action, args = [], options = {}) {

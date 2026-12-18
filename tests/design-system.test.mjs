@@ -92,9 +92,9 @@ test('sur téléphone : 5 onglets en bas, Réglages en haut, et un bouton « Ajo
 });
 
 test('un nouveau séjour voit le guide de démarrage avant la carte du séjour sur téléphone', () => {
-    assert.match(epure, /#page-accueil \.dashboard-intro \{ order: 1;/);
-    assert.match(epure, /#page-accueil \.first-trip-guide \{ order: 2; \}/);
-    assert.match(epure, /#page-accueil \.hero-main \{ order: 3; \}/);
+    assert.match(epure, /#page-accueil \.dashboard-intro \{ order: -2;/);
+    assert.match(epure, /#page-accueil \.first-trip-guide \{ order: -1; \}/);
+    assert.doesNotMatch(epure, /#page-accueil \.hero-main \{ order:/);
     assert.match(appSource, /classList\.toggle\('is-first-setup', Boolean\(setupGuide && !setupGuide\.hidden\)\)/);
 });
 
@@ -378,5 +378,7 @@ test('réglages réorganisés : Compte, Partager le séjour, Affichage, Copie de
     assert.equal((editTrip.match(/data-action="setTravelBackground"/g) || []).length, 5);
     assert.match(html, /<details class="settings-backup-details">[\s\S]*?<h2 id="trip-backup-title">Copie de secours<\/h2>/);
     assert.doesNotMatch(html, /Sans compte connecté, ton séjour reste sur cet appareil/);
-    assert.match(epure, /#page-settings \.settings-account-panel \{ order: 1; \}\s*#page-settings \.settings-share-panel \{ order: 2; \}/);
+    // Compte et Partager arrivent dans la colonne placée avant Affichage (T19).
+    assert.ok(html.indexOf('class="settings-side-column"') < html.indexOf('id="settings-theme-title"'));
+    assert.ok(html.indexOf('id="settings-theme-title"') < html.indexOf('id="settings-backups"'));
 });
