@@ -94,14 +94,32 @@ function parseExactDate(value) {
     return null;
 }
 
+// Sans dates de séjour, une date sans année est la prochaine fois que ce jour
+// revient : cette année si elle est à venir, sinon l'an prochain (vu le 18 déc.
+// 2026, « 1er août » est le 1er août 2027). Une date passée depuis 30 jours au
+// plus reste dans l'année en cours : le séjour est sans doute en cours, et ses
+// journées doivent rester dans l'ordre. Lecture seulement : le texte enregistré
+// (« 1 août ») ne change pas.
+const RECENT_PAST_DAYS = 30;
+
+function upcomingDate(day, monthIndex) {
+    const now = new Date();
+    const oldestKept = new Date(now.getFullYear(), now.getMonth(), now.getDate() - RECENT_PAST_DAYS);
+    for (const year of [now.getFullYear() - 1, now.getFullYear(), now.getFullYear() + 1]) {
+        const date = buildCalendarDate(year, monthIndex, day);
+        if (date && date >= oldestKept) return date;
+    }
+    return null;
+}
+
 // Une date « jour + mois » sans année prend l'année qui la place pendant le
 // séjour : pour un séjour du 28 déc. 2026 au 3 janv. 2027, « 2 janv. » est le
 // 2 janvier 2027. Hors du séjour, on garde l'année la plus proche des dates du
-// séjour ; sans dates de séjour, l'année en cours comme auparavant.
+// séjour ; sans dates de séjour, la prochaine occurrence (upcomingDate).
 function inferTripDate(day, monthIndex, data) {
     const start = parseExactDate(data?.tripStart);
     const end = parseExactDate(data?.tripEnd);
-    if (!start && !end) return buildCalendarDate(new Date().getFullYear(), monthIndex, day);
+    if (!start && !end) return upcomingDate(day, monthIndex);
     const from = start || end;
     const to = end && end >= from ? end : from;
     const years = [...new Set([from.getFullYear() - 1, from.getFullYear(), to.getFullYear(), to.getFullYear() + 1])];
@@ -5372,7 +5390,12 @@ function itineraryDatesBetween(startValue, endValue) {
 
     const first = new Date(start.getFullYear(), start.getMonth(), start.getDate());
     let last = new Date(end.getFullYear(), end.getMonth(), end.getDate());
-    if (last < first && last.getMonth() < first.getMonth()) last.setFullYear(last.getFullYear() + 1);
+    // Fin avant le début : soit l'étape passe le Nouvel An (« 30 déc. – 2 janv. »),
+    // soit les deux dates sans année sont tombées dans deux années différentes
+    // (« 15 nov. – 20 nov. » de part et d'autre de la limite des 30 jours). La fin
+    // passe l'année suivante ; une vraie erreur (« 25 – 20 janv. ») dépasse alors
+    // 60 jours et reste refusée.
+    if (last < first) last.setFullYear(last.getFullYear() + 1);
     if (last < first || (last - first) / 86400000 > 60) return [];
 
     const dates = [];

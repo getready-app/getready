@@ -87,7 +87,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Quand les dates changent, décaler journées et activités ou demander quoi faire (askConfirm) ; sinon compter les journées hors dates et l'indiquer. Ajouter un test.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v4-itineraire.mjs (« IT4 Rennes avant / après ») ; `captures/zone-itineraire__B8-rennes-dates-changees.png` ; `captures/zone-accueil-sejours__cap__carte-perimee-apres-renommage-1280.png`.
 
-### [ ] T7 — Sans dates de séjour, « 1er août » devient le 1er août 2026, déjà passé : jours de la semaine faux et export du calendrier dans le passé
+### [x] T7 — Sans dates de séjour, « 1er août » devient le 1er août 2026, déjà passé : jours de la semaine faux et export du calendrier dans le passé
+
+- **Corrigé le 18/12/2026** : sans dates de séjour, une date sans année prend sa prochaine occurrence (« 1er août » vu le 18/12/2026 = dimanche 1er août 2027 dans les sélecteurs, la page, l'accueil et l'export .ics), sauf une date passée depuis 30 jours au plus qui reste dans l'année en cours pour qu'un séjour en cours garde ses journées dans l'ordre, et rien d'enregistré ne change (tests/trip-dates.test.mjs, tests/trip-dates-sans-dates.test.mjs).
 
 - **Écran :** Itinéraire d'un séjour sans dates (« Idées pour l'été ») · **sorte :** fonction · **phase :** 1 · **tailles :** 320x640, 375x812, 768x1024, 1280x800, 1920x1080
 - **Pour le voir :** Léa > « Idées pour l'été (fictif) » > Ajouter une étape Lisbonne du « 1er août » au « 4 août ».
