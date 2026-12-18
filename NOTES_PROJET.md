@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 17/12/2026.
+> Dernière mise à jour : 18/12/2026.
 
 ---
 
@@ -60,10 +60,11 @@
 - **Fenêtres de l'appli (M9)** (17/12) : les 9 fenêtres du navigateur remplacées ; test M13 adapté, émulateur 70 sur 70 (5 « échecs attendus ») ; vérifiées dans le navigateur (téléphone, ordinateur, clair, sombre, clavier) ; relues par 3 agents puis corrigées (commits `5cff253` et `5ef013e`, 280 tests).
 - **Inventaire de la phase 1** (17/12) : 12 écrans sur 35 et 24 actions non testables dans la démo ; trois façons de faire les données fictives comparées (`docs/decisions/0002-donnees-fictives.md`).
 - **Mode « données fictives »** (17/12, décision 0002 acceptée par Mohamed) : `npm run fictif` ouvre le site sur http://127.0.0.1:8010 avec un faux Firebase local (comptes, séjours, invitations inventés). Le vrai code de connexion et de partage tourne sans changement. Mode d'emploi : `outils/donnees-fictives/LISEZMOI.md`. Démo publique : « Rechercher le vol » renvoie un exemple fictif, sans appel au service de vols. 405 tests, émulateur 81 sur 81.
+- **Tour complet** (18/12) : 6 agents testeurs (une zone chacun) dans des Chrome invisibles, 5 tailles en clair et en sombre, clavier, accessibilité, console ; 1 agent a fusionné les doublons et revérifié chaque défaut grave. Résultat : `docs/phase-1/tour-complet.md`. Captures des défauts graves : `~/Documents/Moi/ProjetBTS/Captures tour phase 1 (18-12-2026)/`.
 
 ### En cours
 
-- **Tour complet de l'appli** avec le mode fictif (étape 5) : à commencer. Défauts vus le 17/12 en essayant le mode fictif : (1) navigateur neuf : l'appli demande de choisir entre un séjour vide « Mon séjour » et le séjour enregistré, et l'accueil renvoie vers les Réglages (logique de `firebase-sync.js`, à confirmer à l'émulateur en phase 2) ; (2) champs de connexion nommés par leur exemple (« toi@exemple.fr ») au lieu de leur étiquette pour les lecteurs d'écran ; (3) bouton « Rechercher le vol » vert au lieu de violet ; (4) date coupée dans le petit champ « Choisir » du formulaire de vol vers 400 px de large ; (5) liste « Personnes qui partagent ce séjour » vide jusqu'au clic sur « Actualiser » après « Charger le séjour depuis le cloud » (à vérifier) ; (6) message anglais brut « Missing or insufficient permissions. » pour une invitation expirée, inconnue ou adressée à quelqu'un d'autre (voir `outils/donnees-fictives/LISEZMOI.md`).
+- **Corriger les défauts du tour complet** (étape 6) : liste à cocher dans `docs/phase-1/tour-complet.md` (106 défauts : 1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2). Ordre proposé : importants de phase 1 (T2 à T33), en commençant par les données (T2, T3, T5, T6, T7), puis les formulaires (T4) et l'accessibilité (T14 à T24).
 
 ### À faire — phase 1 (dans l'ordre)
 
@@ -71,8 +72,8 @@
 2. ~~Environnement local de test avec données fictives~~ (fait le 17/12 : `npm run fictif`, décision 0002).
 3. Décisions de Mohamed : ~~valider le découpage~~ (fait) ; façon de faire les données fictives (0002) ; nom de l'accueil (« Accueil » ou « Vue d'ensemble ») ; vitesse sur téléphone (photos plus légères, CSS regroupé, E3).
 4. Premiers tests dans un vrai navigateur (Playwright : parcours et captures). **Téléchargement à faire accepter par Mohamed** (fichiers, source et taille annoncés avant).
-5. Tour complet de l'appli : chaque page, bouton, formulaire, fenêtre et navigation, de 320 à 1920 px, clair et sombre. Liste des défauts dans le journal.
-6. Corriger ces défauts un par un, chacun avec un test.
+5. ~~Tour complet de l'appli~~ (fait le 18/12 : `docs/phase-1/tour-complet.md`).
+6. Corriger ces défauts un par un, chacun avec un test, en cochant `docs/phase-1/tour-complet.md`. Le tour n'a pas couvert : axe, Lighthouse, vrais téléphones, vrais lecteurs d'écran, vrai service worker (voir la fin du fichier).
 7. Passer les 13 autres fenêtres en `<dialog>` (F1).
 8. Design unifié : cohérence entre les pages, typographie, couleurs, espacements ; un seul système de styles (lot 1d, avec les captures avant/après) ; contrastes.
 9. Copie de sauvegarde automatique avant l'import d'un fichier, avec un bouton « revenir à la version d'avant » (partie locale de E7).
@@ -157,6 +158,7 @@
 | `docs/FEUILLE-DE-ROUTE.md` | Toutes les tâches, avec cases à cocher |
 | `docs/decisions/0001-architecture.md` | Architecture cible et plan de migration |
 | `docs/decisions/0002-donnees-fictives.md` | Façon de faire les données fictives de la phase 1 (acceptée le 17/12) |
+| `docs/phase-1/tour-complet.md` | Liste des défauts du tour complet (cases à cocher T1 à T106) |
 | `outils/donnees-fictives/` | Mode données fictives : faux SDK Firebase (`firebase/`), données inventées (`donnees.mjs`), vols fictifs (`vols.mjs`), serveur local (`serveur.mjs`), mode d'emploi (`LISEZMOI.md`). Jamais chargé par le site publié (tests de sécurité) |
 | `docs/A-ACTIVER-PLUS-TARD.md` | Ce qui demande une action de Mohamed ou un service payant |
 | `docs/BTS/realisations.md` | Explications pour l'oral du BTS |
@@ -212,6 +214,7 @@
 - **14/12/2026** — Projet retrouvé à son nouvel emplacement ; sauvegarde introuvable ; fiche de suivi BTS remplie (147 cases sur 312, avec preuves).
 - **17/12/2026 (1re session)** — Tests à l'émulateur : 69 sur 70 (cause trouvée : un test attend l'ancien texte d'une fenêtre) ; **découpage en deux phases** ; création de ce fichier, relu par trois agents.
 - **17/12/2026 (2e session)** — Découpage validé ; branche `phase-1-design` ; M9 terminé (test adapté, 70/70, navigateur, relecture par agents, 2 vrais bugs corrigés dont l'invitation invisible) ; inventaire des écrans et décision 0002 (acceptée) ; mode données fictives construit par 8 agents (faux Firebase, serveur local, vol fictif de la démo), relu, vérifié dans le navigateur ; 405 tests, émulateur 81/81 ; 6 défauts notés pour le tour complet.
+- **18/12/2026** — Tour complet de l'appli avec le mode fictif (7 agents, ~800 captures) : 106 défauts listés dans `docs/phase-1/tour-complet.md` (1 bloquant de phase 2 : impossible de créer son séjour quand le séjour ouvert appartient à quelqu'un d'autre).
 
 ## 9. En attente de Mohamed
 
