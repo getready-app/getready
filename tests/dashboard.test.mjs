@@ -576,6 +576,9 @@ test('calendrier de l’accueil : flèches mois/année et deux touchers pour cha
         saveToLocalStorage: () => calls.push('save'),
         updateCountdown: () => calls.push('countdown'),
         renderDashboardSummary: () => calls.push('summary'),
+        // T6 : l'itinéraire est redessiné (repères) et le bandeau compte les journées hors du séjour (aucune ici).
+        renderProgramme: () => {},
+        itineraryDaysOutsideTrip: () => ({ days: 0, activities: 0, steps: [] }),
         showUndoToast: (message, restore) => { calls.push(message); undo = restore; },
         document: { getElementById: id => elements[id], querySelector: () => null }
     };

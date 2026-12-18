@@ -4089,6 +4089,46 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 #page-programme .itinerary-plan-stay i { color: var(--ep-accent-text); font-size: 12px; }
 #page-programme a.itinerary-day-map-link { color: #FFFFFF; background: var(--ep-gradient); box-shadow: 0 4px 12px rgba(99, 82, 224, .24); }
 
+/* Journées hors des dates du séjour ou de l'étape (T6) : icône « attention » sur la pastille de la journée (son
+   contour est dans epure-force.css), note sous son titre (avec « Changer la date » et « Supprimer »),
+   étiquette dans « Gérer l'itinéraire ». Des <div> et <span>, pas de <p> : en mode sombre, l'ancien CSS force la
+   couleur des <p>. */
+.itinerary-date-outside-icon { color: var(--ep-warning-ink); font-size: 12px; }
+.itinerary-date-card.is-selected .itinerary-date-outside-icon { color: var(--ep-accent-ink); }
+.itinerary-outside-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    color: var(--ep-warning-ink);
+    background: var(--ep-warning-soft);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.itinerary-outside-note > i { flex: none; }
+.itinerary-outside-text { flex: 1 1 200px; min-width: 0; }
+.itinerary-outside-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.itinerary-outside-actions button {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    color: var(--ep-ink);
+    background: var(--ep-surface);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.itinerary-outside-actions button:hover { background: var(--ep-surface-2); }
+.itinerary-outside-tag { color: var(--ep-warning-ink); font-weight: 600; }
+/* Dans « Gérer l'itinéraire », l'étiquette passe sous « 1 activité » (l'ancien CSS interdit le retour à la ligne). */
+.itinerary-editor-day-select small { text-align: right; }
+.itinerary-editor-day-select .itinerary-outside-tag { display: block; white-space: normal; }
+
 /* Frise des activités */
 #page-programme .itinerary-activity { position: relative; gap: 4px; padding: 0; border: 0; }
 #page-programme .itinerary-activity + .itinerary-activity { border-top: 0; }

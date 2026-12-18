@@ -79,7 +79,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Vérifier avec parsePickerDate et timeToPickerValue avant d'enregistrer ; message si la date ou l'heure n'est pas comprise, ou si la fin est avant le début.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v4-itineraire.mjs (« IT3 date abc ») ; `captures/regroupement__v4-jour-abc-1280.png` ; `captures/zone-itineraire__B6-dates-invalides.png` ; `captures/zone-itineraire__C5-modifier-jour.png`.
 
-### [ ] T6 — Changer les dates d'une étape ou du séjour ne déplace pas les journées ni les activités, et ne prévient pas
+### [x] T6 — Changer les dates d'une étape ou du séjour ne déplace pas les journées ni les activités, et ne prévient pas
+
+- **Corrigé le 18/12/2026** : rien n'est jamais supprimé ; nouvelles dates d'une étape de même durée → question « Décaler aussi les 2 journées et leurs 2 activités ? » (« Décaler » déplace journées et activités du même nombre de jours, « Garder les journées » les laisse et ajoute les nouvelles), autre durée → journées gardées, nouvelles ajoutées et message « 1 journée et 1 activité sont hors des nouvelles dates : elles sont gardées, tu peux les déplacer ou les supprimer » ; nouvelles dates du séjour → message après « Modifier le séjour » et compte dans le bandeau du calendrier, sans rien déplacer ; dans l'itinéraire, chaque journée hors des dates du séjour ou de l'étape est signalée (pastille, note avec « Changer la date » et « Supprimer », étiquette dans « Gérer l'itinéraire ») ; format enregistré inchangé (tests/itinerary-dates-decalage.test.mjs).
 
 - **Écran :** Modifier la destination (Gérer l'itinéraire), Modifier le séjour et calendrier de l'accueil · **sorte :** fonction · **phase :** 1 · **tailles :** 320x640, 375x812, 768x1024, 1280x800, 1920x1080
 - **Pour le voir :** a) Bretagne > Gérer l'itinéraire > crayon de Rennes (22–23 janv.) > 28/01 et 29/01 > Enregistrer. b) Passer le séjour Bretagne du 05/02 au 08/02/2027 (Modifier le séjour ou calendrier).

@@ -22,7 +22,7 @@ const timeHelper = slice('function timeToPickerValue(', '\nfunction syncTimeText
 const scheduleHelpers = slice('function timeSortKey(', '\nfunction getCurrentDestination(');
 const itineraryDays = slice('function sortedItineraryDays(', '\nfunction bestItineraryDay(');
 const itineraryFullDate = slice('function itineraryFullDate(', '\n// Affiche les dates de la ville choisie');
-const datesBetween = slice('function itineraryDatesBetween(', '\nfunction saveProgramme(');
+const datesBetween = slice('function itineraryDatesBetween(', '\n// --- Nouvelles dates d\'une étape ou du séjour (T6) ---');
 const calendarSource = [
     slice('const BILLET_STATUS_LABELS = Object.freeze({', '\nfunction renderBillets()'),
     slice('function escapeICalendarText(', '\nfunction exportItineraryCalendar('),
