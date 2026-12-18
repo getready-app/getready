@@ -3818,7 +3818,8 @@ button[aria-busy="true"]::after {
 }
 :is(.modal, .app-dialog, .auth-gate, #firebase-account-panel, .budget-filter-select, .billet-status-filter, .billet-sort-filter,
     .currency-tool, .budget-currency-setting, .budget-people-add-row, .notebook-map-card, .prep-day-add-row)
-    :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus { outline: none; border-color: var(--ep-accent); box-shadow: var(--ep-ring); }
+    /* Mêmes :not() que la règle précédente : moins précise, elle perdait et le champ actif n'avait aucun contour (T15). */
+    :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]), select, textarea):focus { outline: none; border-color: var(--ep-accent); box-shadow: var(--ep-ring); }
 :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--ep-danger) !important; box-shadow: 0 0 0 4px var(--ep-danger-soft) !important; }
 :is(input, select, textarea):disabled { opacity: .55; cursor: not-allowed; }
 ::placeholder { color: var(--ep-ink-3); opacity: 1; }
@@ -4380,7 +4381,15 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 .auth-gate-eyebrow { display: none; }
 #auth-gate-title { margin: 16px 0 6px; font-size: 27px; letter-spacing: -.03em; }
 .auth-gate .auth-gate-benefits { margin: 14px 0 6px; }
-.auth-gate .cloud-auth-form { gap: 8px; margin-top: 16px; }
+/* Le formulaire (ajouté par js/firebase-sync.js) et le message partagent la même colonne : order place le message
+   juste sous le bouton principal (T15), et il reste affiché quand le formulaire est masqué. */
+#auth-gate-form-slot { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.auth-gate .cloud-auth-form:not([hidden]) { display: contents; }
+.auth-gate #cloud-auth-form.auth-view-transition > * { animation: auth-form-change .24s ease both; }
+@media (prefers-reduced-motion: reduce) { .auth-gate #cloud-auth-form.auth-view-transition > * { animation: none; } }
+.auth-gate-status { order: 21; margin: 2px 0 0; scroll-margin-block: 16px; }
+.auth-gate-status[data-state="error"] { color: var(--ep-danger); font-weight: 600; }
+.auth-gate :is(#cloud-auth-email, #cloud-auth-password) { scroll-margin-block: 16px; }
 .auth-gate .cloud-auth-form label { color: var(--ep-ink-2); font-size: 13px; font-weight: 600; }
 .auth-gate :is(#cloud-auth-email, #cloud-auth-password) {
     padding-left: 44px;

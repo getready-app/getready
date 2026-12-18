@@ -5,6 +5,25 @@
 
 ---
 
+## 18/12/2026 (soir, fin) — T15 corrigé : erreurs de connexion visibles
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T15** : sur l'écran de connexion, le message s'affiche juste sous le bouton principal (rouge pour une erreur) et il est amené à l'écran. Le focus va dans le champ à corriger. Valable pour « Se connecter », « Créer un compte », « Mot de passe oublié ? » et la panne de Firebase.
+- **`js/firebase-sync.js`** : affichage seulement (`setStatus`, `showAuthError`, `authErrorField`). Les appels à Firebase, les règles et la configuration n'ont pas changé.
+- **Contour du champ actif** : une règle plus précise l'annulait sur l'écran de connexion, dans le compte et dans quelques champs du budget et du carnet ; rétabli dans `css/epure.css`.
+- **Vérification** : `npm test` 517 sur 517, dont 10 nouveaux ; émulateur 81 sur 81 dans les deux modes ; Chrome invisible à 320, 375 et 1280 px, clair ou sombre, données fictives. Pas de vrai téléphone (clavier ouvert non testé).
+- **Versions** : `app.css?v=35`, service worker `v178` (`app.js` inchangé).
+- **Progression demandée par Mohamed** : 3 grandes étapes sur 12 de la phase 1, et 8 défauts corrigés sur 100 en phase 1 (dont 8 importants sur 32).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T16 (les retours de « Créer un lien », « Copier le lien » et « Retirer » s'écrivent hors de l'écran), puis T17 à T24.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 18/12/2026 (soir, suite) — T14 corrigé : mode sombre lisible
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

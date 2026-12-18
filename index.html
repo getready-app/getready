@@ -18,7 +18,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=34">
+    <link rel="stylesheet" href="css/app.css?v=35">
 </head>
 <body>
 
@@ -39,14 +39,15 @@
                 <li><span class="auth-benefit-icon is-lavender" aria-hidden="true"><i class="fa-solid fa-user-group"></i></span>Un séjour partagé avec celles et ceux qui partent avec toi</li>
             </ul>
             <div id="auth-gate-loading" class="auth-gate-loading">Préparation de la connexion sécurisée…</div>
-            <div id="auth-gate-form-slot"></div>
+            <div id="auth-gate-form-slot">
+                <p class="auth-gate-status" id="auth-gate-status" role="status" aria-live="polite"></p>
+            </div>
             <p class="auth-gate-or"><span>ou</span></p>
             <a class="auth-demo-link" href="?demo=japon">
                 <span class="auth-demo-icon" aria-hidden="true"><i class="fa-solid fa-compass"></i></span>
                 <span><strong>Découvrir GetReady sans créer de compte</strong><small>Explorer la simulation d’un printemps au Japon : Osaka, Kyoto et Tokyo. Budget indicatif, aucune réservation effectuée.</small></span>
                 <i class="fa-solid fa-arrow-right auth-demo-arrow" aria-hidden="true"></i>
             </a>
-            <p class="auth-gate-status" id="auth-gate-status" role="status" aria-live="polite"></p>
             </div>
         </div>
     </section>
