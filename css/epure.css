@@ -2021,6 +2021,29 @@ body.reduce-motion * { transition: none; animation: none; }
 .budget-settlement-list .budget-settlement-row:first-child { border-top: 0; }
 .budget-settlement-row span { color: var(--ep-ink-2); }
 .budget-settlement-balanced { padding: 10px 0; color: var(--ep-success); font-size: 14px; font-weight: 600; }
+.budget-advance-row strong { text-align: right; }
+
+/* Budget sans taux de change (T3) : « Total partiel » sous Prévu / Dépensé / Restant,
+   et « Remboursements à recalculer » dans la carte des avances. Une <div> et pas un <p> :
+   en mode sombre, l'ancien CSS force la couleur des <p> de la page (!important). */
+.budget-rate-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    color: var(--ep-warning-ink);
+    background: var(--ep-warning-soft);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.budget-rate-note[hidden] { display: none; }
+.budget-rate-note i { flex: none; margin-top: 2px; }
+.budget-split .budget-rate-note { margin-top: 6px; }
+/* La page Budget est réordonnée (section 20) : la note reste juste après le résumé. */
+#page-budget > .content-container > .budget-rate-note { order: 2; }
 
 /* Liste des dépenses : liste groupée façon iOS */
 #expenses-list {

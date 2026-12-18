@@ -4214,6 +4214,10 @@ function updateBudgetUI() {
     const minorUnits = currencyMinorUnits(baseCurrency);
     let visibleExpenseCount = 0;
     const totalsByCategory = {};
+    // Dépenses qu'on ne sait pas convertir (taux indisponible) : on les compte pour le dire, au lieu
+    // d'afficher un total ou un remboursement faux comme s'il était sûr (T3).
+    const unconvertedCurrencies = [];
+    const unconvertedSplit = { advances: new Map(), currencies: [] };
 
     appData.budget.forEach(exp => {
         const amount = Number(exp.amount ?? exp.eur) || 0;
@@ -4224,6 +4228,9 @@ function updateBudgetUI() {
             total += converted;
             const categoryKey = budgetCategoryTiles[exp.categorie] ? exp.categorie : 'Autre';
             totalsByCategory[categoryKey] = (totalsByCategory[categoryKey] || 0) + converted;
+        } else {
+            unconvertedCurrencies.push(currency);
+            if (exp.paid) addUnconvertedAdvance(exp, amount, currency, unconvertedSplit);
         }
         if (exp.paid && converted !== null) {
             paid += converted;
@@ -4275,8 +4282,13 @@ function updateBudgetUI() {
     if (plannedElement) plannedElement.innerText = formatCurrency(total, baseCurrency);
     document.getElementById('budget-total-paid').innerText = formatCurrency(paid, baseCurrency);
     document.getElementById('budget-total-remaining').innerText = formatCurrency(total - paid, baseCurrency);
+    const rateNote = document.getElementById('budget-rate-note');
+    if (rateNote) {
+        rateNote.hidden = unconvertedCurrencies.length === 0;
+        rateNote.innerHTML = rateNote.hidden ? '' : `<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>Total partiel : ${esc(describeUnconvertedExpenses(unconvertedCurrencies, 'comptée'))}.</span>`;
+    }
     populateCurrencySelectors();
-    renderBudgetSplit(paidByPerson, calculateBudgetSettlements(paidByPerson, sharedByPerson, appData.budgetPeople, baseCurrency));
+    renderBudgetSplit(paidByPerson, calculateBudgetSettlements(paidByPerson, sharedByPerson, appData.budgetPeople, baseCurrency), unconvertedSplit);
     renderBudgetPeopleManageList();
     renderBudgetPeoplePicker();
     renderDashboardSummary();
@@ -4544,33 +4556,89 @@ function calculateBudgetSettlements(paidByPerson, sharedByPerson, people, curren
 
 // Répartit les dépenses réglées entre tous les participants et simplifie
 // les remboursements en un nombre réduit de virements.
-function renderBudgetSplit(paidByPerson, settlements) {
+// Avances qu'on ne sait pas convertir (unconverted, voir addUnconvertedAdvance) : elles restent
+// affichées dans leur devise d'origine, et les remboursements sont « à recalculer » au lieu
+// d'un faux virement (T3).
+function renderBudgetSplit(paidByPerson, settlements, unconverted = { advances: new Map(), currencies: [] }) {
     const card = document.getElementById('budget-split-card');
-    const names = Object.keys(paidByPerson);
+    const names = [...new Set([...Object.keys(paidByPerson), ...unconverted.advances.keys()])];
     const currency = appData.budgetCurrency || 'EUR';
     if (names.length === 0) {
         card.innerHTML = '';
         return;
     }
 
-    const rowsHtml = names.map(name =>
-        `<div class="budget-advance-row">
+    const rowsHtml = names.map(name => {
+        const amounts = Object.prototype.hasOwnProperty.call(paidByPerson, name) ? [formatCurrency(paidByPerson[name], currency)] : [];
+        unconverted.advances.get(name)?.forEach((amount, code) => amounts.push(formatCurrency(amount, code)));
+        return `<div class="budget-advance-row">
             <span>${esc(name)}</span>
-            <strong>${formatCurrency(paidByPerson[name], currency)}</strong>
-        </div>`
-    ).join('');
+            <strong>${esc(amounts.join(' + '))}</strong>
+        </div>`;
+    }).join('');
 
     const transferHtml = settlements.length
         ? settlements.map(settlement => `<div class="budget-settlement-row"><span>${esc(settlement.from)} rembourse ${esc(settlement.to)}</span><strong>${formatCurrency(settlement.amount, currency)}</strong></div>`).join('')
         : `<div class="budget-settlement-balanced">Comptes équilibrés 👌</div>`;
+    const settlementHtml = unconverted.currencies.length
+        ? `<div class="budget-rate-note"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>Remboursements à recalculer : ${esc(describeUnconvertedExpenses(unconverted.currencies, 'convertie', 'payée'))}.</span></div>`
+        : `<div class="budget-settlement-list" role="group" aria-label="Remboursements entre participants">${transferHtml}</div>`;
 
     card.innerHTML = `
         <div class="card budget-split">
             <div class="section-title">Avances payées</div>
             ${rowsHtml}
-            <div class="budget-settlement-list" role="group" aria-label="Remboursements entre participants">${transferHtml}</div>
+            ${settlementHtml}
         </div>
     `;
+}
+
+// Dépense payée dans une devise qu'on ne sait pas convertir : si elle compte dans les remboursements
+// (payeurs et bénéficiaires connus), on note sa devise et la part avancée par chaque payeur, dans la
+// devise d'origine. Map plutôt qu'objet : un prénom ne peut pas toucher au prototype.
+function addUnconvertedAdvance(expense, amount, currency, split) {
+    const people = appData.budgetPeople;
+    const payers = [...new Set((expense.payeurs || []).filter(name => people.includes(name)))];
+    if (!payers.length || !getBudgetBeneficiaries(expense, people).length) return;
+    split.currencies.push(currency);
+    const units = currencyMinorUnits(currency);
+    Object.entries(allocateBudgetMinorUnits(Math.round(amount * units), payers)).forEach(([name, part]) => {
+        if (!split.advances.has(name)) split.advances.set(name, new Map());
+        const byCurrency = split.advances.get(name);
+        byCurrency.set(currency, (byCurrency.get(currency) || 0) + part / units);
+    });
+}
+
+// « 3 dépenses en $CA ne sont pas comptées (taux indisponible) », « 2 dépenses payées en $CA… ».
+// currencies : une devise par dépense ; qualifier : mot accordé ajouté après « dépense » (facultatif).
+function describeUnconvertedExpenses(currencies, participle, qualifier = '') {
+    const count = currencies.length;
+    const plural = count > 1 ? 's' : '';
+    const symbols = [...new Set([...new Set(currencies)].map(budgetCurrencySymbol))];
+    const list = symbols.length > 1 ? `${symbols.slice(0, -1).join(', ')} et ${symbols[symbols.length - 1]}` : symbols[0];
+    const verb = count > 1 ? `ne sont pas ${participle}s` : `n’est pas ${participle}`;
+    return `${count} dépense${plural}${qualifier ? ` ${qualifier}${plural}` : ''} en ${list} ${verb} (taux indisponible${symbols.length > 1 ? 's' : ''})`;
+}
+
+// Symbole d'une devise comme on l'écrit en français ($CA, £GB, €) ; le code tel quel si la devise est inconnue.
+function budgetCurrencySymbol(code) {
+    try {
+        return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: code }).formatToParts(0).find(part => part.type === 'currency')?.value || String(code);
+    } catch {
+        return String(code);
+    }
+}
+
+// Valeur « eur » enregistrée avec une dépense. L'affichage ne s'en sert pas : il reconvertit « amount »
+// avec les taux du moment, donc tout redevient juste dès que les taux reviennent. Seules des données
+// très anciennes, sans « amount », la lisent (version en ligne : « exp.amount ?? exp.eur »).
+// Sans taux : la conversion déjà enregistrée est gardée si le montant et la devise n'ont pas changé ;
+// sinon null (inconnu), plus jamais un faux 0 (T3).
+function budgetExpenseEur(amount, currency, previous) {
+    const converted = convertCurrency(amount, currency, 'EUR');
+    if (converted !== null) return converted;
+    const unchanged = Boolean(previous) && previous.amount === amount && previous.currency === currency;
+    return unchanged && Number.isFinite(previous.eur) && (previous.eur !== 0 || amount === 0) ? previous.eur : null;
 }
 
 const budgetCategoryTiles = {
@@ -4653,10 +4721,11 @@ function saveBudget() {
     if (editId) {
         const exp = appData.budget.find(e => e.id === parseInt(editId));
         if (exp) {
+            const eur = budgetExpenseEur(amount, currency, exp);
             exp.nom = nom;
             exp.amount = amount;
             exp.currency = currency;
-            exp.eur = convertCurrency(amount, currency, 'EUR') ?? (currency === 'EUR' ? amount : 0);
+            exp.eur = eur;
             exp.categorie = categorie;
             exp.payeurs = payeurs;
             exp.beneficiaires = beneficiaires;
@@ -4665,7 +4734,7 @@ function saveBudget() {
             exp.paid = paid;
         }
     } else {
-        appData.budget.push({ id: Date.now(), nom, amount, currency, eur: convertCurrency(amount, currency, 'EUR') ?? (currency === 'EUR' ? amount : 0), categorie, payeurs, beneficiaires, parts, methode, paid });
+        appData.budget.push({ id: Date.now(), nom, amount, currency, eur: budgetExpenseEur(amount, currency), categorie, payeurs, beneficiaires, parts, methode, paid });
     }
     saveToLocalStorage();
     updateBudgetUI();

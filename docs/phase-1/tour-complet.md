@@ -45,7 +45,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Passer par deleteWithUndo('Retiré : …', ['budgetPeople', 'budget'], …) pour que « Annuler » restaure tout. Ajouter un test qui retire puis annule.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v5-budget.mjs (« PB1 avant », « PB1 après retrait », « PB1 après re-ajout ») ; sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-preparatifs-budget/fonctions-budget.mjs (remboursements « Nora rembourse Léa 119,19 € » devenus « Sami rembourse Léa 6,89 € · léa rembourse Léa 6,89 € »).
 
-### [ ] T3 — Sans taux de change, le total et les remboursements sont faux, sans avertissement
+### [x] T3 — Sans taux de change, le total et les remboursements sont faux, sans avertissement
+
+- **Corrigé le 18/12/2026** : sans taux, le budget affiche « Total partiel : 3 dépenses en $CA ne sont pas comptées (taux indisponible). », la carte des avances montre les montants non convertis dans leur devise (« Nora 910,00 $CA ») et remplace les faux virements par « Remboursements à recalculer », une dépense enregistrée sans taux garde son ancienne conversion ou reçoit eur: null au lieu de 0 (la version en ligne ne lit eur que si amount manque), et avec les taux rien ne change (tests/budget-rates.test.mjs).
 
 - **Écran :** Budget (taux de change indisponibles) · **sorte :** fonction · **phase :** 1 · **tailles :** 375x812, 1280x800
 - **Pour le voir :** Bloquer open.er-api.com (navigateur neuf, sans cache des taux), puis Léa > Montréal > Budget.
