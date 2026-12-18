@@ -175,8 +175,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Dans epure.css, styler ces blocs avec les jetons --ep-* (fond, bordure, encre), textes des membres à 13-15 px ; vérifier chaque bloc en clair et en sombre (capture et mesure de contraste).
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v2-sombre.mjs ; `captures/regroupement__v2-choix-375-sombre.png` ; `captures/regroupement__v2-membres-375-sombre.png` ; `captures/regroupement__v2-vol-detail-375-sombre.png` ; `captures/regroupement__v2-gerer-vide-375-sombre.png`.
 
-### [ ] T15 — Message d'erreur de connexion affiché tout en bas, loin du bouton et souvent hors de l'écran ; focus perdu
+### [x] T15 — Message d'erreur de connexion affiché tout en bas, loin du bouton et souvent hors de l'écran ; focus perdu
 
+- **Corrigé le 18/12/2026** : le message est juste sous le bouton principal, en rouge si c'est une erreur, amené à l'écran ; le focus va dans le champ à corriger (adresse ou mot de passe), relié au message par `aria-describedby`. Même place pour les 3 modes et pour la panne de Firebase. Contour violet du champ actif rétabli (une règle CSS plus précise l'annulait). Affichage seulement : les appels à Firebase n'ont pas changé (tests/connexion-message.test.mjs).
 - **Écran :** Écran de connexion (3 modes, panne du SDK) · **sorte :** design · **phase :** 1 · **tailles :** 320x640, 375x812, 1280x800
 - **Pour le voir :** Se connecter avec lea@exemple.test et un mauvais mot de passe (clic sur « Se connecter » ou Entrée).
 - **Constaté :** « Adresse e-mail ou mot de passe incorrect. » s'affiche sous le lien de la démo, en bas de la carte : hors de l'écran dès que la page n'est pas défilée juste comme il faut (1118/812 px chez le testeur). Après le clic, le focus passe sur BODY. Même chose pour « Firebase est indisponible… ». Revérifié : bouton centré à l'écran, message à 767 px pour un écran de 812 (dernière ligne visible), bouton finissant à 460 px, focus BODY.

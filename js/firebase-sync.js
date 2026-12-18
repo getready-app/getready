@@ -170,14 +170,33 @@ function createAccountPanel() {
     });
 }
 
-function setStatus(message, state = '') {
+// fieldId : champ de l'écran de connexion à corriger (T15) ; il reprend le focus, perdu quand le bouton est désactivé.
+function setStatus(message, state = '', fieldId = '') {
     const status = document.getElementById('cloud-sync-status');
     if (status) {
         status.textContent = message;
         status.dataset.state = state;
     }
     const gateStatus = document.getElementById('auth-gate-status');
-    if (gateStatus) gateStatus.textContent = message;
+    if (gateStatus) {
+        gateStatus.textContent = message;
+        gateStatus.dataset.state = state;
+        showAuthError(gateStatus, state === 'error' ? fieldId : '', state === 'error');
+    }
+}
+
+// Affichage seulement : le message d'erreur est amené à l'écran et relié au champ concerné.
+function showAuthError(gateStatus, fieldId, isError) {
+    for (const id of ['cloud-auth-email', 'cloud-auth-password']) {
+        const input = document.getElementById(id);
+        if (id === fieldId) input?.setAttribute('aria-describedby', 'auth-gate-status');
+        else input?.removeAttribute('aria-describedby');
+    }
+    if (!isError || document.getElementById('auth-gate')?.hidden) return;
+    const field = fieldId ? document.getElementById(fieldId) : null;
+    field?.focus({ preventScroll: true });
+    field?.scrollIntoView?.({ block: 'nearest' });
+    gateStatus.scrollIntoView?.({ block: 'nearest' });
 }
 
 function setSyncStatus(message, state = '') {
@@ -463,6 +482,12 @@ function friendlyAuthError(error) {
     return messages[error?.code] || 'Une erreur est survenue. Vérifie les paramètres Firebase et réessaie.';
 }
 
+// Champ à corriger après un refus : l'adresse, sinon le mot de passe (masqué en mode « mot de passe oublié »).
+function authErrorField(error) {
+    const emailErrors = ['auth/email-already-in-use', 'auth/invalid-email', 'auth/user-not-found'];
+    return mode === 'reset' || emailErrors.includes(error?.code) ? 'cloud-auth-email' : 'cloud-auth-password';
+}
+
 async function handleAuthSubmit(event) {
     event.preventDefault();
     if (!authSdk || !auth) return setStatus('Firebase n’est pas joignable pour le moment.', 'error');
@@ -483,7 +508,7 @@ async function handleAuthSubmit(event) {
         }
         document.getElementById('cloud-auth-password').value = '';
     } catch (error) {
-        setStatus(friendlyAuthError(error), 'error');
+        setStatus(friendlyAuthError(error), 'error', authErrorField(error));
     } finally {
         if (button) button.disabled = false;
     }
@@ -503,7 +528,7 @@ async function resetPassword() {
         await authSdk.sendPasswordResetEmail(auth, email);
         setStatus('Si un compte GetReady utilise cette adresse, un lien de réinitialisation vient d’être envoyé.', 'success');
     } catch (error) {
-        setStatus(friendlyAuthError(error), 'error');
+        setStatus(friendlyAuthError(error), 'error', authErrorField(error));
     } finally {
         if (button) { button.disabled = false; button.textContent = 'Envoyer le lien'; }
     }

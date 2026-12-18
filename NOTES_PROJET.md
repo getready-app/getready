@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 18/12/2026 (T14 corrigé).
+> Dernière mise à jour : 18/12/2026 (T15 corrigé).
 
 ---
 
@@ -64,10 +64,11 @@
 - **Défauts de données corrigés** (18/12) : T2 (retirer un participant avec « Annuler »), T3 (budget sans taux de change), T5 (dates et heures illisibles refusées), T6 (nouvelles dates d'une étape ou du séjour), T7 (séjour sans dates). Un agent par défaut, relecture par 2 agents, 7 reprises ; « Annuler » ne peut plus écrire dans un autre séjour. 472 tests ; `app.js?v=135`, `app.css?v=32`, service worker `v175`.
 - **Champs obligatoires (T4)** (18/12) : « Enregistrer » montre chaque champ manquant, dans toutes les fenêtres (`reportFieldErrors` dans `js/app.js`, à réutiliser pour tout nouveau formulaire). 495 tests ; `app.js?v=136`, `app.css?v=33`, service worker `v176`.
 - **Mode sombre lisible (T14)** (18/12) : plus de couleurs en dur dans ces blocs, seulement les jetons `--ep-*` (règle pour tout nouveau style) ; contraste mesuré sur toutes les pages, clair et sombre. 507 tests ; `app.js?v=137`, `app.css?v=34`, service worker `v177`.
+- **Erreurs de connexion visibles (T15)** (18/12) : message juste sous le bouton, focus dans le champ à corriger. Dans `js/firebase-sync.js`, seul l'affichage a changé. 517 tests, émulateur 81 sur 81 ; `app.css?v=35`, service worker `v178`.
 
 ### En cours
 
-- **Corriger les défauts du tour complet** (étape 6) : liste à cocher dans `docs/phase-1/tour-complet.md` (106 défauts : 1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2). 113 défauts depuis le 18/12 (T107 à T113 vus pendant les corrections). **Faits : T2 à T7, T14.** Suite : l'accessibilité (T15 à T24, dont T18), puis le reste des importants de phase 1.
+- **Corriger les défauts du tour complet** (étape 6) : liste à cocher dans `docs/phase-1/tour-complet.md` (106 défauts : 1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2). 113 défauts depuis le 18/12 (T107 à T113 vus pendant les corrections). **Faits : T2 à T7, T14, T15.** Suite : l'accessibilité (T16 à T24, dont T18), puis le reste des importants de phase 1.
 
 ### À faire — phase 1 (dans l'ordre)
 
@@ -107,7 +108,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** `css/app.css` importe les autres CSS sans `?v=`. Après une modification du CSS, le navigateur peut garder l'ancienne version, même après avoir vidé le service worker. Pour vérifier, ouvrir l'autre adresse (http://127.0.0.1:8000 au lieu de http://localhost:8000) ou un autre port.
-- Tests : `npm test` (507 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (81 tests chacun, Java 21 requis).
+- Tests : `npm test` (517 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (81 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -225,6 +226,7 @@
 - **18/12/2026 (suite)** — Défauts de données T2, T3, T5, T6, T7 corrigés (un agent par défaut, relecture adverse, 7 reprises, vérifiés par moi dans le navigateur) ; garde-fou contre « Annuler » dans le mauvais séjour ; 472 tests ; versions montées ; T107 à T111 ajoutés à la liste.
 - **18/12/2026 (soir)** — T4 corrigé : message sous chaque champ obligatoire manquant ; une date de séjour incomplète n'efface plus les dates ; 495 tests ; T112 et T113 ajoutés.
 - **18/12/2026 (soir, suite)** — T14 corrigé : blocs illisibles en mode sombre et textes trop pâles en mode clair ; contrastes mesurés dans le navigateur ; 507 tests.
+- **18/12/2026 (soir, fin)** — T15 corrigé : message d'erreur de connexion sous le bouton, focus dans le champ ; 517 tests, émulateur 81/81.
 
 ## 9. En attente de Mohamed
 
