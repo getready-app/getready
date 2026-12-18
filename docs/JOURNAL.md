@@ -5,6 +5,23 @@
 
 ---
 
+## 18/12/2026 (soir, suite) — T14 corrigé : mode sombre lisible
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T14** : choix de version (Réglages > Compte), membres (Partager), détail d'un vol et « Gérer l'itinéraire » vide gardaient des couleurs claires de l'ancien CSS en mode sombre. Ils utilisent maintenant les jetons `--ep-*` (dernière section de `css/epure.css`).
+- **Trouvés par la mesure, corrigés en même temps** : bouton « Fermer » de Gérer l'itinéraire resté blanc ; textes trop pâles en mode clair (listes vides, heures des trajets, lien du billet, « Payé », compteur des préparatifs, « Aller au contenu »).
+- **Vérification** : mesure du contraste de tous les textes affichés dans un Chrome invisible (5 pages, réglages, carnet, 13 fenêtres ; 375 et 1280 px ; clair et sombre). Avant : 8 textes sous le seuil en sombre, 7 à 8 en clair (sans compter le titre de l'accueil, posé sur une photo). Après : 0. Les textes sur photo ou dégradé ne sont pas mesurés. `npm test` 507 sur 507, dont 12 nouveaux (`tests/contrastes.test.mjs`). Pas de vrai téléphone, pas d'axe.
+- **Versions** : `app.js?v=137`, `app.css?v=34`, service worker `v177`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T15 (message d'erreur de connexion loin du bouton, focus perdu), puis T16 à T24.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 18/12/2026 (soir) — T4 corrigé : « Enregistrer » dit quel champ manque
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
