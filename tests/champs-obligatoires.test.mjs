@@ -137,7 +137,7 @@ function setup(values = {}) {
         saveToLocalStorage() { calls.saved += 1; }, closeModal(id) { calls.closed.push(id); },
         getBudgetShareWeights: () => ({}), budgetExpenseEur: amount => amount, getBilletStatus: () => 'confirme',
         selectedPayeurs: [], selectedBeneficiaires: [], selectedShareParts: {}, itineraryDaysOutsideTrip: () => null, showMessage: noop,
-        shouldReduceMotion: () => true, bestItineraryDay: prog => prog.jours[0] || ''
+        describeFocus: () => null, shouldReduceMotion: () => true, bestItineraryDay: prog => prog.jours[0] || ''
     };
     for (const name of ['updateCountdown', 'renderProgramme', 'renderDashboardSummary', 'renderChecklist', 'renderVols', 'applyAppearancePreferences', 'renderTransports', 'renderItineraryEditor', 'renderDestinationDayBar', 'focusSelectedItineraryDay', 'updateBudgetUI', 'renderBillets', 'renderInfos', 'buildChecklistSelector']) context[name] = noop;
     vm.createContext(context);

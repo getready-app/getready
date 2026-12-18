@@ -323,6 +323,7 @@ test('les cartes Mes séjours ouvrent le contexte via le sélecteur Firebase exi
     const select = { options, value: '', dispatchEvent(event) { if (event.type === 'change') changeEvents += 1; } };
     vm.runInNewContext(`${appSource.slice(start, end)}\nopenDashboardTrip('owner', 'trip-2');`, {
         document: { getElementById(id) { return id === 'cloud-trip-select' ? select : null; } },
+        regionHeading: () => null,
         Event: class { constructor(type) { this.type = type; } }
     });
     assert.equal(select.value, '["owner","trip-2"]');

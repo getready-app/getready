@@ -268,8 +268,16 @@ function setAuthGate(state, user = null) {
     if (state === 'open') {
         gate.hidden = true;
         document.documentElement.classList.remove('auth-required');
+        if (focusAppAfterLogin) {
+            const heading = document.querySelector('.page.active h1');
+            focusHeading(heading);
+            // Page encore en attente du séjour (inert) : le focus viendra à la fin de l'attente.
+            if (heading && document.activeElement !== heading) focusAfterTripScreen = true;
+        }
+        focusAppAfterLogin = false;
         return;
     }
+    const reopened = gate.hidden;
     gate.hidden = false;
     document.documentElement.classList.add('auth-required');
     if (loading) loading.hidden = state !== 'loading';
@@ -277,6 +285,20 @@ function setAuthGate(state, user = null) {
     if (title) title.textContent = 'Bon voyage avec GetReady';
     if (description) description.textContent = 'Connecte-toi pour retrouver tes séjours, du premier plan jusqu’au retour.';
     if (email) email.textContent = user?.email || '';
+    // Déconnexion : l'écran se rouvre en haut, focus sur son titre (T18, T49).
+    if (reopened && state === 'login') {
+        gate.scrollTop = 0;
+        focusHeading(title);
+    }
+}
+
+// Affichage seulement : l'écran qui avait le focus vient de disparaître.
+let focusAppAfterLogin = false;
+let focusAfterTripScreen = false;
+function focusHeading(heading) {
+    if (!heading) return;
+    heading.setAttribute('tabindex', '-1');
+    heading.focus({ preventScroll: true });
 }
 
 function isDemoPreviewUrl(href) {
@@ -549,6 +571,7 @@ async function handleAuthSubmit(event) {
     const button = document.getElementById('cloud-auth-submit');
     if (button) button.disabled = true;
     setStatus(mode === 'signup' ? 'Création du compte…' : 'Connexion…');
+    focusAppAfterLogin = true;
     try {
         if (mode === 'signup') {
             await authSdk.createUserWithEmailAndPassword(auth, email, password);
@@ -560,6 +583,7 @@ async function handleAuthSubmit(event) {
         }
         document.getElementById('cloud-auth-password').value = '';
     } catch (error) {
+        focusAppAfterLogin = false;
         setStatus(friendlyAuthError(error), 'error', authErrorField(error));
     } finally {
         if (button) button.disabled = false;
@@ -1078,6 +1102,8 @@ async function changeActiveTrip(event) {
     const user = activeUser;
     const selected = parseTripSelection(event.target.value);
     if (!selected || (selected.ownerUid === activeOwnerUid && selected.tripId === activeTripId)) return;
+    // La carte touchée sur l'accueil disparaît : si le focus est perdu, il ira sur le titre une fois le séjour affiché.
+    focusAfterTripScreen = Boolean(document.activeElement && document.activeElement !== document.body);
     localStorage.setItem(`getready_active_trip_${user.uid}`, tripSelectionValue(selected));
     publishDashboardTrips(dashboardAccessibleTrips, selected.ownerUid, selected.tripId, dashboardMembershipsComplete);
     forceCloudLoadForOwner = null;
@@ -1410,9 +1436,19 @@ const TRIP_SCREEN_LABELS = {
 // à aucun séjour. Il est atténué, annoncé comme occupé et rendu inerte : aucune saisie ne peut s'y perdre.
 function setTripScreenState(state) {
     const waiting = state !== null;
+    let focusInTripPage = false;
     for (const id of TRIP_PAGE_IDS) {
         const page = document.getElementById(id);
-        if (page) page.inert = waiting;
+        if (!page) continue;
+        // inert retire le focus de la page : on le rendra à la fin de l'attente (T18).
+        if (document.activeElement && page.contains?.(document.activeElement)) focusInTripPage = true;
+        page.inert = waiting;
+    }
+    if (waiting && focusInTripPage) focusAfterTripScreen = true;
+    if (!waiting && focusAfterTripScreen) {
+        focusAfterTripScreen = false;
+        // Attente très courte : l'ancien élément a encore le focus, mais il montrait le séjour d'avant.
+        if (focusInTripPage || !document.activeElement || document.activeElement === document.body) focusHeading(document.querySelector('.page.active h1'));
     }
     (document.querySelectorAll?.('.app-topbar-add, .app-topbar-edit') || []).forEach(button => { button.inert = waiting; });
     const main = document.getElementById('main-content');
