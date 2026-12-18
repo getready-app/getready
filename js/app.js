@@ -229,7 +229,7 @@ function showFieldError(input, message) {
     error.className = 'field-error';
     error.setAttribute('role', 'alert');
     error.textContent = message;
-    (input.closest('.picker-pair') || input).after(error);
+    (input.closest('.picker-pair') || input.closest('.budget-amount-row') || input).after(error);
     error.id = `${input.id}-error`;
     const describedBy = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
     input.setAttribute('aria-describedby', [...describedBy, error.id].join(' '));
@@ -246,22 +246,56 @@ function clearFieldError(input) {
     else input.removeAttribute('aria-describedby');
 }
 
+// --- Champ obligatoire vide (T4) ---
+// « Enregistrer » ne s'arrête plus en silence. entries : [champ, message] dans l'ordre de la fenêtre, message vide
+// si le champ est bon. Tous les messages sont affichés, le focus va sur le premier champ à corriger.
+function reportFieldErrors(entries) {
+    entries.forEach(([input, message]) => (message ? showFieldError(input, message) : clearFieldError(input)));
+    const first = entries.find(([, message]) => message);
+    first?.[0]?.focus();
+    return Boolean(first);
+}
+
+// Dès que la personne corrige le champ, son message disparaît. Seulement les messages de showFieldError :
+// js/dialogs.js gère celui de ses propres fenêtres.
+function clearFieldErrorOnEdit(input) {
+    if (!input?.id) return;
+    if (document.getElementById(`${input.id}-error`)?.classList.contains('field-error')) clearFieldError(input);
+    // Départ et retour du séjour se vérifient ensemble : corriger l'un efface aussi le message de l'autre.
+    if (input.id === 'edit-trip-start') clearFieldError(document.getElementById('edit-trip-end'));
+    if (input.id === 'edit-trip-end') clearFieldError(document.getElementById('edit-trip-start'));
+}
+
+// Champs remplis par l'appli (recherche de vol, e-mail analysé) : aucun événement de saisie n'efface leur message.
+function clearFilledFieldErrors(root) {
+    root?.querySelectorAll?.('[aria-invalid="true"]').forEach(input => {
+        if (String(input.value || '').trim()) clearFieldError(input);
+    });
+}
+
 // --- Dates et heures de l'itinéraire (T5) ---
 // Une date ou une heure que l'appli ne sait pas lire n'est plus enregistrée telle quelle
 // (journée « abc », activité à « demain ») : message sous le champ, rien n'est enregistré.
-// Un champ vide est laissé aux autres vérifications. Une valeur déjà enregistrée et non
+// Un champ vide reçoit le message missingMessage (T4). Une valeur déjà enregistrée et non
 // modifiée est gardée telle quelle, même illisible : on ne touche pas aux anciennes données.
 const ITINERARY_DATE_ERROR = 'Date non reconnue : écris 24/01 ou 24 janv.';
 const ITINERARY_TIME_ERROR = 'Heure non reconnue : écris 14:30';
 const ITINERARY_RANGE_ERROR = 'La fin est avant le début.';
 
-function checkItineraryField(input, kind, storedValue = null) {
-    clearFieldError(input);
+function itineraryFieldError(input, kind, missingMessage, storedValue = null) {
     const value = String(input?.value || '').trim();
-    if (!value || (storedValue !== null && storedValue !== undefined && value === String(storedValue).trim())) return true;
-    if (kind === 'time' ? timeToPickerValue(value) : parsePickerDate(value)) return true;
-    showFieldError(input, kind === 'time' ? ITINERARY_TIME_ERROR : ITINERARY_DATE_ERROR);
-    return false;
+    if (!value) return missingMessage;
+    if (storedValue !== null && storedValue !== undefined && value === String(storedValue).trim()) return '';
+    if (kind === 'time' ? timeToPickerValue(value) : parsePickerDate(value)) return '';
+    return kind === 'time' ? ITINERARY_TIME_ERROR : ITINERARY_DATE_ERROR;
+}
+
+// Formulaires d'activité (Gérer l'itinéraire et page) : l'heure et le nom sont obligatoires.
+function reportActivityErrors(timeInput, nameInput, storedTime = null) {
+    return reportFieldErrors([
+        [timeInput, itineraryFieldError(timeInput, 'time', 'Indique l’heure, par exemple 14:30.', storedTime)],
+        [nameInput, nameInput?.value.trim() ? '' : 'Indique le nom de l’activité.']
+    ]);
 }
 
 function tripYear() {
@@ -2342,29 +2376,43 @@ function openEditTripModal() {
 
 function saveTripDates() {
     if (!requireEditor()) return;
-    const title = document.getElementById('edit-trip-title').value;
-    const start = document.getElementById('edit-trip-start').value;
-    const end = document.getElementById('edit-trip-end').value;
+    const titleInput = document.getElementById('edit-trip-title');
+    const startInput = document.getElementById('edit-trip-start');
+    const endInput = document.getElementById('edit-trip-end');
+    const title = titleInput.value.trim();
+    const start = startInput.value;
+    const end = endInput.value;
     const tripType = document.getElementById('edit-trip-type').value;
     const tripGroup = document.getElementById('edit-trip-group').value;
 
-    if (title && ((!start && !end) || (start && end && start <= end))) {
-        const datesChanged = start !== (appData.tripStart || '') || end !== (appData.tripEnd || '');
-        appData.tripTitle = title;
-        appData.tripStart = start;
-        appData.tripEnd = end;
-        appData.tripType = tripType;
-        appData.tripGroup = tripGroup;
-        saveToLocalStorage();
-        updateCountdown();
-        // Les dates du séjour changent la lecture des journées (année, repères « hors des dates ») : on redessine.
-        if (datesChanged) renderProgramme();
-        renderDashboardSummary();
-        closeModal('modal-edit-trip');
-        // T6 : rien n'est déplacé ; on dit quelles journées tombent hors des nouvelles dates.
-        const outside = datesChanged ? itineraryDaysOutsideTrip() : null;
-        if (outside?.days) showMessageAfterModal(itineraryTripOutsideMessage(outside));
-    }
+    // Une date commencée puis laissée incomplète a une valeur vide (badInput) : sans message, elle effacerait les dates.
+    let startError = '', endError = '';
+    if (startInput.validity?.badInput) startError = 'Complète cette date, ou efface-la.';
+    else if (!start && end) startError = 'Indique aussi la date de départ.';
+    if (endInput.validity?.badInput) endError = 'Complète cette date, ou efface-la.';
+    else if (start && !end) endError = 'Indique aussi la date de retour.';
+    else if (start && end && start > end) endError = 'Le retour est avant le départ.';
+    if (reportFieldErrors([
+        [titleInput, title ? '' : 'Indique le nom du séjour.'],
+        [startInput, startError],
+        [endInput, endError]
+    ])) return;
+
+    const datesChanged = start !== (appData.tripStart || '') || end !== (appData.tripEnd || '');
+    appData.tripTitle = title;
+    appData.tripStart = start;
+    appData.tripEnd = end;
+    appData.tripType = tripType;
+    appData.tripGroup = tripGroup;
+    saveToLocalStorage();
+    updateCountdown();
+    // Les dates du séjour changent la lecture des journées (année, repères « hors des dates ») : on redessine.
+    if (datesChanged) renderProgramme();
+    renderDashboardSummary();
+    closeModal('modal-edit-trip');
+    // T6 : rien n'est déplacé ; on dit quelles journées tombent hors des nouvelles dates.
+    const outside = datesChanged ? itineraryDaysOutsideTrip() : null;
+    if (outside?.days) showMessageAfterModal(itineraryTripOutsideMessage(outside));
 }
 
 function closeModal(modalId) {
@@ -2414,7 +2462,10 @@ function saveChecklist() {
     if (!requireEditor()) return;
     const scope = document.getElementById('check-scope').value;
     const texte = document.getElementById('check-text').value.trim();
-    if (!texte) return;
+    if (!texte) {
+        reportFieldErrors([[document.getElementById('check-text'), 'Indique le nom de l’élément.']]);
+        return;
+    }
     if (scope === 'voyage') {
         const cat = document.getElementById('check-cat').value;
         appData.checklist.push({ id: Date.now(), categorie: cat, texte: texte, checked: false });
@@ -2444,6 +2495,8 @@ function openModal(modalId) {
     }
     const modal = document.getElementById(modalId);
     if (!modal) return;
+    // Fenêtre fermée avec un message puis rouverte : on repart sans erreur.
+    modal.querySelectorAll('[aria-invalid="true"]').forEach(clearFieldError);
     window.clearTimeout(modal.closeTimer);
     modal.closeTimer = null;
     modal.returnFocusElement = document.activeElement;
@@ -2901,6 +2954,7 @@ function selectFlightLookupResult(index) {
     put('vol-status-updated', flight.lastUpdatedUtc ? new Date(flight.lastUpdatedUtc).toLocaleString('fr-FR') : '');
     put('vol-data-quality', (flight.quality || []).map(value => ({ Basic: 'Horaires programmés', Live: 'Informations en direct', Approximate: 'Estimations' }[value] || value)).join(' · '));
     syncPickerControls(document.getElementById('modal-vol'));
+    clearFilledFieldErrors(document.getElementById('modal-vol'));
     setFlightLookupFeedback('Vol ajouté au formulaire. Vérifie les horaires et les aéroports avant de l’enregistrer.', 'success');
 }
 
@@ -2945,7 +2999,14 @@ function saveVol() {
         ticketLink: document.getElementById('vol-ticket-link').value
     };
 
-    if (!volData.date || !volData.dep || !volData.arr) return;
+    if (!volData.date || !volData.dep.trim() || !volData.arr.trim()) {
+        reportFieldErrors([
+            [document.getElementById('vol-date'), volData.date ? '' : 'Indique la date du vol.'],
+            [document.getElementById('vol-dep'), volData.dep.trim() ? '' : 'Indique le code de l’aéroport de départ, par exemple CDG.'],
+            [document.getElementById('vol-arr'), volData.arr.trim() ? '' : 'Indique le code de l’aéroport d’arrivée, par exemple LIS.']
+        ]);
+        return;
+    }
 
     if (index !== "") {
         appData.vols[parseInt(index)] = volData;
@@ -3123,6 +3184,7 @@ function parseVolPasteText() {
         missing.push('date');
     }
 
+    clearFilledFieldErrors(document.getElementById('modal-vol'));
     feedback.innerHTML = `✅ Trouvé automatiquement : ${found.length ? esc(found.join(', ')) : 'rien'}.` +
         (missing.length ? `<br>⚠️ À vérifier/compléter à la main : ${esc(missing.join(', '))}.` : '<br>Relis quand même les champs avant d\'enregistrer.');
 }
@@ -3347,7 +3409,14 @@ function saveTransport() {
     const seat = document.getElementById('transport-siege').value.trim();
     const notes = document.getElementById('transport-notes').value.trim();
 
-    if (!date || !depStation || !arrStation) return;
+    if (!date || !depStation || !arrStation) {
+        reportFieldErrors([
+            [document.getElementById('transport-date'), date ? '' : 'Indique la date du trajet.'],
+            [document.getElementById('transport-dep-gare'), depStation ? '' : 'Indique le lieu de départ.'],
+            [document.getElementById('transport-arr-gare'), arrStation ? '' : 'Indique le lieu d’arrivée.']
+        ]);
+        return;
+    }
 
     if (!appData.transports) appData.transports = [];
 
@@ -3582,7 +3651,7 @@ function renderItineraryEditor() {
     content.innerHTML = `
         <section class="itinerary-editor-section"><div class="itinerary-editor-section-heading"><h4>Étapes du voyage</h4><button type="button" class="itinerary-editor-add" ${actionAttrs('openAddProgrammeFromEditor')}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter une étape</button></div><div class="itinerary-editor-destination-list">${destinationsHtml}</div></section>
         <section class="itinerary-editor-section"><div class="itinerary-editor-section-heading"><h4>Journées à ${esc(selectedProgramme.ville)}</h4></div><div class="itinerary-editor-day-list">${daysHtml}</div><div class="itinerary-editor-add-row">${datePickerPairHtml(`managed-new-day-${selectedProgramme.id}`, '', 'Ajouter une date')}<button type="button" ${actionAttrs('addManagedDay', [selectedProgramme.id])}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter</button></div></section>
-        <section class="itinerary-editor-section"><div class="itinerary-editor-section-heading"><h4>${selectedDate ? `Activités du ${esc(selectedDate)}` : 'Activités'}</h4></div><div class="itinerary-editor-activity-list">${activitiesHtml}</div>${selectedDate ? `<div class="itinerary-editor-add-activity">${timePickerPairHtml(`managed-activity-time-${activitySuffix}`, '', 'Heure')}<input type="text" id="managed-activity-name-${activitySuffix}" placeholder="Nom de l’activité" aria-label="Nom de l’activité"><input type="text" id="managed-activity-link-${activitySuffix}" placeholder="Lien Maps (facultatif)" aria-label="Lien Maps facultatif"><button type="button" ${actionAttrs('addManagedActivity', [selectedProgramme.id, selectedDate])}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter l’activité</button></div>` : ''}</section>
+        <section class="itinerary-editor-section"><div class="itinerary-editor-section-heading"><h4>${selectedDate ? `Activités du ${esc(selectedDate)}` : 'Activités'}</h4></div><div class="itinerary-editor-activity-list">${activitiesHtml}</div>${selectedDate ? `<div class="field-required-note">Heure et nom obligatoires</div><div class="itinerary-editor-add-activity">${timePickerPairHtml(`managed-activity-time-${activitySuffix}`, '', 'Heure', true)}<input type="text" id="managed-activity-name-${activitySuffix}" placeholder="Nom de l’activité" aria-label="Nom de l’activité" aria-required="true"><input type="text" id="managed-activity-link-${activitySuffix}" placeholder="Lien Maps (facultatif)" aria-label="Lien Maps facultatif"><button type="button" ${actionAttrs('addManagedActivity', [selectedProgramme.id, selectedDate])}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter l’activité</button></div>` : ''}</section>
     `;
     syncPickerControls(content);
 }
@@ -3624,10 +3693,7 @@ function deleteManagedDestination(progId) {
 function addManagedDay(progId) {
     if (!requireEditor()) return;
     const input = document.getElementById(`managed-new-day-${progId}`);
-    if (!checkItineraryField(input, 'date')) {
-        input.focus();
-        return;
-    }
+    if (reportFieldErrors([[input, itineraryFieldError(input, 'date', 'Indique une date, par exemple 24/01.')]])) return;
     const date = dateToStoredValue(input?.value || '');
     const destination = (appData.programme || []).find(item => item.id === progId);
     if (!destination || !date) return;
@@ -3660,12 +3726,10 @@ function addManagedActivity(progId, date) {
     if (!requireEditor()) return;
     const suffix = `${progId}_${safeId(date)}`;
     const timeInput = document.getElementById(`managed-activity-time-${suffix}`);
-    if (!checkItineraryField(timeInput, 'time')) {
-        timeInput.focus();
-        return;
-    }
+    const nameInput = document.getElementById(`managed-activity-name-${suffix}`);
+    if (reportActivityErrors(timeInput, nameInput)) return;
     const heure = timeInput?.value.trim();
-    const texte = document.getElementById(`managed-activity-name-${suffix}`)?.value.trim();
+    const texte = nameInput?.value.trim();
     const lien = document.getElementById(`managed-activity-link-${suffix}`)?.value.trim() || '';
     const destination = (appData.programme || []).find(item => item.id === progId);
     if (!destination || !heure || !texte) return;
@@ -3710,10 +3774,7 @@ function addDayToDestination(progId) {
     if (!requireEditor()) return;
     const input = document.getElementById('new-day-date-' + progId);
     if (!input) return;
-    if (!checkItineraryField(input, 'date')) {
-        input.focus();
-        return;
-    }
+    if (reportFieldErrors([[input, itineraryFieldError(input, 'date', 'Indique une date, par exemple 24/01.')]])) return;
     const date = dateToStoredValue(input.value);
     if (!date) return;
     const prog = appData.programme.find(p => p.id === progId);
@@ -3775,10 +3836,7 @@ function saveEditDay(progId, oldDate) {
     const idSuffix = progId + '_' + safeId(oldDate);
     const input = document.getElementById('edit-day-date-' + idSuffix);
     if (!input) return;
-    if (!checkItineraryField(input, 'date', oldDate)) {
-        input.focus();
-        return;
-    }
+    if (reportFieldErrors([[input, itineraryFieldError(input, 'date', 'Indique une date, par exemple 24/01.', oldDate)]])) return;
     const newDate = dateToStoredValue(input.value);
     if (!newDate) return;
     const prog = appData.programme.find(p => p.id === progId);
@@ -3803,12 +3861,10 @@ function addInlineDayActivite(progId, date) {
     if (!requireEditor()) return;
     const idSuffix = progId + '_' + safeId(date);
     const timeInput = document.getElementById('inline-act-heure-' + idSuffix);
-    if (!checkItineraryField(timeInput, 'time')) {
-        timeInput.focus();
-        return;
-    }
+    const nameInput = document.getElementById('inline-act-texte-' + idSuffix);
+    if (reportActivityErrors(timeInput, nameInput)) return;
     const heure = timeInput.value.trim();
-    const texte = document.getElementById('inline-act-texte-' + idSuffix).value.trim();
+    const texte = nameInput.value.trim();
     const lien = document.getElementById('inline-act-lien-' + idSuffix).value.trim();
     if (!heure || !texte) return;
     const prog = appData.programme.find(p => p.id === progId);
@@ -3848,12 +3904,10 @@ function saveEditActivite(progId, activiteId) {
     const prog = appData.programme.find(p => p.id === progId);
     const act = (prog?.activites || []).find(a => a.id === activiteId);
     const timeInput = document.getElementById('edit-act-heure-' + activiteId);
-    if (!checkItineraryField(timeInput, 'time', act?.heure)) {
-        timeInput.focus();
-        return;
-    }
+    const nameInput = document.getElementById('edit-act-texte-' + activiteId);
+    if (reportActivityErrors(timeInput, nameInput, act?.heure)) return;
     const heure = timeInput.value.trim();
-    const texte = document.getElementById('edit-act-texte-' + activiteId).value.trim();
+    const texte = nameInput.value.trim();
     const lien = document.getElementById('edit-act-lien-' + activiteId).value.trim();
     if (!heure || !texte) return;
     if (!prog || !act) return;
@@ -3928,8 +3982,9 @@ function renderDestinationDayBar(progId) {
             if (editingActivite === activity.id) {
                 activitiesHtml += `
                     <div class="itinerary-activity-edit">
-                        ${timePickerPairHtml(`edit-act-heure-${activity.id}`, activity.heure, 'Heure')}
-                        <input type="text" id="edit-act-texte-${activity.id}" value="${esc(activity.texte)}" placeholder="Activité">
+                        <div class="field-required-note">Heure et nom obligatoires</div>
+                        ${timePickerPairHtml(`edit-act-heure-${activity.id}`, activity.heure, 'Heure', true)}
+                        <input type="text" id="edit-act-texte-${activity.id}" value="${esc(activity.texte)}" placeholder="Nom de l’activité" aria-label="Nom de l’activité" aria-required="true">
                         <input type="text" id="edit-act-lien-${activity.id}" value="${esc(activity.lien || '')}" placeholder="Lien Maps ou coordonnées">
                         <div class="itinerary-edit-actions">
                             <button ${actionAttrs('saveEditActivite', [progId, activity.id])}>Enregistrer</button>
@@ -4926,7 +4981,13 @@ function saveBudget() {
     const parts = getBudgetShareWeights({ parts: selectedShareParts }, beneficiaires);
     const methode = document.getElementById('bud-methode').value;
     const paid = document.getElementById('bud-paid').checked;
-    if (!nom || isNaN(amount) || amount < 0) return;
+    if (!nom || isNaN(amount) || amount < 0) {
+        reportFieldErrors([
+            [document.getElementById('bud-name'), nom ? '' : 'Indique le nom de la dépense.'],
+            [document.getElementById('bud-amount'), isNaN(amount) ? 'Indique un montant.' : amount < 0 ? 'Le montant ne peut pas être négatif.' : '']
+        ]);
+        return;
+    }
 
     if (editId) {
         const exp = appData.budget.find(e => e.id === parseInt(editId));
@@ -5489,7 +5550,10 @@ function saveBillet() {
     const reference = document.getElementById('billet-reference').value.trim();
     const lien = document.getElementById('billet-lien').value.trim();
     const notes = document.getElementById('billet-notes').value.trim();
-    if (!nom) return;
+    if (!nom) {
+        reportFieldErrors([[document.getElementById('billet-nom'), 'Indique le lieu ou l’activité.']]);
+        return;
+    }
     if (!appData.billets) appData.billets = [];
 
     if (editId) {
@@ -5519,7 +5583,10 @@ function saveInfo() {
     const editId = document.getElementById('info-edit-id').value;
     const titre = document.getElementById('info-title').value.trim();
     const desc = document.getElementById('info-desc').value.trim();
-    if (!titre) return;
+    if (!titre) {
+        reportFieldErrors([[document.getElementById('info-title'), 'Indique un titre.']]);
+        return;
+    }
 
     if (editId) {
         const info = appData.infos.find(i => i.id === parseInt(editId));
@@ -5754,19 +5821,21 @@ function showMessageAfterModal(options) {
 async function saveProgramme() {
     if (!requireEditor()) return;
     const editId = document.getElementById('prog-edit-id').value;
-    const ville = document.getElementById('prog-ville').value;
-    const hotel = document.getElementById('prog-hotel').value;
+    const villeInput = document.getElementById('prog-ville');
+    const hotelInput = document.getElementById('prog-hotel');
+    const ville = villeInput.value.trim();
+    const hotel = hotelInput.value.trim();
     const startInput = document.getElementById('prog-date-start');
     const endInput = document.getElementById('prog-date-end');
-    // Dates illisibles ou fin avant le début (T5) : message sous le champ, rien n'est enregistré.
+    // Champ vide (T4), dates illisibles ou fin avant le début (T5) : message sous le champ, rien n'est enregistré.
     // En modification, une date déjà enregistrée et non modifiée est gardée telle quelle.
     const saved = editId ? appData.programme.find(p => p.id === parseInt(editId)) : null;
-    const startOk = checkItineraryField(startInput, 'date', saved?.dateStart);
-    const endOk = checkItineraryField(endInput, 'date', saved?.dateEnd);
-    if (!startOk || !endOk) {
-        (startOk ? endInput : startInput).focus();
-        return;
-    }
+    if (reportFieldErrors([
+        [villeInput, ville ? '' : 'Indique la destination ou le lieu.'],
+        [hotelInput, hotel ? '' : 'Indique l’hébergement ou une adresse.'],
+        [startInput, itineraryFieldError(startInput, 'date', 'Indique la date de début.', saved?.dateStart)],
+        [endInput, itineraryFieldError(endInput, 'date', 'Indique la date de fin.', saved?.dateEnd)]
+    ])) return;
     const datesChanged = !saved || startInput.value.trim() !== String(saved.dateStart ?? '').trim() || endInput.value.trim() !== String(saved.dateEnd ?? '').trim();
     if (datesChanged && itineraryEndBeforeStart(startInput.value, endInput.value)) {
         showFieldError(endInput, ITINERARY_RANGE_ERROR);
@@ -5905,10 +5974,10 @@ function datePickerPairHtml(id, value = '', placeholder = 'Ex. : 16 avr.') {
     </div>`;
 }
 
-function timePickerPairHtml(id, value = '', placeholder = '09:15') {
+function timePickerPairHtml(id, value = '', placeholder = '09:15', required = false) {
     const pickerId = `${id}-picker`;
     return `<div class="picker-pair time-picker-pair compact">
-        <input type="text" id="${esc(id)}" value="${esc(value)}" placeholder="${esc(placeholder)}" aria-label="Saisir une heure" data-action="syncTimeText" data-action-event="input" data-action-target data-time-picker="${esc(pickerId)}">
+        <input type="text" id="${esc(id)}" value="${esc(value)}" placeholder="${esc(placeholder)}" aria-label="Saisir une heure"${required ? ' aria-required="true"' : ''} data-action="syncTimeText" data-action-event="input" data-action-target data-time-picker="${esc(pickerId)}">
         <label class="picker-companion"><span>Choisir</span><input type="time" id="${esc(pickerId)}" data-action="syncTimePicker" data-action-event="change" data-action-target data-time-text="${esc(id)}" aria-label="Choisir une heure"></label>
     </div>`;
 }
@@ -6178,6 +6247,10 @@ function dispatchAction(event, control) {
     if (control.hasAttribute('data-action-event-object')) args.push(event);
     if (control.hasAttribute('data-action-prevent-default')) event.preventDefault();
     handler(...args);
+}
+
+for (const eventType of ['input', 'change']) {
+    document.addEventListener(eventType, event => clearFieldErrorOnEdit(event.target));
 }
 
 for (const eventType of ['click', 'change', 'input', 'keydown']) {

@@ -2902,7 +2902,15 @@ body.reduce-motion * { transition: none; animation: none; }
     :is(.itinerary-editor-add-row, .itinerary-day-edit) > .field-error { order: 1; }
     /* Heure et nom de l'activité côte à côte : le message passe juste en dessous. */
     .itinerary-editor-add-activity > .field-error { grid-row: 2; }
+    /* Les deux à la fois (T4) : chacun sous son champ, sinon ils se superposent. */
+    .itinerary-editor-add-activity > .field-error:has(~ .field-error) { grid-column: 1; }
+    .itinerary-editor-add-activity > .field-error ~ .field-error { grid-column: 2; }
 }
+/* « (obligatoire) » dans l'étiquette (T4). Le champ porte aria-required : le lecteur d'écran ne le lit qu'une fois. */
+.field-required { font-weight: 400; }
+.field-required-note { flex: 1 1 100%; grid-column: 1 / -1; margin: 10px 0 6px; color: var(--ep-ink-2); font-size: 13px; }
+.itinerary-activity-edit > .field-required-note { margin: 0; }
+.itinerary-activity-edit > input { flex: 1 1 220px; }
 
 /* Téléphone : la fenêtre devient une feuille qui monte du bas */
 @media (max-width: 600px) {

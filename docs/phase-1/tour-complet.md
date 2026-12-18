@@ -57,8 +57,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Compter les dépenses non converties et l'afficher dans le résumé et la carte des avances ; enregistrer eur: null plutôt que 0. Ajouter un test avec des taux absents.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v6-carnet-partage.mjs (« PB2 sans taux … Nora rembourse Léa390,00 € … state=error ») ; `captures/regroupement__v6-montreal-sans-taux-375.png` ; `captures/zone-preparatifs-budget__mtl-sans-taux-375.png` ; sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-preparatifs-budget/sans-taux.mjs (Taxi stocké {currency:CAD, eur:0}).
 
-### [ ] T4 — « Enregistrer » ne fait rien quand un champ obligatoire manque, sans aucun message ni champ signalé
+### [x] T4 — « Enregistrer » ne fait rien quand un champ obligatoire manque, sans aucun message ni champ signalé
 
+- **Corrigé le 18/12/2026** : dans toutes les fenêtres citées, un message sous chaque champ manquant (`reportFieldErrors` dans `js/app.js`, sur la base de `showFieldError` de T5), focus sur le premier, message effacé dès la correction et à la réouverture ; « (obligatoire) » dans les étiquettes et `aria-required`. Une date de séjour laissée incomplète ne vide plus les dates (tests/champs-obligatoires.test.mjs).
 - **Écran :** Fenêtres Modifier le séjour, Ajouter une destination, Gérer l'itinéraire (date, activité), modification d'activité sur la page, Préparatif, Dépense, Billet, Vol, Transport, Info utile · **sorte :** fonction · **phase :** 1 · **tailles :** 320x640, 375x812, 768x1024, 1280x800, 1920x1080
 - **Pour le voir :** Ouvrir chaque fenêtre et appuyer sur Enregistrer (ou Ajouter, Valider le vol) avec le champ obligatoire vide : nom du séjour vidé (ou retour avant départ, ou une seule date), étape avec seulement « Dinan », activité sans heure, préparatif sans nom, dépense sans nom ou sans montant, billet sans nom, vol sans date ni codes, trajet sans date, info sans titre.
 - **Constaté :** La fenêtre reste ouverte, rien n'est enregistré, aucun message, aucun aria-invalid ni role=alert, le focus reste sur le bouton. Rien n'indique non plus quels champs sont obligatoires (l'hébergement d'une étape et l'heure d'une activité le sont sans le dire). Revérifié : Modifier le séjour nom vide (ouverte, 0 alerte, focus « Enregistrer »), étape « Dinan » seule (3 → 3 étapes, 0 alerte), activité sans heure (3 → 3), préparatif vide et dépense vide (ouvertes, 0 alerte), billet vide (2 → 2, 0 alerte).
@@ -1099,9 +1100,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Comparer avec les membres chargés avant de créer l'invitation. À confirmer à l'émulateur.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-partage-sync/s3-invitation.mjs (« deja membre yanis »).
 
-## Vus pendant les corrections du 18/12 (5, mineurs, phase 1)
+## Vus pendant les corrections du 18/12 (7, mineurs, phase 1)
 
-Les agents qui ont corrigé T2 à T7 les ont vus en vérifiant, sans les corriger (hors de leur défaut). Ils ne viennent pas du tour : les recherches dans la liste ci-dessus ne les ont pas trouvés.
+Vus en vérifiant T2 à T7, sans être corrigés (hors du défaut en cours). Ils ne viennent pas du tour : les recherches dans la liste ci-dessus ne les ont pas trouvés.
 
 ### [ ] T107 — Une activité à « 9h » s'affiche après « 17:30 »
 
@@ -1129,6 +1130,17 @@ Les agents qui ont corrigé T2 à T7 les ont vus en vérifiant, sans les corrige
 - **Écran :** Budget · **sorte :** fonction · **phase :** 1
 - **Constaté :** si la connexion revient, « Remboursements à recalculer » reste affiché jusqu'au prochain chargement (vu pendant T3).
 - **Correction proposée :** redemander les taux au retour de la connexion (`js/currency.js`), avec T77.
+
+### [ ] T112 — La fenêtre « Ajouter un vol » déborde de 3 px en largeur sur ordinateur
+
+- **Écran :** fenêtre Vol · **sorte :** design · **phase :** 1 · **tailles :** 1280x800
+- **Constaté :** la barre de boutons (`.modal-buttons`) dépasse de 3 px ; mesuré aussi avant T4.
+
+### [ ] T113 — Les ajouts rapides vides ne disent rien
+
+- **Écran :** Préparatifs d'une étape, Budget > Qui participe ? · **sorte :** fonction · **phase :** 1
+- **Constaté :** « Ajouter » avec le champ vide ne fait rien ; un prénom déjà présent est effacé sans message (lu dans le code : `addJourCheckItemGlobal`, `addBudgetPerson`).
+- **Correction proposée :** réutiliser `reportFieldErrors`.
 
 ## Ce qui marche bien (vérifié pendant le tour)
 

@@ -5,6 +5,24 @@
 
 ---
 
+## 18/12/2026 (soir) — T4 corrigé : « Enregistrer » dit quel champ manque
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T4** : séjour, destination, journée, activité (fenêtre et page), préparatif, dépense, vol, trajet, billet, info. Message rouge sous chaque champ manquant, focus sur le premier, rien d'enregistré. Le message part dès qu'on corrige, quand la recherche de vol remplit le champ, ou quand on rouvre la fenêtre. « (obligatoire) » dans les étiquettes ; « Date de début / de fin » d'une étape devient « Début / Fin » (une seule ligne sur téléphone).
+- **Perte de données évitée** : dans « Modifier le séjour », une date laissée incomplète était lue comme vide et pouvait effacer les dates du séjour.
+- **Fonctions communes** (`js/app.js`) : `reportFieldErrors`, `clearFieldErrorOnEdit`, `clearFilledFieldErrors`, `itineraryFieldError` (remplace `checkItineraryField` de T5).
+- **Vérification** : `npm test` 495 sur 495, dont 23 nouveaux (22 échouent sur l'ancien code) ; les 11 formulaires essayés dans un Chrome invisible à 320, 375 et 1280 px, clair ou sombre, données fictives, aucune erreur JavaScript. Pas de relecture par agents, pas de test à l'émulateur (`js/firebase-sync.js` pas touché).
+- **Versions** : `app.js?v=136`, `app.css?v=33`, service worker `v176`. T112 et T113 ajoutés à la liste.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** accessibilité T14 à T24, en commençant par T14 (blocs illisibles en mode sombre) et T18 (focus, « Annuler » du bandeau au clavier).
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 18/12/2026 (suite) — Défauts de données corrigés : T2, T3, T5, T6, T7
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). 7 commits locaux (`22c9d18` à `826b345`, puis versions et notes), rien d'envoyé.
