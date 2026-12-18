@@ -60,6 +60,9 @@ function show(request) {
     const p = build();
     const { kind } = request;
     const cancelValue = kind === 'confirm' ? false : kind === 'text' ? null : undefined;
+    // Réponse pour Échap et un toucher sur le fond : comme « Annuler », sauf si l'appel donne dismissValue (quand
+    // « Annuler » est un vrai choix, par exemple « Garder les journées », Échap veut dire « revenir en arrière »).
+    const dismissValue = 'dismissValue' in request ? request.dismissValue : cancelValue;
 
     p.title.textContent = request.title || '';
     p.message.textContent = request.message || '';
@@ -121,10 +124,10 @@ function show(request) {
         }
         return finish(value || null);
     }, { signal });
-    // Échap (événement « cancel » du <dialog>) : même effet qu'« Annuler ».
+    // Échap (événement « cancel » du <dialog>) : même effet qu'« Annuler » (ou dismissValue si l'appel le donne).
     p.dialog.addEventListener('cancel', event => {
         event.preventDefault();
-        finish(cancelValue);
+        finish(dismissValue);
     }, { signal });
     // Toucher le fond, en dehors de la carte : annuler (la carte remplit toute la fenêtre). Seulement si l'appui a
     // commencé sur le fond : un glisser depuis la carte (sélection du texte du champ) envoie aussi un clic au <dialog>.
@@ -132,7 +135,7 @@ function show(request) {
     let pressedOnBackdrop = false;
     p.dialog.addEventListener('pointerdown', event => { pressedOnBackdrop = event.target === p.dialog; }, { signal });
     p.dialog.addEventListener('click', event => {
-        if (event.target === p.dialog && pressedOnBackdrop && event.detail <= 1) finish(cancelValue);
+        if (event.target === p.dialog && pressedOnBackdrop && event.detail <= 1) finish(dismissValue);
     }, { signal });
 
     try {
@@ -165,7 +168,8 @@ function open(kind, options = {}) {
     });
 }
 
-// Question oui / non. Résout true (confirmer) ou false (annuler, Échap, fond).
+// Question oui / non. Résout true (confirmer) ou false (annuler, Échap, fond). Option dismissValue : valeur rendue
+// pour Échap et le fond seulement (par défaut false, comme « Annuler »).
 export function askConfirm(options) { return open('confirm', options); }
 // Question avec un champ texte. Résout le texte saisi, sans espaces autour, ou null (annuler).
 export function askText(options) { return open('text', options); }

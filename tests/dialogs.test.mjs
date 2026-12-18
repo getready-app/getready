@@ -120,6 +120,32 @@ test('« Annuler », Échap et un toucher sur le fond répondent non ; un touche
     }
 });
 
+// Option dismissValue (reprise après relecture, interface-R1) : quand « Annuler » est un vrai choix (« Garder les
+// journées »), Échap et le fond doivent pouvoir dire « revenir en arrière » sans choisir. Sans l'option : inchangé.
+test('dismissValue : Échap et le fond répondent cette valeur, « Annuler » répond toujours non, « Confirmer » oui', async () => {
+    for (const [close, expected] of [['echap', null], ['fond', null], ['annuler', false], ['confirmer', true]]) {
+        const d = loadDialogs();
+        const answer = d.api.askConfirm({ title: 'Décaler aussi les 2 journées ?', confirmLabel: 'Décaler', cancelLabel: 'Garder les journées', dismissValue: null });
+        if (close === 'echap') assert.equal(d.dialog().dispatch('cancel').defaultPrevented, true);
+        if (close === 'fond') {
+            d.dialog().dispatch('pointerdown', d.dialog());
+            d.dialog().dispatch('click', d.dialog(), { detail: 1 });
+        }
+        if (close === 'annuler') d.part('app-dialog-cancel').dispatch('click');
+        if (close === 'confirmer') d.part('app-dialog-card').dispatch('submit');
+        assert.equal(await answer, expected, close);
+        assert.equal(d.dialog().open, false, close);
+    }
+    // La question suivante, sans l'option, répond de nouveau non à Échap.
+    const d = loadDialogs();
+    const first = d.api.askConfirm({ title: 'Avec', dismissValue: 'retour' });
+    d.dialog().dispatch('cancel');
+    assert.equal(await first, 'retour');
+    const second = d.api.askConfirm({ title: 'Sans' });
+    d.dialog().dispatch('cancel');
+    assert.equal(await second, false);
+});
+
 test('action qui efface : bouton rouge et focus sur « Annuler », pour qu’un Entrée par réflexe n’efface rien', async () => {
     const d = loadDialogs();
     const answer = d.api.askConfirm({ title: 'Retirer cette personne ?', confirmLabel: 'Retirer', danger: true });

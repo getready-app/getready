@@ -2,6 +2,8 @@
 // « Annuler » de 7 s. « Annuler » remet le prénom, les payeurs, les bénéficiaires et les parts de toutes
 // les dépenses ; le bandeau dit combien de dépenses sont touchées ; le focus ne retombe pas sur la page.
 // Garde-fou de toutes les annulations : si un autre séjour est affiché pendant les 7 s, « Annuler » ne remet rien.
+// Mais une version du même séjour reçue d'un autre appareil ne supprime plus « Annuler » si elle ne touche pas
+// aux parties à remettre (reprise après relecture, donnees-R1).
 // Les fonctions sont découpées dans js/app.js par leur texte et tournent dans vm avec un faux DOM minimal.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -35,8 +37,9 @@ function montrealBudget() {
     };
 }
 
-// Faux DOM : le bandeau, la liste des prénoms et l'élément qui a le focus.
-function makeApp(appData = montrealBudget()) {
+// Faux DOM : le bandeau, la liste des prénoms et l'élément qui a le focus. tripSelect : le sélecteur
+// « Séjour ouvert » des Réglages (js/firebase-sync.js), absent en démo.
+function makeApp(appData = montrealBudget(), { tripSelect = null } = {}) {
     const body = { tagName: 'BODY' };
     const doc = { body, activeElement: body };
     const message = { textContent: '' };
@@ -46,7 +49,7 @@ function makeApp(appData = montrealBudget()) {
         tagName: 'DIV',
         focus(options) { doc.activeElement = list; list.focusOptions = options; }
     };
-    doc.getElementById = id => ({ 'undo-toast': toast, 'budget-people-list': list }[id] || null);
+    doc.getElementById = id => ({ 'undo-toast': toast, 'budget-people-list': list, 'cloud-trip-select': tripSelect }[id] || null);
     const calls = { saves: 0, renders: 0, countdowns: 0 };
     const context = vm.createContext({
         appData,
@@ -182,4 +185,103 @@ test('un index qui ne correspond à personne ne touche à rien', () => {
     assert.deepEqual(app.data(), before);
     assert.equal(app.toast.hidden, true);
     assert.equal(app.calls.saves, 0);
+});
+
+// --- Reprise après relecture (donnees-R1) ---
+// Le garde-fou ci-dessus comparait seulement l'objet appData. Or applyRemoteData (js/firebase-sync.js) remplace
+// appData par un nouvel objet à chaque version reçue d'un autre appareil ou d'un autre onglet, même pour le même
+// séjour : le bandeau disparaissait et la suppression devenait définitive dès que quelqu'un enregistrait autre chose.
+
+// Valeur du sélecteur « Séjour ouvert » pour Montréal (même forme que tripSelectionValue de firebase-sync.js).
+const MONTREAL_MARK = JSON.stringify(['uid-lea-fictif', 'hiver-montreal']);
+const BRETAGNE_MARK = JSON.stringify(['uid-lea-fictif', 'bretagne']);
+
+function montrealTrip() {
+    return {
+        tripTitle: 'Hiver à Montréal (fictif)',
+        checklist: [{ id: 1, texte: 'Passeport (fictif)', fait: true }, { id: 2, texte: 'Gants', fait: false }],
+        ...montrealBudget()
+    };
+}
+
+// Ce que fait applyRemoteData quand une version arrive : un nouvel objet, et Firestore renvoie les champs dans
+// son propre ordre (ici : à l'envers).
+function receivedCopy(data, change = () => {}) {
+    const reorder = value => Array.isArray(value) ? value.map(reorder)
+        : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).reverse().map(([key, item]) => [key, reorder(item)]))
+            : value;
+    const copy = reorder(JSON.parse(JSON.stringify(data)));
+    change(copy);
+    return copy;
+}
+
+// Léa supprime « Billet de hockey (fictif) » (comme deleteItem('budget', 32804)).
+const deleteHockey = `deleteWithUndo('Supprimé : « Billet de hockey (fictif) »', ['budget'], () => { appData.budget = appData.budget.filter(exp => exp.id !== 32804); }, () => updateBudgetUI())`;
+const expenseIds = data => Array.from(data.budget, exp => exp.id);
+
+test('version du même séjour reçue pendant les 7 s (autre appareil, autre onglet) : « Annuler » remet la dépense et garde la modification de l’autre', () => {
+    const app = makeApp(montrealTrip(), { tripSelect: { value: MONTREAL_MARK } });
+    app.run(deleteHockey);
+    assert.deepEqual(expenseIds(app.context.appData), [32801, 32802, 32803, 32806]);
+    // 0,7 s plus tard, l'autre onglet décoche « Passeport » : applyRemoteData remplace appData, puis refreshAllUI.
+    app.context.appData = receivedCopy(app.context.appData, copy => { copy.checklist[0].fait = false; });
+    app.run('hideStaleUndoToast()');
+    assert.equal(app.toast.hidden, false, 'même séjour, budget inchangé : « Annuler » reste proposé');
+
+    app.run('undoLastDelete()');
+    const data = app.context.appData;
+    assert.deepEqual(expenseIds(data), [32801, 32802, 32803, 32804, 32806], 'la dépense revient');
+    assert.deepEqual(JSON.parse(JSON.stringify(data.budget)), montrealBudget().budget);
+    assert.equal(data.checklist[0].fait, false, 'la coche de l’autre onglet est gardée');
+    assert.equal(app.toast.hidden, true);
+    assert.equal(app.calls.saves, 2, 'la suppression puis l’annulation sont enregistrées');
+});
+
+test('« Annuler » ne remet rien si l’autre appareil a touché au budget ou au nom, ou si un autre séjour est ouvert', () => {
+    const cases = {
+        'budget modifié ailleurs': app => { app.context.appData = receivedCopy(app.context.appData, copy => { copy.budget[0].amount = 800; }); },
+        'nom du séjour changé': app => { app.context.appData = receivedCopy(app.context.appData, copy => { copy.tripTitle = 'Montréal en famille (fictif)'; }); },
+        // Même contenu, mais l'onglet a ouvert un autre séjour (la valeur du sélecteur a changé).
+        'autre séjour ouvert': app => { app.select.value = BRETAGNE_MARK; app.context.appData = receivedCopy(app.context.appData); }
+    };
+    for (const [name, change] of Object.entries(cases)) {
+        // a) Le bandeau disparaît au nouvel affichage (refreshAllUI).
+        let select = { value: MONTREAL_MARK };
+        let app = makeApp(montrealTrip(), { tripSelect: select });
+        app.select = select;
+        app.run(deleteHockey);
+        change(app);
+        app.run('hideStaleUndoToast()');
+        assert.equal(app.toast.hidden, true, `${name} : bandeau retiré`);
+
+        // b) Et « Annuler » lui-même refuse, même si le bandeau était encore là.
+        select = { value: MONTREAL_MARK };
+        app = makeApp(montrealTrip(), { tripSelect: select });
+        app.select = select;
+        app.run(deleteHockey);
+        change(app);
+        const before = JSON.parse(JSON.stringify(app.context.appData));
+        app.run('undoLastDelete()');
+        assert.deepEqual(JSON.parse(JSON.stringify(app.context.appData)), before, `${name} : rien n’est remis`);
+        assert.equal(app.calls.saves, 1, `${name} : rien n’est enregistré par « Annuler »`);
+        assert.equal(app.toast.hidden, true);
+    }
+});
+
+test('sans sélecteur de séjour (démo) : seul le même objet compte, comme avant', () => {
+    const app = makeApp(montrealTrip());
+    app.run(deleteHockey);
+    app.context.appData = receivedCopy(app.context.appData, copy => { copy.checklist[0].fait = false; });
+    app.run('undoLastDelete()');
+    assert.deepEqual(expenseIds(app.context.appData), [32801, 32802, 32803, 32806]);
+    assert.equal(app.calls.saves, 1);
+
+    // Même objet (une modification faite dans cet onglet) : « Annuler » marche toujours.
+    const same = makeApp(montrealTrip());
+    same.run(deleteHockey);
+    same.context.appData.checklist[0].fait = false;
+    same.run('hideStaleUndoToast()');
+    assert.equal(same.toast.hidden, false);
+    same.run('undoLastDelete()');
+    assert.deepEqual(expenseIds(same.context.appData), [32801, 32802, 32803, 32804, 32806]);
 });

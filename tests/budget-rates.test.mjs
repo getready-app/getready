@@ -252,3 +252,31 @@ test('la version en ligne lit toujours le bon montant : amount est un nombre, eu
     }
     assert.match(appSource, /if \(exp\.amount === undefined\) exp\.amount = Number\(exp\.eur\) \|\| 0;/);
 });
+
+// Reprise après relecture (interface-R6) : sans taux, la carte Budget de l'accueil montrait le même total partiel que
+// la page Budget (« 930 € Prévu », « Reste 150 € ») avec une phrase vague : « Certaines devises ne sont pas encore
+// converties. ». Elle dit maintenant la même chose que la page Budget, dans une <div> (lisible en mode sombre).
+function renderDashboardCard(appData, rates) {
+    const body = { id: 'dashboard-budget-body', innerHTML: '' };
+    const context = vm.createContext({
+        appData,
+        document: { getElementById: id => (id === 'dashboard-budget-body' ? body : null) },
+        actionAttrs: () => ''
+    });
+    const cardSource = slice(appSource, '// --- CARTE BUDGET DE L\'ACCUEIL ---', '\n// --- CALENDRIER DE L\'ACCUEIL ---');
+    vm.runInContext(`let rates = ${JSON.stringify(rates)};\n${conversionSource}\n${escSource}\n${budgetHelpersSource}\n${budgetPageSource}\n${cardSource}\nrenderDashboardBudgetCard(false);`, context);
+    return { html: body.innerHTML, text: String(body.innerHTML).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() };
+}
+
+test('accueil sans taux : la carte Budget dit « Total partiel : 3 dépenses en $CA ne sont pas comptées (taux indisponible). »', () => {
+    const card = renderDashboardCard(montreal(), TAUX_ABSENTS);
+    assert.match(card.text, /Payé 780 € Reste 150 €/, 'mêmes montants partiels que la page Budget');
+    assert.match(card.html, /<div class="dashboard-budget-note">Total partiel : 3 dépenses en \$CA ne sont pas comptées \(taux indisponible\)\.<\/div>/);
+    assert.doesNotMatch(card.text, /pas encore converties/);
+    // Même phrase que la page Budget.
+    assert.match(renderBudget(montreal(), TAUX_ABSENTS).noteText, /^Total partiel : 3 dépenses en \$CA ne sont pas comptées \(taux indisponible\)\.$/);
+
+    // Avec les taux : aucune note, rien ne change.
+    const withRates = renderDashboardCard(montreal(), TAUX_PRESENTS);
+    assert.doesNotMatch(withRates.html, /dashboard-budget-note|Total partiel/);
+});

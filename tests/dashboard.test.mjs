@@ -100,7 +100,8 @@ test('la carte Budget ne calcule pas de payé ni de restant sans taux de convers
         { amount: 20, currency: 'JPY' }
     ], 'EUR', { EUR: 1 });
 
-    assert.equal(values.get('dashboard-budget-detail').textContent, 'Taux de conversion manquant');
+    // Même mot que la page Budget et la carte Budget de l'accueil : « taux indisponible » (reprise interface-R6).
+    assert.equal(values.get('dashboard-budget-detail').textContent, 'Taux indisponible');
     assert.doesNotMatch(values.get('dashboard-budget-detail').textContent, /restant/);
 });
 
@@ -582,7 +583,10 @@ test('calendrier de l’accueil : flèches mois/année et deux touchers pour cha
         showUndoToast: (message, restore) => { calls.push(message); undo = restore; },
         document: { getElementById: id => elements[id], querySelector: () => null }
     };
-    vm.runInNewContext(`${appSource.slice(start, end)}
+    // Dates courtes dans le bandeau (« 5 – 12 janv. ») : la vraie fonction de l'itinéraire.
+    const rangeStart = appSource.indexOf('function shortItineraryRange(');
+    const shortRange = appSource.slice(rangeStart, appSource.indexOf('\n}\n', rangeStart) + 3);
+    vm.runInNewContext(`${shortRange}\n${appSource.slice(start, end)}
         renderDashboardMiniCalendar();
         globalThis.firstTitle = document.getElementById('dashboard-mini-calendar-title').textContent;
         shiftDashboardCalendar(1);
@@ -602,7 +606,7 @@ test('calendrier de l’accueil : flèches mois/année et deux touchers pour cha
     assert.equal(context.appData.tripStart, '2027-01-05');
     assert.equal(context.appData.tripEnd, '2027-01-12');
     assert.deepEqual(calls.slice(0, 3), ['save', 'countdown', 'summary']);
-    assert.match(calls[3], /^Nouvelles dates : 5 janv\. – 12 janv\.$/);
+    assert.equal(calls[3], 'Nouvelles dates : 5 – 12 janv.');
     undo();
     assert.equal(context.appData.tripStart, '2026-12-20');
     assert.equal(context.appData.tripEnd, '2026-12-27');

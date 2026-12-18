@@ -121,9 +121,31 @@ test('sans dates de séjour, une date passée depuis 30 jours au plus reste dans
     assert.equal(iso(run("resolveTripDate('5 déc.')", {}, january)), '2027-12-05');
     assert.equal(iso(run("resolveTripDate('3 janv.')", {}, january)), '2027-01-03');
     assert.equal(iso(run("resolveTripDate('1er août')", {}, january)), '2027-08-01');
-    // Le 29 février n'existe ni en 2026 ni en 2027 : refusé (comme avant), mais trouvé en 2028.
-    assert.equal(run("resolveTripDate('29 févr.')", {}, december), null);
+    // Le 29 février n'existe ni en 2026 ni en 2027 : on prend le prochain qui existe (voir le test suivant).
+    assert.equal(iso(run("resolveTripDate('29 févr.')", {}, december)), '2028-02-29');
     assert.equal(iso(run("resolveTripDate('29 févr.')", {}, fixedClock(2027, 11, 18))), '2028-02-29');
+});
+
+// Reprise après relecture (donnees-R2) : upcomingDate ne cherchait que l'année d'avant, l'année en cours et la
+// suivante. Le 29 février peut revenir jusqu'à 4 ans plus tard : la date devenait illisible (null), et T5 refusait
+// alors « 29/02 » avec « Date non reconnue », même choisi dans le sélecteur de date.
+test('sans dates de séjour, le 29 février prend le prochain 29 février qui existe ; les dates impossibles restent refusées', () => {
+    const december2026 = fixedClock(2026, 11, 18);
+    assert.equal(iso(run("resolveTripDate('29 févr.')", {}, december2026)), '2028-02-29');
+    assert.equal(iso(run("resolveTripDate('29/02')", {}, december2026)), '2028-02-29');
+    assert.equal(run("dateToPickerValue(parsePickerDate('29 févr.'))", {}, december2026), '2028-02-29');
+    // Vu le 15 avril et le 18 décembre 2028, le 29 févr. 2028 est passé depuis plus de 30 jours : le suivant est en 2032.
+    assert.equal(iso(run("resolveTripDate('29 févr.')", {}, fixedClock(2028, 3, 15))), '2032-02-29');
+    assert.equal(iso(run("resolveTripDate('29 févr.')", {}, fixedClock(2028, 11, 18))), '2032-02-29');
+    // Vu le 10 mars 2028 (il y a 10 jours) : il reste le 29 févr. 2028.
+    assert.equal(iso(run("resolveTripDate('29 févr.')", {}, fixedClock(2028, 2, 10))), '2028-02-29');
+    // Les autres dates ne changent pas : on s'arrête à la première année trouvée.
+    assert.equal(iso(run("resolveTripDate('28 févr.')", {}, december2026)), '2027-02-28');
+    assert.equal(iso(run("resolveTripDate('1er mars')", {}, fixedClock(2028, 3, 15))), '2029-03-01');
+    // Des dates qui n'existent jamais restent refusées.
+    for (const impossible of ['30 févr.', '31 avr.', '31/06', '32 janv.']) {
+        assert.equal(run(`resolveTripDate(${JSON.stringify(impossible)})`, {}, december2026), null, impossible);
+    }
 });
 
 test('une saisie libre non reconnue n’est jamais transformée en fausse date', () => {
