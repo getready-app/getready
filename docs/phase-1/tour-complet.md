@@ -146,6 +146,7 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 
 ### [ ] T12 — Le lien d'invitation d'un séjour reste affiché quand on ouvre un autre séjour
 
+- **En partie fait le 18/12/2026** (avec T16) : au changement de séjour, l'adresse, le lien et les messages sont effacés, même si le changement arrive pendant la création du lien. Reste le nom du séjour dans le titre du panneau.
 - **Écran :** Réglages > Partager le séjour (Léa propriétaire) · **sorte :** fonction · **phase :** 1 · **tailles :** 375x812
 - **Pour le voir :** Léa, Bretagne, Réglages : nora@exemple.test, « Créer un lien d'invitation » ; puis choisir « Hiver à Montréal (fictif) » dans « Séjour ouvert ».
 - **Constaté :** Sous Montréal, le panneau garde l'adresse et le lien, qui invite à la Bretagne. Léa peut l'envoyer en pensant inviter à Montréal. Le titre du panneau ne nomme pas le séjour. Revérifié : après le passage à Montréal {resultat visible, email nora@exemple.test, même jeton d'invitation}.
@@ -186,8 +187,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Déplacer #auth-gate-status entre le formulaire et le séparateur « ou » (HTML) ; en cas d'erreur, le faire défiler à l'écran et remettre le focus dans le champ (affichage seulement).
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v1-connexion.mjs (« C2/C3 erreur ») ; `captures/regroupement__v1-err-connexion-375.png` ; `captures/zone-connexion__err-realiste-375-clair.png` ; `captures/zone-connexion__panne-375-clair-p2.png`.
 
-### [ ] T16 — Les retours de « Créer un lien », « Copier le lien » et « Retirer » s'écrivent hors de l'écran, dans le panneau Compte
+### [x] T16 — Les retours de « Créer un lien », « Copier le lien » et « Retirer » s'écrivent hors de l'écran, dans le panneau Compte
 
+- **Corrigé le 18/12/2026** : les réponses s'affichent sous les boutons du partage et sous la liste des membres (rouge ou vert), plus dans le panneau Compte ; adresse refusée : champ en erreur avec le focus ; « Copié » 2,5 s sur le bouton ; focus sur « Copier le lien » après la création, sur la liste après un retrait. Affichage seulement dans `js/firebase-sync.js` (tests/partage-message.test.mjs).
 - **Écran :** Réglages > Partager le séjour · **sorte :** fonction · **phase :** 1 · **tailles :** 375x812, 1280x800
 - **Pour le voir :** Léa, Bretagne, Réglages, défiler jusqu'à Partager : « Créer un lien d'invitation » avec le champ vide, une adresse invalide ou sa propre adresse ; « Copier le lien » ; retirer Yanis.
 - **Constaté :** Rien ne change près du bouton ; « Saisis une adresse e-mail valide pour l'invitation. », « Lien copié… », « Accès au séjour retiré… » s'écrivent dans le statut du panneau Compte, au-dessus de l'écran. Le champ n'est pas marqué en erreur. Revérifié : message entre -90 et -28 px (hors écran), aria-invalid absent, focus BODY.
