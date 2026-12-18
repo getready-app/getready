@@ -59,7 +59,8 @@ function loadFlightLookup({ demo, endpoint = 'https://relais-vols.example', resp
             if (!respond) throw new Error('aucun appel réseau n’était attendu');
             return respond(url, options);
         },
-        syncPickerControls() {}
+        syncPickerControls() {},
+        clearFilledFieldErrors() {}
     };
     const api = vm.runInNewContext(`const DEMO_PREVIEW = ${demo === true};
 ${helpersSource}

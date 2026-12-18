@@ -18,7 +18,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=32">
+    <link rel="stylesheet" href="css/app.css?v=33">
 </head>
 <body>
 
@@ -535,8 +535,8 @@
         <div class="modal-content">
             <h3 id="trip-modal-heading">Modifier le séjour</h3>
             <div class="input-group">
-                <label for="edit-trip-title">Nom du voyage ou de l'événement</label>
-                <input type="text" id="edit-trip-title">
+                <label for="edit-trip-title">Nom du voyage ou de l'événement <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <input type="text" id="edit-trip-title" aria-required="true">
             </div>
             <div class="input-group">
                 <label for="edit-trip-type">Type de séjour</label>
@@ -614,9 +614,9 @@
                     <input type="text" id="vol-lookup-number" placeholder="Ex. : AF1234 ou TP842" autocomplete="off" autocapitalize="characters">
                 </div>
                 <div class="input-group">
-                    <label for="vol-date">Date de départ</label>
+                    <label for="vol-date">Date de départ <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
                     <div class="picker-pair date-picker-pair">
-                        <input type="text" id="vol-date" placeholder="Ex. : 16 avr. ou 16/04/2027" aria-label="Date du vol, à saisir librement" data-action="syncDateText" data-action-event="input" data-action-target data-date-picker="vol-date-picker">
+                        <input type="text" id="vol-date" aria-required="true" placeholder="Ex. : 16 avr. ou 16/04/2027" aria-label="Date du vol, à saisir librement" data-action="syncDateText" data-action-event="input" data-action-target data-date-picker="vol-date-picker">
                         <label class="picker-companion"><span>Choisir</span><input type="date" id="vol-date-picker" data-action="syncDatePicker" data-action-event="change" data-action-target data-date-text="vol-date" aria-label="Choisir une date de vol"></label>
                     </div>
                 </div>
@@ -648,8 +648,8 @@
             <h4 class="section-title" style="margin-top: 15px; margin-bottom: 5px;">Segment 1 (Décollage)</h4>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label for="vol-dep">Code</label>
-                    <input type="text" id="vol-dep">
+                    <label for="vol-dep">Code <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                    <input type="text" id="vol-dep" aria-required="true">
                 </div>
                 <div class="input-group" style="flex: 2;">
                     <label for="vol-dep-city">Ville de départ</label>
@@ -721,8 +721,8 @@
             <h4 class="section-title" style="margin-top: 15px; margin-bottom: 5px;">Segment 2 (Arrivée finale)</h4>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label for="vol-arr">Code Arrivée</label>
-                    <input type="text" id="vol-arr">
+                    <label for="vol-arr">Code Arrivée <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                    <input type="text" id="vol-arr" aria-required="true">
                 </div>
                 <div class="input-group" style="flex: 2;">
                     <label for="vol-arr-city">Ville Arrivée</label>
@@ -859,8 +859,8 @@
             <input type="hidden" id="billet-edit-id" value="">
 
             <div class="input-group">
-                <label for="billet-nom">Lieu ou activité</label>
-                <input type="text" id="billet-nom" placeholder="Ex : musée, spectacle, excursion">
+                <label for="billet-nom">Lieu ou activité <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <input type="text" id="billet-nom" aria-required="true" placeholder="Ex : musée, spectacle, excursion">
             </div>
             <div class="input-group">
                 <label for="billet-lieu">Adresse / lieu précis (facultatif)</label>
@@ -932,17 +932,17 @@
                 <input type="text" id="transport-nom" placeholder="Ex. : navette aéroport, métro, bus 42">
             </div>
             <div class="input-group">
-                <label>Date</label>
+                <label>Date <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
                 <div class="picker-pair date-picker-pair">
-                    <input type="text" id="transport-date" placeholder="Ex. : 3 sept. ou 03/09/2027" aria-label="Date du trajet, à saisir librement" data-action="syncDateText" data-action-event="input" data-action-target data-date-picker="transport-date-picker">
+                    <input type="text" id="transport-date" aria-required="true" placeholder="Ex. : 3 sept. ou 03/09/2027" aria-label="Date du trajet, à saisir librement" data-action="syncDateText" data-action-event="input" data-action-target data-date-picker="transport-date-picker">
                     <label class="picker-companion"><span>Choisir</span><input type="date" id="transport-date-picker" data-action="syncDatePicker" data-action-event="change" data-action-target data-date-text="transport-date" aria-label="Choisir la date du trajet"></label>
                 </div>
             </div>
 
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 2;">
-                    <label for="transport-dep-gare">Départ</label>
-                    <input type="text" id="transport-dep-gare" placeholder="Ex : adresse ou point de départ">
+                    <label for="transport-dep-gare">Départ <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                    <input type="text" id="transport-dep-gare" aria-required="true" placeholder="Ex : adresse ou point de départ">
                 </div>
                 <div class="input-group" style="flex: 1;">
                     <label>Heure</label>
@@ -959,8 +959,8 @@
 
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 2;">
-                    <label for="transport-arr-gare">Arrivée</label>
-                    <input type="text" id="transport-arr-gare" placeholder="Ex : adresse ou destination">
+                    <label for="transport-arr-gare">Arrivée <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                    <input type="text" id="transport-arr-gare" aria-required="true" placeholder="Ex : adresse ou destination">
                 </div>
                 <div class="input-group" style="flex: 1;">
                     <label>Heure</label>
@@ -1000,25 +1000,25 @@
             <input type="hidden" id="prog-edit-id" value="">
             
             <div class="input-group">
-                <label for="prog-ville">Destination ou lieu</label>
-                <input type="text" id="prog-ville" placeholder="Ex : Lisbonne, Alpes, chez des amis">
+                <label for="prog-ville">Destination ou lieu <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <input type="text" id="prog-ville" aria-required="true" placeholder="Ex : Lisbonne, Alpes, chez des amis">
             </div>
             <div class="input-group">
-                <label for="prog-hotel">Hébergement ou adresse de référence</label>
-                <input type="text" id="prog-hotel" placeholder="Ex : hôtel, location, salle de réunion">
+                <label for="prog-hotel">Hébergement ou adresse de référence <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <input type="text" id="prog-hotel" aria-required="true" placeholder="Ex : hôtel, location, salle de réunion">
             </div>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label>Date de début</label>
+                    <label>Début <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
                     <div class="picker-pair date-picker-pair">
-                        <input type="text" id="prog-date-start" placeholder="Ex. : 1er sept. ou 01/09/2027" aria-label="Date de début, à saisir librement" data-action="syncDateText" data-action-event="input" data-action-target data-date-picker="prog-date-start-picker">
+                        <input type="text" id="prog-date-start" aria-required="true" placeholder="Ex. : 1er sept. ou 01/09/2027" aria-label="Date de début, à saisir librement" data-action="syncDateText" data-action-event="input" data-action-target data-date-picker="prog-date-start-picker">
                         <label class="picker-companion"><span>Choisir</span><input type="date" id="prog-date-start-picker" data-action="syncDatePicker" data-action-event="change" data-action-target data-date-text="prog-date-start" aria-label="Choisir la date de début"></label>
                     </div>
                 </div>
                 <div class="input-group" style="flex: 1;">
-                    <label>Date de fin</label>
+                    <label>Fin <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
                     <div class="picker-pair date-picker-pair">
-                        <input type="text" id="prog-date-end" placeholder="Ex. : 6 sept. ou 06/09/2027" aria-label="Date de fin, à saisir librement" data-action="syncDateText" data-action-event="input" data-action-target data-date-picker="prog-date-end-picker">
+                        <input type="text" id="prog-date-end" aria-required="true" placeholder="Ex. : 6 sept. ou 06/09/2027" aria-label="Date de fin, à saisir librement" data-action="syncDateText" data-action-event="input" data-action-target data-date-picker="prog-date-end-picker">
                         <label class="picker-companion"><span>Choisir</span><input type="date" id="prog-date-end-picker" data-action="syncDatePicker" data-action-event="change" data-action-target data-date-text="prog-date-end" aria-label="Choisir la date de fin"></label>
                     </div>
                 </div>
@@ -1068,8 +1068,8 @@
                 </select>
             </div>
             <div class="input-group">
-                <label for="check-text">Nom de l'élément</label>
-                <input type="text" id="check-text" placeholder="Ex. : chargeur, lunettes de soleil">
+                <label for="check-text">Nom de l'élément <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <input type="text" id="check-text" aria-required="true" placeholder="Ex. : chargeur, lunettes de soleil">
             </div>
             <div class="modal-buttons">
                 <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-checklist"]'>Annuler</button>
@@ -1084,12 +1084,12 @@
             <h3 id="budget-modal-title">Ajouter une dépense</h3>
             <input type="hidden" id="bud-edit-id" value="">
             <div class="input-group">
-                <label for="bud-name">Nom de la dépense</label>
-                <input type="text" id="bud-name" placeholder="Ex. : musée, repas, transport">
+                <label for="bud-name">Nom de la dépense <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <input type="text" id="bud-name" aria-required="true" placeholder="Ex. : musée, repas, transport">
             </div>
             <div class="input-group">
-                <label for="bud-amount">Montant et devise</label>
-                <div class="budget-amount-row"><input type="number" id="bud-amount" placeholder="Ex : 212" min="0" step="any"><select id="bud-currency" aria-label="Devise de la dépense"></select></div>
+                <label for="bud-amount">Montant et devise <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <div class="budget-amount-row"><input type="number" id="bud-amount" aria-required="true" placeholder="Ex : 212" min="0" step="any"><select id="bud-currency" aria-label="Devise de la dépense"></select></div>
             </div>
             <div class="input-group">
                 <label for="bud-cat">Catégorie</label>
@@ -1139,8 +1139,8 @@
             <h3 id="info-modal-title">Ajouter une info utile</h3>
             <input type="hidden" id="info-edit-id" value="">
             <div class="input-group">
-                <label for="info-title">Type d'information (Titre)</label>
-                <input type="text" id="info-title" placeholder="Ex. : adresse, billet ou idée à garder">
+                <label for="info-title">Type d'information (Titre) <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <input type="text" id="info-title" aria-required="true" placeholder="Ex. : adresse, billet ou idée à garder">
             </div>
             <div class="input-group">
                 <label for="info-desc">Détails / Description</label>
@@ -1155,7 +1155,7 @@
     </div>
 
     <script src="js/flight-api-config.js"></script>
-    <script type="module" src="js/app.js?v=135"></script>
+    <script type="module" src="js/app.js?v=136"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
     <script src="js/pwa.js"></script>
