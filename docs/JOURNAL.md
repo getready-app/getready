@@ -5,6 +5,28 @@
 
 ---
 
+## 18/12/2026 — Tour complet de la phase 1
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Aucun fichier de l'appli modifié pendant le tour.
+
+### Ce qui a été fait
+
+- **Outil de tour** (dans le dossier de travail temporaire, pas dans le dépôt) : un petit pilote de Chrome invisible par le protocole DevTools, sans dépendance, avec un profil temporaire par testeur (le Chrome de Mohamed n'est jamais touché). Il change la taille et le thème, clique, tape, capture l'écran, mesure les débordements, lit l'arbre d'accessibilité, la console et les requêtes.
+- **Tour par 6 agents en parallèle**, chacun avec son serveur fictif (ports 8011 à 8016) et son Chrome : connexion et compte ; accueil, séjours, navigation, réglages et démo ; itinéraire ; préparatifs et budget ; carnet ; partage, invitations et synchronisation. 5 tailles (320, 375, 768, 1280, 1920) en clair et en sombre, clavier, noms lus, console, environ 800 captures regardées.
+- **Regroupement par un 7ᵉ agent** : 155 défauts relevés, 23 doublons fusionnés, **106 défauts** ; chaque défaut bloquant ou important revérifié (tous reproduits), 22 mineurs aussi.
+- **Résultat : `docs/phase-1/tour-complet.md`** (cases à cocher T1 à T106, avec étapes, constat, attendu, cause probable, correction proposée, preuve). Captures des défauts graves gardées dans `~/Documents/Moi/ProjetBTS/Captures tour phase 1 (18-12-2026)/` (hors du dépôt, 8,4 Mo).
+  - 1 bloquant (phase 2) : T1, impossible de créer son propre séjour quand le séjour ouvert appartient à quelqu'un d'autre ou a été supprimé.
+  - Les plus graves de phase 1 : T2 (retirer un participant du budget efface ses paiements sans « Annuler »), T3 (sans taux de change, totaux faux sans avertissement), T4 (« Enregistrer » ne fait rien quand un champ manque, sans message), T14 (blocs illisibles en mode sombre), T18 (focus clavier perdu après presque chaque action).
+  - À noter pour l'oral : T47, la photo du Fuji de l'écran de connexion porte le filigrane d'une image générée.
+- **Ce qui marche** : connexion, création de compte, séjours de Léa, invitations valides, fenêtres de l'appli, exports CSV et calendrier, recherche de vol fictive, synchronisation entre deux onglets ; aucune erreur console dans les parcours normaux ; aucun débordement de 320 à 1920 px sauf l'itinéraire d'une étape de 5 jours ou plus sur téléphone (T13).
+- **Pas couvert** (fin du fichier) : axe, Lighthouse, vrais téléphones, vrais lecteurs d'écran, vrai service worker, zoom 200 %, paysage.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6 : corriger les défauts de `docs/phase-1/tour-complet.md`**, un par un, chacun avec un test qui échoue avant la correction, en cochant la case. Ordre proposé : T2, T3, T5, T6, T7 (données), puis T4 (formulaires), puis T14 à T24 (accessibilité), puis le reste des importants de phase 1, puis les mineurs page par page. Pour T1 (phase 2), un message clair en attendant dans `startNewTrip` (app.js) est possible dès la phase 1.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 17/12/2026 (2e session) — Phase 1 commencée : M9 terminé, inventaire, proposition pour les données fictives
 
 **Branche :** `phase-1-design` (nouvelle, créée à partir de `lot-0-5-correctifs`). **Outil :** Claude Code (appli de bureau Claude).
