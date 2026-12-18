@@ -150,6 +150,9 @@
 .itinerary-date-card { border: 1px solid var(--ep-line) !important; background: var(--ep-surface) !important; box-shadow: none !important; }
 .itinerary-date-card.is-selected { color: #FFFFFF !important; border-color: transparent !important; background: var(--ep-gradient) !important; box-shadow: 0 4px 12px rgba(99, 82, 224, .28) !important; }
 .itinerary-date-card.is-selected :is(span, strong) { color: #FFFFFF !important; }
+/* Journée hors des dates du séjour ou de l'étape (T6) : contour couleur « attention » (la règle au-dessus impose la
+   bordure avec !important). La journée choisie garde son dégradé ; la note sous son titre le dit. */
+.itinerary-date-card.is-outside:not(.is-selected) { border-color: var(--ep-warning-ink) !important; }
 .itinerary-selected-place { width: auto !important; max-width: 100% !important; overflow: hidden !important; }
 .itinerary-place-map { position: static !important; margin: 0 !important; flex: none !important; }
 @media (max-width: 600px) {

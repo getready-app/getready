@@ -1561,13 +1561,18 @@ function pickCalendarDate(value) {
     const refresh = () => {
         saveToLocalStorage();
         updateCountdown();
+        // Repères « hors des dates du séjour » de l'itinéraire (T6).
+        renderProgramme();
         renderDashboardSummary();
     };
     appData.tripStart = first;
     appData.tripEnd = last;
     refresh();
     const label = first === last ? shortCalendarLabel(parsePickerDate(first)) : `${shortCalendarLabel(parsePickerDate(first))} – ${shortCalendarLabel(parsePickerDate(last))}`;
-    showUndoToast(`Nouvelles dates : ${label}`, () => {
+    // T6 : rien n'est déplacé ; le bandeau dit combien de journées tombent hors des nouvelles dates.
+    const outside = itineraryDaysOutsideTrip();
+    const outsideText = outside.days ? ` · ${outside.days} journée${outside.days > 1 ? 's' : ''} hors du séjour` : '';
+    showUndoToast(`Nouvelles dates : ${label}${outsideText}`, () => {
         appData.tripStart = previous.tripStart;
         appData.tripEnd = previous.tripEnd;
         refresh();
@@ -2325,6 +2330,7 @@ function saveTripDates() {
     const tripGroup = document.getElementById('edit-trip-group').value;
 
     if (title && ((!start && !end) || (start && end && start <= end))) {
+        const datesChanged = start !== (appData.tripStart || '') || end !== (appData.tripEnd || '');
         appData.tripTitle = title;
         appData.tripStart = start;
         appData.tripEnd = end;
@@ -2332,8 +2338,13 @@ function saveTripDates() {
         appData.tripGroup = tripGroup;
         saveToLocalStorage();
         updateCountdown();
+        // Les dates du séjour changent la lecture des journées (année, repères « hors des dates ») : on redessine.
+        if (datesChanged) renderProgramme();
         renderDashboardSummary();
         closeModal('modal-edit-trip');
+        // T6 : rien n'est déplacé ; on dit quelles journées tombent hors des nouvelles dates.
+        const outside = datesChanged ? itineraryDaysOutsideTrip() : null;
+        if (outside?.days) showMessageAfterModal(itineraryTripOutsideMessage(outside));
     }
 }
 
@@ -3497,9 +3508,14 @@ function renderItineraryEditor() {
             </div>
         </article>
     `).join('');
+    // Journée hors des dates du séjour ou de l'étape (T6) : signalée sous le nombre d'activités.
+    const outsideTag = date => {
+        const outside = itineraryDayOutside(selectedProgramme, date);
+        return outside ? `<span class="itinerary-outside-tag">${esc(ITINERARY_OUTSIDE_LABELS[outside])}</span>` : '';
+    };
     const daysHtml = days.length ? days.map(date => `
         <div class="itinerary-editor-day${date === selectedDate ? ' is-current' : ''}">
-            <button type="button" class="itinerary-editor-day-select" ${actionAttrs('selectManagedDay', [selectedProgramme.id, date])} aria-pressed="${date === selectedDate}"><i class="fa-regular fa-calendar" aria-hidden="true"></i><span>${esc(date)}</span><small>${pluralActivities((selectedProgramme.activites || []).filter(item => item.date === date).length)}</small></button>
+            <button type="button" class="itinerary-editor-day-select" ${actionAttrs('selectManagedDay', [selectedProgramme.id, date])} aria-pressed="${date === selectedDate}"><i class="fa-regular fa-calendar" aria-hidden="true"></i><span>${esc(date)}</span><small>${pluralActivities((selectedProgramme.activites || []).filter(item => item.date === date).length)}${outsideTag(date)}</small></button>
             <button type="button" ${actionAttrs('editManagedDay', [selectedProgramme.id, date])} aria-label="Modifier la journée du ${esc(date)}" title="Modifier cette date"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button>
             <button type="button" ${actionAttrs('deleteManagedDay', [selectedProgramme.id, date])} aria-label="Supprimer la journée du ${esc(date)}" title="Supprimer cette journée"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
         </div>
@@ -3812,11 +3828,15 @@ function renderDestinationDayBar(progId) {
         const month = parsed ? parsed.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '') : date;
         const activityCount = (prog.activites || []).filter(activity => activity.date === date).length;
         const chosen = date === selectedDate;
+        // Journée hors des dates du séjour ou de l'étape (T6) : icône visible ; le texte rejoint le nombre d'activités,
+        // déjà lu par les lecteurs d'écran et caché à l'écran sur la page Itinéraire.
+        const outside = itineraryDayOutside(prog, date);
         return `
-            <button type="button" id="itinerary-day-${progId}-${safeId(date)}" class="itinerary-date-card${chosen ? ' is-selected' : ''}" ${actionAttrs('selectItineraryDay', [progId, date])} aria-pressed="${chosen}">
+            <button type="button" id="itinerary-day-${progId}-${safeId(date)}" class="itinerary-date-card${chosen ? ' is-selected' : ''}${outside ? ' is-outside' : ''}" ${actionAttrs('selectItineraryDay', [progId, date])} aria-pressed="${chosen}">
                 <span class="itinerary-date-weekday">${esc(weekday)}</span>
                 <span class="itinerary-date-main"><strong>${esc(dayNumber)}</strong><span>${esc(month)}</span></span>
-                <span class="itinerary-date-activity-count">${activityCount} activité${activityCount === 1 ? '' : 's'}</span>
+                <span class="itinerary-date-activity-count">${activityCount} activité${activityCount === 1 ? '' : 's'}${outside ? `, ${esc(ITINERARY_OUTSIDE_LABELS[outside])}` : ''}</span>
+                ${outside ? '<i class="fa-solid fa-triangle-exclamation itinerary-date-outside-icon" aria-hidden="true"></i>' : ''}
             </button>
         `;
     }).join('') : `<div class="itinerary-no-dates"><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i><span>Ajoute les dates de cette étape pour créer ton planning.</span></div>`;
@@ -3865,6 +3885,21 @@ function renderDestinationDayBar(progId) {
         activitiesHtml = `<div class="itinerary-plan-empty"><span class="itinerary-empty-icon"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span><strong>Ton planning prend forme ici</strong><p>Choisis une date ou ajoute une journée à cette étape.</p></div>`;
     }
 
+    // Journée choisie hors des dates (T6) : on le dit sous son titre, avec de quoi la déplacer ou la supprimer.
+    // Une <div> et pas un <p> : en mode sombre, l'ancien CSS force la couleur des <p> de la page.
+    const selectedOutside = selectedDate ? itineraryDayOutside(prog, selectedDate) : '';
+    const outsideRange = selectedOutside === 'trip'
+        ? shortItineraryRange(dateToStoredValue(appData.tripStart), dateToStoredValue(appData.tripEnd))
+        : shortItineraryRange(prog.dateStart, prog.dateEnd);
+    const outsideNote = selectedOutside ? `
+        <div class="itinerary-outside-note">
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            <span class="itinerary-outside-text">Cette journée est ${esc(ITINERARY_OUTSIDE_LABELS[selectedOutside])} (${esc(outsideRange)}).</span>
+            <span class="itinerary-outside-actions">
+                <button type="button" ${actionAttrs('startEditDay', [progId, selectedDate])} aria-label="${esc(`Changer la date du ${selectedDate}`)}">Changer la date</button>
+                <button type="button" ${actionAttrs('deleteDay', [progId, selectedDate])} aria-label="${esc(`Supprimer la journée du ${selectedDate}`)}">Supprimer</button>
+            </span>
+        </div>` : '';
     const routeModeKey = `${progId}|${selectedDate}`;
     const selectedRouteMode = selectedItineraryRouteModeByDay[routeModeKey] || 'walking';
     const dayTools = selectedDate ? (editingDay === `${progId}|${selectedDate}` ? `
@@ -3878,6 +3913,7 @@ function renderDestinationDayBar(progId) {
             <div><h3>${esc(itineraryFullDate(selectedDate))}</h3><p class="itinerary-plan-stay"><i class="fa-solid fa-bed" aria-hidden="true"></i>${esc(prog.hotel || 'Hébergement à choisir')}</p></div>
             ${buildDayDirectionsUrl(selectedDayActivities, prog.ville, selectedRouteMode) ? `<div class="itinerary-route-controls"><label class="itinerary-route-mode-label" for="itinerary-route-mode-${safeId(progId)}"><span>Mode</span><select id="itinerary-route-mode-${safeId(progId)}" class="itinerary-route-mode" ${actionAttrs('changeItineraryRouteMode', [progId], { event: 'change', value: true })}><option value="walking" ${selectedRouteMode === 'walking' ? 'selected' : ''}>À pied</option><option value="driving" ${selectedRouteMode === 'driving' ? 'selected' : ''}>Voiture</option><option value="bicycling" ${selectedRouteMode === 'bicycling' ? 'selected' : ''}>Vélo</option><option value="transit" ${selectedRouteMode === 'transit' ? 'selected' : ''}>Transports</option></select></label><a id="itinerary-day-route-link-${safeId(progId)}" class="itinerary-day-map-link" href="${esc(buildDayDirectionsUrl(selectedDayActivities, prog.ville, selectedRouteMode))}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-route" aria-hidden="true"></i><span>Voir ${selectedDayActivities.length} lieu${selectedDayActivities.length > 1 ? 'x' : ''} sur la carte</span></a></div>` : ''}
         </div>
+        ${outsideNote}
     `) : '';
 
     const itineraryMapQuery = buildItineraryMapQuery(prog, selectedDayActivities);
@@ -5498,7 +5534,150 @@ function itineraryEndBeforeStart(startValue, endValue) {
     return nextYear < start || (nextYear - start) / 86400000 > 60;
 }
 
-function saveProgramme() {
+// --- Nouvelles dates d'une étape ou du séjour (T6) ---
+// Changer des dates ne supprime jamais une journée ni une activité.
+// Étape qui a déjà des journées : même durée → on propose de tout décaler du même nombre de jours ; sinon (ou si la
+// personne garde ses journées) on garde les journées, on ajoute celles des nouvelles dates, et on signale celles
+// qui tombent dehors. Séjour : on signale les journées hors des nouvelles dates, sans rien déplacer.
+// Les dates restent enregistrées au même format, sans année (« 22 janv. »).
+
+// Nombre de jours de « from » (une Date) jusqu'à « value » (« 22 janv. »). Une date sans année est prise dans l'année
+// qui la rapproche le plus de « from » : une étape à cheval sur deux années se décale d'un seul bloc.
+function itineraryDayOffset(value, from) {
+    const date = parsePickerDate(value);
+    if (!date || !from) return null;
+    const origin = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+    const nearest = [-1, 0, 1]
+        .map(years => buildCalendarDate(date.getFullYear() + years, date.getMonth(), date.getDate()))
+        .filter(Boolean)
+        .reduce((best, candidate) => Math.abs(candidate - origin) < Math.abs(best - origin) ? candidate : best);
+    return Math.round((nearest - origin) / 86400000);
+}
+
+// Ce que deviennent les journées d'une étape si ses dates deviennent newStart – newEnd. Ne modifie rien.
+function itineraryStepDayPlan(prog, newStart, newEnd) {
+    const days = Array.isArray(prog?.jours) ? prog.jours : [];
+    const activities = Array.isArray(prog?.activites) ? prog.activites : [];
+    const oldPeriod = itineraryDatesBetween(prog?.dateStart, prog?.dateEnd);
+    const newPeriod = itineraryDatesBetween(newStart, newEnd);
+    const readableDays = days.filter(day => parsePickerDate(day));
+    const outsideDays = newPeriod.length ? readableDays.filter(day => !newPeriod.includes(dateToStoredValue(day))) : [];
+    const activitiesOn = list => activities.filter(activity => list.includes(activity.date)).length;
+    const oldStart = parsePickerDate(prog?.dateStart);
+    const shift = oldPeriod.length ? itineraryDayOffset(newStart, oldStart) : null;
+    // Chaque journée lisible et sa nouvelle date si on décale (« 22 janv. » → « 28 janv. »).
+    const moves = new Map();
+    if (shift) {
+        readableDays.forEach(day => {
+            const offset = itineraryDayOffset(day, oldStart);
+            if (offset === null) return;
+            const moved = new Date(oldStart.getFullYear(), oldStart.getMonth(), oldStart.getDate() + offset + shift);
+            moves.set(day, dateToStoredValue(dateToPickerValue(moved)));
+        });
+    }
+    return {
+        oldPeriod, newPeriod, outsideDays, moves, shift,
+        outsideActivities: activitiesOn(outsideDays),
+        movedDays: moves.size,
+        movedActivities: activitiesOn([...moves.keys()]),
+        // Même durée : tout peut glisser d'un bloc. Inutile de demander si aucune journée ne sort des nouvelles dates.
+        canShift: Boolean(shift) && oldPeriod.length === newPeriod.length && outsideDays.length > 0 && moves.size > 0
+    };
+}
+
+// « Décaler » : chaque journée et les activités de cette journée prennent leur nouvelle date.
+function applyItineraryDayMoves(prog, moves) {
+    prog.jours = [...new Set((prog.jours || []).map(day => moves.get(day) ?? day))];
+    (prog.activites || []).forEach(activity => {
+        if (moves.has(activity.date)) activity.date = moves.get(activity.date);
+    });
+}
+
+// Sans décalage : on garde toutes les journées et on ajoute celles des nouvelles dates. Une journée de l'ancienne
+// période que la personne avait supprimée ne revient pas (comme pour T69).
+function addNewItineraryDays(prog, plan) {
+    const present = new Set((prog.jours || []).map(day => dateToStoredValue(day)));
+    const added = plan.newPeriod.filter(day => !plan.oldPeriod.includes(day) && !present.has(day));
+    prog.jours = [...(prog.jours || []), ...added];
+}
+
+// « 1 journée et 2 activités » ; plural : faut-il accorder au pluriel (« sont », « elles ») ?
+function itineraryCountPhrase(days, activities) {
+    const dayText = `${days} journée${days > 1 ? 's' : ''}`;
+    return {
+        text: activities ? `${dayText} et ${activities} activité${activities > 1 ? 's' : ''}` : dayText,
+        plural: days > 1 || activities > 0
+    };
+}
+
+function itineraryShiftQuestion(prog, plan, newStart, newEnd) {
+    const days = plan.movedDays;
+    const activities = plan.movedActivities;
+    const what = days === 1 ? 'la journée' : `les ${days} journées`;
+    const their = activities ? ` et ${days === 1 ? 'ses' : 'leurs'} ${activities} activité${activities > 1 ? 's' : ''}` : '';
+    const amount = Math.abs(plan.shift);
+    const when = `${amount} jour${amount > 1 ? 's' : ''} plus ${plan.shift > 0 ? 'tard' : 'tôt'}`;
+    // « 28 – 29 janv. » finit déjà par un point : pas de second point.
+    const range = shortItineraryRange(newStart, newEnd);
+    return {
+        title: `Décaler aussi ${what}${their} ?`,
+        message: `${prog.ville || 'L’étape'} passe au ${range}${range.endsWith('.') ? '' : '.'} Décaler : tout passe ${when}. Garder les journées : elles restent à leur date, et les journées qui manquent sont ajoutées. Rien n’est supprimé.`,
+        confirmLabel: 'Décaler',
+        cancelLabel: 'Garder les journées'
+    };
+}
+
+function itineraryStepOutsideMessage(plan) {
+    const { text, plural } = itineraryCountPhrase(plan.outsideDays.length, plan.outsideActivities);
+    return {
+        title: 'Journées hors des nouvelles dates',
+        message: plural
+            ? `${text} sont hors des nouvelles dates : elles sont gardées, tu peux les déplacer ou les supprimer. Elles sont signalées dans l’itinéraire.`
+            : `${text} est hors des nouvelles dates : elle est gardée, tu peux la déplacer ou la supprimer. Elle est signalée dans l’itinéraire.`
+    };
+}
+
+// Une journée hors des dates : 'trip' (hors des dates du séjour), 'step' (dans le séjour mais hors des dates de son
+// étape) ou '' (dans les dates, ou date illisible : on ne peut pas savoir).
+const ITINERARY_OUTSIDE_LABELS = { trip: 'hors des dates du séjour', step: 'hors des dates de l’étape' };
+
+function itineraryDayOutside(prog, day, data = appData) {
+    const date = resolveTripDate(day, data);
+    if (!date) return '';
+    const start = parseExactDate(data?.tripStart);
+    const end = parseExactDate(data?.tripEnd);
+    if ((start && date < start) || (end && date > end)) return 'trip';
+    const period = itineraryDatesBetween(prog?.dateStart, prog?.dateEnd);
+    return period.length && !period.includes(dateToStoredValue(day)) ? 'step' : '';
+}
+
+// Journées et activités de l'itinéraire hors des dates du séjour, et les étapes concernées.
+function itineraryDaysOutsideTrip(data = appData) {
+    const result = { days: 0, activities: 0, steps: [] };
+    (data?.programme || []).forEach(prog => {
+        const outside = (prog.jours || []).filter(day => itineraryDayOutside(prog, day, data) === 'trip');
+        if (!outside.length) return;
+        result.days += outside.length;
+        result.activities += (prog.activites || []).filter(activity => outside.includes(activity.date)).length;
+        result.steps.push(prog.ville || 'Étape sans nom');
+    });
+    return result;
+}
+
+function itineraryTripOutsideMessage(outside) {
+    const { text, plural } = itineraryCountPhrase(outside.days, outside.activities);
+    return {
+        title: 'Journées hors des dates du séjour',
+        message: `${text} de l’itinéraire (${outside.steps.join(', ')}) ${plural ? 'sont' : 'est'} hors des nouvelles dates du séjour. Rien n’a été déplacé : tu peux ${plural ? 'les' : 'la'} déplacer ou ${plural ? 'les' : 'la'} supprimer dans l’itinéraire, où ${plural ? 'elles sont signalées' : 'elle est signalée'}.`
+    };
+}
+
+// Message montré une fois la fenêtre refermée (fin de son animation) : le focus revient ensuite au bon endroit.
+function showMessageAfterModal(options) {
+    window.setTimeout(() => showMessage(options), shouldReduceMotion() ? 0 : 230);
+}
+
+async function saveProgramme() {
     if (!requireEditor()) return;
     const editId = document.getElementById('prog-edit-id').value;
     const ville = document.getElementById('prog-ville').value;
@@ -5524,6 +5703,24 @@ function saveProgramme() {
     const dateEnd = dateToStoredValue(endInput.value);
     const maps = document.getElementById('prog-maps').value;
 
+    // Nouvelles dates d'une étape qui a déjà des journées (T6) : rien n'est supprimé. Même durée : on propose de tout
+    // décaler ; sinon on garde les journées, on ajoute les nouvelles, et on signale celles qui tombent dehors.
+    let dayPlan = null;
+    let shiftDays = false;
+    if (ville && hotel && dateStart && dateEnd && saved && (saved.jours || []).length && (dateStart !== saved.dateStart || dateEnd !== saved.dateEnd)) {
+        dayPlan = itineraryStepDayPlan(saved, dateStart, dateEnd);
+        if (dayPlan.canShift) {
+            const shownData = appData;
+            shiftDays = await askConfirm(itineraryShiftQuestion(saved, dayPlan, dateStart, dateEnd));
+            // Pendant la question, une mise à jour peut arriver ou un autre séjour s'ouvrir : on n'enregistre rien,
+            // et la fenêtre reste ouverte avec la saisie.
+            if (appData !== shownData || !appData.programme.includes(saved)) {
+                showMessage({ title: 'Rien n’a été enregistré', message: 'Le séjour affiché a changé pendant la question (mise à jour reçue ou autre séjour). Vérifie l’étape, puis enregistre de nouveau.' });
+                return;
+            }
+        }
+    }
+
     if (ville && hotel && dateStart && dateEnd) {
         if (editId) {
             const item = appData.programme.find(p => p.id === parseInt(editId));
@@ -5534,6 +5731,11 @@ function saveProgramme() {
                 item.dateEnd = dateEnd;
                 item.maps = maps;
                 if (!(item.jours || []).length) item.jours = itineraryDatesBetween(dateStart, dateEnd);
+                else if (dayPlan && shiftDays) {
+                    applyItineraryDayMoves(item, dayPlan.moves);
+                    const selectedDay = selectedItineraryDayByProgramme[item.id];
+                    if (dayPlan.moves.has(selectedDay)) selectedItineraryDayByProgramme[item.id] = dayPlan.moves.get(selectedDay);
+                } else if (dayPlan) addNewItineraryDays(item, dayPlan);
             }
         } else {
             const jours = itineraryDatesBetween(dateStart, dateEnd);
@@ -5561,6 +5763,7 @@ function saveProgramme() {
         renderProgramme();
         renderDashboardSummary();
         closeModal('modal-programme');
+        if (dayPlan && !dayPlan.canShift && dayPlan.outsideDays.length) showMessageAfterModal(itineraryStepOutsideMessage(dayPlan));
     }
 }
 
