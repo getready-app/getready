@@ -14,7 +14,7 @@
 - **Un agent par défaut, l'un après l'autre**, chacun avec un test qui échoue avant la correction, une vérification dans un Chrome invisible (téléphone et ordinateur, clair et sombre, clavier) et son propre commit :
   - **T2** (`22c9d18`) : retirer un participant du budget passe par le bandeau « Retiré : Nora · 2 dépenses modifiées » ; « Annuler » remet tout (payeurs, bénéficiaires, parts, remboursements).
   - **T3** (`5d836f5`) : sans taux de change, note « Total partiel : 3 dépenses en $CA ne sont pas comptées » ; avances affichées dans leur devise ; « Remboursements à recalculer » à la place d'un faux remboursement. Le champ `eur` vaut `null` (et non 0) quand la conversion est impossible : la version en ligne ne le lit pas.
-  - **T7** (`4f99106`) : dans un séjour sans dates, « 1er août » est la prochaine occurrence (2027 vu le 18/12/2026). **Écart à valider par Mohamed** : une date passée depuis 30 jours au plus reste dans l'année en cours (`RECENT_PAST_DAYS` dans `js/app.js`), sinon un séjour en cours sans dates aurait ses journées dans le désordre.
+  - **T7** (`4f99106`) : dans un séjour sans dates, « 1er août » est la prochaine occurrence (2027 vu le 18/12/2026). **Écart validé par Mohamed le 18/12** : une date passée depuis 30 jours au plus reste dans l'année en cours (`RECENT_PAST_DAYS` dans `js/app.js`), sinon un séjour en cours sans dates aurait ses journées dans le désordre.
   - **T5** (`ae307af`) : date, heure illisible ou fin avant le début refusées dans l'itinéraire, avec un message rouge sous le champ (lu par les lecteurs d'écran). « 9h » et « 9 h 30 » sont maintenant lus comme des heures.
   - **T6** (`c21348a`) : nouvelles dates d'une étape de même durée → question « Décaler aussi les journées ? » ; autre durée ou nouvelles dates du séjour → rien n'est déplacé ni supprimé, un message prévient et les journées hors dates sont signalées dans l'itinéraire.
 - **Garde-fou ajouté en route (perte de données évitée)** : avant, « Annuler » après un changement de séjour pendant les 7 s écrivait le budget de Montréal dans la Bretagne. Maintenant « Annuler » ne remet rien si un autre séjour est ouvert ou si quelqu'un a modifié les mêmes parties (valable pour toutes les suppressions et le calendrier).
@@ -28,7 +28,7 @@
 
 **Phase 1, étape 6, suite :** T4 (« Enregistrer » silencieux quand un champ manque ; réutiliser `showFieldError` et `clearFieldError` faites pour T5), puis l'accessibilité T14 à T24 (dont T18 : « Annuler » du bandeau au clavier), puis le reste des importants de phase 1.
 
-En attente de Mohamed : valider la marge de 30 jours de T7 ; nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
 
 ## 18/12/2026 — Tour complet de la phase 1
 
