@@ -1181,6 +1181,7 @@ function importTripBackup(fileInput) {
 
 // Recalcule tout l'affichage - appelée au chargement ET quand une donnée arrive de l'autre téléphone
 function refreshAllUI() {
+    hideStaleUndoToast();
     applyAppearancePreferences();
     buildChecklistSelector();
     updateCountdown();
@@ -2371,16 +2372,24 @@ function showUndoToast(message, undo) {
     const toast = document.getElementById('undo-toast');
     if (!toast) return;
     hideUndoToast();
-    pendingUndo = { undo, timer: window.setTimeout(hideUndoToast, UNDO_DELAY_MS) };
+    // tripData : le séjour affiché au moment du changement. « Annuler » ne vaut que pour lui.
+    pendingUndo = { undo, tripData: appData, timer: window.setTimeout(hideUndoToast, UNDO_DELAY_MS) };
     const text = toast.querySelector('.undo-toast-message');
     if (text) text.textContent = message;
     toast.hidden = false;
+}
+
+// Le séjour affiché a été remplacé (autre séjour ouvert, version reçue d'un autre appareil, import) :
+// on retire le bandeau, pour ne jamais remettre ces données dans un autre séjour.
+function hideStaleUndoToast() {
+    if (pendingUndo && pendingUndo.tripData !== appData) hideUndoToast();
 }
 
 function undoLastDelete() {
     const current = pendingUndo;
     if (!current) return;
     hideUndoToast();
+    if (current.tripData !== appData) return;
     current.undo();
 }
 
@@ -4390,24 +4399,37 @@ function addBudgetPerson() {
     updateCountdown();
 }
 
+// Retirer quelqu'un est immédiat, avec le bandeau « Annuler » (règle « supprimer = immédiat »).
+// Ses paiements et ses parts partent avec lui : le bandeau dit combien de dépenses changent,
+// et « Annuler » remet le prénom et toutes les dépenses comme avant.
 function removeBudgetPersonAt(index) {
     if (!requireEditor()) return;
     const name = appData.budgetPeople[index];
-    appData.budgetPeople.splice(index, 1);
-    appData.budget.forEach(exp => {
-        if (exp.payeurs) exp.payeurs = exp.payeurs.filter(n => n !== name);
-        if (Array.isArray(exp.beneficiaires)) {
-            exp.beneficiaires = exp.beneficiaires.filter(n => n !== name);
-            if (exp.beneficiaires.length === 0) exp.beneficiaires = appData.budgetPeople.slice();
-        }
-        if (exp.parts) delete exp.parts[name];
+    if (name === undefined) return;
+    const touched = appData.budget.filter(exp => (Array.isArray(exp.payeurs) && exp.payeurs.includes(name))
+        || (Array.isArray(exp.beneficiaires) && exp.beneficiaires.includes(name))
+        || (exp.parts && Object.prototype.hasOwnProperty.call(exp.parts, name))).length;
+    const plural = touched > 1 ? 's' : '';
+    const message = touched ? `Retiré : ${name} · ${touched} dépense${plural} modifiée${plural}` : `Retiré : ${name}`;
+    deleteWithUndo(message, ['budgetPeople', 'budget'], () => {
+        appData.budgetPeople.splice(index, 1);
+        appData.budget.forEach(exp => {
+            if (exp.payeurs) exp.payeurs = exp.payeurs.filter(n => n !== name);
+            if (Array.isArray(exp.beneficiaires)) {
+                exp.beneficiaires = exp.beneficiaires.filter(n => n !== name);
+                if (exp.beneficiaires.length === 0) exp.beneficiaires = appData.budgetPeople.slice();
+            }
+            if (exp.parts) delete exp.parts[name];
+        });
+        selectedPayeurs = selectedPayeurs.filter(n => n !== name);
+        selectedBeneficiaires = selectedBeneficiaires.filter(n => n !== name);
+        delete selectedShareParts[name];
+    }, () => {
+        updateBudgetUI();
+        updateCountdown();
+        // La puce qui avait le focus vient d'être redessinée : le focus reste dans « Qui participe ? ».
+        document.getElementById('budget-people-list')?.focus({ preventScroll: true });
     });
-    selectedPayeurs = selectedPayeurs.filter(n => n !== name);
-    selectedBeneficiaires = selectedBeneficiaires.filter(n => n !== name);
-    delete selectedShareParts[name];
-    saveToLocalStorage();
-    updateBudgetUI();
-    updateCountdown();
 }
 
 // --- SÉLECTEUR MULTIPLE "PAYÉ PAR" DANS LE FORMULAIRE DE DÉPENSE ---

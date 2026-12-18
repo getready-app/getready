@@ -34,8 +34,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 
 ## Importants (38)
 
-### [ ] T2 — Retirer un participant efface ses paiements et ses parts partout, sans « Annuler », et fausse les remboursements
+### [x] T2 — Retirer un participant efface ses paiements et ses parts partout, sans « Annuler », et fausse les remboursements
 
+- **Corrigé le 18/12/2026** : le retrait passe par deleteWithUndo avec le bandeau « Retiré : Nora · 2 dépenses modifiées » (sur 2 lignes si besoin), « Annuler » remet le prénom, les payeurs, les bénéficiaires et les parts, le focus reste sur la liste « Qui participe ? », et « Annuler » ne remet plus rien si un autre séjour est ouvert pendant les 7 s (tests/budget-people.test.mjs).
 - **Écran :** Budget > Qui participe ? · **sorte :** fonction · **phase :** 1 · **tailles :** 320x640, 375x812, 768x1024, 1280x800, 1920x1080
 - **Pour le voir :** Léa > Hiver à Montréal > Budget > croix de la puce « Nora » dans « Qui participe ? », puis rajouter « Nora ».
 - **Constaté :** Suppression immédiate, sans bandeau « Annuler ». « Appartement au Plateau » (payé par Nora) passe de payeurs [Nora] à [] et de bénéficiaires [Léa, Nora] à [Léa]. Rajouter Nora ne restaure rien. Revérifié : avant {payeurs:[Nora], benef:[Léa,Nora]}, après {payeurs:[], benef:[Léa]}, bandeau masqué, focus sur BODY ; après re-ajout, toujours payeurs [].
