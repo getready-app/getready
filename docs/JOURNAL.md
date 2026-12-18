@@ -5,6 +5,23 @@
 
 ---
 
+## 19/12/2026 — T17 corrigé : une erreur ne ressemble plus à une réussite
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T17** : erreurs en rouge, réussites en vert, attentes en orange (hors connexion, choix de version), avec une icône, dans Réglages > Compte, la copie de secours, le partage et l'écran de connexion. Messages neutres toujours gris. Boutons de la copie de secours alignés sur le texte.
+- **Style seulement** : `css/epure.css` et `css/epure-force.css` (l'ancien CSS impose le gris aux paragraphes des réglages en mode sombre : vu dans le navigateur, pas par les tests). Aucun fichier JavaScript changé, donc pas de test à l'émulateur.
+- **Vérification** : `npm test` 527 sur 527, dont 1 nouveau ; contrastes d'au moins 4,5:1 en clair et en sombre ; Chrome invisible à 320, 375 et 1280 px, données fictives. Pas de vrai téléphone.
+- **Versions** : `app.css?v=37`, service worker `v180`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T18 (le focus clavier se perd après presque chaque action ; « Annuler » du bandeau hors d'atteinte au clavier), puis T19 à T24.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 18/12/2026 (nuit) — T16 corrigé : réponses du partage visibles, et lien du mauvais séjour effacé (T12)
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

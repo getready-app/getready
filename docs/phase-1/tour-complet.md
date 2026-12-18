@@ -198,8 +198,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Ajouter une zone <p role=status> dans #cloud-share-tools (HTML de firebase-sync.js) et y écrire les messages du partage ; erreur de saisie près du champ. Textes et HTML seulement, puis npm run test:emulator et :eager.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v6-carnet-partage.mjs (« PS4 vide ») ; `captures/regroupement__v6-invite-vide-375.png` ; `captures/zone-partage-sync__s3-invite-copie-375-clair.png`.
 
-### [ ] T17 — Les messages d'erreur ont le même gris que les messages neutres ou de réussite
+### [x] T17 — Les messages d'erreur ont le même gris que les messages neutres ou de réussite
 
+- **Corrigé le 19/12/2026** : erreur en rouge, réussite en vert, attente en orange, chacune avec son icône, dans le panneau Compte, la copie de secours, le partage et l'écran de connexion ; les messages neutres restent gris. Boutons de la copie de secours alignés sur le texte. Style seulement (tests/contrastes.test.mjs).
 - **Écran :** Écran de connexion, Réglages > Compte (case d'état), Réglages > Copie de secours · **sorte :** accessibilité · **phase :** 1 · **tailles :** 320x640, 375x812, 768x1024, 1280x800, 1920x1080
 - **Pour le voir :** Se tromper de mot de passe ; connecté en Jules, Réglages > Compte (« Le séjour partagé est introuvable. ») ; importer outils/donnees-fictives/fichiers/copie-invalide.json dans Copie de secours.
 - **Constaté :** Revérifié : « Adresse e-mail ou mot de passe incorrect. » en rgb(99,99,104), exactement comme la description de l'écran ; aucun data-state sur #auth-gate-status. Dans le panneau Compte, error, success et pending ont la même couleur et le même fond gris. Copie de secours : erreur et réussite en rgb(99,99,104), sans icône ; les boutons sont en plus décalés de 55 px par rapport au texte.
