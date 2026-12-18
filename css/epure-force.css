@@ -255,6 +255,9 @@ html[data-theme] body[data-page="settings"] #page-settings .settings-hero-copy p
 :root[data-color-mode="dark"] :is(.modal, .app-dialog) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select, textarea) { background-color: var(--ep-surface-2) !important; }
 :is(.modal, .app-dialog) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select, textarea):focus { border-color: var(--ep-accent) !important; box-shadow: var(--ep-ring) !important; }
 :is(.modal, .app-dialog) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select, textarea)[aria-invalid="true"] { border-color: var(--ep-danger) !important; }
+/* Champ non valide hors des fenêtres (T5 : journée ou activité modifiée sur la page Itinéraire) : en mode sombre,
+   l'ancien CSS impose la bordure de tous les champs (!important) et cachait le rouge. */
+:is(input, select, textarea)[aria-invalid="true"] { border-color: var(--ep-danger) !important; }
 .payeur-toggle-chip { border: 0 !important; color: var(--ep-ink) !important; background: var(--ep-fill) !important; }
 .payeur-toggle-chip.selected { color: var(--ep-accent-ink) !important; background: var(--ep-accent) !important; }
 .auth-gate { color: var(--ep-ink) !important; background: var(--ep-bg) !important; }

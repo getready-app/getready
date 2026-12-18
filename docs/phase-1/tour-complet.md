@@ -67,7 +67,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Une petite fonction commune « signaler le champ manquant » (message sous le champ, aria-invalid, focus) appelée à la place de chaque return silencieux ; « (obligatoire) » dans les étiquettes concernées. Un test par formulaire.
 - **Preuve :** Sorties de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v3-accueil.mjs (AS5), v4-itineraire.mjs (IT2 ×2), v5-budget.mjs (PB7 ×2), v6-carnet-partage.mjs (CA3) ; captures `captures/regroupement__v3-modifier-nom-vide-1280.png`, `captures/regroupement__v4-etape-nom-seul-1280.png`, `captures/zone-itineraire__D2-nom-sans-heure.png`, `captures/zone-carnet__captures__vol-valider-vide-375.png`.
 
-### [ ] T5 — Dates et heures illisibles acceptées sans message : journée « abc », étape « abc – demain » ou « 25 – 20 janv. » sans journée, heure « demain »
+### [x] T5 — Dates et heures illisibles acceptées sans message : journée « abc », étape « abc – demain » ou « 25 – 20 janv. » sans journée, heure « demain »
+
+- **Corrigé le 18/12/2026** : dans Ajouter ou modifier une étape, Ajouter ou modifier une journée et Ajouter ou modifier une activité, une date ou une heure illisible, ou une fin avant le début, n'est plus enregistrée : message sous le champ (« Date non reconnue : écris 24/01 ou 24 janv. », « Heure non reconnue : écris 14:30 », « La fin est avant le début. ») avec bordure rouge, aria-invalid, aria-describedby et role=alert, focus sur le champ, message effacé dès qu'on corrige ; « 9h » et « 9 h 30 » sont maintenant lus comme des heures, une ancienne valeur illisible non modifiée est gardée telle quelle et le format enregistré ne change pas (tests/itinerary-dates-heures.test.mjs).
 
 - **Écran :** Ajouter une destination, Gérer l'itinéraire (Ajouter une date, Ajouter l'activité) · **sorte :** fonction · **phase :** 1 · **tailles :** 320x640, 375x812, 768x1024, 1280x800, 1920x1080
 - **Pour le voir :** Bretagne > Gérer l'itinéraire : Ajouter une date « abc » ; Ajouter une étape du « abc » au « demain », ou du 25/01 au 20/01 ; activité à l'heure « demain ».
