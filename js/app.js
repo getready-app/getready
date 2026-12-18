@@ -10,6 +10,7 @@ import {
 } from './currency.js';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
 import { askConfirm, showMessage } from './dialogs.js';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js';
 import './firebase-sync.js';
 
 /**
@@ -1316,7 +1317,8 @@ function refreshAllUI() {
     renderBillets();
     renderDashboardSummary();
 }
-window.refreshAllUI = refreshAllUI;
+// Appelé aussi quand une version arrive d'un autre appareil : la personne garde sa place (T18).
+window.refreshAllUI = () => { keepFocus(refreshAllUI); };
 
 // Do not leave the previous account or trip visible while its cloud document
 // is being loaded. The sync layer restores a matching local draft when one exists.
@@ -1584,6 +1586,30 @@ function dashboardCalendarAnchor() {
     return new Date(base.getFullYear(), base.getMonth(), 1);
 }
 
+// Un seul jour du calendrier est un arrêt de Tab (35 avant, T18) ; les flèches passent d'un jour à l'autre.
+let calendarFocusValue = null;
+
+function moveCalendarFocus(event) {
+    const current = event.target.closest?.('#dashboard-mini-calendar [data-calendar-date]');
+    if (!current || event.altKey || event.ctrlKey || event.metaKey) return;
+    const date = parsePickerDate(current.dataset.calendarDate);
+    const weekday = (date.getDay() + 6) % 7;
+    const days = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -weekday, End: 6 - weekday }[event.key];
+    const months = { PageUp: -1, PageDown: 1 }[event.key];
+    if (days === undefined && months === undefined) return;
+    event.preventDefault();
+    let next;
+    if (months) {
+        // 31 janvier + un mois = 28 ou 29 février, pas le 3 mars.
+        const lastDay = new Date(date.getFullYear(), date.getMonth() + months + 1, 0).getDate();
+        next = new Date(date.getFullYear(), date.getMonth() + months, Math.min(date.getDate(), lastDay));
+    } else next = new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+    calendarFocusValue = dateToPickerValue(next);
+    dashboardCalendarMonth = new Date(next.getFullYear(), next.getMonth(), 1);
+    renderDashboardMiniCalendar();
+    document.querySelector(`#dashboard-mini-calendar [data-calendar-date="${calendarFocusValue}"]`)?.focus();
+}
+
 function shiftDashboardCalendar(months) {
     const anchor = dashboardCalendarAnchor();
     dashboardCalendarMonth = new Date(anchor.getFullYear(), anchor.getMonth() + (Number(months) || 0), 1);
@@ -1598,6 +1624,7 @@ function pickCalendarDate(value) {
     if (!requireEditor()) return;
     const picked = parsePickerDate(value);
     if (!picked) return;
+    calendarFocusValue = dateToPickerValue(picked);
     if (!calendarPendingStart) {
         calendarPendingStart = dateToPickerValue(picked);
         renderDashboardMiniCalendar();
@@ -1674,6 +1701,11 @@ function renderDashboardMiniCalendar() {
     if (cancel) cancel.hidden = !pending;
     document.querySelector('.dashboard-calendar-panel')?.classList.toggle('is-picking', Boolean(pending));
 
+    // Le jour atteint par Tab : le dernier utilisé, sinon le départ, sinon aujourd'hui, sinon le 1er du mois affiché.
+    const inMonth = date => Boolean(date) && date.getFullYear() === monthStart.getFullYear() && date.getMonth() === monthStart.getMonth();
+    const remembered = calendarFocusValue ? parsePickerDate(calendarFocusValue) : null;
+    const tabStop = [remembered, start, today].find(inMonth) || monthStart;
+
     const cells = [];
     for (const cursor = new Date(gridStart); cursor <= gridEnd; cursor.setDate(cursor.getDate() + 1)) {
         const date = new Date(cursor);
@@ -1687,7 +1719,7 @@ function renderDashboardMiniCalendar() {
         if (sameDay(date, pending)) classes.push('is-pending');
         const label = date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
         const value = dateToPickerValue(date);
-        cells.push(`<button type="button" class="${classes.join(' ')}" data-action="pickCalendarDate" data-action-args='["${value}"]' aria-label="${label}${inTrip(date) ? ', dates du séjour' : ''}"${sameDay(date, today) ? ' aria-current="date"' : ''}>${date.getDate()}</button>`);
+        cells.push(`<button type="button" class="${classes.join(' ')}" data-action="pickCalendarDate" data-action-args='["${value}"]' data-calendar-date="${value}" tabindex="${sameDay(date, tabStop) ? 0 : -1}" aria-label="${label}${inTrip(date) ? ', dates du séjour' : ''}"${sameDay(date, today) ? ' aria-current="date"' : ''}>${date.getDate()}</button>`);
     }
     calendar.innerHTML = cells.join('');
 }
@@ -1998,11 +2030,12 @@ function renderDashboardSyncNotice(state) {
 }
 
 window.addEventListener('getready:trips', event => {
-    renderDashboardTrips(event.detail);
+    keepFocus(() => renderDashboardTrips(event.detail));
     if (event.detail?.loading) renderDashboardSyncNotice('loading');
     if (event.detail?.signedOut) renderDashboardSyncNotice('');
 });
-window.addEventListener('getready:sync-status', event => renderDashboardSyncNotice(event.detail?.state || ''));
+// Ces affichages se refont tout seuls (synchronisation, liste des séjours) : la personne garde sa place (T18).
+window.addEventListener('getready:sync-status', event => { keepFocus(() => renderDashboardSyncNotice(event.detail?.state || '')); });
 
 function openDashboardTrip(ownerUid, tripId) {
     const select = document.getElementById('cloud-trip-select');
@@ -2021,6 +2054,8 @@ function openDashboardTrip(ownerUid, tripId) {
     select.value = value;
     select.dispatchEvent(new Event('change', { bubbles: true }));
     if (document.getElementById('modal-trip-switcher')?.classList.contains('active')) closeModal('modal-trip-switcher');
+    // La carte touchée n'est plus un bouton (c'est le séjour ouvert) : le focus va sur le titre, pas sur un autre séjour.
+    else regionHeading()?.focus({ preventScroll: true });
 }
 
 function renderTripSwitcher() {
@@ -2424,7 +2459,11 @@ function closeModal(modalId) {
         window.clearTimeout(modal.closeTimer);
         modal.closeTimer = null;
         modal.classList.remove('active', 'is-closing');
-        modal.returnFocusElement?.focus?.();
+        if (!modal.returnFocusElement) return;
+        // Le bouton d'ouverture a pu être redessiné ou supprimé par « Enregistrer » : on prend son équivalent (T18).
+        const target = isReachable(modal.returnFocusElement) ? modal.returnFocusElement : findFocus(modal.returnFocusPlace);
+        if (undoToastHasFocus()) pendingUndo.returnFocus = describeFocus(target);
+        else target?.focus({ preventScroll: true });
     };
     if (shouldReduceMotion()) {
         finishClose();
@@ -2500,10 +2539,13 @@ function openModal(modalId) {
     window.clearTimeout(modal.closeTimer);
     modal.closeTimer = null;
     modal.returnFocusElement = document.activeElement;
+    modal.returnFocusPlace = describeFocus(document.activeElement);
     modal.classList.remove('is-closing');
     modal.classList.add('active');
     requestAnimationFrame(() => {
         syncPickerControls(modal);
+        // Un champ précis a déjà reçu le focus (« Ajouter une activité ce jour ») : sur un appareil lent, on le lui laisse.
+        if (modal.contains(document.activeElement)) return;
         const preferredControl = modalId === 'modal-checklist' ? modal.querySelector('#check-text') : null;
         (preferredControl || modal.querySelector('input:not([type="hidden"]), select, textarea, button'))?.focus();
     });
@@ -2520,9 +2562,53 @@ let pendingUndo = null;
 function hideUndoToast() {
     if (!pendingUndo) return;
     window.clearTimeout(pendingUndo.timer);
+    const returnFocus = pendingUndo.returnFocus && undoToastHasFocus() ? pendingUndo.returnFocus : null;
     pendingUndo = null;
     const toast = document.getElementById('undo-toast');
     if (toast) toast.hidden = true;
+    if (returnFocus) findFocus(returnFocus)?.focus({ preventScroll: true });
+}
+
+function undoToastHasFocus() {
+    return Boolean(pendingUndo) && Boolean(document.activeElement?.closest?.('#undo-toast'));
+}
+
+// Suppression faite au clavier (T18) : « Annuler » était le dernier arrêt de Tab, hors d'atteinte en 7 s. Il reçoit le
+// focus, et le bandeau attend tant qu'il l'a. Tab ou Échap ramènent là où on était.
+function focusUndoToast() {
+    const button = document.querySelector('#undo-toast .undo-toast-button');
+    if (!button || !pendingUndo) return;
+    pendingUndo.returnFocus = describeFocus(document.activeElement);
+    window.clearTimeout(pendingUndo.timer);
+    button.focus({ preventScroll: true });
+}
+
+// Quitter « Annuler » relance les 7 s.
+function restartUndoTimer(event) {
+    if (!pendingUndo || !event.target.closest?.('#undo-toast')) return;
+    window.clearTimeout(pendingUndo.timer);
+    pendingUndo.timer = window.setTimeout(hideUndoToast, UNDO_DELAY_MS);
+}
+
+// Rend true si la touche a été traitée.
+function handleUndoToastKey(event) {
+    if (!undoToastHasFocus()) return false;
+    if (event.key === 'Enter' && event.repeat) {
+        // Entrée gardée enfoncée sur « Supprimer » : ne pas annuler aussitôt.
+        event.preventDefault();
+        return true;
+    }
+    if (event.key === 'Escape') {
+        event.preventDefault();
+        hideUndoToast();
+        return true;
+    }
+    if (event.key !== 'Tab') return false;
+    const target = findFocus(pendingUndo.returnFocus);
+    if (!target) return false;
+    event.preventDefault();
+    target.focus();
+    return true;
 }
 
 // Texte JSON aux clés triées : deux copies du même contenu donnent le même texte, même si les champs
@@ -3745,12 +3831,14 @@ function addManagedActivity(progId, date) {
 function editManagedActivity(progId, activityId) {
     const activity = (appData.programme || []).find(item => item.id === progId)?.activites?.find(item => item.id === activityId);
     if (!activity) return;
+    // Comme editManagedDay : le focus va dans le formulaire ouvert sur la page, pas sur le bouton d'ouverture.
+    const editor = document.getElementById('modal-itinerary-editor');
+    if (editor) editor.returnFocusElement = null;
     closeModal('modal-itinerary-editor');
     selectedItineraryProgrammeId = progId;
     selectedItineraryDayByProgramme[progId] = activity.date;
     renderProgramme();
-    editingActivite = activityId;
-    renderDestinationDayBar(progId);
+    startEditActivite(progId, activityId);
     document.getElementById('itinerary-selected-stage')?.scrollIntoView({ behavior: shouldReduceMotion() ? 'auto' : 'smooth', block: 'center' });
 }
 
@@ -3892,11 +3980,14 @@ let editingActivite = null; // id de l'activité en cours de modification, ou nu
 function startEditActivite(progId, activiteId) {
     editingActivite = activiteId;
     renderDestinationDayBar(progId);
+    document.getElementById(`edit-act-heure-${activiteId}`)?.focus();
 }
 
 function cancelEditActivite(progId) {
+    const activiteId = editingActivite;
     editingActivite = null;
     renderDestinationDayBar(progId);
+    focusItineraryActivity(activiteId);
 }
 
 function saveEditActivite(progId, activiteId) {
@@ -3917,6 +4008,13 @@ function saveEditActivite(progId, activiteId) {
     saveToLocalStorage();
     editingActivite = null;
     renderDestinationDayBar(progId);
+    focusItineraryActivity(activiteId);
+}
+
+// Après « Enregistrer » ou « Annuler », le focus va sur l'activité (T18).
+function focusItineraryActivity(activiteId) {
+    [...document.querySelectorAll('[data-itinerary-map-activity]')]
+        .find(button => button.dataset.itineraryMapActivity === String(activiteId))?.focus({ preventScroll: true });
 }
 
 // « 25 déc. » → « Jeudi 25 décembre » (titre de la journée affichée).
@@ -6066,7 +6164,10 @@ function deleteFromEditModal(category) {
     const value = document.getElementById(config.input)?.value;
     const item = (appData[category] || []).find(entry => String(entry.id) === String(value));
     if (!item) return;
-    replaceModal(config.modal, () => deleteItem(category, item.id));
+    replaceModal(config.modal, () => {
+        const place = keepFocus(() => deleteItem(category, item.id));
+        if (pendingUndo) pendingUndo.origin = place;
+    });
 }
 
 // Filtres repliés derrière un bouton ; le bouton indique combien sont actifs.
@@ -6246,7 +6347,31 @@ function dispatchAction(event, control) {
     if (control.hasAttribute('data-action-value')) args.push(control.value);
     if (control.hasAttribute('data-action-event-object')) args.push(event);
     if (control.hasAttribute('data-action-prevent-default')) event.preventDefault();
-    handler(...args);
+    // Pendant la frappe, le champ reste en place : rien à retrouver.
+    if (event.type === 'input') { handler(...args); return; }
+    const before = describeFocus(document.activeElement);
+    const undoBefore = pendingUndo;
+    const keyboard = event.type === 'keydown' || (event.type === 'click' && event.detail === 0);
+    const settle = () => settleFocus(before, undoBefore, keyboard);
+    const result = handler(...args);
+    settle();
+    if (typeof result?.finally === 'function') void result.finally(settle);
+}
+
+// Après une action : le focus reste là où la personne travaille (T18).
+function settleFocus(before, undoBefore, keyboard) {
+    const undone = undoBefore && !pendingUndo && before?.element?.closest('#undo-toast');
+    if (undone) {
+        // « Annuler » : on revient sur l'élément remis, celui qui avait servi à supprimer.
+        findFocus(undoBefore.origin)?.focus({ preventScroll: true });
+        return;
+    }
+    // Une fenêtre qui se ferme rend elle-même le focus à la fin de son animation (closeModal).
+    if (before && isFocusLost() && !document.querySelector('.modal.is-closing')) findFocus(before)?.focus({ preventScroll: !keyboard });
+    if (pendingUndo && pendingUndo !== undoBefore) {
+        if (!pendingUndo.origin) pendingUndo.origin = before;
+        if (keyboard && !undoToastHasFocus()) focusUndoToast();
+    }
 }
 
 for (const eventType of ['input', 'change']) {
@@ -6271,16 +6396,22 @@ for (const eventType of ['click', 'change', 'input', 'keydown']) {
     });
 }
 
+document.addEventListener('focusout', restartUndoTimer);
 document.addEventListener('keydown', event => {
+    if (handleUndoToastKey(event)) return;
     handleGlobalKeydown(event);
+    moveCalendarFocus(event);
     if (event.key !== 'Tab') return;
     const modal = document.querySelector('.modal.active');
-    if (!modal) return;
+    // Une question de js/dialogs.js ouverte par-dessus garde elle-même le focus.
+    if (!modal || document.getElementById('app-dialog')?.open) return;
     const focusable = [...modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
         .filter(element => element.getClientRects().length > 0);
     if (!focusable.length) { event.preventDefault(); modal.focus(); return; }
     const first = focusable[0], last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    // Focus sorti de la fenêtre (élément supprimé) : Tab l'y ramène au lieu de parcourir la page derrière.
+    if (!modal.contains(document.activeElement)) { event.preventDefault(); (event.shiftKey ? last : first).focus(); }
+    else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
 });
 document.addEventListener('click', event => {

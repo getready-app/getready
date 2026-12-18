@@ -131,7 +131,7 @@
                     <button type="button" class="dashboard-calendar-arrow" data-action="shiftDashboardCalendar" data-action-args="[12]" aria-label="Année suivante"><i class="fa-solid fa-angles-right" aria-hidden="true"></i></button>
                 </div>
                 <div class="dashboard-calendar-weekdays" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
-                <div class="dashboard-mini-calendar" id="dashboard-mini-calendar" role="group" aria-label="Calendrier : touche le départ puis le retour"></div>
+                <div class="dashboard-mini-calendar" id="dashboard-mini-calendar" role="group" aria-label="Calendrier : choisis le départ puis le retour. Flèches du clavier pour changer de jour."></div>
                 <div class="dashboard-calendar-hint"><span id="dashboard-calendar-hint" role="status" aria-live="polite">Touche deux jours pour changer les dates.</span><button type="button" class="dashboard-calendar-cancel" id="dashboard-calendar-cancel" data-action="cancelCalendarPick" hidden>Annuler</button></div>
             </section>
 
@@ -512,8 +512,8 @@
 
     <!-- Bandeau « Supprimé · Annuler » (quelques secondes après une suppression) -->
     <div class="undo-toast" id="undo-toast" role="status" aria-live="polite" hidden>
-        <span class="undo-toast-message"></span>
-        <button type="button" class="undo-toast-button" data-action="undoLastDelete">Annuler</button>
+        <span class="undo-toast-message" id="undo-toast-message"></span>
+        <button type="button" class="undo-toast-button" data-action="undoLastDelete" aria-describedby="undo-toast-message">Annuler</button>
     </div>
 
     <!-- ================= SÉLECTEUR DE SÉJOUR ================= -->
@@ -1156,7 +1156,7 @@
     </div>
 
     <script src="js/flight-api-config.js"></script>
-    <script type="module" src="js/app.js?v=137"></script>
+    <script type="module" src="js/app.js?v=138"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
     <script src="js/pwa.js"></script>

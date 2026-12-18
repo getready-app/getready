@@ -209,8 +209,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Copier state dans gateStatus.dataset.state (affichage) ; styler [data-state=error|success|pending] dans epure.css avec --ep-danger et une icône ; limiter epure-force.css:371 à l'état neutre ; margin-left:0 pour .trip-backup-actions.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v1-connexion.mjs (« C2/C3 erreur » : couleur = couleurDesc, state null) ; `captures/zone-connexion__jules-compte-375-clair-a.png` ; `captures/zone-partage-sync__s12f-ecoute-refusee-reglages-375.png` ; `captures/zone-accueil-sejours__cap__z-import-invalide-1280.png`.
 
-### [ ] T18 — Le focus clavier retombe sur la page (BODY) après presque chaque action ; « Annuler » du bandeau est hors d'atteinte en 7 s
+### [x] T18 — Le focus clavier retombe sur la page (BODY) après presque chaque action ; « Annuler » du bandeau est hors d'atteinte en 7 s
 
+- **Corrigé le 19/12/2026** : module `js/focus.js`, branché sur toutes les actions (`dispatchAction`), la fermeture des fenêtres et les mises à jour reçues : le focus revient sur le même élément, la ligne suivante ou le titre. Suppression au clavier : focus sur « Annuler », le bandeau attend ; Tab ou Échap ramènent à la liste. Tab ne sort plus d'une fenêtre. Calendrier : un seul arrêt de Tab, flèches, Début, Fin, Page préc. et Page suiv. Connexion, déconnexion et changement de séjour : focus sur le titre (tests/focus-clavier.test.mjs, et parcours au clavier dans Chrome).
 - **En partie fait le 18/12/2026** (reprises T2-T7) : focus sur le champ de date après « Changer la date » ou « Modifier la journée », et sur une journée après « Annuler », « Enregistrer » et « Supprimer » d'une journée ; reste tout le reste, dont « Annuler » du bandeau au clavier pour toutes les suppressions (22 Tab après le retrait d'un participant, relecture interface-R5).
 
 - **Écran :** Gérer l'itinéraire, formulaires de l'itinéraire, Préparatifs, Budget, Carnet, calendrier et Mes séjours de l'accueil, écran de connexion, Réglages (Partager) · **sorte :** accessibilité · **phase :** 1 · **tailles :** 375x812, 1280x800, toutes
@@ -525,8 +526,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Sous 400 px : photo plus basse ou masquée, avantages repliés, exemple « 6 caractères min. ».
 - **Preuve :** `zone-connexion/g-signin-320-clair-p1.png` (capture temporaire) ; `zone-connexion/panne-320-clair-bas.png` (capture temporaire) ; sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-connexion/s12-mesures.mjs.
 
-### [ ] T49 — Après la déconnexion, l'écran de connexion se rouvre défilé au milieu, sans son titre
+### [x] T49 — Après la déconnexion, l'écran de connexion se rouvre défilé au milieu, sans son titre
 
+- **Corrigé le 19/12/2026** (avec T18) : l'écran se rouvre en haut, focus sur son titre.
 - **Écran :** Écran de connexion après « Se déconnecter » · **sorte :** design · **phase :** 1 · **tailles :** 375x812
 - **Pour le voir :** Se connecter après avoir fait défiler jusqu'au bouton, puis Réglages > « Se déconnecter ».
 - **Constaté :** Revérifié : scrollTop de #auth-gate à 377 avant la connexion, toujours 377 après la déconnexion.

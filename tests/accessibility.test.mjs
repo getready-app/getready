@@ -59,7 +59,7 @@ test('F3 — pastille des taux : orange en cache, rouge si indisponibles, plus d
 });
 
 test('calendrier de l’accueil : un groupe de boutons nommés (pas de grille incomplète), jours hors du mois lisibles', () => {
-    assert.match(html, /id="dashboard-mini-calendar" role="group" aria-label="Calendrier : touche le départ puis le retour"/);
+    assert.match(html, /id="dashboard-mini-calendar" role="group" aria-label="Calendrier : choisis le départ puis le retour. Flèches du clavier pour changer de jour."/);
     assert.doesNotMatch(app, /role="gridcell"/);
     assert.match(epureCss, /#page-accueil \.dashboard-calendar-day\.is-outside-month \{ color: var\(--ep-ink-3\); \}/, 'sans opacité : contraste ≥ 4,5:1');
 });

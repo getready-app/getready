@@ -5,6 +5,26 @@
 
 ---
 
+## 19/12/2026 (suite) — T18 corrigé : on garde sa place au clavier (et T49)
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **`js/focus.js` (nouveau)** : décrit l'élément actif avant une action, puis retrouve son équivalent après le nouvel affichage (même bouton, ligne suivante, élément voisin, titre). Branché à un seul endroit pour toutes les actions (`dispatchAction` dans `js/app.js`), plus la fermeture des fenêtres et les affichages qui se refont tout seuls (synchronisation, liste des séjours).
+- **Bandeau « Annuler »** : après une suppression **au clavier**, il reçoit le focus et attend ; Tab ou Échap ramènent à la liste ; garder Entrée enfoncée n'annule pas. À la souris ou au doigt, rien ne change.
+- **Fenêtres** : Tab ramène dedans si le focus en est sorti ; à l'ouverture, un champ déjà choisi garde le focus.
+- **Calendrier** : 1 arrêt de Tab au lieu de 35, flèches pour se déplacer.
+- **`js/firebase-sync.js`** : affichage seulement (focus sur le titre après connexion, déconnexion et changement de séjour ; T49 réglé au passage). Les appels à Firebase n'ont pas changé.
+- **Vérification** : `npm test` 533 sur 533, dont 6 nouveaux ; émulateur 81 sur 81 dans les deux modes ; parcours de 33 vérifications avec de vraies touches dans un Chrome invisible, à 1280 px (animations réduites) et 375 px (animations normales). Pas de vrai lecteur d'écran, ni Safari.
+- **Versions** : `app.js?v=138`, service worker `v181` (`js/focus.js` ajouté au précache).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T19 (l'ordre du clavier ne suit pas l'ordre affiché), puis T20 à T24.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 — T17 corrigé : une erreur ne ressemble plus à une réussite
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
