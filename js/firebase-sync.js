@@ -114,13 +114,15 @@ function createAccountPanel() {
                     <input id="cloud-invite-link" type="url" readonly aria-label="Lien d’invitation">
                     <button class="cloud-action-button" id="cloud-copy-invite" type="button">Copier le lien</button>
                 </div>
+                <div class="cloud-share-status" id="cloud-invite-status" role="status"></div>
                 <div class="cloud-members">
                     <div class="cloud-members-heading">
-                        <h3>Personnes qui partagent ce séjour</h3>
+                        <h3 id="cloud-members-title">Personnes qui partagent ce séjour</h3>
                         <button class="cloud-text-button" id="cloud-members-refresh" type="button">Actualiser</button>
                     </div>
                     <p class="cloud-members-status" id="cloud-members-status" role="status" aria-live="polite">La liste apparaîtra ici.</p>
-                    <ul class="cloud-members-list" id="cloud-members-list"></ul>
+                    <ul class="cloud-members-list" id="cloud-members-list" tabindex="-1" aria-labelledby="cloud-members-title"></ul>
+                    <div class="cloud-share-status" id="cloud-members-feedback" role="status"></div>
                 </div>
             </div>
             <button class="cloud-action-button is-secondary" id="cloud-sign-out" type="button">Se déconnecter</button>
@@ -163,6 +165,7 @@ function createAccountPanel() {
     panel.querySelector('#cloud-create-trip').addEventListener('click', createPersonalTrip);
     inPanels('#cloud-create-invite').addEventListener('click', createInvite);
     inPanels('#cloud-copy-invite').addEventListener('click', copyInviteLink);
+    inPanels('#cloud-invite-email').addEventListener('input', () => setInviteStatus(''));
     inPanels('#cloud-members-refresh').addEventListener('click', () => loadTripMembers());
     inPanels('#cloud-members-list').addEventListener('click', event => {
         const button = event.target.closest('button[data-member-uid]');
@@ -197,6 +200,53 @@ function showAuthError(gateStatus, fieldId, isError) {
     field?.focus({ preventScroll: true });
     field?.scrollIntoView?.({ block: 'nearest' });
     gateStatus.scrollIntoView?.({ block: 'nearest' });
+}
+
+// Partager le séjour (T16) : la réponse s'affiche près du bouton touché, pas dans le panneau Compte, hors de l'écran.
+function setShareStatus(id, message, state = '') {
+    const area = document.getElementById(id);
+    if (!area) {
+        if (message) setStatus(message, state);
+        return;
+    }
+    area.textContent = message;
+    area.dataset.state = state;
+    if (message) area.scrollIntoView?.({ block: 'nearest' });
+}
+
+// invalid : l'adresse saisie est en cause ; le champ est marqué en erreur et reprend le focus.
+function setInviteStatus(message, state = '', invalid = false) {
+    const input = document.getElementById('cloud-invite-email');
+    if (invalid) {
+        input?.setAttribute('aria-invalid', 'true');
+        input?.setAttribute('aria-describedby', 'cloud-invite-status');
+        input?.focus();
+    } else {
+        input?.removeAttribute('aria-invalid');
+        input?.removeAttribute('aria-describedby');
+    }
+    setShareStatus('cloud-invite-status', message, state);
+}
+
+// Un bouton désactivé ou retiré de la page perd le focus : on le place à la suite, sauf si la personne est déjà ailleurs.
+function moveFocusFrom(button, target) {
+    const focused = document.activeElement;
+    if (!focused || focused === document.body || focused === button) target?.focus?.();
+}
+
+// Autre séjour ouvert : le lien affiché invitait au précédent (T12).
+let shareToolsTripKey = null;
+function resetShareToolsForTrip(tripKey) {
+    if (tripKey === shareToolsTripKey) return;
+    shareToolsTripKey = tripKey;
+    for (const id of ['cloud-invite-email', 'cloud-invite-link']) {
+        const input = document.getElementById(id);
+        if (input) input.value = '';
+    }
+    const result = document.getElementById('cloud-invite-result');
+    if (result) result.hidden = true;
+    setInviteStatus('');
+    setShareStatus('cloud-members-feedback', '');
 }
 
 function setSyncStatus(message, state = '') {
@@ -384,14 +434,16 @@ async function removeTripMember(memberUid, button = null) {
         }
         await firestoreSdk.deleteDoc(memberRef);
         if (!isCurrentSyncContext(context)) return;
-        setStatus(inviteRevoked
+        setShareStatus('cloud-members-feedback', inviteRevoked
             ? 'Accès au séjour retiré et lien utilisé invalidé.'
             : 'Accès au séjour retiré.', 'success');
         await loadTripMembers(context);
+        if (isCurrentSyncContext(context)) moveFocusFrom(button, document.getElementById('cloud-members-list'));
     } catch (error) {
         if (button) button.disabled = false;
         if (isCurrentSyncContext(context)) {
-            setStatus(inviteRevoked
+            moveFocusFrom(button, button);
+            setShareStatus('cloud-members-feedback', inviteRevoked
                 ? 'Le lien d’invitation est invalidé, mais l’accès n’a pas pu être retiré. Réessaie.'
                 : error?.code === 'permission-denied'
                     ? 'Tu n’as pas l’autorisation de retirer cette personne.'
@@ -1092,6 +1144,7 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
     activeOwnerUid = ownerUid;
     activeTripId = tripId;
     activeSyncContext = makeSyncContext(user, ownerUid, tripId);
+    resetShareToolsForTrip(activeSyncContext.key);
     const context = activeSyncContext;
     activeTripRef = context.tripRef;
     syncReady = false;
@@ -1547,9 +1600,11 @@ function loadRemoteData() {
 async function createInvite() {
     const emailInput = document.getElementById('cloud-invite-email');
     const email = emailInput?.value.trim().toLowerCase();
-    if (!emailInput?.checkValidity() || !email) return setStatus('Saisis une adresse e-mail valide pour l’invitation.', 'error');
-    if (email === activeUser?.email?.toLowerCase()) return setStatus('Tu es déjà membre de ton séjour.', 'error');
+    if (!emailInput?.checkValidity() || !email) return setInviteStatus('Saisis une adresse e-mail valide pour l’invitation.', 'error', true);
+    if (email === activeUser?.email?.toLowerCase()) return setInviteStatus('Tu es déjà membre de ton séjour.', 'error', true);
     const button = document.getElementById('cloud-create-invite');
+    const tripKey = activeSyncContext?.key;
+    setInviteStatus('');
     if (button) button.disabled = true;
     try {
         const token = crypto.randomUUID();
@@ -1563,20 +1618,26 @@ async function createInvite() {
             createdAt: firestoreSdk.serverTimestamp(),
             expiresAt: firestoreSdk.Timestamp.fromDate(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000))
         });
+        // Autre séjour ouvert pendant l'enregistrement : on n'affiche pas ce lien sous le mauvais séjour.
+        if (activeSyncContext?.key !== tripKey) return;
         const inviteUrl = new URL(window.location.href);
         inviteUrl.searchParams.set('invite', token);
         const input = document.getElementById('cloud-invite-link');
         const result = document.getElementById('cloud-invite-result');
         input.value = inviteUrl.toString();
         result.hidden = false;
-        setStatus(`Invitation créée pour ${email}. Envoie le lien en privé.`, 'success');
+        setInviteStatus(`Invitation créée pour ${email}. Envoie le lien en privé.`, 'success');
+        moveFocusFrom(button, document.getElementById('cloud-copy-invite'));
     } catch (error) {
-        setStatus(error?.code === 'permission-denied'
+        if (activeSyncContext?.key === tripKey) setInviteStatus(error?.code === 'permission-denied'
             ? 'La règle Firestore des invitations n’est pas encore publiée.'
             : 'Impossible de créer le lien. Vérifie les règles Firestore et réessaie.', 'error');
         console.error('Création de lien impossible :', error);
     } finally {
-        if (button) button.disabled = false;
+        if (button) {
+            button.disabled = false;
+            moveFocusFrom(button, button);
+        }
     }
 }
 
@@ -1585,11 +1646,16 @@ async function copyInviteLink() {
     if (!input?.value) return;
     try {
         await navigator.clipboard.writeText(input.value);
-        setStatus('Lien copié. Tu peux l’envoyer à la personne invitée.', 'success');
+        setInviteStatus('Lien copié. Tu peux l’envoyer à la personne invitée.', 'success');
+        const button = document.getElementById('cloud-copy-invite');
+        if (button) {
+            button.textContent = 'Copié';
+            setTimeout(() => { button.textContent = 'Copier le lien'; }, 2500);
+        }
     } catch {
         input.focus();
         input.select();
-        setStatus('Lien sélectionné : copie-le puis envoie-le en privé.', 'ready');
+        setInviteStatus('Lien sélectionné : copie-le puis envoie-le en privé.', 'ready');
     }
 }
 

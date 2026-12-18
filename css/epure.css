@@ -4738,11 +4738,19 @@ body[data-page="settings"] #main-content.is-trip-waiting::after { display: none;
 .cloud-sync-choice { border-color: var(--ep-line); background: var(--ep-surface-2); }
 .cloud-sync-choice p { color: var(--ep-ink-2); font-size: 14px; }
 /* Réglages > Partager : membres du séjour */
-.cloud-members { border-top-color: var(--ep-line); }
+:is(.cloud-share-tools, .cloud-members) { border-top-color: var(--ep-line); }
 .cloud-member-row { padding: 10px 12px; border-color: var(--ep-line); background: var(--ep-surface-2); }
 .cloud-member-identity strong { color: var(--ep-ink); font-size: 15px; }
 .cloud-member-identity small { color: var(--ep-ink-2); font-size: 13px; }
 .cloud-text-button.is-danger { color: var(--ep-danger); }
+/* Réponse près du bouton (T16). Toujours présente dans la page, même vide, pour que le lecteur d'écran l'annonce.
+   Marges de défilement : barre du haut, et barre d'onglets du téléphone. */
+.cloud-share-status { color: var(--ep-ink-2); font-size: 14px; font-weight: 600; line-height: 1.4; scroll-margin-block: 130px 110px; }
+.cloud-share-status:not(:empty) { margin-top: 10px; }
+.cloud-share-status[data-state="error"] { color: var(--ep-danger); }
+.cloud-share-status[data-state="success"] { color: var(--ep-success); }
+.cloud-members-list:focus { outline: none; }
+.cloud-members-list:focus-visible { border-radius: 12px; box-shadow: var(--ep-ring); }
 /* Carnet > Vols : détail d'un vol */
 :is(.flight-meta-pill, .aircraft-chip) { color: var(--ep-ink); background: var(--ep-surface-2); }
 .flight-meta-pill { gap: 12px; }

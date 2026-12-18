@@ -289,7 +289,7 @@ test('invitation : Léa crée un lien, Sami l’ouvre dans un autre onglet (?fic
     const lea = await connecterLea(navigateur);
     lea.element('cloud-invite-email').value = 'Sami@exemple.test';
     await lea.app.creerInvitation();
-    assert.equal(lea.statut(), 'Invitation créée pour sami@exemple.test. Envoie le lien en privé.');
+    assert.equal(lea.element('cloud-invite-status').textContent, 'Invitation créée pour sami@exemple.test. Envoie le lien en privé.');
     const lien = new URL(lea.element('cloud-invite-link').value);
     assert.equal(lien.origin, 'http://127.0.0.1:8010');
     assert.equal([...lien.searchParams.keys()].join(','), 'invite', 'aucun paramètre fictif-* dans le lien');
@@ -317,12 +317,24 @@ test('invitation : Léa crée un lien, Sami l’ouvre dans un autre onglet (?fic
     assert.match(lea.element('cloud-members-list').innerHTML, /sami@exemple\.test/);
 });
 
+test('changer de séjour efface l’adresse, le lien et les messages du séjour précédent (T12)', async () => {
+    const lea = await connecterLea(creerNavigateur());
+    lea.element('cloud-invite-email').value = 'nora@exemple.test';
+    await lea.app.creerInvitation();
+    assert.equal(lea.element('cloud-invite-result').hidden, false);
+    assert.match(lea.element('cloud-invite-link').value, /invite=/);
+    await lea.app.changerSejour('fictif-lea', 'fictif-montreal');
+    assert.equal(lea.element('cloud-invite-result').hidden, true);
+    for (const id of ['cloud-invite-link', 'cloud-invite-email']) assert.equal(lea.element(id).value, '', id);
+    for (const id of ['cloud-invite-status', 'cloud-members-feedback']) assert.equal(lea.element(id).textContent, '', id);
+});
+
 test('retirer Yanis : sa fiche et le lien qu’il a utilisé sont supprimés', async () => {
     const lea = await connecterLea(creerNavigateur());
     assert.ok(lea.base().documents[`tripInvites/${INVITATIONS_FICTIVES.utiliseeParYanis}`]);
     await lea.app.retirerMembre('fictif-yanis');
     assert.ok(lea.questions.includes('Retirer cette personne ?'));
-    assert.equal(lea.statut(), 'Accès au séjour retiré et lien utilisé invalidé.');
+    assert.equal(lea.element('cloud-members-feedback').textContent, 'Accès au séjour retiré et lien utilisé invalidé.');
     const documents = lea.base().documents;
     assert.equal(documents['userTrips/fictif-lea/members/fictif-yanis'], undefined);
     assert.equal(documents[`tripInvites/${INVITATIONS_FICTIVES.utiliseeParYanis}`], undefined);
@@ -343,7 +355,7 @@ test('refus forcés : écriture, lecture et invitation refusées affichent les v
     outil.refuser({ chemin: 'tripInvites/*', operation: 'setDoc' });
     lea.element('cloud-invite-email').value = 'nora@exemple.test';
     await lea.app.creerInvitation();
-    assert.equal(lea.statut(), 'La règle Firestore des invitations n’est pas encore publiée.');
+    assert.equal(lea.element('cloud-invite-status').textContent, 'La règle Firestore des invitations n’est pas encore publiée.');
     outil.toutAccepter();
 
     outil.refuser({ chemin: 'userTrips/fictif-lea/trips/fictif-montreal', operation: 'onSnapshot' });

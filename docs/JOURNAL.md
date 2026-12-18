@@ -5,6 +5,25 @@
 
 ---
 
+## 18/12/2026 (nuit) — T16 corrigé : réponses du partage visibles, et lien du mauvais séjour effacé (T12)
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T16** : dans Réglages > Partager, les réponses de « Créer un lien », « Copier le lien » et « Retirer » s'affichent à côté du bouton touché (rouge ou vert). Adresse refusée : champ en erreur, avec le focus. « Copié » pendant 2,5 s sur le bouton.
+- **T12, en partie** : le lien d'invitation, l'adresse et les messages disparaissent quand on ouvre un autre séjour (on pouvait envoyer le lien de la Bretagne en pensant inviter à Montréal). Reste le nom du séjour dans le titre du panneau.
+- **`js/firebase-sync.js`** : affichage seulement. Les lectures et écritures dans Firebase, les règles et la configuration n'ont pas changé.
+- Ligne blanche du panneau Partager en mode sombre : couleur du thème (oubli de T14).
+- **Vérification** : `npm test` 526 sur 526, dont 9 nouveaux ; émulateur 81 sur 81 dans les deux modes ; Chrome invisible à 320, 375 et 1280 px, clair ou sombre, données fictives. Pas de vrai téléphone.
+- **Versions** : `app.css?v=36`, service worker `v179` (`app.js` inchangé).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T17 (erreurs et réussites de la même couleur grise ; déjà fait pour l'écran de connexion et le partage, reste le panneau Compte et la copie de secours), puis T18 à T24.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 18/12/2026 (soir, fin) — T15 corrigé : erreurs de connexion visibles
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
