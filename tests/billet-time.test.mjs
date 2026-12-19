@@ -7,7 +7,7 @@ const appSource = await readFile(new URL('../js/app.js', import.meta.url), 'utf8
 const start = appSource.indexOf('function saveBillet() {');
 const end = appSource.indexOf('\nfunction saveInfo()', start);
 assert.ok(start >= 0 && end > start, 'expected billet save action to be present');
-const saveBilletSource = appSource.slice(start, end);
+const saveBilletSource = appSource.slice(appSource.indexOf('function completeLink('), appSource.indexOf('\nfunction safeUrl(')) + appSource.slice(start, end);
 
 function saveBillet(values, existing = []) {
     const fields = new Map(Object.entries(values).map(([id, value]) => [id, { value }]));

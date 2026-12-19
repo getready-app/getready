@@ -19,7 +19,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=56">
+    <link rel="stylesheet" href="css/app.css?v=57">
 </head>
 <body>
 
@@ -459,12 +459,12 @@
                 </div>
 
                 <div class="notebook-map-frame">
-                <iframe id="map-embed-iframe" title="Carte du séjour" width="100%" height="240" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                <iframe id="map-embed-iframe" hidden title="Carte du séjour" width="100%" height="240" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                 </div>
                 <p class="notebook-map-note">Le trajet s'affiche automatiquement dès que l'hôtel et une destination sont choisis.</p>
                 <p id="map-resolving-hint" class="notebook-map-note is-pending" style="display:none;">Recherche du point exact à partir du lien…</p>
 
-                <a id="map-directions-link" href="#" target="_blank" rel="noopener" class="notebook-directions">
+                <a id="map-directions-link" hidden target="_blank" rel="noopener" class="notebook-directions">
                     <i class="fa-solid fa-diamond-turn-right" aria-hidden="true"></i> Itinéraire dans Maps
                 </a>
             </div>
@@ -658,14 +658,14 @@
                 <input type="text" id="vol-type" placeholder="Ex. : Aller, Retour, Vol interne">
             </div>
             <div class="input-group">
-                <label for="vol-compagnie">Compagnie Aérienne</label>
+                <label for="vol-compagnie">Compagnie aérienne</label>
                 <input type="text" id="vol-compagnie">
             </div>
             <!-- Segment 1 -->
             <h4 class="section-title" style="margin-top: 15px; margin-bottom: 5px;">Segment 1 (Décollage)</h4>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label for="vol-dep">Code <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                    <label for="vol-dep">Code de départ <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
                     <input type="text" id="vol-dep" aria-required="true">
                 </div>
                 <div class="input-group" style="flex: 2;">
@@ -679,18 +679,18 @@
             </div>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label for="vol-dep-terminal">Terminal</label>
+                    <label for="vol-dep-terminal">Terminal de départ</label>
                     <input type="text" id="vol-dep-terminal">
                 </div>
                 <div class="input-group" style="flex: 1;">
-                    <label>Heure</label>
+                    <label>Heure de départ</label>
                     <div class="picker-pair time-picker-pair">
                         <input type="text" id="vol-dep-time" placeholder="09:15" aria-label="Heure de départ, à saisir librement" data-action="syncTimeText" data-action-event="input" data-action-target data-time-picker="vol-dep-time-picker">
                         <label class="picker-companion"><span>Choisir</span><input type="time" id="vol-dep-time-picker" data-action="syncTimePicker" data-action-event="change" data-action-target data-time-text="vol-dep-time" aria-label="Choisir l'heure de départ"></label>
                     </div>
                 </div>
                 <div class="input-group" style="flex: 1;">
-                    <label for="vol-num-1">Num Vol 1</label>
+                    <label for="vol-num-1">Numéro du vol</label>
                     <input type="text" id="vol-num-1">
                 </div>
             </div>
@@ -709,11 +709,11 @@
             <h4 class="section-title" style="margin-top: 15px; margin-bottom: 5px;">Escale</h4>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label for="vol-layover-code">Code Escale</label>
+                    <label for="vol-layover-code">Code de l’escale</label>
                     <input type="text" id="vol-layover-code">
                 </div>
                 <div class="input-group" style="flex: 2;">
-                    <label for="vol-layover-duration">Durée Escale</label>
+                    <label for="vol-layover-duration">Durée de l’escale</label>
                     <input type="text" id="vol-layover-duration">
                 </div>
             </div>
@@ -738,11 +738,11 @@
             <h4 class="section-title" style="margin-top: 15px; margin-bottom: 5px;">Segment 2 (Arrivée finale)</h4>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label for="vol-arr">Code Arrivée <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                    <label for="vol-arr">Code d’arrivée <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
                     <input type="text" id="vol-arr" aria-required="true">
                 </div>
                 <div class="input-group" style="flex: 2;">
-                    <label for="vol-arr-city">Ville Arrivée</label>
+                    <label for="vol-arr-city">Ville d’arrivée</label>
                     <input type="text" id="vol-arr-city">
                 </div>
             </div>
@@ -752,18 +752,18 @@
             </div>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label for="vol-arr-terminal">Terminal</label>
+                    <label for="vol-arr-terminal">Terminal d’arrivée</label>
                     <input type="text" id="vol-arr-terminal">
                 </div>
                 <div class="input-group" style="flex: 1;">
-                    <label>Heure</label>
+                    <label>Heure d’arrivée</label>
                     <div class="picker-pair time-picker-pair">
                         <input type="text" id="vol-arr-time" placeholder="10:30 ou 10:30 (+1j)" aria-label="Heure d'arrivée, à saisir librement" data-action="syncTimeText" data-action-event="input" data-action-target data-time-picker="vol-arr-time-picker">
                         <label class="picker-companion"><span>Choisir</span><input type="time" id="vol-arr-time-picker" data-action="syncTimePicker" data-action-event="change" data-action-target data-time-text="vol-arr-time" aria-label="Choisir l'heure d'arrivée"></label>
                     </div>
                 </div>
                 <div class="input-group" style="flex: 1;">
-                    <label for="vol-num-2">Num Vol 2</label>
+                    <label for="vol-num-2">Numéro du 2e vol</label>
                     <input type="text" id="vol-num-2">
                 </div>
             </div>
@@ -781,7 +781,7 @@
             <!-- Équipement & Privé -->
             <h4 class="section-title" style="margin-top: 15px; margin-bottom: 5px;">Détails & Infos Privées</h4>
             <div class="input-group">
-                <label for="vol-aircraft">Appareil / Avion</label>
+                <label for="vol-aircraft">Avion</label>
                 <input type="text" id="vol-aircraft" placeholder="Ex. : Airbus A380 / A350">
             </div>
             <div class="input-group">
@@ -792,15 +792,15 @@
             <input type="hidden" id="vol-status-updated">
             <input type="hidden" id="vol-data-quality">
             <div class="input-group">
-                <label for="vol-seats">Numéro de Siège(s)</label>
+                <label for="vol-seats">Sièges</label>
                 <input type="text" id="vol-seats" placeholder="Ex. : 24A, 24B">
             </div>
             <div class="input-group">
-                <label for="vol-pnr">Référence de Réservation (PNR)</label>
+                <label for="vol-pnr">Référence de réservation (PNR)</label>
                 <input type="text" id="vol-pnr" placeholder="Ex. : XY7Z9B">
             </div>
             <div class="input-group">
-                <label for="vol-ticket-link">Lien du Billet Électronique</label>
+                <label for="vol-ticket-link">Lien du billet électronique</label>
                 <input type="text" id="vol-ticket-link" placeholder="Ex. : https://...">
             </div>
             </div>
@@ -872,7 +872,7 @@
     <!-- ================= MODAL BILLET (AJOUT / MODIFICATION) ================= -->
     <div class="modal" id="modal-billet" role="dialog" aria-modal="true" aria-labelledby="billet-modal-title">
         <div class="modal-content">
-            <h3 id="billet-modal-title">Ajouter un billet</h3>
+            <h3 id="billet-modal-title">Ajouter une réservation</h3>
             <input type="hidden" id="billet-edit-id" value="">
 
             <div class="input-group">
@@ -880,8 +880,8 @@
                 <input type="text" id="billet-nom" aria-required="true" placeholder="Ex. : musée, spectacle, excursion">
             </div>
             <div class="input-group">
-                <label for="billet-lieu">Adresse / lieu précis (facultatif)</label>
-                <input type="text" id="billet-lieu" placeholder="Ex. : 12 rue de la Paix, Lisbonne">
+                <label for="billet-lieu">Adresse ou lieu précis (facultatif)</label>
+                <input type="text" id="billet-lieu" placeholder="Ex. : 12 rue de la Paix, Paris">
             </div>
             <div class="input-group">
                 <label>Date</label>
@@ -906,7 +906,7 @@
                 </select>
             </div>
             <div class="input-group">
-                <label for="billet-reference">Référence / N° de confirmation</label>
+                <label for="billet-reference">Référence ou numéro de confirmation</label>
                 <input type="text" id="billet-reference" placeholder="Ex. : ABC123456">
             </div>
             <div class="input-group">
@@ -962,7 +962,7 @@
                     <input type="text" id="transport-dep-gare" aria-required="true" placeholder="Ex. : adresse ou point de départ">
                 </div>
                 <div class="input-group" style="flex: 1;">
-                    <label>Heure</label>
+                    <label>Heure de départ</label>
                     <div class="picker-pair time-picker-pair">
                         <input type="text" id="transport-dep-heure" placeholder="09:15" aria-label="Heure de départ, à saisir librement" data-action="syncTimeText" data-action-event="input" data-action-target data-time-picker="transport-dep-heure-picker">
                         <label class="picker-companion"><span>Choisir</span><input type="time" id="transport-dep-heure-picker" data-action="syncTimePicker" data-action-event="change" data-action-target data-time-text="transport-dep-heure" aria-label="Choisir l'heure de départ"></label>
@@ -980,7 +980,7 @@
                     <input type="text" id="transport-arr-gare" aria-required="true" placeholder="Ex. : adresse ou destination">
                 </div>
                 <div class="input-group" style="flex: 1;">
-                    <label>Heure</label>
+                    <label>Heure d’arrivée</label>
                     <div class="picker-pair time-picker-pair">
                         <input type="text" id="transport-arr-heure" placeholder="11:33" aria-label="Heure d'arrivée, à saisir librement" data-action="syncTimeText" data-action-event="input" data-action-target data-time-picker="transport-arr-heure-picker">
                         <label class="picker-companion"><span>Choisir</span><input type="time" id="transport-arr-heure-picker" data-action="syncTimePicker" data-action-event="change" data-action-target data-time-text="transport-arr-heure" aria-label="Choisir l'heure d'arrivée"></label>
@@ -988,12 +988,12 @@
                 </div>
             </div>
             <div class="input-group">
-                <label for="transport-arr-voie">Voie / Quai d'arrivée</label>
+                <label for="transport-arr-voie">Quai, voie ou point d’arrivée (facultatif)</label>
                 <input type="text" id="transport-arr-voie" placeholder="Ex. : Voie 20">
             </div>
 
             <div class="input-group">
-                <label for="transport-siege">Siège / Voiture</label>
+                <label for="transport-siege">Voiture et siège (facultatif)</label>
                 <input type="text" id="transport-siege" placeholder="Ex. : Voiture 8, Siège 5A">
             </div>
             <div class="input-group">
@@ -1155,11 +1155,11 @@
             <h3 id="info-modal-title">Ajouter une info utile</h3>
             <input type="hidden" id="info-edit-id" value="">
             <div class="input-group">
-                <label for="info-title">Type d'information (Titre) <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <label for="info-title">Titre <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
                 <input type="text" id="info-title" aria-required="true" placeholder="Ex. : adresse, billet ou idée à garder">
             </div>
             <div class="input-group">
-                <label for="info-desc">Détails / Description</label>
+                <label for="info-desc">Détails</label>
                 <textarea id="info-desc" rows="3" placeholder="Ex. : les adresses importantes…"></textarea>
             </div>
             <button type="button" class="modal-delete-button" id="info-delete" data-action="deleteFromEditModal" data-action-args='["infos"]' hidden><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Supprimer cette info</button>
@@ -1171,7 +1171,7 @@
     </div>
 
     <script src="js/flight-api-config.js"></script>
-    <script type="module" src="js/app.js?v=152"></script>
+    <script type="module" src="js/app.js?v=153"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
     <script src="js/pwa.js"></script>

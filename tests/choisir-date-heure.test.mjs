@@ -15,7 +15,7 @@ test('le sélecteur est un bouton de 44 px ; le vrai champ le couvre en entier',
 });
 
 test('le calendrier s’ouvre au clic à la souris, avec Entrée et Espace, pas avec une autre touche ; un refus ne casse rien', () => {
-    const start = app.indexOf('function openNativePicker('), end = app.indexOf("document.addEventListener('focusout', restartUndoTimer)", start);
+    const start = app.indexOf('function openNativePicker('), end = app.indexOf('// Entrée valide le formulaire', start);
     const listeners = {};
     let opened = 0, prevented = 0, coarse = false, refused = false;
     const input = { showPicker() { if (refused) throw new Error('refus'); opened += 1; }, closest: selector => (selector === '.picker-companion > input' ? input : null) };

@@ -5,6 +5,24 @@
 
 ---
 
+## 19/12/2026 (T41, T91, T93, T94, T95, T96, T97) — carnet et formulaires
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed. Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Formulaires** : T41 (touche Entrée) et T91 (boutons toujours visibles).
+- **Carnet** : T93 à T97.
+- **À décider par Mohamed** : une seule façon de supprimer un vol ou un trajet (T94), un champ lien pour les infos utiles (T97).
+- **Vérifié dans Chrome** : parcours complet à 320, 375 (sombre) et 1280 px. `js/firebase-sync.js` n'est pas touché.
+- **Tests** : `npm test` 609 sur 609. **Versions** : `app.js?v=153`, `app.css?v=57`, service worker `v202`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T74 avec les fenêtres `<dialog>` (étape 7) ; T47 attend une photo choisie par Mohamed ; le reste de la liste est en phase 2.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (T69, T70, T71, T72, T73, T75, T78, T79, T80, T107) — itinéraire et préparatifs : petits défauts
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed. Un commit local, rien d'envoyé.
