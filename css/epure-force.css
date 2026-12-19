@@ -437,3 +437,6 @@ html[data-color-mode="dark"] .prep-task.checked .checklist-label { color: var(--
 :where(.itinerary-day-edit, .itinerary-activity-edit) { border-color: var(--ep-line) !important; }
 :where(.itinerary-day-edit, .itinerary-activity-edit) :where(input) { border-color: var(--ep-line-strong) !important; color: var(--ep-ink) !important; }
 :where(.itinerary-day-edit, .itinerary-activity-edit) :where(input:focus) { border-color: var(--ep-focus) !important; }
+
+/* « Début » et « Fin » d'une étape passent l'un sous l'autre quand la date n'aurait plus la place (T28). */
+.picker-fields-row > .input-group { flex: 1 1 170px !important; }

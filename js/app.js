@@ -6525,6 +6525,24 @@ for (const eventType of ['click', 'change', 'input', 'keydown']) {
     });
 }
 
+// Bouton calendrier ou horloge (T28) : le champ natif est transparent, sans sa petite icône ; on ouvre son sélecteur au
+// clic, et avec Entrée ou Espace. Au doigt, le téléphone l'ouvre déjà tout seul.
+function openNativePicker(input) {
+    try { input.showPicker(); } catch { /* ancien navigateur : le champ texte reste utilisable */ }
+}
+
+document.addEventListener('click', event => {
+    const input = event.target?.closest?.('.picker-companion > input');
+    if (input && !window.matchMedia('(pointer: coarse)').matches) openNativePicker(input);
+});
+
+document.addEventListener('keydown', event => {
+    const input = event.target?.closest?.('.picker-companion > input');
+    if (!input || !['Enter', ' '].includes(event.key)) return;
+    event.preventDefault();
+    openNativePicker(input);
+});
+
 document.addEventListener('focusout', restartUndoTimer);
 document.addEventListener('keydown', event => {
     if (handleUndoToastKey(event)) return;

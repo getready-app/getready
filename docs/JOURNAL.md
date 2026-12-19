@@ -5,6 +5,22 @@
 
 ---
 
+## 19/12/2026 (T28, T109) — date et heure lisibles en entier
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed. Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T28, T109** : la date et l'heure se lisent dans le champ texte ; à côté, un bouton calendrier ou horloge de 44 px ouvre le sélecteur du navigateur, au clic, avec Entrée ou Espace. « Début » et « Fin » d'une étape passent l'un sous l'autre sur un petit téléphone.
+- **Vérifié dans Chrome** : 16 champs, 10 largeurs, souris et clavier, recopie dans les deux sens. À confirmer sur un vrai téléphone : l'ouverture du sélecteur au doigt.
+- **Tests** : `npm test` 581 sur 581. **Versions** : `app.js?v=148`, `app.css?v=52`, service worker `v197`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T31 à T33 (derniers importants).
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (T27) — T27 corrigé : plus de restes verts
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
