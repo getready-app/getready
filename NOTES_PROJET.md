@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 19/12/2026 (T1, T35).
+> Dernière mise à jour : 19/12/2026 (rien ne défile sur les côtés).
 
 ---
 
@@ -103,6 +103,7 @@
 - **Appareil neuf (T39)** (19/12) : le séjour en ligne s'ouvre sans question si l'appareil ne contient que le séjour vide d'origine (`isUntouchedLocalTrip` dans `js/firebase-sync.js`, exception accordée par Mohamed pour cette seule correction). Tout nouveau champ du séjour s'ajoute dans `createEmptyTripData`, sinon la question revient. Émulateur 83 sur 83.
 - **Photo de l'écran de connexion** (19/12) : le Fuji par défaut, une photo personnelle au choix (`js/photo-connexion.js`, IndexedDB `getready-apparence`), dans l'appareil seulement et commune à tous les comptes. Les images passent par `preparePhoto` de `js/pieces.js`.
 - **Créer son séjour, séjour partagé supprimé (T1, T35)** (19/12) : branche `phase-2-securite`. `missingSharedTrip` dans `js/firebase-sync.js`, champ `missing` de l'événement `getready:trips`, écran d'attente `gone` (seul l'accueil reste utilisable). Émulateur 85 sur 85.
+- **Rien ne défile sur les côtés** (19/12) : demande de Mohamed. Jamais de `overflow-x: auto` ni `scroll` : ce qui ne tient pas passe à la ligne (`tests/rangee-des-jours.test.mjs`). Un conteneur en `overflow-y: auto` a toujours `overflow-x: hidden`. Vérifier dans Safari : Chrome ne montre pas la largeur propre des champs date.
 
 ### En cours
 
@@ -146,7 +147,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** `css/app.css` importe les autres CSS sans `?v=`. Après une modification du CSS, le navigateur peut garder l'ancienne version, même après avoir vidé le service worker. Pour vérifier, ouvrir l'autre adresse (http://127.0.0.1:8000 au lieu de http://localhost:8000) ou un autre port.
-- Tests : `npm test` (677 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (85 tests chacun, Java 21 requis).
+- Tests : `npm test` (680 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (85 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -305,6 +306,7 @@
 - **19/12/2026 (photo de connexion)** — photo de l'écran de connexion au choix ; 671 tests.
 - **19/12/2026 (phase 1 validée)** — Mohamed valide la phase 1 ; choix de la suite attendu.
 - **19/12/2026 (T1, T35)** — phase 2 commencée : créer son séjour depuis celui de quelqu'un d'autre, séjour partagé supprimé ; 677 tests.
+- **19/12/2026 (rien ne défile sur les côtés)** — pages et fenêtres défilent seulement de haut en bas ; 680 tests.
 
 ## 9. En attente de Mohamed
 

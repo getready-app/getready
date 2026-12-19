@@ -5,6 +5,26 @@
 
 ---
 
+## 19/12/2026 (rien ne défile sur les côtés) — pages et fenêtres défilent seulement de haut en bas
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Demande de Mohamed** : la fenêtre « Ajouter une activité ce jour » glissait sur les côtés ; plus aucun défilement horizontal, partout, sur téléphone et ordinateur.
+- **Cause, reproduite au doigt sur l'iPhone simulé** : Safari donne au champ date invisible du petit bouton calendrier (44 px) une largeur à lui de 131 px. Il dépassait de l'écran, et une fenêtre en `overflow-y: auto` accepte aussi de glisser sur l'autre axe. Six fenêtres touchées : activité, vol, réservation, trajet, étape, « Modifier le séjour ». Chrome ne le montrait pas, et `overflow-x: hidden` sur `body` cachait les débordements aux anciens contrôles.
+- **Corrigé** : champs date et heure contenus dans leur bouton, axe horizontal fermé sur toutes les fenêtres (`css/epure.css`, dernière section).
+- **Aussi** : étapes et jours de l'itinéraire, listes de Préparatifs : ils passent à la ligne au lieu de défiler. Mots et liens très longs coupés au lieu d'élargir leur carte. Recentrages horizontaux automatiques retirés de `js/app.js`.
+- **Vérifié** : dans Safari (iPhone simulé), 41 contrôles, toutes les pages et fenêtres, textes très longs compris, téléphone droit et couché, et le même glissé du doigt ne déplace plus rien ; dans Chrome, 240 contrôles de 320 à 1280 px, avec 11 étapes et 17 jours. Un test interdit les zones qui défilent sur les côtés.
+- **Pas vérifié** : vrai iPhone, iPad.
+- **Tests** : `npm test` 680 sur 680. **Versions** : `app.js?v=165`, `app.css?v=75`, service worker `v224`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** faille E6 des règles d'accès et M12.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 19/12/2026 (T1, T35) — phase 2 commencée : créer son séjour depuis celui de quelqu'un d'autre, séjour partagé supprimé
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
