@@ -20,7 +20,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=68">
+    <link rel="stylesheet" href="css/app.css?v=69">
 </head>
 <body>
 
@@ -521,7 +521,7 @@
                     <p id="trip-before-import-label"></p>
                     <button type="button" class="trip-backup-button secondary" data-action="restoreTripBeforeImport"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Revenir à cette version</button>
                 </div>
-                <p class="trip-backup-note">Le fichier contient les détails de ton séjour. Garde-le dans un espace privé.</p>
+                <p class="trip-backup-note">Le fichier contient les détails de ton séjour. Garde-le dans un espace privé. Les photos et PDF joints n’y sont pas.</p>
                 </details>
                 <p class="trip-backup-feedback" id="trip-backup-feedback" role="status" aria-live="polite"></p>
             </section>
@@ -808,6 +808,7 @@
                 <label for="vol-ticket-link">Lien du billet électronique</label>
                 <input type="text" id="vol-ticket-link" placeholder="Ex. : https://...">
             </div>
+            <div class="piece-editor" data-piece-editor="vols"></div>
             <button type="button" class="modal-delete-button" id="vol-delete" data-action="deleteFromEditModal" data-action-args='["vols"]' hidden><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Supprimer ce vol</button>
             </div>
 
@@ -924,6 +925,7 @@
                 <textarea id="billet-notes" rows="2" placeholder="Ex. : Fast Pass inclus, à retirer au guichet..."></textarea>
             </div>
 
+            <div class="piece-editor" data-piece-editor="billets"></div>
             <button type="button" class="modal-delete-button" id="billet-delete" data-action="deleteFromEditModal" data-action-args='["billets"]' hidden><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Supprimer cette réservation</button>
             <div class="modal-buttons">
                 <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-billet"]'>Annuler</button>
@@ -1007,6 +1009,7 @@
                 <textarea id="transport-notes" rows="2" placeholder="Ex. : billet à acheter, horaires à vérifier"></textarea>
             </div>
 
+            <div class="piece-editor" data-piece-editor="transports"></div>
             <button type="button" class="modal-delete-button" id="transport-delete" data-action="deleteFromEditModal" data-action-args='["transports"]' hidden><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Supprimer ce trajet</button>
             <div class="modal-buttons">
                 <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-transport"]'>Annuler</button>
@@ -1169,6 +1172,11 @@
                 <label for="info-desc">Détails</label>
                 <textarea id="info-desc" rows="3" placeholder="Ex. : les adresses importantes…"></textarea>
             </div>
+            <div class="input-group">
+                <label for="info-lien">Lien (facultatif)</label>
+                <input type="text" id="info-lien" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ex. : https://exemple.fr">
+            </div>
+            <div class="piece-editor" data-piece-editor="infos"></div>
             <button type="button" class="modal-delete-button" id="info-delete" data-action="deleteFromEditModal" data-action-args='["infos"]' hidden><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Supprimer cette info</button>
             <div class="modal-buttons">
                 <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-infos"]'>Annuler</button>
@@ -1177,8 +1185,21 @@
         </div>
     </div>
 
+    <!-- Photo ou fichier joint, en grand -->
+    <div class="modal" id="modal-piece" role="dialog" aria-modal="true" aria-labelledby="piece-view-title">
+        <div class="modal-content">
+            <h3 id="piece-view-title">Fichier joint</h3>
+            <img id="piece-view-image" alt="" hidden>
+            <a id="piece-view-pdf" class="piece-open" target="_blank" rel="noopener" hidden><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span>Ouvrir le PDF</span></a>
+            <div class="modal-buttons">
+                <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-piece"]'>Fermer</button>
+                <button type="button" class="btn-modal save" data-action="sharePiece">Partager une copie</button>
+            </div>
+        </div>
+    </div>
+
     <script src="js/flight-api-config.js"></script>
-    <script type="module" src="js/app.js?v=159"></script>
+    <script type="module" src="js/app.js?v=160"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
     <script src="js/pwa.js"></script>

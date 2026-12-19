@@ -132,7 +132,7 @@ test('carnet : réservations et infos en lignes dépliables, filtres repliés', 
         document: { getElementById: id => id === 'billets-list' ? list : null },
         billetMatchesFilters: () => true, sortBillets: items => items,
         getBilletStatus: () => 'a-reserver', getBilletStatusLabel: () => 'À réserver',
-        safeUrl: () => '', esc: value => String(value ?? ''), actionAttrs: () => '', timeToPickerValue: () => ''
+        piecesHtml: () => '', pieceMarkHtml: () => '', safeUrl: () => '', esc: value => String(value ?? ''), actionAttrs: () => '', timeToPickerValue: () => ''
     });
     assert.match(list.innerHTML, /<details class="notebook-row billet-row">/);
     assert.match(list.innerHTML, /<small>26 déc\. · Battery Park<\/small>/);

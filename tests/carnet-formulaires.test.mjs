@@ -28,7 +28,7 @@ test('terminal : jamais « Terminal Terminal 2E », même pour un ancien vol (T9
 });
 
 test('vol incomplet : pas de séparateur seul, pas de « Vol » sans numéro (T94)', () => {
-    const detail = vm.runInNewContext(`${body('terminalLabel')}${body('buildVolDetailHtml')}buildVolDetailHtml`, { esc: value => String(value ?? ''), safeUrl: () => '', FLIGHT_STATUS_LABELS: {}, actionAttrs: () => '' });
+    const detail = vm.runInNewContext(`${body('terminalLabel')}${body('buildVolDetailHtml')}buildVolDetailHtml`, { piecesHtml: () => '', pieceMarkHtml: () => '', esc: value => String(value ?? ''), safeUrl: () => '', FLIGHT_STATUS_LABELS: {}, actionAttrs: () => '' });
     const text = detail({ dep: 'CDG', depCity: 'Paris', arr: 'YUL', arrCity: 'Montréal', arrAirportName: 'Montréal-Trudeau', layoverCode: 'KEF' }, 0).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
     assert.doesNotMatch(text, /•|· Vol(?! [A-Z])|\(\)/);
     assert.match(text, /Montréal-Trudeau/);

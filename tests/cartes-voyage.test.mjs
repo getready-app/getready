@@ -60,7 +60,7 @@ function setup(expanded) {
             transports: [{ type: 'Train', train: 'Train fictif', depStation: 'Paris Montparnasse', arrStation: 'Saint-Malo' }]
         },
         expandedVols: { 0: expanded }, expandedTransports: { 0: expanded }, transportIcons: {}, FLIGHT_STATUS_LABELS: {},
-        dateBadgeHtml: () => '', safeUrl: () => '',
+        piecesHtml: () => '', pieceMarkHtml: () => '', dateBadgeHtml: () => '', safeUrl: () => '',
         document: { getElementById: id => lists[id], querySelector: () => card }
     });
     vm.runInContext(['esc', 'actionAttrs', 'travelCardToggleHtml', 'terminalLabel', 'buildVolDetailHtml', 'buildTransportDetailHtml', 'renderVols', 'renderTransports', 'toggleVolExpand', 'toggleTransportExpand'].map(body).join('\n'), context);
