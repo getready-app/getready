@@ -106,6 +106,11 @@ export function formatCurrency(amount, currency) {
 
 export function updateCurrencyConverter() {
     const amount = Number.parseFloat(document.getElementById('currency-amount')?.value) || 0;
+    if (amount < 0) {
+        const negative = document.getElementById('currency-result');
+        if (negative) negative.textContent = 'Indique un montant positif';
+        return;
+    }
     const from = document.getElementById('currency-from')?.value || 'EUR';
     const to = document.getElementById('currency-to')?.value || 'USD';
     const converted = convertCurrency(amount, from, to);
@@ -181,7 +186,7 @@ export async function fetchExchangeRate() {
             : 'Taux indisponibles · connexion requise';
         if (dot) {
             dot.classList.remove('updating');
-            // Couleur donnée par css/getready-shell.css : orange (taux en cache) ou rouge (indisponibles), F3.
+            // Couleur donnée par css/epure-force.css : orange (taux en cache) ou rouge (indisponibles), F3.
             dot.dataset.state = updatedAt ? 'cache' : 'error';
         }
     }

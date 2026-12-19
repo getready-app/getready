@@ -20,7 +20,7 @@ test('le HTML suit l’ordre affiché : menu, accueil, budget, carnet, réglages
     assertOrder(html, ['class="skip-link"', 'class="nav-bar"', '<main id="main-content">'], 'menu avant le contenu');
     assertOrder(html, ['class="nav-collapse-button"', 'data-tab="accueil"', 'data-tab="settings"', 'class="nav-new-trip"'], 'menu');
     assertOrder(html, ['class="hero-main"', 'id="demo-banner"', 'class="dashboard-stats"', 'class="dashboard-budget-card"', 'class="dashboard-calendar-panel"', 'class="dashboard-upcoming"', 'class="dashboard-home-modules"', 'class="dashboard-trips"'], 'accueil');
-    assertOrder(html, ['class="budget-summary-row"', 'id="budget-rate-note"', 'id="budget-breakdown"', 'class="budget-filter-toolbar"', 'id="expenses-list"', 'id="budget-split-card"', 'class="card budget-people-card"', 'class="card budget-currency-setting"', 'class="card currency-tool"', 'class="budget-export-row"'], 'budget');
+    assertOrder(html, ['class="budget-summary-row"', 'id="budget-rate-note"', 'id="budget-breakdown"', 'class="budget-filter-toolbar"', 'id="expenses-list"', 'class="budget-export-row"', 'id="budget-split-card"', 'class="card budget-people-card"', 'class="card budget-currency-setting"', 'class="card currency-tool"'], 'budget');
     assertOrder(html, ['class="billet-filter-toolbar"', 'id="billets-list"', 'class="billet-export-row"', 'id="infos-list"', 'class="card notebook-map-card"'], 'carnet');
     assertOrder(syncSource, ['<button class="cloud-action-button is-primary" id="cloud-auth-submit"', '<button class="cloud-text-button" id="cloud-auth-reset"', '<button class="cloud-text-button" id="cloud-auth-back"', '<button class="cloud-text-button" id="cloud-auth-toggle"'], 'connexion');
 });

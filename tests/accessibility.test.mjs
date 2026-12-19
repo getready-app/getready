@@ -8,6 +8,7 @@ const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const app = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
 const currency = await readFile(new URL('../js/currency.js', import.meta.url), 'utf8');
 const shellCss = await readFile(new URL('../css/getready-shell.css', import.meta.url), 'utf8');
+const forceCss = await readFile(new URL('../css/epure-force.css', import.meta.url), 'utf8');
 const epureCss = await readFile(new URL('../css/epure.css', import.meta.url), 'utf8');
 
 test('une étiquette suivie de son champ lui est reliée (for = id du champ)', () => {
@@ -54,6 +55,9 @@ test('le bouton du séjour actif commence par le titre affiché', () => {
 test('F3 — pastille des taux : orange en cache, rouge si indisponibles, plus de couleur en ligne écrasée', () => {
     assert.doesNotMatch(currency, /dot\.style\.backgroundColor/);
     assert.match(currency, /dot\.dataset\.state = updatedAt \? 'cache' : 'error';/);
+    // La couche epure-force passe devant l'ancien style : c'est elle qui donne la couleur affichée (T77).
+    assert.match(forceCss, /#page-budget > \.page-header \.live-dot\[data-state="error"\] \{ background: var\(--ep-danger\) !important; \}/);
+    assert.match(forceCss, /#page-budget > \.page-header \.live-dot\[data-state="cache"\] \{ background: var\(--ep-warning-ink\) !important; \}/);
     assert.match(shellCss, /\.live-dot\[data-state="error"\] \{ background: var\(--ep-danger, #C9302C\) !important; \}/);
     assert.match(shellCss, /\.live-dot\[data-state="cache"\] \{ background: var\(--ep-warning-ink, #8A5A00\) !important; \}/);
 });

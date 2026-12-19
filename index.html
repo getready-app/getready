@@ -18,7 +18,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=52">
+    <link rel="stylesheet" href="css/app.css?v=53">
 </head>
 <body>
 
@@ -340,42 +340,45 @@
 
             <div id="expenses-list"></div>
 
-            <div id="budget-split-card"></div>
-
-            <div class="card budget-people-card">
-                <div class="section-title" id="budget-people-title">Qui participe ?</div>
-                <div id="budget-people-list" class="budget-people-list" role="group" aria-labelledby="budget-people-title" tabindex="-1"></div>
-                <div id="budget-people-add-row" class="budget-people-add-row">
-                    <input type="text" id="budget-people-input" placeholder="Ajouter un prénom…" aria-label="Nom du participant" data-action="handleBudgetPersonEnter" data-action-event="keydown" data-action-event-object>
-                    <button type="button" class="budget-people-add-button" data-action="addBudgetPerson"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter</button>
-                </div>
-            </div>
-
-            <div class="card budget-currency-setting">
-                <label for="budget-base-currency">Devise d'affichage du budget</label>
-                <select id="budget-base-currency" data-action="setBudgetBaseCurrency" data-action-event="change" data-action-value></select>
-                <p>Chaque dépense peut être saisie dans sa devise d'origine.</p>
-            </div>
-
-            <div class="card currency-tool">
-                <div class="currency-tool-heading">
-                    <div><span class="eyebrow">CONVERTISSEUR</span><h2>Comparer des devises</h2></div>
-                    <i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i>
-                </div>
-                <label class="currency-amount-label" for="currency-amount">Montant</label>
-                <input type="number" id="currency-amount" value="1" min="0" step="any" inputmode="decimal" aria-label="Montant à convertir" data-action="updateCurrencyConverter" data-action-event="input">
-                <div class="currency-pair">
-                    <label><span>De</span><select id="currency-from" data-action="updateCurrencyConverter" data-action-event="change"></select></label>
-                    <button type="button" class="swap-currencies" data-action="swapCurrencies" aria-label="Inverser les devises"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
-                    <label><span>Vers</span><select id="currency-to" data-action="updateCurrencyConverter" data-action-event="change"></select></label>
-                </div>
-                <div class="currency-result" id="currency-result" aria-live="polite">—</div>
-                <p class="currency-note">Taux indicatifs actualisés chaque jour. Ta banque peut appliquer un autre taux. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Source des taux</a></p>
-            </div>
-
             <div class="budget-export-row">
                 <button type="button" class="budget-export-button" data-action="exportBudgetCsv"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Exporter les dépenses en CSV</button>
                 <span id="budget-export-status" role="status" aria-live="polite"></span>
+            </div>
+
+            <div id="budget-split-card"></div>
+
+            <div class="budget-tools">
+                <div class="budget-tools-column">
+                    <div class="card budget-people-card">
+                        <div class="section-title" id="budget-people-title">Qui participe ?</div>
+                        <div id="budget-people-list" class="budget-people-list" role="group" aria-labelledby="budget-people-title" tabindex="-1"></div>
+                        <div id="budget-people-add-row" class="budget-people-add-row">
+                            <input type="text" id="budget-people-input" placeholder="Ajouter un prénom…" aria-label="Prénom à ajouter" data-action="handleBudgetPersonEnter" data-action-event="keydown" data-action-event-object>
+                            <button type="button" class="budget-people-add-button" data-action="addBudgetPerson"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter</button>
+                        </div>
+                    </div>
+
+                    <div class="card budget-currency-setting">
+                        <label for="budget-base-currency">Devise d'affichage du budget</label>
+                        <select id="budget-base-currency" data-action="setBudgetBaseCurrency" data-action-event="change" data-action-value></select>
+                        <p>Chaque dépense peut être saisie dans sa devise d'origine.</p>
+                    </div>
+                </div>
+                <div class="card currency-tool">
+                    <div class="currency-tool-heading">
+                        <div><span class="eyebrow">CONVERTISSEUR</span><h2>Comparer des devises</h2></div>
+                        <i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i>
+                    </div>
+                    <label class="currency-amount-label" for="currency-amount">Montant</label>
+                    <input type="number" id="currency-amount" value="1" min="0" step="any" inputmode="decimal" aria-label="Montant à convertir" data-action="updateCurrencyConverter" data-action-event="input">
+                    <div class="currency-pair">
+                        <label><span>De</span><select id="currency-from" data-action="updateCurrencyConverter" data-action-event="change"></select></label>
+                        <button type="button" class="swap-currencies" data-action="swapCurrencies" aria-label="Inverser les devises"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+                        <label><span>Vers</span><select id="currency-to" data-action="updateCurrencyConverter" data-action-event="change"></select></label>
+                    </div>
+                    <div class="currency-result" id="currency-result" aria-live="polite">—</div>
+                    <p class="currency-note">Taux indicatifs actualisés chaque jour. Ta banque peut appliquer un autre taux. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Source des taux</a></p>
+                </div>
             </div>
         </div>
         <button type="button" class="btn-add-float" data-action="openAddBudgetModal" aria-label="Ajouter une dépense" title="Ajouter une dépense"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
@@ -1100,7 +1103,7 @@
             </div>
             <div class="input-group">
                 <label for="bud-amount">Montant et devise <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
-                <div class="budget-amount-row"><input type="number" id="bud-amount" aria-required="true" placeholder="Ex : 212" min="0" step="any"><select id="bud-currency" aria-label="Devise de la dépense"></select></div>
+                <div class="budget-amount-row"><input type="number" id="bud-amount" aria-required="true" placeholder="Ex. : 212" min="0" step="any"><select id="bud-currency" aria-label="Devise de la dépense"></select></div>
             </div>
             <div class="input-group">
                 <label for="bud-cat">Catégorie</label>
@@ -1116,18 +1119,18 @@
             <div class="input-group">
                 <label id="bud-payeurs-label">Payé par</label>
                 <div id="bud-payeurs-picker" role="group" aria-labelledby="bud-payeurs-label" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
-                <p id="bud-payeurs-hint" style="display:none; font-size:0.78rem; color:var(--text-muted); margin-top:6px;">Ajoute des prénoms dans le bloc « Qui participe aux dépenses ? » du Budget pour pouvoir les sélectionner ici.</p>
+                <p id="bud-payeurs-hint" style="display:none; font-size:0.78rem; color:var(--text-muted); margin-top:6px;">Ajoute des prénoms dans « Qui participe ? », sur la page Budget, pour les choisir ici.</p>
             </div>
             <div class="input-group">
                 <label id="bud-beneficiaires-label">Partagé entre</label>
                 <div id="bud-beneficiaires-picker" role="group" aria-labelledby="bud-beneficiaires-label" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
-                <p class="budget-split-hint">Chaque personne reçoit 1 part par défaut. Mets 2 pour une part double, 0,5 pour une demi-part.</p>
-                <p id="bud-beneficiaires-hint" style="display:none; font-size:0.78rem; color:var(--text-muted); margin-top:6px;">Ajoute des participants dans le Budget pour répartir cette dépense.</p>
+                <p class="budget-split-hint" id="bud-split-hint" hidden>Chaque personne reçoit 1 part par défaut. Mets 2 pour une part double, 0,5 pour une demi-part.</p>
+                <p id="bud-beneficiaires-hint" style="display:none; font-size:0.78rem; color:var(--text-muted); margin-top:6px;">Ajoute des prénoms dans « Qui participe ? », sur la page Budget, pour partager cette dépense.</p>
             </div>
             <div class="input-group">
                 <label for="bud-methode">Moyen de paiement</label>
                 <select id="bud-methode">
-                    <option value="">-- Non précisé --</option>
+                    <option value="">Non précisé</option>
                     <option value="Carte bleue">💳 Carte bleue</option>
                     <option value="Espèces">💴 Espèces</option>
                 </select>
@@ -1165,7 +1168,7 @@
     </div>
 
     <script src="js/flight-api-config.js"></script>
-    <script type="module" src="js/app.js?v=148"></script>
+    <script type="module" src="js/app.js?v=149"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
     <script src="js/pwa.js"></script>

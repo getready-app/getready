@@ -230,7 +230,7 @@ function showFieldError(input, message) {
     error.className = 'field-error';
     error.setAttribute('role', 'alert');
     error.textContent = message;
-    (input.closest('.picker-pair') || input.closest('.budget-amount-row') || input).after(error);
+    (input.closest('.picker-pair') || input.closest('.budget-amount-row') || input.closest('.budget-beneficiary-option') || input).after(error);
     error.id = `${input.id}-error`;
     const describedBy = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
     input.setAttribute('aria-describedby', [...describedBy, error.id].join(' '));
@@ -1628,6 +1628,16 @@ function renderDashboardBudgetCard(isLoading) {
         if (expense.paid) paid += converted;
     });
     const rows = budgetBreakdownRows(totalsByCategory, total);
+    if (!total && unconvertedCurrencies.length) {
+        // Des dépenses existent, mais aucune n'est convertible : surtout pas « Aucune dépense » (T110).
+        body.innerHTML = `
+            <div class="dashboard-budget-empty">
+                <span class="dashboard-budget-empty-ring" aria-hidden="true"></span>
+                <div><strong>Total indisponible</strong><p class="dashboard-budget-empty-text">${esc(describeUnconvertedExpenses(unconvertedCurrencies, 'comptée'))}.</p>
+                <button type="button" class="ep-btn-tonal dashboard-budget-add" ${actionAttrs('switchDashboardTab', ['budget'])}>Voir les dépenses</button></div>
+            </div>`;
+        return;
+    }
     if (!(total > 0 && rows.length)) {
         body.innerHTML = `
             <div class="dashboard-budget-empty">
@@ -3402,9 +3412,10 @@ function renderVols() {
         list.innerHTML = `<p>Aucun vol enregistré. Ajoute les trajets réservés pour les retrouver facilement.</p>`;
         return;
     }
+    let html = '';
     appData.vols.forEach((vol, index) => {
         const isExpanded = !!expandedVols[index];
-        list.innerHTML += `
+        html += `
                 <div class="card clickable flight-card${isExpanded ? ' is-expanded' : ''}" data-vol-index="${index}" ${actionAttrs('toggleVolExpand', [index])}>
                 <div class="card-header-row">
                     <div class="card-title-group">
@@ -3440,6 +3451,7 @@ function renderVols() {
             </div>
         `;
     });
+    list.innerHTML = html;
 }
 
 // --- TRANSPORTS ---
@@ -3514,10 +3526,11 @@ function renderTransports() {
         return;
     }
 
+    let html = '';
     appData.transports.forEach((t, index) => {
         const icon = transportIcons[t.type] || 'fa-train';
         const isExpanded = !!expandedTransports[index];
-        list.innerHTML += `
+        html += `
                 <div class="card clickable transport-card${isExpanded ? ' is-expanded' : ''}" data-transport-index="${index}" ${actionAttrs('toggleTransportExpand', [index])}>
                 <div class="card-header-row">
                     <div class="card-title-group">
@@ -3553,6 +3566,7 @@ function renderTransports() {
             </div>
         `;
     });
+    list.innerHTML = html;
 }
 
 function openAddTransportModal() {
@@ -4445,7 +4459,7 @@ function checklistTaskHtml(item, dayScope = false, programmeId = null) {
 }
 
 function checklistEmptyState(container, message, description = 'Essaie un autre mot-clé ou affiche toute ta liste.', action = 'resetChecklistFilters', actionArgs = []) {
-    container.innerHTML = `<div class="prep-empty-state"><span class="prep-empty-icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span><h2>${esc(message)}</h2><p>${esc(description)}</p><button type="button" data-action="${esc(action)}" data-action-args="${esc(JSON.stringify(actionArgs))}">${action === 'openModal' ? 'Ajouter un préparatif' : 'Tout afficher'}</button></div>`;
+    container.innerHTML = `<div class="prep-empty-state"><span class="prep-empty-icon"><i class="fa-solid ${action === 'openModal' ? 'fa-list-check' : 'fa-magnifying-glass'}" aria-hidden="true"></i></span><h2>${esc(message)}</h2><p>${esc(description)}</p><button type="button" data-action="${esc(action)}" data-action-args="${esc(JSON.stringify(actionArgs))}">${action === 'openModal' ? 'Ajouter un préparatif' : 'Tout afficher'}</button></div>`;
 }
 
 function renderGeneralChecklist(container) {
@@ -4522,7 +4536,7 @@ function addJourCheckItemGlobal(progId) {
     const input = document.getElementById('jour-checklist-add-input');
     if (!input) return;
     const texte = input.value.trim();
-    if (!texte) return;
+    if (reportFieldErrors([[input, texte ? '' : 'Écris un préparatif.']])) return;
     if (!appData.checklistsJour[progId]) appData.checklistsJour[progId] = [];
     appData.checklistsJour[progId].push({
         id: Date.now(),
@@ -4693,6 +4707,7 @@ function updateBudgetUI() {
     const unconvertedCurrencies = [];
     const unconvertedSplit = { advances: new Map(), currencies: [] };
 
+    let html = '';
     appData.budget.forEach(exp => {
         const amount = Number(exp.amount ?? exp.eur) || 0;
         const currency = exp.currency || 'EUR';
@@ -4731,7 +4746,7 @@ function updateBudgetUI() {
             ? 'conversion indisponible'
             : currency !== baseCurrency ? `≈ ${formatCurrency(converted, baseCurrency)}` : '';
         const amountLabel = formatCurrency(amount, currency);
-        list.innerHTML += `
+        html += `
             <div class="expense-row${exp.paid ? ' is-paid' : ''}">
                 <button type="button" class="expense-row-main" ${actionAttrs('openEditBudgetModal', [exp.id])}>
                     <span class="expense-row-icon is-${tile}" aria-hidden="true"><i class="fa-solid ${icon}"></i></span>
@@ -4743,6 +4758,7 @@ function updateBudgetUI() {
             </div>
         `;
     });
+    list.innerHTML = html;
 
     if (appData.budget.length === 0) {
         list.innerHTML = `<div class="empty-state"><span class="empty-state-icon"><i class="fa-solid fa-coins"></i></span><h3>Ton budget, à ton rythme</h3><p>Ajoute une dépense dès qu'un prix se précise. Les montants de plusieurs devises seront réunis dans la devise choisie.</p></div>`;
@@ -4877,7 +4893,10 @@ function addBudgetPerson() {
     if (!requireEditor()) return;
     const input = document.getElementById('budget-people-input');
     const name = input.value.trim();
-    if (!name || appData.budgetPeople.includes(name)) { input.value = ''; return; }
+    // Même prénom à une majuscule ou un accent près : c'est la même personne (T82).
+    const same = text => stripAccents(text).toLocaleLowerCase('fr-FR');
+    const known = appData.budgetPeople.find(person => same(person) === same(name));
+    if (reportFieldErrors([[input, !name ? 'Écris un prénom.' : known ? `${known} participe déjà.` : '']])) return;
     appData.budgetPeople.push(name);
     input.value = '';
     saveToLocalStorage();
@@ -4930,6 +4949,8 @@ function renderBudgetPeoplePicker() {
     const beneficiariesHint = document.getElementById('bud-beneficiaires-hint');
     if (!picker) return;
     hint.style.display = appData.budgetPeople.length === 0 ? 'block' : 'none';
+    const splitHint = document.getElementById('bud-split-hint');
+    if (splitHint) splitHint.hidden = selectedBeneficiaires.length < 2;
     // aria-pressed et un nom complet (T22) : le lecteur d'écran dit qui est choisi, et pour quoi.
     picker.innerHTML = appData.budgetPeople.map((name, i) => `
             <button type="button" class="payeur-toggle-chip ${selectedPayeurs.includes(name) ? 'selected' : ''}" ${actionAttrs('toggleBudPayeurAt', [i])} aria-pressed="${selectedPayeurs.includes(name)}" aria-label="Payé par ${esc(name)}">${esc(name)}</button>
@@ -4939,7 +4960,7 @@ function renderBudgetPeoplePicker() {
         beneficiariesPicker.innerHTML = appData.budgetPeople.map((name, i) => `
             <div class="budget-beneficiary-option">
                 <button type="button" class="payeur-toggle-chip ${selectedBeneficiaires.includes(name) ? 'selected' : ''}" ${actionAttrs('toggleBudBeneficiaryAt', [i])} aria-pressed="${selectedBeneficiaires.includes(name)}" aria-label="Partagé avec ${esc(name)}">${esc(name)}</button>
-                ${selectedBeneficiaires.includes(name) && selectedBeneficiaires.length > 1 ? `<label><span>Parts</span><input type="number" min="0.01" step="0.01" value="${esc(getValidBudgetShare(selectedShareParts[name]))}" aria-label="Nombre de parts pour ${esc(name)}" ${actionAttrs('updateBudgetShare', [name], { event: 'input', target: true })}></label>` : ''}
+                ${selectedBeneficiaires.includes(name) && selectedBeneficiaires.length > 1 ? `<label><span>Parts</span><input type="number" id="bud-share-${i}" min="0.01" step="0.01" value="${esc(getValidBudgetShare(selectedShareParts[name]))}" aria-label="Nombre de parts pour ${esc(name)}" ${actionAttrs('updateBudgetShare', [name], { event: 'input', target: true })}></label>` : ''}
             </div>
         `).join('');
     }
@@ -4965,7 +4986,9 @@ function toggleBudBeneficiaryAt(index) {
 
 function updateBudgetShare(name, input) {
     const share = Number(input.value);
-    if (Number.isFinite(share) && share > 0) selectedShareParts[name] = share;
+    if (!Number.isFinite(share) || share <= 0) return; // refusé avec un message à l'enregistrement (T83)
+    selectedShareParts[name] = share;
+    clearFieldError(input);
 }
 
 function currencyMinorUnits(currency) {
@@ -5198,6 +5221,9 @@ function saveBudget() {
         ]);
         return;
     }
+    // Une part vide ou à 0 était enregistrée à 1 sans le dire (T83).
+    const shareInputs = [...(document.getElementById('bud-beneficiaires-picker')?.querySelectorAll?.('input') || [])];
+    if (shareInputs.length && reportFieldErrors(shareInputs.map(input => [input, Number(input.value) > 0 ? '' : 'Indique une part au-dessus de 0, ou retire cette personne du partage.']))) return;
 
     if (editId) {
         const exp = appData.budget.find(e => e.id === parseInt(editId));
@@ -5238,6 +5264,7 @@ function renderInfos() {
         "wifi": '<i class="fa-solid fa-wifi"></i>'
     };
 
+    let html = '';
     appData.infos.forEach(info => {
         let currentIcon = '<i class="fa-solid fa-circle-info"></i>';
         const lowerTitle = info.titre.toLowerCase();
@@ -5255,7 +5282,7 @@ function renderInfos() {
             }
         }
 
-        list.innerHTML += `
+        html += `
             <details class="notebook-row info-row">
                 <summary>
                     <span class="notebook-row-icon is-blue" aria-hidden="true">${currentIcon}</span>
@@ -5272,6 +5299,7 @@ function renderInfos() {
             </details>
         `;
     });
+    list.innerHTML = html;
 
     populateHotelMapSelect();
     populateItineraryMapSelect();
@@ -5687,6 +5715,7 @@ function renderBillets() {
         return;
     }
 
+    let html = '';
     visibleBillets.forEach(billet => {
         const lienUrl = safeUrl(billet.lien);
         const lienHtml = lienUrl ? `<a href="${lienUrl}" target="_blank" rel="noopener" class="billet-link">Ouvrir le billet</a>` : '';
@@ -5695,7 +5724,7 @@ function renderBillets() {
         // Une ligne par réservation : nom, date et lieu, statut. Le détail
         // (référence, notes, lien, partage, modification) s'ouvre en touchant.
         const meta = [billetDateTime, billet.lieu].filter(Boolean).join(' · ');
-        list.innerHTML += `
+        html += `
             <details class="notebook-row billet-row">
                 <summary>
                     <span class="notebook-row-icon is-lavender" aria-hidden="true"><i class="fa-solid fa-ticket"></i></span>
@@ -5715,6 +5744,7 @@ function renderBillets() {
             </details>
         `;
     });
+    list.innerHTML = html;
 }
 
 function openAddBilletModal() {
@@ -6213,7 +6243,7 @@ function handleBudgetPersonEnter(event) {
     if (event.key === 'Enter') {
         event.preventDefault();
         addBudgetPerson();
-    }
+    } else clearFieldError(event.target);
 }
 
 function handleGlobalKeydown(event) {
@@ -6524,6 +6554,9 @@ for (const eventType of ['click', 'change', 'input', 'keydown']) {
         dispatchAction(event, control);
     });
 }
+
+// Les taux de change sont redemandés dès que la connexion revient (T111).
+window.addEventListener('online', () => { fetchExchangeRate(); });
 
 // Bouton calendrier ou horloge (T28) : le champ natif est transparent, sans sa petite icône ; on ouvre son sélecteur au
 // clic, et avec Entrée ou Espace. Au doigt, le téléphone l'ouvre déjà tout seul.

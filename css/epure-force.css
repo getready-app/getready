@@ -440,3 +440,7 @@ html[data-color-mode="dark"] .prep-task.checked .checklist-label { color: var(--
 
 /* « Début » et « Fin » d'une étape passent l'un sous l'autre quand la date n'aurait plus la place (T28). */
 .picker-fields-row > .input-group { flex: 1 1 170px !important; }
+
+/* Pastille des taux de change : orange en cache, rouge sans taux (T77). */
+#page-budget > .page-header .live-dot[data-state="cache"] { background: var(--ep-warning-ink) !important; }
+#page-budget > .page-header .live-dot[data-state="error"] { background: var(--ep-danger) !important; }
