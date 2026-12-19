@@ -2690,6 +2690,37 @@ function lockPageBehindModal() {
     }
 }
 
+// iPhone : le clavier passe par-dessus la page sans la réduire, et cachait « Annuler / Enregistrer ». On mesure la place
+// qu'il prend (--ep-keyboard) et le décalage de l'écran (--ep-view-top) : les fenêtres tiennent dans la partie visible.
+const KEYBOARD_MIN_HEIGHT = 120;
+function followKeyboard() {
+    const view = window.visualViewport;
+    const root = document.documentElement;
+    if (!view) return;
+    const top = Math.max(0, Math.round(view.offsetTop));
+    const keyboard = Math.round(window.innerHeight - view.height - view.offsetTop);
+    // Page agrandie avec deux doigts, ou simple barre du navigateur : ce n'est pas un clavier.
+    const open = view.scale < 1.05 && window.innerHeight - view.height > KEYBOARD_MIN_HEIGHT;
+    if (!open) {
+        root.removeAttribute('data-keyboard');
+        root.style.removeProperty('--ep-keyboard');
+        root.style.removeProperty('--ep-view-top');
+        return;
+    }
+    const justOpened = !root.hasAttribute('data-keyboard');
+    // « serre » : téléphone couché, trop peu de place pour garder les boutons collés en bas.
+    root.setAttribute('data-keyboard', view.height < 280 ? 'serre' : 'ouvert');
+    root.style.setProperty('--ep-keyboard', `${Math.max(0, keyboard)}px`);
+    root.style.setProperty('--ep-view-top', `${top}px`);
+    const field = document.activeElement;
+    if (justOpened && field?.closest?.('.modal, .app-dialog')) field.scrollIntoView({ block: 'nearest' });
+}
+
+function watchKeyboard() {
+    window.visualViewport?.addEventListener('resize', followKeyboard);
+    window.visualViewport?.addEventListener('scroll', followKeyboard);
+}
+
 function closeModal(modalId) {
     const modal = document.getElementById(modalId);
     if (!modal) return;
@@ -5112,7 +5143,7 @@ function renderBudgetPeoplePicker() {
         beneficiariesPicker.innerHTML = appData.budgetPeople.map((name, i) => `
             <div class="budget-beneficiary-option">
                 <button type="button" class="payeur-toggle-chip ${selectedBeneficiaires.includes(name) ? 'selected' : ''}" ${actionAttrs('toggleBudBeneficiaryAt', [i])} aria-pressed="${selectedBeneficiaires.includes(name)}" aria-label="Partagé avec ${esc(name)}">${esc(name)}</button>
-                ${selectedBeneficiaires.includes(name) && selectedBeneficiaires.length > 1 ? `<label><span>Parts</span><input type="number" id="bud-share-${i}" min="0.01" step="0.01" value="${esc(getValidBudgetShare(selectedShareParts[name]))}" aria-label="Nombre de parts pour ${esc(name)}" ${actionAttrs('updateBudgetShare', [name], { event: 'input', target: true })}></label>` : ''}
+                ${selectedBeneficiaires.includes(name) && selectedBeneficiaires.length > 1 ? `<label><span>Parts</span><input type="number" inputmode="decimal" id="bud-share-${i}" min="0.01" step="0.01" value="${esc(getValidBudgetShare(selectedShareParts[name]))}" aria-label="Nombre de parts pour ${esc(name)}" ${actionAttrs('updateBudgetShare', [name], { event: 'input', target: true })}></label>` : ''}
             </div>
         `).join('');
     }
@@ -6366,6 +6397,7 @@ function watchNavigationPlace() {
 }
 
 document.addEventListener('DOMContentLoaded', watchNavigationPlace, { once: true });
+document.addEventListener('DOMContentLoaded', watchKeyboard, { once: true });
 document.addEventListener('DOMContentLoaded', initializeApp, { once: true });
 
 function actionAttrs(action, args = [], options = {}) {

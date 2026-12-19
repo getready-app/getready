@@ -5065,3 +5065,28 @@ body[data-page="settings"] #main-content.is-trip-waiting::before { display: none
 #page-checklist .checklist-selector-btn { min-height: 36px; font-weight: 600; }
 @media (max-width: 1079px), (pointer: coarse) { #page-checklist .checklist-selector-btn { min-height: 44px; } }
 @media (max-width: 359px) { #page-accueil .dashboard-stats .dashboard-stat .stat-copy strong, #page-budget .budget-stat-value { font-size: 15px; } }
+
+/* ==========================================================================
+   iPhone (Safari)
+   ========================================================================== */
+/* Feuille collée en bas de l'écran : coins du bas droits, sinon le fond se voyait dessous. */
+@media (max-width: 600px) { .modal-content { border-radius: 24px 24px 0 0; } }
+/* Clavier ouvert (followKeyboard dans js/app.js) : la fenêtre tient dans la partie visible, boutons compris. */
+:root[data-keyboard] .modal { padding-top: calc(18px + var(--ep-view-top, 0px)); padding-bottom: calc(18px + var(--ep-keyboard, 0px)); }
+:root[data-keyboard] .modal-content { max-height: calc(100dvh - var(--ep-view-top, 0px) - var(--ep-keyboard, 0px) - 36px); }
+:root[data-keyboard] .app-dialog { max-height: calc(100dvh - var(--ep-view-top, 0px) - var(--ep-keyboard, 0px) - 24px); margin-bottom: calc(12px + var(--ep-keyboard, 0px)); }
+@media (max-width: 600px) {
+    :root[data-keyboard] .modal { padding-top: var(--ep-view-top, 0px); padding-bottom: var(--ep-keyboard, 0px); }
+    :root[data-keyboard] .modal-content { max-height: calc(100dvh - var(--ep-view-top, 0px) - var(--ep-keyboard, 0px) - 12px); }
+    :root[data-keyboard] .app-dialog { margin-bottom: var(--ep-keyboard, 0px); }
+    /* La feuille continue derrière le clavier : sinon un bout de la page se voyait entre les deux. */
+    :root[data-keyboard] .modal-content { box-shadow: 0 100vh 0 0 var(--ep-surface); }
+    /* Quand Safari décale l'écran, il ne dessine rien sous la fenêtre : la page s'efface, on ne la voit plus derrière le clavier. */
+    :root[data-keyboard]:has(.modal.active), :root[data-keyboard] body:has(.modal.active) { background: var(--ep-surface); }
+    :root[data-keyboard] body:has(.modal.active) #main-content { visibility: hidden; }
+}
+:root[data-keyboard="serre"] .modal:not(#modal-vol, #modal-choose-type, #modal-choose-info-type) > .modal-content > .modal-buttons:last-of-type { position: static; }
+/* Notes : deux à trois lignes visibles, texte décollé du bord (la règle des champs d'une ligne gagnait). */
+:is(#vol-paste-text, #billet-notes, #transport-notes, #info-desc) { min-height: 88px !important; padding: 10px 12px !important; line-height: 1.45; }
+/* Safari agrandit toute la page quand on touche un champ de moins de 16 px. */
+@media (max-width: 1079px), (pointer: coarse) { #page-programme .itinerary-route-mode { font-size: 16px; } }
