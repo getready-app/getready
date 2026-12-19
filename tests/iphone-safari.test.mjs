@@ -51,6 +51,7 @@ test('téléphone couché : les boutons ne restent pas collés, le champ garde l
     const p = phone(390);
     p.view.height = 160; p.follow();
     assert.equal(p.attributes.get('data-keyboard'), 'serre');
+    assert.deepEqual(p.scrolled, ['start'], 'le champ se place en haut du peu de place qui reste');
     assert.match(css, /data-keyboard="serre"\][^{]*\.modal-buttons:last-of-type \{ position: static; \}/);
 });
 
@@ -87,4 +88,9 @@ test('notes : chaque grande zone de texte a sa hauteur et ses marges', () => {
 
 test('liste « Mode » de l’itinéraire : 16 px au doigt, sinon Safari agrandit la page', () => {
     assert.match(css, /@media \(max-width: 1079px\), \(pointer: coarse\) \{ #page-programme \.itinerary-route-mode \{ font-size: 16px; \} \}/);
+});
+
+test('téléphone couché : pages hors de l’encoche, fenêtres pas plus hautes que la partie visible', () => {
+    for (const side of ['left', 'right']) assert.match(css, new RegExp(`\\n    padding-${side}: max\\(0px, calc\\(env\\(safe-area-inset-${side}`));
+    assert.match(css, /\(min-width: 601px\) \{ \.modal-content \{ max-height: min\(88vh, 860px, calc\(100dvh - 36px\)\); \} \}/);
 });
