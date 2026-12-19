@@ -354,27 +354,14 @@ test('la météo du tableau de bord utilise les coordonnées de la destination e
 
 test('les réglages proposent un mode sombre persistant et la navigation desktop redevient une barre mobile', () => {
     assert.match(htmlSource, /data-color-mode-choice="dark"[\s\S]*?data-action="setColorMode"/);
-    assert.match(appSource, /appData\.preferences\.colorMode = mode/);
+    assert.match(appSource, /changeDeviceAppearance\(\{ colorMode: mode \}\)/);
     assert.match(appSource, /document\.documentElement\.dataset\.colorMode = colorMode/);
     assert.match(cssSource, /min-width: 1080px/);
     assert.match(cssSource, /max-width: 680px/);
     assert.match(cssSource, /data-color-mode="dark"/);
 });
 
-test('le choix sombre puis clair est mémorisé et réappliqué aux préférences d’apparence', () => {
-    const start = appSource.indexOf('function setColorMode(mode) {');
-    const end = appSource.indexOf('\nfunction toggleSidebar(', start);
-    assert.ok(start >= 0 && end > start);
-    const counters = { saves: 0, renders: 0 };
-    const result = vm.runInNewContext(`let appData = { preferences: {} };\n${appSource.slice(start, end)}\nsetColorMode('dark'); const darkMode = appData.preferences.colorMode; setColorMode('light'); ({ appData, darkMode });`, {
-        saveToLocalStorage() { counters.saves += 1; },
-        applyAppearancePreferences() { counters.renders += 1; }
-    });
-    assert.equal(result.darkMode, 'dark');
-    assert.equal(result.appData.preferences.colorMode, 'light');
-    assert.equal(counters.saves, 2);
-    assert.equal(counters.renders, 2);
-});
+// Le choix sombre ou clair, gardé sur l'appareil : tests/affichage-appareil.test.mjs (T9).
 
 test('les espacements du dashboard gardent le hero, la bannière et l’introduction dans le flux', () => {
     assert.match(cssSource, /body\[data-page="accueil"\] \.dashboard-content\s*\{[^}]*margin:0 auto/);

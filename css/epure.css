@@ -2551,7 +2551,7 @@ body.reduce-motion * { transition: none; animation: none; }
 }
 #page-settings .settings-reset-button > i { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: #FFFFFF; background: var(--ep-tile-gray); }
 #page-settings .settings-reset-button > span { display: flex; flex-direction: column; }
-#page-settings .settings-reset-button strong { color: var(--ep-danger); font-size: 14.5px; font-weight: 600; }
+#page-settings .settings-reset-button strong { color: var(--ep-ink); font-size: 14.5px; font-weight: 600; }
 #page-settings .settings-reset-button small { color: var(--ep-ink-2); font-size: 12.5px; }
 #page-settings .settings-backup-card { display: flex; flex-direction: column; gap: 12px; margin: 14px 0 0; padding: 16px; }
 #page-settings .trip-backup-copy { display: flex; align-items: flex-start; gap: 12px; }
@@ -3848,7 +3848,8 @@ button[aria-busy="true"]::after {
 /* Réglages : la section « Affichage » commence directement par le mode (l'ancien choix de couleur est retiré). */
 #page-settings .settings-panel:has(#settings-theme-title) .settings-panel-heading { margin-bottom: 4px; }
 #page-settings .settings-panel:has(#settings-theme-title) .settings-color-mode { margin-top: 4px; }
-#page-settings .settings-reset-button > i { color: var(--ep-danger); background: var(--ep-danger-soft); }
+/* Action sans risque : pas de rouge, réservé à supprimer et remplacer (T64). */
+#page-settings .settings-reset-button > i { color: var(--ep-accent-text); background: var(--ep-accent-soft); }
 /* Cases et boutons radio natifs (formulaires) : même violet que les composants. */
 input[type="checkbox"]:not(.checkbox-round),
 input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px; }

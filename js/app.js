@@ -868,16 +868,56 @@ function getAutomaticTravelBackground() {
     return { key, destination: destination || 'Ta prochaine destination' };
 }
 
+// Mode d'affichage et animations : propres à cet appareil (T9). Avant, ils étaient enregistrés dans le séjour : ils
+// changeaient avec le séjour ouvert et partaient chez les autres membres. La photo, elle, reste dans le séjour.
+const APPEARANCE_STORAGE_KEY = 'getready_appearance';
+let deviceAppearance = null;
+
+function cleanAppearance(value) {
+    return {
+        colorMode: ['light', 'dark', 'auto'].includes(value?.colorMode) ? value.colorMode : 'auto',
+        motion: value?.motion === 'reduced' || value?.reduceMotion ? 'reduced' : 'system'
+    };
+}
+
+// Premier démarrage avec cette version : on reprend ce que cet appareil affichait, lu dans la copie locale du séjour.
+// Ensuite, les anciennes valeurs restées dans les séjours ne comptent plus (elles n'y sont pas effacées).
+function readDeviceAppearance() {
+    if (deviceAppearance) return deviceAppearance;
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(APPEARANCE_STORAGE_KEY)); } catch {}
+    deviceAppearance = cleanAppearance(saved || appData.preferences);
+    // La démo ne décide pas à la place du vrai séjour.
+    if (!saved && !DEMO_PREVIEW) storeDeviceAppearance();
+    return deviceAppearance;
+}
+
+function storeDeviceAppearance() {
+    try { localStorage.setItem(APPEARANCE_STORAGE_KEY, JSON.stringify(deviceAppearance)); } catch {}
+}
+
+function changeDeviceAppearance(values) {
+    deviceAppearance = cleanAppearance({ ...readDeviceAppearance(), ...values });
+    storeDeviceAppearance();
+    applyAppearancePreferences();
+}
+
+// Autre onglet ouvert sur le même appareil : même affichage.
+window.addEventListener('storage', event => {
+    if (event.key !== APPEARANCE_STORAGE_KEY || !event.newValue) return;
+    deviceAppearance = null;
+    applyAppearancePreferences();
+});
+
 function applyAppearancePreferences() {
     const preferences = appData.preferences || {};
+    const { colorMode: colorPreference, motion } = readDeviceAppearance();
     // Identité violette unique : l'ancien choix de palette n'est plus proposé.
     const theme = 'sun';
     // « auto » suit le thème clair/sombre du système ; c'est le choix par défaut.
-    const colorPreference = ['light', 'dark', 'auto'].includes(preferences.colorMode) ? preferences.colorMode : 'auto';
     const systemPrefersDark = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
     const colorMode = colorPreference === 'auto' ? (systemPrefersDark ? 'dark' : 'light') : colorPreference;
     const selectedBackground = ['auto', ...Object.keys(TRAVEL_BACKGROUNDS)].includes(preferences.background) ? preferences.background : 'auto';
-    const motion = preferences.motion === 'reduced' || preferences.reduceMotion ? 'reduced' : 'system';
     const automatic = getAutomaticTravelBackground();
     const backgroundKey = selectedBackground === 'auto' ? automatic.key : selectedBackground;
     const background = TRAVEL_BACKGROUNDS[backgroundKey] || TRAVEL_BACKGROUNDS.journey;
@@ -922,6 +962,8 @@ function applyAppearancePreferences() {
     // Interrupteur « Animations » : allumé = suit l'appareil, éteint = réduites.
     const motionSwitch = document.getElementById('settings-motion-switch');
     if (motionSwitch) motionSwitch.checked = motion !== 'reduced';
+    const motionHint = document.getElementById('settings-motion-hint');
+    if (motionHint) motionHint.textContent = motion === 'reduced' ? 'Réduites sur cet appareil.' : 'Activées, elles suivent le réglage de ton appareil.';
 }
 
 function setTravelBackground(background) {
@@ -948,9 +990,7 @@ function animateTravelBackgroundChange() {
 
 function setColorMode(mode) {
     if (!['light', 'dark', 'auto'].includes(mode)) return;
-    appData.preferences.colorMode = mode;
-    saveToLocalStorage();
-    applyAppearancePreferences();
+    changeDeviceAppearance({ colorMode: mode });
 }
 
 function toggleSidebar(event) {
@@ -965,10 +1005,7 @@ function toggleSidebar(event) {
 
 function setMotionPreference(mode) {
     if (!['system', 'reduced'].includes(mode)) return;
-    appData.preferences.motion = mode;
-    appData.preferences.reduceMotion = mode === 'reduced';
-    saveToLocalStorage();
-    applyAppearancePreferences();
+    changeDeviceAppearance({ motion: mode });
 }
 
 function toggleMotionPreference(input) {
@@ -976,9 +1013,8 @@ function toggleMotionPreference(input) {
 }
 
 function resetAppearance() {
-    appData.preferences = { ...appData.preferences, theme: 'sun', colorMode: 'auto', background: 'auto', motion: 'system', reduceMotion: false };
-    saveToLocalStorage();
-    applyAppearancePreferences();
+    // L'appareil seulement : la photo, choisie dans « Modifier le séjour », est la même pour tous les membres.
+    changeDeviceAppearance({ colorMode: 'auto', motion: 'system' });
 }
 
 function setTripBackupFeedback(message, state = '') {
@@ -6048,8 +6084,7 @@ function initializeApp() {
     document.body.classList.add('is-editor');
     applyAppearancePreferences();
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
-        const preference = appData?.preferences?.colorMode;
-        if (!['light', 'dark'].includes(preference)) applyAppearancePreferences();
+        if (readDeviceAppearance().colorMode === 'auto') applyAppearancePreferences();
     });
     window.matchMedia('(min-width: 601px)').addEventListener('change', () => {
         if (document.body.dataset.page === 'accueil') applyAppearancePreferences();
