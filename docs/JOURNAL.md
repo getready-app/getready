@@ -5,6 +5,25 @@
 
 ---
 
+## 19/12/2026 (nuit, suite) — T23 et T30 corrigés : boutons assez grands pour le doigt
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T23** : tout ce qui se touche fait au moins 44 px sur téléphone, tablette et grand écran tactile : panneaux Compte et Partager, Gérer l'itinéraire, filtres, onglets du Carnet, prénoms d'une dépense, recherche, œil du mot de passe, interrupteur… (dernière section de `css/epure.css`, `@media (max-width: 1079px), (pointer: coarse)`).
+- **« Déjà payé »** : la case est dans son étiquette, toute la ligne la coche.
+- **T30** : dans les préparatifs d'une étape, le bouton rond n'a plus le mot « Ajouter » qui débordait.
+- **Exception gardée** : calendrier de l'accueil à 320 px de large (sept jours de 44 px n'y tiennent pas).
+- **Vérification** : `npm test` 547 sur 547, dont 3 nouveaux ; environ 235 zones mesurées avec un écran tactile simulé à 320, 375, 768 et 1180 px ; à la souris à 1280 px, 18 vues identiques à avant. `js/firebase-sync.js` pas touché, donc pas d'émulateur. Pas de vrai téléphone.
+- **Versions** : `app.js?v=142`, `app.css?v=42`, service worker `v186`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T24 (textes des onglets du bas en 8 px), puis les autres importants : T8 à T13, T25 à T28, T31 à T33.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (nuit) — T22 et T76 corrigés : prénoms annoncés au lecteur d'écran
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

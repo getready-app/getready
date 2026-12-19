@@ -18,7 +18,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=41">
+    <link rel="stylesheet" href="css/app.css?v=42">
 </head>
 <body>
 
@@ -1126,8 +1126,7 @@
                 </select>
             </div>
             <div class="input-group" style="display:flex; align-items:center; gap:10px; margin-bottom:0;">
-                <input type="checkbox" id="bud-paid" style="width:20px; height:20px;">
-                <label style="margin-bottom:0;" for="bud-paid">Déjà payé</label>
+                <label class="check-row"><input type="checkbox" id="bud-paid"><span>Déjà payé</span></label>
             </div>
             <button type="button" class="modal-delete-button" id="bud-delete" data-action="deleteFromEditModal" data-action-args='["budget"]' hidden><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Supprimer cette dépense</button>
             <div class="modal-buttons">
@@ -1159,7 +1158,7 @@
     </div>
 
     <script src="js/flight-api-config.js"></script>
-    <script type="module" src="js/app.js?v=141"></script>
+    <script type="module" src="js/app.js?v=142"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
     <script src="js/pwa.js"></script>

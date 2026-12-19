@@ -266,8 +266,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** aria-pressed sur les deux types de puces et texte caché « Payé par » / « Partagé avec » dans le nom.
 - **Preuve :** js/app.js:4426 et 4432 (bouton class=payeur-toggle-chip sans aria-pressed) ; sorties de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-preparatifs-budget/fonctions-budget.mjs (aria-pressed=null) et a11y-budget.mjs (button « Léa » ×2, « Yanis » ×2).
 
-### [ ] T23 — Nombreuses cibles tactiles sous 44 px (de 20 à 40 px de haut)
+### [x] T23 — Nombreuses cibles tactiles sous 44 px (de 20 à 40 px de haut)
 
+- **Corrigé le 19/12/2026** : 44 px au moins jusqu'à 1079 px et sur tout écran tactile (`pointer: coarse`, par exemple un iPad en paysage) ; à la souris, les tailles ne changent pas. Zones mesurées au point près dans Chrome : de 32 à 42 trop petites selon la taille, à 0. « Déjà payé » : toute la ligne coche la case. **Exception** : à 320 px, les jours (37 px) et les flèches (40 px) du calendrier restent moins larges, mais font 44 px de haut (tests/zones-a-toucher.test.mjs).
 - **Écran :** Écran de connexion, Réglages (Compte, Partager, Affichage), note de l'accueil, guide « Pour bien démarrer », Gérer l'itinéraire, formulaires de l'itinéraire, Préparatifs, fenêtre Dépense, onglets du Carnet, fenêtre Vol · **sorte :** accessibilité · **phase :** 1 · **tailles :** 320x640, 375x812, 768x1024
 - **Pour le voir :** Mesurer les boutons et champs à 375 px (et 768 px pour la tablette).
 - **Constaté :** Revérifié dans Réglages à 375 : « Créer un autre séjour » 142×28, « Actualiser » 68×28, « Se déconnecter » 311×40, « Créer un lien d'invitation » 200×40, « Copier le lien » 311×40, champs 42 px. Testeurs : « Retirer » 46×28, « Voir les réglages » 111×20, œil du mot de passe 40×40, boutons du guide 36 px, interrupteur 51×31, boutons des journées de Gérer l'itinéraire 29×30 (32×32 à 768), Fermer 37×37, filtres des préparatifs 36 px, puces de prénoms 34 px, case « Déjà payé » 20×20, onglets du carnet 36 px, « Analyser et préremplir » 21 px, ajout d'étape des préparatifs 40×40.
@@ -337,8 +338,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** padding-right: 56px dans le même media query d'epure.css, ou suppression déplacée dans la fenêtre de modification (voir T94).
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v6-carnet-partage.mjs (« CA4 chevauchement ») ; `captures/regroupement__v6-vols-375.png` ; `captures/zone-carnet__captures__zoom-vol-badge.png`.
 
-### [ ] T30 — Bouton « Ajouter » de l'étape : le mot déborde du rond de 40 px, on lit « jout »
+### [x] T30 — Bouton « Ajouter » de l'étape : le mot déborde du rond de 40 px, on lit « jout »
 
+- **Corrigé le 19/12/2026** (avec T23) : rond de 44 px avec l'icône seule, lu « Ajouter le préparatif ».
 - **Écran :** Préparatifs > liste d'une étape (Saint-Malo, Quimper…) · **sorte :** design · **phase :** 1 · **tailles :** 320x640, 375x812, 768x1024, 1280x800, 1920x1080, clair et sombre
 - **Pour le voir :** Préparatifs > Mes listes > Saint-Malo, regarder la ligne « Ajouter un préparatif… ».
 - **Constaté :** Revérifié : bouton 40×40 px contenant l'icône et le mot « Ajouter » (scrollWidth 43, scrollHeight 45, overflow visible) ; on lit « jout » sous le +. Nom lu « Ajouter une tâche ». Cible de 40 px.
