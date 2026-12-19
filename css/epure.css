@@ -2169,7 +2169,7 @@ body.reduce-motion * { transition: none; animation: none; }
 #page-infos :is(select, input):focus { outline: 0; box-shadow: var(--ep-ring); }
 
 /* En-tête commun des cartes du carnet */
-#page-infos .card-header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 0 10px; padding-right: 30px; }
+#page-infos .card-header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
 #page-infos .card-title-group { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
 #page-infos .card-title { color: var(--ep-ink); font-family: var(--ep-font); font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
 #page-infos .card-subtitle { color: var(--ep-ink-2); font-size: 13px; }
@@ -3024,7 +3024,7 @@ body.reduce-motion * { transition: none; animation: none; }
         .checklist-selector-btn, .prep-filter-btn, .trip-backup-button, .notebook-directions,
         [data-color-mode-choice], .itinerary-route-mode, .expense-paid-pill) { min-height: 44px; }
     #page-budget select, #page-infos select { min-height: 44px; }
-    :is(.dashboard-calendar-edit, .delete-btn, .delete-btn-round, .edit-action, .prep-task-delete,
+    :is(.dashboard-calendar-edit, .delete-btn, .edit-action, .prep-task-delete,
         .swap-currencies, .activity-map-focus-button, .activity-link-btn, .itinerary-place-map,
         .people-chip button) { min-width: 44px; min-height: 44px; }
     :is(.settings-link-button, .billet-link, #page-budget a) {

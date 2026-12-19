@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 19/12/2026 (nom de l'accueil).
+> Dernière mise à jour : 19/12/2026 (supprimer un vol ou un trajet).
 
 ---
 
@@ -96,6 +96,7 @@
 - **Essai sur téléphone** (19/12) : `npm run telephone`, chez soi seulement ; mode d'emploi dans `outils/donnees-fictives/LISEZMOI.md`.
 - **iPhone (Safari)** (19/12) : se teste avec le simulateur Xcode, sur `http://localhost:8010/?fictif-compte=lea` (`npm run fictif`). Fermer le clavier avant de recharger, sinon Safari garde l'ancienne page. Clavier : `followKeyboard` dans `js/app.js` ; tests dans `tests/iphone-safari.test.mjs`. Téléphone couché essayé aussi (encoche, hauteur des fenêtres). Pas encore essayé : appli installée, hors ligne, VoiceOver.
 - **Nom de l'accueil** (19/12) : « Accueil » partout (choix de Mohamed), jamais « Vue d'ensemble ».
+- **Supprimer un vol ou un trajet** (19/12) : depuis sa fenêtre de modification (`deleteFromEditModal`, `EDIT_MODAL_DELETE`), jamais depuis la carte.
 
 ### En cours
 
@@ -139,7 +140,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** `css/app.css` importe les autres CSS sans `?v=`. Après une modification du CSS, le navigateur peut garder l'ancienne version, même après avoir vidé le service worker. Pour vérifier, ouvrir l'autre adresse (http://127.0.0.1:8000 au lieu de http://localhost:8000) ou un autre port.
-- Tests : `npm test` (634 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (81 tests chacun, Java 21 requis).
+- Tests : `npm test` (636 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (81 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -290,10 +291,11 @@
 - **19/12/2026 (mode téléphone)** — essai possible sur un téléphone du même Wi-Fi ; 622 tests.
 - **19/12/2026 (essai iPhone)** — GetReady essayé dans Safari sur iPhone (simulateur Xcode), défauts corrigés ; 634 tests.
 - **19/12/2026 (nom de l'accueil)** — la page d'accueil s'appelle « Accueil » partout ; 634 tests.
+- **19/12/2026 (supprimer un vol ou un trajet)** — un vol ou un trajet se supprime depuis sa fenêtre ; 636 tests.
 
 ## 9. En attente de Mohamed
 
-- Phase 1 : vitesse sur téléphone ; photo du Fuji à changer (T47) ; une seule façon de supprimer un vol ou un trajet (T94) ; un champ lien pour les infos utiles (T97) ; téléchargement d'axe, Lighthouse et Playwright ; copie du dossier sur une clé USB ou un disque externe ; à la fin, validation de la phase 1 et choix des nouvelles fonctionnalités.
+- Phase 1 : vitesse sur téléphone ; photo du Fuji à changer (T47) ; un champ lien pour les infos utiles (T97) ; téléchargement d'axe, Lighthouse et Playwright ; copie du dossier sur une clé USB ou un disque externe ; à la fin, validation de la phase 1 et choix des nouvelles fonctionnalités.
 - Copie du dossier GetReady sur une clé USB ou un disque externe ; retrouver l'ancienne sauvegarde `GetReady-SAUVEGARDE`.
 - Fiche de suivi BTS : décocher ce qu'il ne sait pas encore expliquer.
 - Plus tard : envoi sur GitHub ; effacer ou non son vrai voyage de l'historique public ; compter les comptes d'autres personnes dans Firebase *Authentication* (avant la migration des dates).

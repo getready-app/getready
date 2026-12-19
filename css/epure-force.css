@@ -344,7 +344,7 @@ html[data-color-mode="dark"] .currency-note a { color: var(--ep-accent-text) !im
 #page-infos .notebook-travel .date-badge-day { color: var(--ep-ink) !important; }
 #page-infos .notebook-travel :is(.card-title, strong, h3, h4) { color: var(--ep-ink) !important; }
 #page-infos .notebook-travel .flight-icon-center { color: var(--ep-accent-text) !important; background: var(--ep-surface) !important; }
-#page-infos .notebook-travel :is(.delete-btn-round, .delete-btn) { color: var(--ep-ink-2) !important; background: var(--ep-fill) !important; border: 0 !important; box-shadow: none !important; }
+#page-infos .notebook-travel .delete-btn { color: var(--ep-ink-2) !important; background: var(--ep-fill) !important; border: 0 !important; box-shadow: none !important; }
 
 /* Réglages en mode sombre : l'ancien CSS imposait un vert-gris aux boutons
    du mode d'affichage et aux vignettes de photo, et un blanc à « Réinitialiser ». */
@@ -389,11 +389,8 @@ html[data-color-mode="dark"] .currency-note a { color: var(--ep-accent-text) !im
 #page-accueil .dashboard-budget-legend strong { color: var(--ep-ink-2) !important; }
 #page-accueil .dashboard-budget-paid-row span:last-child strong { color: var(--ep-success) !important; }
 
-/* Cartes de vol et de trajet : place pour la corbeille (44 px sur téléphone et tablette), à côté de la date et plus
-   par-dessus (T29) : 8 px entre les deux. L'icône garde sa forme ronde, c'est le titre qui passe à la ligne. */
-.card:has(.delete-btn-round) .card-header-row { padding-right: 38px !important; }
-@media (max-width: 1079px) { .card:has(.delete-btn-round) .card-header-row { padding-right: 50px !important; } }
-.card:has(.delete-btn-round) .card-icon { flex: none !important; }
+/* Cartes de vol et de trajet : l'icône garde sa forme ronde, c'est le titre qui passe à la ligne (T29). */
+.notebook-travel .card-icon { flex: none !important; }
 
 /* Onglets du bas (T24) : 11 px, graisse normale. L'ancien CSS imposait 8,3 px et une graisse de 650 à 850. */
 @media (max-width: 1079px) {

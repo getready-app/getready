@@ -17,7 +17,7 @@ function setup({ answer = true } = {}) {
         document: { getElementById: id => ({ 'trip-before-import': block, 'trip-before-import-label': label })[id] || null },
         askConfirm: async () => { if (context.duringQuestion) context.duringQuestion(); return answer; }, setTripBackupFeedback: text => messages.push(text),
         ensureDataShape() {}, migrateLegacyProgramme() {}, refreshAllUI() {}, saveToLocalStorage: () => saved.push(context.appData.tripTitle),
-        selectedItineraryDayByProgramme: {}, selectedItineraryMapActivityByProgramme: {}, selectedItineraryRouteModeByDay: {}, collapsedChecklistCategories: new Set(), expandedVols: {}
+        selectedItineraryDayByProgramme: {}, selectedItineraryMapActivityByProgramme: {}, selectedItineraryRouteModeByDay: {}, collapsedChecklistCategories: new Set(), expandedVols: {}, expandedTransports: {}
     });
     vm.runInContext(`function currentTripMark() { return mark; }\n${code}`, context);
     return { context, block, label, messages, saved, run: source => vm.runInContext(source, context) };

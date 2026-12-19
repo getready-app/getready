@@ -1425,7 +1425,7 @@ function replaceShownTrip(data) {
     currentChecklistFilter = 'all';
     currentChecklistSearch = '';
     collapsedChecklistCategories.clear();
-    Object.keys(expandedVols).forEach(key => delete expandedVols[key]);
+    [expandedVols, expandedTransports].forEach(open => Object.keys(open).forEach(key => delete open[key]));
     refreshAllUI();
 }
 
@@ -3095,6 +3095,7 @@ function buildVolDetailHtml(vol, index) {
 function openAddVolModal() {
     document.getElementById('vol-modal-title').innerText = "Ajouter un vol";
     document.getElementById('vol-edit-index').value = "";
+    setEditModalDeleteVisible('vols', false);
     ['vol-type', 'vol-compagnie', 'vol-date', 'vol-dep', 'vol-dep-city', 'vol-dep-airport', 'vol-dep-terminal', 'vol-dep-gate', 'vol-dep-checkin', 'vol-dep-time',
      'vol-num-1', 'vol-layover-code', 'vol-layover-duration', 'vol-layover-arr-time', 'vol-layover-dep-time',
      'vol-arr', 'vol-arr-city', 'vol-arr-airport', 'vol-arr-terminal', 'vol-arr-gate', 'vol-arr-baggage',
@@ -3116,6 +3117,7 @@ function openEditVolModal(index) {
         document.getElementById('vol-paste-feedback').textContent = '';
         document.getElementById('vol-modal-title').innerText = "Modifier le vol";
         document.getElementById('vol-edit-index').value = index;
+        setEditModalDeleteVisible('vols', true, vol);
         document.getElementById('vol-type').value = vol.type || '';
         document.getElementById('vol-compagnie').value = vol.compagnie || '';
         document.getElementById('vol-date').value = vol.date || '';
@@ -3565,11 +3567,28 @@ function parseVolPasteText() {
         (missing.length ? `<br>À vérifier ou compléter à la main : ${esc(missing.join(', '))}.` : '<br>Relis quand même les champs avant d\'enregistrer.');
 }
 
+// Les cartes ouvertes sont rangées par position : sans ce calcul, supprimer un vol ouvrait la carte suivante. « Annuler »
+// remet aussi les cartes comme avant.
+function openCardsAfterDelete(expanded, index, count) {
+    const before = { ...expanded };
+    const after = {};
+    Object.entries(before).forEach(([key, open]) => {
+        const position = Number(key);
+        if (position !== index) after[position > index ? position - 1 : position] = open;
+    });
+    return length => {
+        Object.keys(expanded).forEach(key => delete expanded[key]);
+        Object.assign(expanded, length < count ? after : before);
+    };
+}
+
 function deleteVol(index) {
     if (!requireEditor()) return;
     const vol = appData.vols?.[index];
     if (!vol) return;
+    const syncOpenCards = openCardsAfterDelete(expandedVols, index, appData.vols.length);
     deleteWithUndo(`Supprimé : vol ${vol.num1 || [vol.dep, vol.arr].filter(Boolean).join(' → ')}`.trim(), ['vols'], () => appData.vols.splice(index, 1), () => {
+        syncOpenCards(appData.vols.length);
         renderVols();
         applyAppearancePreferences();
     });
@@ -3597,7 +3616,6 @@ function renderVols() {
                     </div>
                     ${dateBadgeHtml(vol.date)}
                 </div>
-                <button class="delete-btn-round" ${actionAttrs('deleteVol', [index])} aria-label="Supprimer ce vol"><i class="fa-solid fa-trash-can"></i></button>
                 <div class="flight-route">
                     <div class="flight-airport">
                         <div class="airport-code">${esc(vol.dep)}</div>
@@ -3712,7 +3730,6 @@ function renderTransports() {
                     </div>
                     ${dateBadgeHtml(t.date)}
                 </div>
-                <button class="delete-btn-round" ${actionAttrs('deleteTransport', [index])} aria-label="Supprimer ce transport"><i class="fa-solid fa-trash-can"></i></button>
                 <div class="flight-route">
                     <div class="flight-airport">
                         <div class="airport-code is-name">${esc(t.depStation)}</div>
@@ -3742,6 +3759,7 @@ function renderTransports() {
 function openAddTransportModal() {
     document.getElementById('transport-modal-title').innerText = "Ajouter un trajet";
     document.getElementById('transport-edit-id').value = "";
+    setEditModalDeleteVisible('transports', false);
     document.getElementById('transport-type').value = "Train";
     document.getElementById('transport-nom').value = "";
     document.getElementById('transport-date').value = "";
@@ -3761,6 +3779,7 @@ function openEditTransportModal(index) {
     if (!t) return;
     document.getElementById('transport-modal-title').innerText = "Modifier le trajet";
     document.getElementById('transport-edit-id').value = index;
+    setEditModalDeleteVisible('transports', true, t);
     document.getElementById('transport-type').value = t.type || "Train";
     document.getElementById('transport-nom').value = t.train || "";
     document.getElementById('transport-date').value = t.date || "";
@@ -3815,8 +3834,13 @@ function saveTransport() {
 
 function deleteTransport(index) {
     if (!requireEditor()) return;
-    if (!appData.transports?.[index]) return;
-    deleteWithUndo(`Supprimé : trajet ${[appData.transports?.[index]?.depStation, appData.transports?.[index]?.arrStation].filter(Boolean).join(' → ')}`.trim(), ['transports'], () => appData.transports.splice(index, 1), () => renderTransports());
+    const transport = appData.transports?.[index];
+    if (!transport) return;
+    const syncOpenCards = openCardsAfterDelete(expandedTransports, index, appData.transports.length);
+    deleteWithUndo(`Supprimé : trajet ${[transport.depStation, transport.arrStation].filter(Boolean).join(' → ')}`.trim(), ['transports'], () => appData.transports.splice(index, 1), () => {
+        syncOpenCards(appData.transports.length);
+        renderTransports();
+    });
 }
 
 // --- PROGRAMME ---
@@ -6500,22 +6524,45 @@ function quickAdd(kind) {
 const EDIT_MODAL_DELETE = {
     budget: { modal: 'modal-budget', input: 'bud-edit-id', button: 'bud-delete' },
     billets: { modal: 'modal-billet', input: 'billet-edit-id', button: 'billet-delete' },
-    infos: { modal: 'modal-infos', input: 'info-edit-id', button: 'info-delete' }
+    infos: { modal: 'modal-infos', input: 'info-edit-id', button: 'info-delete' },
+    // Vols et trajets (choix de Mohamed, 19/12/2026) : rangés par position, sans identifiant pour les vols.
+    vols: { modal: 'modal-vol', input: 'vol-edit-index', button: 'vol-delete', removeAt: deleteVol },
+    transports: { modal: 'modal-transport', input: 'transport-edit-id', button: 'transport-delete', removeAt: deleteTransport }
 };
+let openedTravel = '';
 
-function setEditModalDeleteVisible(category, visible) {
+function setEditModalDeleteVisible(category, visible, travel = null) {
     const button = document.getElementById(EDIT_MODAL_DELETE[category]?.button || '');
     if (button) button.hidden = !visible;
+    openedTravel = travel ? JSON.stringify(travel) : '';
+}
+
+// Position du vol ou du trajet ouvert. La liste a pu changer pendant ce temps (séjour partagé) : on compare son contenu,
+// pour ne jamais supprimer celui d'à côté.
+function openedTravelIndex(category, value) {
+    const list = appData[category] || [];
+    const isOpened = entry => JSON.stringify(entry) === openedTravel;
+    const index = value === '' ? -1 : Number(value);
+    return isOpened(list[index]) ? index : list.findIndex(isOpened);
+}
+
+function reportTravelChanged(modalId) {
+    closeModal(modalId);
+    showMessageAfterModal({ title: 'Rien n’a été supprimé', message: 'Le séjour a changé pendant que cette fenêtre était ouverte. Rouvre la carte, puis réessaie.' });
 }
 
 function deleteFromEditModal(category) {
     const config = EDIT_MODAL_DELETE[category];
     if (!config) return;
     const value = document.getElementById(config.input)?.value;
-    const item = (appData[category] || []).find(entry => String(entry.id) === String(value));
-    if (!item) return;
+    const index = config.removeAt ? openedTravelIndex(category, value) : -1;
+    const item = config.removeAt ? appData[category]?.[index] : (appData[category] || []).find(entry => String(entry.id) === String(value));
+    if (!item) {
+        if (config.removeAt) reportTravelChanged(config.modal);
+        return;
+    }
     replaceModal(config.modal, () => {
-        const place = keepFocus(() => deleteItem(category, item.id));
+        const place = keepFocus(() => (config.removeAt ? config.removeAt(index) : deleteItem(category, item.id)));
         if (pendingUndo) pendingUndo.origin = place;
     });
 }
@@ -6608,12 +6655,10 @@ const ACTIONS = {
     openAddVolModal,
     openEditVolModal,
     saveVol,
-    deleteVol,
     toggleTransportExpand,
     openAddTransportModal,
     openEditTransportModal,
     saveTransport,
-    deleteTransport,
     // Itinerary and checklists
     openDashboardTrip,
     openDashboardChecklist,

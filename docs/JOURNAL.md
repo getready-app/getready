@@ -5,6 +5,24 @@
 
 ---
 
+## 19/12/2026 (supprimer un vol ou un trajet) — un vol ou un trajet se supprime depuis sa fenêtre
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Choix de Mohamed** : plus de corbeille sur les cartes ; bouton « Supprimer ce vol » ou « Supprimer ce trajet » en bas de la fenêtre de modification, caché pour un ajout, avec « Annuler » ensuite.
+- **Défaut trouvé et corrigé** : les cartes ouvertes sont retenues par position ; supprimer un vol ouvrait la carte suivante (`openCardsAfterDelete`). Les trajets ouverts sont aussi refermés au changement de séjour.
+- **Séjour partagé** : si la liste a changé pendant que la fenêtre était ouverte, on retrouve le bon vol par son contenu, sinon rien n'est supprimé et un message le dit (`openedTravelIndex`).
+- **Contrôles Chrome** : 68 nouveaux (4 tailles), carnet 111, accueil 42, sans échec. `js/firebase-sync.js` et les fichiers protégés ne changent pas.
+- **Tests** : `npm test` 636 sur 636. **Versions** : `app.js?v=159`, `app.css?v=68`, service worker `v215`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1 :** décisions de Mohamed restantes (photo du Fuji T47, champ lien des infos utiles T97, vitesse), puis sa validation de la phase 1.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 19/12/2026 (nom de l'accueil) — la page d'accueil s'appelle « Accueil » partout
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
