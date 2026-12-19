@@ -5,6 +5,25 @@
 
 ---
 
+## 19/12/2026 (T39) — appareil neuf : le séjour en ligne s'ouvre sans question
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Défaut T39** : sur un navigateur neuf ou une appli tout juste ajoutée à l'écran d'accueil, le compte s'ouvrait sur « Mon séjour » vide, et le bouton mis en avant (« Garder la version de cet appareil ») aurait remplacé le vrai séjour par ce vide.
+- **Accord de Mohamed** (19/12) : exception à la règle de la phase 1, pour cette seule correction dans le code de synchronisation de `js/firebase-sync.js`. Console Firebase et `firestore.rules` non touchées.
+- **Correction** : `isUntouchedLocalTrip` compare l'appareil au séjour vide d'origine (`createEmptyTripData`). S'ils sont identiques et que rien n'attend d'être envoyé, le séjour en ligne s'ouvre, sans aucune écriture en ligne. À la moindre différence (titre, une seule entrée, champ inconnu) ou si le modèle manque, la question reste posée comme avant.
+- **Vérifié** : 5 nouveaux tests et 2 scénarios d'émulateur (83 sur 83 dans les deux modes) ; Chrome en 390 et 1280 px avec Léa, Yanis, Sami et un brouillon local ; Safari sur l'iPhone simulé.
+- **Pas vérifié** : icône ajoutée à neuf sur l'écran d'accueil (même code que Safari neuf), vrai iPhone, vrai compte Firebase.
+- **Tests** : `npm test` 664 sur 664. **Versions** : `app.js?v=162`, `app.css?v=72`, service worker `v221`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1 :** photo du Fuji à remplacer (T47), puis validation de la phase 1 par Mohamed.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 19/12/2026 (comme une application) — GetReady ajouté à l'écran d'accueil : plus de barre en haut, vraie ouverture d'application
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

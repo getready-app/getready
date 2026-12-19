@@ -8,7 +8,7 @@ import { after, before, describe, test } from 'node:test';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import * as firestore from 'firebase/firestore';
 import {
-    CACHE_MODE, clone, createDevice, nameVersion, readServerDoc, realisticTrip, seedOwnTrip, signInAndSync, sleep, waitForQuiet, waitUntil
+    CACHE_MODE, clone, createDevice, createEmptyTripData, nameVersion, readServerDoc, realisticTrip, seedOwnTrip, signInAndSync, sleep, waitForQuiet, waitUntil
 } from './aides/harnais-sync.mjs';
 
 firestore.setLogLevel(process.env.FIRESTORE_DEBUG ? 'debug' : 'error');
@@ -312,6 +312,47 @@ describe(`scénarios de la contre-relecture (${VARIANT})`, { concurrency: true }
         const server = (await readServerDoc(testEnv, 'userTrips', user.uid)).data;
         assert.deepEqual(server.programme, INITIAL.programme, 'PERTE : le programme du serveur a été remplacé par la vieille copie locale du téléphone, sans choix');
     });
+    // T39 : appli tout juste ajoutée à l'écran d'accueil (ou navigateur neuf). L'appareil n'a que le séjour vide d'origine.
+    test('T39 — appareil neuf : le séjour du serveur s’ouvre sans question, sans aucune écriture, puis les modifications se synchronisent', async t => {
+        const user = account('t39-neuf');
+        await seedOwnTrip(testEnv, user, INITIAL);
+        const origin = Date.now();
+        const laptop = await newDevice('ordinateur', user, INITIAL, origin);
+        await signInAndSync(laptop);
+        const phone = await newDevice('appli installée', user, createEmptyTripData(), origin);
+        const marks = [phone.mark(), laptop.mark()];
+        await phone.signIn();
+        await waitUntil('séjour affiché', () => phone.window.appData?.tripTitle === INITIAL.tripTitle && phone.state().syncReady, { devices: [phone] });
+        await waitForQuiet([phone, laptop]);
+        assert.equal(phone.choiceVisible(), false, 'aucune question');
+        assert.deepEqual(phone.writes, [], 'rien n’est écrit en ligne');
+        assert.deepEqual((await readServerDoc(testEnv, 'userTrips', user.uid)).data, INITIAL, 'le séjour du serveur est intact');
+
+        editInPlace(phone, data => data.budget.push(clone(HOTEL)));
+        await waitUntil('dépense reçue par l’ordinateur', () => laptop.window.appData.budget.some(expense => expense.id === HOTEL.id), { devices: [phone, laptop] });
+        await waitForQuiet([phone, laptop]);
+        report(t, [phone, laptop], marks);
+        const server = (await readServerDoc(testEnv, 'userTrips', user.uid)).data;
+        assert.deepEqual(server.programme, INITIAL.programme, 'l’itinéraire est toujours là');
+        assert.equal(server.budget.length, INITIAL.budget.length + 1);
+    });
+
+    test('T39 — appareil neuf, préparatif saisi pendant la connexion : la question est posée, rien n’est perdu ni d’un côté ni de l’autre', async t => {
+        const user = account('t39-saisie');
+        await seedOwnTrip(testEnv, user, INITIAL);
+        const phone = await newDevice('appli installée', user, createEmptyTripData(), Date.now());
+        const marks = [phone.mark()];
+        // La connexion rend la main dès que l'écoute du séjour commence : le serveur n'a pas encore répondu.
+        await phone.signIn();
+        assert.equal(phone.snapshots.length, 0, 'la saisie doit avoir lieu avant la première réponse du serveur');
+        editInPlace(phone, data => data.checklist.push({ id: 21, categorie: 'AUTRE', texte: 'Saisi pendant la connexion', checked: false }));
+        await waitUntil('choix proposé', () => phone.choiceVisible(), { devices: [phone] });
+        await waitForQuiet([phone], { quietMs: 1200 });
+        report(t, [phone], marks);
+        assert.ok(phone.window.appData.checklist.some(item => item.id === 21), 'la saisie est toujours à l’écran');
+        assert.deepEqual((await readServerDoc(testEnv, 'userTrips', user.uid)).data, INITIAL, 'le séjour du serveur est intact');
+    });
+
     // F5 : retour simple sur un séjour modifié par l'ordinateur pendant l'absence (aucun brouillon, aucun envoi).
     test('F5 — retour sur un séjour modifié par l’ordinateur pendant l’absence : la nouvelle version s’affiche sans « Choisis la version à conserver »', async t => {
         const user = account('contre-f5');

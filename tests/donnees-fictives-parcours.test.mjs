@@ -218,13 +218,11 @@ async function attendreQue(description, condition, onglet = null, delai = 4000) 
     }
 }
 
-// Léa se connecte et ouvre son séjour en ligne (au premier lancement, l'appli demande quelle version garder).
+// Léa se connecte : sur un appareil neuf, son séjour en ligne s'ouvre sans question (T39).
 async function connecterLea(navigateur, options = {}) {
     const onglet = await ouvrirOnglet(navigateur, options);
     await onglet.attendreMessage(MESSAGES.deconnecte);
     await onglet.connecter('lea@exemple.test');
-    await onglet.attendreMessage(MESSAGES.choix);
-    onglet.app.choisirVersionDistante();
     await attendreQue('séjour A synchronisé', () => onglet.app.etat().syncReady && onglet.fenetre.appData.tripTitle === 'Road trip en Bretagne (fictif)', onglet);
     return onglet;
 }
@@ -252,13 +250,11 @@ test('Léa se connecte : signal « prêt », ses 4 séjours sont publiés, le s�
     assert.equal(marseille.destination, 'Marseille');
     assert.equal(publies.trips.find(sejour => sejour.tripId === 'fictif-montreal').destination, 'Montréal');
 
-    // Premier lancement sur cet appareil : l'appli propose de choisir entre l'écran actuel et la version en ligne.
-    await onglet.attendreMessage(MESSAGES.choix);
-    onglet.app.choisirVersionDistante();
+    // Premier lancement sur cet appareil, encore vide : le séjour en ligne s'ouvre sans question (T39).
+    await onglet.attendreMessage('Séjour chargé. Tout est à jour.');
+    assert.equal(onglet.messages.includes(MESSAGES.choix), false);
     assert.equal(onglet.fenetre.appData.tripTitle, 'Road trip en Bretagne (fictif)');
     assert.equal(onglet.fenetre.appData.budgetPeople.join(','), 'Léa,Yanis');
-    // Constat : après ce choix, la liste des membres n'est pas rechargée toute seule (loadRemoteData n'appelle pas
-    // loadTripMembers) ; le bouton « Actualiser » la remplit.
     await onglet.app.chargerMembres();
     assert.equal(onglet.element('cloud-members-status').textContent, '2 personnes ont accès à ce séjour.');
     assert.match(onglet.element('cloud-members-list').innerHTML, /yanis@exemple\.test/);
@@ -463,8 +459,6 @@ test('écran « Impossible de charger ce séjour » : recette du mode d’emploi
     await onglet.attendreMessage(MESSAGES.deconnecte);
     onglet.fenetre.getreadyFictif.refuser({ chemin: 'userTrips/fictif-lea/trips/*' });
     await onglet.connecter('lea@exemple.test');
-    await onglet.attendreMessage(MESSAGES.choix);
-    onglet.app.choisirVersionDistante();
     await attendreQue('séjour A synchronisé', () => onglet.app.etat().syncReady, onglet);
     // Effet visible à connaître : sans la lecture de leur document, Montréal et Idées s'appellent « Mon séjour ».
     const titres = onglet.sejoursPublies().trips.map(sejour => sejour.title);
@@ -482,8 +476,8 @@ test('constat (cache du faux SDK) : hors connexion, un séjour déjà lu à la c
     const lea = await connecterLea(creerNavigateur());
     lea.fenetre.getreadyFictif.horsLigne(true);
     await lea.app.changerSejour('fictif-lea', 'fictif-montreal');
-    await lea.attendreMessage('Séjour chargé. Tout est à jour.');
-    assert.equal(lea.fenetre.appData.tripTitle, 'Hiver à Montréal (fictif)');
+    await attendreQue('Montréal affiché', () => lea.fenetre.appData.tripTitle === 'Hiver à Montréal (fictif)', lea);
+    assert.equal(lea.messages.at(-1), 'Séjour chargé. Tout est à jour.');
     assert.equal(lea.messages.includes(MESSAGES.horsLigne), false);
 });
 

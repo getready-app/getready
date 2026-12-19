@@ -444,8 +444,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Transaction et champ revision, comme prévu en phase 2. À confirmer à l'émulateur.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-partage-sync/s17-c1.mjs (serveur « …7✓ 8✓ » puis « …6✓ 7✓ 8· ») ; NOTES_PROJET.md §7 (C1).
 
-### [ ] T39 — (déjà noté) Choix de version face à un séjour vide « Mon séjour », et l'accueil renvoie vers les Réglages
+### [x] T39 — (déjà noté) Choix de version face à un séjour vide « Mon séjour », et l'accueil renvoie vers les Réglages
 
+- **Corrigé le 19/12/2026** (accord de Mohamed) : si l'appareil ne contient que le séjour vide d'origine, le séjour en ligne s'ouvre sans question ; sinon la question reste posée.
 - **Écran :** Connexion de Léa sur un navigateur neuf (accueil et Réglages) · **sorte :** Firebase (phase 2) · **phase :** 2 · **tailles :** 375x812, 1280x800
 - **Pour le voir :** ?fictif-reset=1 puis connexion de Léa (pareil avec ?invite=invitation-inconnue).
 - **Constaté :** Confirmé à chaque lancement : titre « Mon séjour », statut « Choisis la version à conserver. », bloc « Un séjour est déjà enregistré ici… » ; il faut cliquer « Charger le séjour depuis le cloud ». Précision : « Mes séjours » marque pourtant la Bretagne « Séjour principal · Séjour ouvert ».

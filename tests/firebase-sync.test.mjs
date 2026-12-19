@@ -2336,6 +2336,72 @@ test('un écran vide affiché en attendant un séjour n’est jamais proposé co
 });
 
 
+// ——— T39 : appareil neuf, ou appli tout juste ajoutée à l’écran d’accueil ———
+const ONLINE_TRIP = { tripTitle: 'Road trip', programme: [{ id: 1, ville: 'Saint-Malo' }], budget: [{ id: 2, amount: 80 }] };
+async function newDeviceWith(localData) {
+    const h = await makeHarness({ cloudDocuments: new Map([['userTrips/user-a', { ownerUid: 'user-a', data: ONLINE_TRIP }]]) });
+    h.window.appData = localData(h);
+    await h.__syncTestHooks.handleUserState(USER_A);
+    return h;
+}
+const receiveOnlineTrip = h => h.__syncTestHooks.emitSnapshot('user-a', ONLINE_TRIP, true, false, 'legacy', FROM_SERVER);
+
+test('T39 — appareil neuf : le séjour en ligne s’ouvre sans question, et rien n’est écrit en ligne', async () => {
+    const h = await newDeviceWith(device => device.window.createEmptyTripData());
+    receiveOnlineTrip(h);
+    await drainTimers(h);
+    const state = h.__syncTestHooks.getState();
+    assert.equal(h.window.appData.tripTitle, 'Road trip');
+    assert.equal(state.syncReady, true);
+    assert.equal(state.pendingCloudData, null, 'aucune question');
+    assert.equal(tripWrites(h).length, 0, 'le séjour en ligne n’est pas réécrit');
+});
+
+test('T39 — appareil neuf, puis une modification : elle part du vrai séjour et le complète', async () => {
+    const h = await newDeviceWith(device => device.window.createEmptyTripData());
+    receiveOnlineTrip(h);
+    editLikeApp(h, { ...h.window.appData, checklist: ['Passeport'] });
+    await drainTimers(h);
+    assert.equal(tripWrites(h).length, 1);
+    const sent = tripWrites(h)[0];
+    assert.equal(sent.tripTitle, 'Road trip');
+    assert.equal(sent.budget.length, 1, 'le budget en ligne est toujours là');
+    assert.deepEqual([...sent.checklist], ['Passeport']);
+});
+
+test('T39 — à la moindre différence sur l’appareil, la question reste posée et rien n’est remplacé', async () => {
+    const changes = {
+        titre: { tripTitle: 'Week-end' }, 'une seule entrée': { checklist: ['Passeport'] }, 'champ inconnu': { notes: 'Code du portail' },
+        'valeur différente': { budget: null }
+    };
+    for (const [name, change] of Object.entries(changes)) {
+        const h = await newDeviceWith(device => ({ ...device.window.createEmptyTripData(), ...change }));
+        receiveOnlineTrip(h);
+        await drainTimers(h);
+        assert.ok(h.__syncTestHooks.getState().pendingCloudData, `${name} : choix proposé`);
+        assert.deepEqual(JSON.parse(JSON.stringify(h.window.appData)), { ...JSON.parse(JSON.stringify(h.window.createEmptyTripData())), ...change }, `${name} : l’écran ne change pas`);
+        assert.equal(tripWrites(h).length, 0, `${name} : rien n’est écrit`);
+    }
+});
+
+test('T39 — saisie faite sur l’écran vide pendant la connexion : jamais écrasée sans question', async () => {
+    const h = await newDeviceWith(device => device.window.createEmptyTripData());
+    editLikeApp(h, { ...h.window.createEmptyTripData(), checklist: ['Ajouté avant la réponse du serveur'] });
+    receiveOnlineTrip(h);
+    await drainTimers(h);
+    assert.ok(h.__syncTestHooks.getState().pendingCloudData, 'choix proposé');
+    assert.deepEqual([...h.window.appData.checklist], ['Ajouté avant la réponse du serveur']);
+    assert.equal(tripWrites(h).length, 0);
+});
+
+test('T39 — modèle du séjour vide absent : par prudence, la question reste posée', async () => {
+    const h = await newDeviceWith(device => device.window.createEmptyTripData());
+    delete h.window.createEmptyTripData;
+    receiveOnlineTrip(h);
+    assert.ok(h.__syncTestHooks.getState().pendingCloudData);
+});
+
+
 // ——— Fenêtres de l’appli (M9) ———
 // Les questions passent par window.getReadyDialogs (js/dialogs.js). Contrairement aux fenêtres du navigateur, elles ne
 // bloquent pas la page : pendant qu’une question attend, la version en ligne, le séjour ou le compte peuvent changer.
