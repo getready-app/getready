@@ -360,8 +360,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Mot dans <span class=visually-hidden> (ou pastille min-height 44px) et aria-label corrigé.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v5-budget.mjs (« PB5 étape ») ; `captures/regroupement__v5-ajout-etape-375.png` ; `captures/zone-preparatifs-budget__zoom-ajout-etape-320-sombre.png`.
 
-### [ ] T31 — Sur téléphone, le nom des dépenses, le statut et le payeur sont coupés (jusqu'à « T… v… »)
+### [x] T31 — Sur téléphone, le nom des dépenses, le statut et le payeur sont coupés (jusqu'à « T… v… »)
 
+- **Corrigé le 19/12/2026** : sous 480 px, nom entier, montant à droite (dessous à 320 px), détails sur plusieurs lignes ; plus rien de coupé.
 - **Écran :** Budget > liste des dépenses sur téléphone · **sorte :** design · **phase :** 1 · **tailles :** 320x640, 375x812
 - **Pour le voir :** Léa > Bretagne > Budget à 320 ou 375 px.
 - **Constaté :** Revérifié à 320 px : « Location de voitur… », « Chambre d'hôtes à… », et « Traversée vers Jersey » réduit à « T… v… » (colonne de 17 px) quand le montant porte « conversion indisponible » ; détails « Transport · … » coupés (92/228 px) : ni payé/à payer ni payeur lisibles.
@@ -732,8 +733,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Fond var(--ep-bg) !important dans epure-force.css, ou suppression de la règle ancienne.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v2-sombre.mjs (« fond réglages ») ; `zone-accueil-sejours/cap/accueil-bretagne-1920-sombre.png` (capture temporaire).
 
-### [ ] T67 — Légende du budget coupée à 320 px (« Héberge… »)
+### [x] T67 — Légende du budget coupée à 320 px (« Héberge… »)
 
+- **Corrigé le 19/12/2026** : libellés entiers ; à 320 px, la légende passe sous le graphique.
 - **Écran :** Accueil > carte Budget · **sorte :** texte · **phase :** 1 · **tailles :** 320x640
 - **Pour le voir :** Accueil à 320 px (Bretagne ou démo), carte Budget.
 - **Constaté :** « Hébergement » coupé avec « … ».
@@ -833,8 +835,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** aria-label avec le prénom.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v5-budget.mjs (« PB9 »).
 
-### [ ] T77 — La pastille des taux reste verte quand les taux sont indisponibles (la correction F3 n'a pas d'effet)
+### [x] T77 — La pastille des taux reste verte quand les taux sont indisponibles (la correction F3 n'a pas d'effet)
 
+- **Corrigé le 19/12/2026** : orange en cache, rouge sans taux, dans `css/epure-force.css` ; couleur vérifiée dans Chrome.
 - **Écran :** Budget > en-tête (pastille des taux) · **sorte :** design · **phase :** 1 · **tailles :** 375x812, 1280x800
 - **Pour le voir :** Bloquer open.er-api.com, navigateur neuf, Budget.
 - **Constaté :** Revérifié : texte « Taux indisponibles · connexion requise », data-state=error, pastille rgb(24,121,78). Le test tests/accessibility.test.mjs:54-59 ne lit que le CSS et passe quand même.
@@ -873,8 +876,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Accorder selon items.length, même mot dans les deux lignes.
 - **Preuve :** `zone-preparatifs-budget/bzh-prep-etape-375-clair.png` (capture temporaire).
 
-### [ ] T81 — Textes d'aide inexacts ou incohérents (« Qui participe aux dépenses ? », « Ex : 212 », « -- Non précisé -- »)
+### [x] T81 — Textes d'aide inexacts ou incohérents (« Qui participe aux dépenses ? », « Ex : 212 », « -- Non précisé -- »)
 
+- **Corrigé le 19/12/2026** : textes corrigés ; l'aide sur les parts n'apparaît qu'à partir de deux personnes.
 - **Écran :** Fenêtre Dépense · **sorte :** texte · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Idées (aucun participant) > Budget > Ajouter une dépense.
 - **Constaté :** L'aide renvoie à un bloc mal nommé ; l'aide sur les parts s'affiche sans participant ; « Ex : » et « Ex. : » mélangés.
@@ -883,8 +887,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Corriger les textes et masquer .budget-split-hint sans participant.
 - **Preuve :** `zone-preparatifs-budget/idees-modal-budget-1280.png` (capture temporaire).
 
-### [ ] T82 — Doublon accepté selon les majuscules : « Léa » et « léa »
+### [x] T82 — Doublon accepté selon les majuscules : « Léa » et « léa »
 
+- **Corrigé le 19/12/2026** : majuscules et accents ignorés, message « Léa participe déjà. » (tests/budget-details.test.mjs).
 - **Écran :** Budget > Qui participe ? · **sorte :** fonction · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Budget, taper « léa » puis Ajouter.
 - **Constaté :** Revérifié : participants [Léa, Yanis, léa] ; les remboursements affichent ensuite « léa rembourse Léa ». Un doublon exact est refusé sans message.
@@ -893,8 +898,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Comparer avec stripAccents(name).toLocaleLowerCase('fr-FR') et afficher un message.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v8-focus-mineurs.mjs (« PB17 ») ; sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-preparatifs-budget/fonctions-budget.mjs.
 
-### [ ] T83 — Une part à 0 s'affiche mais est enregistrée à 1, sans le dire
+### [x] T83 — Une part à 0 s'affiche mais est enregistrée à 1, sans le dire
 
+- **Corrigé le 19/12/2026** : une part vide ou à 0 est refusée à l'enregistrement, avec un message.
 - **Écran :** Fenêtre Dépense > Parts · **sorte :** fonction · **phase :** 1 · **tailles :** 375x812
 - **Pour le voir :** Bretagne > « Train Paris → Saint-Malo » > Parts de Yanis = 0 > Enregistrer.
 - **Constaté :** Le champ affiche 0, les parts enregistrées sont {Léa:1, Yanis:1}.
@@ -903,8 +909,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Valider dans updateBudgetShare (aria-invalid et message).
 - **Preuve :** `zone-preparatifs-budget/bzh-modal-parts-zero-375.png` (capture temporaire).
 
-### [ ] T84 — Le convertisseur accepte un montant négatif (-5 → « -3,23 € »)
+### [x] T84 — Le convertisseur accepte un montant négatif (-5 → « -3,23 € »)
 
+- **Corrigé le 19/12/2026** : « Indique un montant positif » au lieu d'une conversion négative.
 - **Écran :** Budget > Convertisseur · **sorte :** fonction · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Montant -5, de CAD vers EUR.
 - **Constaté :** « -3,23 € » alors que le champ déclare min=0.
@@ -913,8 +920,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Math.max(0, …) ou message sous le champ.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-preparatifs-budget/fonctions-budget.mjs.
 
-### [ ] T85 — Grand vide entre « Qui participe ? » et « Devise d'affichage », export CSV isolé en bas
+### [x] T85 — Grand vide entre « Qui participe ? » et « Devise d'affichage », export CSV isolé en bas
 
+- **Corrigé le 19/12/2026** : outils en deux colonnes régulières (`.budget-tools`) ; export juste sous la liste des dépenses.
 - **Écran :** Budget sur ordinateur · **sorte :** design · **phase :** 1 · **tailles :** 1280x800, 1920x1080
 - **Pour le voir :** Budget de Bretagne à 1280 px, défiler en bas.
 - **Constaté :** Environ 60 px de vide entre ces deux cartes (16 px ailleurs) ; export seul sous le convertisseur.
@@ -923,8 +931,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Colonne de droite dans un seul conteneur ; export dans la barre des filtres ou sous la liste.
 - **Preuve :** `zone-preparatifs-budget/defile-bzh-budget-1280-2.png` (capture temporaire).
 
-### [ ] T86 — Les montants ne sont pas alignés (pastille « Payé » plus étroite que « À payer »)
+### [x] T86 — Les montants ne sont pas alignés (pastille « Payé » plus étroite que « À payer »)
 
+- **Corrigé le 19/12/2026** : pastilles de même largeur au-dessus de 600 px.
 - **Écran :** Budget > liste des dépenses sur ordinateur · **sorte :** design · **phase :** 1 · **tailles :** 1280x800, 1920x1080
 - **Pour le voir :** Budget de Bretagne à 1920 px.
 - **Constaté :** Bords droits des montants à x≈1507 ou 1490 selon la pastille.
@@ -933,8 +942,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Largeur minimale commune aux pastilles au-dessus de 480 px.
 - **Preuve :** `zone-preparatifs-budget/defile-bzh-budget-1920-0.png` (capture temporaire).
 
-### [ ] T87 — Champs « Parts » non alignés et libellé « Parts » en 10,9 px
+### [x] T87 — Champs « Parts » non alignés et libellé « Parts » en 10,9 px
 
+- **Corrigé le 19/12/2026** : parts en colonne, libellé à 13 px.
 - **Écran :** Fenêtre Dépense > Partagé entre · **sorte :** design · **phase :** 1 · **tailles :** 375x812, 1280x800
 - **Pour le voir :** Ouvrir une dépense partagée entre deux personnes.
 - **Constaté :** Champs à x=494 et 506 selon la longueur du prénom ; libellé 10,88 px.
@@ -943,8 +953,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Grille à deux colonnes, libellé à 12,5 px.
 - **Preuve :** `zone-preparatifs-budget/zoom-parts-1280.png` (capture temporaire).
 
-### [ ] T88 — Listes des devises coupées : « EUR · eurc », « USD · doll », « CAD · dolla »
+### [x] T88 — Listes des devises coupées : « EUR · eurc », « USD · doll », « CAD · dolla »
 
+- **Corrigé le 19/12/2026** : devises l'une sous l'autre, nom entier lisible de 320 à 1280 px.
 - **Écran :** Budget > Convertisseur et fenêtre Dépense · **sorte :** design · **phase :** 1 · **tailles :** 320x640, 375x812, 1280x800
 - **Pour le voir :** Convertisseur à 375 px ; fenêtre Dépense à 320, 375 ou 1280 px.
 - **Constaté :** Nom de devise coupé au milieu d'un mot dans les listes fermées.
@@ -953,8 +964,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Libellé court « CAD » et nom complet dans les options ouvertes ou sous le champ.
 - **Preuve :** `zone-preparatifs-budget/explo-budget-375-full.png` (capture temporaire) ; `zone-preparatifs-budget/mtl-modal-budget-modif-1280-clair.png` (capture temporaire).
 
-### [ ] T89 — La liste vide affiche une loupe, l'icône de « aucun résultat de recherche »
+### [x] T89 — La liste vide affiche une loupe, l'icône de « aucun résultat de recherche »
 
+- **Corrigé le 19/12/2026** : icône de liste quand la liste est vide, loupe seulement pour une recherche.
 - **Écran :** Préparatifs > liste vide (Idées pour l'été) · **sorte :** design · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Idées pour l'été > Préparatifs.
 - **Constaté :** « Ta liste est encore vide » avec fa-magnifying-glass.
@@ -963,8 +975,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Paramètre d'icône dans checklistEmptyState.
 - **Preuve :** `zone-preparatifs-budget/idees-prep-voyage-375-clair.png` (capture temporaire).
 
-### [ ] T90 — Toute la liste est redessinée à chaque clic, en temps plus que linéaire (630 ms pour 300 dépenses)
+### [x] T90 — Toute la liste est redessinée à chaque clic, en temps plus que linéaire (630 ms pour 300 dépenses)
 
+- **Corrigé le 19/12/2026** : une seule écriture par liste : 300 dépenses, 503 ms par clic avant, 47 ms après (Mac).
 - **Écran :** Budget > liste des dépenses · **sorte :** performance · **phase :** 1 · **tailles :** 375x812
 - **Pour le voir :** Charger 6, 100 puis 300 dépenses, clic sur une pastille « Payé ».
 - **Constaté :** 8 ms, 81 ms, 634 ms par clic sur un Mac (plus lent sur téléphone).
@@ -983,8 +996,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Envelopper les champs de ces fenêtres dans .modal-scroll-body.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v6-carnet-partage.mjs (« CA9 pied ») ; `zone-carnet/captures/pied-transport-1280.png` (capture temporaire).
 
-### [ ] T92 — En mode sombre, le champ de recherche montre un rectangle dans le rectangle
+### [x] T92 — En mode sombre, le champ de recherche montre un rectangle dans le rectangle
 
+- **Corrigé le 19/12/2026** : réglé avec T27, revérifié.
 - **Écran :** Carnet > Réservations (et Budget), champ de recherche en sombre · **sorte :** design · **phase :** 1 · **tailles :** 320x640 sombre, 375x812 sombre, 768x1024 sombre, 1280x800 sombre, 1920x1080 sombre
 - **Pour le voir :** Thème sombre, Carnet > Réservations.
 - **Constaté :** Revérifié : enveloppe rgba(130,130,150,0.2), champ intérieur rgb(23,34,45).
@@ -1154,13 +1168,15 @@ Vus en vérifiant T2 à T7, sans être corrigés (hors du défaut en cours). Ils
 - **Écran :** fenêtre « Ajouter une destination » · **sorte :** design · **phase :** 1 · **tailles :** 1280x800
 - **Constaté :** on lit « 01/08… » (vu pendant T7).
 
-### [ ] T110 — Sur l'accueil, « Aucune dépense » quand toutes les dépenses sont dans une devise sans taux
+### [x] T110 — Sur l'accueil, « Aucune dépense » quand toutes les dépenses sont dans une devise sans taux
 
+- **Corrigé le 19/12/2026** : « Total indisponible » avec l'explication et un lien vers les dépenses.
 - **Écran :** Accueil, carte Budget · **sorte :** fonction · **phase :** 1
 - **Constaté :** faux zéro, qui existait avant T3 (vu pendant la reprise de T3). La page Budget, elle, affiche le total partiel avec sa note.
 
-### [ ] T111 — Les taux de change ne sont redemandés qu'à l'ouverture de l'appli
+### [x] T111 — Les taux de change ne sont redemandés qu'à l'ouverture de l'appli
 
+- **Corrigé le 19/12/2026** : taux redemandés à l'événement `online`.
 - **Écran :** Budget · **sorte :** fonction · **phase :** 1
 - **Constaté :** si la connexion revient, « Remboursements à recalculer » reste affiché jusqu'au prochain chargement (vu pendant T3).
 - **Correction proposée :** redemander les taux au retour de la connexion (`js/currency.js`), avec T77.
@@ -1170,8 +1186,9 @@ Vus en vérifiant T2 à T7, sans être corrigés (hors du défaut en cours). Ils
 - **Écran :** fenêtre Vol · **sorte :** design · **phase :** 1 · **tailles :** 1280x800
 - **Constaté :** la barre de boutons (`.modal-buttons`) dépasse de 3 px ; mesuré aussi avant T4.
 
-### [ ] T113 — Les ajouts rapides vides ne disent rien
+### [x] T113 — Les ajouts rapides vides ne disent rien
 
+- **Corrigé le 19/12/2026** : un ajout vide affiche un message, dans Préparatifs et dans Qui participe ?.
 - **Écran :** Préparatifs d'une étape, Budget > Qui participe ? · **sorte :** fonction · **phase :** 1
 - **Constaté :** « Ajouter » avec le champ vide ne fait rien ; un prénom déjà présent est effacé sans message (lu dans le code : `addJourCheckItemGlobal`, `addBudgetPerson`).
 - **Correction proposée :** réutiliser `reportFieldErrors`.

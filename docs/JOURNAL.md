@@ -5,6 +5,24 @@
 
 ---
 
+## 19/12/2026 (T31, T67, T77, T81, T82, T83, T84, T85, T86, T87, T88, T89, T90, T92, T110, T111, T113) — Budget lisible, juste et plus rapide
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed. Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Dépenses sur téléphone (T31)** : nom entier, payé ou à payer et par qui, sans rien de coupé de 320 à 430 px.
+- **Budget, petits défauts** : T77, T81 à T90, T92, T110, T111, T113 ; accueil : T67. Détail dans `docs/phase-1/tour-complet.md`.
+- **Vitesse (T90)** : avec 300 dépenses, un clic prend 47 ms au lieu de 503 ms (Chrome sur ce Mac, mesure faite seule).
+- **Vérifié dans Chrome** : 77 contrôles sur 77 à 320, 375, 430 et 1280 px. `js/firebase-sync.js` n'est pas touché.
+- **Tests** : `npm test` 587 sur 587. **Versions** : `app.js?v=149`, `app.css?v=53`, service worker `v198`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T32 et T33 (derniers importants), puis les mineurs par page.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (T28, T109) — date et heure lisibles en entier
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed. Un commit local, rien d'envoyé.
