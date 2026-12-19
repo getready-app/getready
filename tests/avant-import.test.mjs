@@ -54,3 +54,17 @@ test('un autre séjour ne voit pas cette version ; « non » ou un séjour qui c
     assert.deepEqual(changed.saved, []);
     assert.match(changed.messages.at(-1), /a changé pendant la question/);
 });
+
+test('E7 — une version d’avant par séjour ; l’ancienne copie, sans séjour dans sa clé, reste lisible ; appareil plein signalé', () => {
+    const app1 = setup();
+    app1.run("keepReplacedTrip('a', { tripTitle: 'A en ligne' }); keepReplacedTrip('b', { tripTitle: 'B en ligne' });");
+    assert.equal(app1.run('readTripBeforeImport().data.tripTitle'), 'A en ligne', 'celle de B ne l’a pas remplacée');
+    assert.equal(app1.run("mark = 'b'; readTripBeforeImport().data.tripTitle"), 'B en ligne');
+    assert.equal(app1.block.hidden, false, 'montrée tout de suite dans Réglages');
+    const old = setup();
+    old.context.localStorage.setItem('voyage_data_before_import', JSON.stringify({ trip: 'a', savedAt: '2026-12-19T10:00:00Z', data: { tripTitle: 'Ancienne copie' } }));
+    assert.equal(old.run('readTripBeforeImport().data.tripTitle'), 'Ancienne copie');
+    const full = setup();
+    full.context.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+    assert.equal(full.run("keepReplacedTrip('a', {})"), false);
+});

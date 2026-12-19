@@ -136,7 +136,7 @@ function setup(values = {}) {
     };
     const noop = () => {};
     const context = {
-        appData, document: dom.doc, window: { clearTimeout: noop, setTimeout: noop }, requestAnimationFrame: noop,
+        appData, newItemId: () => 1, document: dom.doc, window: { clearTimeout: noop, setTimeout: noop }, requestAnimationFrame: noop,
         requireEditor: () => true, savePieceDraft() {}, preparePieceEditor() {}, safeId: value => String(value).replace(/[^a-zA-Z0-9]/g, '_'),
         saveToLocalStorage() { calls.saved += 1; }, closeModal(id) { calls.closed.push(id); },
         getBudgetShareWeights: () => ({}), budgetExpenseEur: amount => amount, getBilletStatus: () => 'confirme',

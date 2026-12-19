@@ -49,6 +49,15 @@ let placeholderOnScreen = false;
 // Refus définitifs du serveur : réessayer la même version donnerait le même refus. « failed-precondition » n'en est pas un :
 // une transaction le renvoie quand trop d'écritures se croisent.
 const PERMANENT_WRITE_ERRORS = new Set(['permission-denied', 'invalid-argument', 'out-of-range', 'unauthenticated']);
+// Compte connecté sur cet appareil (uid) : sans Firebase, l'appli ne s'ouvre que pour lui, jamais après une déconnexion (E2).
+const SIGNED_IN_KEY = 'getready_signed_in';
+// Attente de la connexion avant d'ouvrir l'appli avec les données de l'appareil.
+const OPEN_FROM_DEVICE_AFTER_MS = 6000;
+const RETRY_FIREBASE_MS = 30000;
+let openFromDeviceTimer = null;
+let retryFirebaseTimer = null;
+// L'appli est ouverte sans Firebase : les modifications attendent sur l'appareil.
+let isDeviceOnly = false;
 const OFFLINE_SAVE_MESSAGE = 'Hors connexion : tes modifications partiront au retour du réseau.';
 let remoteVersionChoices = new Map();
 let appDataContextKey = null;
@@ -297,6 +306,7 @@ function setAuthGate(state, user = null) {
     const title = document.getElementById('auth-gate-title');
     const description = document.querySelector('.auth-gate-description');
     const email = document.getElementById('auth-gate-email');
+    if (state !== 'loading') clearTimeout(openFromDeviceTimer);
     if (!gate) return;
 
     if (state === 'open') {
@@ -695,10 +705,15 @@ function makeSyncContext(user, ownerUid, tripId = LEGACY_TRIP_ID) {
         userUid: user.uid,
         ownerUid,
         tripId,
-        tripRef: tripDocumentRef(ownerUid, tripId),
+        tripRef: firestoreSdk ? tripDocumentRef(ownerUid, tripId) : null,
         generation,
         key: tripId === LEGACY_TRIP_ID ? `${user.uid}:${ownerUid}` : `${user.uid}:${ownerUid}:${tripId}`
     };
+}
+
+// Seulement de quoi retrouver les clés d'un séjour sur l'appareil, sans l'ouvrir.
+function makeTripKeyContext(user, { ownerUid, tripId }) {
+    return { userUid: user.uid, ownerUid, tripId: tripId || LEGACY_TRIP_ID };
 }
 
 function isCurrentSyncContext(context) {
@@ -1003,8 +1018,24 @@ function sendDraftsOfOtherTrips() {
     }
 }
 
+// La liste des séjours n'avait pas pu être lue en entier (ouverture hors connexion) : on la relit au retour du réseau.
+async function refreshTripList() {
+    const user = activeUser;
+    const context = activeSyncContext;
+    if (!user || !context) return;
+    const { trips, complete } = await loadMemberships(user);
+    if (activeUser !== user || activeSyncContext?.key !== context.key || (!complete && dashboardAccessibleTrips.length)) return;
+    renderTripSelect(trips, context.ownerUid, context.tripId);
+    publishDashboardTrips(trips, context.ownerUid, context.tripId, complete);
+}
+
 function retryPendingSaveOnReconnect() {
+    if (isDeviceOnly) {
+        void initializeFirebase();
+        return;
+    }
     sendDraftsOfOtherTrips();
+    if (!dashboardMembershipsComplete) setTimeout(() => { void refreshTripList(); }, RECHECK_AFTER_ONLINE_MS);
     const context = activeSyncContext;
     if (context && missingFromCache && activeUser && isCurrentSyncContext(context)) {
         const user = activeUser;
@@ -1316,6 +1347,8 @@ function forgetTripsOnDevice(user, suffixes) {
                 || key.startsWith(`${SIGN_OUT_KEYS[3]}${account}${suffix}_`)) localStorage.removeItem(key);
         }
         const contextKey = contextKeyOf(suffix);
+        const [ownerUid, tripId = LEGACY_TRIP_ID] = suffix.split('_').map(decodeURIComponent);
+        localStorage.removeItem(`voyage_data_before_import:${tripSelectionValue({ ownerUid, tripId })}`);
         lastKnownServerJson.delete(contextKey);
         remoteVersionChoices.delete(contextKey);
         // Séjour affiché : sa copie générale et l'écran repartent de zéro, comme sur un appareil neuf.
@@ -1332,6 +1365,10 @@ function forgetTripsOnDevice(user, suffixes) {
 async function signOutFromSettings() {
     const user = activeUser;
     if (!user) return;
+    if (!authSdk) {
+        await showMessageDialog({ title: 'Pas encore possible', message: 'Il faut une connexion pour te déconnecter. Réessaie quand le réseau est revenu.' });
+        return;
+    }
     const copies = tripCopiesOnDevice(user);
     const hasSafeCopy = copies.some(copy => copy.isSafe);
     const answer = await askConfirmDialog({
@@ -1511,6 +1548,11 @@ async function handleUserState(user) {
         pendingCloudData = null;
     }
     activeUser = user;
+    isDeviceOnly = false;
+    try {
+        if (user) localStorage.setItem(SIGNED_IN_KEY, user.uid);
+        else localStorage.removeItem(SIGNED_IN_KEY);
+    } catch { /* stockage refusé : pas d'ouverture sans connexion */ }
     renderAccount(user);
     window.dispatchEvent(new CustomEvent('getready:user', { detail: { displayName: user?.displayName || '' } }));
     if (userChanged && user) setAuthGate('loading', user);
@@ -1538,6 +1580,12 @@ async function handleUserState(user) {
     let storedTrip = null;
     try { storedTrip = parseTripSelection(localStorage.getItem(`getready_active_trip_${user.uid}`)); } catch {}
     const hasTrip = selection => selection && trips.some(trip => trip.ownerUid === selection.ownerUid && trip.tripId === selection.tripId);
+    // Liste incomplète (hors connexion) : le dernier séjour ouvert n'y est peut-être pas, mais il est sur l'appareil. Avant,
+    // l'appli ouvrait à sa place le séjour principal (E2).
+    if (storedTrip && !membershipState.complete && !hasTrip(storedTrip)) {
+        const title = readLocalTripData(makeTripKeyContext(user, storedTrip))?.tripTitle;
+        if (title) trips.push({ ...storedTrip, title, isOwner: storedTrip.ownerUid === user.uid, tripStart: '', tripEnd: '', destination: '' });
+    }
     const selectedTrip = invitedTrip || (hasTrip(storedTrip) ? storedTrip : null)
         || trips.find(trip => trip.ownerUid === user.uid && trip.tripId === LEGACY_TRIP_ID)
         || trips.find(trip => trip.ownerUid === user.uid)
@@ -1573,6 +1621,10 @@ async function changeActiveTrip(event) {
 }
 
 async function createPersonalTrip() {
+    if (!firestoreSdk) {
+        await showMessageDialog({ title: 'Pas encore possible', message: 'Il faut une connexion pour créer un séjour. Réessaie quand le réseau est revenu.' });
+        return;
+    }
     // Le séjour ouvert peut être celui de quelqu'un d'autre, ou ne plus exister : le nouveau va toujours dans l'espace
     // de la personne connectée (T1).
     if (!activeUser) return;
@@ -2034,6 +2086,21 @@ function applyRemoteData(data, context = activeSyncContext) {
     return true;
 }
 
+// Garde sur cet appareil la version qui va être remplacée (E7) : Réglages, « Copie de secours », « Revenir à cette version ».
+// Plus de place : la personne décide en le sachant. Renvoie 'kept', 'lost' (accepté) ou null (on ne remplace rien).
+async function keepVersionBeforeReplacing(context, data) {
+    if (isUntouchedLocalTrip(data)) return 'lost';
+    if (!window.keepReplacedTrip) return 'lost';
+    if (window.keepReplacedTrip(tripSelectionValue(context), JSON.parse(JSON.stringify(data)))) return 'kept';
+    const goOn = await askConfirmDialog({
+        title: 'Continuer sans copie ?',
+        message: 'Il n’y a plus assez de place sur cet appareil pour garder une copie de l’autre version : elle sera perdue.',
+        confirmLabel: 'Continuer sans copie',
+        danger: true
+    });
+    return goOn ? 'lost' : null;
+}
+
 async function uploadLocalData() {
     const context = activeSyncContext;
     if (!context || !isCurrentSyncContext(context) || missingSharedTrip) return;
@@ -2056,14 +2123,18 @@ async function uploadLocalData() {
         }
     }
     const remoteAtClick = pendingCloudData;
+    let replacedVersion = 'lost';
     if (remoteAtClick) {
         const replace = await askConfirmDialog({
             title: 'Remplacer la version en ligne ?',
-            message: 'La version enregistrée en ligne sera remplacée par celle de cet appareil, sur tous les appareils et pour toutes les personnes du séjour.',
+            message: 'La version enregistrée en ligne sera remplacée par celle de cet appareil, sur tous les appareils et pour toutes les personnes du séjour.'
+                + (window.keepReplacedTrip ? '\nUne copie en sera gardée ici, dans « Copie de secours ».' : ''),
             confirmLabel: 'Remplacer',
             danger: true
         });
         if (!replace || !isCurrentSyncContext(context)) return;
+        if (pendingCloudData === remoteAtClick) replacedVersion = await keepVersionBeforeReplacing(context, remoteAtClick.data);
+        if (!replacedVersion || !isCurrentSyncContext(context)) return;
         // Une autre version est arrivée pendant la question (ou le choix a été réglé) : on ne remplace jamais une
         // version que la personne n'a pas vue.
         if (pendingCloudData !== remoteAtClick) {
@@ -2113,7 +2184,9 @@ async function uploadLocalData() {
         clearSyncChoice();
         const shareTools = document.getElementById('cloud-share-tools');
         if (shareTools) shareTools.hidden = context.userUid !== context.ownerUid;
-        setSyncStatus('Séjour sauvegardé. La synchronisation est active.', 'success');
+        setSyncStatus(replacedVersion === 'kept'
+            ? 'Séjour sauvegardé. L’autre version est gardée dans « Copie de secours ».'
+            : 'Séjour sauvegardé. La synchronisation est active.', 'success');
         const newerSave = pendingCloudSaves.get(context.key);
         if (newerSave) schedulePendingSave(newerSave);
         if (context.userUid === context.ownerUid) {
@@ -2153,10 +2226,21 @@ async function uploadLocalData() {
     }
 }
 
-function loadRemoteData() {
+function loadRemoteData({ withoutCopy = false } = {}) {
     const pending = pendingCloudData;
     if (!pending || !isCurrentSyncContext(pending.context)) return;
     const context = pending.context;
+    // La version de cet appareil va quitter l'écran : on en garde une copie (E7).
+    let isKept = false;
+    if (!withoutCopy && window.keepReplacedTrip && appDataContextKey === context.key && !isUntouchedLocalTrip(window.appData)) {
+        isKept = window.keepReplacedTrip(tripSelectionValue(context), JSON.parse(JSON.stringify(window.appData)));
+        if (!isKept) {
+            void keepVersionBeforeReplacing(context, window.appData).then(answer => {
+                if (answer && pendingCloudData === pending) loadRemoteData({ withoutCopy: true });
+            });
+            return;
+        }
+    }
     const localSave = pendingCloudSaves.get(context.key);
     const previousChoice = remoteVersionChoices.get(context.key);
     const selectedData = JSON.parse(JSON.stringify(pending.data));
@@ -2190,7 +2274,8 @@ function loadRemoteData() {
     if (shareTools) shareTools.hidden = context.userUid !== context.ownerUid;
     setSyncStatus(choice.needsPersistence
         ? 'Version en ligne chargée. Confirmation en cours…'
-        : 'Version en ligne chargée sur cet appareil.', choice.needsPersistence ? 'pending' : 'success');
+        : isKept ? 'Version en ligne chargée. L’autre version est gardée dans « Copie de secours ».'
+            : 'Version en ligne chargée sur cet appareil.', choice.needsPersistence ? 'pending' : 'success');
     if (choice.needsPersistence) persistRemoteChoice(choice);
     else markLocalCopySynced(context);
     if (context.userUid === context.ownerUid) loadTripMembers(context); // T104
@@ -2308,10 +2393,50 @@ window.saveToCloud = function (data) {
         console.warn('Impossible de conserver une copie locale associée au séjour :', error);
     }
     if (isCurrentSyncContext(context) && syncReady) schedulePendingSave(save);
+    else if (isDeviceOnly) setSyncStatus(OFFLINE_SAVE_MESSAGE, 'offline');
 };
+
+// Firebase ne répond pas (panne, réseau très lent, appli ouverte hors connexion) : le dernier séjour ouvert s'affiche avec
+// les données de l'appareil (E2). Les modifications sont gardées avec leur point de départ et partiront à la connexion.
+function openFromDevice() {
+    const [userUid, ownerUid, tripId = LEGACY_TRIP_ID] = (localStorage.getItem('getready_local_data_context') || '').split(':');
+    if (!ownerUid || isInviteLink() || localStorage.getItem(SIGNED_IN_KEY) !== userUid || (activeUser && activeUser.uid !== userUid)) return false;
+    const user = activeUser || { uid: userUid, email: '' };
+    const keys = makeTripKeyContext(user, { ownerUid, tripId });
+    const draft = readPendingSave(keys);
+    const data = draft?.data || readLocalTripData(keys);
+    if (!data) return false;
+
+    activeUser = user;
+    activeOwnerUid = ownerUid;
+    activeTripId = tripId;
+    activeSyncContext = makeSyncContext(user, ownerUid, tripId);
+    const context = activeSyncContext;
+    const isSynced = !draft && isLocalCopySynced(context, data);
+    if (draft) {
+        pendingCloudSaves.set(context.key, { ...draft, context });
+        if (typeof draft.baseJson === 'string' && !draft.refused) lastKnownServerJson.set(context.key, draft.baseJson);
+    }
+    applyRemoteData(JSON.parse(JSON.stringify(data)), context);
+    if (isSynced) lastKnownServerJson.set(context.key, stableJson(window.appData));
+    isDeviceOnly = true;
+    syncReady = false;
+    const trips = [{ ownerUid, tripId, title: window.appData?.tripTitle || 'Mon séjour', isOwner: ownerUid === userUid, tripStart: window.appData?.tripStart || '', tripEnd: window.appData?.tripEnd || '', destination: '' }];
+    renderAccount(user);
+    renderTripSelect(trips, ownerUid, tripId);
+    publishDashboardTrips(trips, ownerUid, tripId, true);
+    clearSyncChoice();
+    const shareTools = document.getElementById('cloud-share-tools');
+    if (shareTools) shareTools.hidden = true;
+    setAuthGate('open');
+    setSyncStatus(draft ? OFFLINE_SAVE_MESSAGE : 'Hors connexion : tu vois la dernière version gardée sur cet appareil.', 'offline');
+    return true;
+}
 
 async function initializeFirebase() {
     createAccountPanel();
+    clearTimeout(retryFirebaseTimer);
+    if (!isDeviceOnly) openFromDeviceTimer = setTimeout(() => { openFromDevice(); }, OPEN_FROM_DEVICE_AFTER_MS);
     try {
         const [appSdk, loadedAuthSdk, loadedFirestoreSdk] = await Promise.all([
             import(`${FIREBASE_BASE}/firebase-app.js`),
@@ -2329,6 +2454,12 @@ async function initializeFirebase() {
     } catch (error) {
         const loading = document.getElementById('auth-gate-loading');
         if (loading) loading.hidden = true;
+        // Ouverte avec les données de l'appareil : on réessaie toutes les 30 secondes et au retour du réseau.
+        if (isDeviceOnly || openFromDevice()) {
+            logSyncProblem('Service injoignable, appli ouverte avec les données de l’appareil :', Object.assign(error, { code: error?.code || 'unavailable' }));
+            retryFirebaseTimer = setTimeout(() => { void initializeFirebase(); }, RETRY_FIREBASE_MS);
+            return;
+        }
         setAuthGate('login');
         setSyncStatus('Connexion impossible pour le moment. Vérifie ta connexion Internet, puis recharge la page.', 'error');
         console.error('Initialisation Firebase impossible :', error);

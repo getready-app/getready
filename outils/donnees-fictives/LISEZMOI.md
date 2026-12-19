@@ -87,7 +87,7 @@ En ligne, `firestore.rules` refuse de lire une invitation expirée, destinée à
 |---|---|
 | `?fictif-compte=yanis` | cet onglet a **sa propre session** (prénom ou uid, par exemple `fictif-yanis`) : Léa dans un onglet, Yanis dans un autre, pour voir les changements d'une autre personne |
 | `?fictif-latence=3000` | chaque opération attend 3 secondes (écran « Préparation… », états de synchronisation) |
-| `?fictif-panne=sdk` | le SDK « ne se charge pas » : écran « Connexion impossible pour le moment » |
+| `?fictif-panne=sdk` | le SDK « ne se charge pas » : l'appli s'ouvre avec le dernier séjour de l'appareil si un compte était connecté, sinon écran « Connexion impossible pour le moment » |
 | `?fictif-reset=1` | remet la base fictive et les données de l'appli comme au premier lancement |
 
 Raccourci pour la remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser (renvoie vers `/?fictif-reset=1`).

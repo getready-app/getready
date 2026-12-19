@@ -116,7 +116,7 @@ function creerElement(id, messages) {
 }
 
 // Ouvre un onglet sur l'adresse donnée et démarre le vrai js/firebase-sync.js.
-async function ouvrirOnglet(navigateur, { adresse = 'http://127.0.0.1:8010/', meta = true, latence = 0, reglages = null, reponses = {} } = {}) {
+async function ouvrirOnglet(navigateur, { adresse = 'http://127.0.0.1:8010/', meta = true, latence = 0, reglages = null, reponses = {}, panne = null } = {}) {
     const creerApp = await chargerScript();
     const localStorage = navigateur.stockage.onglet();
     const sessionStorage = creerStockageMemoire().onglet();
@@ -182,6 +182,7 @@ async function ouvrirOnglet(navigateur, { adresse = 'http://127.0.0.1:8010/', me
     const importerFictif = async url => {
         const nom = correspondances.get(url);
         if (!nom) throw new Error(`Adresse de module inattendue : ${url}`);
+        if (panne?.active) throw new TypeError('Failed to fetch dynamically imported module');
         magasin ??= creerMagasin({ stockage: localStorage, stockageSession: sessionStorage, location, document: documentFictif, fenetre, latence, console: consoleOnglet });
         if (nom === 'app') return { ...appFictif, initializeApp: config => appFictif.initializeApp(config, { magasin }) };
         return nom === 'auth' ? authFictif : firestoreFictif;
@@ -527,6 +528,66 @@ test('constat (cache du faux SDK) : hors connexion, un séjour déjà lu à la c
     await attendreQue('Montréal affiché', () => lea.fenetre.appData.tripTitle === 'Hiver à Montréal (fictif)', lea);
     assert.equal(lea.messages.at(-1), 'Séjour chargé. Tout est à jour.');
     assert.equal(lea.messages.includes(MESSAGES.horsLigne), false);
+});
+
+// --- E2 : le service en ligne ne répond pas ---
+
+const SANS_SERVICE = 'Hors connexion : tu vois la dernière version gardée sur cet appareil.';
+
+test('E2 — service injoignable, compte connecté : le dernier séjour s’ouvre ; la modification part toute seule ensuite', async () => {
+    const navigateur = creerNavigateur();
+    const lea = await connecterLea(navigateur);
+    await lea.app.changerSejour('fictif-lea', 'fictif-montreal');
+    await attendreQue('Montréal ouvert', () => lea.app.etat().syncReady && lea.fenetre.appData.tripTitle.includes('Montréal'), lea);
+
+    const panne = { active: true };
+    const onglet = await ouvrirOnglet(navigateur, { panne });
+    await onglet.attendreMessage(SANS_SERVICE);
+    assert.equal(onglet.fenetre.appData.tripTitle, 'Hiver à Montréal (fictif)', 'le dernier séjour ouvert, pas le séjour principal');
+    assert.equal(onglet.element('auth-gate').hidden, true);
+    assert.deepEqual(onglet.vraiesErreurs, []);
+    onglet.modifier({ tripGroup: 'Famille' });
+    await onglet.attendreMessage('Hors connexion : tes modifications partiront au retour du réseau.');
+    await onglet.app.creerSejour();
+    await onglet.app.seDeconnecterDepuisReglages();
+    assert.deepEqual(onglet.fenetres.map(fenetre => fenetre.title), ['Pas encore possible', 'Pas encore possible']);
+
+    panne.active = false;
+    onglet.fenetre.dispatchEvent({ type: 'online' });
+    await attendreQue('modification enregistrée', () => onglet.base().documents['userTrips/fictif-lea/trips/fictif-montreal'].data.tripGroup === 'Famille', onglet);
+    await attendreQue('synchronisé', () => onglet.app.etat().syncReady && onglet.sejoursPublies().trips.length === 4, onglet);
+    assert.equal(onglet.messages.some(message => /Deux versions|Choisis/.test(message)), false, 'aucune question');
+});
+
+test('E2 — après une déconnexion, ou avec un lien d’invitation : l’appli reste fermée, même avec des copies sur l’appareil', async () => {
+    const navigateur = creerNavigateur();
+    const lea = await connecterLea(navigateur);
+    const avecInvitation = await ouvrirOnglet(navigateur, { adresse: 'http://127.0.0.1:8010/?invite=jeton', panne: { active: true } });
+    await avecInvitation.attendreMessage(MESSAGES.indisponible);
+    assert.equal(avecInvitation.element('auth-gate').hidden, false);
+
+    await lea.app.seDeconnecter();
+    await lea.attendreMessage(MESSAGES.deconnecte);
+    assert.ok(lea.localStorage.getItem('getready_local_data_context'), 'les copies sont toujours là');
+    const ferme = await ouvrirOnglet(navigateur, { panne: { active: true } });
+    await ferme.attendreMessage(MESSAGES.indisponible);
+    assert.equal(ferme.element('auth-gate').hidden, false);
+    assert.equal(ferme.app.etat().utilisateur, null);
+});
+
+test('E2 — ouverture hors connexion : le dernier séjour ouvert reste affiché, et la liste se complète au retour du réseau', async () => {
+    const navigateur = creerNavigateur();
+    const lea = await connecterLea(navigateur);
+    await lea.app.changerSejour('fictif-lea', 'fictif-montreal');
+    await attendreQue('Montréal ouvert', () => lea.app.etat().syncReady && lea.fenetre.appData.tripTitle.includes('Montréal'), lea);
+    const onglet = await ouvrirOnglet(navigateur, { reglages: { latence: 0, horsLigne: true } });
+    await onglet.attendreMessage(MESSAGES.horsLigne);
+    assert.equal(onglet.fenetre.appData.tripTitle, 'Hiver à Montréal (fictif)');
+    assert.equal(onglet.app.etat().sejour, 'fictif-montreal');
+    onglet.fenetre.getreadyFictif.horsLigne(false);
+    onglet.fenetre.dispatchEvent({ type: 'online' });
+    await attendreQue('liste complète', () => onglet.sejoursPublies().trips.length === 4 && onglet.sejoursPublies().complete, onglet);
+    await attendreQue('synchronisé', () => onglet.app.etat().syncReady, onglet);
 });
 
 test('Jules : le séjour partagé dont le document n’existe plus est signalé', async () => {

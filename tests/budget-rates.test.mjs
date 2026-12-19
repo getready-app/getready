@@ -90,7 +90,7 @@ function saveExpense(appData, rates, form) {
         'bud-paid': { checked: false }
     };
     const context = vm.createContext({
-        appData,
+        appData, newItemId: () => 1,
         document: { getElementById: id => fields[id] || null },
         requireEditor: () => true,
         selectedPayeurs: [],

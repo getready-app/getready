@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (T34, T101 à T106).
+> Dernière mise à jour : 20/12/2026 (E7, F5, E2).
 
 ---
 
@@ -108,6 +108,7 @@
 - **Guide de publication des règles** (19/12) : `docs/PUBLIER-LES-REGLES.md`, **en attente de Mohamed**. Nouvelles règles compatibles avec le code du site en ligne. Émulateur 89 sur 89.
 - **Modifications à plusieurs et hors connexion (C1, T36 à T38)** (19/12) : transaction et fusion dans `js/firebase-sync.js`, sans champ ajouté. **Toute nouvelle liste du séjour s'ajoute à `TRIP_LISTS`**, avec un `id` par élément ; sinon elle compte pour un seul bloc et la question revient plus souvent (jamais de perte). Émulateur 94 sur 94.
 - **Invitations, membres et déconnexion (T34, T101 à T106)** (20/12) : `inviteNotice` et `signOutFromSettings` dans `js/firebase-sync.js` ; option `checkbox` de `askConfirm`. Toute nouvelle clé `localStorage` liée à un séjour et à un compte s'ajoute à `SIGN_OUT_KEYS`. **Tous les défauts du tour complet sont réglés.**
+- **Protection des données (E7, F5, E2)** (20/12) : `keepReplacedTrip` (une copie par séjour, clé `voyage_data_before_import:…`), `newItemId()` pour tout nouvel élément (jamais `Date.now()`), `openFromDevice` quand le service ne répond pas. Émulateur 94 sur 94.
 
 ### En cours
 
@@ -131,9 +132,9 @@
 ### À faire — phase 2
 
 1. Règles d'accès : faille E6, M12, test avec un visiteur sans compte ; puis **1re publication des règles par Mohamed** (répare E5 en ligne) ; `firestore.indexes.json`.
-2. ~~C1 : deux personnes qui modifient en même temps~~ (fait le 19/12 : transaction et fusion, sans champ `revision`). Reste : identifiants en double possibles (F5).
-3. E2 (appli utilisable si Firebase ne répond pas), hors connexion complet, indicateur de synchronisation, écran « état du service » (lot 1f).
-4. E7 pour un séjour partagé (message clair et sauvegarde avant de remplacer la version en ligne).
+2. ~~C1 : deux personnes qui modifient en même temps~~ (fait le 19/12 : transaction et fusion, sans champ `revision`). Identifiants uniques (F5) : fait le 20/12.
+3. ~~E2 (appli utilisable si Firebase ne répond pas)~~ (fait le 20/12). Reste du lot 1f : SDK hébergé avec le site, indicateur de synchronisation, écran « état du service ».
+4. ~~E7 pour un séjour partagé~~ (fait le 20/12 : la version qui n'est pas choisie est gardée).
 5. Dates fiables : dates ISO et fuseaux, migration (lot 1c ; principe accepté le 06/12, accord de Mohamed à demander avant de toucher aux vraies données) ; reconnaître l'ancienne démo « Lisbonne » restée dans d'autres navigateurs (M14).
 6. Sécurité du lot 2 : validation des données (M3), e-mail vérifié (M2), **2e publication des règles** seulement quand la version qui envoie l'e-mail de vérification est en ligne ; RGPD ; Worker de vols (M4, M5) ; clé Firebase restreinte ; SDK Firebase par npm ; CSP.
 7. Envoi sur GitHub et publication (Mohamed). Proposer à Mohamed d'effacer ou non son vrai voyage de l'historique public (c'est lui qui agit sur GitHub).
@@ -151,7 +152,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** `css/app.css` importe les autres CSS sans `?v=`. Après une modification du CSS, le navigateur peut garder l'ancienne version, même après avoir vidé le service worker. Pour vérifier, ouvrir l'autre adresse (http://127.0.0.1:8000 au lieu de http://localhost:8000) ou un autre port.
-- Tests : `npm test` (706 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (716 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -225,8 +226,8 @@
 | En ligne, liste des séjours incomplète (E5) | Index Firestore créé ; les règles publiées sont anciennes : à publier après la correction de E6 (phase 2) | 06/12 |
 | Faille E6 : une invitation à un séjour peut ouvrir le séjour principal du propriétaire | Prouvée par des tests ; **pas encore corrigée** (phase 2) | 06/12 |
 | C1, le plus grave : deux personnes modifient en même temps, la dernière sauvegarde efface l'autre sans prévenir | Corrigé : l'enregistrement relit la version en ligne dans une transaction et réunit les changements ; même chose changée : la personne choisit | 19/12 |
-| E7 : importer une copie remplace le séjour, même partagé en ligne, sans sauvegarde | **Pas encore corrigé** : sauvegarde avant import (phase 1), message pour un séjour partagé (phase 2) | 06/12 |
-| E2 : si Firebase ne répond pas, l'appli reste bloquée sur l'écran de connexion | **Pas encore corrigé** (phase 2) | 06/12 |
+| E7 : importer une copie remplace le séjour, même partagé en ligne, sans sauvegarde | Corrigé : la version d'avant est gardée sur l'appareil, une par séjour (import, et choix entre deux versions) | 20/12 |
+| E2 : si Firebase ne répond pas, l'appli reste bloquée sur l'écran de connexion | Corrigé : elle s'ouvre avec le dernier séjour de l'appareil, si le compte est encore connecté | 20/12 |
 | M12 : « Retirer » une personne échoue si son invitation a déjà été supprimée | Prouvé par un test ; **pas encore corrigé** (phase 2, avec E6) | 06/12 |
 | M13 : faux message « Firebase refuse l'accès » après « Sauvegarder ce séjour » | Corrigé : la fiche du propriétaire n'est créée que si elle manque | 06/12 |
 | C2 : modification perdue sans message si Firebase refuse | Seule la réponse du serveur confirme ; le refus est affiché | 06/12 |
@@ -315,6 +316,7 @@
 - **19/12/2026 (guide de publication des règles)** — guide pour publier les règles d'accès, essayé avec le code du site en ligne ; 680 tests.
 - **19/12/2026 (C1, T36, T37, T38)** — modifications à plusieurs et hors connexion : réunies, plus jamais effacées en silence ; 695 tests.
 - **20/12/2026 (T34, T101 à T106)** — les 7 derniers défauts du tour complet : invitations, membres, appareil partagé ; 706 tests.
+- **20/12/2026 (E7, F5, E2)** — protection des données : copie avant de remplacer, identifiants uniques, appli ouverte sans le service en ligne ; 716 tests.
 
 ## 9. En attente de Mohamed
 
