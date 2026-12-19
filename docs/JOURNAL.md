@@ -5,6 +5,26 @@
 
 ---
 
+## 19/12/2026 (E6, M12) — règles d'accès : une invitation n'ouvre plus que son séjour
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Accord de Mohamed** (19/12) pour modifier `firestore.rules`, **sans rien publier**.
+- **E6 (faille)** : une invitation à un seul séjour permettait aussi d'entrer dans le séjour principal de la personne qui invite. `hasValidInvite` exige maintenant une invitation faite pour ce séjour (`legacy`, ou sans `tripId` pour les anciennes). La règle lit l'invitation, jamais ce que la personne écrit dans sa propre fiche.
+- **M12** : supprimer une invitation déjà absente est accepté ; sinon « Retirer » une personne échouait.
+- **Vérifié** : les 4 tests qui reproduisaient ces défauts (« échec attendu ») sont devenus de vrais tests et passent ; un test de plus contre les abus (autre compte, visiteur sans compte). Émulateur 86 sur 86 dans les deux modes.
+- **À savoir** : les règles publiées sur Firebase restent les anciennes tant que Mohamed ne les publie pas, donc la faille est encore ouverte en ligne. Corriger les règles n'enlève pas une personne déjà entrée grâce à la faille : vérifier la liste des membres du séjour principal après la publication.
+- **Pas fait** : M2 (adresse e-mail vérifiée) : une personne qui crée un compte avec l'adresse d'un autre, sans la prouver, peut encore utiliser un lien qu'elle aurait reçu.
+- **Tests** : `npm test` 680 sur 680. **Versions** : `app.js?v=165`, `app.css?v=75`, service worker `v224`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** préparer avec Mohamed la 1re publication des règles (c'est lui qui la fait), puis T37 et C1 (modifications hors connexion et à plusieurs).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 19/12/2026 (rien ne défile sur les côtés) — pages et fenêtres défilent seulement de haut en bas
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

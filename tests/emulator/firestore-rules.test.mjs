@@ -1,11 +1,9 @@
 // Règles Firestore (firestore.rules) testées dans l'émulateur, sans toucher au vrai projet.
 // Lancer : npm run test:emulator (Java 21 et firebase-tools sont nécessaires, voir AGENTS.md).
 //
-// Les tests marqués « expectFailure » reproduisent un défaut connu : ils échouent aujourd'hui avec le
-// message prévu (match) et comptent alors comme réussis (« # EXPECTED FAILURE »). S'ils échouent pour une
-// autre raison, ou s'ils se mettent à passer, la suite devient rouge : la correction retire le marqueur
-// dans le même commit. Les autres tests sont des garde-fous : ils passent aujourd'hui et doivent continuer
-// à passer après les corrections.
+// Un défaut connu et pas encore corrigé se note avec « expectFailure » et le message prévu : le test compte alors comme
+// réussi, et devient rouge dès que le défaut est corrigé ; la correction retire le marqueur dans le même commit (fait
+// pour E6 et M12 le 19/12/2026). Les autres tests sont des garde-fous : ils doivent toujours passer.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, beforeEach, describe, test } from 'node:test';
@@ -43,12 +41,6 @@ const INVITEE = { uid: 'invitee-b', email: 'b@example.test' };
 const STRANGER = { uid: 'stranger-c', email: 'c@example.test' };
 const IN_ONE_WEEK = () => Timestamp.fromDate(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
 const YESTERDAY = () => Timestamp.fromDate(new Date(Date.now() - 24 * 60 * 60 * 1000));
-
-// Défaut reproduit : la règle accepte une écriture qu'elle devrait refuser.
-const E6_EXPECTED_FAILURE = {
-    label: 'E6 reproduit (audit du 06/12/2026) : à corriger à l’étape 4 du lot 0.5',
-    match: /Expected request to fail, but it succeeded/
-};
 
 let testEnv;
 
@@ -258,36 +250,26 @@ describe('invitations', () => {
     });
 });
 
-// E6 : hasValidInvite (firestore.rules L15-24) ne regarde pas le tripId de l'invitation, et la création d'une
-// fiche sous userTrips/{owner}/members (L52-58) ne regarde pas celui de la fiche. Une invitation à n'importe
-// quel séjour du propriétaire ouvre donc son séjour historique.
-// La correction de l'étape 4 devra s'appuyer sur le chemin : une fiche du séjour historique exige une
-// invitation 'legacy' ou sans tripId (anciennes invitations). Jamais sur request.resource.data.tripId :
-// l'attaquant écrit ce qu'il veut dans sa fiche (un test par forme d'attaque ci-dessous), et l'ancienne
-// appli (2ad28e8) écrit cette fiche sans tripId.
-// Ce que la fiche ouvre (lecture et écriture) est montré par un garde-fou à part : vérifié dans les tests
-// d'attaque, il passerait de toute façon après correction, puisque la fiche n'aurait pas été créée.
+// E6 (corrigé le 19/12/2026) : une invitation à n'importe quel séjour du propriétaire ouvrait son séjour historique.
+// La règle s'appuie sur le chemin et sur l'invitation : le séjour historique exige une invitation 'legacy' ou sans tripId
+// (anciennes invitations). Jamais sur request.resource.data.tripId : l'attaquant écrit ce qu'il veut dans sa fiche (un test
+// par forme d'attaque ci-dessous), et l'ancienne appli (2ad28e8) écrit cette fiche sans tripId.
+// Ce que la fiche ouvre (lecture et écriture) est montré par un garde-fou à part.
 describe('E6 : une invitation à un séjour ne doit pas ouvrir le séjour historique', () => {
-    test('E6 — une invitation à un séjour n’ouvre pas le séjour historique du propriétaire (fiche avec tripId « legacy »)', {
-        expectFailure: E6_EXPECTED_FAILURE
-    }, async () => {
+    test('E6 — une invitation à un séjour n’ouvre pas le séjour historique du propriétaire (fiche avec tripId « legacy »)', async () => {
         const db = dbFor(INVITEE);
         // Invitée seulement au séjour trip-1, la personne tente de s'ajouter au séjour historique.
         await assertFails(setDoc(doc(db, 'userTrips', OWNER.uid, 'members', INVITEE.uid), membership(INVITEE, 'legacy', 'invite-trip-1')));
     });
 
-    test('E6 — une invitation à un séjour n’ouvre pas le séjour historique du propriétaire (fiche avec tripId « trip-1 »)', {
-        expectFailure: E6_EXPECTED_FAILURE
-    }, async () => {
+    test('E6 — une invitation à un séjour n’ouvre pas le séjour historique du propriétaire (fiche avec tripId « trip-1 »)', async () => {
         const db = dbFor(INVITEE);
         // Même chemin, mais la fiche recopie le tripId de l'invitation : une règle qui comparerait l'invitation
         // au tripId de la fiche laisserait passer cette forme.
         await assertFails(setDoc(doc(db, 'userTrips', OWNER.uid, 'members', INVITEE.uid), membership(INVITEE, 'trip-1', 'invite-trip-1')));
     });
 
-    test('E6 — une invitation à un séjour n’ouvre pas le séjour historique du propriétaire (fiche sans tripId)', {
-        expectFailure: E6_EXPECTED_FAILURE
-    }, async () => {
+    test('E6 — une invitation à un séjour n’ouvre pas le séjour historique du propriétaire (fiche sans tripId)', async () => {
         const db = dbFor(INVITEE);
         // Fiche sans tripId : l'ancienne appli (2ad28e8) n'en écrit pas non plus quand elle suit un lien vers trip-1.
         await assertFails(setDoc(doc(db, 'userTrips', OWNER.uid, 'members', INVITEE.uid), membership(INVITEE, undefined, 'invite-trip-1')));
@@ -441,19 +423,18 @@ describe('retrait d’un membre (removeTripMember)', () => {
         await assertFails(deleteDoc(doc(db, 'tripInvites', 'invite-legacy')));
     });
 
-    test('M12 — le propriétaire peut supprimer une invitation déjà absente (sinon le bouton Retirer échoue)', {
-        expectFailure: {
-            label: 'M12 reproduit : supprimer une invitation absente est refusé, le bouton Retirer échoue ; à corriger avec E6 à l’étape 4 du lot 0.5 (règle : resource == null || …)',
-            // Message de l'émulateur aujourd'hui : « evaluation error at L128:24 for 'delete' @ L128,
-            // Null value error. for 'delete' @ L128 ». Le motif omet le numéro de ligne, qui bougera à l'étape 4.
-            match: /\[code=permission-denied\][\s\S]*Null value error\. for 'delete'/
-        }
-    }, async () => {
+    test('M12 — le propriétaire peut supprimer une invitation déjà absente (sinon le bouton Retirer échoue)', async () => {
         // removeTripMember() supprime l'invitation citée par la fiche avant la fiche elle-même. Si l'invitation
         // n'existe plus (même lien utilisé pour deux séjours grâce à E6, page fermée entre les deux suppressions,
-        // nettoyage dans la console), L128 lit resource.data alors que resource vaut null : refus, et la fiche
-        // reste. Supprimer un document absent ne fait rien : la règle peut l'accepter.
+        // nettoyage dans la console), la règle lisait resource.data alors que resource vaut null : refus, et la fiche
+        // restait. Supprimer un document absent ne fait rien : la règle l'accepte (corrigé le 19/12/2026).
         await assertSucceeds(deleteDoc(doc(dbFor(OWNER), 'tripInvites', 'inexistante')));
+    });
+
+    test('M12 — cette tolérance ne laisse ni supprimer l’invitation d’une autre personne, ni agir sans compte', async () => {
+        await assertFails(deleteDoc(doc(dbFor(STRANGER), 'tripInvites', 'invite-trip-1')));
+        await assertFails(deleteDoc(doc(testEnv.unauthenticatedContext().firestore(), 'tripInvites', 'inexistante')));
+        await assertFails(deleteDoc(doc(testEnv.unauthenticatedContext().firestore(), 'tripInvites', 'invite-trip-1')));
     });
 });
 

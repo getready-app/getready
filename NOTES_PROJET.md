@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 19/12/2026 (rien ne défile sur les côtés).
+> Dernière mise à jour : 19/12/2026 (E6, M12).
 
 ---
 
@@ -22,7 +22,7 @@
 - **Aucune perte de données.** Aucune fonctionnalité supprimée sans un remplacement meilleur ; les démos marchent toujours ; une donnée de démo n'est jamais présentée comme réelle.
 - Commits **locaux** seulement. **Pas d'envoi sur GitHub pour l'instant** (décision de Mohamed du 06/12/2026) ; c'est lui qui transfère.
 - Pas de connexion aux comptes de Mohamed à sa place. Console Firebase : rien sans son « oui », à chaque action.
-- Ne pas publier `firestore.rules` avant la correction et les tests de la faille E6. Ne jamais lancer `npm audit fix --force`.
+- Faille E6 corrigée et testée le 19/12 : `firestore.rules` peut être publié, mais **seulement par Mohamed**. Ne jamais lancer `npm audit fix --force`.
 - **`~/Documents/GetReady 2.0` est un autre projet : ne pas s'en servir.**
 
 ## 2. Organisation en deux phases
@@ -104,6 +104,7 @@
 - **Photo de l'écran de connexion** (19/12) : le Fuji par défaut, une photo personnelle au choix (`js/photo-connexion.js`, IndexedDB `getready-apparence`), dans l'appareil seulement et commune à tous les comptes. Les images passent par `preparePhoto` de `js/pieces.js`.
 - **Créer son séjour, séjour partagé supprimé (T1, T35)** (19/12) : branche `phase-2-securite`. `missingSharedTrip` dans `js/firebase-sync.js`, champ `missing` de l'événement `getready:trips`, écran d'attente `gone` (seul l'accueil reste utilisable). Émulateur 85 sur 85.
 - **Rien ne défile sur les côtés** (19/12) : demande de Mohamed. Jamais de `overflow-x: auto` ni `scroll` : ce qui ne tient pas passe à la ligne (`tests/rangee-des-jours.test.mjs`). Un conteneur en `overflow-y: auto` a toujours `overflow-x: hidden`. Vérifier dans Safari : Chrome ne montre pas la largeur propre des champs date.
+- **Règles d'accès (E6, M12)** (19/12) : corrigées dans `firestore.rules` et testées, **pas encore publiées**. `tripInvites` : absence de `tripId` = séjour principal. Émulateur 86 sur 86.
 
 ### En cours
 
@@ -147,7 +148,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** `css/app.css` importe les autres CSS sans `?v=`. Après une modification du CSS, le navigateur peut garder l'ancienne version, même après avoir vidé le service worker. Pour vérifier, ouvrir l'autre adresse (http://127.0.0.1:8000 au lieu de http://localhost:8000) ou un autre port.
-- Tests : `npm test` (680 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (85 tests chacun, Java 21 requis).
+- Tests : `npm test` (680 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (86 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -307,10 +308,11 @@
 - **19/12/2026 (phase 1 validée)** — Mohamed valide la phase 1 ; choix de la suite attendu.
 - **19/12/2026 (T1, T35)** — phase 2 commencée : créer son séjour depuis celui de quelqu'un d'autre, séjour partagé supprimé ; 677 tests.
 - **19/12/2026 (rien ne défile sur les côtés)** — pages et fenêtres défilent seulement de haut en bas ; 680 tests.
+- **19/12/2026 (E6, M12)** — règles d'accès : une invitation n'ouvre plus que son séjour ; 680 tests.
 
 ## 9. En attente de Mohamed
 
-- **Accord pour modifier `firestore.rules`** (faille E6 et M12), avec les tests de l'émulateur. La publication reste faite par Mohamed.
+- **Publier les règles corrigées** (`firestore.rules`, E6 et M12) : action de Mohamed dans la console Firebase, à préparer ensemble. Avant : essai avec un visiteur sans compte. Après : vérifier les membres du séjour principal.
 - Téléchargement d'axe, Lighthouse et Playwright.
 - Copie du dossier GetReady sur une clé USB ou un disque externe ; retrouver l'ancienne sauvegarde `GetReady-SAUVEGARDE`.
 - Fiche de suivi BTS : décocher ce qu'il ne sait pas encore expliquer.

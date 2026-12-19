@@ -31,7 +31,8 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 
 ### Phase 2 — Sécurité, Firebase et back-end · **en cours** · `phase-2-securite`
 - [x] T1 et T35 (19/12) : créer son séjour depuis celui de quelqu'un d'autre ; séjour partagé supprimé signalé, jamais recréé
-- [ ] Règles : E6 + M12 + test avec un visiteur sans compte ; **1re publication par Mohamed** (répare E5) ; `firestore.indexes.json`
+- [x] Règles : E6 et M12 corrigés et testés à l'émulateur (19/12), pas encore publiés
+- [ ] Règles : **1re publication par Mohamed** (répare E5) ; `firestore.indexes.json`
 - [ ] C1 (transaction + `revision`), puis fin des écrasements (lot 2) ; identifiants en double possibles (F5, `Date.now()`)
 - [ ] E2, hors connexion complet, indicateur de synchronisation, écran « état du service » (lot 1f)
 - [ ] E7 pour un séjour partagé (message et sauvegarde avant de remplacer la version en ligne)
