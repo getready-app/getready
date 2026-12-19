@@ -14,6 +14,12 @@ test('44 px sur téléphone, tablette et grand écran tactile, y compris les bou
     }
 });
 
+test('onglets du bas : texte de 11 px et graisse normale, malgré l’ancien CSS (T24)', async () => {
+    const force = await read('css/epure-force.css');
+    assert.match(force, /@media \(max-width: 1079px\) \{\s*\.nav-item \{ font-size: 11px !important; font-weight: 500 !important;/);
+    assert.match(force, /\.nav-item \.nav-label-compact \{ font-size: inherit !important; font-weight: inherit !important;/);
+});
+
 test('« Déjà payé » : la case est dans son étiquette, toute la ligne la coche', () => {
     assert.match(html, /<label class="check-row"><input type="checkbox" id="bud-paid"><span>Déjà payé<\/span><\/label>/);
     assert.match(css, /\.check-row \{[^}]*min-height: 44px/);
