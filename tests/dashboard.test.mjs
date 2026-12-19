@@ -412,20 +412,21 @@ test('le mode sombre cible les fonds et surfaces des six pages, et le mode clair
 });
 
 test('le menu latéral se replie et mémorise son état accessible', () => {
-    const start = appSource.indexOf('function toggleSidebar(event) {');
+    const start = appSource.indexOf('function labelSidebarButton() {');
     const end = appSource.indexOf('\nfunction setMotionPreference(', start);
     assert.ok(start >= 0 && end > start);
     const classes = new Set();
     const button = { attributes: {}, setAttribute(name, value) { this.attributes[name] = value; } };
     const storage = new Map();
     const classList = {
+        contains: name => classes.has(name),
         toggle(name, force) {
             const enabled = force === undefined ? !classes.has(name) : Boolean(force);
             if (enabled) classes.add(name); else classes.delete(name);
             return enabled;
         }
     };
-    vm.runInNewContext(`${appSource.slice(start, end)}\ntoggleSidebar({ target: { closest() { return button; } } });`, {
+    vm.runInNewContext(`${appSource.slice(start, end)}\ntoggleSidebar();`, {
         button,
         document: { body: { classList }, querySelector() { return button; } },
         localStorage: { setItem(key, value) { storage.set(key, value); } }

@@ -415,3 +415,10 @@ html[data-color-mode="dark"] :is(body, #main-content, .page:not(#page-accueil)) 
 
 /* « Réinitialiser l'affichage » n'efface rien : pas de rouge, en sombre non plus (T64). */
 #page-settings .settings-reset-button > i { color: var(--ep-accent-text) !important; background: var(--ep-accent-soft) !important; }
+
+/* Menu réduit : le bouton « Développer » est sous la marque, au centre ; la marge lui garde sa place, même à 44 px
+   sur un écran tactile (T26). */
+@media (min-width: 1080px) {
+    body.sidebar-collapsed .nav-brand { margin: 8px 0 46px !important; }
+    body.sidebar-collapsed .nav-collapse-button { top: 70px !important; right: 0 !important; left: 0 !important; margin-inline: auto !important; }
+}

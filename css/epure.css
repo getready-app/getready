@@ -4829,3 +4829,11 @@ body[data-page="settings"] #main-content.is-trip-waiting::after { display: none;
 :is(.nav-item, .dashboard-trip-card-top, .prep-inline-add, .settings-reset-button, .itinerary-place-copy > div,
     .currency-tool-heading, .expense-info p) > i,
 :is(#modal-choose-type, #modal-choose-info-type) .modal-buttons:first-of-type .btn-modal > i { --fa-display: inline-grid; place-items: center; }
+
+/* Menu réduit : la marque seule, centrée ; le bouton « Développer » juste dessous (T26). Sa place est dans
+   epure-force.css, car l'ancien style la fixe avec !important. */
+@media (min-width: 1080px) {
+    body.sidebar-collapsed .nav-brand { justify-content: center; padding: 4px 0; }
+    body.sidebar-collapsed .nav-brand .brand-type { display: none; }
+    body.sidebar-collapsed .nav-new-trip { gap: 0; }
+}
