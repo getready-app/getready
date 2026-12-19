@@ -4763,3 +4763,8 @@ body[data-page="settings"] #main-content.is-trip-waiting::after { display: none;
 #page-checklist .checklist-selector-bar { margin: -3px -5px -1px; padding: 5px; }
 .itinerary-city-slide { overflow: visible; }
 .itinerary-city-card:focus-visible { outline-offset: 1px; }
+
+/* Carnet > Vols : le titre est un bouton (T21) ; au clavier, le contour entoure toute la carte. */
+.travel-card-toggle { display: block; width: 100%; margin: 0; padding: 0; border: 0; color: inherit; background: none; font-family: inherit; line-height: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+.travel-card-toggle:focus-visible { outline: none; }
+.card:has(.travel-card-toggle:focus-visible) { outline: 2px solid var(--ep-focus); outline-offset: 2px; }

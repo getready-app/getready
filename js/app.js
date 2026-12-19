@@ -2702,6 +2702,13 @@ function refreshItineraryViews() {
 let expandedVols = {};
 const FLIGHT_STATUS_LABELS = { Expected: 'Programmé', EnRoute: 'En vol', CheckIn: 'Enregistrement ouvert', Boarding: 'Embarquement', GateClosed: 'Porte fermée', Departed: 'Parti', Delayed: 'Retardé', Approaching: 'En approche', Arrived: 'Arrivé', Canceled: 'Annulé', Diverted: 'Dérouté', Unknown: 'État inconnu' };
 
+// Titre d'une carte de vol ou de trajet : un vrai bouton (T21), pour ouvrir le détail au clavier et dire s'il est
+// ouvert. Toucher le reste de la carte fait la même chose. Le trajet complète le nom lu par le lecteur d'écran.
+function travelCardToggleHtml(action, index, detailsId, isExpanded, title, from, to) {
+    const route = [from, to].filter(Boolean).join(' vers ');
+    return `<button type="button" class="card-title travel-card-toggle" ${actionAttrs(action, [index])} aria-expanded="${isExpanded}" aria-controls="${detailsId}" aria-label="${esc([title, route].filter(Boolean).join(', '))}">${esc(title)}</button>`;
+}
+
 function toggleVolExpand(index) {
     expandedVols[index] = !expandedVols[index];
     const card = document.querySelector(`#vols-list [data-vol-index="${index}"]`);
@@ -2711,6 +2718,7 @@ function toggleVolExpand(index) {
     details.innerHTML = expandedVols[index] ? buildVolDetailHtml(appData.vols[index], index) : '';
     details.classList.toggle('is-expanded', expandedVols[index]);
     card.classList.toggle('is-expanded', expandedVols[index]);
+    card.querySelector('.travel-card-toggle')?.setAttribute('aria-expanded', String(expandedVols[index]));
     const chevron = card.querySelector('.travel-card-chevron');
     if (chevron) chevron.className = 'fa-solid fa-chevron-down travel-card-chevron';
 }
@@ -3296,17 +3304,17 @@ function renderVols() {
         const isExpanded = !!expandedVols[index];
         list.innerHTML += `
                 <div class="card clickable flight-card${isExpanded ? ' is-expanded' : ''}" data-vol-index="${index}" ${actionAttrs('toggleVolExpand', [index])}>
-                    <button class="delete-btn-round" ${actionAttrs('deleteVol', [index])} aria-label="Supprimer ce vol"><i class="fa-solid fa-trash-can"></i></button>
                 <div class="card-header-row">
                     <div class="card-title-group">
                         <div class="card-icon"><i class="fa-solid fa-plane"></i></div>
                         <div>
-                            <div class="card-title">${esc(vol.type)} — ${esc(vol.compagnie)}</div>
+                            ${travelCardToggleHtml('toggleVolExpand', index, `vol-details-${index}`, isExpanded, `${vol.type || ''} — ${vol.compagnie || ''}`, vol.depCity || vol.dep, vol.arrCity || vol.arr)}
                             <div class="card-subtitle" style="font-weight: 700; color: var(--accent-primary);">${esc(vol.num1)} ${vol.num2 ? ' & ' + esc(vol.num2) : ''}</div>
                         </div>
                     </div>
                     ${dateBadgeHtml(vol.date)}
                 </div>
+                <button class="delete-btn-round" ${actionAttrs('deleteVol', [index])} aria-label="Supprimer ce vol"><i class="fa-solid fa-trash-can"></i></button>
                 <div class="flight-route">
                     <div class="flight-airport">
                         <div class="airport-code">${esc(vol.dep)}</div>
@@ -3321,7 +3329,7 @@ function renderVols() {
                         <div class="airport-city">${esc(vol.arrCity)}</div>
                     </div>
                 </div>
-                <div class="travel-card-details" style="display: ${isExpanded ? 'block' : 'none'}; margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed var(--ep-line-strong);">
+                <div class="travel-card-details" id="vol-details-${index}" style="display: ${isExpanded ? 'block' : 'none'}; margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed var(--ep-line-strong);">
                     ${isExpanded ? buildVolDetailHtml(vol, index) : ''}
                 </div>
                 <div style="text-align: center; margin-top: 8px; color: #ccc;">
@@ -3356,6 +3364,7 @@ function toggleTransportExpand(index) {
     details.innerHTML = expandedTransports[index] ? buildTransportDetailHtml(appData.transports[index], index) : '';
     details.classList.toggle('is-expanded', expandedTransports[index]);
     card.classList.toggle('is-expanded', expandedTransports[index]);
+    card.querySelector('.travel-card-toggle')?.setAttribute('aria-expanded', String(expandedTransports[index]));
     const chevron = card.querySelector('.travel-card-chevron');
     if (chevron) chevron.className = 'fa-solid fa-chevron-down travel-card-chevron';
 }
@@ -3408,17 +3417,17 @@ function renderTransports() {
         const isExpanded = !!expandedTransports[index];
         list.innerHTML += `
                 <div class="card clickable transport-card${isExpanded ? ' is-expanded' : ''}" data-transport-index="${index}" ${actionAttrs('toggleTransportExpand', [index])}>
-                    <button class="delete-btn-round" ${actionAttrs('deleteTransport', [index])} aria-label="Supprimer ce transport"><i class="fa-solid fa-trash-can"></i></button>
                 <div class="card-header-row">
                     <div class="card-title-group">
                         <div class="card-icon"><i class="fa-solid ${icon}"></i></div>
                         <div>
-                            <div class="card-title">${esc(t.train || t.type)}</div>
+                            ${travelCardToggleHtml('toggleTransportExpand', index, `transport-details-${index}`, isExpanded, t.train || t.type || '', t.depStation, t.arrStation)}
                             <div class="card-subtitle" style="font-weight: 700; color: var(--accent-primary);">${esc(t.type || '')}</div>
                         </div>
                     </div>
                     ${dateBadgeHtml(t.date)}
                 </div>
+                <button class="delete-btn-round" ${actionAttrs('deleteTransport', [index])} aria-label="Supprimer ce transport"><i class="fa-solid fa-trash-can"></i></button>
                 <div class="flight-route">
                     <div class="flight-airport">
                         <div class="airport-code" style="font-size: 1.2rem;">${esc(t.depStation)}</div>
@@ -3433,7 +3442,7 @@ function renderTransports() {
                         <div class="airport-city">${esc(t.arrTime || '')}</div>
                     </div>
                 </div>
-                <div class="travel-card-details" style="display: ${isExpanded ? 'block' : 'none'}; margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed var(--ep-line-strong);">
+                <div class="travel-card-details" id="transport-details-${index}" style="display: ${isExpanded ? 'block' : 'none'}; margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed var(--ep-line-strong);">
                     ${isExpanded ? buildTransportDetailHtml(t, index) : ''}
                 </div>
                 <div style="text-align: center; margin-top: 8px; color: #ccc;">
