@@ -5,6 +5,24 @@
 
 ---
 
+## 19/12/2026 (guide de publication des règles) — guide pour publier les règles d'accès, essayé avec le code du site en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Demande de Mohamed** : un guide pas à pas, `docs/PUBLIER-LES-REGLES.md` (copie des règles actuelles, comparaison, publication, vérification, retour arrière). **Rien n'est publié.** Copie des règles en ligne (14/11) dans `docs/firebase/regles-publiees-2026-11-14.rules`.
+- **Code du site en ligne (`main`, 26/11) essayé à l'émulateur** : avec les règles publiées, « Lecture des séjours personnels impossible » et création d'un séjour refusée (E5 reproduit) ; avec les nouvelles, aucune erreur, création acceptée, séjour principal et membres actuels inchangés. Test temporaire, pas gardé dans le dépôt.
+- **Précision sur E6** : avec les règles publiées, l'appli ne peut pas créer de deuxième séjour, donc pas d'invitation à un autre séjour. Le risque en ligne est faible aujourd'hui ; la faille se serait ouverte en publiant les règles du 17/11 sans correction.
+- **Visiteur sans compte** : 3 nouveaux tests (lecture, liste, écriture) ; tout est refusé. Émulateur 89 sur 89 dans les deux modes.
+- **Tests** : `npm test` 680 sur 680. **Versions** : `app.js?v=165`, `app.css?v=75`, service worker `v224`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** Mohamed publie les règles avec `docs/PUBLIER-LES-REGLES.md`, puis dit ce qu'il a vu. Ensuite T37 et C1 (modifications hors connexion et à plusieurs).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 19/12/2026 (E6, M12) — règles d'accès : une invitation n'ouvre plus que son séjour
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

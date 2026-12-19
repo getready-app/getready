@@ -25,7 +25,7 @@
 - **Étapes :**
   1. ✅ **Fait le 06/12/2026** (par l'agent, après le « oui » de Mohamed) : console Firebase → *Firestore* → *Index* → *Automatiques* → *Exceptions* : `members` / `uid`, portée « collection » inchangée, portée « groupe de collections » : Croissant activé. Index construit en moins de 10 minutes. Pour l'annuler : menu ⋮ de la ligne → supprimer l'exception.
   2. ✅ **Fait le 06/12/2026** : les règles publiées (version du 14/11/2026) sont celles du commit `2ad28e8` ; il leur manque le bloc des séjours multiples (`trips/{tripId}`, `hasValidTripInvite`, contrôle du `tripId` des invitations) ajouté le 17/11 (`db7765b`). Détail dans le journal du 06/12/2026 (3e session).
-  3. ⏳ **Ne pas publier les règles du dépôt pour l'instant** : elles contiennent une faille (audit E6, reproduite à l'émulateur le 06/12/2026). Garde-fou n° 6 : elles seront corrigées et testées à l'émulateur au lot 0.5 (étape 4), puis publiées par toi (`firebase deploy --only firestore:rules` ou bouton *Publier*).
+  3. ⏳ **Prêt depuis le 19/12/2026** : la faille E6 est corrigée et testée. À publier par toi, en suivant `docs/PUBLIER-LES-REGLES.md`.
   4. ✅ **Vérifié le 06/12/2026** sur le site publié : l'erreur d'index (« séjours associés ») a disparu ; l'erreur de permission (« séjours personnels ») disparaîtra avec la publication des règles testées.
 
 ### 1. Publier le site avec GitHub Actions — fin du lot 1a
@@ -39,7 +39,7 @@
 - **Pourquoi :** les règles corrigées (invitation limitée au séjour visé au lot 0.5 ; validation des données et e-mail vérifié au lot 2) n'agissent qu'une fois publiées.
 - **Coût :** 0 €.
 - **Prérequis :** tests des règles verts à l'émulateur (l'émulateur Firestore demande Java, gratuit, sur la machine qui lance les tests).
-- **Commande (préparée au lot 0.5) :** `firebase deploy --only firestore:rules` depuis le dossier du projet.
+- **Marche à suivre :** `docs/PUBLIER-LES-REGLES.md` (par la console, sans rien installer).
 
 ### 3. Vérification de l'adresse e-mail — lot 2
 - **Pourquoi :** empêcher qu'un compte créé avec l'adresse d'une autre personne accepte son invitation (audit M2).
