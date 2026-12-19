@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 19/12/2026 (T13 corrigé).
+> Dernière mise à jour : 19/12/2026 (T25 corrigé).
 
 ---
 
@@ -80,10 +80,11 @@
 - **Compte sans séjour (T11)** (19/12) : `hasNoTrip()` et `renderNoTripState()` dans `js/app.js`, classe `has-no-trip` sur `body`. Un nouveau champ du séjour doit être ajouté à `isBlankTrip`, sinon une saisie pourrait être cachée. T66 : fond sombre unique. 563 tests ; `app.js?v=145`, `app.css?v=46`, service worker `v191`.
 - **Titre du partage (T12)** (19/12) : `renderShareTitle()` dans `js/app.js`, appelé par `renderNoTripState()`. 567 tests ; `app.js?v=146`, `app.css?v=47`, service worker `v192`.
 - **Rangée des jours (T13)** (19/12) : un texte masqué en `position: absolute` doit avoir un parent positionné dans la zone qui défile, sinon il élargit la page. 568 tests ; `app.css?v=48`, service worker `v193`.
+- **Icônes centrées (T25)** (19/12) : Font Awesome est hors couche, donc une pastille `<i>` se centre avec `--fa-display: inline-grid` (liste en fin de `css/epure.css`). T55 fait aussi. 572 tests ; `app.css?v=49`, service worker `v194`.
 
 ### En cours
 
-- **Corriger les défauts du tour complet** (étape 6) : liste à cocher dans `docs/phase-1/tour-complet.md` (106 défauts : 1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2). 113 défauts depuis le 18/12 (T107 à T113 vus pendant les corrections). **Faits : T2 à T24, T29, T30, T49, T57, T63, T64, T66, T76.** Suite : T25 à T28, T31 à T33 (derniers importants), puis le reste des importants de phase 1.
+- **Corriger les défauts du tour complet** (étape 6) : liste à cocher dans `docs/phase-1/tour-complet.md` (106 défauts : 1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2). 113 défauts depuis le 18/12 (T107 à T113 vus pendant les corrections). **Faits : T2 à T25, T29, T30, T49, T55, T57, T63, T64, T66, T76.** Suite : T26 à T28, T31 à T33 (derniers importants), puis le reste des importants de phase 1.
 
 ### À faire — phase 1 (dans l'ordre)
 
@@ -123,7 +124,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** `css/app.css` importe les autres CSS sans `?v=`. Après une modification du CSS, le navigateur peut garder l'ancienne version, même après avoir vidé le service worker. Pour vérifier, ouvrir l'autre adresse (http://127.0.0.1:8000 au lieu de http://localhost:8000) ou un autre port.
-- Tests : `npm test` (568 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (81 tests chacun, Java 21 requis).
+- Tests : `npm test` (572 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (81 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -257,6 +258,7 @@
 - **19/12/2026 (T11)** — T11 et T66 corrigés : accueil d'un compte sans séjour, fond sombre unique ; 563 tests.
 - **19/12/2026 (T12)** — T12 terminé : « Partager » nomme le séjour ; 567 tests.
 - **19/12/2026 (T13)** — T13 corrigé : plus de page trop large avec une longue étape ; 568 tests.
+- **19/12/2026 (T25)** — T25 et T55 corrigés : icônes centrées ; 572 tests.
 
 ## 9. En attente de Mohamed
 

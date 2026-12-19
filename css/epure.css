@@ -2474,7 +2474,7 @@ body.reduce-motion * { transition: none; animation: none; }
 :is(#page-settings, #modal-edit-trip) .settings-choice-copy { display: flex; flex-direction: column; gap: 0; padding: 0 2px; }
 :is(#page-settings, #modal-edit-trip) .settings-choice-title { color: var(--ep-ink); font-size: 13.5px; font-weight: 600; }
 :is(#page-settings, #modal-edit-trip) .settings-choice-subtitle { color: var(--ep-ink-2); font-size: 12px; }
-:is(#page-settings, #modal-edit-trip) .settings-choice-check { position: absolute; top: 6px; right: 6px; color: var(--ep-accent-text); background: var(--ep-surface); border-radius: 999px; opacity: 0; }
+:is(#page-settings, #modal-edit-trip) .settings-choice-check { position: absolute; top: 6px; right: 6px; bottom: auto; color: var(--ep-accent-text); background: var(--ep-surface); border-radius: 999px; opacity: 0; }
 :is(#page-settings, #modal-edit-trip) .settings-background-choice[aria-pressed="true"] .settings-choice-check { opacity: 1; }
 
 /* Couleur d'accent : une pastille ronde par palette */
@@ -4823,3 +4823,9 @@ body[data-page="settings"] #main-content.is-trip-waiting::after { display: none;
 /* Le titre du partage porte le nom du séjour, parfois long (T12). */
 .settings-share-panel .settings-panel-heading > div { min-width: 0; }
 #firebase-share-title { overflow-wrap: anywhere; }
+
+/* Icônes posées elles-mêmes sur une pastille : Font Awesome, hors couche, impose son propre display. On passe par sa
+   variable pour que le dessin soit au centre (T25). Une nouvelle pastille <i> doit être ajoutée ici. */
+:is(.nav-item, .dashboard-trip-card-top, .prep-inline-add, .settings-reset-button, .itinerary-place-copy > div,
+    .currency-tool-heading, .expense-info p) > i,
+:is(#modal-choose-type, #modal-choose-info-type) .modal-buttons:first-of-type .btn-modal > i { --fa-display: inline-grid; place-items: center; }
