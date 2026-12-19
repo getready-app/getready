@@ -56,6 +56,7 @@ return {
     soumettreConnexion() { return handleAuthSubmit({ preventDefault() {} }); },
     changerMode(mode) { setAuthMode(mode); },
     seDeconnecter() { return authSdk?.signOut(auth); },
+    seDeconnecterDepuisReglages() { return signOutFromSettings(); },
     creerSejour() { return createPersonalTrip(); },
     creerInvitation() { return createInvite(); },
     retirerMembre(uid) { return removeTripMember(uid); },
@@ -123,7 +124,9 @@ async function ouvrirOnglet(navigateur, { adresse = 'http://127.0.0.1:8010/', me
     const messages = [];
     const evenements = [];
     const questions = [];
+    const fenetres = [];
     const erreursConsole = [];
+    const vraiesErreurs = [];
     const elements = new Map();
     const element = id => {
         if (!elements.has(id)) elements.set(id, creerElement(id, messages));
@@ -154,7 +157,8 @@ async function ouvrirOnglet(navigateur, { adresse = 'http://127.0.0.1:8010/', me
         location,
         history: { state: null, replaceState(_etat, _titre, url) { href = new URL(String(url), href).toString(); } },
         getReadyDialogs: {
-            async askConfirm(options) { questions.push(options.title); return reponses.confirmer ?? true; },
+            async askConfirm(options) { questions.push(options.title); fenetres.push(options); return reponses.confirmer ?? true; },
+            async showMessage(options) { fenetres.push(options); },
             async askText(options) { questions.push(options.title); return reponses.texte ?? null; }
         },
         createEmptyTripData() { return JSON.parse(JSON.stringify(VIDE)); },
@@ -170,7 +174,7 @@ async function ouvrirOnglet(navigateur, { adresse = 'http://127.0.0.1:8010/', me
     const consoleOnglet = {
         log() {}, info() {}, debug() {},
         warn: (...args) => erreursConsole.push(args.map(String).join(' ')),
-        error: (...args) => erreursConsole.push(args.map(String).join(' '))
+        error: (...args) => { erreursConsole.push(args.map(String).join(' ')); vraiesErreurs.push(args.map(String).join(' ')); }
     };
     // Le magasin est créé au premier import, comme le module magasin.mjs dans le navigateur : si la garde refuse,
     // l'import échoue (et l'appli doit afficher « Connexion impossible pour le moment »).
@@ -184,7 +188,7 @@ async function ouvrirOnglet(navigateur, { adresse = 'http://127.0.0.1:8010/', me
     };
     const app = creerApp(fenetre, documentFictif, localStorage, EvenementPersonnalise, consoleOnglet, importerFictif);
     const onglet = {
-        app, fenetre, document: documentFictif, element, messages, evenements, questions, erreursConsole, localStorage,
+        app, fenetre, document: documentFictif, element, messages, evenements, questions, fenetres, erreursConsole, vraiesErreurs, localStorage,
         get magasin() { return magasin; },
         get adresse() { return href; },
         statut: () => element('cloud-sync-status').textContent,
@@ -390,47 +394,89 @@ test('Nora crée son compte avec le lien d’invitation qui lui est destiné, pu
     assert.equal(onglet.fenetre.appData.tripTitle, 'Road trip en Bretagne (fictif)');
 });
 
-// ATTENTION (constat fidelite-F1) : ces trois messages viennent bien du code de js/firebase-sync.js, mais aucun
-// utilisateur ne les voit en ligne. firestore.rules (allow get de tripInvites) refuse d'abord la lecture d'une
-// invitation expirée, destinée à une autre adresse ou absente : l'appli affiche alors le message anglais brut du SDK
-// (test suivant). Le faux SDK ne simule aucune règle : il montre ces messages, que seul ce test garde sous contrôle.
-test('invitations impossibles, messages du code (invisibles en ligne) : expirée, destinée à une autre adresse, inconnue (Sami)', async () => {
-    const navigateur = creerNavigateur();
-    const cas = [
-        [INVITATIONS_FICTIVES.expiree, 'Ce lien d’invitation a expiré. Demande-en un nouveau à la personne qui organise le séjour.'],
-        [INVITATIONS_FICTIVES.nora, 'Connecte-toi avec l’adresse nora@exemple.test pour accepter cette invitation.'],
-        ['invitation-inconnue', 'Cette invitation n’existe plus ou le lien est invalide.']
-    ];
-    for (const [jeton, attendu] of cas) {
-        const onglet = await ouvrirOnglet(navigateur, { adresse: `http://127.0.0.1:8010/?invite=${jeton}&fictif-compte=sami` });
-        await onglet.attendreMessage(attendu);
-        // Sami n'a aucun séjour : son compte est prêt, avec un séjour encore local.
-        await onglet.attendreMessage(/Compte prêt · séjour encore local\.|Séjour en attente de données locales\./);
-        assert.equal(onglet.base().documents['userTrips/fictif-lea/members/fictif-sami'], undefined, 'Sami n’a rejoint aucun séjour');
-    }
-});
-
-test('invitations impossibles comme en ligne : avec le refus des règles, l’appli affiche le message brut du SDK', async () => {
-    // Recette du mode d'emploi (LISEZMOI.md) : ouvrir le lien déconnecté, SANS ?fictif-compte (sinon la connexion
-    // se fait au chargement), poser le refus dans la console, puis se connecter avec Sami.
-    // Défaut réel à traiter (phase 2) : un message technique en anglais, au lieu d'une phrase claire.
+// T34 : en ligne, firestore.rules refuse de lire une invitation expirée, destinée à une autre adresse ou absente ; le code
+// donne la même réponse quand la lecture passe (le faux SDK ne simule aucune règle).
+test('T34 — lien d’invitation inutilisable : une fenêtre le dit, propose de changer de compte, et le lien est oublié si l’on reste', async () => {
     for (const jeton of [INVITATIONS_FICTIVES.expiree, INVITATIONS_FICTIVES.nora, 'invitation-inconnue']) {
-        const onglet = await ouvrirOnglet(creerNavigateur(), { adresse: `http://127.0.0.1:8010/?invite=${jeton}` });
-        await onglet.attendreMessage(MESSAGES.deconnecte);
-        onglet.fenetre.getreadyFictif.refuser({ chemin: 'tripInvites/*', operation: 'getDoc' });
-        await onglet.connecter('sami@exemple.test');
-        await onglet.attendreMessage('Missing or insufficient permissions.');
-        // Navigateur neuf : le compte de Sami est prêt, avec un séjour encore local.
-        await onglet.attendreMessage('Compte prêt · séjour encore local.');
-        assert.equal(onglet.messages.some(message => /expiré|Connecte-toi avec l’adresse|n’existe plus/.test(message)), false, `${jeton} : aucun message français du code`);
-        assert.equal(onglet.base().documents['userTrips/fictif-lea/members/fictif-sami'], undefined, 'Sami n’a rejoint aucun séjour');
+        for (const commeEnLigne of [false, true]) {
+            const onglet = await ouvrirOnglet(creerNavigateur(), { adresse: `http://127.0.0.1:8010/?invite=${jeton}`, reponses: { confirmer: false } });
+            await onglet.attendreMessage(MESSAGES.deconnecte);
+            if (commeEnLigne) onglet.fenetre.getreadyFictif.refuser({ chemin: 'tripInvites/*', operation: 'getDoc' });
+            await onglet.connecter('sami@exemple.test');
+            await attendreQue('fenêtre', () => onglet.fenetres.length === 1, onglet);
+            const [fenetre] = onglet.fenetres;
+            assert.equal(fenetre.title, 'Ce lien ne marche pas ici');
+            assert.match(fenetre.message, /expiré, ou elle est pour une autre adresse que sami@exemple\.test/);
+            assert.doesNotMatch(fenetre.message, /permission|nora@/i, 'ni message technique, ni adresse d’une autre personne');
+            assert.equal(fenetre.confirmLabel, 'Changer de compte');
+            await attendreQue('lien oublié', () => !onglet.adresse.includes('invite='), onglet);
+            await onglet.attendreMessage('Compte prêt · séjour encore local.');
+            assert.equal(onglet.base().documents['userTrips/fictif-lea/members/fictif-sami'], undefined, 'Sami n’a rejoint aucun séjour');
+        }
     }
 });
 
-test('même navigateur : après Léa, Jules est prévenu et Sami voit l’écran d’attente ; après la remise à zéro, leurs vrais états', async () => {
-    // Constat fidelite-F3 : firebase-sync.js ne prend l'écran affiché pour le séjour du compte que sur un appareil
-    // « neuf » (clé getready_local_data_context absente). D'où la consigne du mode d'emploi : remise à zéro avant
-    // d'essayer Jules ou Sami.
+test('T34 — « Changer de compte » garde le lien : Nora se connecte ensuite et rejoint le séjour', async () => {
+    const onglet = await ouvrirOnglet(creerNavigateur(), { adresse: `http://127.0.0.1:8010/?invite=${INVITATIONS_FICTIVES.nora}` });
+    await onglet.attendreMessage(MESSAGES.deconnecte);
+    await onglet.connecter('sami@exemple.test');
+    await attendreQue('Sami déconnecté', () => onglet.fenetres.length === 1 && onglet.app.etat().utilisateur === null, onglet);
+    assert.ok(onglet.adresse.includes(`invite=${INVITATIONS_FICTIVES.nora}`));
+    await onglet.connecter('nora@exemple.test', 'nouveau-mot', 'signup');
+    await attendreQue('séjour rejoint', () => onglet.fenetre.appData.tripTitle === 'Road trip en Bretagne (fictif)', onglet);
+});
+
+test('T34 — sans réseau ou « Pas maintenant » : message clair ; le lien n’est gardé que s’il faut réessayer', async () => {
+    const panne = await ouvrirOnglet(creerNavigateur(), { adresse: `http://127.0.0.1:8010/?invite=${INVITATIONS_FICTIVES.valide}` });
+    await panne.attendreMessage(MESSAGES.deconnecte);
+    panne.fenetre.getreadyFictif.refuser({ chemin: 'tripInvites/*', operation: 'getDoc', code: 'unavailable' });
+    await panne.connecter('sami@exemple.test');
+    await attendreQue('fenêtre', () => panne.fenetres.length === 1, panne);
+    assert.equal(panne.fenetres[0].title, 'Invitation pas encore vérifiée');
+    assert.ok(panne.adresse.includes('invite='));
+
+    const refus = await ouvrirOnglet(creerNavigateur(), { adresse: `http://127.0.0.1:8010/?invite=${INVITATIONS_FICTIVES.valide}`, reponses: { confirmer: false } });
+    await refus.attendreMessage(MESSAGES.deconnecte);
+    await refus.connecter('sami@exemple.test');
+    await attendreQue('fenêtres', () => refus.fenetres.length === 2, refus);
+    assert.deepEqual(refus.fenetres.map(fenetre => fenetre.title), ['Rejoindre ce séjour ?', 'Invitation laissée de côté']);
+    assert.equal(refus.adresse.includes('invite='), false);
+});
+
+test('T102 — déconnexion depuis Réglages : garder, effacer ou annuler', async () => {
+    const traces = stockage => Array.from({ length: stockage.length }, (_, i) => stockage.key(i)).filter(cle => /fictif-lea_|^voyage_|data_context/.test(cle));
+    const garder = await connecterLea(creerNavigateur());
+    await attendreQue('copie enregistrée', () => traces(garder.localStorage).some(cle => cle.includes('_synced_')), garder);
+    garder.fenetre.getReadyDialogs.askConfirm = async options => { garder.fenetres.push(options); return false; };
+    await garder.app.seDeconnecterDepuisReglages();
+    assert.equal(garder.app.etat().utilisateur, 'fictif-lea', 'Annuler : toujours connectée');
+    assert.match(garder.fenetres.at(-1).checkbox, /Effacer aussi mes séjours/);
+    assert.match(garder.fenetres.at(-1).checkboxHint, /photos et PDF joints.*ne sont pas effacés/);
+    garder.fenetre.getReadyDialogs.askConfirm = async () => ({ checked: false });
+    await garder.app.seDeconnecterDepuisReglages();
+    await garder.attendreMessage(MESSAGES.deconnecte);
+    assert.ok(traces(garder.localStorage).length > 0, 'sans la case : les copies restent, lisibles sans réseau');
+
+    const navigateur = creerNavigateur();
+    const effacer = await connecterLea(navigateur);
+    await attendreQue('copie enregistrée', () => traces(effacer.localStorage).some(cle => cle.includes('_synced_')), effacer);
+    effacer.fenetre.getReadyDialogs.askConfirm = async () => ({ checked: true });
+    await effacer.app.seDeconnecterDepuisReglages();
+    await attendreQue('déconnectée', () => effacer.app.etat().utilisateur === null, effacer);
+    assert.deepEqual(traces(effacer.localStorage), []);
+    assert.equal(effacer.fenetre.appData.tripTitle, 'Mon séjour', 'plus rien à l’écran non plus');
+    assert.ok(effacer.base().documents['userTrips/fictif-lea'].data.programme.length, 'le séjour en ligne est intact');
+    const retour = await connecterLea(navigateur);
+    assert.equal(retour.messages.includes(MESSAGES.choix), false, 'à la reconnexion, tout revient sans question');
+});
+
+test('T103 — ouverture hors connexion : des avertissements, aucune erreur dans la console', async () => {
+    const onglet = await ouvrirOnglet(creerNavigateur(), { adresse: 'http://127.0.0.1:8010/?fictif-compte=lea', reglages: { latence: 0, horsLigne: true } });
+    await onglet.attendreMessage(MESSAGES.horsLigne);
+    assert.deepEqual(onglet.vraiesErreurs, []);
+});
+
+test('même navigateur : après Léa, Jules et Sami voient leurs vrais états, comme après une remise à zéro', async () => {
     const navigateur = creerNavigateur();
     const lea = await connecterLea(navigateur);
     lea.app.seDeconnecter();
@@ -440,8 +486,10 @@ test('même navigateur : après Léa, Jules est prévenu et Sami voit l’écran
     // Jules : son séjour partagé n'existe plus, le message est le même sur un appareil neuf ou non (T1, T35).
     await julesApresLea.attendreMessage('Ce séjour partagé n’existe plus.');
     const samiApresLea = await ouvrirOnglet(navigateur, { adresse: 'http://127.0.0.1:8010/?fictif-compte=sami' });
-    await samiApresLea.attendreMessage('Séjour en attente de données locales.');
-    assert.equal(samiApresLea.messages.includes('Compte prêt · séjour encore local.'), false);
+    // Sami, sans séjour : même accueil que sur un appareil neuf, jamais « Les données affichées appartiennent… » (T102).
+    await samiApresLea.attendreMessage('Compte prêt · séjour encore local.');
+    assert.equal(samiApresLea.messages.includes('Séjour en attente de données locales.'), false);
+    assert.equal(samiApresLea.fenetre.appData.tripTitle, 'Mon séjour', 'rien du séjour de Léa');
 
     // http://127.0.0.1:8010/__fictif/reinitialiser renvoie vers ?fictif-reset=1 : on repart d'un appareil neuf.
     const jules = await ouvrirOnglet(navigateur, { adresse: 'http://127.0.0.1:8010/?fictif-reset=1&fictif-compte=jules' });

@@ -27,15 +27,23 @@ function build() {
     const input = element('input', 'app-dialog-input', { id: 'app-dialog-input', type: 'text', autocomplete: 'off', enterkeyhint: 'done' });
     // role="alert" : l'erreur est lue dès qu'elle apparaît, même si le focus est déjà dans le champ.
     const error = element('p', 'app-dialog-error', { id: 'app-dialog-error', role: 'alert' });
+    // Case à cocher facultative d'une question (option checkbox), avec une aide.
+    const check = element('div', 'app-dialog-check');
+    const checkLabel = element('label', 'app-dialog-check-label', { for: 'app-dialog-checkbox' });
+    const checkbox = element('input', 'app-dialog-checkbox', { id: 'app-dialog-checkbox', type: 'checkbox' });
+    const checkText = element('span', '');
+    const checkHint = element('p', 'app-dialog-check-hint', { id: 'app-dialog-check-hint' });
+    checkLabel.append(checkbox, checkText);
+    check.append(checkLabel, checkHint);
     const buttons = element('div', 'modal-buttons app-dialog-buttons');
     const cancel = element('button', 'btn-modal cancel app-dialog-cancel', { type: 'button' });
     const confirm = element('button', 'btn-modal save app-dialog-confirm', { type: 'submit' });
     field.append(label, input, error);
     buttons.append(cancel, confirm);
-    form.append(title, message, field, buttons);
+    form.append(title, message, field, check, buttons);
     dialog.append(form);
     document.body.append(dialog);
-    parts = { dialog, form, title, message, field, label, input, error, cancel, confirm };
+    parts = { dialog, form, title, message, field, label, input, error, check, checkbox, checkText, checkHint, cancel, confirm };
     return parts;
 }
 
@@ -47,7 +55,7 @@ function supported() {
 // Navigateur sans <dialog> (très ancien) : on garde les fenêtres du navigateur plutôt que de bloquer l'appli.
 function nativeAnswer(kind, options) {
     const text = [options.title, options.message].filter(Boolean).join('\n\n');
-    if (kind === 'confirm') return window.confirm(text);
+    if (kind === 'confirm') return window.confirm(text) && (options.checkbox ? { checked: false } : true);
     if (kind === 'text') {
         const value = window.prompt(text || options.label || '', options.value || '');
         return value === null ? null : (value.trim() || null);
@@ -85,6 +93,14 @@ function show(request) {
     if (kind === 'text' && request.required !== false) p.input.setAttribute('aria-required', 'true');
     else p.input.removeAttribute('aria-required');
 
+    p.check.hidden = !request.checkbox;
+    p.checkbox.checked = false;
+    p.checkText.textContent = request.checkbox || '';
+    p.checkHint.textContent = request.checkboxHint || '';
+    p.checkHint.hidden = !request.checkboxHint;
+    if (request.checkboxHint) p.checkbox.setAttribute('aria-describedby', 'app-dialog-check-hint');
+    else p.checkbox.removeAttribute('aria-describedby');
+
     p.cancel.hidden = kind === 'message';
     p.cancel.style.display = kind === 'message' ? 'none' : '';
     p.cancel.textContent = request.cancelLabel || 'Annuler';
@@ -112,7 +128,7 @@ function show(request) {
     p.cancel.addEventListener('click', () => finish(cancelValue), { signal });
     p.form.addEventListener('submit', event => {
         event.preventDefault();
-        if (kind !== 'text') return finish(kind === 'confirm' ? true : undefined);
+        if (kind !== 'text') return finish(kind === 'confirm' ? (request.checkbox ? { checked: p.checkbox.checked } : true) : undefined);
         const value = p.input.value.trim();
         if (!value && request.required !== false) {
             p.input.setAttribute('aria-invalid', 'true');
@@ -169,7 +185,8 @@ function open(kind, options = {}) {
 }
 
 // Question oui / non. Résout true (confirmer) ou false (annuler, Échap, fond). Option dismissValue : valeur rendue
-// pour Échap et le fond seulement (par défaut false, comme « Annuler »).
+// pour Échap et le fond seulement (par défaut false, comme « Annuler »). Avec l'option checkbox (libellé d'une case, et
+// checkboxHint pour l'aide), « confirmer » résout { checked } au lieu de true.
 export function askConfirm(options) { return open('confirm', options); }
 // Question avec un champ texte. Résout le texte saisi, sans espaces autour, ou null (annuler).
 export function askText(options) { return open('text', options); }

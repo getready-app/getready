@@ -394,8 +394,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Réécrire les textes et les libellés des deux boutons (textes et HTML seulement).
 - **Preuve :** `captures/zone-partage-sync__s11-yanis-deux-versions-reglages-375.png` ; `captures/zone-partage-sync__s11-yanis-deux-versions-accueil-375.png` ; `captures/regroupement__v7-retour-reseau-reglages-375.png`.
 
-### [ ] T34 — Le message qui explique l'échec d'une invitation est effacé au bout de 0,6 s : personne ne le voit
+### [x] T34 — Le message qui explique l'échec d'une invitation est effacé au bout de 0,6 s : personne ne le voit
 
+- **Corrigé le 20/12/2026** (phase 2) : une fenêtre dit que le lien ne marche pas, propose de changer de compte ; le lien est oublié si la personne reste.
 - **Écran :** Lien d'invitation (?invite=…) : invitation expirée, pour une autre adresse, inconnue, refusée, ou « Pas maintenant » · **sorte :** Firebase (phase 2) · **phase :** 2 · **tailles :** 375x812, 1280x800
 - **Pour le voir :** ?fictif-reset=1, puis /?fictif-compte=sami&invite=invitation-fictive-expiree (pareil avec invitation-fictive-nora, invitation-inconnue, « Pas maintenant », ou la recette « Missing or insufficient permissions. » du LISEZMOI).
 - **Constaté :** Le message défile dans #cloud-sync-status, visible seulement dans Réglages, puis est écrasé. Sami arrive sur l'accueil sans aucune mention de l'invitation ; ?invite reste dans l'adresse et chaque rechargement refait l'essai. Revérifié : 126 ms « Ce lien d'invitation a expiré… », 757 ms « Vérification du séjour en ligne… », 914 ms « Compte prêt · séjour encore local. » ; accueil sans mention, aucune fenêtre. Reclassé en phase 2 : la correction change le déroulé de redeemPendingInvite (fenêtre, nettoyage de l'adresse), pas seulement un texte.
@@ -1135,8 +1136,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Passer un motif avec l'état (detail de getready:sync-status) et écrire les textes dans app.js ; le motif lui-même dépend de T36 (phase 2).
 - **Preuve :** `regroupement/v7-horsligne-recharge-375.png` (capture temporaire) ; `zone-partage-sync/s16-note-action-1280-clair.png` (capture temporaire) ; `zone-partage-sync/s11-yanis-refus-accueil-375.png` (capture temporaire).
 
-### [ ] T101 — Après « Sauvegarder ce séjour sur Firebase », « Mes séjours » dit encore « Aucun séjour enregistré pour ce compte »
+### [x] T101 — Après « Sauvegarder ce séjour sur Firebase », « Mes séjours » dit encore « Aucun séjour enregistré pour ce compte »
 
+- **Corrigé le 20/12/2026** (phase 2) : la liste des séjours est relue après le premier envoi.
 - **Écran :** Accueil > Mes séjours (compte neuf) · **sorte :** Firebase (phase 2) · **phase :** 2 · **tailles :** 375x812
 - **Pour le voir :** Créer nouveau.compte@exemple.test, Réglages > « Sauvegarder ce séjour sur Firebase », revenir à l'accueil.
 - **Constaté :** Statut « Séjour synchronisé avec Firebase. », mais la liste propose toujours « Créer mon premier séjour » jusqu'à une reconnexion.
@@ -1145,8 +1147,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Recharger les séjours après un envoi réussi. À confirmer à l'émulateur.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-connexion/s10-nouveau.mjs.
 
-### [ ] T102 — Après Léa ou Jules sur le même navigateur, Sami voit « Ce séjour est vide… » et les séjours de Léa restent stockés après sa déconnexion
+### [x] T102 — Après Léa ou Jules sur le même navigateur, Sami voit « Ce séjour est vide… » et les séjours de Léa restent stockés après sa déconnexion
 
+- **Corrigé le 20/12/2026** (phase 2) : la déconnexion propose d'effacer les séjours de l'appareil, sauf ceux pas encore enregistrés en ligne ; un compte sans séjour voit son vrai accueil.
 - **Écran :** Appareil partagé : un compte après un autre · **sorte :** Firebase (phase 2) · **phase :** 2 · **tailles :** 375x812
 - **Pour le voir :** Léa se connecte puis se déconnecte ; Sami se connecte dans le même onglet.
 - **Constaté :** « Séjour en attente de données locales. », « Ce séjour est vide… », « Les données affichées appartiennent à un autre séjour. » au lieu de « Créer mon premier séjour » ; voyage_data et getready_local_trip_data_fictif-lea_* restent après la déconnexion (comportement décrit dans le LISEZMOI).
@@ -1155,8 +1158,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Rattacher la copie locale au compte et la mettre de côté à la déconnexion. À confirmer à l'émulateur.
 - **Preuve :** Sorties de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-connexion/s8-actions.mjs et s9b-attente.mjs ; `zone-connexion/attente-vide-375-clair.png` (capture temporaire).
 
-### [ ] T103 — Erreur dans la console quand l'appli s'ouvre hors connexion (situation normale)
+### [x] T103 — Erreur dans la console quand l'appli s'ouvre hors connexion (situation normale)
 
+- **Corrigé le 20/12/2026** (phase 2) : avertissement au lieu d'une erreur quand le serveur est injoignable.
 - **Écran :** Ouverture ou rechargement hors connexion · **sorte :** Firebase (phase 2) · **phase :** 2 · **tailles :** 375x812
 - **Pour le voir :** getreadyFictif.horsLigne(true), puis recharger ou ouvrir /?fictif-compte=lea.
 - **Constaté :** Revérifié : console.error « Lecture du séjour propriétaire impossible : FirebaseError: Failed to get document because the client is offline. ».
@@ -1165,8 +1169,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** console.warn pour le code unavailable. À confirmer à l'émulateur (le cache du faux SDK diffère du vrai).
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v7-invitation-horsligne.mjs (« console après rechargement hors ligne »).
 
-### [ ] T104 — (déjà noté) Liste des membres vide jusqu'à « Actualiser »
+### [x] T104 — (déjà noté) Liste des membres vide jusqu'à « Actualiser »
 
+- **Corrigé le 20/12/2026** (phase 2) : les personnes se chargent seules après « Prendre la version en ligne ».
 - **Écran :** Réglages > Partager, après « Charger le séjour depuis le cloud » · **sorte :** Firebase (phase 2) · **phase :** 2 · **tailles :** 375x812
 - **Pour le voir :** Léa sur un navigateur neuf, « Charger le séjour depuis le cloud », puis Partager.
 - **Constaté :** Confirmé par deux testeurs : « La liste apparaîtra ici. » et 0 ligne ; après « Actualiser » : « 2 personnes ont accès à ce séjour. ».
@@ -1175,8 +1180,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Voir le défaut déjà noté. À confirmer à l'émulateur.
 - **Preuve :** Sorties de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-connexion/s6-lea.mjs et /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-partage-sync/s2-partager.mjs.
 
-### [ ] T105 — La liste des membres d'un autre séjour reste affichée, et « Retirer » répond « Accès au séjour retiré. » à tort
+### [x] T105 — La liste des membres d'un autre séjour reste affichée, et « Retirer » répond « Accès au séjour retiré. » à tort
 
+- **Corrigé le 20/12/2026** (phase 2) : liste vidée au changement de séjour et en cas d'échec ; la fiche est vérifiée avant d'annoncer un retrait.
 - **Écran :** Réglages > Partager, après une lecture des membres refusée · **sorte :** Firebase (phase 2) · **phase :** 2 · **tailles :** 375x812
 - **Pour le voir :** Léa sur Bretagne : refuser getDocs des membres de Montréal (fois: 1), ouvrir Montréal, « Retirer » Yanis.
 - **Constaté :** Sous Montréal, « Impossible de charger les membres… » mais Yanis reste listé ; « Retirer » annonce un retrait qui ne change rien.
@@ -1185,8 +1191,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Vider la liste au début et dans le catch ; vérifier la fiche avant d'annoncer le retrait. À confirmer à l'émulateur.
 - **Preuve :** `zone-partage-sync/s15-membres-perimes-montreal-375.png` (capture temporaire) ; sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-partage-sync/s15-perime.mjs.
 
-### [ ] T106 — Inviter une personne déjà membre crée un nouveau lien sans prévenir
+### [x] T106 — Inviter une personne déjà membre crée un nouveau lien sans prévenir
 
+- **Corrigé le 20/12/2026** (phase 2) : le message dit que la personne a déjà accès, sans créer de lien.
 - **Écran :** Réglages > Partager · **sorte :** Firebase (phase 2) · **phase :** 2 · **tailles :** 375x812
 - **Pour le voir :** Léa, Bretagne : inviter yanis@exemple.test, déjà dans la liste.
 - **Constaté :** « Invitation créée pour yanis@exemple.test. Envoie le lien en privé. » : un nouveau lien est créé.

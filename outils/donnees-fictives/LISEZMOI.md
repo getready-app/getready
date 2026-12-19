@@ -51,8 +51,7 @@ Mot de passe de test, le même pour tous les comptes : **`voyage-fictif-26`**
 | `jules@exemple.test` | Membre d'un séjour supprimé : l'accueil dit « Ce séjour n'existe plus » et propose d'en créer un |
 | `nora@exemple.test` | **Pas de compte** : crée-le, puis accepte son invitation |
 
-**Avant d'essayer Sami, remets la base à zéro** : http://127.0.0.1:8010/__fictif/reinitialiser.
-Pourquoi : `js/firebase-sync.js` ne montre son état que sur un appareil « neuf », où aucun séjour n'a encore été ouvert (sur cette adresse). Si Léa ou Yanis a déjà ouvert un séjour dans ce navigateur, Sami voit à la place « Séjour en attente de données locales. » et l'écran « Ce séjour est vide. Tu peux l'initialiser depuis Réglages… ». C'est aussi ce que verrait une vraie personne sur un appareil partagé.
+Sami et Jules voient leur vrai accueil même après un autre compte dans le même navigateur (T102). Pour repartir de zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 
 Adresses pour voir les messages d'erreur :
 
@@ -72,20 +71,11 @@ Adresses pour voir les messages d'erreur :
 | Lien | À ouvrir avec | Mode fictif | Site en ligne (vraies règles) |
 |---|---|---|---|
 | http://127.0.0.1:8010/?invite=invitation-fictive-valide | Sami | fenêtre « Rejoindre ce séjour ? » (Rejoindre ou « Pas maintenant ») | pareil |
-| http://127.0.0.1:8010/?invite=invitation-fictive-expiree | Sami | « Ce lien d'invitation a expiré… » | « Missing or insufficient permissions. » (refus des règles) |
-| http://127.0.0.1:8010/?invite=invitation-fictive-nora | Sami, puis Nora | avec Sami : « Connecte-toi avec l'adresse nora@exemple.test… » ; après création du compte Nora : acceptation | avec Sami : « Missing or insufficient permissions. » (refus des règles) ; avec Nora : acceptation |
-| http://127.0.0.1:8010/?invite=invitation-inconnue | n'importe qui | « Cette invitation n'existe plus ou le lien est invalide. » | « Missing or insufficient permissions. » (refus des règles) |
+| http://127.0.0.1:8010/?invite=invitation-fictive-expiree | Sami | fenêtre « Ce lien ne marche pas ici » | pareil |
+| http://127.0.0.1:8010/?invite=invitation-fictive-nora | Sami, puis Nora | avec Sami : « Ce lien ne marche pas ici » ; « Changer de compte », puis création du compte Nora : acceptation | pareil |
+| http://127.0.0.1:8010/?invite=invitation-inconnue | n'importe qui | fenêtre « Ce lien ne marche pas ici » | pareil |
 
-**Attention : pour ces trois invitations impossibles, le mode fictif ne montre PAS ce que voit un vrai utilisateur.** En ligne, `firestore.rules` refuse de lire une invitation expirée, destinée à une autre adresse ou qui n'existe pas. L'appli affiche alors tel quel le message anglais du SDK : « Missing or insufficient permissions. ». Les messages français existent dans le code, mais personne ne les voit en ligne. Le faux SDK ne simule aucune règle : il les montre quand même.
-
-**Défaut à traiter** (tour complet ou phase 2) : ce message technique en anglais, à remplacer par une phrase claire. Ne peaufine pas les trois messages français en pensant qu'ils sont visibles.
-
-Pour voir l'écran du site en ligne :
-
-1. remets la base à zéro (http://127.0.0.1:8010/__fictif/reinitialiser) : tu es déconnecté ;
-2. ouvre le lien **sans** `?fictif-compte`, par exemple http://127.0.0.1:8010/?invite=invitation-fictive-expiree (avec `?fictif-compte=sami`, la connexion se ferait au chargement, avant que tu puisses taper la commande) ;
-3. dans la console : `getreadyFictif.refuser({ chemin: 'tripInvites/*', operation: 'getDoc' })` ;
-4. connecte-toi avec `sami@exemple.test` : « Missing or insufficient permissions. », puis « Compte prêt · séjour encore local. ».
+En ligne, `firestore.rules` refuse de lire une invitation expirée, destinée à une autre adresse ou qui n'existe pas : l'appli ne sait pas laquelle des trois. Elle donne donc la même réponse dans les trois cas (T34, corrigé le 20/12/2026). Pour passer par ce refus en mode fictif : ouvre le lien déconnecté, tape `getreadyFictif.refuser({ chemin: 'tripInvites/*', operation: 'getDoc' })` dans la console, puis connecte-toi avec Sami.
 
 `invitation-fictive-yanis` et `invitation-fictive-lea` sont déjà utilisées : « Retirer » Yanis (connectée en Léa, séjour Bretagne, panneau Partager) invalide son lien.
 

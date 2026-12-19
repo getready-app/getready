@@ -166,7 +166,7 @@ function createAccountPanel() {
     document.getElementById('cloud-auth-back').addEventListener('click', () => setAuthMode('signin'));
     document.getElementById('cloud-auth-password-toggle').addEventListener('click', togglePasswordVisibility);
     document.getElementById('auth-gate-signout')?.addEventListener('click', () => authSdk?.signOut(auth));
-    panel.querySelector('#cloud-sign-out').addEventListener('click', () => authSdk?.signOut(auth));
+    panel.querySelector('#cloud-sign-out').addEventListener('click', () => { void signOutFromSettings(); });
     panel.querySelector('#cloud-upload-local').addEventListener('click', uploadLocalData);
     panel.querySelector('#cloud-load-remote').addEventListener('click', loadRemoteData);
     panel.querySelector('#cloud-trip-select').addEventListener('change', changeActiveTrip);
@@ -255,6 +255,15 @@ function resetShareToolsForTrip(tripKey) {
     if (result) result.hidden = true;
     setInviteStatus('');
     setShareStatus('cloud-members-feedback', '');
+    clearTripMembers('La liste apparaîtra ici.');
+}
+
+// Jamais la liste d'un autre séjour, ni une liste qu'on n'a pas pu relire : « Retirer » agirait au mauvais endroit (T105).
+function clearTripMembers(message) {
+    const list = document.getElementById('cloud-members-list');
+    const status = document.getElementById('cloud-members-status');
+    if (list) list.innerHTML = '';
+    if (status) status.textContent = message;
 }
 
 // state « offline » : rien à choisir ni à corriger, la modification attend le réseau. Même couleur que « pending ».
@@ -263,6 +272,12 @@ function setSyncStatus(message, state = '') {
     if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
         window.dispatchEvent(new CustomEvent('getready:sync-status', { detail: { state, message } }));
     }
+}
+
+// Être hors connexion est une situation normale : un avertissement dans la console, pas une erreur (T103).
+function logSyncProblem(label, error) {
+    const isOffline = error?.code === 'unavailable' || window.navigator?.onLine === false;
+    (isOffline ? console.warn : console.error)(label, error);
 }
 
 // Arrivée par un lien d'invitation : l'écran le dit, et avec quelle adresse entrer (T98).
@@ -422,28 +437,31 @@ function renderTripMembers(members, context) {
         : 'Aucun membre enregistré pour le moment.';
 }
 
+async function readTripMembers(context) {
+    const snapshot = await firestoreSdk.getDocs(tripMembersCollection(context.ownerUid, context.tripId));
+    const members = [];
+    snapshot.forEach(doc => {
+        const data = doc.data();
+        members.push({
+            uid: data.uid || doc.id,
+            ownerUid: data.ownerUid,
+            email: data.email || '',
+            role: data.role || 'editor'
+        });
+    });
+    return members;
+}
+
 async function loadTripMembers(context = activeSyncContext) {
     if (!context || context.userUid !== context.ownerUid || !isCurrentSyncContext(context)) return;
     const status = document.getElementById('cloud-members-status');
     if (status) status.textContent = 'Chargement des membres…';
     try {
-        const snapshot = await firestoreSdk.getDocs(tripMembersCollection(context.ownerUid, context.tripId));
-        if (!isCurrentSyncContext(context)) return;
-        const members = [];
-        snapshot.forEach(doc => {
-            const data = doc.data();
-            members.push({
-                uid: data.uid || doc.id,
-                ownerUid: data.ownerUid,
-                email: data.email || '',
-                role: data.role || 'editor'
-            });
-        });
-        renderTripMembers(members, context);
+        renderTripMembers(await readTripMembers(context), context);
     } catch (error) {
         if (!isCurrentSyncContext(context)) return;
-        if (status) status.textContent = 'Impossible de charger la liste des personnes. Vérifie ta connexion, puis actualise.';
-        console.error('Lecture des membres impossible :', error);
+        clearTripMembers('Impossible de charger la liste des personnes. Vérifie ta connexion, puis actualise.');
+        logSyncProblem('Lecture des membres impossible :', error);
     }
 }
 
@@ -453,6 +471,11 @@ async function loadTripMembers(context = activeSyncContext) {
 function askConfirmDialog(options) {
     const dialogs = window.getReadyDialogs;
     return dialogs?.askConfirm ? dialogs.askConfirm(options) : Promise.resolve(window.confirm(options.message));
+}
+
+function showMessageDialog(options) {
+    const dialogs = window.getReadyDialogs;
+    return dialogs?.showMessage ? dialogs.showMessage(options) : Promise.resolve(window.alert?.(options.message));
 }
 
 function askTextDialog(options) {
@@ -478,7 +501,15 @@ async function removeTripMember(memberUid, button = null) {
     try {
         const memberRef = tripMemberRef(context.ownerUid, context.tripId, memberUid);
         const memberSnapshot = await firestoreSdk.getDoc(memberRef);
-        const inviteId = memberSnapshot.exists() ? memberSnapshot.data()?.inviteId : '';
+        if (!memberSnapshot.exists()) {
+            // Retirée entre-temps, sur un autre appareil : on ne prétend pas l'avoir fait (T105).
+            if (!isCurrentSyncContext(context)) return;
+            setShareStatus('cloud-members-feedback', 'Cette personne n’avait déjà plus accès à ce séjour.');
+            await loadTripMembers(context);
+            if (isCurrentSyncContext(context)) moveFocusFrom(button, document.getElementById('cloud-members-list'));
+            return;
+        }
+        const inviteId = memberSnapshot.data()?.inviteId;
         if (inviteId) {
             await firestoreSdk.deleteDoc(firestoreSdk.doc(db, 'tripInvites', inviteId));
             inviteRevoked = true;
@@ -1226,24 +1257,120 @@ function persistRemoteChoice(choice) {
     });
 }
 
+// Résultat d'un lien d'invitation, montré dans une fenêtre une fois l'appli ouverte : dans la ligne d'état, il était
+// remplacé au bout d'une demi-seconde (T34). canSwitchAccount : le lien peut marcher avec une autre adresse.
+let inviteNotice = null;
+
+function forgetInviteLink() {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('invite');
+    window.history.replaceState({}, '', url);
+}
+
+async function showInviteNotice(notice, hasTrips) {
+    const message = `${notice.message}${hasTrips && notice.canSwitchAccount ? ' Si tu as déjà rejoint ce séjour, il est dans ta liste de séjours.' : ''}`;
+    if (!notice.canSwitchAccount) {
+        await showMessageDialog({ title: notice.title, message });
+        return;
+    }
+    const user = activeUser;
+    const switchAccount = await askConfirmDialog({ title: notice.title, message, confirmLabel: 'Changer de compte', cancelLabel: 'Rester ici' });
+    if (activeUser !== user) return;
+    // Le lien reste dans l'adresse pour l'autre compte. Sinon il est oublié : chaque rechargement refaisait l'essai.
+    if (switchAccount) await authSdk?.signOut(auth);
+    else forgetInviteLink();
+}
+
+// ---------- Déconnexion et appareil partagé (T102) ----------
+const SIGN_OUT_KEYS = ['getready_local_trip_data_', 'getready_local_trip_synced_', 'getready_pending_cloud_save_', 'getready_cloud_save_archive_'];
+
+// Séjours de ce compte gardés sur l'appareil. isSafe : la copie est exactement celle enregistrée en ligne et rien n'attend
+// d'être envoyé. suffix : fin des clés de ce séjour (organisateur, puis séjour).
+function tripCopiesOnDevice(user) {
+    const account = `${encodeURIComponent(user.uid)}_`;
+    const copies = new Map();
+    for (let i = 0; i < localStorage.length; i += 1) {
+        const key = localStorage.key(i);
+        const prefix = [SIGN_OUT_KEYS[0], SIGN_OUT_KEYS[2]].find(start => key?.startsWith(start + account));
+        if (!prefix) continue;
+        const suffix = key.slice(prefix.length + account.length);
+        let isSafe = false;
+        try {
+            const saved = JSON.parse(localStorage.getItem(key));
+            isSafe = prefix === SIGN_OUT_KEYS[0]
+                ? localStorage.getItem(SIGN_OUT_KEYS[1] + account + suffix) === textFingerprint(stableJson(saved))
+                : Boolean(saved?.disposition) && saved.disposition !== 'pending';
+        } catch { /* illisible : on la garde */ }
+        copies.set(suffix, (copies.get(suffix) ?? true) && isSafe);
+    }
+    return [...copies].map(([suffix, isSafe]) => ({ suffix, isSafe }));
+}
+
+function forgetTripsOnDevice(user, suffixes) {
+    const account = `${encodeURIComponent(user.uid)}_`;
+    const contextKeyOf = suffix => [user.uid, ...suffix.split('_').map(decodeURIComponent)].join(':');
+    const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i));
+    for (const suffix of suffixes) {
+        for (const key of keys) {
+            if (SIGN_OUT_KEYS.slice(0, 3).some(start => key === start + account + suffix)
+                || key.startsWith(`${SIGN_OUT_KEYS[3]}${account}${suffix}_`)) localStorage.removeItem(key);
+        }
+        const contextKey = contextKeyOf(suffix);
+        lastKnownServerJson.delete(contextKey);
+        remoteVersionChoices.delete(contextKey);
+        // Séjour affiché : sa copie générale et l'écran repartent de zéro, comme sur un appareil neuf.
+        if (localStorage.getItem('getready_local_data_context') === contextKey) {
+            for (const key of ['getready_local_data_context', 'voyage_data', 'voyage_japon_data', 'voyage_data_before_import']) localStorage.removeItem(key);
+            window.resetAppDataForSyncContext?.();
+            appDataContextKey = null;
+            appDataSyncContext = null;
+            placeholderOnScreen = false;
+        }
+    }
+}
+
+async function signOutFromSettings() {
+    const user = activeUser;
+    if (!user) return;
+    const copies = tripCopiesOnDevice(user);
+    const hasSafeCopy = copies.some(copy => copy.isSafe);
+    const answer = await askConfirmDialog({
+        title: 'Se déconnecter ?',
+        message: [
+            'Tes séjours restent en ligne : tu les retrouves à ta prochaine connexion.',
+            copies.some(copy => !copy.isSafe) ? 'Un séjour pas encore enregistré en ligne restera sur cet appareil, pour ne rien perdre.' : ''
+        ].filter(Boolean).join('\n'),
+        confirmLabel: 'Me déconnecter',
+        ...(hasSafeCopy ? {
+            checkbox: 'Effacer aussi mes séjours de cet appareil',
+            checkboxHint: 'À cocher sur un appareil partagé. Les photos et PDF joints, gardés seulement ici, ne sont pas effacés.'
+        } : {})
+    });
+    if (!answer || activeUser !== user) return;
+    await authSdk?.signOut(auth);
+    if (!answer.checked) return;
+    // Plus rien ne doit réécrire ces copies. L'état est relu : une modification a pu être faite pendant la question.
+    if (activeUser === user) invalidateActiveSyncContext();
+    forgetTripsOnDevice(user, tripCopiesOnDevice(user).filter(copy => copy.isSafe).map(copy => copy.suffix));
+}
+
 async function redeemPendingInvite(user) {
+    inviteNotice = null;
     const url = new URL(window.location.href);
     const token = url.searchParams.get('invite');
     if (!token) return null;
     if (!user.email) {
-        setStatus('Connecte-toi avec l’adresse e-mail invitée pour rejoindre ce séjour.', 'error');
+        inviteNotice = { title: 'Invitation pas acceptée', message: 'Connecte-toi avec l’adresse e-mail qui a reçu l’invitation.', canSwitchAccount: true };
         return null;
     }
     try {
         const inviteRef = firestoreSdk.doc(db, 'tripInvites', token);
         const inviteSnap = await firestoreSdk.getDoc(inviteRef);
-        if (!inviteSnap.exists()) throw new Error('Cette invitation n’existe plus ou le lien est invalide.');
-        const invite = inviteSnap.data();
-        if (invite.inviteeEmail !== user.email.toLowerCase()) {
-            throw new Error(`Connecte-toi avec l’adresse ${invite.inviteeEmail} pour accepter cette invitation.`);
-        }
-        if (invite.expiresAt?.toDate && invite.expiresAt.toDate().getTime() < Date.now()) {
-            throw new Error('Ce lien d’invitation a expiré. Demande-en un nouveau à la personne qui organise le séjour.');
+        const invite = inviteSnap.exists() ? inviteSnap.data() : null;
+        // Les règles refusent déjà de lire ces invitations (« permission-denied ») : même réponse dans les deux cas.
+        if (!invite || invite.inviteeEmail !== user.email.toLowerCase()
+            || (invite.expiresAt?.toDate && invite.expiresAt.toDate().getTime() < Date.now())) {
+            throw Object.assign(new Error('Invitation inutilisable avec ce compte'), { code: 'permission-denied' });
         }
         const tripId = invite.tripId || LEGACY_TRIP_ID;
         const memberRef = tripMemberRef(invite.ownerUid, tripId, user.uid);
@@ -1258,7 +1385,8 @@ async function redeemPendingInvite(user) {
             // Pendant la question, on a pu se déconnecter ou changer de compte : rien n'est écrit pour un autre compte.
             if (activeUser?.uid !== user.uid) return null;
             if (!accepted) {
-                setStatus('Invitation laissée de côté. Rouvre le même lien pour rejoindre ce séjour plus tard.', 'ready');
+                forgetInviteLink();
+                inviteNotice = { title: 'Invitation laissée de côté', message: 'Rouvre le même lien pour rejoindre ce séjour plus tard.' };
                 return null;
             }
             await firestoreSdk.setDoc(memberRef, {
@@ -1271,12 +1399,21 @@ async function redeemPendingInvite(user) {
                 joinedAt: firestoreSdk.serverTimestamp()
             });
         }
-        url.searchParams.delete('invite');
-        window.history.replaceState({}, '', url);
+        forgetInviteLink();
         setStatus('Invitation acceptée. Chargement du séjour partagé…', 'success');
         return { ownerUid: invite.ownerUid, tripId };
     } catch (error) {
-        setStatus(error.message || 'Impossible d’accepter cette invitation. Vérifie que tu es connecté·e avec la bonne adresse.', 'error');
+        const isRefused = error?.code === 'permission-denied';
+        if (!isRefused) logSyncProblem('Lecture de l’invitation impossible :', error);
+        inviteNotice = isRefused ? {
+            title: 'Ce lien ne marche pas ici',
+            message: `L’invitation a expiré, ou elle est pour une autre adresse que ${user.email}. Demande un nouveau lien à la personne qui organise le séjour, ou change de compte.`,
+            canSwitchAccount: true
+        } : {
+            // Le lien reste dans l'adresse : recharger la page suffit pour réessayer.
+            title: 'Invitation pas encore vérifiée',
+            message: 'La connexion n’a pas permis de vérifier ton invitation. Recharge la page quand le réseau est revenu.'
+        };
         return null;
     }
 }
@@ -1301,7 +1438,7 @@ async function loadMemberships(user) {
         });
     } catch (error) {
         complete = false;
-        console.error('Lecture des séjours associés impossible :', error);
+        logSyncProblem('Lecture des séjours associés impossible :', error);
     }
 
     // Le document racine reste le séjour historique (legacy) du compte.
@@ -1318,7 +1455,7 @@ async function loadMemberships(user) {
         }
     } catch (error) {
         complete = false;
-        console.error('Lecture du séjour propriétaire impossible :', error);
+        logSyncProblem('Lecture du séjour propriétaire impossible :', error);
     }
 
     // Les séjours personnels récents vivent dans la sous-collection trips.
@@ -1330,7 +1467,7 @@ async function loadMemberships(user) {
         });
     } catch (error) {
         complete = false;
-        console.error('Lecture des séjours personnels impossible :', error);
+        logSyncProblem('Lecture des séjours personnels impossible :', error);
     }
 
     tripsByKey.set(`${user.uid}:${LEGACY_TRIP_ID}`, tripsByKey.get(`${user.uid}:${LEGACY_TRIP_ID}`) || { ownerUid: user.uid, tripId: LEGACY_TRIP_ID, title: 'Mon séjour', fallback: true });
@@ -1415,6 +1552,11 @@ async function handleUserState(user) {
     startTripSync(user, activeOwnerUid, activeTripId);
     // Unlock editing only after an explicit account/trip context exists.
     setAuthGate('open');
+    if (inviteNotice) {
+        const notice = inviteNotice;
+        inviteNotice = null;
+        void showInviteNotice(notice, trips.length > 0);
+    }
 }
 
 async function changeActiveTrip(event) {
@@ -1589,12 +1731,20 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             if (lastSnapshotMissing && !firstSnapshot) return;
             lastSnapshotMissing = true;
             pendingCloudData = null;
-            const isDataForTrip = appDataContextKey === context.key;
+            let isDataForTrip = appDataContextKey === context.key;
             if (ownerUid !== user.uid) {
                 showMissingSharedTrip(context, isDataForTrip);
                 if (firstSnapshot) forceCloudLoadForOwner = null;
                 firstSnapshot = false;
                 return;
+            }
+            // Compte sans séjour, après un autre compte sur le même appareil : l'écran vide est le sien, comme sur un
+            // appareil neuf. Avant, il lisait « Ce séjour est vide… » et « Les données appartiennent à un autre séjour » (T102).
+            if (!isDataForTrip && tripId === LEGACY_TRIP_ID && isUntouchedLocalTrip(window.appData)) {
+                appDataContextKey = context.key;
+                appDataSyncContext = context;
+                placeholderOnScreen = false;
+                isDataForTrip = true;
             }
             setTripScreenState(isDataForTrip ? null : 'empty');
             showSyncChoice(isDataForTrip
@@ -1796,7 +1946,11 @@ function showMissingSharedTrip(context, isDataForTrip) {
     missingSharedTrip = { ownerUid: context.ownerUid, tripId: context.tripId };
     const hasLocalCopy = isDataForTrip && !isUntouchedLocalTrip(window.appData);
     if (hasLocalCopy) {
-        try { localStorage.setItem(localTripDataStorageKey(context), JSON.stringify(window.appData)); } catch (error) {
+        // Cette copie est peut-être la dernière : sans empreinte, une déconnexion ne l'effacera pas (T102).
+        try {
+            localStorage.setItem(localTripDataStorageKey(context), JSON.stringify(window.appData));
+            localStorage.removeItem(syncedCopyStorageKey(context));
+        } catch (error) {
             console.warn('Impossible de conserver une copie locale associée au séjour :', error);
         }
     }
@@ -1977,6 +2131,14 @@ async function uploadLocalData() {
             }
             if (isCurrentSyncContext(context)) loadTripMembers(context);
         }
+        // Premier envoi : « Mes séjours » doit le montrer tout de suite, sans reconnexion (T101).
+        const isListed = dashboardAccessibleTrips.some(trip => trip.ownerUid === context.ownerUid && (trip.tripId || LEGACY_TRIP_ID) === context.tripId);
+        if (!isListed && isCurrentSyncContext(context)) {
+            const { trips, complete } = await loadMemberships(activeUser);
+            if (!isCurrentSyncContext(context)) return;
+            renderTripSelect(trips, context.ownerUid, context.tripId);
+            publishDashboardTrips(trips, context.ownerUid, context.tripId, complete);
+        }
     } catch (error) {
         // Refus définitif : la version envoyée ne repartira pas toute seule (même après un aller-retour, D1).
         const queued = pendingCloudSaves.get(context.key);
@@ -2031,6 +2193,7 @@ function loadRemoteData() {
         : 'Version en ligne chargée sur cet appareil.', choice.needsPersistence ? 'pending' : 'success');
     if (choice.needsPersistence) persistRemoteChoice(choice);
     else markLocalCopySynced(context);
+    if (context.userUid === context.ownerUid) loadTripMembers(context); // T104
 }
 
 async function createInvite() {
@@ -2039,10 +2202,18 @@ async function createInvite() {
     if (!emailInput?.checkValidity() || !email) return setInviteStatus('Saisis une adresse e-mail valide pour l’invitation.', 'error', true);
     if (email === activeUser?.email?.toLowerCase()) return setInviteStatus('Tu es déjà membre de ton séjour.', 'error', true);
     const button = document.getElementById('cloud-create-invite');
-    const tripKey = activeSyncContext?.key;
+    const context = activeSyncContext;
+    const tripKey = context?.key;
     setInviteStatus('');
     if (button) button.disabled = true;
     try {
+        // Personne déjà membre : pas de lien inutile (T106). Liste illisible : on ne bloque pas l'invitation.
+        const members = await readTripMembers(context).catch(() => []);
+        if (activeSyncContext?.key !== tripKey) return;
+        if (members.some(member => member.email.toLowerCase() === email)) {
+            setInviteStatus(`${email} a déjà accès à ce séjour.`, 'error', true);
+            return;
+        }
         const token = crypto.randomUUID();
         const inviteRef = firestoreSdk.doc(db, 'tripInvites', token);
         await firestoreSdk.setDoc(inviteRef, {

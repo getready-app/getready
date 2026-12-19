@@ -20,7 +20,7 @@ const code = [
     slice('async function copyInviteLink(', '\n}\n') + '\n}'
 ].join('\n');
 
-function setup({ email = '', fail = null, clipboard = true, onWrite = () => {} } = {}) {
+function setup({ email = '', fail = null, clipboard = true, onWrite = () => {}, members = [], memberExists = true } = {}) {
     const body = { id: 'body' };
     const doc = { body, activeElement: body };
     const shown = [], writes = [], timers = [];
@@ -47,11 +47,11 @@ function setup({ email = '', fail = null, clipboard = true, onWrite = () => {} }
         crypto: { randomUUID: () => 'jeton' }, console: { error() {} }, setTimeout(callback) { timers.push(callback); },
         navigator: { clipboard: { async writeText() { if (!clipboard) throw new Error('refusé'); } } },
         db: {}, activeUser: { uid: 'lea', email: 'lea@exemple.test' }, activeOwnerUid: 'lea', activeTripId: 'bretagne', activeSyncContext: trip,
-        isCurrentSyncContext: () => true, askConfirmDialog: async () => true, async loadTripMembers() {}, tripMemberRef: () => 'fiche',
+        isCurrentSyncContext: () => true, askConfirmDialog: async () => true, async readTripMembers() { if (!members) throw new Error('hors connexion'); return members; }, async loadTripMembers() {}, tripMemberRef: () => 'fiche',
         firestoreSdk: {
             doc: (_db, ...path) => path.join('/'), serverTimestamp: () => 0, Timestamp: { fromDate: date => date },
             setDoc: ref => write('set', ref), deleteDoc: ref => write('delete', ref),
-            getDoc: async () => ({ exists: () => true, data: () => ({ inviteId: 'ancien' }) })
+            getDoc: async () => ({ exists: () => memberExists, data: () => ({ inviteId: 'ancien' }) })
         }
     });
     vm.runInContext(code, context);
@@ -123,4 +123,21 @@ test('retirer une personne : message sous la liste, focus sur la liste ; en cas 
     await refused.click('remove-button', `removeTripMember('yanis', button)`);
     assert.equal(refused.get('cloud-members-feedback').textContent, 'Tu n’as pas l’autorisation de retirer cette personne.');
     assert.deepEqual([refused.get('cloud-members-feedback').dataset.state, refused.focused()], ['error', 'remove-button']);
+});
+
+test('T106 — personne déjà membre : pas de nouveau lien, le message le dit ; liste illisible : l’invitation reste possible', async () => {
+    const app = setup({ email: 'Yanis@exemple.test', members: [{ uid: 'lea', email: 'lea@exemple.test' }, { uid: 'ancien', email: '' }, { uid: 'yanis', email: 'yanis@exemple.test' }] });
+    await app.click('cloud-create-invite', 'createInvite()');
+    assert.equal(app.get('cloud-invite-status').textContent, 'yanis@exemple.test a déjà accès à ce séjour.');
+    assert.deepEqual([app.writes, app.focused(), app.get('cloud-create-invite').disabled], [[], 'cloud-invite-email', false]);
+    const unreadable = setup({ email: 'yanis@exemple.test', members: null });
+    await unreadable.click('cloud-create-invite', 'createInvite()');
+    assert.equal(unreadable.writes.length, 1);
+});
+
+test('T105 — personne déjà retirée ailleurs : on ne prétend pas l’avoir fait, rien n’est supprimé', async () => {
+    const app = setup({ memberExists: false });
+    await app.click('remove-button', `removeTripMember('yanis', button)`);
+    assert.equal(app.get('cloud-members-feedback').textContent, 'Cette personne n’avait déjà plus accès à ce séjour.');
+    assert.deepEqual([app.writes, app.focused()], [[], 'cloud-members-list']);
 });

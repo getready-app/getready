@@ -21,6 +21,8 @@ globalThis.__syncTestHooks = {
     async loadMembers() { return loadTripMembers(); },
     async createTrip() { return createPersonalTrip(); },
     async removeMember(uid) { return removeTripMember(uid); },
+    tripCopiesOnDevice(user) { return tripCopiesOnDevice(user); },
+    forgetTripsOnDevice(user, suffixes) { return forgetTripsOnDevice(user, suffixes); },
     // metadata imite snapshot.metadata du vrai SDK : hasPendingWrites vaut true pour l'écho local d'une
     // écriture pas encore confirmée par le serveur (vérifié dans tests/emulator/firestore-sdk-echo.test.mjs).
     // data() ne renvoie que { data }, le seul champ que lit le code testé : updatedAt, tripTitle et ownerUid
@@ -89,7 +91,9 @@ globalThis.__syncTestHooks = {
     const fakeLocalStorage = {
         getItem(key) { return storage.has(key) ? storage.get(key) : null; },
         setItem(key, value) { storage.set(String(key), String(value)); },
-        removeItem(key) { storage.delete(String(key)); }
+        removeItem(key) { storage.delete(String(key)); },
+        key(index) { return [...storage.keys()][index] ?? null; },
+        get length() { return storage.size; }
     };
     const firestoreSdk = {
         doc(_db, ...path) { return { path: path.join('/') }; },
@@ -172,7 +176,8 @@ globalThis.__syncTestHooks = {
             memberDocs.set(collectionPath, (memberDocs.get(collectionPath) || []).filter(entry => entry.id !== ref.path.split('/').at(-1)));
         },
         async getDoc(ref) {
-            const saved = cloudDocuments.get(ref.path);
+            const parent = ref.path.split('/').slice(0, -1).join('/');
+            const saved = cloudDocuments.get(ref.path) || (memberDocs.get(parent) || []).find(entry => entry.id === ref.path.split('/').at(-1))?.data;
             return { exists: () => !!saved, data: () => saved || {} };
         },
         async getDocFromServer(ref) {
@@ -3009,5 +3014,83 @@ test('T37 — plus assez de place pour garder le point de départ : la modificat
     editLikeApp(h, changed(trip => { trip.checklist[0].checked = true; }));
     assert.equal(pendingJournal(h).data.checklist[0].checked, true);
     assert.equal(pendingJournal(h).disposition, 'pending');
+});
+
+// ——— Derniers défauts de la phase 2 : membres (T104, T105), appareil partagé (T102), premier envoi (T101) ———
+const PEOPLE = () => [
+    { id: 'user-a', data: { uid: 'user-a', ownerUid: 'user-a', role: 'owner', email: 'a@example.test' } },
+    { id: 'member-b', data: { uid: 'member-b', ownerUid: 'user-a', role: 'editor', email: 'ami@example.test' } }
+];
+
+test('T104 — après « Prendre la version en ligne », la liste des personnes se charge seule', async () => {
+    const h = await makeHarness({ memberDocs: new Map([['userTrips/user-a/members', PEOPLE()]]) });
+    h.window.appData = { tripTitle: 'Copie de cet appareil' };
+    await h.__syncTestHooks.handleUserState(USER_A);
+    h.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Version en ligne' }, true, true, 'legacy', FROM_SERVER);
+    assert.ok(h.__syncTestHooks.getState().pendingCloudData);
+    h.__syncTestHooks.loadRemoteData();
+    await flushMicrotasks();
+    assert.equal(h.__memberStatus.textContent, '2 personnes ont accès à ce séjour.');
+});
+
+test('T105 — autre séjour ou lecture impossible : la liste précédente disparaît', async () => {
+    const h = await makeHarness({ memberDocs: new Map([['userTrips/user-a/members', PEOPLE()]]) });
+    await connectAndReady(h, USER_A);
+    await h.__syncTestHooks.loadMembers();
+    assert.match(h.__memberList.innerHTML, /ami@example/);
+    await h.__syncTestHooks.changeActiveTrip('user-a', 'trip-b');
+    assert.equal(h.__memberList.innerHTML, '', 'vidée dès l’ouverture de l’autre séjour');
+
+    await h.__syncTestHooks.changeActiveTrip('user-a');
+    h.__syncTestHooks.emitSnapshot('user-a', h.window.appData, true, false, 'legacy', FROM_SERVER);
+    await h.__syncTestHooks.loadMembers();
+    h.__fakeFirestore.getDocs = async () => { throw permissionDenied(); };
+    await h.__syncTestHooks.loadMembers();
+    assert.equal(h.__memberList.innerHTML, '');
+    assert.match(h.__memberStatus.textContent, /Impossible de charger/);
+});
+
+test('T101 — premier envoi d’un séjour : il entre tout de suite dans « Mes séjours »', async () => {
+    const h = await makeHarness();
+    h.window.appData = { tripTitle: 'Mon premier voyage' };
+    await h.__syncTestHooks.handleUserState(USER_A);
+    h.__syncTestHooks.emitSnapshot('user-a', null, false, false, 'legacy', FROM_SERVER);
+    assert.equal(h.__syncTestHooks.publishedDashboardTrips().trips.length, 0);
+    await h.__syncTestHooks.uploadLocalData();
+    const published = h.__syncTestHooks.publishedDashboardTrips();
+    assert.deepEqual(plain(published.trips.map(trip => [trip.title, trip.ownerUid])), [['Mon premier voyage', 'user-a']]);
+    assert.deepEqual([published.selected.ownerUid, published.selected.tripId], ['user-a', 'legacy']);
+});
+
+test('T102 — effacer les séjours de l’appareil : seulement les copies enregistrées en ligne, et seulement celles du compte', async () => {
+    const h = await makeHarness();
+    h.window.appData = { tripTitle: 'Séjour principal' };
+    await connectAndReady(h, USER_A);
+    await h.__syncTestHooks.runTimer(editLikeApp(h, { tripTitle: 'Séjour principal', notes: 'enregistré' }));
+    await h.__syncTestHooks.changeActiveTrip('owner-b', 'trip_b');
+    h.__syncTestHooks.emitSnapshot('owner-b', { tripTitle: 'Séjour de B' }, true, true, 'trip_b', FROM_SERVER);
+    h.__syncTestHooks.setServerReachable(false);
+    await h.__syncTestHooks.runTimer(editLikeApp(h, { tripTitle: 'Séjour de B', notes: 'pas encore parti' }));
+    const others = { 'getready_local_trip_data_user-z_user-z': '{"tripTitle":"Autre compte"}', getready_appearance: '{}', 'getready_local_trip_data_user-a_ancien': '{"tripTitle":"Copie de l’ancien site"}' };
+    for (const [key, value] of Object.entries(others)) h.__localStorageMap.set(key, value);
+
+    const copies = plain(h.__syncTestHooks.tripCopiesOnDevice(USER_A)).sort((a, b) => a.suffix.localeCompare(b.suffix));
+    assert.deepEqual(copies, [{ suffix: 'ancien', isSafe: false }, { suffix: 'owner-b_trip_b', isSafe: false }, { suffix: 'user-a', isSafe: true }]);
+    h.__syncTestHooks.forgetTripsOnDevice(USER_A, ['user-a']);
+    assert.equal([...h.__localStorageMap.keys()].some(key => /_user-a_user-a(_|$)/.test(key)), false, 'plus rien du séjour principal');
+    assert.match(h.__localStorageMap.get('getready_pending_cloud_save_user-a_owner-b_trip_b'), /pas encore parti/, 'la modification pas encore partie est gardée');
+    assert.match(h.__localStorageMap.get('voyage_data'), /pas encore parti/, 'le séjour affiché n’est pas celui qu’on efface');
+    for (const [key, value] of Object.entries(others)) assert.equal(h.__localStorageMap.get(key), value);
+});
+
+test('T102 — copie d’un séjour partagé supprimé en ligne : jamais considérée comme effaçable', async () => {
+    const h = await makeHarness();
+    await connectAndReady(h, USER_A);
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    h.__syncTestHooks.emitSnapshot('owner-b', { tripTitle: 'Séjour B' }, true, true, 'legacy', FROM_SERVER);
+    const ofB = () => plain(h.__syncTestHooks.tripCopiesOnDevice(USER_A)).find(copy => copy.suffix === 'owner-b').isSafe;
+    assert.equal(ofB(), true);
+    h.__syncTestHooks.emitSnapshot('owner-b', null, false, false, 'legacy', FROM_SERVER);
+    assert.equal(ofB(), false, 'c’est peut-être la dernière copie');
 });
 

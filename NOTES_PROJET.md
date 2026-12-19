@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 19/12/2026 (C1, T36, T37, T38).
+> Dernière mise à jour : 20/12/2026 (T34, T101 à T106).
 
 ---
 
@@ -107,10 +107,11 @@
 - **Règles d'accès (E6, M12)** (19/12) : corrigées dans `firestore.rules` et testées, **pas encore publiées**. `tripInvites` : absence de `tripId` = séjour principal. Émulateur 86 sur 86.
 - **Guide de publication des règles** (19/12) : `docs/PUBLIER-LES-REGLES.md`, **en attente de Mohamed**. Nouvelles règles compatibles avec le code du site en ligne. Émulateur 89 sur 89.
 - **Modifications à plusieurs et hors connexion (C1, T36 à T38)** (19/12) : transaction et fusion dans `js/firebase-sync.js`, sans champ ajouté. **Toute nouvelle liste du séjour s'ajoute à `TRIP_LISTS`**, avec un `id` par élément ; sinon elle compte pour un seul bloc et la question revient plus souvent (jamais de perte). Émulateur 94 sur 94.
+- **Invitations, membres et déconnexion (T34, T101 à T106)** (20/12) : `inviteNotice` et `signOutFromSettings` dans `js/firebase-sync.js` ; option `checkbox` de `askConfirm`. Toute nouvelle clé `localStorage` liée à un séjour et à un compte s'ajoute à `SIGN_OUT_KEYS`. **Tous les défauts du tour complet sont réglés.**
 
 ### En cours
 
-- **Corriger les défauts du tour complet** (étape 6) : liste à cocher dans `docs/phase-1/tour-complet.md` (106 défauts : 1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2). 114 défauts depuis le 18/12 (T107 à T114 vus pendant les corrections). **Faits : T2 à T33, T39 à T100, T107 à T114.** Plus rien en phase 1 (T47 clos par décision : le Fuji reste, photo au choix). Le reste de la liste est en phase 2 : T34, T101 à T106 (T1, T35 à T38 faits le 19/12).
+- **Corriger les défauts du tour complet** (étape 6) : liste à cocher dans `docs/phase-1/tour-complet.md` (106 défauts : 1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2). 114 défauts depuis le 18/12 (T107 à T114 vus pendant les corrections). **Faits : T2 à T33, T39 à T100, T107 à T114.** Plus rien en phase 1 (T47 clos par décision : le Fuji reste, photo au choix). Le reste de la liste est en phase 2 : plus rien : T1 et T34 à T38 (19 et 20/12), T101 à T106 (20/12) sont faits.
 
 ### À faire — phase 1 (dans l'ordre)
 
@@ -150,7 +151,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** `css/app.css` importe les autres CSS sans `?v=`. Après une modification du CSS, le navigateur peut garder l'ancienne version, même après avoir vidé le service worker. Pour vérifier, ouvrir l'autre adresse (http://127.0.0.1:8000 au lieu de http://localhost:8000) ou un autre port.
-- Tests : `npm test` (695 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (706 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -313,6 +314,7 @@
 - **19/12/2026 (E6, M12)** — règles d'accès : une invitation n'ouvre plus que son séjour ; 680 tests.
 - **19/12/2026 (guide de publication des règles)** — guide pour publier les règles d'accès, essayé avec le code du site en ligne ; 680 tests.
 - **19/12/2026 (C1, T36, T37, T38)** — modifications à plusieurs et hors connexion : réunies, plus jamais effacées en silence ; 695 tests.
+- **20/12/2026 (T34, T101 à T106)** — les 7 derniers défauts du tour complet : invitations, membres, appareil partagé ; 706 tests.
 
 ## 9. En attente de Mohamed
 

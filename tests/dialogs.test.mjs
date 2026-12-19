@@ -192,6 +192,24 @@ test('question avec champ : focus dans le champ, champ vide refusé avec un mess
     assert.equal(await cancelled, null);
 });
 
+test('case à cocher facultative : « Confirmer » dit si elle est cochée ; absente et décochée à la question suivante (T102)', async () => {
+    const d = loadDialogs();
+    const box = () => d.dom.document.created.find(element => element.className === 'app-dialog-checkbox');
+    const first = d.api.askConfirm({ title: 'Se déconnecter ?', checkbox: 'Effacer aussi', checkboxHint: 'Aide' });
+    assert.deepEqual([d.part('app-dialog-check').hidden, box().checked, box().getAttribute('aria-describedby')], [false, false, 'app-dialog-check-hint']);
+    box().checked = true;
+    d.part('app-dialog-card').dispatch('submit');
+    assert.equal((await first).checked, true);
+    const second = d.api.askConfirm({ title: 'Se déconnecter ?', checkbox: 'Effacer aussi' });
+    assert.equal(box().checked, false, 'jamais cochée d’avance');
+    d.part('app-dialog-cancel').dispatch('click');
+    assert.equal(await second, false);
+    const third = d.api.askConfirm({ title: 'Autre question' });
+    assert.equal(d.part('app-dialog-check').hidden, true);
+    d.part('app-dialog-card').dispatch('submit');
+    assert.equal(await third, true);
+});
+
 test('simple message : un seul bouton « Compris »', async () => {
     const d = loadDialogs();
     const done = d.api.showMessage({ title: 'Date déjà utilisée', message: 'Cette date existe déjà pour cette destination.' });
