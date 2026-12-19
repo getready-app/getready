@@ -36,9 +36,10 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Règles : **1re publication par Mohamed** (répare E5) ; `firestore.indexes.json`
 - [x] C1, T36, T37, T38 (19/12) : transaction, fusion des changements, reprise hors connexion ; sans champ `revision`
 - [x] T34, T101 à T106 (20/12) : invitations, membres, appareil partagé, déconnexion
-- [ ] Identifiants en double possibles (F5, `Date.now()`)
-- [ ] E2, hors connexion complet, indicateur de synchronisation, écran « état du service » (lot 1f)
-- [ ] E7 pour un séjour partagé (message et sauvegarde avant de remplacer la version en ligne)
+- [x] Identifiants en double (F5, 20/12) : `newItemId()`
+- [x] E2 (20/12) : appli ouverte avec les données de l'appareil si le service ne répond pas
+- [ ] SDK Firebase hébergé avec le site, indicateur de synchronisation, écran « état du service » (lot 1f)
+- [x] E7 pour un séjour partagé (20/12) : la version qui n'est pas choisie est gardée
 - [ ] Lot 1c (dates ISO et migration ; à valider : tout en phase 2, ou partie locale en phase 1) ; M14 dans les autres navigateurs
 - [ ] Lot 2 côté sécurité : M3, M2 (**2e publication des règles** quand la version qui envoie l'e-mail de vérification est en ligne), RGPD ; Worker de vols (M4, M5) ; clé Firebase restreinte ; SDK par npm ; CSP
 - [ ] Avant publication : versionner les `@import` de `css/app.css` et les imports de modules (sinon l'ancien service worker sert l'ancien CSS à la première visite) ; ~~message « Invitation laissée de côté » effacé aussitôt~~ (T34, 20/12)
@@ -100,10 +101,10 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Contre-relecture de la correction (06/12/2026) : D1 (choix non tranché réglé tout seul), D2 (saisie sur l'écran vide d'un séjour en chargement), D3 (faux choix au retour sur un séjour modifié par un autre membre) et 5 constats (ordre des clés, saisie sur place d'`app.js`, envoi confirmé sur un autre séjour, hors connexion) corrigés ; scénarios dans `tests/emulator/sync-scenarios.test.mjs` ; cache « eager » testé (`npm run test:emulator:eager`)
 - [x] (19/12, sans champ `revision`) C1 (atténuation) : transaction + champ `revision`, pas d'écrasement silencieux — accord de Mohamed (champ ajouté dans Firestore) ; avant : test de contrat `runTransaction` (pas d'écho local, échec hors ligne) et `runTransaction` dans la simulation
 - [ ] E6 : une invitation n'ouvre que le séjour visé, en s'appuyant sur le chemin (séjour historique = invitation `legacy` ou sans `tripId`), jamais sur le `tripId` écrit dans la fiche ; M12 (trouvé par la relecture) : supprimer une invitation absente doit réussir (règle `resource == null || …`), sinon « Retirer » échoue — accord de Mohamed (règles). **Fini quand** `npm run test:emulator` donne `fail 0` sans `EXPECTED FAILURE` restant ; ensuite repérer dans la console les fiches `members` déjà créées grâce à E6 ; règles publiées par Mohamed
-- [ ] E7, partie locale (**phase 1**) : sauvegarde automatique avant import JSON
-- [ ] E7, séjour partagé (**phase 2**) : message clair et sauvegarde avant de remplacer la version en ligne
+- [x] E7, partie locale (**phase 1**, 19/12) : sauvegarde automatique avant import JSON
+- [x] E7, séjour partagé (**phase 2**, 20/12) : message clair et sauvegarde avant de remplacer la version en ligne
 - [x] E1 (06/12/2026) : Font Awesome Free 6.4.0 hébergé dans `vendor/` (fichiers vérifiés identiques au paquet officiel) et précaché ; testé serveur coupé : page, script et icônes servis par le service worker. Au passage : `js/app.js?v=…` précaché sous sa vraie adresse (M6), et plus aucune feuille ni script d'une autre origine dans `index.html` (F2 pour Font Awesome)
-- [ ] E2 : appli ouverte avec les données du navigateur si Firebase ne charge pas
+- [x] E2 (20/12) : appli ouverte avec les données du navigateur si Firebase ne charge pas
 - [ ] Aucune régression : `npm test` (248 tests au 06/12) et `npm run test:emulator` + `:eager` (70 tests chacun) sans échec ni « échec attendu » restant + vérification navigateur
 
 ## Lot 1 — Fondations · 1d et 1e en phase 1 (1e en cours), voir chaque sous-lot

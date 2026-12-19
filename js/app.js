@@ -712,6 +712,15 @@ function createEmptyTripData() {
 }
 if (typeof window !== 'undefined') window.createEmptyTripData = createEmptyTripData;
 
+// Identifiant d'un nouvel élément : l'heure en millisecondes ne suffit pas, deux personnes (ou deux ajouts à la suite)
+// pouvaient recevoir le même (F5). On ajoute trois chiffres au hasard, et il augmente toujours sur cet appareil. Il reste
+// un nombre exact (moins de 2^53) : les anciens identifiants, plus petits, restent valables.
+let lastItemId = 0;
+function newItemId() {
+    lastItemId = Math.max(lastItemId + 1, Date.now() * 1000 + Math.floor(Math.random() * 1000));
+    return lastItemId;
+}
+
 function createInitialTripData(isDemoPreview, savedData, demoSeed = japanDemoData) {
     if (savedData) {
         const parsed = JSON.parse(savedData);
@@ -824,7 +833,7 @@ function migrateLegacyProgramme() {
             group.lastDate = prog.date;
             if (!group.jours.includes(prog.date)) group.jours.push(prog.date);
             (prog.activites || []).forEach(act => {
-                group.activites.push({ id: act.id || (Date.now() + Math.floor(Math.random() * 1000)), date: prog.date, heure: act.heure, texte: act.texte, lien: act.lien || '' });
+                group.activites.push({ id: act.id || newItemId(), date: prog.date, heure: act.heure, texte: act.texte, lien: act.lien || '' });
             });
         });
 
@@ -1478,10 +1487,23 @@ function replaceShownTrip(data) {
     refreshAllUI();
 }
 
-// Version d'avant l'import (partie locale de E7) : une seule, gardée sur cet appareil, rattachée à son séjour.
-function beforeImportKey() {
-    return `${STORAGE_KEY}_before_import`;
+// Version d'avant (E7) : celle que remplace un import, ou celle qui n'est pas choisie entre deux versions d'un séjour. Une
+// par séjour, gardée sur cet appareil. L'ancienne clé, sans séjour, est encore lue.
+function beforeImportKey(mark = currentTripMark()) {
+    return `${STORAGE_KEY}_before_import${mark ? `:${mark}` : ''}`;
 }
+
+// Appelée par js/firebase-sync.js avant de remplacer une version. false : plus de place sur l'appareil.
+function keepReplacedTrip(mark, data) {
+    try {
+        localStorage.setItem(beforeImportKey(mark), JSON.stringify({ trip: mark, savedAt: new Date().toISOString(), data }));
+        renderTripBeforeImport();
+        return true;
+    } catch {
+        return false;
+    }
+}
+if (typeof window !== 'undefined') window.keepReplacedTrip = keepReplacedTrip;
 
 function keepTripBeforeImport() {
     try {
@@ -1494,7 +1516,7 @@ function keepTripBeforeImport() {
 
 function readTripBeforeImport() {
     try {
-        const copy = JSON.parse(localStorage.getItem(beforeImportKey()) || 'null');
+        const copy = JSON.parse(localStorage.getItem(beforeImportKey()) || localStorage.getItem(beforeImportKey(null)) || 'null');
         return copy?.data && copy.trip === currentTripMark() ? copy : null;
     } catch {
         return null;
@@ -2835,14 +2857,14 @@ function saveChecklist() {
     }
     if (scope === 'voyage') {
         const cat = document.getElementById('check-cat').value;
-        appData.checklist.push({ id: Date.now(), categorie: cat, texte: texte, checked: false });
+        appData.checklist.push({ id: newItemId(), categorie: cat, texte: texte, checked: false });
         saveToLocalStorage();
         renderChecklist();
     } else {
         const progId = parseInt(scope);
         if (!appData.checklistsJour) appData.checklistsJour = {};
         if (!appData.checklistsJour[progId]) appData.checklistsJour[progId] = [];
-        appData.checklistsJour[progId].push({ id: Date.now(), texte: texte, checked: false });
+        appData.checklistsJour[progId].push({ id: newItemId(), texte: texte, checked: false });
         saveToLocalStorage();
         if (currentChecklistScope === progId) renderChecklist();
         else updateChecklistSelectorState();
@@ -3443,7 +3465,7 @@ function saveVol() {
     }
 
     // Identifiant du vol : il relie la photo ou le PDF du billet, gardés sur l'appareil.
-    volData.id = (index !== "" && appData.vols[parseInt(index)]?.id) || Date.now();
+    volData.id = (index !== "" && appData.vols[parseInt(index)]?.id) || newItemId();
     if (index !== "") {
         appData.vols[parseInt(index)] = volData;
     } else {
@@ -3880,7 +3902,7 @@ function saveTransport() {
 
     if (!appData.transports) appData.transports = [];
 
-    const id = (editIndex !== "" && appData.transports[parseInt(editIndex)]?.id) || Date.now();
+    const id = (editIndex !== "" && appData.transports[parseInt(editIndex)]?.id) || newItemId();
     if (editIndex !== "") {
         const i = parseInt(editIndex);
         appData.transports[i] = { ...appData.transports[i], id, type, train, date, depStation, depTime, depPlatform, arrStation, arrTime, arrPlatform, seat, notes };
@@ -4204,7 +4226,7 @@ function addManagedActivity(progId, date) {
     const destination = (appData.programme || []).find(item => item.id === progId);
     if (!destination || !heure || !texte) return;
     if (!destination.activites) destination.activites = [];
-    destination.activites.push({ id: Date.now() + Math.floor(Math.random() * 1000), date, heure, texte, lien });
+    destination.activites.push({ id: newItemId(), date, heure, texte, lien });
     selectedItineraryProgrammeId = progId;
     selectedItineraryDayByProgramme[progId] = date;
     saveToLocalStorage();
@@ -4342,7 +4364,7 @@ function addInlineDayActivite(progId, date) {
     const prog = appData.programme.find(p => p.id === progId);
     if (!prog) return;
     if (!prog.activites) prog.activites = [];
-    prog.activites.push({ id: Date.now() + Math.floor(Math.random() * 1000), date: date, heure: heure, texte: texte, lien: lien });
+    prog.activites.push({ id: newItemId(), date: date, heure: heure, texte: texte, lien: lien });
     saveToLocalStorage();
     renderProgramme();
     renderDashboardSummary();
@@ -4777,7 +4799,7 @@ function addChecklistInline(input) {
     const texte = String(input?.value || '').trim();
     const category = input?.dataset.category;
     if (!texte || !category) return;
-    appData.checklist.push({ id: Date.now(), categorie: category, texte, checked: false });
+    appData.checklist.push({ id: newItemId(), categorie: category, texte, checked: false });
     input.value = '';
     saveToLocalStorage();
     renderChecklist();
@@ -4793,7 +4815,7 @@ function addJourCheckItemGlobal(progId) {
     if (reportFieldErrors([[input, texte ? '' : 'Écris un préparatif.']])) return;
     if (!appData.checklistsJour[progId]) appData.checklistsJour[progId] = [];
     appData.checklistsJour[progId].push({
-        id: Date.now(),
+        id: newItemId(),
         texte: texte,
         checked: false
     });
@@ -5495,7 +5517,7 @@ function saveBudget() {
             exp.paid = paid;
         }
     } else {
-        appData.budget.push({ id: Date.now(), nom, amount, currency, eur: budgetExpenseEur(amount, currency), categorie, payeurs, beneficiaires, parts, methode, paid });
+        appData.budget.push({ id: newItemId(), nom, amount, currency, eur: budgetExpenseEur(amount, currency), categorie, payeurs, beneficiaires, parts, methode, paid });
     }
     saveToLocalStorage();
     updateBudgetUI();
@@ -6064,7 +6086,7 @@ function saveBillet() {
     }
     if (!appData.billets) appData.billets = [];
 
-    const id = editId ? parseInt(editId) : Date.now();
+    const id = editId ? parseInt(editId) : newItemId();
     if (editId) {
         const billet = appData.billets.find(b => b.id === parseInt(editId));
         if (billet) {
@@ -6102,7 +6124,7 @@ function saveInfo() {
         return;
     }
 
-    const id = editId ? parseInt(editId) : Date.now();
+    const id = editId ? parseInt(editId) : newItemId();
     if (editId) {
         const info = appData.infos.find(i => i.id === parseInt(editId));
         if (info) {
@@ -6399,7 +6421,7 @@ async function saveProgramme() {
         } else {
             const jours = itineraryDatesBetween(dateStart, dateEnd);
             appData.programme.push({
-                id: Date.now(),
+                id: newItemId(),
                 ville: ville,
                 hotel: hotel,
                 dateStart: dateStart,

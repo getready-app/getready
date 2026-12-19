@@ -187,7 +187,7 @@ test('préparatifs : on ajoute directement en bas d’une liste, dans la bonne c
     const field = { value: '  Passeport  ', dataset: { category: 'Papiers' }, focus() { focused.push('ok'); } };
     vm.runInNewContext(`${appSource.slice(start, end)}\naddChecklistInline(field);`, {
         appData, field, requireEditor: () => true, saveToLocalStorage() {}, renderChecklist() {},
-        document: { querySelectorAll: () => [field] }, Date
+        document: { querySelectorAll: () => [field] }, newItemId: () => 1
     });
     assert.equal(appData.checklist.length, 1);
     assert.equal(appData.checklist[0].texte, 'Passeport');

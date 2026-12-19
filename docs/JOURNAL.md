@@ -5,6 +5,27 @@
 
 ---
 
+## 20/12/2026 (E7, F5, E2) — protection des données : copie avant de remplacer, identifiants uniques, appli ouverte sans le service en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **E7** : face à deux versions, celle qui n'est pas choisie est gardée sur l'appareil (Réglages, « Copie de secours », « Revenir à cette version »), une par séjour. Plus de place : une deuxième question prévient qu'elle sera perdue.
+- **F5** : `newItemId()` remplace `Date.now()` pour tous les nouveaux éléments (heure, trois chiffres au hasard, toujours croissant sur l'appareil). Les anciens identifiants restent valables.
+- **E2** : si le service en ligne ne répond pas (panne, ou plus de 6 secondes d'attente), l'appli s'ouvre avec le dernier séjour gardé sur l'appareil. Les modifications partent toutes seules ensuite ; nouvel essai toutes les 30 secondes et au retour du réseau.
+- **Sécurité** : l'appli ne s'ouvre ainsi que pour le compte encore connecté (`getready_signed_in`), jamais après une déconnexion ni avec un lien d'invitation.
+- **Trouvé en route et corrigé** : ouverte hors connexion, l'appli montrait le séjour principal à la place du dernier séjour ouvert. La liste des séjours se complète maintenant au retour du réseau.
+- **Vérifié** : 716 tests ; émulateur dans les deux modes ; Chrome avec une panne et une lenteur simulées, en 390 et 1280 px.
+- **Limites** : sans service, seul le dernier séjour ouvert s'affiche ; créer un séjour et se déconnecter demandent une connexion. La première ouverture après la mise à jour doit se faire en ligne. Le SDK Firebase vient toujours de gstatic.com : l'héberger avec le site rendrait l'ouverture hors connexion immédiate (téléchargement à faire accepter). Pas vérifié : vrai téléphone, vraie panne.
+- **Tests** : `npm test` 716 sur 716. **Versions** : `app.js?v=168`, `app.css?v=76`, service worker `v227`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** SDK Firebase hébergé avec le site (téléchargement à faire accepter par Mohamed), e-mail vérifié (M2), contrôle des données dans les règles (M3). Publication des règles par Mohamed : `docs/PUBLIER-LES-REGLES.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (T34, T101 à T106) — les 7 derniers défauts du tour complet : invitations, membres, appareil partagé
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

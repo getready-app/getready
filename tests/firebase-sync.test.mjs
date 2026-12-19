@@ -3094,3 +3094,50 @@ test('T102 — copie d’un séjour partagé supprimé en ligne : jamais consid�
     assert.equal(ofB(), false, 'c’est peut-être la dernière copie');
 });
 
+// ——— E7 : la version qui n'est pas choisie est gardée sur l'appareil ———
+async function choiceWithCopies({ full = false } = {}) {
+    const h = await withPendingChoice();
+    const copies = [];
+    h.window.keepReplacedTrip = (mark, data) => { if (!full) copies.push([mark, data.tripTitle]); return !full; };
+    return { h, copies };
+}
+const MARK_A = JSON.stringify(['user-a', 'legacy']);
+
+test('E7 — « Garder mes changements » garde la version en ligne, « Prendre la version en ligne » garde celle de l’appareil', async () => {
+    const mine = await choiceWithCopies();
+    await mine.h.__syncTestHooks.uploadLocalData();
+    assert.deepEqual(mine.copies, [[MARK_A, 'Version d’un autre membre']]);
+    assert.equal(serverTrip(mine.h).tripTitle, 'Brouillon local');
+    assert.match(mine.h.__syncStatus.textContent, /gardée dans « Copie de secours »/);
+
+    const theirs = await choiceWithCopies();
+    theirs.h.__syncTestHooks.loadRemoteData();
+    assert.deepEqual(theirs.copies, [[MARK_A, 'Brouillon local']]);
+    assert.equal(theirs.h.window.appData.tripTitle, 'Version d’un autre membre');
+});
+
+test('E7 — plus de place pour la copie : rien n’est remplacé sans un deuxième accord', async () => {
+    for (const choice of ['uploadLocalData', 'loadRemoteData']) {
+        for (const accept of [false, true]) {
+            const { h } = await choiceWithCopies({ full: true });
+            const questions = controlledDialogs(h);
+            const done = h.__syncTestHooks[choice]();
+            await flushMicrotasks();
+            if (choice === 'uploadLocalData') {
+                questions.shift().answer.resolve(true);
+                await flushMicrotasks();
+            }
+            assert.equal(questions[0].options.title, 'Continuer sans copie ?');
+            assert.equal(questions[0].options.danger, true);
+            questions[0].answer.resolve(accept);
+            await done;
+            await flushMicrotasks();
+            const shown = h.window.appData.tripTitle;
+            const online = serverTrip(h).tripTitle;
+            if (!accept) {
+                assert.deepEqual([shown, online], ['Brouillon local', 'Version d’un autre membre'], choice);
+                assert.ok(h.__syncTestHooks.getState().pendingCloudData, 'le choix reste proposé');
+            } else assert.equal(shown, online, choice);
+        }
+    }
+});

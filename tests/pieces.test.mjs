@@ -80,8 +80,8 @@ test('réservations, vols, trajets et infos : ajout dans la fenêtre, gardé seu
 });
 
 test('vol : son identifiant est gardé à la modification, sinon son billet serait perdu', () => {
-    assert.match(body('saveVol'), /volData\.id = \(index !== "" && appData\.vols\[parseInt\(index\)\]\?\.id\) \|\| Date\.now\(\);/);
-    assert.match(body('saveTransport'), /const id = \(editIndex !== "" && appData\.transports\[parseInt\(editIndex\)\]\?\.id\) \|\| Date\.now\(\);/);
+    assert.match(body('saveVol'), /volData\.id = \(index !== "" && appData\.vols\[parseInt\(index\)\]\?\.id\) \|\| newItemId\(\);/);
+    assert.match(body('saveTransport'), /const id = \(editIndex !== "" && appData\.transports\[parseInt\(editIndex\)\]\?\.id\) \|\| newItemId\(\);/);
 });
 
 test('on prévient : sur cet appareil seulement, pas dans la copie de secours', () => {

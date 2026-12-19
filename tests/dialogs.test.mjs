@@ -383,7 +383,7 @@ function runImport({ answer, changeDuringQuestion = false, storageFull = false }
         collapsedChecklistCategories: new Set(), expandedVols: {}, expandedTransports: {}
     };
     vm.runInNewContext(`${sliceApp('function importTripBackup(', "\n// Recalcule tout l'affichage")}\nimportTripBackup(fileInput);`, { ...context, fileInput, get appData() { return context.appData; }, set appData(v) { context.appData = v; } });
-    return done.then(async () => { await settle(); return { calls, context, shown, arrived, kept: JSON.parse(stored.get('voyage_data_before_import') ?? 'null') }; });
+    return done.then(async () => { await settle(); return { calls, context, shown, arrived, kept: JSON.parse(stored.get('voyage_data_before_import:sejour-a') ?? 'null') }; });
 }
 
 test('import d’une copie : question rouge, « non » ne change rien, « oui » importe le séjour affiché', async () => {

@@ -142,7 +142,7 @@ function setup(appData = bretagne()) {
     const dom = makeDom();
     const calls = { saved: 0, closed: [], messages: [] };
     const context = {
-        appData, Date: fixedClock(), Intl, document: dom.doc,
+        appData, newItemId: () => 1, Date: fixedClock(), Intl, document: dom.doc,
         requireEditor: () => true,
         safeId: value => String(value).replace(/[^a-zA-Z0-9]/g, '_'),
         saveToLocalStorage() { calls.saved += 1; },

@@ -13,7 +13,7 @@ function saveBillet(values, existing = []) {
     const fields = new Map(Object.entries(values).map(([id, value]) => [id, { value }]));
     const appData = { billets: structuredClone(existing) };
     vm.runInNewContext(`${saveBilletSource}\nsaveBillet();`, {
-        appData,
+        appData, newItemId: () => 1,
         document: { getElementById(id) { return fields.get(id); } },
         requireEditor() { return true; }, savePieceDraft() {},
         dateToStoredValue(value) { return value.trim(); },
