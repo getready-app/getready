@@ -37,7 +37,10 @@ test('un aria-label n’est jamais posé sur un simple div sans rôle (il serait
 
 test('les noms accessibles contiennent le texte visible (WCAG 2.5.3)', () => {
     assert.match(html, /class="dashboard-upcoming-all"[^>]*aria-label="Détails du budget">Détails/);
-    assert.match(html, /data-tab="accueil" aria-label="Accueil · vue d’ensemble"/);
+    // Choix de Mohamed (19/12/2026) : « Accueil » partout, sur ordinateur comme sur téléphone.
+    assert.match(html, /data-tab="accueil" aria-label="Accueil"/);
+    assert.match(html, /<span class="nav-label-wide">Accueil<\/span>/);
+    assert.doesNotMatch(html, /vue d.ensemble/i);
     assert.doesNotMatch(app, /aria-label="Ouvrir \$\{esc\(i\.label\)\} dans l’itinéraire"/, 'activité du jour : nom = texte visible + suffixe');
     assert.doesNotMatch(app, /class="expense-row-main" \$\{actionAttrs\('openEditBudgetModal', \[exp\.id\]\)\} aria-label=/, 'ligne de dépense : nom = texte visible + suffixe');
     assert.match(app, /<span class="visually-hidden"> · modifier la dépense<\/span>/);

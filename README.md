@@ -10,7 +10,7 @@ GetReady est une application web progressive (PWA) qui aide à planifier des vac
 
 | Espace | Ce qu’il permet de faire |
 |---|---|
-| **Vue d’ensemble** | Retrouver les prochaines dates, l’avancement des préparatifs, les réservations à prévoir et le budget du séjour. |
+| **Accueil** | Retrouver les prochaines dates, l’avancement des préparatifs, les réservations à prévoir et le budget du séjour. |
 | **Itinéraire** | Organiser le voyage par étapes et par journées, planifier des activités, consulter une carte et exporter les éléments datés vers un calendrier `.ics`. |
 | **Préparatifs** | Gérer une liste générale et des listes par destination, puis filtrer les éléments à faire ou terminés. |
 | **Budget** | Suivre les dépenses par catégorie et participant, répartir les parts et convertir les montants dans différentes devises. Les taux sont indicatifs. |

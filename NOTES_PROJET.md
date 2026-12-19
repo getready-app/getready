@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 19/12/2026 (essai iPhone).
+> Dernière mise à jour : 19/12/2026 (nom de l'accueil).
 
 ---
 
@@ -95,6 +95,7 @@
 - **Socle `css/base.css`** (19/12) : il remplace l'ancien style depuis le 19/12. Ne rien y ajouter : le design se règle dans `epure.css`. Pour en retirer une règle, la comparer dans Chrome avec un relevé témoin.
 - **Essai sur téléphone** (19/12) : `npm run telephone`, chez soi seulement ; mode d'emploi dans `outils/donnees-fictives/LISEZMOI.md`.
 - **iPhone (Safari)** (19/12) : se teste avec le simulateur Xcode, sur `http://localhost:8010/?fictif-compte=lea` (`npm run fictif`). Fermer le clavier avant de recharger, sinon Safari garde l'ancienne page. Clavier : `followKeyboard` dans `js/app.js` ; tests dans `tests/iphone-safari.test.mjs`. Téléphone couché essayé aussi (encoche, hauteur des fenêtres). Pas encore essayé : appli installée, hors ligne, VoiceOver.
+- **Nom de l'accueil** (19/12) : « Accueil » partout (choix de Mohamed), jamais « Vue d'ensemble ».
 
 ### En cours
 
@@ -104,7 +105,7 @@
 
 1. ~~Finir M9~~ (fait le 17/12).
 2. ~~Environnement local de test avec données fictives~~ (fait le 17/12 : `npm run fictif`, décision 0002).
-3. Décisions de Mohamed : ~~valider le découpage~~ (fait) ; façon de faire les données fictives (0002) ; nom de l'accueil (« Accueil » ou « Vue d'ensemble ») ; vitesse sur téléphone (photos plus légères, CSS regroupé, E3).
+3. Décisions de Mohamed : ~~valider le découpage~~ (fait) ; façon de faire les données fictives (0002) ; ~~nom de l'accueil~~ (« Accueil » partout, fait le 19/12) ; vitesse sur téléphone (photos plus légères, CSS regroupé, E3).
 4. Premiers tests dans un vrai navigateur (Playwright : parcours et captures). **Téléchargement à faire accepter par Mohamed** (fichiers, source et taille annoncés avant).
 5. ~~Tour complet de l'appli~~ (fait le 18/12 : `docs/phase-1/tour-complet.md`).
 6. Corriger ces défauts un par un, chacun avec un test, en cochant `docs/phase-1/tour-complet.md`. Le tour n'a pas couvert : axe, Lighthouse, vrais téléphones, vrais lecteurs d'écran, vrai service worker (voir la fin du fichier).
@@ -288,10 +289,11 @@
 - **19/12/2026 (étape 8, socle unique)** — l'ancien style remplacé par un seul fichier ; 616 tests.
 - **19/12/2026 (mode téléphone)** — essai possible sur un téléphone du même Wi-Fi ; 622 tests.
 - **19/12/2026 (essai iPhone)** — GetReady essayé dans Safari sur iPhone (simulateur Xcode), défauts corrigés ; 634 tests.
+- **19/12/2026 (nom de l'accueil)** — la page d'accueil s'appelle « Accueil » partout ; 634 tests.
 
 ## 9. En attente de Mohamed
 
-- Phase 1 : nom de l'accueil ; vitesse sur téléphone ; photo du Fuji à changer (T47) ; une seule façon de supprimer un vol ou un trajet (T94) ; un champ lien pour les infos utiles (T97) ; téléchargement d'axe, Lighthouse et Playwright ; copie du dossier sur une clé USB ou un disque externe ; à la fin, validation de la phase 1 et choix des nouvelles fonctionnalités.
+- Phase 1 : vitesse sur téléphone ; photo du Fuji à changer (T47) ; une seule façon de supprimer un vol ou un trajet (T94) ; un champ lien pour les infos utiles (T97) ; téléchargement d'axe, Lighthouse et Playwright ; copie du dossier sur une clé USB ou un disque externe ; à la fin, validation de la phase 1 et choix des nouvelles fonctionnalités.
 - Copie du dossier GetReady sur une clé USB ou un disque externe ; retrouver l'ancienne sauvegarde `GetReady-SAUVEGARDE`.
 - Fiche de suivi BTS : décocher ce qu'il ne sait pas encore expliquer.
 - Plus tard : envoi sur GitHub ; effacer ou non son vrai voyage de l'historique public ; compter les comptes d'autres personnes dans Firebase *Authentication* (avant la migration des dates).
