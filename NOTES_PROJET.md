@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 19/12/2026 (étape 8, échelle unique).
+> Dernière mise à jour : 19/12/2026 (étape 8, nettoyage).
 
 ---
 
@@ -92,6 +92,7 @@
 - **Fenêtres (T74)** (19/12) : `lockPageBehindModal()` après tout changement de `.modal.active` ; jamais `active` à la main.
 - **Import (19/12)** : `replaceShownTrip()` remplace tout le séjour affiché ; la version d'avant est sous la clé `<STORAGE_KEY>_before_import`, rattachée à son séjour.
 - **Échelle du design (étape 8)** (19/12) : décrite en haut de `css/epure.css` et gardée par `tests/echelle-design.test.mjs` ; pas de taille ni de graisse écrite dans un `style="…"`.
+- **Ancien style** (19/12) : les règles mortes sont parties le 19/12 ; ce qui reste dans `styles.css` et `getready-shell.css` est encore utilisé. Avant d'en retirer, comparer les styles calculés avec un relevé témoin.
 
 ### En cours
 
@@ -106,7 +107,7 @@
 5. ~~Tour complet de l'appli~~ (fait le 18/12 : `docs/phase-1/tour-complet.md`).
 6. Corriger ces défauts un par un, chacun avec un test, en cochant `docs/phase-1/tour-complet.md`. Le tour n'a pas couvert : axe, Lighthouse, vrais téléphones, vrais lecteurs d'écran, vrai service worker (voir la fin du fichier).
 7. ~~Passer les 13 autres fenêtres en `<dialog>` (F1)~~ : le but est atteint le 19/12 avec `inert` (T74), sans les réécrire ; à confirmer avec Mohamed.
-8. Design unifié : cohérence entre les pages, typographie, couleurs, espacements ; un seul système de styles (lot 1d, avec les captures avant/après) ; contrastes.
+8. Design unifié : ~~une seule échelle de textes, d'arrondis et de boutons~~ (19/12) ; ~~règles mortes retirées~~ (19/12) ; reste à remplacer l'ancien style encore utilisé (environ 331 Ko).
 9. ~~Copie automatique avant l'import d'un fichier, avec « Revenir à cette version »~~ (fait le 19/12 : `keepTripBeforeImport`, `restoreTripBeforeImport`).
 10. Nouvelle mesure de l'accessibilité et de la vitesse (axe, Lighthouse) : téléchargement à faire accepter par Mohamed. Description de la page (F4) : faite le 19/12.
 11. Essai sur de vrais téléphones (iPhone, Android), appli installée.
@@ -281,6 +282,7 @@
 - **19/12/2026 (T74)** — page bloquée derrière une fenêtre ouverte ; 611 tests.
 - **19/12/2026 (fin de la nuit)** — copie automatique avant l'import ; tous les défauts de phase 1 corrigés sauf T47 ; 613 tests.
 - **19/12/2026 (étape 8, échelle unique)** — design unifié : une seule échelle de textes, d'arrondis et de boutons ; 616 tests.
+- **19/12/2026 (étape 8, nettoyage)** — ancien style : règles mortes retirées ; 616 tests.
 
 ## 9. En attente de Mohamed
 

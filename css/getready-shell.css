@@ -48,7 +48,7 @@ body { padding-bottom:0; }
 .app-topbar-trip[data-switchable="false"] i { display:none; }
 .app-topbar-actions { display:flex; align-items:center; gap:11px; }
 .app-topbar-date { color:var(--gr-muted); font-size:.78rem; font-weight:650; white-space:nowrap; }
-.app-topbar-new-trip,.nav-new-trip {
+.nav-new-trip {
     display:inline-flex;
     min-height:39px;
     align-items:center;
@@ -66,7 +66,7 @@ body { padding-bottom:0; }
     cursor:pointer;
     transition:transform .16s ease,filter .16s ease;
 }
-.app-topbar-new-trip:hover,.nav-new-trip:hover { filter:brightness(1.05); transform:translateY(-1px); }
+.nav-new-trip:hover { filter:brightness(1.05); transform:translateY(-1px); }
 .app-topbar-edit,.dashboard-calendar-edit {
     display:grid;
     width:37px;
@@ -178,9 +178,7 @@ body.sidebar-collapsed .nav-new-trip i { font-size:.9rem; }
 .dashboard-calendar-day.is-trip { color:var(--gr-accent); background:var(--gr-accent-soft); }
 .dashboard-calendar-day.is-trip-start,.dashboard-calendar-day.is-trip-end { color:#fff; background:var(--gr-action); font-weight:750; }
 .dashboard-calendar-day.is-today:not(.is-trip-start):not(.is-trip-end) { box-shadow:inset 0 0 0 1.5px var(--gr-accent); font-weight:750; }
-.dashboard-calendar-legend { display:grid; grid-template-columns:8px auto 1fr; align-items:center; gap:7px; margin-top:14px; padding-top:12px; border-top:1px solid var(--gr-line); color:var(--gr-muted); font-size:.6rem; }
-.dashboard-calendar-legend-mark { width:8px; height:8px; border-radius:50%; background:var(--gr-action); }
-.dashboard-calendar-legend strong { overflow:hidden; color:var(--gr-ink); font-size:.61rem; font-weight:700; text-align:right; text-overflow:ellipsis; white-space:nowrap; }
+
 .dashboard-side-column .dashboard-upcoming { padding:17px; }
 .dashboard-side-column .today-card { border:1px solid var(--gr-line); border-radius:14px; color:var(--gr-ink); background:var(--gr-soft); box-shadow:none; }
 .dashboard-side-column .today-card-title,.dashboard-side-column .today-item { color:var(--gr-ink); }
@@ -204,7 +202,7 @@ html[data-theme] body[data-page="accueil"] #today-card-container .today-card { c
 #page-accueil > .demo-banner { grid-area:demo; margin:15px 0 0; border:1px solid #f2e2c9; border-radius:14px; background:#fffaf1; }
 #page-accueil > .dashboard-content { grid-area:content; width:100%; max-width:none; margin:0; padding:18px 0 0; }
 .dashboard-sync-note { margin-bottom:12px; }
-.first-trip-guide,.dashboard-stat,.dashboard-priorities,.dashboard-trips,.dashboard-travel-details {
+.first-trip-guide,.dashboard-stat,.dashboard-priorities,.dashboard-trips {
     border-color:var(--gr-line)!important;
     border-radius:var(--gr-radius)!important;
     background:var(--gr-surface)!important;
@@ -232,9 +230,6 @@ html[data-theme] body[data-page="accueil"] #today-card-container .today-card { c
 #page-accueil .dashboard-trips { margin-top:17px; padding:18px; border:1px solid var(--gr-line); }
 #page-accueil .dashboard-trips .dashboard-section-heading { margin-bottom:12px; }
 #page-accueil .dashboard-trips-status { color:var(--gr-muted); }
-#page-accueil .dashboard-travel-details { margin-top:16px; padding:0 17px; border:1px solid var(--gr-line); }
-#page-accueil .dashboard-travel-details>summary { min-height:62px; }
-#page-accueil .dashboard-travel-details[open] { padding-bottom:15px; }
 
 .trip-switcher-dialog {
     width:min(540px,100%);
@@ -276,7 +271,7 @@ html[data-color-mode="dark"] .budget-export-button:hover,
 html[data-color-mode="dark"] .billet-export-button:hover { color:var(--gr-ink); background:var(--gr-soft); }
 html .currency-note a { color:var(--gr-accent); }
 html[data-color-mode="dark"] .currency-note a { color:var(--gr-accent)!important; }
-html[data-color-mode="dark"] .itinerary-place-map { border:1px solid var(--gr-line); color:var(--gr-accent); background:var(--gr-surface); }
+
 #page-infos .card .info-source-link {
     border-color:color-mix(in srgb,var(--gr-accent) 32%,var(--gr-line));
     color:var(--gr-accent)!important;
@@ -311,7 +306,7 @@ html[data-color-mode="dark"] #budget-people-add-row > button { border-color:var(
 .prep-header-layout { align-items:flex-end; gap:22px; }
 .prep-heading-copy .prep-eyebrow { color:var(--gr-accent); }
 .prep-progress-card { border:1px solid var(--gr-line); border-radius:16px; background:var(--gr-surface); box-shadow:var(--gr-shadow); }
-.prep-workspace,.budget-workspace,.settings-content { width:min(1360px,100%); max-width:1360px; margin-inline:auto; padding-inline:clamp(22px,4vw,58px); }
+.prep-workspace,.settings-content { width:min(1360px,100%); max-width:1360px; margin-inline:auto; padding-inline:clamp(22px,4vw,58px); }
 .prep-workspace { padding-bottom:50px; }
 .settings-hero { min-height:0!important; padding:30px clamp(22px,4vw,58px) 5px!important; color:var(--gr-ink)!important; background:transparent!important; box-shadow:none!important; }
 .settings-hero::before,.settings-hero::after { display:none!important; }
@@ -321,7 +316,7 @@ html[data-color-mode="dark"] #budget-people-add-row > button { border-color:var(
 .settings-hero-copy p { color:var(--gr-muted)!important; }
 .settings-hero-mark { color:color-mix(in srgb,var(--gr-accent) 14%,white)!important; }
 .settings-content { padding-top:18px; padding-bottom:50px; }
-.settings-panel,.budget-stat,.expense-card,.prep-category,.itinerary-city-slide,.itinerary-day-plan,.card { border-color:var(--gr-line); border-radius:var(--gr-radius-card); box-shadow:var(--gr-shadow); }
+.settings-panel,.budget-stat,.prep-category,.itinerary-city-slide,.itinerary-day-plan,.card { border-color:var(--gr-line); border-radius:var(--gr-radius-card); box-shadow:var(--gr-shadow); }
 .btn-add-float { box-shadow:0 9px 22px color-mix(in srgb,var(--gr-accent) 22%,transparent); }
 #page-infos #map-embed-iframe { background-color:var(--gr-soft)!important; }
 #page-budget .page-header .live-rate { margin-bottom:0; color:var(--gr-muted)!important; font-size:.76rem; }
@@ -466,7 +461,7 @@ html[data-theme] body[data-page="settings"] #page-settings .settings-hero-copy p
     #main-content { margin-left:230px; transition:margin-left .25s ease; }
     .nav-bar { width:230px; padding:25px 14px 24px; }
     .nav-brand { margin-bottom:22px!important; }
-    .app-topbar-new-trip { display:none; }
+    
     body.sidebar-collapsed #main-content { margin-left:82px; }
     body.sidebar-collapsed .nav-bar { width:82px; }
     body.sidebar-collapsed .nav-new-trip { width:44px; }
@@ -498,7 +493,7 @@ html[data-theme] body[data-page="settings"] #page-settings .settings-hero-copy p
     .app-topbar { min-height:62px; gap:8px; padding:calc(8px + env(safe-area-inset-top, 0px)) 14px 8px; }
     .app-topbar-actions { gap:7px; }
     .app-topbar-date { display:none; }
-    .app-topbar-new-trip { min-height:35px; padding:0 10px; font-size:.68rem; }
+    
     .app-topbar-edit { width:35px; height:35px; }
     .demo-banner { flex-wrap:wrap; }
     .demo-banner .demo-reset-button { margin-left:46px; }
@@ -522,12 +517,12 @@ html[data-theme] body[data-page="settings"] #page-settings .settings-hero-copy p
     .page:not(#page-accueil) > .page-header { padding:20px 16px 5px!important; }
     .page:not(#page-accueil) > .content-container { padding:15px 16px 35px; }
     .prep-header-layout { align-items:stretch; }
-    .prep-workspace,.budget-workspace,.settings-content { padding-inline:16px; }
+    .prep-workspace,.settings-content { padding-inline:16px; }
     .settings-hero { padding:20px 16px 4px!important; }
     .settings-hero-mark { display:none; }
 }
 @media (prefers-reduced-motion:reduce) {
-    .app-topbar-new-trip,.nav-new-trip { transition:none!important; }
+    .nav-new-trip { transition:none!important; }
 }
 
 /* États communs des actions : survol, clavier et désactivation. */
@@ -537,7 +532,7 @@ html[data-theme] body[data-page="settings"] #page-settings .settings-hero-copy p
     background:var(--gr-accent-soft);
 }
 .nav-item:not(.active) { transition:color .16s ease,background-color .16s ease; }
-.app-topbar-new-trip:focus-visible,.app-topbar-edit:focus-visible,
+.app-topbar-edit:focus-visible,
 .nav-new-trip:focus-visible,.nav-item:focus-visible,
 .hero-primary-cta:focus-visible,.dashboard-calendar-edit:focus-visible {
     outline:3px solid color-mix(in srgb,var(--gr-accent) 48%,transparent);
@@ -799,13 +794,13 @@ html[data-theme] body[data-page="settings"] #page-settings .settings-hero-mark {
 html[data-theme] body[data-page="settings"] #page-settings .settings-content { padding-top:28px; }
 
 /* Finition commune : contours doux, ombres calmes et feedback net. */
-.first-trip-guide,.dashboard-stat,.dashboard-priorities,.dashboard-trips,.dashboard-travel-details,
-.dashboard-calendar-panel,.dashboard-upcoming,.settings-panel,.budget-stat,.expense-card,
+.first-trip-guide,.dashboard-stat,.dashboard-priorities,.dashboard-trips,
+.dashboard-calendar-panel,.dashboard-upcoming,.settings-panel,.budget-stat,
 .prep-category,.itinerary-city-slide,.itinerary-day-plan,.card {
     border-radius:var(--gr-radius-card)!important;
 }
-.dashboard-stat,.dashboard-priority-item,.dashboard-upcoming-item,.expense-card,.checklist-item,
-.settings-background-choice,.settings-theme-choice,.settings-motion-options button {
+.dashboard-stat,.dashboard-priority-item,.dashboard-upcoming-item,.checklist-item,
+.settings-background-choice {
     transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
 }
 html[data-theme] body[data-page] .btn-add-float {
@@ -815,8 +810,7 @@ html[data-theme] body[data-page] .btn-add-float {
 }
 html[data-theme] body[data-page] .btn-add-float:hover { color:var(--gr-forest-ink,#173c35); background:#f0f9f3; transform:translateY(-3px); }
 @media (hover:hover) and (pointer:fine) {
-    .dashboard-stat:hover,.dashboard-priority-item:hover,.dashboard-upcoming-item:hover,
-    .expense-card:hover,.checklist-item:hover,.settings-background-choice:hover,.settings-theme-choice:hover {
+    .dashboard-stat:hover,.dashboard-priority-item:hover,.dashboard-upcoming-item:hover,.checklist-item:hover,.settings-background-choice:hover {
         transform:translateY(-2px);
         box-shadow:0 14px 30px rgba(28,57,49,.1);
     }
@@ -876,10 +870,10 @@ html[data-theme] body[data-page] .btn-add-float:hover { color:var(--gr-forest-in
     html[data-theme] body[data-page] .nav-item { font-size:.52rem!important; }
 }
 @media (prefers-reduced-motion:reduce) {
-    .dashboard-stat,.dashboard-priority-item,.dashboard-upcoming-item,.expense-card,.checklist-item,
-    .settings-background-choice,.settings-theme-choice,.settings-motion-options button { transition:none!important; }
+    .dashboard-stat,.dashboard-priority-item,.dashboard-upcoming-item,.checklist-item,
+    .settings-background-choice { transition:none!important; }
 }
-.app-topbar-new-trip:disabled,.app-topbar-edit:disabled,
+.app-topbar-edit:disabled,
 .nav-new-trip:disabled,.nav-item:disabled,.hero-primary-cta:disabled,
 .dashboard-calendar-edit:disabled {
     cursor:not-allowed;
