@@ -11,14 +11,14 @@
 //    laissé au réseau normal.
 // CACHE_VERSION doit être incrémenté à chaque modification de ce fichier pour
 // forcer le nettoyage de l'ancien cache.
-const CACHE_VERSION = 'v182';
+const CACHE_VERSION = 'v183';
 const CACHE_NAME = `cap-commun-cache-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
     './',
     './index.html',
     './manifest.json',
-    './css/app.css?v=38',
+    './css/app.css?v=39',
     './css/styles.css',
     './css/getready-shell.css',
     './css/epure.css',

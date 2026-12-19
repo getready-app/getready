@@ -83,6 +83,22 @@ test('messages d’état : une couleur et une icône par état, lisibles en clai
     }
 });
 
+// T20 : des champs sans contour, puis des contours à 1,4 ou 2,3:1 pour 3:1 attendus (WCAG 1.4.11 et 2.4.7).
+test('focus clavier : une seule couleur, au moins 3:1 sur chaque fond, en clair et en sombre', () => {
+    const focusToken = mode => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, selector, body]) => selector.trim() === mode && body.includes('--ep-focus:')).at(-1)?.[2].match(/--ep-focus:\s*var\((--ep-[\w-]+)\)/)?.[1];
+    for (const [mode, values, selector] of [['clair', light, ':root'], ['sombre', dark, ':root[data-color-mode="dark"]']]) {
+        const token = focusToken(selector);
+        assert.ok(token, mode);
+        for (const background of ['--ep-bg', '--ep-surface', '--ep-surface-2', '--ep-fill']) {
+            const ratio = contrast(values, token, background);
+            assert.ok(ratio >= 3, `${mode} : ${token} sur ${background} = ${ratio.toFixed(2)}:1`);
+        }
+    }
+    assert.match(css, /\n:focus-visible \{\s*outline: 2px solid var\(--ep-focus\)/);
+    const pale = [...css.matchAll(/([^{}]*:focus[^{}]*)\{([^{}]*)\}/g)].filter(([, , body]) => /(outline|box-shadow):[^;]*(color-mix|rgba)/.test(body)).map(match => match[1].trim());
+    assert.deepEqual(pale, [], 'pas de contour translucide');
+});
+
 test('textes des listes vides : encre secondaire du thème, lisible sur une carte', () => {
     for (const selector of ['.empty-state p', '.prep-empty-state p']) assert.equal(declared(selector, 'color'), 'var(--ep-ink-2)');
     for (const values of [light, dark]) assert.ok(contrast(values, '--ep-ink-2', '--ep-surface') >= 4.5);

@@ -233,8 +233,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Remettre les blocs dans l'ordre affiché dans index.html (et dans le HTML du formulaire de firebase-sync.js:92-96), puis retirer les propriétés order ; vérifier les captures avant et après.
 - **Preuve :** Sorties de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v3-accueil.mjs (« AS4 Tab avant barre latérale : 59 ») et v5-budget.mjs (« PB3 ordre Tab ») ; sorties de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-carnet/s9-clavier.mjs, /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-partage-sync/s19-ordre.mjs et /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-connexion/s3-clavier.mjs.
 
-### [ ] T20 — Aucun indicateur de focus sur les champs de saisie hors des fenêtres (cause distincte de l'anneau trop pâle déjà noté)
+### [x] T20 — Aucun indicateur de focus sur les champs de saisie hors des fenêtres (cause distincte de l'anneau trop pâle déjà noté)
 
+- **Corrigé le 19/12/2026** (champs sans contour : déjà réglé avec T15) : une seule couleur de focus, `--ep-focus`, à 3:1 au moins sur tous les fonds, pour les champs, boutons, liens et lignes ; l'« anneau trop pâle » est réglé aussi. Avant : 105 à 130 éléments sur environ 175 sous 3:1 ; après : aucun (titre posé sur la photo non mesurable, vérifié en image) (tests/contrastes.test.mjs).
 - **Écran :** Écran de connexion, Réglages > Compte (sélecteur de séjour), Budget (convertisseur) et autres champs hors fenêtre · **sorte :** accessibilité · **phase :** 1 · **tailles :** 375x812, 1280x800
 - **Pour le voir :** Écran de connexion : Tab jusqu'à « Adresse e-mail ».
 - **Constaté :** Le champ a :focus-visible mais ne change pas : bordure rgba(60,60,90,.18), sans ombre ni contour, identique au repos. Revérifié : au repos « rgba(60,60,90,0.18) | none | none » et au focus clavier exactement pareil.
@@ -608,8 +609,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Reprendre le style de .quick-add-list ; « Ton espace », « Ouvert ».
 - **Preuve :** `zone-accueil-sejours/cap/switcher-375-clair.png` (capture temporaire) ; sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-accueil-sejours/s11.mjs.
 
-### [ ] T57 — Anneau de focus clavier coupé sur les côtés dans les listes groupées
+### [x] T57 — Anneau de focus clavier coupé sur les côtés dans les listes groupées
 
+- **Corrigé le 19/12/2026** (avec T20) : contour dessiné à l'intérieur des lignes, et place laissée autour des rangées qui défilent.
 - **Écran :** Fenêtres « Changer de séjour » et « Que veux-tu ajouter ? » · **sorte :** accessibilité · **phase :** 1 · **tailles :** 768x1024, 1280x800, 375x812 sombre
 - **Pour le voir :** Ouvrir une des deux fenêtres au clavier, Tab sur une ligne.
 - **Constaté :** Seules deux barres violettes au-dessus et au-dessous de la ligne sont visibles.
