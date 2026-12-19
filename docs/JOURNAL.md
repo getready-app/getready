@@ -5,6 +5,23 @@
 
 ---
 
+## 19/12/2026 (T26) — T26 et T59 corrigés : menu réduit
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T26** : menu de gauche réduit, le logo est entier et centré, le nom est masqué et le bouton « Développer » est juste dessous. Le « + » du bouton du bas est centré lui aussi.
+- **T59** : après un rechargement en menu réduit, le bouton s'appelle bien « Développer le menu » pour un lecteur d'écran.
+- **Vérification** : `npm test` 574 sur 574, dont 2 nouveaux ; Chrome à 1080, 1280 et 1920 px (clair et sombre), souris et écran tactile : 10 contrôles sur 10 à chaque taille. `js/firebase-sync.js` n'est pas touché, donc pas d'émulateur.
+- **Versions** : `app.js?v=147`, `app.css?v=50`, service worker `v195`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T27 (restes de l'ancienne palette verte), puis T28, T31 à T33 (5 derniers importants), ensuite les mineurs par page.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (T25) — T25 et T55 corrigés : icônes centrées
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

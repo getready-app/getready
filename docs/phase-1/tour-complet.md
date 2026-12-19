@@ -305,8 +305,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Poser --fa-display: inline-grid sur ces icônes dans epure.css (ou display dans epure-force.css), puis vérifier les autres <i> à fond coloré.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v3-accueil.mjs (« AS1 icônes ») ; `captures/regroupement__v3-sidebar-1280.png` ; `captures/zone-accueil-sejours__cap__z-carte-sejour-375.png` ; `captures/zone-carnet__captures__zoom-choix.png` ; `captures/zone-itineraire__icone-vide-zoom.png`.
 
-### [ ] T26 — Menu réduit : logo coupé à gauche et « Get Ready » sur deux lignes sous le bouton « Développer »
+### [x] T26 — Menu réduit : logo coupé à gauche et « Get Ready » sur deux lignes sous le bouton « Développer »
 
+- **Corrigé le 19/12/2026** : la marque seule, centrée, et le bouton dessous, aussi à 44 px sur écran tactile (tests/menu-reduit.test.mjs).
 - **Écran :** Barre latérale réduite (ordinateur) · **sorte :** design · **phase :** 1 · **tailles :** 1280x800, 1920x1080, clair et sombre
 - **Pour le voir :** Ordinateur (≥ 1080 px), « Réduire le menu ».
 - **Constaté :** Revérifié : barre de 76 px ; texte « Get Ready » de x=31 à 77 (dépasse la barre) et y=32 à 64, alors que le bouton occupe x=33 à 61, y=22 à 50 : ils se chevauchent ; l'avion est coupé au bord gauche.
@@ -645,8 +646,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** event.preventDefault() pour Espace, ou vrai <button>.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-accueil-sejours/s23.mjs.
 
-### [ ] T59 — Après rechargement en menu réduit, le bouton s'appelle toujours « Réduire le menu »
+### [x] T59 — Après rechargement en menu réduit, le bouton s'appelle toujours « Réduire le menu »
 
+- **Corrigé le 19/12/2026** avec T26 : `labelSidebarButton()`, au clic et au démarrage.
 - **Écran :** Navigation : bouton « Réduire le menu » · **sorte :** accessibilité · **phase :** 1 · **tailles :** 1280x800
 - **Pour le voir :** Réduire le menu, recharger.
 - **Constaté :** Revérifié : menu réduit, aria-expanded=false, aria-label « Réduire le menu ».

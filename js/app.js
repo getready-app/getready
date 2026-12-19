@@ -965,8 +965,7 @@ function applyAppearancePreferences() {
     document.documentElement.dataset.colorMode = colorMode;
     document.documentElement.dataset.colorPreference = colorPreference;
     try { document.body.classList.toggle('sidebar-collapsed', localStorage.getItem('getready_sidebar_collapsed') === 'true'); } catch {}
-    const sidebarButton = document.querySelector('.nav-collapse-button');
-    if (sidebarButton) sidebarButton.setAttribute('aria-expanded', String(!document.body.classList.contains('sidebar-collapsed')));
+    labelSidebarButton();
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) themeMeta.content = colorMode === 'dark' ? '#0B0B0F' : '#F5F5FA';
     document.body.classList.toggle('reduce-motion', motion === 'reduced');
@@ -1030,13 +1029,17 @@ function setColorMode(mode) {
     changeDeviceAppearance({ colorMode: mode });
 }
 
-function toggleSidebar(event) {
+// Le nom du bouton suit l'état du menu, au clic comme après un rechargement (T59).
+function labelSidebarButton() {
+    const collapsed = document.body.classList.contains('sidebar-collapsed');
+    const button = document.querySelector('.nav-collapse-button');
+    button?.setAttribute('aria-expanded', String(!collapsed));
+    button?.setAttribute('aria-label', collapsed ? 'Développer le menu' : 'Réduire le menu');
+}
+
+function toggleSidebar() {
     const collapsed = document.body.classList.toggle('sidebar-collapsed');
-    const button = event?.target?.closest?.('.nav-collapse-button') || document.querySelector('.nav-collapse-button');
-    if (button) {
-        button.setAttribute('aria-expanded', String(!collapsed));
-        button.setAttribute('aria-label', collapsed ? 'Développer le menu' : 'Réduire le menu');
-    }
+    labelSidebarButton();
     try { localStorage.setItem('getready_sidebar_collapsed', String(collapsed)); } catch {}
 }
 
