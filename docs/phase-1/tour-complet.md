@@ -277,8 +277,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Étendre la règle min-height: 44px d'epure.css à ces sélecteurs, sans media query (ou jusqu'à 1024 px) ; mettre la case « Déjà payé » dans son étiquette ; rendre toute la ligne de l'interrupteur cliquable.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v6-carnet-partage.mjs (« Cibles panneau Compte/Partager ») ; sorties de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-connexion/s13-cibles.mjs, /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-itineraire/cibles.mjs et cibles768.mjs, /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-preparatifs-budget/a11y-prep.mjs et a11y-budget.mjs, /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-carnet/balayage.json, /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-partage-sync/s16-divers.mjs.
 
-### [ ] T24 — Libellés des onglets du bas écrits en 8,3 px (9,3 px à 768)
+### [x] T24 — Libellés des onglets du bas écrits en 8,3 px (9,3 px à 768)
 
+- **Corrigé le 19/12/2026** : 11 px sur téléphone et tablette, graisse 500 (600 pour l'onglet ouvert), dans `css/epure-force.css`. Aucun mot coupé à 320 px, hauteur de la barre inchangée (tests/zones-a-toucher.test.mjs).
 - **Écran :** Navigation téléphone et tablette : onglets du bas · **sorte :** accessibilité · **phase :** 1 · **tailles :** 320x640, 375x812, 768x1024, clair et sombre
 - **Pour le voir :** Téléphone 375 px, regarder la barre d'onglets.
 - **Constaté :** Revérifié : Accueil, Itinéraire, Préparatifs, Budget, Carnet en 8,32 px (graisse 650 à 850).

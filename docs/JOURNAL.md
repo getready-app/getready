@@ -5,6 +5,23 @@
 
 ---
 
+## 19/12/2026 (nuit, fin) — T24 corrigé : textes des onglets du bas lisibles
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T24** : les mots sous les icônes du bas passent de 8,3 px (9,3 px sur tablette) à 11 px, en graisse normale. Une ancienne règle avec `!important` écrasait la taille prévue.
+- **La série accessibilité des défauts importants (T14 à T24) est terminée.** Restent 13 importants en phase 1 : T8 à T13, T25 à T28, T31 à T33.
+- **Vérification** : `npm test` 548 sur 548, dont 1 nouveau ; comparaison avant et après dans un Chrome invisible à 320, 375, 768 et 1280 px : aucun mot coupé, barre toujours à 63 px, menu d'ordinateur inchangé. Style seulement, donc pas d'émulateur. Pas de vrai téléphone.
+- **Versions** : `app.css?v=43`, service worker `v187` (`app.js` inchangé).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** les importants qui touchent aux séjours, T8 à T13, en commençant par T8 (ancien nom gardé dans « Mes séjours » après un renommage).
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (nuit, suite) — T23 et T30 corrigés : boutons assez grands pour le doigt
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

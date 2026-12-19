@@ -394,3 +394,10 @@ html[data-color-mode="dark"] .currency-note a { color: var(--ep-accent-text) !im
 .card:has(.delete-btn-round) .card-header-row { padding-right: 38px !important; }
 @media (max-width: 1079px) { .card:has(.delete-btn-round) .card-header-row { padding-right: 50px !important; } }
 .card:has(.delete-btn-round) .card-icon { flex: none !important; }
+
+/* Onglets du bas (T24) : 11 px, graisse normale. L'ancien CSS imposait 8,3 px et une graisse de 650 à 850. */
+@media (max-width: 1079px) {
+    .nav-item { font-size: 11px !important; font-weight: 500 !important; letter-spacing: 0 !important; }
+    .nav-item.active { font-weight: 600 !important; }
+    .nav-item .nav-label-compact { font-size: inherit !important; font-weight: inherit !important; line-height: 1.2 !important; }
+}
