@@ -45,7 +45,7 @@ test('le violet est l’identité fixe : plus de choix de palette, logo avion en
 });
 
 test('le focus clavier reste visible et les animations respectent la réduction des mouvements', () => {
-    assert.match(epure, /:focus-visible \{\s*outline: 3px solid/);
+    assert.match(epure, /:focus-visible \{\s*outline: 2px solid var\(--ep-focus\)/);
     assert.match(epure, /@media \(prefers-reduced-motion: no-preference\)/);
     assert.match(epure, /body\.reduce-motion \* \{ transition: none; animation: none; \}/);
     assert.match(force, /body:not\(\.reduce-motion\) \.page\.active \{ animation: ep-page-in/);

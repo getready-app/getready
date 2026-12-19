@@ -168,7 +168,7 @@ body {
     background-image: none;
 }
 :focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--ep-accent) 55%, transparent);
+    outline: 2px solid var(--ep-focus);
     outline-offset: 2px;
 }
 ::selection { background: var(--ep-accent-soft); }
@@ -1577,7 +1577,7 @@ body.reduce-motion * { transition: none; animation: none; }
     font: 15px var(--ep-font);
 }
 #page-checklist .prep-search input::placeholder { color: var(--ep-ink-3); }
-#page-checklist .prep-search:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ep-accent) 40%, transparent); }
+#page-checklist .prep-search:focus-within { box-shadow: var(--ep-ring); }
 
 /* Contrôle segmenté (Tout / À faire / Terminés) */
 .prep-filter-bar {
@@ -1794,7 +1794,7 @@ body.reduce-motion * { transition: none; animation: none; }
 }
 #page-budget select { padding-right: 30px; }
 #page-budget input::placeholder { color: var(--ep-ink-3); }
-#page-budget :is(input, select):focus { outline: 0; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ep-accent) 40%, transparent); }
+#page-budget :is(input, select):focus { outline: 0; box-shadow: var(--ep-ring); }
 .section-title {
     margin: 0 0 10px;
     color: var(--ep-ink);
@@ -1995,7 +1995,7 @@ body.reduce-motion * { transition: none; animation: none; }
 }
 #page-budget .budget-search-field input { flex: 1; min-width: 0; min-height: 38px; padding: 0; background: transparent; }
 #page-budget .budget-search-field input:focus { box-shadow: none; }
-.budget-search-field:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ep-accent) 40%, transparent); }
+.budget-search-field:focus-within { box-shadow: var(--ep-ring); }
 .budget-filter-select { display: flex; flex-direction: column; gap: 4px; color: var(--ep-ink-2); font-size: 12.5px; font-weight: 500; }
 .budget-filter-reset { min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; color: var(--ep-accent-text); background: transparent; font-size: 14px; font-weight: 600; }
 .budget-filter-reset:hover { background: var(--ep-accent-soft); }
@@ -2164,7 +2164,7 @@ body.reduce-motion * { transition: none; animation: none; }
     font: 15px var(--ep-font);
 }
 #page-infos select { padding-right: 30px; }
-#page-infos :is(select, input):focus { outline: 0; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ep-accent) 40%, transparent); }
+#page-infos :is(select, input):focus { outline: 0; box-shadow: var(--ep-ring); }
 
 /* En-tête commun des cartes du carnet */
 #page-infos .card-header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 0 10px; padding-right: 30px; }
@@ -2277,7 +2277,7 @@ body.reduce-motion * { transition: none; animation: none; }
 }
 #page-infos .billet-search-field input { flex: 1; min-width: 0; padding: 0; background: transparent; }
 #page-infos .billet-search-field input:focus { box-shadow: none; }
-.billet-search-field:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ep-accent) 40%, transparent); }
+.billet-search-field:focus-within { box-shadow: var(--ep-ring); }
 .billet-status-filter,
 .billet-sort-filter { display: flex; flex-direction: column; gap: 4px; color: var(--ep-ink-2); font-size: 12.5px; font-weight: 500; }
 .billet-filter-reset { min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; color: var(--ep-accent-text); background: transparent; font-size: 14px; font-weight: 600; }
@@ -2674,7 +2674,7 @@ body.reduce-motion * { transition: none; animation: none; }
 .modal textarea { min-height: 96px; padding: 10px 12px; line-height: 1.45; resize: vertical; }
 .modal select { padding-right: 30px; }
 .modal :is(input, select, textarea)::placeholder { color: var(--ep-ink-3); }
-.modal :is(input, select, textarea):focus { outline: 0; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ep-accent) 40%, transparent); }
+.modal :is(input, select, textarea):focus { outline: 0; box-shadow: var(--ep-ring); }
 .modal input[type="checkbox"],
 .modal input[type="radio"] { accent-color: var(--ep-accent); }
 .modal input[type="date"],
@@ -3562,7 +3562,7 @@ body.reduce-motion * { transition: none; animation: none; }
 }
 .prep-inline-input::placeholder { color: var(--ep-ink-3); }
 .prep-inline-input:focus { outline: none; box-shadow: none; }
-.prep-inline-add:focus-within { background: var(--ep-surface-2); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ep-accent) 55%, transparent); }
+.prep-inline-add:focus-within { background: var(--ep-surface-2); box-shadow: inset 0 0 0 2px var(--ep-focus); }
 /* Itinéraire : ajouter une activité au jour affiché, sans passer par 4 écrans. */
 .itinerary-add-activity {
     display: inline-flex;
@@ -3656,10 +3656,13 @@ body.reduce-motion * { transition: none; animation: none; }
    .ep-* servent aux nouveaux éléments.
    États communs : survol, appui, sélectionné, désactivé, chargement, erreur.
    ========================================================================== */
-:root { --ep-line-strong: rgba(60, 60, 90, .18); --ep-ring: 0 0 0 4px rgba(99, 82, 224, .18); --ep-switch-off: #D1D1D8; }
-:root[data-color-mode="dark"] { --ep-line-strong: rgba(160, 160, 185, .30); --ep-ring: 0 0 0 4px rgba(139, 124, 255, .28); --ep-switch-off: #3A3A44; }
+/* Focus clavier (T20) : --ep-focus atteint au moins 3:1 sur tous les fonds de l'appli (tests/contrastes.test.mjs).
+   Champs : trait plein puis halo doux ; le reste : contour plein (:focus-visible, plus haut). */
+:root { --ep-focus: var(--ep-accent); --ep-ring: 0 0 0 1px var(--ep-focus), 0 0 0 4px rgba(99, 82, 224, .18); }
+:root { --ep-line-strong: rgba(60, 60, 90, .18); --ep-switch-off: #D1D1D8; }
+:root[data-color-mode="dark"] { --ep-line-strong: rgba(160, 160, 185, .30); --ep-focus: var(--ep-accent-text); --ep-ring: 0 0 0 1px var(--ep-focus), 0 0 0 4px rgba(139, 124, 255, .28); --ep-switch-off: #3A3A44; }
 @media (prefers-color-scheme: dark) {
-    :root:not([data-color-mode]) { --ep-line-strong: rgba(160, 160, 185, .30); --ep-switch-off: #3A3A44; }
+    :root:not([data-color-mode]) { --ep-line-strong: rgba(160, 160, 185, .30); --ep-focus: var(--ep-accent-text); --ep-switch-off: #3A3A44; }
 }
 
 /* --- Bouton principal : pilule en dégradé violet → bleu --- */
@@ -3775,7 +3778,7 @@ button[aria-busy="true"]::after {
 :is(.modal, .app-dialog, .auth-gate, #firebase-account-panel, .budget-filter-select, .billet-status-filter, .billet-sort-filter,
     .currency-tool, .budget-currency-setting, .budget-people-add-row, .notebook-map-card, .prep-day-add-row)
     /* Mêmes :not() que la règle précédente : moins précise, elle perdait et le champ actif n'avait aucun contour (T15). */
-    :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]), select, textarea):focus { outline: none; border-color: var(--ep-accent); box-shadow: var(--ep-ring); }
+    :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]), select, textarea):focus { outline: none; border-color: var(--ep-focus); box-shadow: var(--ep-ring); }
 :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--ep-danger) !important; box-shadow: 0 0 0 4px var(--ep-danger-soft) !important; }
 :is(input, select, textarea):disabled { opacity: .55; cursor: not-allowed; }
 ::placeholder { color: var(--ep-ink-3); opacity: 1; }
@@ -3838,7 +3841,7 @@ button[aria-busy="true"]::after {
 }
 .ep-switch input:checked + .ep-switch-track { background: var(--ep-accent); }
 .ep-switch input:checked + .ep-switch-track::after { transform: translateX(20px); }
-.ep-switch input:focus-visible + .ep-switch-track { outline: 3px solid color-mix(in srgb, var(--ep-accent) 55%, transparent); outline-offset: 2px; }
+.ep-switch input:focus-visible + .ep-switch-track { outline: 2px solid var(--ep-focus); outline-offset: 2px; }
 .ep-switch input:disabled + .ep-switch-track { opacity: .45; }
 .ep-switch input:disabled { cursor: not-allowed; }
 
@@ -4497,13 +4500,13 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
     -webkit-tap-highlight-color: transparent;
 }
 #page-accueil .dashboard-calendar-day:not(.is-trip):hover { background: var(--ep-fill); }
-#page-accueil .dashboard-calendar-day:focus-visible { outline: 2px solid var(--ep-accent); outline-offset: -2px; }
+/* Double trait : le second, clair, se voit aussi sur un jour du séjour à fond violet. */
+#page-accueil .dashboard-calendar-day:focus-visible { outline: 2px solid var(--ep-focus); outline-offset: -2px; box-shadow: inset 0 0 0 4px var(--ep-surface); }
 #page-accueil .dashboard-calendar-day.is-pending,
 #page-accueil .dashboard-calendar-panel.is-picking .dashboard-calendar-day.is-pending {
     color: var(--ep-accent-ink);
     background: var(--ep-accent);
     border-radius: 999px;
-    box-shadow: 0 0 0 3px var(--ep-ring);
 }
 /* Pendant le choix, l'ancienne plage s'efface pour ne pas induire en erreur. */
 #page-accueil .dashboard-calendar-panel.is-picking .dashboard-calendar-day:not(.is-pending) { color: var(--ep-ink); background: transparent; border-radius: 999px; }
@@ -4741,3 +4744,22 @@ body[data-page="settings"] #main-content.is-trip-waiting::after { display: none;
 :is(.itinerary-editor-empty, .empty-state, .prep-empty-state) p { color: var(--ep-ink-2); }
 /* « Aller au contenu », visible au clavier : violet sur violet avant */
 .skip-link { color: var(--ep-accent-ink); }
+
+/* Focus : cas particuliers (T20, T57) */
+/* Bandeau « Annuler » : fond inversé (sombre en clair, clair en sombre). */
+.undo-toast { --ep-focus: var(--ep-bg); }
+/* Titre du séjour, posé sur la photo. */
+.trip-title-container { --ep-focus: #FFFFFF; }
+/* Listes à bords arrondis (overflow: hidden) : contour à l'intérieur de la ligne, sinon il est coupé. */
+:is(#trip-switcher-list, .quick-add-list, .dashboard-stats, .dashboard-priority-list, #expenses-list, .settings-rows,
+    .prep-category, #billets-list, #infos-list) :is(button, summary):focus-visible { outline-offset: -3px; }
+/* Première et dernière lignes : le contour suit les coins arrondis de la liste. */
+:is(#trip-switcher-list, .quick-add-list, .dashboard-priority-list) > :first-child:focus-visible { border-top-left-radius: 18px; border-top-right-radius: 18px; }
+:is(#trip-switcher-list, .quick-add-list, .dashboard-priority-list) > :last-child:focus-visible { border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; }
+/* Rangées qui défilent (le bouton choisi a un fond violet) et fenêtre Vol : la place du contour autour, sans rien
+   déplacer (la marge négative compense le remplissage). */
+.modal-scroll-body { margin-inline: -5px; padding-inline: 5px 7px; }
+#page-programme .itinerary-date-rail { margin: -3px -5px 0; padding: 5px 5px 12px; }
+#page-checklist .checklist-selector-bar { margin: -3px -5px -1px; padding: 5px; }
+.itinerary-city-slide { overflow: visible; }
+.itinerary-city-card:focus-visible { outline-offset: 1px; }

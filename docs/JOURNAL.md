@@ -5,6 +5,24 @@
 
 ---
 
+## 19/12/2026 (soir, suite) — T20 et T57 corrigés : contour de focus bien visible
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T20** : après T15, plus aucun champ n'était sans contour, mais 105 à 130 éléments sur environ 175 avaient un contour trop pâle (1,4 à 2,7:1 pour 3:1 demandé). Une seule couleur maintenant, `--ep-focus` : violet en clair, violet éclairci en sombre. Cas à part : bandeau « Annuler » (fond inversé), titre sur la photo (blanc), jours du calendrier (double trait). « Anneau trop pâle », reporté le 17/12, est réglé.
+- **T57** : contour coupé sur les bords des listes ; dessiné à l'intérieur des lignes. Même réglage pour les autres listes, les rangées de jours et de préparatifs, et la fenêtre Vol.
+- **Style seulement** : aucun JavaScript changé, donc pas de test à l'émulateur.
+- **Vérification** : `npm test` 537 sur 537, dont 1 nouveau ; contour mesuré sur environ 175 éléments dans un Chrome invisible (6 pages, connexion, 7 fenêtres ; 375 et 1280 px ; clair et sombre) ; positions inchangées par rapport à T19 à 320, 375, 768 et 1280 px. Pas de Safari ni de vrai téléphone.
+- **Versions** : `app.css?v=39`, service worker `v183`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T21 (cartes de vol et de transport impossibles à ouvrir au clavier), puis T22 à T24.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (soir) — T19 corrigé : Tab suit l'ordre affiché
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
