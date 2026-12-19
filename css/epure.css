@@ -4038,7 +4038,10 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 #page-programme .itinerary-section-title { align-items: center; margin: 0 0 8px; }
 #page-programme .itinerary-section-title h3 { color: var(--ep-ink-2); font-size: 14px; font-weight: 600; letter-spacing: 0; }
 #page-programme .itinerary-date-rail { gap: 8px; margin: 0; padding: 2px 0 12px; }
+/* position: relative garde le texte masqué « N activités » dans la carte : sinon il échappe au défilement de la
+   rangée et élargit toute la page dès 5 jours (T13). */
 #page-programme .itinerary-date-card {
+    position: relative;
     flex-direction: row;
     align-items: center;
     gap: 6px;

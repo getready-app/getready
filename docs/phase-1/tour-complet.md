@@ -160,8 +160,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Vider ces champs et masquer #cloud-invite-result au changement de séjour (affichage seulement, par exemple depuis app.js sur l'événement de changement de séjour) ; nom du séjour dans le titre du panneau. Relancer npm run test:emulator et :eager si firebase-sync.js est touché.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v6-carnet-partage.mjs (« PS2 lien créé », « PS2 après passage à Montréal ») ; `captures/regroupement__v6-lien-bretagne-sous-montreal-375.png` ; `captures/zone-partage-sync__s15-lien-bretagne-sous-montreal-375.png`.
 
-### [ ] T13 — Une étape de 5 jours ou plus rend la page plus large que l'écran : barre d'onglets du bas hors de l'écran, fenêtres coupées
+### [x] T13 — Une étape de 5 jours ou plus rend la page plus large que l'écran : barre d'onglets du bas hors de l'écran, fenêtres coupées
 
+- **Corrigé le 19/12/2026** : `position: relative` sur la carte du jour. Page de 701 px à 375 px avant, 375 px après (tests/rangee-des-jours.test.mjs).
 - **Écran :** Itinéraire (rangée des jours) et fenêtres ouvertes depuis cette page, sur téléphone · **sorte :** design · **phase :** 1 · **tailles :** 320x640, 375x812, jusqu'à environ 600 px, clair et sombre
 - **Pour le voir :** Léa > « Hiver à Montréal (fictif) » (8 jours) > Itinéraire à 375 px.
 - **Constaté :** document.scrollWidth = 700 px pour un écran de 375 (et de 320) ; la zone d'affichage s'élargit, la barre d'onglets du bas sort de l'écran, « Gérer l'itinéraire » s'ouvre décalée. Revérifié : 700 px à 320 et 375, en clair et en sombre ; 768 px sans débordement ; compteur « N activités » en position absolute dans une carte et un rail en position static.
