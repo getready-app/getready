@@ -294,8 +294,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Retirer la ligne 876 de getready-shell.css ou fixer taille et graisse dans epure-force.css.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v3-accueil.mjs (« AS3 onglets bas ») ; `captures/regroupement__v3-onglets-375.png` ; `captures/zone-accueil-sejours__cap__z-onglets-bas-375.png`.
 
-### [ ] T25 — Icônes collées en haut à gauche de leur pastille au lieu d'être centrées
+### [x] T25 — Icônes collées en haut à gauche de leur pastille au lieu d'être centrées
 
+- **Corrigé le 19/12/2026** : `--fa-display: inline-grid` sur toutes les pastilles `<i>` (dernière section de `css/epure.css`, tests/icones-centrees.test.mjs).
 - **Écran :** Barre latérale, cartes Mes séjours, Réglages « Réinitialiser l'affichage », fenêtre « Qu'est-ce que tu veux ajouter ? » (vol/transport), état vide de Gérer l'itinéraire · **sorte :** design · **phase :** 1 · **tailles :** 1280x800, 1920x1080, 375x812, 320x640, clair et sombre
 - **Pour le voir :** Léa, regarder la barre latérale (≥ 1080 px), les cartes Mes séjours, Réglages > Réinitialiser l'affichage, Carnet > « Ajouter un vol ou un transport ».
 - **Constaté :** Revérifié : icône de valise des cartes en display:block, 26×26 px, line-height 12 px, text-align left ; icônes de la barre latérale plus hautes que leur libellé. Même cause pour l'avion et l'itinéraire de la fenêtre de choix (30×30) et l'icône de l'état vide de Gérer l'itinéraire.
@@ -602,8 +603,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Garder le choix dans la fenêtre et l'enregistrer dans saveTripDates.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v8-focus-mineurs.mjs (« AS10 ») ; `regroupement/v8-apres-annuler-1280.png` (capture temporaire).
 
-### [ ] T55 — La coche de la photo choisie est étirée en barre verticale
+### [x] T55 — La coche de la photo choisie est étirée en barre verticale
 
+- **Corrigé le 19/12/2026** avec T25 : `bottom: auto`.
 - **Écran :** Fenêtre « Modifier le séjour » > photo du séjour · **sorte :** design · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Modifier le séjour, regarder la photo sélectionnée.
 - **Constaté :** Revérifié : coche de 15×94 px à 375 px, avec top 6px et bottom 14px fixés tous les deux.

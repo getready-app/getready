@@ -411,4 +411,7 @@ html[data-color-mode="dark"] .currency-note a { color: var(--ep-accent-text) !im
 .has-no-trip .app-topbar-date { display: none !important; }
 
 /* Un seul fond sombre, sur toutes les pages et jusqu'en bas de l'écran (T66). */
-html[data-color-mode="dark"] :is(#main-content, .page:not(#page-accueil)) { background: var(--ep-bg) !important; }
+html[data-color-mode="dark"] :is(body, #main-content, .page:not(#page-accueil)) { background: var(--ep-bg) !important; }
+
+/* « Réinitialiser l'affichage » n'efface rien : pas de rouge, en sombre non plus (T64). */
+#page-settings .settings-reset-button > i { color: var(--ep-accent-text) !important; background: var(--ep-accent-soft) !important; }

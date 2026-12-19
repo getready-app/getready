@@ -56,7 +56,7 @@ test('changer de page ne réaffiche pas « Mon séjour » dans la barre du haut'
 test('la carte est la première du contenu, masquée au départ ; le reste de l’accueil disparaît avec elle', () => {
     assert.match(html, /<div class="content-container dashboard-content">\s*<section class="no-trip-card" id="no-trip-card"[^>]* hidden>/);
     assert.match(html, /class="ep-btn-primary no-trip-action" data-action="startNewTrip"/);
-    assert.match(force, /html\[data-color-mode="dark"\] :is\(#main-content, \.page:not\(#page-accueil\)\) \{ background: var\(--ep-bg\) !important; \}/);
+    assert.match(force, /html\[data-color-mode="dark"\] :is\(body, #main-content, \.page:not\(#page-accueil\)\) \{ background: var\(--ep-bg\) !important; \}/);
     const rule = force.match(/\.has-no-trip #page-accueil :is\(([^)]*)\)/)[1];
     for (const name of ['.hero-main', '.first-trip-guide', '.dashboard-sync-note', '.dashboard-stats', '.dashboard-budget-card', '.dashboard-calendar-panel', '.dashboard-upcoming', '.dashboard-content-more']) assert.ok(rule.includes(name), name);
 });

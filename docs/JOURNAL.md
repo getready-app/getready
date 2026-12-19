@@ -5,6 +5,24 @@
 
 ---
 
+## 19/12/2026 (T25) — T25 et T55 corrigés : icônes centrées
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T25** : les icônes sont au centre de leur pastille (menu de gauche, Mes séjours, Réinitialiser l'affichage, « Un vol / Un transport », ajout rapide d'un préparatif).
+- **T55** : la coche de la photo choisie n'est plus une barre verticale.
+- **Restes de T64 et T66 corrigés** : en sombre, l'icône « Réinitialiser » était encore rouge, et une bande bleutée restait en bas de toutes les pages sauf l'accueil. Les contrôles de ces deux défauts n'avaient pas regardé ces endroits.
+- **Vérification** : `npm test` 572 sur 572, dont 4 nouveaux ; environ 2 000 icônes regardées dans Chrome à 375 px (sombre) et 1280 px (clair), 6 pages, 13 fenêtres, compte vide et connexion : plus aucune mal centrée. Style seulement, donc pas d'émulateur.
+- **Versions** : `app.css?v=49`, service worker `v194` (`app.js` inchangé).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T26 (menu réduit : logo coupé), puis T27, T28, T31 à T33 (6 derniers importants), ensuite les mineurs par page.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (T13) — T13 corrigé : plus de page trop large avec une longue étape
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
