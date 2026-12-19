@@ -85,6 +85,7 @@ function makeDom() {
     doc.getElementById = id => byId.get(String(id)) || null;
     doc.createElement = tag => new FakeElement(tag);
     doc.querySelectorAll = () => [];
+    doc.querySelector = () => null;
 
     // Champ texte + sélecteur dans un .picker-pair, comme datePickerPairHtml / timePickerPairHtml.
     function pickerField(id, value = '', kind = 'date') {

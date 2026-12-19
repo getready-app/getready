@@ -5,6 +5,23 @@
 
 ---
 
+## 19/12/2026 (T74) — page bloquée derrière une fenêtre ouverte
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed. Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T74** : derrière une fenêtre ouverte, la page et le menu ne sont plus atteignables au clavier ni par un lecteur d'écran. Ils redeviennent libres dès que la fenêtre commence à se fermer, pour que le focus y retourne.
+- **F4** : description de la page ajoutée pour les moteurs de recherche et les partages.
+- **Vérifié dans Chrome** : les 13 fenêtres, avec et sans animations, à 375 et 1280 px. `js/firebase-sync.js` n'est pas touché.
+- **Tests** : `npm test` 611 sur 611. **Versions** : `app.js?v=154`, `app.css?v=57`, service worker `v203`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** copie automatique avant l'import ; T47 attend une photo choisie par Mohamed ; le reste de la liste est en phase 2.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (T41, T91, T93, T94, T95, T96, T97) — carnet et formulaires
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed. Un commit local, rien d'envoyé.
