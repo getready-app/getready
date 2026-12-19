@@ -7,6 +7,8 @@
         document.documentElement.classList.add('auth-required');
         // Appareil déjà utilisé : pendant la connexion automatique, on montre seulement le logo, comme une application.
         try { if (localStorage.getItem('getready_local_data_context') && !/[?&]invite=/.test(location.search)) document.documentElement.classList.add('is-returning'); } catch {}
+        // Photo de connexion choisie sur cet appareil (js/photo-connexion.js) : le Fuji ne s'affiche pas en attendant.
+        try { if (localStorage.getItem('getready_login_photo')) document.documentElement.classList.add('has-login-photo'); } catch {}
     </script>
     <title>GetReady — Organise ton prochain voyage</title>
     <meta name="description" content="Prépare ton voyage : itinéraire jour par jour, préparatifs, budget partagé et réservations, seul ou à plusieurs.">
@@ -28,13 +30,18 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=72">
+    <link rel="stylesheet" href="css/app.css?v=73">
 </head>
 <body>
 
     <section class="auth-gate" id="auth-gate" aria-labelledby="auth-gate-title">
         <div class="auth-gate-card">
-            <div class="auth-gate-visual" aria-hidden="true"></div>
+            <div class="auth-gate-visual">
+                <div class="login-photo-actions">
+                    <button type="button" data-login-photo-reset data-action="resetLoginPhoto" data-action-target hidden><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i><span>Photo d’origine</span></button>
+                    <button type="button" data-login-photo-pick data-action="pickLoginPhoto"><i class="fa-solid fa-camera" aria-hidden="true"></i><span>Changer la photo</span></button>
+                </div>
+            </div>
             <div class="auth-gate-content">
             <div class="brand-lockup auth-gate-brand" role="img" aria-label="GetReady · Prêt·e à partir ?">
                 <span class="brand-mark"><i class="fa-solid fa-plane" aria-hidden="true"></i></span>
@@ -61,6 +68,8 @@
             </div>
         </div>
     </section>
+
+    <input type="file" id="login-photo-input" accept="image/*" aria-label="Photo de l’écran de connexion" data-action="setLoginPhoto" data-action-event="change" data-action-target hidden>
 
     <a class="skip-link" href="#main-content">Aller au contenu</a>
 
@@ -503,6 +512,14 @@
                             <div class="settings-row">
                                 <span class="settings-row-copy"><strong id="settings-motion-label">Animations</strong><small id="settings-motion-hint">Activées, elles suivent le réglage de ton appareil.</small></span>
                                 <label class="ep-switch"><input type="checkbox" role="switch" id="settings-motion-switch" aria-labelledby="settings-motion-label" aria-describedby="settings-motion-hint" data-action="toggleMotionPreference" data-action-event="change" data-action-target checked><span class="ep-switch-track" aria-hidden="true"></span></label>
+                            </div>
+                            <div class="settings-row settings-login-photo">
+                                <span class="login-photo-preview" aria-hidden="true"></span>
+                                <span class="settings-row-copy"><strong>Photo de l’écran de connexion</strong><small>Gardée sur cet appareil. Toute personne qui ouvre GetReady ici peut la voir.</small></span>
+                                <span class="login-photo-actions">
+                                    <button type="button" data-login-photo-reset data-action="resetLoginPhoto" data-action-target aria-label="Remettre la photo d’origine de l’écran de connexion" hidden>Photo d’origine</button>
+                                    <button type="button" data-login-photo-pick data-action="pickLoginPhoto" aria-label="Changer la photo de l’écran de connexion">Changer</button>
+                                </span>
                             </div>
                             <button type="button" class="settings-row settings-reset-button" data-action="resetAppearance"><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i><span><strong>Réinitialiser l’affichage</strong><small>Revenir aux préférences par défaut</small></span></button>
                         </div>
@@ -1208,7 +1225,7 @@
     </div>
 
     <script src="js/flight-api-config.js"></script>
-    <script type="module" src="js/app.js?v=162"></script>
+    <script type="module" src="js/app.js?v=163"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
     <script src="js/pwa.js"></script>

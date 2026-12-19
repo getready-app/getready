@@ -71,7 +71,7 @@ test('déjà connecté : le logo seul pendant l’ouverture, jamais avec une inv
     const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
     const classes = (saved, search, broken = false) => {
         const list = [];
-        vm.runInNewContext(script, { document: { documentElement: { classList: { add: name => list.push(name) } } }, location: { search }, localStorage: { getItem() { if (broken) throw new Error('bloqué'); return saved; } } });
+        vm.runInNewContext(script, { document: { documentElement: { classList: { add: name => list.push(name) } } }, location: { search }, localStorage: { getItem(key) { if (broken) throw new Error('bloqué'); return key === 'getready_local_data_context' ? saved : null; } } });
         return list.join();
     };
     assert.equal(classes('lea:lea', ''), 'auth-required,is-returning');

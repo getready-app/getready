@@ -536,8 +536,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Retirer l'aria-label (HTML seulement).
 - **Preuve :** js/firebase-sync.js:101 ; sorties de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-connexion/s13-cibles.mjs et /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-partage-sync/s16-divers.mjs.
 
-### [ ] T47 — Filigrane d'image générée (étoile à 4 branches) visible sur la photo du Fuji
+### [x] T47 — Filigrane d'image générée (étoile à 4 branches) visible sur la photo du Fuji
 
+- **Clos le 19/12/2026 par décision de Mohamed** : la photo du Fuji reste (marque comprise) ; chacun peut la remplacer par la sienne depuis l'écran de connexion ou Réglages.
 - **Écran :** Écran de connexion sur ordinateur (≥ 861 px) · **sorte :** design · **phase :** 1 · **tailles :** 1280x800, 1920x1080
 - **Pour le voir :** Ouvrir l'écran de connexion à 1920 px.
 - **Constaté :** Revérifié : petite étoile translucide en bas à droite de la photo (vers x≈880, y≈925).

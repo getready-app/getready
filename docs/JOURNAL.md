@@ -5,6 +5,26 @@
 
 ---
 
+## 19/12/2026 (photo de connexion) — photo de l'écran de connexion au choix
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Décision de Mohamed** : la photo du mont Fuji reste, et chacun peut la changer soi-même.
+- **Écran de connexion** : bouton « Changer la photo » dans le coin de l'image ; une fois changée, « Photo d'origine » la remet (icônes seules sur téléphone, pour ne pas couvrir la photo). **Réglages › Affichage** : aperçu, « Changer » et « Photo d'origine ».
+- **Rangement** : nouveau module `js/photo-connexion.js`, base IndexedDB `getready-apparence`, image réduite à 1600 px. Dans l'appareil seulement, la même pour tous les comptes ; rien ne part en ligne. Le repère `getready_login_photo` (localStorage) est lu avant l'affichage : le Fuji n'apparaît pas une seconde avant la photo choisie. Photo effacée par le navigateur : le Fuji revient.
+- **T47 clos par décision** : la petite étoile (marque d'un générateur d'images) reste sur la photo du Fuji d'origine, visible sur grand écran. À savoir dire à l'oral.
+- **Vérifié** : 7 nouveaux tests ; Chrome en 320, 390, 820 et 1280 px, clair et sombre (choix, rechargement, PDF refusé, clavier, retour au Fuji) ; Safari sur l'iPhone simulé.
+- **Limites** : sur un très petit téléphone (320 × 640), l'image est masquée à la connexion (T48), la photo se change dans Réglages. Photo centrée, sans recadrage. Pas vérifié : vrai iPhone, appareil photo.
+- **Tests** : `npm test` 671 sur 671. **Versions** : `app.js?v=163`, `app.css?v=73`, service worker `v222`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1 :** tous les défauts de la liste sont réglés ; validation de la phase 1 par Mohamed, puis choix des nouvelles fonctionnalités.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 19/12/2026 (T39) — appareil neuf : le séjour en ligne s'ouvre sans question
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

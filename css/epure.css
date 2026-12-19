@@ -4338,6 +4338,7 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 }
 .auth-gate-visual {
     min-height: 148px;
+    position: relative;
     background:
         linear-gradient(180deg, rgba(40, 24, 120, 0) 45%, rgba(40, 24, 120, .22) 100%),
         url("../images/fuji-sakura.webp") center 42% / cover no-repeat;
@@ -5236,3 +5237,36 @@ body[data-page="settings"] #main-content.is-trip-waiting::before { display: none
    erreur se voit tout de suite. */
 .is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) :is(.auth-gate-loading, .auth-gate-status:not([data-state="error"])) { animation: launch-message .3s ease 2.5s both; }
 @keyframes launch-message { from { opacity: 0; } to { opacity: 1; } }
+
+/* ==========================================================================
+   Photo de l'écran de connexion, au choix (js/photo-connexion.js)
+   --login-photo est posée sur <html> quand la photo de l'appareil est lue ;
+   en attendant, un fond uni (jamais le Fuji, puis la photo).
+   ========================================================================== */
+.login-photo-preview { flex: none; width: 56px; height: 56px; border-radius: 10px; background: url("../images/fuji-sakura.webp") center 42% / cover no-repeat; }
+.has-login-photo .login-photo-preview { background: var(--login-photo, none) center / cover no-repeat, var(--ep-accent-soft); }
+.has-login-photo .auth-gate-visual {
+    background:
+        linear-gradient(180deg, rgba(40, 24, 120, 0) 45%, rgba(40, 24, 120, .22) 100%),
+        var(--login-photo, none) center / cover no-repeat,
+        var(--ep-accent-soft);
+}
+.login-photo-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.login-photo-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; color: var(--ep-accent-text); background: var(--ep-accent-soft); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.login-photo-actions button[hidden] { display: none; }
+.login-photo-actions button:disabled { opacity: .55; }
+/* Sur la photo : 34 px à l'œil, 44 px au doigt (bordure transparente), lisible sur toute image. */
+.auth-gate-visual .login-photo-actions { position: absolute; right: 8px; bottom: 5px; left: 8px; gap: 0; }
+.auth-gate-visual .login-photo-actions button { border: 5px solid transparent; padding: 0 12px; color: #FFFFFF; background: rgba(20, 14, 50, .62); background-clip: padding-box; font-size: 13px; }
+.auth-gate-visual .login-photo-actions button:hover { background-color: rgba(20, 14, 50, .78); }
+/* Téléphone, photo déjà choisie : les icônes suffisent, la photo reste dégagée (le nom reste lu à voix haute). */
+@media (max-width: 860px) {
+    .has-login-photo .auth-gate-visual .login-photo-actions button { width: 44px; padding: 0; }
+    .has-login-photo .auth-gate-visual .login-photo-actions button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+#page-settings .settings-login-photo .settings-row-copy { flex: 1; }
+@media (max-width: 600px) {
+    #page-settings .settings-login-photo { flex-wrap: wrap; }
+    #page-settings .settings-login-photo .settings-row-copy { flex: 1 1 0; }
+    #page-settings .settings-login-photo .login-photo-actions { flex: 1 0 100%; justify-content: flex-start; padding-left: 70px; }
+}
