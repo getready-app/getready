@@ -15,7 +15,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 ### Phase 1 — Design et fonctionnalités, avec des données fictives en local · **en cours**
 - [x] Finir M9 (17/12) : test M13 adapté, émulateur 70/70, navigateur (téléphone, ordinateur, clair, sombre, clavier), relecture par 3 agents, 2 bugs corrigés (invitation invisible pendant la connexion, import pendant un changement de séjour) et 9 défauts d'affichage ; 280 tests
 - [x] Environnement local de test sans Firebase, avec données fictives (17/12) : `npm run fictif` → http://127.0.0.1:8010, faux SDK Firebase, décision 0002 ; vol fictif dans la démo publique
-- [ ] Décisions de Mohamed : ~~valider le classement~~ (fait le 17/12) ; façon de faire les données fictives (0002) ; ~~nom de l'accueil~~ (« Accueil » partout, fait le 19/12) ; vitesse sur téléphone (E3)
+- [ ] Décisions de Mohamed : ~~valider le classement~~ (fait le 17/12) ; façon de faire les données fictives (0002) ; ~~nom de l'accueil~~ (« Accueil » partout, fait le 19/12) ; ~~vitesse sur téléphone~~ (E3, photos allégées le 19/12)
 - [ ] Premiers tests dans un vrai navigateur (Playwright : parcours et captures ; partie du lot 1a) — téléchargement à faire accepter par Mohamed
 - [x] Tour complet de bout en bout (18/12) : 106 défauts dans `docs/phase-1/tour-complet.md` (1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2)
 - [x] Corriger les défauts trouvés, un par un, avec un test pour chacun : **liste à cocher dans `docs/phase-1/tour-complet.md`** (elle reprend les défauts notés le 17/12 et ceux de la relecture de M9) — **T2 à T33, T40 à T46, T48 à T100, T107 à T114 faits** (613 tests, 19/12) ; reste T47 (photo à choisir par Mohamed) ; T1, T34 à T39, T101 à T106 sont en phase 2
@@ -72,7 +72,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Itinéraire sur téléphone : nom de l'activité sur 3 lignes au lieu de 6 ; en démo, Réglages ne prétend plus que le séjour est en ligne
 - [x] Icônes hors connexion (E1), choisi par Mohamed le 06/12/2026 : voir lot 0.5
 - [ ] **En cours** (choisi par Mohamed le 06/12/2026) : fenêtres de l'appli à la place des 9 fenêtres natives (M9) — **fait le 17/12** (émulateur 70/70, navigateur, relecture, corrections ; commits `5cff253`, `5ef013e`)
-- [ ] **Choix de Mohamed attendu** parmi : (2) un seul nom pour l'accueil (« Accueil » / « Vue d'ensemble ») ; (4) vitesse sur téléphone (E3 : photos plus légères, CSS regroupé)
+- [x] Choix de Mohamed (19/12) : (2) « Accueil » partout ; (4) photos plus légères, en WebP (E3) ; le CSS avait déjà été réduit à l'étape 8
 
 ## Lot 0 — Mémoire et audit · `lot-0-memoire-audit` · fait
 
@@ -128,7 +128,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] `tokens.css` + composants de base
 - [ ] Migration page par page avec captures comparées ; suppression de `styles.css`, `getready-shell.css`, `epure-force.css`, des `!important` et des 54 styles en ligne (M8)
 - [ ] Icônes SVG embarquées, seulement celles utilisées (style Font Awesome conservé, sauf choix contraire), y compris celles posées par le CSS (F2)
-- [ ] Contrastes AA (calendrier : jours hors du mois corrigés le 06/12/2026), photos WebP/AVIF + `srcset`, précache allégé (E3)
+- [ ] Contrastes AA (calendrier : jours hors du mois corrigés le 06/12/2026), ~~photos WebP, précache allégé (E3)~~ (fait le 19/12)
 
 ### 1e — Fenêtres `<dialog>` et fin des boîtes natives · `lot-1e-dialogues` · **phase 1**
 - [ ] Composant fenêtre `<dialog>` pour les 13 fenêtres (F1)
