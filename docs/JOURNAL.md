@@ -5,6 +5,27 @@
 
 ---
 
+## 19/12/2026 (C1, T36, T37, T38) — modifications à plusieurs et hors connexion : réunies, plus jamais effacées en silence
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **C1 et T38 (le plus grave)** : chaque enregistrement réécrivait tout le séjour sans regarder la version en ligne ; la dernière personne effaçait le travail de l'autre. `enqueueCloudWrite` passe maintenant par `runTransaction` : lire la version en ligne, puis écrire seulement si elle n'a pas changé depuis le point de départ de l'appareil.
+- **Réunir deux versions** (`mergeTripVersions`, dans `js/firebase-sync.js`) : deux choses différentes sont gardées toutes les deux, sans question. La même dépense, le même vol, le même titre changés des deux côtés : rien n'est écrit, la personne choisit. Même prudence quand le résultat n'aurait pas de sens (activité sur une journée supprimée, dépense pour une personne retirée, départ de l'un et retour de l'autre).
+- **T37** : le point de départ est gardé avec la modification en attente. Après un rechargement, elle part toute seule ; sans modification en attente, la version plus récente d'un autre s'affiche sans question (empreinte `getready_local_trip_synced_…`).
+- **T36** : hors connexion, « tes modifications partiront au retour du réseau », sans « Enregistrement… » sans fin ni renvoi vers les Réglages. Nouvel essai automatique (5 s, puis de plus en plus espacé), et au retour du réseau, y compris pour un séjour quitté entre-temps.
+- **Pas de champ `revision`** (prévu le 06/12) : on compare le contenu. La structure des données ne change pas, et les appareils restés sur l'ancienne version du site ne gênent pas.
+- **Vérifié** : 20 nouveaux tests, dont 4 000 paires de modifications au hasard ; émulateur 94 sur 94 dans les deux modes avec le vrai SDK ; Chrome avec Léa et Yanis dans deux onglets.
+- **Limites** : la protection vaut pour les appareils qui ont cette version. Tant que le site en ligne a l'ancien code, il peut encore écraser. « Garder mes changements » remplace toute la version en ligne : l'amélioration (E7) reste à faire. Pas vérifié : vrai compte, vraie coupure de réseau sur un téléphone.
+- **Tests** : `npm test` 695 sur 695. **Versions** : `app.js?v=166`, `app.css?v=75`, service worker `v225`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** T34 (message d'échec d'invitation effacé trop vite), T101 à T106, puis E7 (sauvegarde avant de remplacer la version en ligne). Publication des règles par Mohamed : `docs/PUBLIER-LES-REGLES.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 19/12/2026 (guide de publication des règles) — guide pour publier les règles d'accès, essayé avec le code du site en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

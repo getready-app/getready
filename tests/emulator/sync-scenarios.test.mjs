@@ -78,6 +78,14 @@ function editInPlace(device, mutate) {
     device.window.saveToCloud(JSON.parse(serialized));
 }
 
+// Sauvegarde « à l'identique » par l'ancienne version du site, encore en ligne : mêmes données, updatedAt neuf. La version
+// actuelle n'écrit plus rien dans ce cas.
+async function resaveSameTrip(user, data) {
+    await testEnv.withSecurityRulesDisabled(context => firestore.setDoc(firestore.doc(context.firestore(), 'userTrips', user.uid), {
+        ownerUid: user.uid, tripId: 'legacy', tripTitle: data.tripTitle, data, updatedAt: firestore.serverTimestamp()
+    }));
+}
+
 const isFromServer = (snapshot, data) => !snapshot.hasPendingWrites && JSON.stringify(snapshot.data) === JSON.stringify(data);
 
 function report(t, list, marks = []) {
@@ -103,8 +111,8 @@ describe(`scénarios de la contre-relecture (${VARIANT})`, { concurrency: true }
         phone.edit(draft);
         await phone.signOut();
         const storageAtClose = [...phone.storage];
-        // 2) Ordinateur : vraie modification.
-        const fromLaptop = nameVersion({ ...clone(INITIAL), budget: [...INITIAL.budget, HOTEL] }, 'version de l’ordinateur (+ hôtel)');
+        // 2) Ordinateur : vraie modification, qui touche aussi au titre.
+        const fromLaptop = nameVersion({ ...clone(INITIAL), tripTitle: 'Lisbonne (ordinateur)', budget: [...INITIAL.budget, HOTEL] }, 'version de l’ordinateur (+ hôtel)');
         laptop.edit(fromLaptop);
         await waitUntil('ordinateur synchronisé', () => laptop.journal()?.disposition === 'synced', { devices: [laptop] });
 
@@ -117,7 +125,7 @@ describe(`scénarios de la contre-relecture (${VARIANT})`, { concurrency: true }
 
         // 4) Ordinateur : sauvegarde sans changement (ex. « Enregistrer » sans rien modifier) → même data, updatedAt neuf.
         const beforeNoop = reloaded.mark();
-        laptop.edit(clone(fromLaptop));
+        await resaveSameTrip(user, clone(fromLaptop));
         await waitUntil('instantané identique reçu par le téléphone', () => reloaded.snapshotsSince(beforeNoop).some(s => isFromServer(s, fromLaptop)), { devices: [reloaded, laptop] });
         await waitForQuiet([reloaded, laptop]);
         assert.equal(reloaded.choiceVisible(), true, 'le choix est toujours affiché');
@@ -149,17 +157,17 @@ describe(`scénarios de la contre-relecture (${VARIANT})`, { concurrency: true }
         await signInAndSync(phone);
         const mark = phone.mark();
 
-        // 1) Hors ligne : saisie 1, partie dans la file du SDK (pas de réponse du serveur).
+        // 1) Hors ligne : saisie 1, en attente du réseau.
         await phone.goOffline();
         const first = nameVersion({ ...clone(INITIAL), tripTitle: 'Lisbonne (saisie 1)' }, 'saisie 1');
         phone.edit(first);
-        await waitUntil('saisie 1 envoyée hors ligne', () => phone.tripWrites().length === 1, { devices: [phone] });
+        await waitUntil('saisie 1 en attente du réseau', () => phone.lastState() === 'offline', { devices: [phone] });
         // 2) Aller-retour vers le séjour B pendant cet envoi.
         await phone.app.changeActiveTrip(user.uid, 'trip-b');
         await sleep(300);
         const back = phone.mark();
         await phone.app.changeActiveTrip(user.uid, 'legacy');
-        await waitUntil('premier instantané du retour (cache, écho en attente)', () => phone.snapshotsSince(back).length > 0, { devices: [phone] });
+        await waitUntil('premier instantané du retour (cache)', () => phone.snapshotsSince(back).length > 0, { devices: [phone] });
         assert.deepEqual(phone.window.appData, first, 'le brouillon est réaffiché');
         // 3) Saisie 2 sur le séjour A, avant la réponse du serveur.
         const second = nameVersion({ ...clone(first), budget: [...first.budget, HOTEL] }, 'saisie 2 (+ hôtel)');
@@ -168,7 +176,7 @@ describe(`scénarios de la contre-relecture (${VARIANT})`, { concurrency: true }
         assert.deepEqual(phone.window.appData, second);
         // 4) Retour du réseau.
         await phone.goOnline();
-        await waitUntil('saisie 1 acceptée', () => phone.tripWrites()[0]?.outcome === 'acceptée', { devices: [phone] });
+        await waitUntil('saisie acceptée', () => phone.tripWrites()[0]?.outcome === 'acceptée', { devices: [phone] });
         await waitForQuiet([phone], { quietMs: 1200 });
         report(t, [phone], [mark]);
 
@@ -201,7 +209,7 @@ describe(`scénarios de la contre-relecture (${VARIANT})`, { concurrency: true }
         await phone.goOffline();
         const first = nameVersion({ ...clone(INITIAL), tripTitle: 'Lisbonne (saisie du téléphone)' }, 'saisie du téléphone');
         phone.edit(first);
-        await waitUntil('saisie envoyée hors ligne', () => phone.tripWrites().length === 1, { devices: [phone] });
+        await waitUntil('saisie en attente du réseau', () => phone.lastState() === 'offline', { devices: [phone] });
         await phone.app.changeActiveTrip(user.uid, 'trip-b');
         await sleep(300);
         await phone.goOnline();
@@ -265,7 +273,7 @@ describe(`scénarios de la contre-relecture (${VARIANT})`, { concurrency: true }
         phone.edit(draft);
         await phone.signOut();
         const storageAtClose = [...phone.storage];
-        const fromLaptop = nameVersion({ ...clone(INITIAL), budget: [...INITIAL.budget, HOTEL], tripEnd: '2027-04-20' }, 'version de l’ordinateur (bis)');
+        const fromLaptop = nameVersion({ ...clone(INITIAL), tripTitle: 'Lisbonne (ordinateur, bis)', budget: [...INITIAL.budget, HOTEL], tripEnd: '2027-04-20' }, 'version de l’ordinateur (bis)');
         laptop.edit(fromLaptop);
         await waitUntil('ordinateur synchronisé', () => laptop.journal()?.disposition === 'synced', { devices: [laptop] });
         const reloaded = await newDevice('téléphone rechargé', user, draft, Date.now(), storageAtClose);
@@ -273,7 +281,7 @@ describe(`scénarios de la contre-relecture (${VARIANT})`, { concurrency: true }
         await reloaded.signIn();
         await waitUntil('conflit proposé', () => reloaded.lastState() === 'pending', { devices: [reloaded] });
         const beforeNoop = reloaded.mark();
-        laptop.edit(clone(fromLaptop));
+        await resaveSameTrip(user, clone(fromLaptop));
         await waitUntil('instantané identique reçu', () => reloaded.snapshotsSince(beforeNoop).some(s => isFromServer(s, fromLaptop)), { devices: [reloaded, laptop] });
         await waitForQuiet([reloaded, laptop]);
         await reloaded.signOut();
@@ -301,7 +309,7 @@ describe(`scénarios de la contre-relecture (${VARIANT})`, { concurrency: true }
         assert.equal(phone.lastMessage(), 'Choisis la version à conserver.');
         editInPlace(phone, data => data.checklist.push({ id: 11, categorie: 'PAPIERS & RÉSERVATIONS', texte: 'Imprimer les billets', checked: false }));
         const beforeNoop = phone.mark();
-        laptop.edit(clone(INITIAL));
+        await resaveSameTrip(user, clone(INITIAL));
         await waitUntil('instantané identique reçu', () => phone.snapshotsSince(beforeNoop).some(s => isFromServer(s, INITIAL)), { devices: [phone, laptop] });
         await waitForQuiet([phone, laptop]);
         await phone.app.changeActiveTrip(user.uid, 'trip-b');

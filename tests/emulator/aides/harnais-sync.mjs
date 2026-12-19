@@ -297,6 +297,9 @@ export async function createDevice(testEnv, { name, user, appData, storage: save
 
     // --- SDK : le vrai module 'firebase/firestore', avec setDoc et onSnapshot observés (la promesse rendue à l'appli
     // est celle du SDK, sans étape de plus) ---
+    let offline = false;
+    // Réponse lente : le serveur a traité l'enregistrement, mais sa réponse n'est pas encore arrivée (holdReplies).
+    let replies = null;
     const sdk = {
         ...firestore,
         setDoc(ref, data, ...rest) {
@@ -313,6 +316,44 @@ export async function createDevice(testEnv, { name, user, appData, storage: save
                 note('réponse', `REFUSÉE (${entry.outcome}) : ${target}`);
             });
             return promise;
+        },
+        // Enregistrement d'un séjour : une seule entrée par transaction, celle du dernier essai. disableNetwork ne coupe pas
+        // les transactions (tests/emulator/firestore-sdk-echo.test.mjs) : la coupure est simulée ici, comme un vrai réseau.
+        async runTransaction(database, action) {
+            let entry = null;
+            if (offline) {
+                note('envoi', 'transaction impossible, réseau coupé');
+                throw Object.assign(new Error('The service is currently unavailable.'), { code: 'unavailable' });
+            }
+            const target = data => `séjour ${describeData(data)}`;
+            try {
+                const result = await firestore.runTransaction(database, async transaction => {
+                    if (entry) writes.splice(writes.indexOf(entry), 1);
+                    entry = null;
+                    return action({
+                        get: ref => transaction.get(ref),
+                        set(ref, data) {
+                            entry = { path: ref.path, data: data?.data ? clone(data.data) : null, outcome: 'en attente' };
+                            writes.push(entry);
+                            note('envoi', `transaction ${target(entry.data)}`);
+                            transaction.set(ref, data);
+                        }
+                    });
+                });
+                if (replies) await replies;
+                if (entry) {
+                    entry.outcome = 'acceptée';
+                    note('réponse', `acceptée : ${target(entry.data)}`);
+                }
+                return result;
+            } catch (error) {
+                if (replies) await replies;
+                if (entry) {
+                    entry.outcome = error?.code || String(error);
+                    note('réponse', `REFUSÉE (${entry.outcome}) : ${target(entry.data)}`);
+                }
+                throw error;
+            }
         },
         onSnapshot(ref, next, onError) {
             return firestore.onSnapshot(ref, snapshot => {
@@ -377,12 +418,19 @@ export async function createDevice(testEnv, { name, user, appData, storage: save
             storage.set('voyage_japon_data', serialized);
             window.saveToCloud(JSON.parse(serialized));
         },
+        holdReplies() {
+            let release;
+            replies = new Promise(resolve => { release = resolve; });
+            return () => { replies = null; release(); };
+        },
         async goOffline() {
+            offline = true;
             await firestore.disableNetwork(db);
             note('réseau', 'coupé (disableNetwork)');
         },
         // Le SDK se reconnecte, puis le navigateur signale le retour du réseau à l'appli.
         async goOnline() {
+            offline = false;
             await firestore.enableNetwork(db);
             note('réseau', 'rétabli (enableNetwork)');
             window.dispatchEvent(new Event('online'));

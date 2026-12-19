@@ -123,6 +123,7 @@ getreadyFictif.reinitialiser()      // base remise à zéro, puis rechargement
 `refuser()` sert à afficher les **vrais messages** de l'appli quand Firebase refuse une opération. À savoir :
 
 - **ce qui reste, ce qui part au rechargement de la page** : la latence et le hors connexion restent actifs dans l'onglet (jusqu'à `getreadyFictif.latence(150)`, `getreadyFictif.horsLigne(false)` ou la remise à zéro) ; les refus de `refuser()` sont **perdus** (ils ne sont gardés qu'en mémoire) ;
+- **l'enregistrement d'un séjour** passe par une transaction (lecture puis écriture) : `operation: 'setDoc'` la refuse aussi ;
 - un refus ne touche que les opérations **qui suivent** : refuser l'écoute (`onSnapshot`) d'un séjour déjà ouvert ne change rien à l'écran ;
 - pour refuser une lecture faite **à la connexion** (invitation, liste des séjours) : se déconnecter, poser le refus, puis se reconnecter par le formulaire (sans `?fictif-compte`).
 

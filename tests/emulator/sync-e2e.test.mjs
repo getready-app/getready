@@ -48,12 +48,6 @@ service cloud.firestore {
   }
 }`;
 
-// Défaut reproduit : la correction est prévue à l'étape 3 (champ revision + transaction).
-const C1_EXPECTED_FAILURE = {
-    label: 'C1 reproduit (audit du 06/12/2026) : à corriger à l’étape 3 du lot 0.5 (champ revision + transaction)',
-    match: /C1 : la dépense ajoutée sur l’ordinateur/
-};
-
 // Versions du séjour utilisées par les scénarios (nommées dans les déroulés).
 const INITIAL = nameVersion(realisticTrip(), 'version initiale');
 const HOTEL = { id: 17802, nom: 'Hôtel à Alfama', amount: 320, currency: 'EUR', eur: 320, categorie: 'Hébergement', payeurs: ['Inès'], methode: '', paid: false };
@@ -108,7 +102,6 @@ function report(t, list, marks = []) {
     list.forEach((device, index) => t.diagnostic(device.summary(marks[index])));
 }
 
-const isEcho = (snapshot, data) => snapshot.hasPendingWrites && JSON.stringify(snapshot.data) === JSON.stringify(data);
 const isFromServer = (snapshot, data) => !snapshot.hasPendingWrites && JSON.stringify(snapshot.data) === JSON.stringify(data);
 
 // Les tests d'un même groupe tournent en parallèle : chacun a son compte, ses appareils et ses documents, et toutes les
@@ -143,15 +136,10 @@ describe('règles de test : une version précise est refusée par le serveur', {
         assert.ok(states.includes('saving'), `envoi annoncé (états : ${states.join(', ')})`);
         assert.equal(states.includes('error'), false, `aucune erreur (états : ${states.join(', ')})`);
         assert.equal(states.includes('pending'), false, `aucun choix de versions (états : ${states.join(', ')})`);
-        assert.ok(phone.states.some(s => s.message === 'Toutes les modifications sont synchronisées.'), 'la réponse de setDoc a réglé le brouillon');
+        assert.ok(phone.states.some(s => s.message === 'Toutes les modifications sont synchronisées.'), 'la réponse du serveur a réglé le brouillon');
 
-        // C2 dans les conditions réelles : l'écho local arrive avant la réponse du serveur et ne règle rien.
-        const snapshots = phone.snapshotsSince(mark);
-        const echoIndex = snapshots.findIndex(s => isEcho(s, edit));
-        assert.ok(echoIndex >= 0, 'le vrai SDK livre un écho local (hasPendingWrites) de l’écriture');
-        assert.equal(snapshots[echoIndex].after.journal, 'pending', 'après l’écho local, le brouillon est toujours en attente');
-        assert.equal(snapshots[echoIndex].after.state, 'saving', 'l’écho local n’annonce pas « synchronisé »');
-        assert.ok(snapshots.slice(echoIndex + 1).some(s => isFromServer(s, edit)), 'puis la confirmation du serveur');
+        // C2 : une transaction n'a pas d'écho local, seule la réponse du serveur règle le brouillon.
+        assert.equal(phone.snapshotsSince(mark).some(s => s.hasPendingWrites), false);
 
         const state = phone.state();
         assert.equal(state.pendingCloudSaves.size, 0, 'plus aucun brouillon en mémoire');
@@ -170,12 +158,7 @@ describe('règles de test : une version précise est refusée par le serveur', {
         const edit = nameVersion({ ...clone(INITIAL), tripTitle: REFUSED_TITLE, infos: [{ id: 1, titre: 'À ne pas perdre', desc: 'Code de la boîte à clés : 1234' }] }, 'saisie refusée');
 
         phone.edit(edit);
-        await waitUntil('refus du serveur, puis retour du SDK à la version du serveur', () => {
-            const snapshots = phone.snapshotsSince(mark);
-            const echoIndex = snapshots.findIndex(s => isEcho(s, edit));
-            return phone.tripWrites()[0]?.outcome === 'permission-denied'
-                && echoIndex >= 0 && snapshots.slice(echoIndex + 1).some(s => isFromServer(s, INITIAL));
-        }, { devices: [phone] });
+        await waitUntil('refus du serveur', () => phone.tripWrites()[0]?.outcome === 'permission-denied', { devices: [phone] });
         // Plus de trois fois le délai de 350 ms : un renvoi automatique aurait le temps de partir.
         await waitForQuiet([phone], { quietMs: 1200 });
         report(t, [phone], [mark]);
@@ -195,11 +178,7 @@ describe('règles de test : une version précise est refusée par le serveur', {
         assert.equal(phone.state().pendingCloudData, null, 'aucune version distante proposée');
         assert.equal(phone.choiceVisible(), false);
 
-        // Le SDK annule l'écho : instantané du serveur avec l'ancienne version, que l'appli ignore (rien de nouveau).
-        const snapshots = phone.snapshotsSince(mark);
-        assert.equal(snapshots.find(s => isEcho(s, edit)).after.journal, 'pending', 'l’écho local de l’écriture refusée n’a pas réglé le brouillon');
-        const rollback = snapshots.findLast(s => isFromServer(s, INITIAL));
-        assert.deepEqual(rollback.after, { journal: 'pending', syncReady: true, conflict: false, state: 'error' }, 'l’annulation est ignorée : brouillon gardé, erreur affichée');
+        assert.equal(phone.snapshotsSince(mark).length, 0, 'transaction refusée : ni écho, ni retour en arrière à l’écran');
 
         const server = await readServerDoc(testEnv, 'userTrips', user.uid);
         assert.deepEqual(server.data, INITIAL, 'le document du serveur est inchangé');
@@ -210,37 +189,31 @@ describe('règles de test : une version précise est refusée par le serveur', {
         assert.notEqual(state.lastKnownServerJson?.get(phone.contextKey), state.stableJson?.(edit), 'la version refusée ne passe pas pour celle du serveur');
     });
 
-    test('C2 de bout en bout — refus au retour du réseau alors que l’autre appareil a écrit : le vrai conflit est proposé, rien n’est écrasé', async t => {
+    test('C1 de bout en bout — même titre changé des deux côtés, dont un hors ligne : le vrai conflit est proposé, rien n’est écrasé', async t => {
         const { user, devices: [phone, laptop] } = await setUp('e2e-conflit', ['téléphone', 'ordinateur']);
         const marks = [phone.mark(), laptop.mark()];
-        const refused = nameVersion({ ...clone(INITIAL), tripTitle: REFUSED_TITLE }, 'saisie du téléphone, refusée');
+        const refused = nameVersion({ ...clone(INITIAL), tripTitle: 'Titre du téléphone' }, 'saisie du téléphone');
+        const fromLaptop = nameVersion({ ...clone(FROM_LAPTOP), tripTitle: 'Titre de l’ordinateur' }, 'version de l’ordinateur (titre + hôtel)');
 
-        // Téléphone hors ligne : sa modification part dans la file du SDK (écho local), sans réponse du serveur.
         await phone.goOffline();
         phone.edit(refused);
-        await waitUntil('envoi du téléphone parti hors ligne (écho local)', () =>
-            phone.tripWrites().length === 1 && phone.snapshotsSince(marks[0]).some(s => isEcho(s, refused)), { devices: [phone] });
+        await waitUntil('téléphone : modification en attente du réseau', () => phone.lastState() === 'offline', { devices: [phone] });
         // Pendant ce temps, l'ordinateur enregistre une autre version.
-        laptop.edit(FROM_LAPTOP);
+        laptop.edit(fromLaptop);
         await waitUntil('version de l’ordinateur acceptée', () => laptop.journal()?.disposition === 'synced', { devices: [laptop] });
 
-        // Retour du réseau : le serveur refuse l'envoi du téléphone ; son SDK revient à la version du serveur, qui est
-        // désormais celle de l'ordinateur (directement, ou après un instantané de l'ancienne version, selon l'ordre réseau).
-        const online = phone.mark();
         await phone.goOnline();
         await waitUntil('conflit proposé sur le téléphone', () => phone.state().pendingCloudData !== null, { devices: [phone, laptop] });
         await waitForQuiet([phone, laptop]);
         report(t, [phone, laptop], marks);
 
         const server = await readServerDoc(testEnv, 'userTrips', user.uid);
-        assert.deepEqual(server.data, FROM_LAPTOP, 'la version de l’ordinateur reste sur le serveur');
-        assert.deepEqual(phone.tripWrites().map(write => write.outcome), ['permission-denied'], 'un seul envoi du téléphone, refusé');
-        const states = phone.statesSince(online);
-        assert.ok(states.includes('error'), `le refus est signalé (états : ${states.join(', ')})`);
-        assert.equal(phone.lastState(), 'pending', 'puis le vrai conflit est proposé');
+        assert.deepEqual(server.data, fromLaptop, 'la version de l’ordinateur reste sur le serveur');
+        assert.deepEqual(phone.tripWrites(), [], 'le téléphone n’a rien écrit');
+        assert.equal(phone.lastState(), 'pending', 'le vrai conflit est proposé');
         assert.equal(phone.lastMessage(), 'Deux versions du séjour : choisis celle à garder.');
         assert.equal(phone.choiceVisible(), true, 'le choix des versions est affiché');
-        assert.deepEqual(phone.state().pendingCloudData.data, FROM_LAPTOP, 'la version proposée est celle de l’ordinateur');
+        assert.deepEqual(phone.state().pendingCloudData.data, fromLaptop, 'la version proposée est celle de l’ordinateur');
         assert.equal(phone.state().syncReady, false, 'plus aucun envoi automatique tant que le choix n’est pas fait');
         assert.deepEqual(phone.window.appData, refused, 'la modification du téléphone reste affichée');
         assert.equal(phone.journal().disposition, 'pending');
@@ -249,26 +222,25 @@ describe('règles de test : une version précise est refusée par le serveur', {
         // Le téléphone choisit « Prendre la version en ligne » : il prend la version de l'ordinateur, sans écrire.
         const choice = phone.mark();
         phone.app.loadRemoteData();
-        assert.deepEqual(phone.window.appData, FROM_LAPTOP, 'la version du cloud est affichée');
+        assert.deepEqual(phone.window.appData, fromLaptop, 'la version du cloud est affichée');
         assert.equal(phone.journal().disposition, 'remote-selected', 'le brouillon écarté est marqué comme tel');
         assert.equal(phone.lastMessage(), 'Version en ligne chargée sur cet appareil.');
         assert.equal(phone.state().syncReady, true);
 
         // Ensuite, une nouvelle modification de l'ordinateur arrive sur le téléphone sans faux conflit (M11).
-        const second = nameVersion({ ...clone(FROM_LAPTOP), tripEnd: '2027-04-20' }, 'nouvelle version de l’ordinateur');
+        const second = nameVersion({ ...clone(fromLaptop), tripEnd: '2027-04-20' }, 'nouvelle version de l’ordinateur');
         laptop.edit(second);
         await waitUntil('nouvelle version de l’ordinateur appliquée sur le téléphone', () =>
             JSON.stringify(phone.window.appData) === JSON.stringify(second), { devices: [phone, laptop] });
         await waitForQuiet([phone, laptop]);
         assert.equal(phone.statesSince(choice).includes('pending'), false, 'aucun faux conflit après le choix du cloud');
         assert.equal(phone.lastState(), 'success');
-        assert.equal(phone.tripWrites().length, 1, 'le téléphone n’a rien écrit de plus');
+        assert.equal(phone.tripWrites().length, 0, 'le téléphone n’a toujours rien écrit');
         assert.deepEqual((await readServerDoc(testEnv, 'userTrips', user.uid)).data, second);
     });
 
     // Garde-fou n° 1 (aucune perte de données) : la page est rechargée après un refus. Le brouillon refusé est repris ;
-    // l'appli ne peut plus savoir que la version du serveur est celle qu'elle connaissait : elle propose le choix des
-    // versions (comportement actuel), sans rien envoyer ni rien perdre.
+    // l'appli propose le choix des versions, sans rien envoyer ni rien perdre : c'est la sortie quand le serveur refuse.
     test('C2 de bout en bout — après un refus, la page est rechargée : la modification refusée n’est pas perdue, rien n’est envoyé, le choix est proposé', async t => {
         const { user, devices: [phone] } = await setUp('e2e-refus-rechargement');
         const edit = nameVersion({ ...clone(INITIAL), tripTitle: REFUSED_TITLE, tripGroup: 'Famille' }, 'saisie refusée, avant rechargement');
@@ -304,14 +276,13 @@ describe('règles de test : une version précise est refusée par le serveur', {
 
         await phone.goOffline();
         phone.edit(refused);
-        await waitUntil('envoi parti hors ligne (écho local)', () =>
-            phone.tripWrites().length === 1 && phone.snapshotsSince(mark).some(s => isEcho(s, refused)), { devices: [phone] });
+        await waitUntil('modification en attente du réseau', () => phone.lastState() === 'offline', { devices: [phone] });
         await phone.goOnline();
         await waitUntil('refus du serveur', () => phone.tripWrites()[0]?.outcome === 'permission-denied', { devices: [phone] });
         await waitForQuiet([phone], { quietMs: 1200 });
         report(t, [phone], [mark]);
 
-        assert.deepEqual(phone.tripWrites().map(write => write.outcome), ['permission-denied'], 'un seul envoi : le retour du réseau ne relance pas une sauvegarde déjà en cours');
+        assert.deepEqual(phone.tripWrites().map(write => write.outcome), ['permission-denied'], 'un seul envoi, même si le retour du réseau et le nouvel essai automatique se croisent');
         assert.equal(phone.lastState(), 'error', 'l’erreur reste affichée');
         assert.equal(phone.lastMessage(), 'Tes modifications ont été refusées en ligne. Elles sont gardées sur cet appareil.');
         const states = phone.statesSince(mark);
@@ -331,13 +302,12 @@ describe('règles de test : une version précise est refusée par le serveur', {
         const refused = nameVersion({ ...clone(INITIAL), tripTitle: REFUSED_TITLE, tripType: 'Week-end' }, 'saisie 1, refusée');
         const corrected = nameVersion({ ...clone(refused), tripTitle: 'Week-end à Lisbonne (titre corrigé)' }, 'saisie 2, titre corrigé');
 
-        await phone.goOffline();
+        const release = phone.holdReplies();
         phone.edit(refused);
-        await waitUntil('saisie 1 partie hors ligne (écho local)', () =>
-            phone.tripWrites().length === 1 && phone.snapshotsSince(mark).some(s => isEcho(s, refused)), { devices: [phone] });
+        await waitUntil('saisie 1 partie, réponse en route', () => phone.tripWrites().length === 1, { devices: [phone] });
         phone.edit(corrected);
         const online = phone.mark();
-        await phone.goOnline();
+        release();
         await waitUntil('saisie 2 confirmée par le serveur', () =>
             phone.journal()?.disposition === 'synced' && phone.snapshotsSince(mark).some(s => isFromServer(s, corrected)), { devices: [phone] });
         await waitForQuiet([phone]);
@@ -357,8 +327,8 @@ describe('règles de test : une version précise est refusée par le serveur', {
         assert.deepEqual(phone.consoleErrors, [{ message: 'Erreur de synchronisation Firebase :', code: 'permission-denied' }]);
     });
 
-    // M11 : saisies hors ligne, puis retour du réseau, dans l'ordre réel du SDK. Deux variantes : au retour du réseau,
-    // la saisie 2 attend encore son délai de 350 ms, ou elle attend déjà dans la file derrière la saisie 1.
+    // M11 : deux saisies de suite. Hors ligne : seule la dernière part au retour du réseau. Réseau lent : la saisie 1 est
+    // enregistrée et son instantané arrive avant la réponse, pendant que la saisie 2 attend.
     const FIRST_INPUT = nameVersion({ ...clone(INITIAL), tripTitle: 'Week-end à Lisbonne (saisie 1)' }, 'saisie 1');
     const SECOND_INPUT = nameVersion({
         ...clone(FIRST_INPUT),
@@ -366,35 +336,34 @@ describe('règles de test : une version précise est refusée par le serveur', {
         checklist: [...INITIAL.checklist, { id: 2, categorie: 'PAPIERS & RÉSERVATIONS', texte: 'Réserver le palais de Pena', checked: false }]
     }, 'saisie 2');
 
-    async function offlineInputsScenario(t, uid, { secondQueuedBeforeReconnect }) {
+    async function twoInputsScenario(t, uid, { slowNetwork }) {
         const { user, devices: [phone] } = await setUp(uid);
         const mark = phone.mark();
 
-        await phone.goOffline();
+        const release = slowNetwork ? phone.holdReplies() : await phone.goOffline();
         phone.edit(FIRST_INPUT);
-        await waitUntil('saisie 1 envoyée hors ligne (écho local)', () =>
-            phone.tripWrites().length === 1 && phone.snapshotsSince(mark).some(s => isEcho(s, FIRST_INPUT)), { devices: [phone] });
-        assert.equal(phone.journal().disposition, 'pending', 'l’écho local hors ligne ne règle pas la saisie 1');
-        assert.equal(phone.lastState(), 'saving', 'hors ligne, rien n’est annoncé comme synchronisé');
+        if (slowNetwork) await waitUntil('saisie 1 enregistrée, réponse en route', () => phone.tripWrites().length === 1, { devices: [phone] });
+        else await waitUntil('saisie 1 en attente du réseau', () => phone.lastState() === 'offline', { devices: [phone] });
+        assert.equal(phone.journal().disposition, 'pending', 'rien n’est réglé sans la réponse du serveur');
 
         phone.edit(SECOND_INPUT);
-        if (secondQueuedBeforeReconnect) {
-            await waitUntil('délai de la saisie 2 écoulé : son envoi attend la réponse à la saisie 1', () =>
+        if (slowNetwork) {
+            await waitUntil('instantané de la saisie 1 reçu avant sa réponse', () => phone.snapshotsSince(mark).some(s => isFromServer(s, FIRST_INPUT)), { devices: [phone] });
+            await waitUntil('la saisie 2 attend dans la file, derrière la saisie 1', () =>
                 phone.state().pendingCloudSaves.get(phone.contextKey)?.sending === true, { devices: [phone] });
-            assert.equal(phone.tripWrites().length, 1, 'la saisie 2 attend dans la file, derrière la saisie 1');
-        }
-        await phone.goOnline();
+            assert.equal(phone.tripWrites().length, 1);
+            release();
+        } else await phone.goOnline();
         await waitUntil('saisie 2 confirmée par le serveur', () =>
             phone.journal()?.disposition === 'synced' && phone.snapshotsSince(mark).some(s => isFromServer(s, SECOND_INPUT)), { devices: [phone] });
         await waitForQuiet([phone]);
         report(t, [phone], [mark]);
 
-        // Le cas M11 a bien eu lieu : la confirmation de la saisie 1 est arrivée pendant que la saisie 2 attendait.
-        const firstConfirmed = phone.snapshotsSince(mark).find(s => isFromServer(s, FIRST_INPUT));
-        assert.ok(firstConfirmed, 'le serveur confirme la saisie 1 pendant que la saisie 2 attend');
-        const { journal, syncReady, conflict } = firstConfirmed.after;
-        assert.deepEqual({ journal, syncReady, conflict }, { journal: 'pending', syncReady: true, conflict: false },
-            'cette confirmation est reconnue comme la nôtre : pas de conflit, la saisie 2 reste à envoyer');
+        if (slowNetwork) {
+            const { journal, syncReady, conflict } = phone.snapshotsSince(mark).find(s => isFromServer(s, FIRST_INPUT)).after;
+            assert.deepEqual({ journal, syncReady, conflict }, { journal: 'pending', syncReady: true, conflict: false },
+                'cette confirmation est reconnue comme la nôtre : pas de conflit, la saisie 2 reste à envoyer');
+        }
 
         const states = phone.statesSince(mark);
         assert.equal(states.includes('pending'), false, `aucun faux choix « Deux versions… », même bref (états : ${states.join(', ')})`);
@@ -403,7 +372,7 @@ describe('règles de test : une version précise est refusée par le serveur', {
         const server = await readServerDoc(testEnv, 'userTrips', user.uid);
         assert.deepEqual(server.data, SECOND_INPUT, 'le serveur a la saisie 2');
         assert.deepEqual(phone.tripWrites().map(write => [write.data.tripTitle, write.outcome]),
-            [[FIRST_INPUT.tripTitle, 'acceptée'], [SECOND_INPUT.tripTitle, 'acceptée']], 'saisie 1 puis saisie 2, chacune envoyée une seule fois');
+            [...(slowNetwork ? [[FIRST_INPUT.tripTitle, 'acceptée']] : []), [SECOND_INPUT.tripTitle, 'acceptée']], 'aucun envoi en double');
         assert.equal(phone.journal().disposition, 'synced');
         assert.deepEqual(phone.journal().data, SECOND_INPUT);
         assert.equal(phone.lastState(), 'success', 'état final : synchronisé');
@@ -416,12 +385,12 @@ describe('règles de test : une version précise est refusée par le serveur', {
         assert.deepEqual(phone.consoleErrors, []);
     }
 
-    test('M11 de bout en bout — hors ligne, saisie 1 puis saisie 2, réseau rétabli avant l’envoi de la saisie 2 : aucun faux conflit, aucun envoi en double', async t => {
-        await offlineInputsScenario(t, 'e2e-hors-ligne-1', { secondQueuedBeforeReconnect: false });
+    test('M11 de bout en bout — hors ligne, saisie 1 puis saisie 2 : une seule version part au retour du réseau, aucun faux conflit', async t => {
+        await twoInputsScenario(t, 'e2e-hors-ligne-1', { slowNetwork: false });
     });
 
-    test('M11 de bout en bout — hors ligne, la saisie 2 attend dans la file derrière la saisie 1 (réseau lent) : aucun faux conflit', async t => {
-        await offlineInputsScenario(t, 'e2e-hors-ligne-2', { secondQueuedBeforeReconnect: true });
+    test('M11 de bout en bout — réseau lent, la saisie 2 attend derrière la saisie 1 : aucun faux conflit', async t => {
+        await twoInputsScenario(t, 'e2e-hors-ligne-2', { slowNetwork: true });
     });
 
     // M11 : la page est rechargée alors que le brouillon d'une modification déjà enregistrée par le serveur est resté
@@ -460,11 +429,9 @@ describe('règles de test : une version précise est refusée par le serveur', {
     });
 
     // C1 : deux appareils du même compte. Le téléphone, hors ligne, modifie le séjour ; l'ordinateur ajoute une dépense.
-    // Au retour du réseau, setDoc réécrit tout le document : la dépense de l'ordinateur disparaît, sans message, des deux
-    // côtés. Ce test décrit le comportement attendu après la correction ; aujourd'hui il « échoue comme prévu ».
-    test('C1 de bout en bout — l’envoi d’un appareil revenu en ligne n’efface pas la modification de l’autre', {
-        expectFailure: C1_EXPECTED_FAILURE
-    }, async t => {
+    // Avant le 19/12/2026, le retour du réseau réécrivait tout le document : la dépense de l'ordinateur disparaissait, sans
+    // message, des deux côtés.
+    test('C1 de bout en bout — l’envoi d’un appareil revenu en ligne n’efface pas la modification de l’autre', async t => {
         const { user, devices: [phone, laptop] } = await setUp('e2e-c1', ['téléphone', 'ordinateur']);
         const marks = [phone.mark(), laptop.mark()];
         const swimsuit = { id: 2, categorie: 'À GLISSER DANS LE SAC', texte: 'Maillot de bain', checked: false };
@@ -484,12 +451,38 @@ describe('règles de test : une version précise est refusée par le serveur', {
         const server = (await readServerDoc(testEnv, 'userTrips', user.uid)).data;
         assert.ok(server.budget.some(expense => expense.id === HOTEL.id),
             'C1 : la dépense ajoutée sur l’ordinateur a été effacée du serveur par l’envoi du téléphone revenu en ligne, sans aucun avertissement');
-        // Attendu aussi après la correction : la modification du téléphone n'est pas perdue non plus (fusionnée sur le
-        // serveur, ou gardée sur le téléphone avec le choix des versions), et l'ordinateur garde sa dépense.
-        const phoneKept = server.checklist.some(item => item.texte === swimsuit.texte)
-            || (phone.journal()?.disposition === 'pending' && phone.state().pendingCloudData !== null);
-        assert.ok(phoneKept, 'la modification du téléphone est fusionnée ou proposée au choix, pas perdue');
-        assert.ok(laptop.window.appData.budget.some(expense => expense.id === HOTEL.id), 'l’ordinateur affiche toujours sa dépense');
+        // Deux choses différentes : les deux sont réunies, partout, sans question.
+        assert.ok(server.checklist.some(item => item.texte === swimsuit.texte), 'la modification du téléphone est là aussi');
+        for (const device of [phone, laptop]) {
+            assert.deepEqual(device.window.appData, server, `${device.name} affiche la version réunie`);
+            assert.equal(device.statesSince(marks[0]).includes('pending'), false, 'aucune question');
+        }
+        assert.deepEqual([phone.journal().disposition, phone.state().pendingCloudSaves.size], ['synced', 0]);
+    });
+
+    test('T37 de bout en bout — page rechargée avant l’envoi : la modification part sans question ; sans rien en attente, la version d’un autre s’affiche', async t => {
+        const { user, devices: [phone, laptop] } = await setUp('e2e-t37', ['téléphone', 'ordinateur']);
+        const edit = nameVersion({ ...clone(INITIAL), tripGroup: 'Famille' }, 'saisie avant rechargement');
+        phone.edit(edit);
+        await phone.signOut();
+        const reloaded = await newDevice(testEnv, 'téléphone rechargé', user, edit, Date.now(), [...phone.storage]);
+        await reloaded.signIn();
+        await waitUntil('saisie enregistrée', () => reloaded.journal()?.disposition === 'synced' && reloaded.tripWrites()[0]?.outcome === 'acceptée', { devices: [reloaded] });
+        await waitForQuiet([reloaded, laptop]);
+        assert.deepEqual((await readServerDoc(testEnv, 'userTrips', user.uid)).data, edit);
+        assert.equal(reloaded.states.some(entry => entry.state === 'pending'), false);
+
+        await reloaded.signOut();
+        const fromLaptop = nameVersion({ ...clone(edit), budget: [...edit.budget, HOTEL] }, 'ordinateur, téléphone fermé');
+        laptop.edit(fromLaptop);
+        await waitUntil('ordinateur synchronisé', () => laptop.journal()?.disposition === 'synced' && laptop.tripWrites().length === 1, { devices: [laptop] });
+        const reopened = await newDevice(testEnv, 'téléphone rouvert', user, edit, Date.now(), [...reloaded.storage]);
+        await reopened.signIn();
+        await waitUntil('version de l’ordinateur affichée', () => JSON.stringify(reopened.window.appData) === JSON.stringify(fromLaptop), { devices: [reopened] });
+        await waitForQuiet([reopened]);
+        report(t, [reloaded, reopened]);
+        assert.equal(reopened.states.some(entry => entry.state === 'pending'), false, 'aucune question');
+        assert.deepEqual(reopened.writes, []);
     });
 });
 
