@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <script>document.documentElement.classList.add('auth-required');</script>
     <title>GetReady — Organise ton prochain voyage</title>
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="GetReady">
@@ -18,7 +19,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=54">
+    <link rel="stylesheet" href="css/app.css?v=55">
 </head>
 <body>
 
@@ -26,10 +27,10 @@
         <div class="auth-gate-card">
             <div class="auth-gate-visual" aria-hidden="true"></div>
             <div class="auth-gate-content">
-            <a class="brand-lockup auth-gate-brand" href="#" aria-label="GetReady · Prêt·e à partir ?">
+            <div class="brand-lockup auth-gate-brand" role="img" aria-label="GetReady · Prêt·e à partir ?">
                 <span class="brand-mark"><i class="fa-solid fa-plane" aria-hidden="true"></i></span>
                 <span class="brand-type">GET<span>READY</span><small>PRÊT·E À PARTIR ?</small></span>
-            </a>
+            </div>
             <span class="auth-gate-eyebrow"><i class="fa-solid fa-lock" aria-hidden="true"></i> ESPACE SÉCURISÉ</span>
             <h1 id="auth-gate-title">Bon voyage avec GetReady</h1>
             <p class="auth-gate-description">Connecte-toi pour retrouver tes séjours, du premier plan jusqu’au retour.</p>
@@ -424,6 +425,7 @@
                 <span id="billet-filter-count" role="status" aria-live="polite"></span>
             </div>
             <div id="billets-list" data-notebook-panel="reservations"></div>
+            <button type="button" class="ep-btn-tonal notebook-travel-add" data-notebook-panel="reservations" data-action="openAddBilletModal"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter une réservation</button>
             <div class="billet-export-row" data-notebook-panel="reservations">
                 <button type="button" class="billet-export-button" data-action="exportBilletsCsv"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Exporter les réservations en CSV</button>
                 <span id="billet-export-status" role="status" aria-live="polite"></span>
@@ -432,6 +434,7 @@
 
             <h2 class="section-title notebook-section-title notebook-infos-title" data-notebook-panel="infos">Infos utiles</h2>
             <div id="infos-list" data-notebook-panel="infos"></div>
+            <button type="button" class="ep-btn-tonal notebook-travel-add" data-notebook-panel="infos" data-action="openAddInfoModal"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter une info</button>
 
             <div class="card notebook-map-card" data-notebook-panel="infos">
                 <div class="card-header-row">
@@ -1168,7 +1171,7 @@
     </div>
 
     <script src="js/flight-api-config.js"></script>
-    <script type="module" src="js/app.js?v=150"></script>
+    <script type="module" src="js/app.js?v=151"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
     <script src="js/pwa.js"></script>

@@ -456,8 +456,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 
 ## Mineurs (67)
 
-### [ ] T40 — Cartes de Réglages de largeurs différentes (bord droit en escalier)
+### [x] T40 — Cartes de Réglages de largeurs différentes (bord droit en escalier)
 
+- **Corrigé le 19/12/2026** : toutes les cartes de Réglages à la même largeur.
 - **Écran :** Réglages sur tablette et ordinateur · **sorte :** design · **phase :** 1 · **tailles :** 768x1024, 1280x800, 1920x1080, clair et sombre
 - **Pour le voir :** Léa, ouvrir Réglages à 1280 px.
 - **Constaté :** Revérifié : Affichage 433 px, Compte 574 px, Partager 565 px, Copie de secours 760 px, toutes alignées à gauche (608 à 655 px pour Compte pendant le choix de version).
@@ -476,8 +477,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Envelopper chaque groupe dans un <form> avec un bouton submit qui appelle l'action (envoi prévenu).
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v4-itineraire.mjs (« IT12 ») ; sorties de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-itineraire/scenarioE.mjs, /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-partage-sync/s18-clavier.mjs et /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-preparatifs-budget/vide.mjs.
 
-### [ ] T42 — Les messages d'export et de partage restent affichés et deviennent faux
+### [x] T42 — Les messages d'export et de partage restent affichés et deviennent faux
 
+- **Corrigé le 19/12/2026** : messages d'export et de partage vidés au changement de séjour et à chaque modification (`clearExportMessages`).
 - **Écran :** Itinéraire « Ajouter au calendrier », Carnet > Réservations (export CSV et partage) · **sorte :** fonction · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Exporter le calendrier de Montréal puis ouvrir Bretagne ou « Idées pour l'été » ; exporter les réservations en CSV puis en supprimer une.
 - **Constaté :** Bretagne affiche « 12 éléments exportés dans le calendrier. » avant tout export, « Idées pour l'été » (vide) « 11 éléments exportés… » ; « 3 réservations exportées au format CSV. » reste quand il n'en reste que 2.
@@ -486,8 +488,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Vider ces zones dans renderProgramme et renderBillets, ou après 5 à 7 s.
 - **Preuve :** `zone-itineraire/F4-page-vide-apres-suppression.png` (capture temporaire) ; `zone-carnet/captures/billet-supprime-375.png` (capture temporaire) ; sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-itineraire/scenarioA.mjs.
 
-### [ ] T43 — Texte du bandeau coupé sur téléphone, et formulations différentes de la règle « Supprimé : … »
+### [x] T43 — Texte du bandeau coupé sur téléphone, et formulations différentes de la règle « Supprimé : … »
 
+- **Corrigé le 19/12/2026** : une seule forme, « Supprimé : … », partout.
 - **En partie fait le 18/12/2026** (T2 et reprises T2-T7) : texte du bandeau sur 2 lignes, 3 sous 400 px, entier de 320 à 1280 px ; reste à unifier les formulations (« Étape « Dinan » supprimée », « Journée du 19 janv. supprimée »).
 
 - **Écran :** Bandeau du bas (#undo-toast) : suppressions et nouvelles dates du calendrier · **sorte :** texte · **phase :** 1 · **tailles :** 320x640, 375x812
@@ -498,8 +501,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Autoriser 2 lignes dans le bandeau ; utiliser deletedLabel partout (« Supprimé : « Dinan » », « Supprimé : journée du 19 janv. »).
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v9-complements.mjs (« AS27 bandeau 320 ») ; `regroupement/v9-bandeau-dates-320.png` (capture temporaire) ; `zone-itineraire/F4-page-vide-apres-suppression.png` (capture temporaire).
 
-### [ ] T44 — Pas de bouton d'ajout dans plusieurs pages ou états vides : le bouton flottant est masqué partout (et la fenêtre « Une info / Un billet » est devenue inatteignable)
+### [x] T44 — Pas de bouton d'ajout dans plusieurs pages ou états vides : le bouton flottant est masqué partout (et la fenêtre « Une info / Un billet » est devenue inatteignable)
 
+- **Corrigé le 19/12/2026** : « Ajouter une réservation » et « Ajouter une info » dans leur onglet ; une phrase quand les infos sont vides. L'étape sans journée est traitée avec T69.
 - **Écran :** Carnet > Réservations et Infos utiles, Itinéraire (étape sans journée) · **sorte :** design · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** « Idées pour l'été » : Carnet > Réservations, Infos utiles ; Itinéraire avec une étape sans journée.
 - **Constaté :** Vols a son bouton « Ajouter un vol ou un transport », mais Réservations et Infos utiles n'en ont pas (il faut passer par « + » en haut) ; Infos utiles vide n'affiche aucun message ; une étape sans journée montre deux messages vides sans bouton. Revérifié dans le code : la seule ouverture de #modal-choose-info-type est le .btn-add-float masqué (index.html:416).
@@ -584,8 +588,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Changer les textes de createAccountPanel.
 - **Preuve :** `zone-connexion/sami-compte-375-clair-a.png` (capture temporaire) ; `zone-connexion/jules-compte-375-clair-a.png` (capture temporaire).
 
-### [ ] T52 — La pastille de l'écran d'attente reste fixée dans Réglages et recouvre le titre « Affichage »
+### [x] T52 — La pastille de l'écran d'attente reste fixée dans Réglages et recouvre le titre « Affichage »
 
+- **Corrigé le 19/12/2026** : pastille d'attente masquée dans Réglages, où le panneau Compte le dit déjà.
 - **Écran :** Écran d'attente d'un séjour, dans Réglages · **sorte :** design · **phase :** 1 · **tailles :** 375x812
 - **Pour le voir :** Recette « erreur » du LISEZMOI, puis Réglages.
 - **Constaté :** « Impossible de charger ce séjour pour l'instant. » flotte au-dessus de la barre du bas et cache l'en-tête du panneau Affichage.
@@ -594,8 +599,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Masquer aussi ::before dans Réglages.
 - **Preuve :** `zone-connexion/attente-erreur-reglages-375-clair-statut.png` (capture temporaire).
 
-### [ ] T53 — Lien de marque href=# : premier arrêt du clavier, ne mène nulle part
+### [x] T53 — Lien de marque href=# : premier arrêt du clavier, ne mène nulle part
 
+- **Corrigé le 19/12/2026** : la marque de l'écran de connexion n'est plus un lien.
 - **Écran :** Écran de connexion · **sorte :** accessibilité · **phase :** 1 · **tailles :** 1280x800
 - **Pour le voir :** Tab une fois sur l'écran de connexion, ou cliquer le logo.
 - **Constaté :** Premier focus sur « GetReady · Prêt·e à partir ? » ; le clic ajoute seulement « # » à l'adresse.
@@ -604,8 +610,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Remplacer le <a href=#> par un élément non interactif.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-connexion/s3-clavier.mjs.
 
-### [ ] T54 — La photo choisie est enregistrée même si on clique « Annuler »
+### [x] T54 — La photo choisie est enregistrée même si on clique « Annuler »
 
+- **Corrigé le 19/12/2026** : la photo est enregistrée avec « Enregistrer » seulement (tests/accueil-reglages-details.test.mjs).
 - **Écran :** Fenêtre « Modifier le séjour » > photo du séjour · **sorte :** fonction · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Modifier le séjour > « Tokyo » > Annuler.
 - **Constaté :** Revérifié : photo « auto » avant, « tokyo » après Annuler.
@@ -647,8 +654,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Anneau intérieur (outline-offset négatif ou box-shadow inset).
 - **Preuve :** `zone-accueil-sejours/cap/z-switcher-liste-focus-1280.png` (capture temporaire) ; `zone-accueil-sejours/cap/menu-ajouter-1280-clair.png` (capture temporaire).
 
-### [ ] T58 — Espace sur la carte du séjour ouvre la fenêtre et fait aussi défiler la page
+### [x] T58 — Espace sur la carte du séjour ouvre la fenêtre et fait aussi défiler la page
 
+- **Corrigé le 19/12/2026** : Espace ouvre la fenêtre sans faire défiler la page.
 - **Écran :** Accueil > carte du séjour · **sorte :** accessibilité · **phase :** 1 · **tailles :** 1280x800
 - **Pour le voir :** Focus sur la carte du séjour (role=button), Espace.
 - **Constaté :** « Modifier le séjour » s'ouvre et la page défile de 0 à 760 px derrière.
@@ -679,8 +687,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** .dashboard-trip-card-open { display:inline-flex; gap:6px; border-top:0 } dans epure.css.
 - **Preuve :** `regroupement/v3-menu-reduit-1280.png` (capture temporaire) ; `zone-accueil-sejours/cap/z-carte-sejour-375.png` (capture temporaire).
 
-### [ ] T61 — Titre « Prochaine journée » au-dessus de la carte « Aujourd'hui »
+### [x] T61 — Titre « Prochaine journée » au-dessus de la carte « Aujourd'hui »
 
+- **Corrigé le 19/12/2026** : « Aujourd'hui » quand la carte montre le jour même.
 - **Écran :** Accueil > À venir (Montréal, séjour en cours) · **sorte :** texte · **phase :** 1 · **tailles :** 375x812, 1280x800
 - **Pour le voir :** Ouvrir « Hiver à Montréal (fictif) ».
 - **Constaté :** « Prochaine journée » au-dessus de « Aujourd'hui · vendredi 18 décembre ».
@@ -689,8 +698,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Comparer la date de la carte à aujourd'hui.
 - **Preuve :** `zone-accueil-sejours/cap/accueil-montreal-1280-s0.png` (capture temporaire).
 
-### [ ] T62 — Ancien nom « Cap Commun » visible dans le nom du fichier et le message d'erreur d'import
+### [x] T62 — Ancien nom « Cap Commun » visible dans le nom du fichier et le message d'erreur d'import
 
+- **Corrigé le 19/12/2026** : fichier « …-getready.json » et message mis à jour ; les anciennes copies restent lisibles.
 - **Écran :** Réglages > Copie de secours · **sorte :** texte · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Télécharger une copie ; importer copie-invalide.json.
 - **Constaté :** Fichier « …-cap-commun.json » ; « Ce fichier ne ressemble pas à une sauvegarde Cap Commun valide. ». Revérifié dans le code.
@@ -721,8 +731,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Couleur --ep-ink ou --ep-accent-text.
 - **Preuve :** `zone-accueil-sejours/cap/z-reset-1280.png` (capture temporaire).
 
-### [ ] T65 — Séjour d'un seul jour affiché « 12 janv. – 12 janv. »
+### [x] T65 — Séjour d'un seul jour affiché « 12 janv. – 12 janv. »
 
+- **Corrigé le 19/12/2026** : une seule date pour un séjour d'un jour (`tripRangeLabel`).
 - **Écran :** Accueil : calendrier, barre du haut, carte du séjour · **sorte :** texte · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Toucher deux fois le même jour du calendrier.
 - **Constaté :** Calendrier « 12 janv. – 12 janv. », barre et carte « 12 janv. — 12 janv. 2027 » (le bandeau dit bien « 12 janv. »).
@@ -753,8 +764,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Sous 360 px : donut plus petit ou légende dessous, sans ellipsis.
 - **Preuve :** `zone-accueil-sejours/cap/demo-accueil-320-clair-p1.png` (capture temporaire).
 
-### [ ] T68 — Avertissement console à chaque chargement : balise apple-mobile-web-app-capable dépréciée
+### [x] T68 — Avertissement console à chaque chargement : balise apple-mobile-web-app-capable dépréciée
 
+- **Corrigé le 19/12/2026** : balise `mobile-web-app-capable` ajoutée.
 - **Écran :** Chargement de toutes les pages · **sorte :** fonction · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Ouvrir une page et lire la console.
 - **Constaté :** Revérifié : 2 avertissements « …apple-mobile-web-app-capable… is deprecated » pour 2 chargements (avertissement, pas erreur).
@@ -1169,8 +1181,9 @@ Vus en vérifiant T2 à T7, sans être corrigés (hors du défaut en cours). Ils
 - **Constaté :** la liste trie l'heure comme du texte (« 9h » > « 17:30 »). Cela existait avant T5.
 - **Correction proposée :** trier avec `timeToPickerValue`, sans changer ce qui est enregistré.
 
-### [ ] T108 — La carte « Prochaine journée » de l'accueil ne se met pas à jour après l'ajout d'une activité
+### [x] T108 — La carte « Prochaine journée » de l'accueil ne se met pas à jour après l'ajout d'une activité
 
+- **Corrigé le 19/12/2026** : la carte du jour est refaite à chaque retour sur l'accueil.
 - **Écran :** Accueil · **sorte :** fonction · **phase :** 1
 - **Constaté :** il faut rouvrir le séjour pour voir la nouvelle activité (vu pendant T7).
 
@@ -1193,8 +1206,9 @@ Vus en vérifiant T2 à T7, sans être corrigés (hors du défaut en cours). Ils
 - **Constaté :** si la connexion revient, « Remboursements à recalculer » reste affiché jusqu'au prochain chargement (vu pendant T3).
 - **Correction proposée :** redemander les taux au retour de la connexion (`js/currency.js`), avec T77.
 
-### [ ] T112 — La fenêtre « Ajouter un vol » déborde de 3 px en largeur sur ordinateur
+### [x] T112 — La fenêtre « Ajouter un vol » déborde de 3 px en largeur sur ordinateur
 
+- **Corrigé le 19/12/2026** : marges de la fenêtre Vol alignées sur la fenêtre (22 px).
 - **Écran :** fenêtre Vol · **sorte :** design · **phase :** 1 · **tailles :** 1280x800
 - **Constaté :** la barre de boutons (`.modal-buttons`) dépasse de 3 px ; mesuré aussi avant T4.
 
@@ -1205,8 +1219,9 @@ Vus en vérifiant T2 à T7, sans être corrigés (hors du défaut en cours). Ils
 - **Constaté :** « Ajouter » avec le champ vide ne fait rien ; un prénom déjà présent est effacé sans message (lu dans le code : `addJourCheckItemGlobal`, `addBudgetPerson`).
 - **Correction proposée :** réutiliser `reportFieldErrors`.
 
-### [ ] T114 — Au survol, quelques petits textes passent juste sous le contraste de 4,5:1
+### [x] T114 — Au survol, quelques petits textes passent juste sous le contraste de 4,5:1
 
+- **Corrigé le 19/12/2026** : 4,5:1 au moins au survol aussi, vérifié dans Chrome sur 76 écrans, en clair et en sombre.
 - **Écran :** Accueil (jours hors du mois, étiquettes de Mes séjours), menu Ajouter, Budget (retirer une personne), Carnet (badges « Annulée » et « Confirmée ») · **sorte :** accessibilité · **phase :** 1 · **tailles :** ordinateur, à la souris
 - **Constaté :** 3,6 à 4,49:1 pendant le survol seulement ; au repos, tous sont à 4,5:1 ou plus. Vu le 19/12/2026 pendant T27.
 - **Correction proposée :** Alléger le fond de survol (`--ep-fill-strong`) ou foncer ces textes au survol.

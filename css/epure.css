@@ -4953,3 +4953,22 @@ body[data-page="settings"] #main-content.is-trip-waiting::after { display: none;
     .auth-gate-visual { display: none; }
     .auth-gate .auth-gate-benefits { display: none; }
 }
+
+/* Réglages : toutes les cartes à la même largeur (T40). */
+#page-settings .settings-layout { align-items: stretch; }
+#page-settings .settings-layout > *, #page-settings .settings-side-column > * { width: 100%; min-width: 0; }
+.notebook-travel-add[data-notebook-panel] { align-self: flex-start; margin-top: 12px; }
+#infos-list > p { margin: 0; color: var(--ep-ink-2); }
+/* Contraste gardé au survol (T114) : le fond des badges est plein, il ne change plus avec la ligne. */
+.billet-status-badge.is-confirme { background: linear-gradient(var(--ep-success-soft), var(--ep-success-soft)) var(--ep-surface); }
+.billet-status-badge.is-a-reserver { background: linear-gradient(var(--ep-warning-soft), var(--ep-warning-soft)) var(--ep-surface); }
+.billet-status-badge.is-annule { background: linear-gradient(var(--ep-danger-soft), var(--ep-danger-soft)) var(--ep-surface); }
+.people-chip button:hover { color: var(--ep-danger); background: var(--ep-surface); }
+#page-accueil .dashboard-calendar-day.is-outside-month:hover { color: var(--ep-ink-2); }
+#page-accueil button.dashboard-trip-card:hover .dashboard-trip-card-top b { color: var(--ep-ink); }
+#trip-switcher-list > button.trip-switcher-option:hover small { color: var(--ep-ink); }
+/* Boutons de la fenêtre Vol : mêmes marges que la fenêtre, rien ne dépasse (T112). */
+#modal-vol .modal-buttons { margin-inline: -22px; padding-inline: 22px; }
+.quick-add-option:hover small { color: var(--ep-ink); }
+/* Séjour en attente, dans Réglages : le panneau Compte le dit déjà, la pastille cachait « Affichage » (T52). */
+body[data-page="settings"] #main-content.is-trip-waiting::before { display: none; }
