@@ -906,6 +906,14 @@ function stableJson(value) {
         : entry));
 }
 
+// Appareil neuf, ou appli tout juste ajoutée à l'écran d'accueil : il ne contient que le séjour vide d'origine (T39).
+// Comparaison stricte avec le modèle de js/app.js : au moindre mot, réglage ou champ en plus, la réponse est non.
+function isUntouchedLocalTrip(data) {
+    const empty = window.createEmptyTripData?.();
+    if (!empty || !data || typeof data !== 'object' || Array.isArray(data)) return false;
+    return Object.keys(data).every(key => key in empty && stableJson(data[key]) === stableJson(empty[key]));
+}
+
 function persistRemoteChoice(choice) {
     if (!isCurrentSyncContext(choice.context) || choice.writePending) return;
     choice.needsPersistence = true;
@@ -1401,6 +1409,14 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             if (currentLocalSave && !remoteChoice) clearPendingSave(currentLocalSave);
             clearSyncChoice();
             setSyncStatus('Séjour à jour.', 'success');
+        } else if (!currentLocalSave && isUntouchedLocalTrip(window.appData)) {
+            // Rien à perdre sur cet appareil : le séjour en ligne s'ouvre sans question. Avant, l'accueil montrait un
+            // séjour vide, et le bouton mis en avant aurait remplacé le vrai séjour par ce vide (T39).
+            applyRemoteData(remoteData, context);
+            syncReady = true;
+            pendingCloudData = null;
+            clearSyncChoice();
+            setSyncStatus('Séjour chargé. Tout est à jour.', 'success');
         } else {
             lastKnownServerJson.delete(context.key);
             syncReady = false;
