@@ -371,8 +371,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Sous 480 px, montant sous le nom ou à droite de la ligne de détail, détails sur 2 lignes, sans répéter ce que dit déjà la pastille.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v6-carnet-partage.mjs (« PB6 lignes 320 ») ; `captures/regroupement__v6-budget-liste-320.png` ; `captures/zone-preparatifs-budget__defile-bzh-budget-320-1.png`.
 
-### [ ] T32 — Textes techniques et vocabulaire incohérent : « Firebase », « cloud », « règles Firestore », « firestore.rules », « getready-77e40 »
+### [x] T32 — Textes techniques et vocabulaire incohérent : « Firebase », « cloud », « règles Firestore », « firestore.rules », « getready-77e40 »
 
+- **Corrigé le 19/12/2026** : plus aucun mot technique à l'écran ; un seul mot, « en ligne » ; le détail reste dans la console (tests/textes-clairs.test.mjs).
 - **Écran :** Écran de connexion, Réglages (Compte, Partager), écran d'attente, note de l'accueil · **sorte :** texte · **phase :** 1 · **tailles :** 375x812, 1280x800
 - **Pour le voir :** Parcours normaux, puis refus forcés avec getreadyFictif.refuser (écoute d'un séjour, membres, invitations, création de séjour, sauvegarde).
 - **Constaté :** Textes visibles : « Firebase refuse l'accès : les règles firestore.rules doivent être publiées sur le projet getready-77e40. », « Impossible de charger les membres. Vérifie les règles Firestore puis actualise. », « Impossible de créer le lien. Vérifie les règles Firestore et réessaie. » (même pour une panne de réseau), « Séjour synchronisé avec Firebase. », « Sauvegarder ce séjour sur Firebase » à côté de « Charger le séjour depuis le cloud », « Enregistrement des modifications dans le cloud… », « Firebase n'est pas joignable… ». À 375 px, « Vérifie ta connexion ; l'accès… » met le « ; » en début de ligne. Revérifié : statut « Séjour synchronisé avec Firebase. » et note « Enregistrement des modifications dans le cloud… » vus à l'écran ; textes présents dans le code.
@@ -381,8 +382,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Réécrire ces textes (textes seulement) en gardant le détail technique dans console.error ; « Enregistrer ce séjour en ligne » / « Récupérer la version en ligne », « Séjour à jour. ».
 - **Preuve :** Sorties de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v1-connexion.mjs (« C10 … statut= Séjour synchronisé avec Firebase. ») et v7-invitation-horsligne.mjs (« PS9 note ») ; js/firebase-sync.js:105-106, 326, 1274, 1316, 1551 ; `captures/zone-connexion__attente-erreur-reglages-375-clair-statut.png` ; `captures/zone-partage-sync__s12c-membres-refuses-375.png`.
 
-### [ ] T33 — Conflit entre deux personnes : rien ne dit quelle version est la sienne, ni ce qu'on perd
+### [x] T33 — Conflit entre deux personnes : rien ne dit quelle version est la sienne, ni ce qu'on perd
 
+- **Corrigé le 19/12/2026** : le texte dit ce qui est remplacé ou écarté ; boutons « Garder mes changements » et « Prendre la version en ligne ».
 - **Écran :** Réglages > Compte (choix « Deux versions du séjour… ») et note de l'accueil · **sorte :** texte · **phase :** 1 · **tailles :** 375x812, 1280x800
 - **Pour le voir :** Deux onglets (?fictif-compte=lea et ?fictif-compte=yanis) : chez Yanis, refuser une sauvegarde puis cocher un préparatif ; chez Léa, cocher un autre ; regarder chez Yanis.
 - **Constaté :** « Deux versions du séjour sont en attente de ton choix. » et « Une modification locale et une version distante sont en attente. Choisis laquelle conserver. », avec « Sauvegarder ce séjour sur Firebase » et « Charger le séjour depuis le cloud ». L'accueil dit seulement « Une action dans les réglages est nécessaire… ». Revérifié dans le code (js/firebase-sync.js:1264-1265) et à l'écran chez Léa après un retour de réseau (T37).
@@ -506,8 +508,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Deux boutons .ep-btn-tonal dans index.html (openAddBilletModal, openAddInfoModal) ; état vide pour renderInfos ; un seul état vide avec action pour l'étape sans journée.
 - **Preuve :** `zone-carnet/captures/vide-reservations-375.png` (capture temporaire) ; `zone-carnet/captures/vide-infos-375.png` (capture temporaire) ; `zone-itineraire/B6-dates-invalides.png` (capture temporaire).
 
-### [ ] T45 — « Séjour principal » sur le séjour ouvert, même partagé par quelqu'un d'autre ; trois mots pour la même chose
+### [x] T45 — « Séjour principal » sur le séjour ouvert, même partagé par quelqu'un d'autre ; trois mots pour la même chose
 
+- **Corrigé le 19/12/2026** : la carte garde « Créé par toi » ou « Séjour partagé », et dit « Ouvert » ; même mot dans Changer de séjour.
 - **Écran :** Accueil > Mes séjours, fenêtre « Changer de séjour » · **sorte :** texte · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Léa ouvre « Anniversaire à Marseille (fictif) » (séjour de Yanis).
 - **Constaté :** La carte dit « Séjour principal » puis « Séjour ouvert », la fenêtre dit « ACTIF » ; rien n'indique que c'est un séjour partagé par Yanis.
@@ -516,8 +519,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Badge « Ouvert » en plus de accessLabel (« Créé par toi » / « Séjour partagé »).
 - **Preuve :** `regroupement/v3-menu-reduit-1280.png` (capture temporaire) (carte « Séjour principal ») ; `zone-partage-sync/s7-marseille-accueil-375-sombre.png` (capture temporaire).
 
-### [ ] T46 — Le sélecteur est lu « Choisir un séjour » au lieu de son étiquette visible « Séjour ouvert »
+### [x] T46 — Le sélecteur est lu « Choisir un séjour » au lieu de son étiquette visible « Séjour ouvert »
 
+- **Corrigé le 19/12/2026** : le nom lu est l'étiquette visible.
 - **Écran :** Réglages > Compte, sélecteur « Séjour ouvert » · **sorte :** accessibilité · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Lire l'arbre d'accessibilité du panneau Compte.
 - **Constaté :** aria-label « Choisir un séjour » remplace le <label for> « Séjour ouvert ». Revérifié dans le code.
@@ -536,8 +540,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Retoucher ou remplacer l'image (même taille, webp), ou recadrer background-position.
 - **Preuve :** `regroupement/v8-connexion-1920.png` (capture temporaire) ; `zone-connexion/fuji-coin2.png` (capture temporaire).
 
-### [ ] T48 — À 320×640, aucun champ visible sans défiler ; l'exemple du mot de passe est coupé (« 6 caractères minimu »)
+### [x] T48 — À 320×640, aucun champ visible sans défiler ; l'exemple du mot de passe est coupé (« 6 caractères minimu »)
 
+- **Corrigé le 19/12/2026** : petit téléphone : photo et avantages masqués, les deux champs sont visibles à l'ouverture à 320×640.
 - **Écran :** Écran de connexion sur petit téléphone · **sorte :** design · **phase :** 1 · **tailles :** 320x640, 375x667
 - **Pour le voir :** Ouvrir l'écran de connexion à 320×640 et 375×667.
 - **Constaté :** Champ e-mail à 668 px pour 640 ; bouton « Se connecter » finit à 838 px pour 667 ; exemple coupé par le bouton œil à 320 px.
@@ -557,8 +562,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** gate.scrollTop = 0 à la réouverture (affichage seulement).
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v9-complements.mjs (« CX17 ») ; `regroupement/v9-apres-deconnexion-375.png` (capture temporaire).
 
-### [ ] T50 — Une fois connecté, l'écran dit encore « Connecte-toi… » et « Préparation de la connexion sécurisée… »
+### [x] T50 — Une fois connecté, l'écran dit encore « Connecte-toi… » et « Préparation de la connexion sécurisée… »
 
+- **Corrigé le 19/12/2026** : « Connexion réussie », « Ouverture de tes séjours… ».
 - **Écran :** Écran de connexion pendant le chargement qui suit la connexion · **sorte :** texte · **phase :** 1 · **tailles :** 375x812
 - **Pour le voir :** ?fictif-latence=3000, connexion de Sami, regarder 10 s.
 - **Constaté :** Seul indice de réussite : « Compte connecté. Préparation du séjour… », tout en bas, hors de l'écran.
@@ -567,8 +573,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Titre et description propres quand state === 'loading' && user (textes seulement).
 - **Preuve :** `zone-connexion/latence-apres-connexion-8s-375-clair.png` (capture temporaire) ; sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-connexion/s4-latence-panne.mjs.
 
-### [ ] T51 — Textes contradictoires dans le panneau Compte
+### [x] T51 — Textes contradictoires dans le panneau Compte
 
+- **Corrigé le 19/12/2026** : « Ton compte et tes séjours. » ; « Créer un séjour » quand il n'y en a aucun.
 - **Écran :** Réglages > Compte · **sorte :** texte · **phase :** 1 · **tailles :** 375x812
 - **Pour le voir :** Se connecter avec Sami, Jules ou un compte neuf, Réglages.
 - **Constaté :** Sous-titre fixe « Ton séjour est enregistré en ligne automatiquement. » au-dessus de « Compte prêt · séjour encore local. » ou « Le séjour partagé est introuvable. » ; « Créer un autre séjour » pour un compte qui n'en a aucun.
@@ -618,8 +625,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** bottom:auto et une taille fixe dans epure.css:2457.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v9-complements.mjs (« AS11 coche ») ; `regroupement/v9-coche-photo-375.png` (capture temporaire).
 
-### [ ] T56 — Fenêtre « Changer de séjour » à moitié migrée : cases séparées à coins carrés, « TON ESPACE » et « ACTIF » en capitales de 9 à 10 px
+### [x] T56 — Fenêtre « Changer de séjour » à moitié migrée : cases séparées à coins carrés, « TON ESPACE » et « ACTIF » en capitales de 9 à 10 px
 
+- **Corrigé le 19/12/2026** : liste groupée, 12 px au moins, casse de phrase.
 - **Écran :** Fenêtre « Changer de séjour » · **sorte :** design · **phase :** 1 · **tailles :** 375x812, 768x1024, 1280x800, 1920x1080
 - **Pour le voir :** Toucher le nom du séjour dans la barre du haut.
 - **Constaté :** Lignes séparées par 9 px, bordure 1 px, rayon 0 dans un bloc arrondi ; surtitres en 9,9 et 9,3 px en majuscules.
@@ -660,8 +668,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Mettre aussi aria-label dans applyAppearancePreferences.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v3-accueil.mjs (« AS17 après rechargement true false Réduire le menu »).
 
-### [ ] T60 — « Ouvrir le séjour→ » : flèche collée au texte et trait de séparation partiel
+### [x] T60 — « Ouvrir le séjour→ » : flèche collée au texte et trait de séparation partiel
 
+- **Corrigé le 19/12/2026** : espace avant la flèche, plus de trait partiel.
 - **Écran :** Accueil > cartes Mes séjours · **sorte :** design · **phase :** 1 · **tailles :** 320x640, 375x812, 1280x800, 1920x1080
 - **Pour le voir :** Regarder une carte non ouverte de Mes séjours.
 - **Constaté :** La flèche touche « séjour » ; un trait gris court s'arrête à la largeur du texte (visible aussi sur la capture de revérification).
@@ -1057,8 +1066,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Compléter ou signaler dans saveBillet et saveVol (type=url) ; décision avec Mohamed pour les infos.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-carnet/s12-limites.mjs.
 
-### [ ] T98 — Le portail ne dit pas qu'on a été invité·e, ni avec quelle adresse créer son compte
+### [x] T98 — Le portail ne dit pas qu'on a été invité·e, ni avec quelle adresse créer son compte
 
+- **Corrigé le 19/12/2026** : l'écran de connexion dit que l'on est invité·e, et avec quelle adresse entrer.
 - **Écran :** Écran de connexion ouvert par un lien d'invitation · **sorte :** texte · **phase :** 1 · **tailles :** 375x812, 1280x800
 - **Pour le voir :** ?fictif-reset=1 puis /?invite=invitation-fictive-nora sans être connecté.
 - **Constaté :** Textes d'une ouverture normale ; le parcours marche ensuite.
@@ -1067,8 +1077,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Phrase d'accueil dédiée si l'adresse contient ?invite (texte de l'écran).
 - **Preuve :** `zone-partage-sync/s10-nora-porte-375-clair.png` (capture temporaire).
 
-### [ ] T99 — La fenêtre de retrait ne dit pas qui va être retiré
+### [x] T99 — La fenêtre de retrait ne dit pas qui va être retiré
 
+- **Corrigé le 19/12/2026** : « Retirer yanis@exemple.test ? ».
 - **Écran :** Fenêtre « Retirer cette personne ? » · **sorte :** texte · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Léa, Bretagne, « Retirer » à côté de yanis@exemple.test.
 - **Constaté :** Titre « Retirer cette personne ? » sans nom ni adresse. Revérifié dans le code.
@@ -1077,8 +1088,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Mettre l'adresse dans le titre (texte seulement).
 - **Preuve :** js/firebase-sync.js:350 ; `zone-partage-sync/s4-retirer-fenetre-375-clair.png` (capture temporaire).
 
-### [ ] T100 — La note de l'accueil utilise un même texte vague pour des situations différentes
+### [x] T100 — La note de l'accueil utilise un même texte vague pour des situations différentes
 
+- **Corrigé le 19/12/2026** : la note de l'accueil reprend la phrase du statut ; hors connexion, plus de renvoi vers Réglages. Le reste (T36) est en phase 2.
 - **Écran :** Accueil > note de synchronisation · **sorte :** texte · **phase :** 1 · **tailles :** 375x812, 1280x800
 - **Pour le voir :** Compte neuf sans séjour ; conflit Léa/Yanis ; rechargement hors connexion ; sauvegarde refusée.
 - **Constaté :** Trois situations donnent « Une action dans les réglages est nécessaire… » ; un refus de sauvegarde donne « La synchronisation est indisponible… ».

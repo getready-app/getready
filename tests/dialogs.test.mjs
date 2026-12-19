@@ -148,7 +148,7 @@ test('dismissValue : Échap et le fond répondent cette valeur, « Annuler » r�
 
 test('action qui efface : bouton rouge et focus sur « Annuler », pour qu’un Entrée par réflexe n’efface rien', async () => {
     const d = loadDialogs();
-    const answer = d.api.askConfirm({ title: 'Retirer cette personne ?', confirmLabel: 'Retirer', danger: true });
+    const answer = d.api.askConfirm({ title: 'Retirer cette personne\u00a0?', confirmLabel: 'Retirer', danger: true });
     assert.equal(d.part('app-dialog-confirm').classList.contains('danger'), true);
     assert.equal(d.part('app-dialog-confirm').classList.contains('save'), false);
     assert.equal(d.dom.document.activeElement, d.part('app-dialog-cancel'));

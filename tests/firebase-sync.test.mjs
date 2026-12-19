@@ -843,7 +843,7 @@ function refuseOwnerRecordRewrite(harness) {
     };
 }
 
-// La lecture de la fiche owner par « Sauvegarder ce séjour sur Firebase » prend un aller-retour réseau : elle attend
+// La lecture de la fiche owner par « Enregistrer ce séjour en ligne » prend un aller-retour réseau : elle attend
 // `gate` (et échoue ensuite si `fails`). Pendant ce temps, l’écoute peut livrer des instantanés.
 function delayOwnerRecordRead(harness, gate, { fails = false } = {}) {
     const sdk = harness.__fakeFirestore;
@@ -905,7 +905,7 @@ test('C2 — une écriture refusée par Firebase ne fait pas disparaître la mod
     // S’il portait une version écrite entre-temps par un autre membre (le SDK relit son cache, tenu à jour par
     // l’écoute), ce serait un vrai conflit : voir les tests « … si l’annulation porte la version d’un autre membre ».
     assert.equal(syncStates(h).at(-1), 'error', 'l’erreur reste affichée après le retour à la version du serveur');
-    assert.equal(h.__syncStatus.textContent, 'Firebase a refusé tes modifications. Elles sont gardées sur cet appareil.', 'le message du refus reste affiché');
+    assert.equal(h.__syncStatus.textContent, 'Tes modifications ont été refusées en ligne. Elles sont gardées sur cet appareil.', 'le message du refus reste affiché');
     assert.equal(h.__syncTestHooks.getState().pendingCloudData, null, 'aucun faux choix « Deux versions… » après un refus');
 });
 
@@ -1150,7 +1150,7 @@ test('C2 — aller-retour de séjour pendant un envoi refusé : le refus reste a
     assert.deepEqual(h.window.appData, edit, 'la modification refusée reste affichée');
     assert.equal(pendingJournal(h).disposition, 'pending', 'elle reste à synchroniser');
     assert.equal(syncStates(h).at(-1), 'error', 'le refus reste affiché');
-    assert.equal(h.__syncStatus.textContent, 'Firebase a refusé tes modifications. Elles sont gardées sur cet appareil.');
+    assert.equal(h.__syncStatus.textContent, 'Tes modifications ont été refusées en ligne. Elles sont gardées sur cet appareil.');
     assert.equal(h.__syncTestHooks.getState().pendingCloudData, null, 'aucun faux choix « Deux versions… »');
     assert.equal(tripWrites(h).length, 1, 'la modification refusée n’est pas renvoyée');
 });
@@ -1181,7 +1181,7 @@ test('M11 — après la reprise d’un brouillon, la modification d’un autre m
     assert.equal(second.__syncTestHooks.getState().pendingCloudData, null, 'aucun choix « Deux versions… » n’est demandé');
 });
 
-test('M11 — après « Charger le séjour depuis le cloud » au redémarrage, la modification d’un autre membre est appliquée', async () => {
+test('M11 — après « Prendre la version en ligne » au redémarrage, la modification d’un autre membre est appliquée', async () => {
     // 1) Une modification reste en brouillon (journal « pending ») quand l’onglet est fermé.
     const first = await makeHarness();
     first.window.appData = { tripTitle: 'Version enregistrée' };
@@ -1190,7 +1190,7 @@ test('M11 — après « Charger le séjour depuis le cloud » au redémarrage, l
     editLikeApp(first, draft);
 
     // 2) Au redémarrage, le serveur a une autre version : l’appli demande de choisir, et l’utilisateur
-    //    clique sur « Charger le séjour depuis le cloud ».
+    //    clique sur « Prendre la version en ligne ».
     const second = await makeHarness({ storage: first.__localStorageMap });
     await second.__syncTestHooks.handleUserState(USER_A);
     assert.equal(second.window.appData.tripTitle, draft.tripTitle);
@@ -1565,7 +1565,7 @@ test('M11 — un autre membre décoche ce que l’on vient de cocher : son chang
     assert.deepEqual(h.__syncTestHooks.getCloudData('user-a').data, checkedOne);
 });
 
-test('M11 — après « Charger le séjour depuis le cloud », l’« Annuler » d’un autre membre est proposé et n’est pas écrasé', async () => {
+test('M11 — après « Prendre la version en ligne », l’« Annuler » d’un autre membre est proposé et n’est pas écrasé', async () => {
     const h = await makeHarness();
     const base = { tripTitle: 'Lisbonne', tripStart: '2027-05-01', tripEnd: '2027-05-05' };
     h.window.appData = { ...base };
@@ -1664,9 +1664,9 @@ test('M11 — au redémarrage, un brouillon que le serveur a déjà, renvoyé av
     assert.equal(syncStates(second).at(-1), 'success');
 });
 
-// ——— Lot 0.5 · M13 : « Sauvegarder ce séjour sur Firebase » ———
+// ——— Lot 0.5 · M13 : « Enregistrer ce séjour en ligne » ———
 // Les règles refusent de réécrire la fiche owner (mise à jour) : uploadLocalData() ne doit la créer que si elle
-// manque, sinon l’appli affichait « Firebase refuse l’accès » alors que le séjour était bien enregistré.
+// manque, sinon l’appli affichait « Tu n’as pas accès » alors que le séjour était bien enregistré.
 async function harnessWithLocalTripOnly(cloudDocuments) {
     const h = await makeHarness({ cloudDocuments });
     await h.__syncTestHooks.handleUserState(USER_A);
@@ -1728,11 +1728,11 @@ test('M13 — si la lecture de la fiche owner échoue, le séjour est sauvegard�
     assert.equal(h.__syncTestHooks.getCloudData('user-a').data.tripTitle, 'Modification suivante');
 });
 
-// ——— Lot 0.5 · « Sauvegarder ce séjour sur Firebase » pendant que l’utilisateur continue ———
+// ——— Lot 0.5 · « Enregistrer ce séjour en ligne » pendant que l’utilisateur continue ———
 // uploadLocalData() ne règle que la version envoyée : une saisie faite pendant l’envoi part juste après, une autre
 // version arrivée entre-temps reste proposée, et un refus reste affiché.
 
-test('« Sauvegarder ce séjour sur Firebase » — séjour encore local : une saisie faite pendant le premier envoi part ensuite', async () => {
+test('« Enregistrer ce séjour en ligne » — séjour encore local : une saisie faite pendant le premier envoi part ensuite', async () => {
     const h = await harnessWithLocalTripOnly(new Map());
     const uploaded = structuredClone(h.window.appData);
     const server = deferred();
@@ -1759,7 +1759,7 @@ test('« Sauvegarder ce séjour sur Firebase » — séjour encore local : une s
     assert.equal(syncStates(h).at(-1), 'success');
 });
 
-test('« Sauvegarder ce séjour sur Firebase » — choix affiché : une saisie faite pendant l’envoi part ensuite et survit au changement suivant d’un autre membre', async () => {
+test('« Enregistrer ce séjour en ligne » — choix affiché : une saisie faite pendant l’envoi part ensuite et survit au changement suivant d’un autre membre', async () => {
     for (const confirmedDuringOwnerRecordRead of [true, false]) {
         const variant = confirmedDuringOwnerRecordRead ? 'confirmation pendant la lecture de la fiche owner' : 'confirmation après la fin de l’envoi';
         const h = await makeHarness({ cloudDocuments: new Map([[OWNER_RECORD_PATH, { uid: 'user-a', ownerUid: 'user-a', role: 'owner' }]]) });
@@ -1775,7 +1775,7 @@ test('« Sauvegarder ce séjour sur Firebase » — choix affiché : une saisie 
         h.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Version d’un autre membre' }, true, true, 'legacy', FROM_SERVER);
         assert.ok(h.__syncTestHooks.getState().pendingCloudData, `${variant} : le choix est proposé`);
 
-        // Clic sur « Sauvegarder ce séjour sur Firebase » ; réseau lent.
+        // Clic sur « Enregistrer ce séjour en ligne » ; réseau lent.
         const server = deferred();
         h.__syncTestHooks.setWriteGate(server.promise);
         const upload = h.__syncTestHooks.uploadLocalData();
@@ -1815,7 +1815,7 @@ test('« Sauvegarder ce séjour sur Firebase » — choix affiché : une saisie 
     }
 });
 
-test('« Sauvegarder ce séjour sur Firebase » — la version d’un autre membre reçue pendant la lecture de la fiche owner reste proposée', async () => {
+test('« Enregistrer ce séjour en ligne » — la version d’un autre membre reçue pendant la lecture de la fiche owner reste proposée', async () => {
     const h = await makeHarness({ cloudDocuments: new Map([[OWNER_RECORD_PATH, { uid: 'user-a', ownerUid: 'user-a', role: 'owner' }]]) });
     refuseOwnerRecordRewrite(h);
     h.window.appData = { tripTitle: 'Version enregistrée' };
@@ -1851,7 +1851,7 @@ test('« Sauvegarder ce séjour sur Firebase » — la version d’un autre memb
     assert.equal(syncStates(h).at(-1), 'pending', 'le choix entre les deux versions reste affiché');
 });
 
-test('« Sauvegarder ce séjour sur Firebase » — après un refus et un rechargement, le nouveau refus reste affiché', async () => {
+test('« Enregistrer ce séjour en ligne » — après un refus et un rechargement, le nouveau refus reste affiché', async () => {
     // 1) Une modification est refusée par le serveur ; elle reste en attente sur l’appareil.
     const first = await makeHarness();
     first.window.appData = { tripTitle: 'Version enregistrée' };
@@ -1872,7 +1872,7 @@ test('« Sauvegarder ce séjour sur Firebase » — après un refus et un rechar
     second.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Version enregistrée' }, true, false, 'legacy', FROM_SERVER);
     assert.equal(second.__syncTestHooks.getState().pendingCloudData?.data.tripTitle, 'Version enregistrée', 'le choix est proposé');
 
-    // 3) « Sauvegarder ce séjour sur Firebase » : le serveur refuse encore, puis le SDK revient à sa version.
+    // 3) « Enregistrer ce séjour en ligne » : le serveur refuse encore, puis le SDK revient à sa version.
     const retry = deferred();
     second.__syncTestHooks.setWriteGate(retry.promise);
     const upload = second.__syncTestHooks.uploadLocalData();
@@ -1889,7 +1889,7 @@ test('« Sauvegarder ce séjour sur Firebase » — après un refus et un rechar
     assert.equal(second.__syncTestHooks.getState().pendingCloudData?.data.tripTitle, 'Version enregistrée', 'le choix reste proposé');
 });
 
-test('« Sauvegarder ce séjour sur Firebase » — séjour encore local : le refus du premier envoi reste affiché', async () => {
+test('« Enregistrer ce séjour en ligne » — séjour encore local : le refus du premier envoi reste affiché', async () => {
     const h = await harnessWithLocalTripOnly(new Map());
     const server = deferred();
     h.__syncTestHooks.setWriteGate(server.promise);
@@ -2198,7 +2198,7 @@ test('hors ligne, un séjour absent du cache n’est pas présenté comme « enc
     assert.doesNotMatch(h.__syncStatus.textContent, /encore local/, 'pas de « séjour encore local »');
     assert.match(h.__syncStatus.textContent, /Hors connexion/);
     assert.equal(h.window.appData.notes, 'v1', 'les données de l’appareil restent affichées');
-    // « Sauvegarder ce séjour sur Firebase » n’envoie rien tant que le serveur n’a pas pu être consulté.
+    // « Enregistrer ce séjour en ligne » n’envoie rien tant que le serveur n’a pas pu être consulté.
     await h.__syncTestHooks.uploadLocalData();
     assert.equal(tripWrites(h).length, 1, 'aucun envoi hors ligne par-dessus la version en ligne');
     assert.match(h.__syncStatus.textContent, /Rien n’est envoyé/);
@@ -2246,10 +2246,10 @@ test('absence lue dans le cache, mais le serveur a le séjour : rien n’est con
     assert.equal(h.__syncTestHooks.getState().pendingCloudData.data.tripTitle, 'Séjour en ligne');
 });
 
-// Garde-fou (protection que la relecture des tests n’attrapait pas) : après « Charger le séjour depuis le cloud », la
+// Garde-fou (protection que la relecture des tests n’attrapait pas) : après « Prendre la version en ligne », la
 // version chargée devient la version connue du serveur. Au retour sur le séjour, un changement d’un autre membre
 // s’applique donc sans fausse question.
-test('après « Charger le séjour depuis le cloud », un changement d’un autre membre s’applique sans question au retour sur le séjour', async () => {
+test('après « Prendre la version en ligne », un changement d’un autre membre s’applique sans question au retour sur le séjour', async () => {
     const h = await makeHarness();
     h.window.appData = { tripTitle: 'Ancienne copie de cet appareil' };
     await h.__syncTestHooks.handleUserState(USER_A);
@@ -2410,7 +2410,7 @@ test('fenêtres de l’appli — retirer une personne : rien n’est supprimé s
     const questions = controlledDialogs(h);
     const removal = h.__syncTestHooks.removeMember('member-b');
     await flushMicrotasks();
-    assert.equal(questions[0].options.title, 'Retirer cette personne ?');
+    assert.equal(questions[0].options.title, 'Retirer cette personne\u00a0?');
     assert.equal(questions[0].options.danger, true);
     await h.__syncTestHooks.changeActiveTrip('owner-b');
     questions[0].answer.resolve(true);

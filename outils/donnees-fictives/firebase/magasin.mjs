@@ -289,7 +289,7 @@ export class Magasin {
 
         const url = new URL(this.location.href);
         const parametres = url.searchParams;
-        // ?fictif-panne=sdk : le SDK « ne se charge pas », pour voir l'écran « Firebase est indisponible ».
+        // ?fictif-panne=sdk : le SDK « ne se charge pas », pour voir l'écran « Connexion impossible pour le moment ».
         if (parametres.get('fictif-panne') === 'sdk') {
             throw new Error(`${PREFIXE_CONSOLE} Panne du SDK simulée (?fictif-panne=sdk).`);
         }
@@ -563,7 +563,7 @@ export function magasinDuNavigateur() {
 }
 
 // Au chargement dans le navigateur : la garde passe tout de suite. Si elle refuse, ce module ne se charge pas,
-// l'import du SDK échoue et l'appli affiche « Firebase est indisponible » (elle ne retombe jamais sur le vrai).
+// l'import du SDK échoue et l'appli affiche « Connexion impossible pour le moment » (elle ne retombe jamais sur le vrai).
 if (typeof window === 'object' && window && typeof document === 'object' && window.document === document) {
     const adresse = new URL(window.location.href);
     if (adresse.searchParams.get('fictif-reset') === '1') {

@@ -373,7 +373,7 @@ describe(`scénarios de la contre-relecture (${VARIANT})`, { concurrency: true }
         const messageOffline = phone.lastMessage();
         const choiceOffline = phone.choiceVisible() ? phone.choiceCopy() : null;
         t.diagnostic(`hors ligne, au retour sur A : « ${messageOffline} » / choix : « ${choiceOffline ?? '(aucun)'} »`);
-        // Comme un utilisateur : il ne clique sur « Sauvegarder ce séjour sur Firebase » que si le bouton est proposé.
+        // Comme un utilisateur : il ne clique sur « Enregistrer ce séjour en ligne » que si le bouton est proposé.
         let clicked = false;
         if (choiceOffline) {
             clicked = true;

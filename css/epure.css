@@ -4931,3 +4931,25 @@ body[data-page="settings"] #main-content.is-trip-waiting::after { display: none;
 /* Légende du budget de l'accueil, jamais coupée (T67). */
 #page-accueil .dashboard-budget-legend li span:nth-child(2) { overflow: visible; white-space: normal; }
 @media (max-width: 359px) { #page-accueil .dashboard-budget-chart { flex-direction: column; align-items: stretch; } #page-accueil .dashboard-budget-chart .budget-donut { align-self: center; } }
+
+/* Changer de séjour : même liste groupée que « Que veux-tu ajouter ? » (T56). */
+.trip-switcher-eyebrow { margin-bottom: 4px; font-size: 13px; font-weight: 600; letter-spacing: 0; }
+#trip-switcher-list { gap: 0; }
+#trip-switcher-list > .trip-switcher-option { grid-template-columns: 32px minmax(0, 1fr) auto; min-height: 60px; padding: 10px 14px; border: 0; background: transparent; }
+#trip-switcher-list > .trip-switcher-option + .trip-switcher-option { border-top: 1px solid var(--ep-line); }
+#trip-switcher-list > button.trip-switcher-option:hover { background: var(--ep-fill); transform: none; }
+#trip-switcher-list > .trip-switcher-option.is-current { background: var(--ep-accent-soft); }
+.trip-switcher-icon { width: 32px; height: 32px; border-radius: 9px; color: var(--ep-tile-fg); background: var(--ep-tile-bg); font-size: 14px; }
+.trip-switcher-main { gap: 2px; }
+.trip-switcher-main strong { font-size: 15px; font-weight: 600; white-space: normal; }
+.trip-switcher-main small { font-size: 12.5px; white-space: normal; }
+.trip-switcher-state { font-size: 13px; font-weight: 600; letter-spacing: 0; }
+
+/* Cartes « Mes séjours » : espace avant la flèche, plus de trait partiel (T60). */
+#page-accueil .dashboard-trip-card-open { display: inline-flex; align-items: center; gap: 6px; padding-top: 0; border-top: 0; }
+
+/* Petit téléphone : le formulaire de connexion est visible dès l'ouverture (T48). */
+@media (max-width: 400px) and (max-height: 700px) {
+    .auth-gate-visual { display: none; }
+    .auth-gate .auth-gate-benefits { display: none; }
+}

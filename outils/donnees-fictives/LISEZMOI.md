@@ -83,7 +83,7 @@ Pour voir l'écran du site en ligne :
 |---|---|
 | `?fictif-compte=yanis` | cet onglet a **sa propre session** (prénom ou uid, par exemple `fictif-yanis`) : Léa dans un onglet, Yanis dans un autre, pour voir les changements d'une autre personne |
 | `?fictif-latence=3000` | chaque opération attend 3 secondes (écran « Préparation… », états de synchronisation) |
-| `?fictif-panne=sdk` | le SDK « ne se charge pas » : écran « Firebase est indisponible » |
+| `?fictif-panne=sdk` | le SDK « ne se charge pas » : écran « Connexion impossible pour le moment » |
 | `?fictif-reset=1` | remet la base fictive et les données de l'appli comme au premier lancement |
 
 Raccourci pour la remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser (renvoie vers `/?fictif-reset=1`).
@@ -137,13 +137,13 @@ N'importe quelle date marche. Les réponses ont exactement la forme de celles du
 ```bash
 npm run fictif -- --port 8011        # autre port (8000, 5500 et les ports du Worker de vols sont refusés)
 npm run fictif -- --sans-externe     # bloque aussi la météo, les taux de change et les cartes
-npm run fictif -- --sans-importmap   # vérification : l'appli doit afficher « Firebase est indisponible »
+npm run fictif -- --sans-importmap   # vérification : l'appli doit afficher « Connexion impossible pour le moment »
 npm run fictif -- --avec-sw          # sert le vrai sw.js (par défaut : service worker neutre)
 npm run fictif -- --aide
 ```
 
 - **Par défaut**, la météo (Open-Meteo), les taux de change (open.er-api.com) et les cartes Google sont de **vrais** services gratuits, appelés avec des lieux fictifs. `--sans-externe` les bloque, pour voir les messages « Météo indisponible » et « taux indisponible ».
-- `--sans-importmap` sert à prouver que le mode échoue « fermé » : sans les faux modules, la règle de sécurité du navigateur bloque le vrai SDK. L'écran doit afficher « Firebase est indisponible », et l'onglet Réseau ne doit montrer **aucune** requête vers gstatic, googleapis ou workers.dev.
+- `--sans-importmap` sert à prouver que le mode échoue « fermé » : sans les faux modules, la règle de sécurité du navigateur bloque le vrai SDK. L'écran doit afficher « Connexion impossible pour le moment », et l'onglet Réseau ne doit montrer **aucune** requête vers gstatic, googleapis ou workers.dev.
 - Par défaut, `sw.js` est remplacé par un service worker **neutre** : il vide les caches de cette adresse et se désinscrit. Chaque modification du design se voit donc tout de suite. Avec `--avec-sw`, le vrai `sw.js` est servi (et le piège du cache revient).
 
 ## Comment ça marche (pour l'oral)
@@ -175,7 +175,7 @@ Le fichier `index.html` du dépôt ne change pas : le site publié ne sait rien 
 - **Le vrai réseau** : pas de vraies coupures, pas de nouvelles tentatives comme dans le vrai SDK.
 - **La vraie authentification** : aucun e-mail envoyé ni vérifié, pas de jeton qui expire.
 - **Plusieurs appareils** : la base fictive vit dans un seul navigateur.
-- **Le cache du SDK** : le faux garde dans le cache de l'onglet chaque document lu, jusqu'au rechargement de la page (comme le cache « LRU » du SDK). Le SDK 10.12.2 chargé par le site vide peut-être ce cache dès qu'un document n'est plus écouté (cache « eager ») : ce n'est pas vérifié (il faudrait le réseau). Conséquence : ici, hors connexion, un changement de séjour affiche « Séjour chargé depuis Firebase. », alors que le site en ligne afficherait peut-être « Hors connexion · séjour affiché depuis cet appareil. » ou l'écran « Hors connexion : ce séjour n'est pas encore sur cet appareil. ». Pour voir l'état « Hors connexion · séjour affiché depuis cet appareil. » ici, coupe le réseau **avant** d'ouvrir l'onglet (c'est le test « hors connexion dès l'ouverture » de `tests/donnees-fictives-parcours.test.mjs`) :
+- **Le cache du SDK** : le faux garde dans le cache de l'onglet chaque document lu, jusqu'au rechargement de la page (comme le cache « LRU » du SDK). Le SDK 10.12.2 chargé par le site vide peut-être ce cache dès qu'un document n'est plus écouté (cache « eager ») : ce n'est pas vérifié (il faudrait le réseau). Conséquence : ici, hors connexion, un changement de séjour affiche « Séjour chargé. Tout est à jour. », alors que le site en ligne afficherait peut-être « Hors connexion · séjour affiché depuis cet appareil. » ou l'écran « Hors connexion : ce séjour n'est pas encore sur cet appareil. ». Pour voir l'état « Hors connexion · séjour affiché depuis cet appareil. » ici, coupe le réseau **avant** d'ouvrir l'onglet (c'est le test « hors connexion dès l'ouverture » de `tests/donnees-fictives-parcours.test.mjs`) :
   1. connecte-toi avec Léa, ouvre son séjour (il est copié sur l'appareil), puis déconnecte-toi ;
   2. dans la console : `getreadyFictif.horsLigne(true)` (gardé dans l'onglet) ;
   3. dans le même onglet, ouvre http://127.0.0.1:8010/?fictif-compte=lea : le faux SDK démarre sans rien dans son cache, hors connexion ;

@@ -5,6 +5,24 @@
 
 ---
 
+## 19/12/2026 (T32, T33, T45, T46, T48, T50, T51, T56, T60, T98, T99, T100) — textes clairs pour la connexion, le compte et les séjours
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed. Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T32, T33** : plus de « Firebase », « cloud » ni « règles Firestore » à l'écran. Face à deux versions, les textes et les boutons disent ce que l'on garde et ce que l'on perd.
+- **Connexion, compte, séjours** : T45, T46, T48, T50, T51, T56, T60, T98 à T100.
+- **`js/firebase-sync.js`** : textes et affichage seulement ; émulateur 81 sur 81 dans les deux modes. L'événement `getready:sync-status` transporte en plus le message.
+- **Vérifié dans Chrome** : 67 contrôles sur 67 à 320, 375 et 1280 px.
+- **Tests** : `npm test` 591 sur 591. **Versions** : `app.js?v=150`, `app.css?v=54`, service worker `v199`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** les défauts mineurs, par page (accueil et réglages, itinéraire, préparatifs, carnet).
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (T31, T67, T77, T81, T82, T83, T84, T85, T86, T87, T88, T89, T90, T92, T110, T111, T113) — Budget lisible, juste et plus rapide
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed. Un commit local, rien d'envoyé.

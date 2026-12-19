@@ -22,11 +22,11 @@ const CHEMIN_SYNC = fileURLToPath(new URL('../js/firebase-sync.js', import.meta.
 const attendre = ms => new Promise(resoudre => setTimeout(resoudre, ms));
 
 const MESSAGES = {
-    indisponible: 'Firebase est indisponible. Vérifie ta connexion ; l’accès reste verrouillé tant que le compte ne peut pas être vérifié.',
+    indisponible: 'Connexion impossible pour le moment. Vérifie ta connexion Internet, puis recharge la page.',
     deconnecte: 'Connecte-toi ou crée un compte pour ouvrir GetReady.',
     choix: 'Choisis la version à conserver.',
-    refuseEcriture: 'Firebase a refusé tes modifications. Elles sont gardées sur cet appareil.',
-    refuseLecture: 'Firebase refuse l’accès : les règles firestore.rules doivent être publiées sur le projet getready-77e40.',
+    refuseEcriture: 'Tes modifications ont été refusées en ligne. Elles sont gardées sur cet appareil.',
+    refuseLecture: 'Tu n’as pas accès à ce séjour. Demande à la personne qui l’organise de t’inviter à nouveau.',
     synchro: 'Toutes les modifications sont synchronisées.',
     autresMembres: 'Séjour synchronisé · les changements des autres membres sont à jour.',
     partageCharge: 'Séjour partagé chargé. Les modifications sont synchronisées.',
@@ -173,7 +173,7 @@ async function ouvrirOnglet(navigateur, { adresse = 'http://127.0.0.1:8010/', me
         error: (...args) => erreursConsole.push(args.map(String).join(' '))
     };
     // Le magasin est créé au premier import, comme le module magasin.mjs dans le navigateur : si la garde refuse,
-    // l'import échoue (et l'appli doit afficher « Firebase est indisponible »).
+    // l'import échoue (et l'appli doit afficher « Connexion impossible pour le moment »).
     let magasin = null;
     const importerFictif = async url => {
         const nom = correspondances.get(url);
@@ -333,7 +333,7 @@ test('retirer Yanis : sa fiche et le lien qu’il a utilisé sont supprimés', a
     const lea = await connecterLea(creerNavigateur());
     assert.ok(lea.base().documents[`tripInvites/${INVITATIONS_FICTIVES.utiliseeParYanis}`]);
     await lea.app.retirerMembre('fictif-yanis');
-    assert.ok(lea.questions.includes('Retirer cette personne ?'));
+    assert.ok(lea.questions.includes('Retirer cette personne\u00a0?'));
     assert.equal(lea.element('cloud-members-feedback').textContent, 'Accès au séjour retiré et lien utilisé invalidé.');
     const documents = lea.base().documents;
     assert.equal(documents['userTrips/fictif-lea/members/fictif-yanis'], undefined);
@@ -355,7 +355,7 @@ test('refus forcés : écriture, lecture et invitation refusées affichent les v
     outil.refuser({ chemin: 'tripInvites/*', operation: 'setDoc' });
     lea.element('cloud-invite-email').value = 'nora@exemple.test';
     await lea.app.creerInvitation();
-    assert.equal(lea.element('cloud-invite-status').textContent, 'La règle Firestore des invitations n’est pas encore publiée.');
+    assert.equal(lea.element('cloud-invite-status').textContent, 'Tu n’as pas l’autorisation d’inviter quelqu’un à ce séjour.');
     outil.toutAccepter();
 
     outil.refuser({ chemin: 'userTrips/fictif-lea/trips/fictif-montreal', operation: 'onSnapshot' });
@@ -482,7 +482,7 @@ test('constat (cache du faux SDK) : hors connexion, un séjour déjà lu à la c
     const lea = await connecterLea(creerNavigateur());
     lea.fenetre.getreadyFictif.horsLigne(true);
     await lea.app.changerSejour('fictif-lea', 'fictif-montreal');
-    await lea.attendreMessage('Séjour chargé depuis Firebase.');
+    await lea.attendreMessage('Séjour chargé. Tout est à jour.');
     assert.equal(lea.fenetre.appData.tripTitle, 'Hiver à Montréal (fictif)');
     assert.equal(lea.messages.includes(MESSAGES.horsLigne), false);
 });
@@ -535,7 +535,7 @@ test('hors connexion dès l’ouverture : écran « Hors connexion », puis le s
     assert.equal(onglet.fenetre.appData.tripTitle, 'Road trip en Bretagne (fictif)');
 });
 
-test('garde : sans la balise meta, sur un autre hôte ou avec ?fictif-panne=sdk, l’appli affiche « Firebase est indisponible »', async () => {
+test('garde : sans la balise meta, sur un autre hôte ou avec ?fictif-panne=sdk, l’appli affiche « Connexion impossible pour le moment »', async () => {
     const adresses = [
         ['http://getready-app.github.io/', true],
         ['http://192.168.1.10:8010/', true],

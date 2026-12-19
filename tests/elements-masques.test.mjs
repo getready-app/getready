@@ -1,5 +1,5 @@
 // T10 (tour complet du 18/12/2026) : un display posé dans epure.css l'emportait sur l'attribut hidden. Le bouton
-// « Charger le séjour depuis le cloud » restait visible et sans effet, et le formulaire de connexion restait actif
+// « Prendre la version en ligne » restait visible et sans effet, et le formulaire de connexion restait actif
 // pendant « Préparation de la connexion sécurisée… ».
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
