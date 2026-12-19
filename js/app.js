@@ -826,6 +826,33 @@ function saveToLocalStorage() {
     }
     // Pendant le chargement d'un autre séjour, l'écran montre un séjour vide d'attente : on ne recopie pas son nom.
     if (!document.getElementById('main-content')?.classList?.contains('is-trip-waiting')) refreshOpenTripEntry();
+    renderNoTripState();
+}
+
+// Compte sans séjour (T11) : l'accueil ne montre que « Créer mon premier séjour », pas un faux séjour « Mon séjour ».
+// Seulement si la liste a vraiment été lue en entier, en ligne, et si rien n'a été saisi sur cet appareil : des données
+// pas encore enregistrées en ligne restent toujours visibles.
+function isBlankTrip(data) {
+    const lists = ['vols', 'programme', 'checklist', 'budget', 'budgetPeople', 'infos', 'transports', 'billets'];
+    return ['', 'Mon séjour'].includes(String(data?.tripTitle || '').trim())
+        && !data?.tripStart && !data?.tripEnd && !data?.preferences?.background
+        && lists.every(key => !(data?.[key] || []).length)
+        && Object.values(data?.checklistsJour || {}).every(items => !(items || []).length);
+}
+
+function hasNoTrip() {
+    const { trips, complete, signedOut, loading } = dashboardTripsSnapshot;
+    return !DEMO_PREVIEW && navigator.onLine !== false && complete && !signedOut && !loading && !trips.length && isBlankTrip(appData);
+}
+
+function renderNoTripState() {
+    const none = hasNoTrip();
+    const card = document.getElementById('no-trip-card');
+    if (card) card.hidden = !none;
+    document.body.classList.toggle('has-no-trip', none);
+    const title = document.getElementById('app-topbar-trip-title');
+    if (title) title.textContent = none ? 'Aucun séjour' : appData.tripTitle || 'Mon séjour';
+    updateTripButtonLabel();
 }
 
 // « Mes séjours » et « Changer de séjour » viennent de la liste lue à la connexion (js/firebase-sync.js). La fiche du
@@ -1374,6 +1401,7 @@ function refreshAllUI() {
     renderInfos();
     renderBillets();
     renderDashboardSummary();
+    renderNoTripState();
 }
 // Appelé aussi quand une version arrive d'un autre appareil : la personne garde sa place (T18).
 window.refreshAllUI = () => { keepFocus(() => { refreshAllUI(); refreshOpenTripEntry(); }); };
@@ -1792,7 +1820,7 @@ function renderDashboardTripShell() {
             : endLabel ? `Jusqu’au ${endLabel}` : 'Dates à définir';
     const title = document.getElementById('app-topbar-trip-title');
     const date = document.getElementById('app-topbar-trip-date');
-    if (title) title.textContent = appData.tripTitle || 'Mon séjour';
+    if (title) title.textContent = hasNoTrip() ? 'Aucun séjour' : appData.tripTitle || 'Mon séjour';
     if (date) date.textContent = dateLabel;
     updateTripButtonLabel();
     renderDashboardMiniCalendar();
@@ -1977,7 +2005,7 @@ function updateTripButtonLabel() {
     const tripButton = document.getElementById('app-topbar-trip');
     if (!tripButton) return;
     const shownTitle = document.getElementById('app-topbar-trip-title')?.textContent?.trim() || 'Mon séjour';
-    const action = tripButton.dataset.switchable === 'true' ? 'changer de séjour actif' : 'modifier le séjour actif';
+    const action = hasNoTrip() ? 'créer un séjour' : tripButton.dataset.switchable === 'true' ? 'changer de séjour actif' : 'modifier le séjour actif';
     tripButton.setAttribute('aria-label', `${shownTitle} · ${action}`);
 }
 
@@ -2088,12 +2116,12 @@ function renderDashboardSyncNotice(state) {
 }
 
 window.addEventListener('getready:trips', event => {
-    keepFocus(() => renderDashboardTrips(event.detail));
+    keepFocus(() => { renderDashboardTrips(event.detail); renderNoTripState(); });
     if (event.detail?.loading) renderDashboardSyncNotice('loading');
     if (event.detail?.signedOut) renderDashboardSyncNotice('');
 });
 // Ces affichages se refont tout seuls (synchronisation, liste des séjours) : la personne garde sa place (T18).
-window.addEventListener('getready:sync-status', event => { keepFocus(() => renderDashboardSyncNotice(event.detail?.state || '')); });
+window.addEventListener('getready:sync-status', event => { keepFocus(() => { renderDashboardSyncNotice(event.detail?.state || ''); renderNoTripState(); }); });
 
 function openDashboardTrip(ownerUid, tripId) {
     const select = document.getElementById('cloud-trip-select');
@@ -2148,6 +2176,7 @@ function renderTripSwitcher() {
 }
 
 function openTripSwitcherOrEdit() {
+    if (hasNoTrip()) { void startNewTrip(); return; }
     if (!DEMO_PREVIEW && dashboardTripsSnapshot.trips.length > 1) {
         renderTripSwitcher();
         document.querySelector('.app-topbar-trip')?.setAttribute('aria-expanded', 'true');
@@ -2459,6 +2488,8 @@ function getFirstTripSetupState(data) {
 }
 
 function openEditTripModal() {
+    // Sans séjour, « modifier » le séjour vide de l'écran ne l'enregistrerait pas en ligne : on en crée un vrai.
+    if (hasNoTrip()) { void startNewTrip(); return; }
     document.getElementById('edit-trip-title').value = appData.tripTitle;
     document.getElementById('edit-trip-type').value = appData.tripType || 'Vacances';
     document.getElementById('edit-trip-group').value = appData.tripGroup || 'Amis';

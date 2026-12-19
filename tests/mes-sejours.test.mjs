@@ -27,7 +27,7 @@ function setup({ waiting = false, switcherOpen = false, snapshot = {} } = {}) {
         document: { getElementById: id => elements[id] || null },
         appData: { tripTitle: 'Bretagne', tripStart: '2027-01-17', tripEnd: '2027-01-23', programme: [{ ville: '' }, { ville: 'Saint-Malo' }] },
         dashboardTripsSnapshot: { trips, selected: { ownerUid: 'lea', tripId: 'legacy' }, loading: false, signedOut: false, ...snapshot },
-        renderDashboardTrips: () => calls.push('accueil'), renderTripSwitcher: () => calls.push('fenêtre')
+        renderDashboardTrips: () => calls.push('accueil'), renderTripSwitcher: () => calls.push('fenêtre'), renderNoTripState() {}
     });
     vm.runInContext(`${body('saveToLocalStorage')}\n${body('refreshOpenTripEntry')}`, context);
     const change = values => { Object.assign(context.appData, values); vm.runInContext('saveToLocalStorage()', context); };

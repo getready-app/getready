@@ -18,7 +18,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=45">
+    <link rel="stylesheet" href="css/app.css?v=46">
 </head>
 <body>
 
@@ -160,6 +160,13 @@
         </aside>
 
         <div class="content-container dashboard-content">
+            <section class="no-trip-card" id="no-trip-card" aria-labelledby="no-trip-title" hidden>
+                <span class="no-trip-icon" aria-hidden="true"><i class="fa-solid fa-suitcase-rolling"></i></span>
+                <h2 id="no-trip-title">Prépare ton premier voyage</h2>
+                <p>Donne-lui un nom. Tu ajouteras ensuite les dates, les étapes et le budget.</p>
+                <button type="button" class="ep-btn-primary no-trip-action" data-action="startNewTrip"><i class="fa-solid fa-plus" aria-hidden="true"></i> Créer mon premier séjour</button>
+                <p class="no-trip-invite">Tu as reçu une invitation ? Ouvre le lien envoyé par la personne qui organise le séjour.</p>
+            </section>
             <p class="dashboard-sync-note" id="dashboard-sync-note" role="status" aria-live="polite" hidden></p>
             <section class="first-trip-guide" id="first-trip-guide" aria-labelledby="first-trip-guide-title" hidden>
                 <div class="first-trip-guide-heading">
@@ -1158,7 +1165,7 @@
     </div>
 
     <script src="js/flight-api-config.js"></script>
-    <script type="module" src="js/app.js?v=144"></script>
+    <script type="module" src="js/app.js?v=145"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
     <script src="js/pwa.js"></script>

@@ -404,3 +404,11 @@ html[data-color-mode="dark"] .currency-note a { color: var(--ep-accent-text) !im
 
 /* Un élément masqué par l'attribut hidden ne s'affiche jamais, quel que soit son display (T10). */
 [hidden] { display: none !important; }
+
+/* Compte sans séjour (T11) : ni faux séjour, ni chiffres vides, ni note qui renvoie aux réglages. */
+.has-no-trip #page-accueil :is(.hero-main, .first-trip-guide, .dashboard-sync-note, .dashboard-stats, .dashboard-budget-card,
+    .dashboard-side-column, .dashboard-calendar-panel, .dashboard-upcoming, .dashboard-content-more),
+.has-no-trip .app-topbar-date { display: none !important; }
+
+/* Un seul fond sombre, sur toutes les pages et jusqu'en bas de l'écran (T66). */
+html[data-color-mode="dark"] :is(#main-content, .page:not(#page-accueil)) { background: var(--ep-bg) !important; }

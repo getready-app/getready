@@ -4804,3 +4804,15 @@ body[data-page="settings"] #main-content.is-trip-waiting::after { display: none;
     #page-accueil .dashboard-calendar-nav { grid-template-columns: 44px 44px minmax(0, 1fr) 44px 44px; }
     #page-accueil .dashboard-calendar-arrow { width: 44px; height: 44px; }
 }
+
+/* Compte sans séjour : une seule carte, un seul bouton (T11). Le reste de l'accueil est masqué (epure-force.css). */
+.no-trip-card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 32px 22px 28px; border-radius: var(--ep-radius-lg); background: var(--ep-surface); box-shadow: var(--ep-shadow); text-align: center; }
+.no-trip-icon { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; color: var(--ep-accent-text); background: var(--ep-accent-soft); font-size: 24px; }
+.no-trip-card h2 { margin: 6px 0 0; color: var(--ep-ink); font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.no-trip-card p { max-width: 360px; margin: 0; color: var(--ep-ink-2); font-size: 15px; line-height: 1.45; }
+.no-trip-action { min-height: 48px; margin-top: 10px; padding: 0 22px; font-size: 16px; }
+.no-trip-card .no-trip-invite { margin-top: 8px; font-size: 13.5px; }
+@media (max-width: 359px) { .no-trip-action { padding: 0 12px; } }
+@media (min-width: 1200px) {
+    .has-no-trip #page-accueil.active { grid-template-columns: minmax(0, 640px); grid-template-areas: "header" "demo" "content" "more"; justify-content: center; }
+}
