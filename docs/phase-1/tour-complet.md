@@ -1086,7 +1086,7 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 
 ### [x] T97 — Un lien sans « https:// » disparaît sans message ; les liens d'une info ne sont pas cliquables
 
-- **Corrigé le 19/12/2026** : « https:// » ajouté s'il manque ; sinon « Lien non valide » sous le champ (réservation et vol). Reste à décider avec Mohamed : un champ lien pour les infos utiles.
+- **Corrigé le 19/12/2026** : « https:// » ajouté s'il manque ; sinon « Lien non valide » sous le champ (réservation et vol). Choix de Mohamed (19/12) : un champ « Lien » dans les infos utiles, avec un bouton pour l'ouvrir ; fait.
 - **Écran :** Fenêtre Billet et Infos utiles (liens) · **sorte :** fonction · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Réservation avec « www.example.org/mon-billet » ; info dont la description contient une adresse.
 - **Constaté :** « Ouvrir le billet » n'apparaît pas, sans explication ; l'adresse d'une info reste du texte.

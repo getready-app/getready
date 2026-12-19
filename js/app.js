@@ -11,6 +11,7 @@ import {
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
 import { askConfirm, showMessage } from './dialogs.js';
 import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js';
+import { addPieces, configurePieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js';
 import './firebase-sync.js';
 
 /**
@@ -760,6 +761,38 @@ configureCurrency({
     saveAppData: saveToLocalStorage,
     refreshBudget: updateBudgetUI,
     refreshDashboard: renderDashboardSummary
+});
+
+// Compte et séjour affichés, pour ranger les photos et fichiers joints : js/firebase-sync.js note le séjour enregistré
+// sur l'appareil. Pendant un changement de séjour, les deux repères diffèrent : on ne montre alors aucun fichier.
+function pieceScope() {
+    if (DEMO_PREVIEW) return `demo:${DEMO_SCENARIO}`;
+    try {
+        const [owner, trip] = JSON.parse(currentTripMark() || '[]');
+        const context = localStorage.getItem('getready_local_data_context') || '';
+        const shown = trip === 'legacy' ? owner : `${owner}:${trip}`;
+        return owner && context.slice(context.indexOf(':') + 1) === shown ? context : null;
+    } catch {
+        return null;
+    }
+}
+
+function pieceItemId(category) {
+    const value = document.getElementById(EDIT_MODAL_DELETE[category].input)?.value ?? '';
+    if (value === '') return null;
+    return EDIT_MODAL_DELETE[category].removeAt ? appData[category]?.[Number(value)]?.id : Number(value);
+}
+
+configurePieces({
+    getScope: pieceScope,
+    isTripShown: () => !document.getElementById('main-content')?.classList.contains('is-trip-waiting'),
+    hasItem: key => {
+        const [category, id] = key.split(':');
+        return (appData[category] || []).some(entry => String(entry.id) === id);
+    },
+    getItemId: pieceItemId,
+    openModal,
+    showMessage
 });
 
 // L'édition est toujours disponible. Aucun compte éditeur n'est requis.
@@ -1512,6 +1545,7 @@ function refreshAllUI() {
     renderBillets();
     renderDashboardSummary();
     renderNoTripState();
+    void refreshPieces();
 }
 // Appelé aussi quand une version arrive d'un autre appareil : la personne garde sa place (T18).
 window.refreshAllUI = () => { keepFocus(() => { refreshAllUI(); refreshOpenTripEntry(); }); };
@@ -2246,7 +2280,7 @@ window.addEventListener('getready:trips', event => {
     if (event.detail?.signedOut) renderDashboardSyncNotice('');
 });
 // Ces affichages se refont tout seuls (synchronisation, liste des séjours) : la personne garde sa place (T18).
-window.addEventListener('getready:sync-status', event => { keepFocus(() => { renderDashboardSyncNotice(event.detail?.state || '', event.detail?.message || ''); renderNoTripState(); }); });
+window.addEventListener('getready:sync-status', event => { keepFocus(() => { renderDashboardSyncNotice(event.detail?.state || '', event.detail?.message || ''); renderNoTripState(); }); void refreshPieces({ onlyIfTripChanged: true }); });
 
 function openDashboardTrip(ownerUid, tripId) {
     const select = document.getElementById('cloud-trip-select');
@@ -2810,6 +2844,7 @@ function openModal(modalId) {
     if (!modal) return;
     // Fenêtre fermée avec un message puis rouverte : on repart sans erreur.
     modal.querySelectorAll('[aria-invalid="true"]').forEach(clearFieldError);
+    preparePieceEditor(modal);
     window.clearTimeout(modal.closeTimer);
     modal.closeTimer = null;
     modal.returnFocusElement = document.activeElement;
@@ -3083,6 +3118,7 @@ function buildVolDetailHtml(vol, index) {
         ${pnrHtml}
         ${seatsHtml}
         ${ticketHtml}
+        ${piecesHtml('vols', vol.id)}
         <div style="text-align:right; margin-top: 10px;">
             <button ${actionAttrs('openEditVolModal', [index])} class="edit-action" aria-label="Modifier ce vol" title="Modifier ce vol">
                 <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
@@ -3386,6 +3422,8 @@ function saveVol() {
         return;
     }
 
+    // Identifiant du vol : il relie la photo ou le PDF du billet, gardés sur l'appareil.
+    volData.id = (index !== "" && appData.vols[parseInt(index)]?.id) || Date.now();
     if (index !== "") {
         appData.vols[parseInt(index)] = volData;
     } else {
@@ -3395,6 +3433,7 @@ function saveVol() {
     saveToLocalStorage();
     renderVols();
     applyAppearancePreferences();
+    void savePieceDraft('vols', volData.id);
     closeModal('modal-vol');
 }
 
@@ -3611,7 +3650,7 @@ function renderVols() {
                         <div class="card-icon"><i class="fa-solid fa-plane"></i></div>
                         <div>
                             ${travelCardToggleHtml('toggleVolExpand', index, `vol-details-${index}`, isExpanded, [vol.type, vol.compagnie].map(part => String(part || '').trim()).filter(Boolean).join(' — ') || 'Vol', vol.depCity || vol.dep, vol.arrCity || vol.arr)}
-                            <div class="card-subtitle">${esc([vol.num1, vol.num2].filter(Boolean).join(' & '))}</div>
+                            <div class="card-subtitle">${esc([vol.num1, vol.num2].filter(Boolean).join(' & '))} ${pieceMarkHtml('vols', vol.id)}</div>
                         </div>
                     </div>
                     ${dateBadgeHtml(vol.date)}
@@ -3696,6 +3735,7 @@ function buildTransportDetailHtml(t, index) {
         ${arrVoieHtml}
         ${seatHtml}
         ${notesHtml}
+        ${piecesHtml('transports', t.id)}
         <div style="text-align:right; margin-top: 10px;">
             <button ${actionAttrs('openEditTransportModal', [index])} class="edit-action" aria-label="Modifier ce transport" title="Modifier ce transport">
                 <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
@@ -3725,7 +3765,7 @@ function renderTransports() {
                         <div class="card-icon"><i class="fa-solid ${icon}"></i></div>
                         <div>
                             ${travelCardToggleHtml('toggleTransportExpand', index, `transport-details-${index}`, isExpanded, t.train || t.type || '', t.depStation, t.arrStation)}
-                            ${t.train && t.type ? `<div class="card-subtitle">${esc(t.type)}</div>` : ''}
+                            <div class="card-subtitle">${t.train && t.type ? esc(t.type) : ''} ${pieceMarkHtml('transports', t.id)}</div>
                         </div>
                     </div>
                     ${dateBadgeHtml(t.date)}
@@ -3820,15 +3860,17 @@ function saveTransport() {
 
     if (!appData.transports) appData.transports = [];
 
+    const id = (editIndex !== "" && appData.transports[parseInt(editIndex)]?.id) || Date.now();
     if (editIndex !== "") {
         const i = parseInt(editIndex);
-        appData.transports[i] = { ...appData.transports[i], type, train, date, depStation, depTime, depPlatform, arrStation, arrTime, arrPlatform, seat, notes };
+        appData.transports[i] = { ...appData.transports[i], id, type, train, date, depStation, depTime, depPlatform, arrStation, arrTime, arrPlatform, seat, notes };
     } else {
-        appData.transports.push({ id: Date.now(), type, train, date, depStation, depTime, depPlatform, arrStation, arrTime, arrPlatform, seat, notes });
+        appData.transports.push({ id, type, train, date, depStation, depTime, depPlatform, arrStation, arrTime, arrPlatform, seat, notes });
     }
 
     saveToLocalStorage();
     renderTransports();
+    void savePieceDraft('transports', id);
     closeModal('modal-transport');
 }
 
@@ -5476,6 +5518,7 @@ function renderInfos() {
     appData.infos.forEach(info => {
         let currentIcon = '<i class="fa-solid fa-circle-info"></i>';
         const lowerTitle = info.titre.toLowerCase();
+        const link = safeUrl(info.lien);
         const sourcesHtml = (Array.isArray(info.sources) ? info.sources : []).map(source => {
             const href = safeUrl(source?.url);
             if (!href) return '';
@@ -5495,12 +5538,15 @@ function renderInfos() {
                 <summary>
                     <span class="notebook-row-icon is-blue" aria-hidden="true">${currentIcon}</span>
                     <span class="notebook-row-copy"><strong>${esc(info.titre)}</strong>${info.desc ? `<small>${esc(info.desc)}</small>` : ''}</span>
+                    ${pieceMarkHtml('infos', info.id)}
                     <i class="fa-solid fa-chevron-down notebook-row-chevron" aria-hidden="true"></i>
                 </summary>
                 <div class="notebook-row-body">
                     ${info.desc ? `<p class="notebook-text">${esc(info.desc)}</p>` : ''}
                     ${sourcesHtml ? `<div class="info-source-list" role="group" aria-label="Sources officielles">${sourcesHtml}</div>` : ''}
+                    ${piecesHtml('infos', info.id)}
                     <div class="notebook-row-actions">
+                        ${link ? `<a href="${link}" target="_blank" rel="noopener noreferrer" class="billet-link">Ouvrir le lien</a>` : ''}
                         <button type="button" class="notebook-row-edit" ${actionAttrs('openEditInfoModal', [info.id])}><i class="fa-solid fa-pen" aria-hidden="true"></i> Modifier</button>
                     </div>
                 </div>
@@ -5519,6 +5565,7 @@ function openAddInfoModal() {
     document.getElementById('info-edit-id').value = '';
     document.getElementById('info-title').value = '';
     document.getElementById('info-desc').value = '';
+    document.getElementById('info-lien').value = '';
     openModal('modal-infos');
 }
 
@@ -5530,6 +5577,7 @@ function openEditInfoModal(id) {
     document.getElementById('info-edit-id').value = info.id;
     document.getElementById('info-title').value = info.titre || '';
     document.getElementById('info-desc').value = info.desc || '';
+    document.getElementById('info-lien').value = info.lien || '';
     openModal('modal-infos');
 }
 
@@ -5940,12 +5988,14 @@ function renderBillets() {
                 <summary>
                     <span class="notebook-row-icon is-lavender" aria-hidden="true"><i class="fa-solid fa-ticket"></i></span>
                     <span class="notebook-row-copy"><strong>${esc(billet.nom)}</strong>${meta ? `<small>${esc(meta)}</small>` : ''}</span>
+                    ${pieceMarkHtml('billets', billet.id)}
                     <span class="billet-status-badge is-${status}">${esc(getBilletStatusLabel(status))}</span>
                     <i class="fa-solid fa-chevron-down notebook-row-chevron" aria-hidden="true"></i>
                 </summary>
                 <div class="notebook-row-body">
                     ${billet.reference ? `<p class="notebook-row-ref">Réf. ${esc(billet.reference)}</p>` : ''}
                     ${billet.notes ? `<p class="notebook-text">${esc(billet.notes)}</p>` : ''}
+                    ${piecesHtml('billets', billet.id)}
                     <div class="notebook-row-actions">
                         ${lienHtml}
                         <button type="button" class="billet-share-button" ${actionAttrs('shareBillet', [billet.id])}><i class="fa-solid fa-share-nodes" aria-hidden="true"></i><span>Partager</span></button>
@@ -6010,6 +6060,7 @@ function saveBillet() {
     }
     if (!appData.billets) appData.billets = [];
 
+    const id = editId ? parseInt(editId) : Date.now();
     if (editId) {
         const billet = appData.billets.find(b => b.id === parseInt(editId));
         if (billet) {
@@ -6023,12 +6074,13 @@ function saveBillet() {
             billet.notes = notes;
         }
     } else {
-        appData.billets.push({ id: Date.now(), nom: nom, lieu, date, heure, statut, reference, lien, notes });
+        appData.billets.push({ id, nom: nom, lieu, date, heure, statut, reference, lien, notes });
     }
 
     saveToLocalStorage();
     renderBillets();
     renderDashboardSummary();
+    void savePieceDraft('billets', id);
     closeModal('modal-billet');
 }
 
@@ -6037,26 +6089,29 @@ function saveInfo() {
     const editId = document.getElementById('info-edit-id').value;
     const titre = document.getElementById('info-title').value.trim();
     const desc = document.getElementById('info-desc').value.trim();
-    if (!titre) {
-        reportFieldErrors([[document.getElementById('info-title'), 'Indique un titre.']]);
+    const lien = completeLink(document.getElementById('info-lien').value);
+    if (!titre || lien === null) {
+        reportFieldErrors([
+            [document.getElementById('info-title'), titre ? '' : 'Indique un titre.'],
+            [document.getElementById('info-lien'), lien === null ? 'Lien non valide. Ex. : https://exemple.fr' : '']
+        ]);
         return;
     }
 
+    const id = editId ? parseInt(editId) : Date.now();
     if (editId) {
         const info = appData.infos.find(i => i.id === parseInt(editId));
         if (info) {
             info.titre = titre;
             info.desc = desc;
+            info.lien = lien;
         }
     } else {
-        appData.infos.push({ id: Date.now(), titre: titre, desc: desc });
+        appData.infos.push({ id, titre: titre, desc: desc, lien });
     }
     saveToLocalStorage();
     renderInfos();
-
-    document.getElementById('info-edit-id').value = '';
-    document.getElementById('info-title').value = '';
-    document.getElementById('info-desc').value = '';
+    void savePieceDraft('infos', id);
     closeModal('modal-infos');
 }
 
@@ -6730,6 +6785,12 @@ const ACTIONS = {
     importTripBackup,
     restoreTripBeforeImport,
     deleteItem,
+    // Photos et fichiers joints (js/pieces.js)
+    pickPiece,
+    addPieces,
+    removePiece,
+    openPiece,
+    sharePiece,
 };
 
 function dispatchAction(event, control) {

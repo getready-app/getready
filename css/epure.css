@@ -5104,3 +5104,33 @@ body[data-page="settings"] #main-content.is-trip-waiting::before { display: none
 :is(#vol-paste-text, #billet-notes, #transport-notes, #info-desc) { min-height: 88px !important; padding: 10px 12px !important; line-height: 1.45; }
 /* Safari agrandit toute la page quand on touche un champ de moins de 16 px. */
 @media (max-width: 1079px), (pointer: coarse) { #page-programme .itinerary-route-mode { font-size: 16px; } }
+
+/* ==========================================================================
+   Photos et fichiers joints (js/pieces.js)
+   ========================================================================== */
+.piece-editor { display: flex; flex-direction: column; gap: 10px; margin: 0 0 14px; }
+.modal .piece-editor-title { margin: 0; color: var(--ep-ink-2); font-size: 13px; font-weight: 600; }
+.piece-editor-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.piece-editor-list[hidden], .piece-list[hidden], .piece-mark[hidden], #piece-view-image[hidden], .piece-open[hidden] { display: none; }
+.piece-editor-item { display: flex; align-items: center; gap: 12px; padding: 6px 0 6px 6px; border: 1px solid var(--ep-line); border-radius: 12px; }
+.piece-thumb { flex: none; display: grid; place-items: center; width: 44px; height: 44px; overflow: hidden; border-radius: 8px; color: var(--ep-accent-text); background: var(--ep-accent-soft); }
+.piece-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.piece-editor-name { display: flex; flex: 1; flex-direction: column; min-width: 0; color: var(--ep-ink); font-size: 15px; overflow-wrap: anywhere; }
+.piece-editor-name small { color: var(--ep-ink-2); font-size: 13px; }
+.piece-remove { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 999px; color: var(--ep-ink-2); background: none; }
+.piece-remove:hover { color: var(--ep-danger); background: var(--ep-fill); }
+.piece-editor-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.piece-pick, .piece-open { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; max-width: 100%; padding: 0 16px; border: 0; border-radius: 999px; color: var(--ep-accent-text); background: var(--ep-accent-soft); font-size: 14px; font-weight: 600; text-decoration: none; }
+.piece-pick { flex: 1 1 auto; }
+.piece-pick:disabled { opacity: .55; }
+.piece-open span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* À la souris, « Prendre en photo » n'ouvrirait que le choix d'un fichier. */
+@media not all and (pointer: coarse) { .piece-pick.is-camera { display: none; } }
+.modal .piece-editor-help { margin: 0; color: var(--ep-ink-2); font-size: 13px; line-height: 1.4; }
+.modal .piece-editor-error { margin: 0; color: var(--ep-danger); font-size: 13px; font-weight: 600; }
+.piece-editor-error:empty { display: none; }
+.piece-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; }
+.flight-meta-pill + .piece-list, .flight-detail-segment + .piece-list { margin-top: 14px; }
+.piece-mark { flex: none; color: var(--ep-accent-text); font-size: 13px; }
+/* Fond blanc, même en sombre : un code-barres se lit mieux. */
+#piece-view-image { display: block; width: 100%; height: auto; border-radius: 12px; background: #FFFFFF; }

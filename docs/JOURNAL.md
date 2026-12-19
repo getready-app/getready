@@ -5,6 +5,27 @@
 
 ---
 
+## 19/12/2026 (photos et fichiers joints, lien des infos) — photo ou PDF du billet gardé dans l'appareil, champ « Lien » dans les infos utiles
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Demande de Mohamed** : pouvoir garder un billet qu'on n'a ni par e-mail ni par lien. « Prendre en photo » (au doigt) et « Choisir un fichier » (image ou PDF, 5 au plus, 10 Mo par PDF) dans les fenêtres réservation, vol, trajet et info utile ; trombone sur la carte, vue en grand sur fond blanc, « Partager une copie ».
+- **Rangement** : nouveau module `js/pieces.js`, base IndexedDB `getready-pieces`, séparée par compte et par séjour (`pieceScope`). Rien ne part en ligne, aucun nom de fichier dans les données du séjour ; Cloud Storage demanderait l'offre payante Blaze. Photo réduite à 2400 px, ce qui retire aussi le lieu de prise de vue.
+- **Aucune perte** : rien n'est gardé ni retiré avant « Enregistrer » ; le fichier d'un élément supprimé est effacé 30 jours après, et retrouvé avec « Annuler ».
+- **Un vol a maintenant un identifiant** (`id`), créé à l'enregistrement, pour le relier à son fichier.
+- **Infos utiles** : champ « Lien » vérifié comme pour une réservation, bouton « Ouvrir le lien » (T97).
+- **Défaut trouvé pendant les contrôles et corrigé** : après un rechargement, la lecture des fichiers était interrompue et ils ne s'affichaient pas.
+- **Limites dites à l'écran** : seulement sur cet appareil, pas dans la copie de secours. Safari peut effacer ces données d'un site non installé après 7 jours d'utilisation sans l'ouvrir : garder l'original.
+- **Tests** : `npm test` 647 sur 647. **Versions** : `app.js?v=160`, `app.css?v=69`, service worker `v216`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1 :** décisions de Mohamed restantes (photo du Fuji T47, vitesse), puis sa validation de la phase 1.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 19/12/2026 (supprimer un vol ou un trajet) — un vol ou un trajet se supprime depuis sa fenêtre
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

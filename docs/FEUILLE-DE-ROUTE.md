@@ -174,7 +174,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 ## Lot 5 — Effet waouh · à faire
 
 - [ ] Import d'une réservation en collant l'e-mail de confirmation (extraction locale, validation avant enregistrement)
-- [ ] Documents hors ligne (pièces jointes stockées dans l'appareil ; stockage en ligne : voir `A-ACTIVER-PLUS-TARD.md`)
+- [x] Documents hors ligne : photo, image ou PDF joint à une réservation, un vol, un trajet ou une info (demande de Mohamed, 19/12 ; `js/pieces.js`), stocké dans l'appareil ; stockage en ligne et partage : voir `A-ACTIVER-PLUS-TARD.md`
 - [ ] Rappels et notifications avec consentement (enregistrement en ligne, passeport, réservation à faire, dépense à régler)
 - [ ] Carnet de voyage imprimable / PDF
 - [ ] Abonnement calendrier (flux ICS mis à jour)

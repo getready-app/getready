@@ -46,7 +46,7 @@ test('l’installation met en cache la coquille et les modules essentiels', asyn
     assert.equal(sw.openedCaches.at(-1), currentCacheName);
     const urls = sw.assetsAdded.map(request => request.url);
     assert.ok(urls.includes('./index.html'));
-    assert.ok(urls.includes('./js/app.js?v=159'));
+    assert.ok(urls.includes('./js/app.js?v=160'));
     assert.ok(urls.includes('./js/firebase-sync.js'));
     // Icônes hors connexion (E1).
     assert.ok(urls.includes('./vendor/fontawesome-free-6.4.0/css/all.min.css'));
@@ -146,7 +146,7 @@ test('chaque fichier du site demandé par index.html est précaché sous la mêm
     const requested = [...html.matchAll(/<(?:link|script)\b[^>]*?\b(?:href|src)="([^"]+)"/g)]
         .map(match => match[1])
         .filter(url => !/^(?:[a-z]+:)?\/\//i.test(url) && !url.startsWith('#'));
-    assert.ok(requested.includes('js/app.js?v=159'), 'la page charge bien app.js avec son ?v=');
+    assert.ok(requested.includes('js/app.js?v=160'), 'la page charge bien app.js avec son ?v=');
     const precached = new Set((await precachedUrls()).map(url => url.replace(/^\.\//, '')));
     assert.deepEqual(requested.filter(url => !precached.has(url)), []);
 });
