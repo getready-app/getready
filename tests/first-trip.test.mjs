@@ -48,7 +48,7 @@ test('le scénario reste réservé à la démo et les données enregistrées res
 test('les deux étapes proposées ouvrent bien les formulaires existants', () => {
     assert.match(htmlSource, /id="first-trip-guide"[^>]*hidden/);
     assert.match(htmlSource, /data-action="openEditTripModal">Définir le séjour/);
-    assert.match(htmlSource, /data-action="openItineraryEditor">Ajouter une destination/);
+    assert.match(htmlSource, /data-action="openItineraryEditor">Ajouter une étape/);
     assert.match(appSource, /const setupGuide = document\.getElementById\('first-trip-guide'\);[\s\S]*?setupGuide\.hidden = dashboardSyncState === 'loading' \|\| setupState\.complete/);
 });
 

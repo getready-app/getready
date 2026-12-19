@@ -44,9 +44,9 @@ function run(code, appData = noDates(), extra = {}) {
     return vm.runInNewContext(`${dateHelpers}\n${timeHelper}\n${code}`, { appData, Date: fixedClock(), Intl, ...extra });
 }
 
-test('la page Itinéraire affiche le bon jour de la semaine : « Dimanche 1 août » (2027), pas « Samedi » (2026)', () => {
-    assert.equal(run(`${itineraryFullDate}\nitineraryFullDate('1 août')`), 'Dimanche 1 août');
-    assert.equal(run(`${itineraryFullDate}\nitineraryFullDate('1er août')`), 'Dimanche 1 août');
+test('la page Itinéraire affiche le bon jour de la semaine : « Dimanche 1er août » (2027), pas « Samedi » (2026)', () => {
+    assert.equal(run(`${itineraryFullDate}\nitineraryFullDate('1 août')`), 'Dimanche 1er août');
+    assert.equal(run(`${itineraryFullDate}\nitineraryFullDate('1er août')`), 'Dimanche 1er août');
     // Les cartes des journées lisent la date avec la même fonction.
     assert.equal(run(`resolveTripDate('1 août').toLocaleDateString('fr-FR', { weekday: 'short' })`), 'dim.');
 });

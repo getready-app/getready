@@ -31,6 +31,7 @@ const source = [
     // Étapes : journées entre deux dates, enregistrement de l'étape (et ce qui l'entoure).
     slice('function itineraryDatesBetween(', '\nfunction initializeApp('),
     // Séjour : « Modifier le séjour » et calendrier de l'accueil.
+    slice('function timeSortKey(', '\nfunction isSameDay('),
     slice('let pendingTravelBackground', '\nfunction setTravelBackground('),
     slice('function savePendingTravelBackground(', '\nfunction '),
     slice('function saveTripDates(', '\nfunction closeModal('),
