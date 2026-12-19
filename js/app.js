@@ -4396,7 +4396,7 @@ function renderDayChecklist(container, progId) {
 
     const addRow = document.createElement('div');
     addRow.className = 'prep-day-add-row';
-    addRow.innerHTML = `<input type="text" id="jour-checklist-add-input" placeholder="Ajouter un préparatif…" aria-label="Nouveau préparatif pour ${esc(prog?.ville || 'cette étape')}" data-action="handleChecklistEnter" data-action-event="keydown" data-action-event-object><button type="button" ${actionAttrs('addJourCheckItemGlobal', [progId])} aria-label="Ajouter une tâche"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter</button>`;
+    addRow.innerHTML = `<input type="text" id="jour-checklist-add-input" placeholder="Ajouter un préparatif…" aria-label="Nouveau préparatif pour ${esc(prog?.ville || 'cette étape')}" data-action="handleChecklistEnter" data-action-event="keydown" data-action-event-object><button type="button" ${actionAttrs('addJourCheckItemGlobal', [progId])} aria-label="Ajouter le préparatif" title="Ajouter le préparatif"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>`;
     container.appendChild(addRow);
 }
 

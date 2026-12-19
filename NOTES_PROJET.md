@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 19/12/2026 (T22 corrigé).
+> Dernière mise à jour : 19/12/2026 (T23 corrigé).
 
 ---
 
@@ -72,10 +72,11 @@
 - **Contour de focus (T20, T57)** (19/12) : toujours `var(--ep-focus)` (contour) ou `var(--ep-ring)` (champ), jamais une couleur translucide ; dans une liste avec `overflow: hidden`, contour à l'intérieur. 537 tests ; `app.css?v=39`, service worker `v183`.
 - **Cartes de vol et de trajet (T21, T29)** (19/12) : ouvertes au clavier (titre en bouton, `aria-expanded`), corbeille à côté de la date. 542 tests ; `app.js?v=140`, `app.css?v=40`, service worker `v184`.
 - **Prénoms annoncés (T22, T76)** (19/12) : `aria-pressed` et nom complet sur les puces d'une dépense, « Retirer Léa » sur les croix. 544 tests ; `app.js?v=141`, `app.css?v=41`, service worker `v185`.
+- **Zones à toucher (T23, T30)** (19/12) : 44 px au moins sur écran tactile ; tout nouveau bouton est à ajouter à la dernière section de `css/epure.css`. 547 tests ; `app.js?v=142`, `app.css?v=42`, service worker `v186`.
 
 ### En cours
 
-- **Corriger les défauts du tour complet** (étape 6) : liste à cocher dans `docs/phase-1/tour-complet.md` (106 défauts : 1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2). 113 défauts depuis le 18/12 (T107 à T113 vus pendant les corrections). **Faits : T2 à T7, T14 à T22, T29, T49, T57, T76.** Suite : l'accessibilité (T23 et T24), puis le reste des importants de phase 1.
+- **Corriger les défauts du tour complet** (étape 6) : liste à cocher dans `docs/phase-1/tour-complet.md` (106 défauts : 1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2). 113 défauts depuis le 18/12 (T107 à T113 vus pendant les corrections). **Faits : T2 à T7, T14 à T23, T29, T30, T49, T57, T76.** Suite : l'accessibilité (T24), puis le reste des importants de phase 1.
 
 ### À faire — phase 1 (dans l'ordre)
 
@@ -115,7 +116,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** `css/app.css` importe les autres CSS sans `?v=`. Après une modification du CSS, le navigateur peut garder l'ancienne version, même après avoir vidé le service worker. Pour vérifier, ouvrir l'autre adresse (http://127.0.0.1:8000 au lieu de http://localhost:8000) ou un autre port.
-- Tests : `npm test` (544 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (81 tests chacun, Java 21 requis).
+- Tests : `npm test` (547 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (81 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -241,6 +242,7 @@
 - **19/12/2026 (soir, suite)** — T20 et T57 corrigés : contour de focus net partout, en clair et en sombre ; 537 tests.
 - **19/12/2026 (soir, fin)** — T21 et T29 corrigés : cartes de vol et de trajet ouvertes au clavier, corbeille à côté de la date ; 542 tests.
 - **19/12/2026 (nuit)** — T22 et T76 corrigés : prénoms choisis et croix de retrait annoncés clairement ; 544 tests.
+- **19/12/2026 (nuit, suite)** — T23 et T30 corrigés : 44 px au moins pour tout ce qui se touche ; 547 tests.
 
 ## 9. En attente de Mohamed
 
