@@ -327,8 +327,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Dans epure.css, remettre --accent-primary: var(--ep-accent) sur #page-infos et styler ces éléments avec les jetons --ep-* ; corriger en même temps le bouton « Rechercher le vol » déjà noté.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v2-sombre.mjs (« Fermer », « état vide icône », « convertisseur résultat ») ; `captures/regroupement__v2-vol-detail-375-sombre.png` ; `captures/regroupement__v2-convertisseur-375-sombre.png` ; `captures/zone-itineraire__gerer-bretagne-1280x800-clair.png` ; `captures/zone-carnet__captures__b-vols-1280-clair.png` ; `captures/zone-accueil-sejours__cap__demo-vol-resultat-1280.png` ; `captures/zone-accueil-sejours__cap__accueil-idees-375-clair.png`.
 
-### [ ] T28 — Date et heure coupées dans les champs « Choisir » à toutes les largeurs (déjà noté pour le vol vers 400 px, étendu à toutes ces fenêtres)
+### [x] T28 — Date et heure coupées dans les champs « Choisir » à toutes les largeurs (déjà noté pour le vol vers 400 px, étendu à toutes ces fenêtres)
 
+- **Corrigé le 19/12/2026** : le champ « Choisir » devient un bouton calendrier ou horloge de 44 px ; la valeur se lit en entier dans le champ texte, de 320 à 1920 px (`openNativePicker`, tests/choisir-date-heure.test.mjs).
 - **Écran :** Fenêtres Billet, Transport, Vol, Ajouter une destination, Gérer l'itinéraire, modification d'une journée ou d'une activité sur la page · **sorte :** design · **phase :** 1 · **tailles :** 320x640, 375x812, 768x1024, 1280x800, 1920x1080
 - **Pour le voir :** Saisir une date et une heure dans une réservation, un trajet, une étape, une journée ou une activité.
 - **Constaté :** Revérifié : fenêtre Billet à 375 px, sélecteur de date de 105 px affichant « 20/12/2 » et sélecteur d'heure de 76 px affichant « 15 » ; à 1280 px, 119 et 83 px. Modification d'une journée à 375 px : champ texte « 18 ja » et sélecteur « 18, » en vert. Le libellé « Choisir » décale le sélecteur d'environ 10 px vers le bas.
@@ -1147,8 +1148,9 @@ Vus en vérifiant T2 à T7, sans être corrigés (hors du défaut en cours). Ils
 - **Écran :** Accueil · **sorte :** fonction · **phase :** 1
 - **Constaté :** il faut rouvrir le séjour pour voir la nouvelle activité (vu pendant T7).
 
-### [ ] T109 — À 1280 px, le sélecteur de date de « Ajouter une destination » est trop étroit pour montrer l'année
+### [x] T109 — À 1280 px, le sélecteur de date de « Ajouter une destination » est trop étroit pour montrer l'année
 
+- **Corrigé le 19/12/2026** : même cause, réglé avec T28.
 - **Écran :** fenêtre « Ajouter une destination » · **sorte :** design · **phase :** 1 · **tailles :** 1280x800
 - **Constaté :** on lit « 01/08… » (vu pendant T7).
 

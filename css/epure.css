@@ -4867,3 +4867,23 @@ body[data-page="settings"] #main-content.is-trip-waiting::after { display: none;
 /* Textes trop pâles vus au même contrôle */
 #page-programme a.itinerary-day-map-link:hover:not(:disabled) { color: #FFFFFF; background: var(--ep-gradient); filter: brightness(1.07) saturate(1.05); }
 .trip-switcher-state { color: var(--ep-accent-text); }
+
+/* Date et heure (T28) : la valeur se lit dans le champ texte ; le sélecteur du navigateur devient un bouton calendrier ou
+   horloge de 44 px. Le vrai champ date ou heure reste dessous, transparent : il garde son nom et ouvre son calendrier (openNativePicker dans app.js). */
+.picker-pair:is(.date-picker-pair, .time-picker-pair) { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.picker-pair > input[type="text"] { flex: 1 1 0; width: auto; min-width: 0; padding-inline: 10px; }
+.picker-pair .picker-companion { position: relative; display: block; flex: 0 0 44px; width: 44px; height: 44px; margin: 0; border-radius: 12px; background: var(--ep-accent-soft); cursor: pointer; transition: background-color .15s ease; }
+.picker-pair .picker-companion:hover { background: color-mix(in srgb, var(--ep-accent) 14%, transparent); }
+.picker-pair .picker-companion:focus-within { box-shadow: var(--ep-ring); }
+.picker-pair .picker-companion > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.picker-pair .picker-companion::after { content: ""; position: absolute; inset: 0; background: var(--ep-accent-text); -webkit-mask: var(--ep-picker-icon) center / 18px no-repeat; mask: var(--ep-picker-icon) center / 18px no-repeat; pointer-events: none; }
+.date-picker-pair { --ep-picker-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Crect x='1.75' y='2.75' width='12.5' height='11.5' rx='2.25'/%3E%3Cpath d='M1.75 6.5h12.5M5 1v3M11 1v3'/%3E%3C/svg%3E"); }
+.time-picker-pair { --ep-picker-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.25'/%3E%3Cpath d='M8 4.25V8l2.5 1.75'/%3E%3C/svg%3E"); }
+.picker-pair .picker-companion > input { position: absolute; inset: 0; width: 100%; min-width: 0; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.picker-companion > input::-webkit-datetime-edit { display: none; }
+.picker-companion > input::-webkit-calendar-picker-indicator { display: none; }
+/* Date d'une journée modifiée sur la page : les boutons passent sous le champ sur téléphone. */
+.itinerary-day-edit .picker-pair { flex: 1 1 200px; max-width: 340px; }
+@media (max-width: 480px) { .itinerary-day-edit .picker-pair { flex-basis: 100%; max-width: none; } }
+@media (forced-colors: active) { .picker-pair .picker-companion::after { background: ButtonText; } }
+.picker-fields-row { flex-wrap: wrap; }
