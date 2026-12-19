@@ -1161,16 +1161,13 @@ body.reduce-motion * { transition: none; animation: none; }
    ========================================================================== */
 .itinerary-planner { margin: 0; padding: 0; background: none; }
 
-/* Villes : cartes blanches qui défilent, l'étape choisie est entourée */
+/* Villes : cartes blanches, sur plusieurs lignes s'il le faut ; l'étape choisie est entourée */
 .itinerary-city-carousel {
     display: flex;
     gap: 12px;
     margin: 0 -4px;
     padding: 4px 4px 14px;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scrollbar-width: thin;
-    scrollbar-color: var(--ep-fill-strong) transparent;
+    flex-wrap: wrap;
 }
 .itinerary-city-slide {
     flex: 0 0 auto;
@@ -1183,7 +1180,6 @@ body.reduce-motion * { transition: none; animation: none; }
     border: 0;
     background: none;
     box-shadow: none;
-    scroll-snap-align: start;
 }
 .itinerary-city-card {
     display: flex;
@@ -1272,9 +1268,7 @@ body.reduce-motion * { transition: none; animation: none; }
     gap: 10px;
     margin: 0 -4px;
     padding: 4px 4px 12px;
-    overflow-x: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--ep-fill-strong) transparent;
+    flex-wrap: wrap;
 }
 .itinerary-date-card {
     flex: 0 0 auto;
@@ -1509,8 +1503,7 @@ body.reduce-motion * { transition: none; animation: none; }
     gap: 8px;
     margin: 0;
     padding: 2px 0 4px;
-    overflow-x: auto;
-    scrollbar-width: none;
+    flex-wrap: wrap;
     background: none;
     border: 0;
 }
@@ -4020,9 +4013,8 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
     border-radius: 16px;
     background: var(--ep-surface);
     box-shadow: var(--ep-shadow);
-    scroll-snap-type: x proximity;
 }
-#page-programme .itinerary-city-slide { flex: 0 0 auto; width: auto; min-width: 108px; gap: 0; }
+#page-programme .itinerary-city-slide { flex: 0 1 auto; width: auto; min-width: 108px; max-width: 100%; gap: 0; }
 #page-programme .itinerary-city-card {
     align-items: center;
     justify-content: center;
@@ -4040,8 +4032,7 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 #page-programme .itinerary-section-title { align-items: center; margin: 0 0 8px; }
 #page-programme .itinerary-section-title h3 { color: var(--ep-ink-2); font-size: 14px; font-weight: 600; letter-spacing: 0; }
 #page-programme .itinerary-date-rail { gap: 8px; margin: 0; padding: 2px 0 12px; }
-/* position: relative garde le texte masqué « N activités » dans la carte : sinon il échappe au défilement de la
-   rangée et élargit toute la page dès 5 jours (T13). */
+/* position: relative garde le texte masqué « N activités » dans la carte : sinon il élargit toute la page (T13). */
 #page-programme .itinerary-date-card {
     position: relative;
     flex-direction: row;
@@ -4876,7 +4867,7 @@ body[data-page="settings"] #main-content.is-trip-waiting::after { display: none;
    horloge de 44 px. Le vrai champ date ou heure reste dessous, transparent : il garde son nom et ouvre son calendrier (openNativePicker dans app.js). */
 .picker-pair:is(.date-picker-pair, .time-picker-pair) { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .picker-pair > input[type="text"] { flex: 1 1 0; width: auto; min-width: 0; padding-inline: 10px; }
-.picker-pair .picker-companion { position: relative; display: block; flex: 0 0 44px; width: 44px; height: 44px; margin: 0; border-radius: 12px; background: var(--ep-accent-soft); cursor: pointer; transition: background-color .15s ease; }
+.picker-pair .picker-companion { position: relative; display: block; overflow: hidden; flex: 0 0 44px; width: 44px; height: 44px; margin: 0; border-radius: 12px; background: var(--ep-accent-soft); cursor: pointer; transition: background-color .15s ease; }
 .picker-pair .picker-companion:hover { background: color-mix(in srgb, var(--ep-accent) 14%, transparent); }
 .picker-pair .picker-companion:focus-within { box-shadow: var(--ep-ring); }
 .picker-pair .picker-companion > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -5273,4 +5264,30 @@ body.has-no-trip[data-page="accueil"] #main-content.is-trip-waiting::after { dis
     #page-settings .settings-login-photo { flex-wrap: wrap; }
     #page-settings .settings-login-photo .settings-row-copy { flex: 1 1 0; }
     #page-settings .settings-login-photo .login-photo-actions { flex: 1 0 100%; justify-content: flex-start; padding-left: 70px; }
+}
+
+/* ==========================================================================
+   Rien ne défile sur les côtés (demande de Mohamed, 19/12/2026)
+   Pages et fenêtres défilent seulement de haut en bas : ce qui ne tient pas
+   passe à la ligne. overflow-y: auto seul rend aussi l'axe horizontal
+   défilable : un champ invisible qui dépassait suffisait à faire glisser la
+   fenêtre dans Safari. Tout nouveau conteneur défilant suit cette règle.
+   ========================================================================== */
+:is(.modal, .modal-content, .modal-scroll-body, .app-dialog, .auth-gate) { overflow-x: hidden; }
+/* Safari donne aux champs date et heure une largeur minimale à lui (jusqu'à 131 px), même avec width: 100 %. */
+input:is([type="date"], [type="time"]) { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
+input::-webkit-date-and-time-value { margin: 0; text-align: left; }
+/* Un mot ou un lien très long se coupe au lieu d'élargir sa carte. */
+:is(.modal-content, .app-dialog, #main-content) :is(h1, h2, h3, h4, p, strong, small, label, .checklist-label, .itinerary-activity-text) { overflow-wrap: anywhere; }
+:is(.checklist-label, .itinerary-activity-text) { min-width: 0; }
+#page-programme .itinerary-city-card strong { max-width: 100%; white-space: normal; }
+#page-checklist .checklist-selector-btn { flex: 0 1 auto; max-width: 100%; text-align: left; }
+#page-checklist .checklist-selector-btn > span { min-width: 0; overflow-wrap: anywhere; }
+#page-checklist .selector-label { flex-basis: 100%; }
+/* Très petit téléphone : un gros montant passe sur deux lignes au lieu de pousser ses voisins. */
+@media (max-width: 359px) { #page-budget .budget-stat { padding-inline: 4px; } #page-budget .budget-stat-value { max-width: 100%; white-space: normal; overflow-wrap: anywhere; } }
+@media (max-width: 359px) {
+    .budget-breakdown-list li { column-gap: 6px; }
+    .budget-breakdown-list li > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
+    .budget-breakdown-list li strong { font-size: 13px; }
 }

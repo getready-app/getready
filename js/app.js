@@ -4546,18 +4546,6 @@ function renderDestinationDayBar(progId) {
         </section>
     `;
     syncPickerControls(container);
-    requestAnimationFrame(() => {
-        const rail = container.querySelector('.itinerary-date-rail');
-        const selected = rail?.querySelector('.itinerary-date-card.is-selected');
-        if (!rail || !selected) return;
-        const railRect = rail.getBoundingClientRect();
-        const selectedRect = selected.getBoundingClientRect();
-        const nextLeft = rail.scrollLeft + selectedRect.left + selectedRect.width / 2 - railRect.left - rail.clientWidth / 2;
-        rail.scrollTo({
-            left: nextLeft,
-            behavior: shouldReduceMotion() ? 'auto' : 'smooth'
-        });
-    });
 }
 
 // « 23 déc. » + « 25 déc. » → « 23 – 25 déc. » ; mois différents : « 30 déc. – 2 janv. ».
@@ -4609,10 +4597,6 @@ function renderProgramme() {
     `;
     renderDestinationDayBar(selectedProgramme.id);
     renderDashboardSummary();
-    requestAnimationFrame(() => {
-        const behavior = shouldReduceMotion() ? 'auto' : 'smooth';
-        list.querySelector('.itinerary-city-slide.is-active')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior });
-    });
 }
 
 // --- CHECKLIST ---
