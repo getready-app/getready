@@ -535,3 +535,35 @@ describe('appartenances (requête collectionGroup sur members)', () => {
         await assertFails(getDocs(query(collectionGroup(db, 'members'), where('uid', '==', OWNER.uid))));
     });
 });
+
+// Dernier contrôle avant la publication des règles (guide : docs/PUBLIER-LES-REGLES.md).
+describe('visiteur sans compte : rien ne s’ouvre', () => {
+    const visitor = () => testEnv.unauthenticatedContext().firestore();
+
+    test('il ne lit aucun séjour, aucun membre et aucune invitation, même avec le bon lien', async () => {
+        const db = visitor();
+        for (const path of [
+            ['userTrips', OWNER.uid], ['userTrips', OWNER.uid, 'members', OWNER.uid],
+            ['userTrips', OWNER.uid, 'trips', 'trip-1'], ['userTrips', OWNER.uid, 'trips', 'trip-1', 'members', OWNER.uid],
+            ['tripInvites', 'invite-trip-1'], ['tripInvites', 'inexistante'], ['userTrips', 'inexistant']
+        ]) await assertFails(getDoc(doc(db, ...path)));
+    });
+
+    test('il ne liste rien', async () => {
+        const db = visitor();
+        for (const path of [['userTrips'], ['tripInvites'], ['userTrips', OWNER.uid, 'trips'], ['userTrips', OWNER.uid, 'members'], ['userTrips', OWNER.uid, 'trips', 'trip-1', 'members']]) {
+            await assertFails(getDocs(collection(db, ...path)));
+        }
+        await assertFails(getDocs(query(collectionGroup(db, 'members'), where('uid', '==', OWNER.uid))));
+    });
+
+    test('il n’écrit et ne supprime rien', async () => {
+        const db = visitor();
+        await assertFails(setDoc(doc(db, 'userTrips', OWNER.uid), tripWrite(OWNER.uid, 'legacy', 'Piraté')));
+        await assertFails(setDoc(doc(db, 'userTrips', 'nouveau'), tripWrite('nouveau', 'legacy', 'Piraté')));
+        await assertFails(setDoc(doc(db, 'userTrips', OWNER.uid, 'trips', 'trip-1'), tripWrite(OWNER.uid, 'trip-1', 'Piraté')));
+        await assertFails(setDoc(doc(db, 'userTrips', OWNER.uid, 'members', INVITEE.uid), membership(INVITEE, 'legacy', 'invite-legacy')));
+        await assertFails(setDoc(doc(db, 'tripInvites', 'pirate'), invite('trip-1')));
+        for (const path of [['userTrips', OWNER.uid], ['userTrips', OWNER.uid, 'trips', 'trip-1'], ['userTrips', OWNER.uid, 'members', OWNER.uid]]) await assertFails(deleteDoc(doc(db, ...path)));
+    });
+});
