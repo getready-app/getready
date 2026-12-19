@@ -32,6 +32,7 @@ return {
     handleUserState(user) { return handleUserState(user); },
     loadRemoteData() { return loadRemoteData(); },
     uploadLocalData() { return uploadLocalData(); },
+    createTrip() { return createPersonalTrip(); },
     // Changement de séjour, comme le menu « Séjour » du panneau compte.
     changeActiveTrip(ownerUid, tripId) { return changeActiveTrip({ target: { value: JSON.stringify([ownerUid, tripId]) } }); },
     getState() {
@@ -194,7 +195,7 @@ function describeData(data) {
 
 // Un appareil : une instance de js/firebase-sync.js, connectée à l'émulateur avec le compte `user`.
 // storage : contenu du localStorage au démarrage (page rechargée : copie de celui d'un appareil précédent).
-export async function createDevice(testEnv, { name, user, appData, storage: savedStorage = [], origin = Date.now() }) {
+export async function createDevice(testEnv, { name, user, appData, storage: savedStorage = [], origin = Date.now(), tripName = null }) {
     const createApp = await loadSyncScript();
     const storage = new Map(savedStorage);
     const timeline = [];
@@ -258,7 +259,7 @@ export async function createDevice(testEnv, { name, user, appData, storage: save
         location: { href: 'http://localhost:8000/' },
         history: { replaceState() {} },
         confirm(message) { note('confirm', message); return true; },
-        prompt() { return null; },
+        prompt() { return tripName; },
         addEventListener(type, callback) {
             if (!windowListeners.has(type)) windowListeners.set(type, []);
             windowListeners.get(type).push(callback);

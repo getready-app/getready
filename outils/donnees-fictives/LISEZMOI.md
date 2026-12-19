@@ -48,11 +48,11 @@ Mot de passe de test, le même pour tous les comptes : **`voyage-fictif-26`**
 | `lea@exemple.test` | Compte principal, 4 séjours : « Road trip en Bretagne (fictif) » (partagé avec Yanis), « Hiver à Montréal (fictif) » (en cours, 2 vols, dépenses en dollars canadiens), « Idées pour l'été (fictif) » (vide : guide de démarrage, pages vides), « Anniversaire à Marseille (fictif) » (séjour de Yanis partagé avec Léa) |
 | `yanis@exemple.test` | Propriétaire du séjour à Marseille, membre de la Bretagne |
 | `sami@exemple.test` | Aucun séjour (« Créer mon premier séjour », statut « Compte prêt · séjour encore local. ») ; une invitation valide et une expirée |
-| `jules@exemple.test` | Membre d'un séjour supprimé : « Le séjour partagé est introuvable » |
+| `jules@exemple.test` | Membre d'un séjour supprimé : l'accueil dit « Ce séjour n'existe plus » et propose d'en créer un |
 | `nora@exemple.test` | **Pas de compte** : crée-le, puis accepte son invitation |
 
-**Avant d'essayer Jules ou Sami, remets la base à zéro** : http://127.0.0.1:8010/__fictif/reinitialiser.
-Pourquoi : `js/firebase-sync.js` ne montre ces états que sur un appareil « neuf », où aucun séjour n'a encore été ouvert (sur cette adresse). Si Léa ou Yanis a déjà ouvert un séjour dans ce navigateur, Jules et Sami voient à la place « Séjour en attente de données locales. » et l'écran « Ce séjour est vide. Tu peux l'initialiser depuis Réglages… ». C'est aussi ce que verrait une vraie personne sur un appareil partagé.
+**Avant d'essayer Sami, remets la base à zéro** : http://127.0.0.1:8010/__fictif/reinitialiser.
+Pourquoi : `js/firebase-sync.js` ne montre son état que sur un appareil « neuf », où aucun séjour n'a encore été ouvert (sur cette adresse). Si Léa ou Yanis a déjà ouvert un séjour dans ce navigateur, Sami voit à la place « Séjour en attente de données locales. » et l'écran « Ce séjour est vide. Tu peux l'initialiser depuis Réglages… ». C'est aussi ce que verrait une vraie personne sur un appareil partagé.
 
 Adresses pour voir les messages d'erreur :
 

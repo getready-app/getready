@@ -456,9 +456,9 @@ test('mode d’emploi (LISEZMOI.md) : il dit ce que le site en ligne affiche vra
     assert.match(lisezmoi, /\*\*Défaut à traiter\*\*/);
     assert.doesNotMatch(lisezmoi, /le message peut être différent/, 'il EST différent');
 
-    // fidelite-F3 : remise à zéro avant Jules ou Sami ; ce qui reste actif ou se perd au rechargement ;
+    // fidelite-F3 : remise à zéro avant Sami ; ce qui reste actif ou se perd au rechargement ;
     // recette vérifiée de l'écran « Impossible de charger ce séjour ».
-    assert.ok(lisezmoi.includes("Avant d'essayer Jules ou Sami, remets la base à zéro"));
+    assert.ok(lisezmoi.includes("Avant d'essayer Sami, remets la base à zéro"));
     assert.match(lisezmoi, /les refus de `refuser\(\)` sont \*\*perdus\*\*/);
     assert.match(lisezmoi, /`\?fictif-latence` reste actif dans l'onglet/);
     assert.doesNotMatch(lisezmoi, /jusqu'à toutAccepter\)/, 'les refus ne durent pas « jusqu’à toutAccepter » seulement');

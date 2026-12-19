@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 19/12/2026 (phase 1 validée).
+> Dernière mise à jour : 19/12/2026 (T1, T35).
 
 ---
 
@@ -29,7 +29,7 @@
 
 **Décidé par Mohamed le 17/12/2026 :**
 - **Phase 1 — design et fonctionnalités · validée par Mohamed le 19/12/2026.** Terminer complètement le design (mise en page, couleurs, typographie, cohérence entre les pages, affichage sur mobile) et faire marcher de bout en bout tous les écrans, boutons, formulaires et la navigation, **avec des données fictives en local à la place de Firebase**.
-- **Phase 2 — sécurité, Firebase et back-end · à commencer** (ordre avec les nouvelles fonctionnalités : choix de Mohamed attendu). Authentification, base de données, règles d'accès, synchronisation et tout ce qui va avec.
+- **Phase 2 — sécurité, Firebase et back-end · en cours** (choix de Mohamed du 19/12 : avant les nouvelles fonctionnalités), branche `phase-2-securite`. Authentification, base de données, règles d'accès, synchronisation et tout ce qui va avec.
 
 **Proposé le 17/12 et validé par Mohamed le même jour (« Oui, on commence ») :**
 - La phase 1 porte sur l'appli **existante**. Les nouvelles fonctionnalités des lots 2 à 7 (assistant de création, modèles de séjour, carte interactive, mode « Aujourd'hui », groupe, IA…) et la modernisation technique (lots 1a sauf les tests Playwright, 1b, Vue 3) ne sont dans aucune phase : à décider à la fin de la phase 1. L'architecture choisie le 06/12 (option A) reste acceptée ; seul le moment est à choisir.
@@ -102,10 +102,11 @@
 - **Comme une application** (19/12) : pas de barre en haut sous 1080 px ; styles à la fin de `css/epure.css` (« Comme une application ») ; ouverture dans `js/pwa.js`. Pour essayer : `npm run fictif`, Safari, Partager, « Sur l'écran d'accueil ».
 - **Appareil neuf (T39)** (19/12) : le séjour en ligne s'ouvre sans question si l'appareil ne contient que le séjour vide d'origine (`isUntouchedLocalTrip` dans `js/firebase-sync.js`, exception accordée par Mohamed pour cette seule correction). Tout nouveau champ du séjour s'ajoute dans `createEmptyTripData`, sinon la question revient. Émulateur 83 sur 83.
 - **Photo de l'écran de connexion** (19/12) : le Fuji par défaut, une photo personnelle au choix (`js/photo-connexion.js`, IndexedDB `getready-apparence`), dans l'appareil seulement et commune à tous les comptes. Les images passent par `preparePhoto` de `js/pieces.js`.
+- **Créer son séjour, séjour partagé supprimé (T1, T35)** (19/12) : branche `phase-2-securite`. `missingSharedTrip` dans `js/firebase-sync.js`, champ `missing` de l'événement `getready:trips`, écran d'attente `gone` (seul l'accueil reste utilisable). Émulateur 85 sur 85.
 
 ### En cours
 
-- **Corriger les défauts du tour complet** (étape 6) : liste à cocher dans `docs/phase-1/tour-complet.md` (106 défauts : 1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2). 114 défauts depuis le 18/12 (T107 à T114 vus pendant les corrections). **Faits : T2 à T33, T39 à T100, T107 à T114.** Plus rien en phase 1 (T47 clos par décision : le Fuji reste, photo au choix). Le reste de la liste est en phase 2 : T1, T34 à T38, T101 à T106.
+- **Corriger les défauts du tour complet** (étape 6) : liste à cocher dans `docs/phase-1/tour-complet.md` (106 défauts : 1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2). 114 défauts depuis le 18/12 (T107 à T114 vus pendant les corrections). **Faits : T2 à T33, T39 à T100, T107 à T114.** Plus rien en phase 1 (T47 clos par décision : le Fuji reste, photo au choix). Le reste de la liste est en phase 2 : T34, T36 à T38, T101 à T106 (T1 et T35 faits le 19/12).
 
 ### À faire — phase 1 (dans l'ordre)
 
@@ -141,11 +142,11 @@
 ## 4. Pour reprendre une session
 
 - Dossier : `~/Documents/Moi/ProjetBTS/GetReady` (déplacé en décembre 2026 ; avant : `~/Documents/YnovCampus/ProjetBTS/`, chemin encore cité dans d'anciennes entrées du journal).
-- Branche actuelle : `phase-1-design` (créée le 17/12 à partir de `lot-0-5-correctifs`, qui ne reçoit plus de commits). `main` = `8b1c543` = version en ligne (26/11/2026).
+- Branche actuelle : `phase-2-securite` (créée le 19/12 à partir de la fin de `phase-1-design`, qui ne reçoit plus de commits). `main` = `8b1c543` = version en ligne (26/11/2026).
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** `css/app.css` importe les autres CSS sans `?v=`. Après une modification du CSS, le navigateur peut garder l'ancienne version, même après avoir vidé le service worker. Pour vérifier, ouvrir l'autre adresse (http://127.0.0.1:8000 au lieu de http://localhost:8000) ou un autre port.
-- Tests : `npm test` (671 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (83 tests chacun, Java 21 requis).
+- Tests : `npm test` (677 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (85 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -303,10 +304,11 @@
 - **19/12/2026 (T39)** — appareil neuf : le séjour en ligne s'ouvre sans question ; 664 tests.
 - **19/12/2026 (photo de connexion)** — photo de l'écran de connexion au choix ; 671 tests.
 - **19/12/2026 (phase 1 validée)** — Mohamed valide la phase 1 ; choix de la suite attendu.
+- **19/12/2026 (T1, T35)** — phase 2 commencée : créer son séjour depuis celui de quelqu'un d'autre, séjour partagé supprimé ; 677 tests.
 
 ## 9. En attente de Mohamed
 
-- **Choix de la suite** : phase 2 d'abord (proposé : les défauts restants touchent aux données et à la sécurité), ou une nouvelle fonctionnalité d'abord.
+- **Accord pour modifier `firestore.rules`** (faille E6 et M12), avec les tests de l'émulateur. La publication reste faite par Mohamed.
 - Téléchargement d'axe, Lighthouse et Playwright.
 - Copie du dossier GetReady sur une clé USB ou un disque externe ; retrouver l'ancienne sauvegarde `GetReady-SAUVEGARDE`.
 - Fiche de suivi BTS : décocher ce qu'il ne sait pas encore expliquer.

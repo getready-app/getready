@@ -18,7 +18,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Décisions de Mohamed : ~~valider le classement~~ (fait le 17/12) ; façon de faire les données fictives (0002) ; ~~nom de l'accueil~~ (« Accueil » partout, fait le 19/12) ; ~~vitesse sur téléphone~~ (E3, photos allégées le 19/12)
 - [ ] Premiers tests dans un vrai navigateur (Playwright : parcours et captures ; partie du lot 1a) — téléchargement à faire accepter par Mohamed
 - [x] Tour complet de bout en bout (18/12) : 106 défauts dans `docs/phase-1/tour-complet.md` (1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2)
-- [x] Corriger les défauts trouvés, un par un, avec un test pour chacun : **liste à cocher dans `docs/phase-1/tour-complet.md`** (elle reprend les défauts notés le 17/12 et ceux de la relecture de M9) — **T2 à T33, T39 à T100, T107 à T114 faits** (613 tests, 19/12) ; T47 clos par décision de Mohamed (le Fuji reste, photo au choix) ; T1, T34 à T38, T101 à T106 sont en phase 2
+- [x] Corriger les défauts trouvés, un par un, avec un test pour chacun : **liste à cocher dans `docs/phase-1/tour-complet.md`** (elle reprend les défauts notés le 17/12 et ceux de la relecture de M9) — **T2 à T33, T39 à T100, T107 à T114 faits** (613 tests, 19/12) ; T47 clos par décision de Mohamed (le Fuji reste, photo au choix) ; T34, T36 à T38, T101 à T106 sont en phase 2 (T1 et T35 faits le 19/12)
 - [x] Essayer GetReady dans Safari sur iPhone (simulateur Xcode, 19/12) : clavier, listes, montants, notes, téléphone couché corrigés (634 tests). Reste : appli installée, hors ligne, VoiceOver.
 - [x] Page bloquée derrière les 13 autres fenêtres (F1, lot 1e) : fait avec `inert` (T74, 19/12), sans réécriture en `<dialog>` ; à confirmer avec Mohamed
 - [x] Design unifié (19/12) : une seule échelle, contrastes, et l'ancien style remplacé par un seul fichier, `css/base.css` (331 → 131 Ko). Reste du lot 1d : réduire Font Awesome aux icônes utilisées
@@ -27,9 +27,10 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Site ajouté à l'écran d'accueil essayé sur l'iPhone simulé (19/12) : plus de barre en haut sur téléphone, écran d'ouverture, clavier corrigé
 - [ ] Essai sur de vrais téléphones (iPhone, Android), appli installée
 - [x] **Validation de la phase 1 par Mohamed** (19/12). Reportés, pas faits : mesures axe et Lighthouse, parcours Playwright (téléchargements à faire accepter par Mohamed), essai sur de vrais téléphones, icônes Font Awesome réduites à celles utilisées
-- [ ] Choix de la suite : phase 2 d'abord, ou nouvelles fonctionnalités (lots 2 à 7)
+- [x] Choix de la suite (19/12) : **phase 2 d'abord**, puis les nouvelles fonctionnalités (lots 2 à 7)
 
-### Phase 2 — Sécurité, Firebase et back-end · après la phase 1
+### Phase 2 — Sécurité, Firebase et back-end · **en cours** · `phase-2-securite`
+- [x] T1 et T35 (19/12) : créer son séjour depuis celui de quelqu'un d'autre ; séjour partagé supprimé signalé, jamais recréé
 - [ ] Règles : E6 + M12 + test avec un visiteur sans compte ; **1re publication par Mohamed** (répare E5) ; `firestore.indexes.json`
 - [ ] C1 (transaction + `revision`), puis fin des écrasements (lot 2) ; identifiants en double possibles (F5, `Date.now()`)
 - [ ] E2, hors connexion complet, indicateur de synchronisation, écran « état du service » (lot 1f)
