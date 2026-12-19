@@ -5,14 +5,13 @@
    - epure-force : uniquement des déclarations !important ; elle l'emporte sur
                    les !important de l'ancien CSS (pour les importants, la
                    première couche déclarée gagne).
-   - legacy      : ancien CSS conservé pendant la refonte, page par page.
+   - legacy      : base.css, le socle : ce qui reste utile de l'ancien CSS.
    - epure       : nouveau design system ; il l'emporte sur l'ancien CSS
                    sans avoir besoin de !important.
-   Quand toutes les pages seront migrées, la couche legacy sera supprimée.
+   Les anciens styles.css et getready-shell.css ont disparu le 19/12/2026.
    ========================================================================== */
 @layer epure-force, legacy, epure;
 
-@import url("styles.css") layer(legacy);
-@import url("getready-shell.css") layer(legacy);
+@import url("base.css") layer(legacy);
 @import url("epure.css") layer(epure);
 @import url("epure-force.css") layer(epure-force);

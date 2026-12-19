@@ -20,7 +20,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Tour complet de bout en bout (18/12) : 106 défauts dans `docs/phase-1/tour-complet.md` (1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2)
 - [x] Corriger les défauts trouvés, un par un, avec un test pour chacun : **liste à cocher dans `docs/phase-1/tour-complet.md`** (elle reprend les défauts notés le 17/12 et ceux de la relecture de M9) — **T2 à T33, T40 à T46, T48 à T100, T107 à T114 faits** (613 tests, 19/12) ; reste T47 (photo à choisir par Mohamed) ; T1, T34 à T39, T101 à T106 sont en phase 2
 - [x] Page bloquée derrière les 13 autres fenêtres (F1, lot 1e) : fait avec `inert` (T74, 19/12), sans réécriture en `<dialog>` ; à confirmer avec Mohamed
-- [ ] Design unifié : ~~cohérence entre les pages, typographie, couleurs, espacements, contrastes~~ (19/12, une seule échelle) ; CSS unique (lot 1d) **en cours** : règles mortes retirées, il reste environ 331 Ko d'ancien style encore utilisé
+- [x] Design unifié (19/12) : une seule échelle, contrastes, et l'ancien style remplacé par un seul fichier, `css/base.css` (331 → 131 Ko). Reste du lot 1d : réduire Font Awesome aux icônes utilisées
 - [x] (19/12) Copie de sauvegarde automatique avant l'import d'un fichier, avec retour à la version d'avant (partie locale de E7 ; reprend l'idée « sauvegarde horodatée » ci-dessous)
 - [ ] Nouvelle mesure axe et Lighthouse (E3, E4), ~~meta description (F4)~~ (faite le 19/12) ; téléchargement à faire accepter par Mohamed
 - [ ] Essai sur de vrais téléphones (iPhone, Android), appli installée

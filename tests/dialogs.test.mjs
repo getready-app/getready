@@ -432,11 +432,11 @@ test('date déjà utilisée pour une étape : message de l’appli, rien n’est
 
 test('écran de connexion : la règle qui cache le reste de la page laisse visible la fenêtre de l’appli', async () => {
     // Sinon « Rejoindre ce séjour ? », posée pendant le chargement de la connexion, serait invisible et intouchable.
-    const css = (await readFile(new URL('../css/styles.css', import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+    const css = (await readFile(new URL('../css/base.css', import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
     const hiding = [...css.matchAll(/([^{}]*html\.auth-required[^{}]*)\{([^}]*visibility\s*:\s*hidden[^}]*)\}/g)].map(match => match[1].trim());
     assert.ok(hiding.length >= 1, 'règle de l’écran de connexion trouvée');
     for (const selector of hiding) assert.match(selector, /:not\(#app-dialog\)/, selector);
-    for (const name of ['getready-shell.css', 'epure.css', 'epure-force.css']) {
+    for (const name of ['epure.css', 'epure-force.css']) {
         const other = await readFile(new URL(`../css/${name}`, import.meta.url), 'utf8');
         assert.doesNotMatch(other, /auth-required[^{]*\{[^}]*visibility\s*:\s*hidden/, `${name} ne doit pas recacher la fenêtre`);
     }

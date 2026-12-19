@@ -57,7 +57,7 @@ node --test tests/*.test.mjs
 | Fichier | Rôle |
 |---|---|
 | `index.html` | Pages, navigation et formulaires |
-| `css/styles.css`, `css/getready-shell.css` | Identité visuelle, composants et adaptation aux écrans |
+| `css/epure.css`, `css/epure-force.css`, `css/base.css` | Design, composants et adaptation aux écrans |
 | `js/app.js` | Données locales, affichage et interactions |
 | `js/firebase-sync.js` | Connexion, synchronisation et invitations de séjour |
 | `js/currency.js` | Conversion et affichage des devises |

@@ -7,7 +7,6 @@ import test from 'node:test';
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const app = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
 const currency = await readFile(new URL('../js/currency.js', import.meta.url), 'utf8');
-const shellCss = await readFile(new URL('../css/getready-shell.css', import.meta.url), 'utf8');
 const forceCss = await readFile(new URL('../css/epure-force.css', import.meta.url), 'utf8');
 const epureCss = await readFile(new URL('../css/epure.css', import.meta.url), 'utf8');
 
@@ -58,8 +57,6 @@ test('F3 — pastille des taux : orange en cache, rouge si indisponibles, plus d
     // La couche epure-force passe devant l'ancien style : c'est elle qui donne la couleur affichée (T77).
     assert.match(forceCss, /#page-budget > \.page-header \.live-dot\[data-state="error"\] \{ background: var\(--ep-danger\) !important; \}/);
     assert.match(forceCss, /#page-budget > \.page-header \.live-dot\[data-state="cache"\] \{ background: var\(--ep-warning-ink\) !important; \}/);
-    assert.match(shellCss, /\.live-dot\[data-state="error"\] \{ background: var\(--ep-danger, #C9302C\) !important; \}/);
-    assert.match(shellCss, /\.live-dot\[data-state="cache"\] \{ background: var\(--ep-warning-ink, #8A5A00\) !important; \}/);
 });
 
 test('calendrier de l’accueil : un groupe de boutons nommés (pas de grille incomplète), jours hors du mois lisibles', () => {

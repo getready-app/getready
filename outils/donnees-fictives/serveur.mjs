@@ -130,7 +130,7 @@ export function construireCsp({ sansExterne = false } = {}) {
 }
 
 // Style du bandeau. Tout est dans la couche « epure-force » (voir css/app.css) : ses !important passent
-// avant ceux de l'ancien CSS, en particulier css/styles.css qui cache tout sauf l'écran de connexion
+// avant ceux de l'ancien CSS, en particulier css/base.css qui cache tout sauf l'écran de connexion
 // (« html.auth-required body > :not(#auth-gate) { visibility:hidden!important } »).
 // Place : le bandeau est le premier élément de la page et colle en haut (sticky) en gardant sa place ;
 // la barre du haut et l'écran de connexion commencent juste en dessous ; la barre de navigation du bas
