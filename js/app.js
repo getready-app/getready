@@ -930,11 +930,13 @@ function refreshOpenTripEntry() {
     if (document.getElementById('modal-trip-switcher')?.classList.contains('active')) renderTripSwitcher();
 }
 
+// Photos en WebP (E3) : mêmes dimensions que les originaux .jpg gardés à côté, trois à quatre fois plus légères ; « mini » sert
+// aux petites vignettes du choix de l'image.
 const TRAVEL_BACKGROUNDS = {
-    lisbon: { image: 'images/travel/lisbon.jpg', label: 'Lisbonne' },
-    tokyo: { image: 'images/travel/tokyo.jpg', label: 'Tokyo' },
-    coast: { image: 'images/travel/coast.jpg', label: 'une côte ensoleillée' },
-    journey: { image: 'images/travel/journey.jpg', label: 'ta destination' }
+    lisbon: { image: 'images/travel/lisbon.webp', mini: 'images/travel/lisbon-mini.webp', label: 'Lisbonne' },
+    tokyo: { image: 'images/travel/tokyo.webp', mini: 'images/travel/tokyo-mini.webp', label: 'Tokyo' },
+    coast: { image: 'images/travel/coast.webp', mini: 'images/travel/coast-mini.webp', label: 'une côte ensoleillée' },
+    journey: { image: 'images/travel/journey.webp', mini: 'images/travel/journey-mini.webp', label: 'ta destination' }
 };
 
 function getAutomaticTravelBackground() {
@@ -1028,7 +1030,7 @@ function applyAppearancePreferences() {
 
     markTravelBackground(pendingTravelBackground || selectedBackground);
     const autoPreview = document.querySelector('[data-background-preview="auto"]');
-    if (autoPreview) autoPreview.style.backgroundImage = `linear-gradient(180deg,rgba(26,49,46,.12),rgba(26,49,46,.44)),url("${TRAVEL_BACKGROUNDS[automatic.key].image}")`;
+    if (autoPreview) autoPreview.style.backgroundImage = `linear-gradient(180deg,rgba(26,49,46,.12),rgba(26,49,46,.44)),url("${TRAVEL_BACKGROUNDS[automatic.key].mini}")`;
     document.querySelectorAll('[data-color-mode-choice]').forEach(button => {
         const selected = button.dataset.colorModeChoice === colorPreference;
         button.classList.toggle('is-selected', selected);

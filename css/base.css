@@ -237,10 +237,10 @@ body { transition: background-color 0.28s, color 0.28s; }
 .settings-background-art { align-items: flex-start; justify-content: flex-end; padding: 10px; transition: background-position 0.35s, filter 0.25s; }
 .settings-background-choice:hover .settings-background-art { filter: saturate(1.06); }
 .art-auto { background-image: linear-gradient(140deg, rgb(118, 165, 152), rgb(241, 211, 150)); }
-.art-lisbon { background-image: url("../images/travel/lisbon.jpg"); }
-.art-tokyo { background-image: url("../images/travel/tokyo.jpg"); }
-.art-coast { background-image: url("../images/travel/coast.jpg"); }
-.art-journey { background-image: url("../images/travel/journey.jpg"); }
+.art-lisbon { background-image: url("../images/travel/lisbon-mini.webp"); }
+.art-tokyo { background-image: url("../images/travel/tokyo-mini.webp"); }
+.art-coast { background-image: url("../images/travel/coast-mini.webp"); }
+.art-journey { background-image: url("../images/travel/journey-mini.webp"); }
 .settings-auto-pill { display: inline-flex; align-items: center; gap: 5px; border: 1px solid rgba(255, 255, 255, 0.35); backdrop-filter: blur(8px); letter-spacing: 0.7px; -webkit-backdrop-filter: blur(8px); }
 .settings-choice-title, .settings-choice-subtitle { display: block; }
 .settings-choice-title { padding-right: 23px; }
@@ -853,7 +853,7 @@ html[data-color-mode="dark"] :is(input, select, textarea):disabled { opacity: 1;
 }
 .info-source-link { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 7px 10px; border: 1px solid rgba(37, 143, 131, 0.24); border-radius: 999px; color: var(--accent-primary); background: color-mix(in srgb, var(--accent-primary) 6%, var(--card-bg)); font-size: 0.76rem; font-weight: 650; line-height: 1.35; text-decoration: none; }
 .info-source-link:hover { border-color: var(--accent-primary); text-decoration: underline; text-underline-offset: 2px; }
-body[data-page="accueil"] .hero-orbit { background-image: linear-gradient(rgba(19, 50, 53, 0.02) 28%, rgba(13, 39, 43, 0.68) 100%), url("../images/travel/journey.jpg"); }
+body[data-page="accueil"] .hero-orbit { background-image: linear-gradient(rgba(19, 50, 53, 0.02) 28%, rgba(13, 39, 43, 0.68) 100%), url("../images/travel/journey.webp"); }
 @media (min-width: 601px) and (max-width: 1079px) {
     body[data-page="accueil"] .dashboard-topline { justify-content: space-between; }
     body[data-page="accueil"] .dashboard-topline > .brand-lockup { display: inline-flex; gap: 10px; }

@@ -5,6 +5,25 @@
 
 ---
 
+## 19/12/2026 (photos légères) — photos du site 3,4 fois plus légères
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Accord de Mohamed** (E3) : les quatre images de voyage passent de 2 398 à 702 Ko (− 71 %), en WebP, aux mêmes dimensions (1800 × 1013). Sur l'accueil, l'image par défaut passe de 460 à 104 Ko.
+- **Vignettes** : « Modifier le séjour » chargeait les quatre grandes images pour des vignettes de 152 px ; elle charge maintenant quatre petites versions (52 Ko en tout).
+- **Rendu** : écart mesuré à la taille réelle d'affichage (PSNR de 39 à 41 dB, SSIM de 0,95 à 0,97) et comparaison à l'œil sur les zones les plus détaillées : pas de différence visible.
+- **Originaux** `.jpg` gardés dans `images/travel/` (une maquette s'en sert), plus jamais chargés par le site. Créés avec Chrome, sans rien télécharger.
+- **Contrôles Chrome** : 55 sur 55 (5 tailles), accueil 42 sur 42. Safari (iPhone simulé) : l'accueil affiche bien la nouvelle image ; les vignettes n'y ont pas été regardées. Lighthouse pas refait (téléchargement à accepter).
+- **Tests** : `npm test` 650 sur 650. **Versions** : `app.js?v=161`, `app.css?v=70`, service worker `v217`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1 :** photo du Fuji à remplacer (T47, image à choisir par Mohamed), puis sa validation de la phase 1.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 19/12/2026 (photos et fichiers joints, lien des infos) — photo ou PDF du billet gardé dans l'appareil, champ « Lien » dans les infos utiles
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
