@@ -5,7 +5,9 @@ import vm from 'node:vm';
 
 const appSource = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
 const htmlSource = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-const cssSource = await readFile(new URL('../css/styles.css', import.meta.url), 'utf8');
+const cssSource = await readFile(new URL('../css/base.css', import.meta.url), 'utf8');
+const epureCssSource = await readFile(new URL('../css/epure.css', import.meta.url), 'utf8');
+const forceCssSource = await readFile(new URL('../css/epure-force.css', import.meta.url), 'utf8');
 const start = appSource.indexOf('function renderDashboardSummary() {');
 const end = appSource.indexOf('\nfunction renderDashboardTrips(', start);
 assert.ok(start >= 0 && end > start, 'expected dashboard summary function to be present');
@@ -364,49 +366,35 @@ test('les réglages proposent un mode sombre persistant et la navigation desktop
 // Le choix sombre ou clair, gardé sur l'appareil : tests/affichage-appareil.test.mjs (T9).
 
 test('les espacements du dashboard gardent le hero, la bannière et l’introduction dans le flux', () => {
-    assert.match(cssSource, /body\[data-page="accueil"\] \.dashboard-content\s*\{[^}]*margin:0 auto/);
-    assert.match(cssSource, /body\[data-page="accueil"\] \.home-header\s*\{[^}]*min-height:clamp\(400px,52svh,490px\)/);
-    assert.match(cssSource, /@media \(max-width: 600px\)[\s\S]*?body\[data-page="accueil"\] \.home-header\s*\{[^}]*min-height:0/);
-    assert.match(cssSource, /\.demo-banner\s*\{[^}]*margin-bottom:0/);
+    // L'introduction et la bannière sont dans la grille de l'accueil, jamais posées par-dessus la photo du séjour.
+    assert.match(epureCssSource, /#page-accueil \.dashboard-intro \{ margin: 4px 0 18px; padding: 0; \}/);
+    assert.match(epureCssSource, /#page-accueil \.demo-banner \{ grid-area: demo; \}/);
+    assert.doesNotMatch(`${cssSource}\n${epureCssSource}`, /\.(dashboard-intro|demo-banner) \{[^}]*position: (absolute|fixed)/);
 });
 
 test('la navigation mobile réserve une zone de défilement après son menu fixe', () => {
-    assert.match(cssSource, /body \{ padding-bottom:calc\(112px \+ env\(safe-area-inset-bottom\)\)/);
-    assert.match(cssSource, /\.nav-item \{ width:auto; min-width:0; flex:1 1 0/);
-    assert.match(cssSource, /\.nav-bar\s*\{\s*bottom:max\(8px,env\(safe-area-inset-bottom\)\)/);
+    // Une seule réserve, dans le socle : la hauteur de la barre du bas et la zone de l'iPhone.
+    assert.match(cssSource, /body \{ padding-bottom: calc\(91px \+ env\(safe-area-inset-bottom\)\) !important; \}/);
 });
 
 test('l’ajout de déplacement reste accessible en haut de l’accueil mobile sans bouton flottant', () => {
     assert.match(htmlSource, /class="hero-add-trip-mobile" data-action="openModal" data-action-args='\["modal-choose-type"\]' aria-label="Ajouter un déplacement"/);
-    assert.match(cssSource, /@media \(max-width:600px\)[\s\S]*?\.hero-add-trip-mobile\s*\{\s*display:grid/);
-    assert.match(cssSource, /\.hero-add-trip-mobile\s*\{[^}]*width:42px;[^}]*min-width:42px;[^}]*height:42px;[^}]*min-height:42px;/);
-    assert.match(cssSource, /#page-accueil > \.btn-add-float \{ display:none!important; \}/);
+    assert.match(forceCssSource, /\.btn-add-float \{ display: none !important; \}/);
 });
 
 test('le bouton d’ajout Budget reste dans l’en-tête au lieu de flotter devant les champs', () => {
     assert.match(htmlSource, /class="budget-header-add" data-action="openAddBudgetModal"/);
     assert.match(htmlSource, /id="budget-people-add-row"/);
-    assert.match(cssSource, /#page-budget > \.btn-add-float \{ display:none!important; \}/);
-    assert.match(cssSource, /\.budget-header-actions \{ display:flex/);
-    assert.match(cssSource, /@media \(max-width: 380px\)[\s\S]*?#page-budget #budget-people-add-row input \{ width:0; min-width:0; flex:1 1 0/);
-    assert.match(cssSource, /#page-budget \.currency-pair \{ grid-template-columns:minmax\(0,1fr\) 30px minmax\(0,1fr\)/);
+    assert.match(forceCssSource, /\.btn-add-float \{ display: none !important; \}/);
+    assert.match(epureCssSource, /\.budget-header-actions \{ display: flex;/);
+    assert.match(epureCssSource, /\.currency-pair \{ grid-template-columns: minmax\(0, 1fr\) 44px; \}/);
 });
 
 test('le mode sombre cible les fonds et surfaces des six pages, et le mode clair reste sélectionnable', () => {
-    for (const page of ['accueil', 'programme', 'checklist', 'budget', 'infos', 'settings']) {
-        assert.match(cssSource, new RegExp(`#page-${page}`));
-    }
-    assert.match(cssSource, /html\[data-color-mode="dark"\] \.content-container/);
-    assert.match(cssSource, /html\[data-color-mode="dark"\] \.nav-bar/);
-    assert.match(cssSource, /html\[data-color-mode="dark"\] \.dashboard-stat/);
-    assert.match(cssSource, /html\[data-color-mode="dark"\] \.itinerary-city-card/);
-    assert.match(cssSource, /html\[data-color-mode="dark"\] \.prep-category-heading/);
-    assert.match(cssSource, /:root\[data-theme\]\[data-color-mode="dark"\]\s*\{[^}]*--theme-bg:#111923/);
-    assert.match(cssSource, /html\[data-color-mode="dark"\] #page-infos \.card\s*\{[^}]*background:var\(--theme-surface\)/);
-    assert.match(cssSource, /html\[data-color-mode="dark"\] select,[\s\S]*?background-color:#17222d!important/);
-    assert.match(cssSource, /html\[data-color-mode="dark"\] \.demo-banner\s*\{[^}]*background:linear-gradient/);
-    assert.match(cssSource, /html\[data-color-mode="dark"\] \.first-trip-guide\s*\{[^}]*background:linear-gradient/);
-    assert.match(cssSource, /html\[data-color-mode="dark"\] :is\(input,select,textarea\):disabled\s*\{[^}]*opacity:1/);
+    // Un seul fond sombre sur toutes les pages, puis cartes et champs au gris du thème (T66, T27).
+    assert.match(forceCssSource, /html\[data-color-mode="dark"\] :is\(body, #main-content, \.page:not\(#page-accueil\)\) \{ background: var\(--ep-bg\) !important; \}/);
+    assert.match(forceCssSource, /:where\(html\[data-color-mode="dark"\]\) :where\(\.card,[^{]*\{[^}]*background-color: var\(--ep-surface\) !important;/);
+    assert.match(forceCssSource, /:where\(html\[data-color-mode="dark"\]\) :where\(input[^{]*select, textarea\) \{[^}]*background-color: var\(--ep-surface-2\) !important;/);
     assert.match(htmlSource, /data-color-mode-choice="light"/);
     assert.match(htmlSource, /data-color-mode-choice="dark"/);
 });

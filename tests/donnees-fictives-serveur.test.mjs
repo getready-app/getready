@@ -187,7 +187,7 @@ test('preparerPage : bandeau visible, même sur l’écran de connexion', () => 
     assert.ok(body, 'le bandeau doit suivre directement <body>');
     assert.equal(body[3].trim(), TEXTE_BANDEAU_ATTENDU);
     // Son style est dans <head>, entièrement dans la couche epure-force : ses !important l'emportent sur
-    // « html.auth-required body > :not(#auth-gate) { visibility:hidden!important } » de css/styles.css.
+    // « html.auth-required body > :not(#auth-gate) { visibility:hidden!important } » de css/base.css.
     const styles = [...page.matchAll(/<style>([\s\S]*?)<\/style>/g)];
     assert.equal(styles.length, 1);
     assert.ok(styles[0].index < page.indexOf('</head>'));

@@ -199,7 +199,7 @@ test('la note du résumé est dans la page, cachée au départ, placée juste ap
     assert.match(epure, /\.budget-rate-note\[hidden\]\s*\{[^}]*display:\s*none/);
     // En mode sombre, l'ancien CSS force la couleur grise de tous les <p> de la page (!important) :
     // les deux notes sont des <div>, pour garder leur couleur d'avertissement lisible.
-    const legacy = await readFile(new URL('../css/styles.css', import.meta.url), 'utf8');
+    const legacy = await readFile(new URL('../css/base.css', import.meta.url), 'utf8');
     assert.match(legacy, /html\[data-color-mode="dark"\] \.content-container :is\(p,/);
     const page = renderBudget(montreal(), TAUX_ABSENTS);
     assert.doesNotMatch(page.split, /<p class="budget-rate-note"/);

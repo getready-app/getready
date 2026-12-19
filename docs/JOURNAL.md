@@ -5,6 +5,25 @@
 
 ---
 
+## 19/12/2026 (étape 8, socle unique) — l'ancien style remplacé par un seul fichier
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **`css/base.css` (131 Ko) remplace `css/styles.css` et `css/getready-shell.css` (331 Ko).** Il ne garde que les déclarations qui décidaient encore de quelque chose. Tout le CSS de l'appli passe de 597 à 397 Ko (hors icônes).
+- **Relevé dans Chrome** : 125 écrans et états (erreurs, compte vide, hors dates, invitation, fenêtres, démo…), 16 largeurs, clair et sombre, souris, clavier, boutons désactivés, avec et sans animations. 2 653 règles : 924 utiles, 66 mortes, 56 jamais vues mais gardées par prudence.
+- **Comparé avant/après** avec un relevé témoin : 3 472 relevés, aucune différence de style. Trois états ambigus refaits à part : 84 lectures sur 84 identiques.
+- **Tests** : sept fichiers lisaient le texte de l'ancien style ; ils vérifient maintenant ce qui décide vraiment de l'affichage.
+- **Parcours rejoués** : 8 parcours (431 contrôles, 0 raté), plus les dates, les largeurs, les icônes, les couleurs et les contrastes.
+- **Tests** : `npm test` 616 sur 616. **Versions** : `app.js?v=156`, `app.css?v=61`, service worker `v207`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1 :** répondre aux questions en attente, puis essai sur de vrais téléphones et validation par Mohamed. Au passage, faire passer petit à petit les règles de `base.css` vers `epure.css`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 19/12/2026 (étape 8, nettoyage) — ancien style : règles mortes retirées
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

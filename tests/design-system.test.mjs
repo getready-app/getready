@@ -13,14 +13,14 @@ test('la page charge un seul point d’entrée CSS qui range l’ancien style so
     assert.match(html, /<link rel="stylesheet" href="css\/app\.css\?v=\d+">/);
     assert.doesNotMatch(html, /<link rel="stylesheet" href="css\/(styles|getready-shell)\.css/);
     assert.match(entry, /@layer epure-force, legacy, epure;/);
-    assert.match(entry, /@import url\("styles\.css"\) layer\(legacy\);/);
-    assert.match(entry, /@import url\("getready-shell\.css"\) layer\(legacy\);/);
+    assert.match(entry, /@import url\("base\.css"\) layer\(legacy\);/);
+    assert.doesNotMatch(entry, /@import url\("(styles|getready-shell)\.css"\)/);
     assert.match(entry, /@import url\("epure\.css"\) layer\(epure\);/);
     assert.match(entry, /@import url\("epure-force\.css"\) layer\(epure-force\);/);
 });
 
 test('le service worker met en cache toutes les feuilles du design épuré', () => {
-    for (const file of ['app.css', 'styles.css', 'getready-shell.css', 'epure.css', 'epure-force.css']) {
+    for (const file of ['app.css', 'base.css', 'epure.css', 'epure-force.css']) {
         assert.match(sw, new RegExp(`'\\./css/${file.replace('.', '\\.')}(\\?v=\\d+)?'`));
     }
 });

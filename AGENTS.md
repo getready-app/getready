@@ -55,7 +55,7 @@ Site statique, HTML + CSS + JavaScript natif en modules ES, **sans build ni dép
 | `css/app.css` | Point d'entrée : `@layer epure-force, legacy, epure;` puis `@import` des 4 fichiers |
 | `css/epure.css` | Design system actuel (jetons `--ep-*`) |
 | `css/epure-force.css` | Uniquement des `!important` pour battre l'ancien CSS |
-| `css/styles.css`, `css/getready-shell.css` | Ancien CSS (couche `legacy`), à supprimer au lot 1 |
+| `css/base.css` | Socle : ce qui reste utile de l'ancien CSS (couche `legacy`) ; ne rien y ajouter |
 | `firestore.rules`, `firebase.json`, `.firebaserc` | Règles Firestore (projet `getready-77e40`) |
 | `package.json` | Outils de **test** seulement (depuis le lot 0.5) : `firebase`, `@firebase/rules-unit-testing`. Le site n'en charge rien |
 | `tests/*.test.mjs` | 23 fichiers `node:test` (simulations sans réseau, découpent `app.js` par son texte) : 272 tests, aucun « échec attendu » |
