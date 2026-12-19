@@ -60,14 +60,12 @@ test('le mode d’affichage automatique suit le système et reste le choix par d
     const start = appSource.indexOf('function setColorMode(mode) {');
     const end = appSource.indexOf('\nfunction toggleSidebar(', start);
     let renders = 0;
-    const result = vm.runInNewContext(`let appData = { preferences: {} };\n${appSource.slice(start, end)}\nsetColorMode('auto'); const auto = appData.preferences.colorMode; setColorMode('violet'); ({ auto, after: appData.preferences.colorMode })`, {
-        saveToLocalStorage() {},
-        applyAppearancePreferences() { renders += 1; }
+    const chosen = [];
+    vm.runInNewContext(`${appSource.slice(start, end)}\nsetColorMode('auto'); setColorMode('violet');`, {
+        changeDeviceAppearance(values) { renders += 1; chosen.push(values.colorMode); }
     });
-    assert.equal(result.auto, 'auto');
-    assert.equal(result.after, 'auto');
+    assert.deepEqual(chosen, ['auto'], 'une valeur inconnue est ignorée');
     assert.equal(renders, 1);
-    assert.match(appSource, /const colorPreference = \['light', 'dark', 'auto'\]\.includes\(preferences\.colorMode\) \? preferences\.colorMode : 'auto';/);
     assert.match(appSource, /window\.matchMedia\('\(prefers-color-scheme: dark\)'\)\.addEventListener\?\.\('change'/);
 });
 

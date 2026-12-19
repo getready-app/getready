@@ -115,8 +115,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Dans app.js, pour le séjour ouvert, prendre titre, dates et destination dans appData et relancer renderDashboardTrips après chaque sauvegarde (sans toucher à firebase-sync.js).
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v3-accueil.mjs (« AS6 après renommage ») ; `captures/regroupement__v3-mes-sejours-apres-renommage-1280.png` ; `captures/zone-accueil-sejours__cap__fenetre-perimee-apres-renommage-1280.png`.
 
-### [ ] T9 — Mode d'affichage et animations enregistrés dans le séjour : ils changent avec le séjour ouvert et partent chez les autres membres
+### [x] T9 — Mode d'affichage et animations enregistrés dans le séjour : ils changent avec le séjour ouvert et partent chez les autres membres
 
+- **Corrigé le 19/12/2026** : choix gardé sur l'appareil (`getready_appearance` dans le stockage du navigateur), plus écrit dans le séjour. Au premier démarrage, l'appareil reprend ce qu'il affichait. Les anciennes valeurs restent dans les séjours, sans effet. La photo reste dans le séjour, et « Réinitialiser l'affichage » n'y touche plus (tests/affichage-appareil.test.mjs).
 - **Écran :** Réglages > Affichage · **sorte :** fonction · **phase :** 1 · **tailles :** 320x640, 375x812, 768x1024, 1280x800, 1920x1080
 - **Pour le voir :** Léa, Bretagne : Réglages > Sombre ; ouvrir Montréal ; revenir à Bretagne.
 - **Constaté :** Montréal repasse en clair (aucune préférence), Bretagne redevient sombre. Le choix est écrit dans appData.preferences, donc envoyé avec le séjour à Yanis. Revérifié : « sombre Bretagne : dark pref=dark | Montréal : light pref=aucune | retour Bretagne : dark ».
@@ -678,8 +679,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Changer les deux textes ; garder le format interne cap-commun-backup pour relire les anciennes copies.
 - **Preuve :** js/app.js:1111 et 1133 ; `zone-accueil-sejours/cap/z-import-invalide-1280.png` (capture temporaire).
 
-### [ ] T63 — Interrupteur Animations éteint : le texte dit toujours « Activées… »
+### [x] T63 — Interrupteur Animations éteint : le texte dit toujours « Activées… »
 
+- **Corrigé le 19/12/2026** (avec T9) : « Réduites sur cet appareil. » quand il est éteint.
 - **Écran :** Réglages > Affichage · **sorte :** texte · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Éteindre Animations.
 - **Constaté :** « Activées, elles suivent le réglage de ton appareil. » reste, et sert de description à l'interrupteur.
@@ -688,8 +690,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Mettre à jour #settings-motion-hint dans applyAppearancePreferences.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-accueil-sejours/s19.mjs.
 
-### [ ] T64 — « Réinitialiser l'affichage » en rouge danger pour une action sans risque
+### [x] T64 — « Réinitialiser l'affichage » en rouge danger pour une action sans risque
 
+- **Corrigé le 19/12/2026** (avec T9) : encre normale et pastille violette.
 - **Écran :** Réglages > Affichage · **sorte :** design · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Ouvrir Réglages.
 - **Constaté :** Libellé rgb(201,48,44) et pastille rose ; l'action remet seulement Auto et les animations.

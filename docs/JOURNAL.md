@@ -5,6 +5,25 @@
 
 ---
 
+## 19/12/2026 (fin de nuit, suite) — T9, T63 et T64 corrigés : l'affichage appartient à l'appareil
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T9** : le mode clair, sombre ou automatique et les animations sont gardés sur l'appareil. Ils ne changent plus avec le séjour ouvert et ne partent plus chez les autres membres.
+- **Aucune donnée effacée** : au premier démarrage, l'appareil reprend ce qu'il affichait ; les anciennes valeurs restent dans les séjours (la version en ligne les lit encore), sans effet ici.
+- **Changement de comportement** : « Réinitialiser l'affichage » ne remet plus la photo du séjour en automatique, car la photo est la même pour tous les membres.
+- **T63 et T64** : le texte sous « Animations » suit l'interrupteur ; « Réinitialiser l'affichage » n'est plus en rouge.
+- **Vérification** : `npm test` 556 sur 556, dont 5 nouveaux ; 11 vérifications dans un Chrome invisible à 375 et 1280 px, données fictives. `js/firebase-sync.js` pas touché, donc pas d'émulateur.
+- **Versions** : `app.js?v=144`, `app.css?v=44`, service worker `v189`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T10 (éléments masqués qui restent affichés), puis T11 à T13.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (fin de nuit) — T8 corrigé : « Mes séjours » toujours à jour
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

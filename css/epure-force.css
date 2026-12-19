@@ -352,7 +352,7 @@ html[data-color-mode="dark"] .currency-note a { color: var(--ep-accent-text) !im
 #page-settings .settings-color-mode button[aria-pressed="true"] { background: var(--ep-accent) !important; box-shadow: 0 2px 8px rgba(99, 82, 224, .3) !important; }
 :is(#page-settings, #modal-edit-trip) .settings-background-choice { background: var(--ep-surface-2) !important; }
 :is(#page-settings, #modal-edit-trip) .settings-background-choice.is-selected { background: var(--ep-accent-soft) !important; }
-#page-settings .settings-reset-button strong { color: var(--ep-danger) !important; }
+#page-settings .settings-reset-button strong { color: var(--ep-ink) !important; }
 
 /* Connexion : la carte est centrée quand elle tient à l'écran, et part du
    haut (défilable) quand elle est plus grande ; le centrage strict coupait
