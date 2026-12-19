@@ -5,6 +5,23 @@
 
 ---
 
+## 19/12/2026 (nuit) — T22 et T76 corrigés : prénoms annoncés au lecteur d'écran
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T22** : dans la fenêtre Dépense, chaque prénom dit son rôle et s'il est choisi (« Payé par Léa », `aria-pressed`). Rien ne change à l'écran.
+- **T76** : dans « Qui participe ? », les croix s'appellent « Retirer Léa », « Retirer Yanis ».
+- **Vérification** : `npm test` 544 sur 544, dont 2 nouveaux ; arbre d'accessibilité de Chrome lu avant et après un appui au clavier, à 375 et 1280 px, données fictives ; croix toujours à 44 px sur téléphone. `js/firebase-sync.js` pas touché, donc pas d'émulateur. Pas de vrai lecteur d'écran.
+- **Versions** : `app.js?v=141`, `app.css?v=41`, service worker `v185`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T23 (zones à toucher de moins de 44 px), puis T24 (textes des onglets du bas trop petits).
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (soir, fin) — T21 et T29 corrigés : cartes de vol et de trajet
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
