@@ -5,6 +5,23 @@
 
 ---
 
+## 19/12/2026 (fin de nuit, fin) — T10 corrigé : ce qui est caché l'est vraiment
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T10** : une règle CSS générale fait que tout élément marqué `hidden` ne s'affiche pas. Le bouton « Charger le séjour depuis le cloud » n'apparaît que si une version en ligne existe, et le formulaire de connexion disparaît pendant « Préparation de la connexion sécurisée… ».
+- **Reste de T15 et T17 corrigé** : à 375 px, le message d'erreur de connexion pouvait dépasser du bas de l'écran de 5 px quand il passait sur deux lignes (une fois sur deux environ). 18 essais sur 18 visibles maintenant.
+- **Vérification** : `npm test` 558 sur 558, dont 2 nouveaux ; 42 relevés par taille (3 comptes, 6 pages, connexion, préparation, 12 fenêtres) à 375 et 1280 px, avant et après : 2 éléments cachés mais visibles avant, 0 après ; parcours de connexion de T15 rejoué. Style seulement, donc pas d'émulateur.
+- **Versions** : `app.css?v=45`, service worker `v190` (`app.js` inchangé).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T11 (compte sans séjour : « Créer mon premier séjour » tout en bas), puis T12 (nom du séjour dans le titre de Partager) et T13.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (fin de nuit, suite) — T9, T63 et T64 corrigés : l'affichage appartient à l'appareil
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

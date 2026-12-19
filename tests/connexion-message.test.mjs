@@ -97,4 +97,5 @@ test('le message est dans la colonne du formulaire, juste sous le bouton princip
     // Même rang que « Mot de passe oublié ? » : le message, premier dans le HTML, passe devant.
     assert.equal(order('.auth-gate-status { order'), order('.auth-gate #cloud-auth-back {'));
     assert.match(css, /\.auth-gate \.cloud-auth-form:not\(\[hidden\]\) \{ display: contents; \}/);
+    assert.match(css, /\.auth-gate-status \{[^}]*scroll-margin-block: 16px 44px;/, 'un message sur deux lignes reste entier à l’écran');
 });
