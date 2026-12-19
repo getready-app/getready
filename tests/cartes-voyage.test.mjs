@@ -12,9 +12,32 @@ function body(name) {
     return appSource.slice(start, appSource.indexOf('\n}\n', start) + 3);
 }
 
-test('la corbeille de 44 px a sa place à côté de la date sur téléphone et tablette (T29)', async () => {
-    const force = await readFile(new URL('../css/epure-force.css', import.meta.url), 'utf8');
-    assert.match(force, /@media \(max-width: 1079px\) \{ \.card:has\(\.delete-btn-round\) \.card-header-row \{ padding-right: 50px !important; \} \}/);
+test('la suppression se fait dans la fenêtre de modification, comme pour une réservation (choix de Mohamed, 19/12/2026)', async () => {
+    const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+    assert.match(html, /id="vol-delete" data-action="deleteFromEditModal" data-action-args='\["vols"\]' hidden/);
+    assert.match(html, /id="transport-delete" data-action="deleteFromEditModal" data-action-args='\["transports"\]' hidden/);
+    for (const [add, edit, category] of [['openAddVolModal', 'openEditVolModal', 'vols'], ['openAddTransportModal', 'openEditTransportModal', 'transports']]) {
+        assert.match(body(add), new RegExp(`setEditModalDeleteVisible\\('${category}', false\\)`), 'caché pour un ajout');
+        assert.match(body(edit), new RegExp(`setEditModalDeleteVisible\\('${category}', true, `));
+    }
+});
+
+test('cartes ouvertes : supprimer la première n’ouvre pas la suivante, « Annuler » les remet', () => {
+    const context = vm.createContext({});
+    const run = code => JSON.parse(JSON.stringify(vm.runInContext(code, context)));
+    vm.runInContext(`${body('openCardsAfterDelete')}; const open = { 0: true, 1: false, 2: true }; const sync = openCardsAfterDelete(open, 0, 3);`, context);
+    assert.deepEqual(run('sync(2); open'), { 0: false, 1: true });
+    assert.deepEqual(run('sync(3); open'), { 0: true, 1: false, 2: true });
+});
+
+test('séjour partagé modifié entre-temps : jamais le vol d’à côté', () => {
+    const [a, b, c] = ['ZZ1', 'ZZ2', 'ZZ3'].map(num1 => ({ num1 }));
+    const index = (vols, value) => vm.runInNewContext(`${body('openedTravelIndex')} openedTravelIndex('vols', '${value}')`, { appData: { vols }, openedTravel: JSON.stringify(b) });
+    assert.equal(index([a, b, c], 1), 1);
+    assert.equal(index([b, c], 1), 0, 'il a changé de place');
+    assert.equal(index([a, c], 1), -1, 'il n’existe plus');
+    const source = body('deleteFromEditModal');
+    assert.match(source, /if \(!item\) \{\s*if \(config\.removeAt\) reportTravelChanged/);
 });
 
 const KINDS = [
@@ -57,7 +80,7 @@ for (const [kind, render, toggle, listId, label, edit] of KINDS) {
             const details = button.match(/aria-controls="([^"]+)"/)[1];
             assert.equal(html.split(`id="${details}"`).length, 2, 'le détail existe, une seule fois');
             assert.equal(html.includes(`data-action="${edit}"`), expanded, '« Modifier » est dans le détail ouvert');
-            assert.ok(html.indexOf('travel-card-toggle') < html.indexOf('delete-btn-round'), 'ouvrir vient avant supprimer');
+            assert.doesNotMatch(html, /fa-trash-can|deleteVol|deleteTransport/, 'plus de corbeille sur la carte');
         }
     });
 

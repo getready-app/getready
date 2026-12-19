@@ -362,7 +362,7 @@ function runImport({ answer, changeDuringQuestion = false, storageFull = false }
         saveToLocalStorage() { calls.push(['enregistré', context.appData.tripTitle]); },
         refreshAllUI() { calls.push(['affichage']); },
         selectedItineraryDayByProgramme: {}, selectedItineraryMapActivityByProgramme: {}, selectedItineraryRouteModeByDay: {},
-        collapsedChecklistCategories: new Set(), expandedVols: {}
+        collapsedChecklistCategories: new Set(), expandedVols: {}, expandedTransports: {}
     };
     vm.runInNewContext(`${sliceApp('function importTripBackup(', "\n// Recalcule tout l'affichage")}\nimportTripBackup(fileInput);`, { ...context, fileInput, get appData() { return context.appData; }, set appData(v) { context.appData = v; } });
     return done.then(async () => { await settle(); return { calls, context, shown, arrived, kept: JSON.parse(stored.get('voyage_data_before_import') ?? 'null') }; });

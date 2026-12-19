@@ -34,7 +34,6 @@ body { overflow-x: hidden; }
 .card-date { font-size: 0.9rem; font-weight: 700; background-color: rgb(232, 234, 233); padding: 4px 12px; border-radius: 12px; color: rgb(102, 102, 102); }
 .date-badge { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 14px; border-radius: 14px; line-height: 1.1; min-width: 46px; }
 .date-badge-month { text-transform: uppercase; }
-.delete-btn-round { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; cursor: pointer; z-index: 5; }
 .flight-route { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; position: relative; }
 .flight-airport { text-align: left; }
 .flight-airport.right { text-align: right; }
@@ -70,7 +69,7 @@ body { overflow-x: hidden; }
 .expense-paid-pill { cursor: pointer; }
 .people-chip button { cursor: pointer; line-height: 1; }
 .payeur-toggle-chip { display: inline-flex; align-items: center; cursor: pointer; }
-body:not(.is-editor) .btn-add-float, body:not(.is-editor) .delete-btn-round, body:not(.is-editor) .prep-task-delete, body:not(.is-editor) button:has(.fa-pen-to-square), body:not(.is-editor) .people-chip button, body:not(.is-editor) #budget-people-add-row, body:not(.is-editor) .prep-day-add-row { display: none !important; }
+body:not(.is-editor) .btn-add-float, body:not(.is-editor) .prep-task-delete, body:not(.is-editor) button:has(.fa-pen-to-square), body:not(.is-editor) .people-chip button, body:not(.is-editor) #budget-people-add-row, body:not(.is-editor) .prep-day-add-row { display: none !important; }
 body:not(.is-editor) .checkbox-round, body:not(.is-editor) .expense-paid-pill, body:not(.is-editor) .trip-title-container { pointer-events: none; }
 body:not(.is-editor) .trip-title-container i.fa-pen-to-square { display: none; }
 .btn-add-float { position: fixed; align-items: center; justify-content: center; cursor: pointer; z-index: 10; }
@@ -430,7 +429,7 @@ html.auth-required #auth-gate { visibility: visible !important; pointer-events: 
 .dashboard-stat:nth-child(2) { animation-delay: 45ms; }
 .dashboard-stat:nth-child(3) { animation-delay: 90ms; }
 .dashboard-stat:nth-child(4) { animation-delay: 135ms; }
-.expense-paid-pill, .payeur-toggle-chip, .delete-btn-round { transition: transform .18s var(--motion-snap),color .18s ease,background-color .18s ease,border-color .18s ease; }
+.expense-paid-pill, .payeur-toggle-chip { transition: transform .18s var(--motion-snap),color .18s ease,background-color .18s ease,border-color .18s ease; }
 .nav-item { position: relative; overflow: hidden; transition: color .22s ease,background .22s ease,transform .22s var(--motion-snap); }
 .nav-item i { transition: transform .25s var(--motion-soft); }
 .nav-item.active i { transform: translateY(-1px) scale(1.06); }
@@ -442,7 +441,6 @@ html.auth-required #auth-gate { visibility: visible !important; pointer-events: 
 .input-group input, .input-group select, .input-group textarea, .picker-pair > input[type="text"], .picker-companion input[type="date"], .picker-companion input[type="time"], #currency-amount { transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s; }
 @media (hover: hover) and (pointer: fine) {
     .nav-item:hover i { transform: translateY(-2px); }
-    .delete-btn-round:hover { transform: scale(1.08); }
 }
 @media (max-width: 760px) {
     .hero-copy { border-radius: 20px; }
@@ -450,7 +448,7 @@ html.auth-required #auth-gate { visibility: visible !important; pointer-events: 
 @media (prefers-reduced-motion: reduce) {
     .hero-copy, .dashboard-stat, .checklist-item, .nav-item.active span, .checkbox-round:checked, .modal.active .modal-content { animation: auto ease 0s 1 normal none running none !important; }
     .home-header.is-changing-background::after { animation: auto ease 0s 1 normal none running none !important; }
-    .dashboard-stat, .checklist-item, .btn-add-float, .btn-add-float i, .nav-item, .nav-item i, .expense-paid-pill, .payeur-toggle-chip, .delete-btn-round, .input-group input, .input-group select, .input-group textarea, .picker-pair > input[type="text"], .picker-companion input[type="date"], .picker-companion input[type="time"], #currency-amount { transition: none !important; }
+    .dashboard-stat, .checklist-item, .btn-add-float, .btn-add-float i, .nav-item, .nav-item i, .expense-paid-pill, .payeur-toggle-chip, .input-group input, .input-group select, .input-group textarea, .picker-pair > input[type="text"], .picker-companion input[type="date"], .picker-companion input[type="time"], #currency-amount { transition: none !important; }
 }
 #page-checklist .prep-page-header::before { background: linear-gradient(90deg, rgba(13, 43, 36, 0.24), rgba(13, 43, 36, 0.02)); }
 #page-checklist .prep-page-header h1, #page-checklist .prep-page-header p { width: auto; }

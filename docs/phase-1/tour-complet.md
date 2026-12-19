@@ -1053,7 +1053,7 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 
 ### [x] T94 — Textes vides ou en double : « Aller — », « • Vol » sans numéro, « Train / Train », « Vol supprimé » anonyme ; deux façons de supprimer
 
-- **Corrigé le 19/12/2026** : plus de séparateur seul ni de « Train / Train » ; « Supprimé : vol CDG → YUL » sans numéro. Reste à décider avec Mohamed : garder la corbeille sur les cartes, ou supprimer depuis la fenêtre comme les réservations.
+- **Corrigé le 19/12/2026** : plus de séparateur seul ni de « Train / Train » ; « Supprimé : vol CDG → YUL » sans numéro. Choix de Mohamed (19/12) : on supprime depuis la fenêtre de modification, comme les réservations ; fait.
 - **Écran :** Carnet > Vols (cartes, détail, bandeau) · **sorte :** texte · **phase :** 1 · **tailles :** 375x812, 1280x800
 - **Pour le voir :** Vol avec seulement date, départ et arrivée ; vol direct déplié ; trajet sans nom ; supprimer un vol.
 - **Constaté :** Titre « — », ligne « Montréal-Trudeau • Vol », trajet « Train / Train », bandeau « Vol supprimé » ; corbeille sur les cartes alors que les réservations se suppriment depuis leur fenêtre.
