@@ -4347,7 +4347,8 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 .auth-gate .cloud-auth-form:not([hidden]) { display: contents; }
 .auth-gate #cloud-auth-form.auth-view-transition > * { animation: auth-form-change .24s ease both; }
 @media (prefers-reduced-motion: reduce) { .auth-gate #cloud-auth-form.auth-view-transition > * { animation: none; } }
-.auth-gate-status { order: 21; margin: 2px 0 0; scroll-margin-block: 16px; }
+/* En bas, la place d'une ligne de plus : le message peut passer sur deux lignes juste après le défilement. */
+.auth-gate-status { order: 21; margin: 2px 0 0; scroll-margin-block: 16px 44px; }
 .auth-gate-status[data-state="error"] { color: var(--ep-danger); font-weight: 600; }
 .auth-gate :is(#cloud-auth-email, #cloud-auth-password) { scroll-margin-block: 16px; }
 .auth-gate .cloud-auth-form label { color: var(--ep-ink-2); font-size: 13px; font-weight: 600; }

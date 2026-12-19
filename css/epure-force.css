@@ -401,3 +401,6 @@ html[data-color-mode="dark"] .currency-note a { color: var(--ep-accent-text) !im
     .nav-item.active { font-weight: 600 !important; }
     .nav-item .nav-label-compact { font-size: inherit !important; font-weight: inherit !important; line-height: 1.2 !important; }
 }
+
+/* Un élément masqué par l'attribut hidden ne s'affiche jamais, quel que soit son display (T10). */
+[hidden] { display: none !important; }
