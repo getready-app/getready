@@ -27,7 +27,7 @@ function setup({ preferences = {}, stored = null, demo = false, brokenStorage = 
         }
     });
     const part = (from, to) => appSource.slice(appSource.indexOf(from), appSource.indexOf(to, appSource.indexOf(from)));
-    vm.runInContext([part('const APPEARANCE_STORAGE_KEY', '\nfunction setTravelBackground('), part('function setColorMode(', '\nfunction toggleSidebar('), part('function setMotionPreference(', '\nfunction setTripBackupFeedback(')].join('\n'), context);
+    vm.runInContext([part('const APPEARANCE_STORAGE_KEY', '\nfunction setTravelBackground('), part('function markTravelBackground(', '\nfunction savePendingTravelBackground('), part('function setColorMode(', '\nfunction toggleSidebar('), part('function setMotionPreference(', '\nfunction setTripBackupFeedback(')].join('\n'), context);
     const run = code => vm.runInContext(code, context);
     const open = (next = {}) => { context.appData = { preferences: next }; run('applyAppearancePreferences()'); };
     const shown = () => [html.dataset.colorPreference, classes.has('reduce-motion') ? 'réduites' : 'activées'];

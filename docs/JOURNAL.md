@@ -5,6 +5,24 @@
 
 ---
 
+## 19/12/2026 (T40, T42, T43, T44, T52, T53, T54, T58, T61, T62, T65, T68, T108, T112, T114) — accueil, réglages et carnet : petits défauts
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed. Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **15 petits défauts** : T40, T42 à T44, T52 à T54, T58, T61, T62, T65, T68, T108, T112, T114. Détail dans `docs/phase-1/tour-complet.md`.
+- **À savoir** : la photo d'un séjour ne change plus au toucher, mais avec « Enregistrer » ; « Annuler » garde l'ancienne.
+- **T47 laissé à Mohamed** : la petite étoile sur la photo du Fuji est la marque d'un outil de génération d'images ; mieux vaut changer de photo que l'effacer.
+- **Vérifié dans Chrome** : 41 contrôles sur 41 à 375 px (sombre) et 1280 px (clair), et les contrastes sur 76 écrans. `js/firebase-sync.js` n'est pas touché.
+- **Tests** : `npm test` 598 sur 598. **Versions** : `app.js?v=151`, `app.css?v=55`, service worker `v200`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** itinéraire et préparatifs (T69 à T73, T75, T78 à T80, T107), puis carnet (T91, T93 à T97) et touche Entrée (T41).
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (T32, T33, T45, T46, T48, T50, T51, T56, T60, T98, T99, T100) — textes clairs pour la connexion, le compte et les séjours
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed. Un commit local, rien d'envoyé.

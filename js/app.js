@@ -816,6 +816,7 @@ window.migrateLegacyProgramme = migrateLegacyProgramme;
 function saveToLocalStorage() {
     // Toute nouvelle modification rend caduque l'annulation de la dernière suppression.
     if (typeof hideUndoToast === 'function') hideUndoToast();
+    if (typeof clearExportMessages === 'function') clearExportMessages();
     const serialized = JSON.stringify(appData);
     localStorage.setItem(STORAGE_KEY, serialized);
     if (!DEMO_PREVIEW) localStorage.setItem('voyage_japon_data', serialized); // compatibilité avec l'ancienne version
@@ -981,11 +982,7 @@ function applyAppearancePreferences() {
         heroOrbit.style.backgroundSize = 'cover';
     }
 
-    document.querySelectorAll('[data-background]').forEach(button => {
-        const selected = button.dataset.background === selectedBackground;
-        button.classList.toggle('is-selected', selected);
-        button.setAttribute('aria-pressed', String(selected));
-    });
+    markTravelBackground(pendingTravelBackground || selectedBackground);
     const autoPreview = document.querySelector('[data-background-preview="auto"]');
     if (autoPreview) autoPreview.style.backgroundImage = `linear-gradient(180deg,rgba(26,49,46,.12),rgba(26,49,46,.44)),url("${TRAVEL_BACKGROUNDS[automatic.key].image}")`;
     document.querySelectorAll('[data-color-mode-choice]').forEach(button => {
@@ -1002,13 +999,28 @@ function applyAppearancePreferences() {
     if (motionHint) motionHint.textContent = motion === 'reduced' ? 'Réduites sur cet appareil.' : 'Activées, elles suivent le réglage de ton appareil.';
 }
 
+// Photo choisie dans « Modifier le séjour » : gardée dans la fenêtre, écrite seulement avec « Enregistrer » (T54).
+let pendingTravelBackground = null;
 function setTravelBackground(background) {
     if (!['auto', ...Object.keys(TRAVEL_BACKGROUNDS)].includes(background)) return;
-    const changed = appData.preferences.background !== background;
-    appData.preferences.background = background;
-    saveToLocalStorage();
-    applyAppearancePreferences();
-    if (changed) animateTravelBackgroundChange();
+    pendingTravelBackground = background;
+    markTravelBackground(background);
+}
+
+function markTravelBackground(background) {
+    document.querySelectorAll('[data-background]').forEach(button => {
+        const selected = button.dataset.background === background;
+        button.classList.toggle('is-selected', selected);
+        button.setAttribute('aria-pressed', String(selected));
+    });
+}
+
+function savePendingTravelBackground() {
+    const background = pendingTravelBackground;
+    pendingTravelBackground = null;
+    if (!background || background === (appData.preferences?.background || 'auto')) return false;
+    appData.preferences = { ...appData.preferences, background };
+    return true;
 }
 
 function shouldReduceMotion() {
@@ -1328,7 +1340,7 @@ function exportTripBackup() {
             .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
             .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sejour';
         link.href = objectUrl;
-        link.download = `${safeTitle}-cap-commun.json`;
+        link.download = `${safeTitle}-getready.json`;
         document.body.appendChild(link);
         link.click();
         link.remove();
@@ -1350,7 +1362,7 @@ function importTripBackup(fileInput) {
             const requiredLists = ['vols', 'programme', 'checklist', 'budget', 'transports', 'billets', 'infos'];
             if (!data || typeof data !== 'object' || Array.isArray(data) || typeof data.tripTitle !== 'string' ||
                 requiredLists.some(key => !Array.isArray(data[key]))) {
-                throw new Error('Ce fichier ne ressemble pas à une sauvegarde Cap Commun valide.');
+                throw new Error('Ce fichier n’est pas une copie GetReady valide.');
             }
             // La question ne bloque plus la page (M9) : pendant qu'elle est ouverte, une mise à jour peut arriver, ou
             // le séjour et le compte peuvent changer (autre onglet). On n'importe que si le séjour affiché est le même.
@@ -1400,8 +1412,17 @@ function importTripBackup(fileInput) {
 }
 
 // Recalcule tout l'affichage - appelée au chargement ET quand une donnée arrive de l'autre téléphone
+// « 3 réservations exportées… » devient faux dès que le séjour change (T42).
+function clearExportMessages() {
+    for (const id of ['calendar-export-status', 'budget-export-status', 'billet-export-status', 'billet-share-status']) {
+        const status = document.getElementById(id);
+        if (status?.textContent) status.textContent = '';
+    }
+}
+
 function refreshAllUI() {
     hideStaleUndoToast();
+    clearExportMessages();
     applyAppearancePreferences();
     buildChecklistSelector();
     updateCountdown();
@@ -1796,7 +1817,7 @@ function renderDashboardMiniCalendar() {
 
     monthLabel.textContent = monthStart.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
     if (start && end) {
-        rangeLabel.textContent = `${shortCalendarLabel(start)} – ${shortCalendarLabel(end)}`;
+        rangeLabel.textContent = sameDay(start, end) ? shortCalendarLabel(start) : `${shortCalendarLabel(start)} – ${shortCalendarLabel(end)}`;
     } else if (start) {
         rangeLabel.textContent = `À partir du ${shortCalendarLabel(start)}`;
     } else if (end) {
@@ -1838,7 +1859,7 @@ function renderDashboardTripShell() {
     const end = parsePickerDate(appData.tripEnd);
     const startLabel = start ? start.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '';
     const endLabel = end ? end.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-    const dateLabel = startLabel && endLabel ? `${startLabel} — ${endLabel}`
+    const dateLabel = startLabel && endLabel ? tripRangeLabel(startLabel, endLabel, appData.tripStart === appData.tripEnd)
         : startLabel ? `À partir du ${startLabel}`
             : endLabel ? `Jusqu’au ${endLabel}` : 'Dates à définir';
     const title = document.getElementById('app-topbar-trip-title');
@@ -1955,7 +1976,10 @@ function renderDashboardUpcomingActivities() {
     // Avec la carte de la prochaine journée, la section porte son nom ; la
     // suite du programme reste dans l'Itinéraire (bouton « Tout l'itinéraire »).
     const upcomingTitle = document.getElementById('dashboard-upcoming-title');
-    if (upcomingTitle) upcomingTitle.textContent = todayCardDate ? 'Prochaine journée' : 'À venir';
+    if (upcomingTitle) {
+        const todayKey = dateToPickerValue(new Date());
+        upcomingTitle.textContent = !todayCardDate ? 'À venir' : todayCardDate === todayKey ? 'Aujourd’hui' : 'Prochaine journée';
+    }
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const currentMinutes = now.getHours() * 60 + now.getMinutes();
@@ -2086,7 +2110,7 @@ function renderDashboardTrips({ trips = [], selected = null, complete = true, si
         };
         const startDate = formatTripDate(trip.tripStart, { day: 'numeric', month: 'short' });
         const endDate = formatTripDate(trip.tripEnd, { day: 'numeric', month: 'short', year: 'numeric' });
-        const dates = startDate && endDate ? `${startDate} — ${endDate}` : 'Dates à définir';
+        const dates = startDate && endDate ? tripRangeLabel(startDate, endDate, trip.tripStart === trip.tripEnd) : 'Dates à définir';
         const destination = trip.destination ? `<span><i class="fa-solid fa-location-dot" aria-hidden="true"></i>${esc(trip.destination)}</span>` : '';
         const accessLabel = trip.demo ? 'Démonstration locale' : trip.isOwner ? 'Créé par toi' : 'Séjour partagé';
         const staticCard = trip.demo || isSelected;
@@ -2185,7 +2209,7 @@ function renderTripSwitcher() {
         const isCurrent = Boolean(selected && trip.ownerUid === selected.ownerUid && tripId === selectedTripId);
         const start = formatDate(trip.tripStart, { day: 'numeric', month: 'short' });
         const end = formatDate(trip.tripEnd, { day: 'numeric', month: 'short', year: 'numeric' });
-        const dateLabel = start && end ? `${start} — ${end}` : start || end || 'Dates à définir';
+        const dateLabel = start && end ? tripRangeLabel(start, end, trip.tripStart === trip.tripEnd) : start || end || 'Dates à définir';
         const details = [trip.isOwner === false ? 'Séjour partagé' : '', dateLabel, trip.destination].filter(Boolean).join(' · ');
         const args = esc(JSON.stringify([trip.ownerUid, tripId]));
         const tag = isCurrent ? 'article' : `button type="button" data-action="openDashboardTrip" data-action-args='${args}'`;
@@ -2320,7 +2344,12 @@ function switchTab(tabId, el) {
     nextPage.classList.add('active');
     if (el) { el.classList.add('active'); el.setAttribute('aria-current', 'page'); }
     document.body.dataset.page = tabId;
-    if (tabId === 'accueil') applyAppearancePreferences();
+    if (tabId === 'accueil') {
+        applyAppearancePreferences();
+        // Une activité ajoutée ailleurs se voit tout de suite sur l'accueil (T108).
+        renderTodayCard();
+        renderDashboardSummary();
+    }
     if (!wasActive) {
         window.scrollTo({ top:0, behavior:'auto' });
         animatePageEntrance(nextPage);
@@ -2367,6 +2396,11 @@ async function startNewTrip() {
 }
 
 // --- GESTION DES DATES & COMPTE À REBOURS ---
+// Séjour d'un seul jour : « 12 janv. 2027 », pas « 12 janv. — 12 janv. 2027 » (T65).
+function tripRangeLabel(start, end, oneDay) {
+    return oneDay ? end : `${start} — ${end}`;
+}
+
 function updateCountdown() {
     const dateDepart = parsePickerDate(appData.tripStart);
     const dateFin = parsePickerDate(appData.tripEnd);
@@ -2424,7 +2458,7 @@ function updateCountdown() {
     const endOpt = { day: 'numeric', month: 'short', year: 'numeric' };
     const startDate = dateDepart ? dateDepart.toLocaleDateString('fr-FR', startOpt) : '';
     const endDate = dateFin ? dateFin.toLocaleDateString('fr-FR', endOpt) : '';
-    const tripDatesLabel = startDate && endDate ? `${startDate} — ${endDate}`
+    const tripDatesLabel = startDate && endDate ? tripRangeLabel(startDate, endDate, appData.tripStart === appData.tripEnd)
         : startDate ? `À partir du ${startDate}`
             : endDate ? `Jusqu’au ${endDate}` : 'Dates à définir';
 
@@ -2515,6 +2549,8 @@ function getFirstTripSetupState(data) {
 function openEditTripModal() {
     // Sans séjour, « modifier » le séjour vide de l'écran ne l'enregistrerait pas en ligne : on en crée un vrai.
     if (hasNoTrip()) { void startNewTrip(); return; }
+    pendingTravelBackground = null;
+    markTravelBackground(appData.preferences?.background || 'auto');
     document.getElementById('edit-trip-title').value = appData.tripTitle;
     document.getElementById('edit-trip-type').value = appData.tripType || 'Vacances';
     document.getElementById('edit-trip-group').value = appData.tripGroup || 'Amis';
@@ -2553,7 +2589,12 @@ function saveTripDates() {
     appData.tripEnd = end;
     appData.tripType = tripType;
     appData.tripGroup = tripGroup;
+    const photoChanged = savePendingTravelBackground();
     saveToLocalStorage();
+    if (photoChanged) {
+        applyAppearancePreferences();
+        animateTravelBackgroundChange();
+    }
     updateCountdown();
     // Les dates du séjour changent la lecture des journées (année, repères « hors des dates ») : on redessine.
     if (datesChanged) renderProgramme();
@@ -3401,7 +3442,7 @@ function deleteVol(index) {
     if (!requireEditor()) return;
     const vol = appData.vols?.[index];
     if (!vol) return;
-    deleteWithUndo(vol.numero ? `Vol ${vol.numero} supprimé` : 'Vol supprimé', ['vols'], () => appData.vols.splice(index, 1), () => {
+    deleteWithUndo(vol.num1 ? `Supprimé : vol ${vol.num1}` : 'Supprimé : vol', ['vols'], () => appData.vols.splice(index, 1), () => {
         renderVols();
         applyAppearancePreferences();
     });
@@ -3648,7 +3689,7 @@ function saveTransport() {
 function deleteTransport(index) {
     if (!requireEditor()) return;
     if (!appData.transports?.[index]) return;
-    deleteWithUndo('Trajet supprimé', ['transports'], () => appData.transports.splice(index, 1), () => renderTransports());
+    deleteWithUndo('Supprimé : trajet', ['transports'], () => appData.transports.splice(index, 1), () => renderTransports());
 }
 
 // --- PROGRAMME ---
@@ -3892,7 +3933,7 @@ function editManagedDestination(progId) {
 function deleteManagedDestination(progId) {
     const destination = (appData.programme || []).find(item => item.id === progId);
     if (!destination) return;
-    deleteWithUndo(`Étape « ${destination.ville} » supprimée`, ['programme'], () => {
+    deleteWithUndo(deletedLabel(destination, 'Supprimé : étape'), ['programme'], () => {
         appData.programme = appData.programme.filter(item => item.id !== progId);
         if (selectedItineraryProgrammeId === progId) selectedItineraryProgrammeId = appData.programme[0]?.id || null;
         delete selectedItineraryDayByProgramme[progId];
@@ -3975,7 +4016,7 @@ function deleteManagedActivity(progId, date, activityId) {
     if (!destination || !activity) return;
     selectedItineraryProgrammeId = progId;
     selectedItineraryDayByProgramme[progId] = date;
-    deleteWithUndo(deletedLabel(activity, 'Activité supprimée'), ['programme'], () => {
+    deleteWithUndo(deletedLabel(activity, 'Supprimé : activité'), ['programme'], () => {
         const target = (appData.programme || []).find(item => item.id === progId);
         if (target) target.activites = (target.activites || []).filter(item => item.id !== activityId);
     }, refreshItineraryViews);
@@ -4008,7 +4049,7 @@ function addDayToDestination(progId) {
 function deleteDay(progId, date) {
     if (!requireEditor()) return;
     if (!appData.programme.some(p => p.id === progId)) return;
-    deleteWithUndo(`Journée du ${date} supprimée`, ['programme'], () => {
+    deleteWithUndo(`Supprimé : journée du ${date}`, ['programme'], () => {
         const prog = appData.programme.find(p => p.id === progId);
         prog.jours = (prog.jours || []).filter(d => d !== date);
         prog.activites = (prog.activites || []).filter(a => a.date !== date);
@@ -4096,7 +4137,7 @@ function deleteDayActivite(progId, date, activiteId) {
     const prog = appData.programme.find(p => p.id === progId);
     const activity = prog?.activites?.find(a => a.id === activiteId);
     if (!activity) return;
-    deleteWithUndo(deletedLabel(activity, 'Activité supprimée'), ['programme'], () => {
+    deleteWithUndo(deletedLabel(activity, 'Supprimé : activité'), ['programme'], () => {
         const target = appData.programme.find(p => p.id === progId);
         target.activites = (target.activites || []).filter(a => a.id !== activiteId);
     }, refreshItineraryViews);
@@ -4683,7 +4724,7 @@ function deleteItemJour(progId, itemId) {
     if (!appData.checklistsJour[progId]) return;
     const item = appData.checklistsJour[progId].find(i => i.id === itemId);
     if (!item) return;
-    deleteWithUndo(deletedLabel(item, 'Préparatif supprimé'), ['checklistsJour'], () => {
+    deleteWithUndo(deletedLabel(item, 'Supprimé : préparatif'), ['checklistsJour'], () => {
         appData.checklistsJour[progId] = appData.checklistsJour[progId].filter(i => i.id !== itemId);
     }, () => {
         if (currentChecklistScope === progId) renderChecklist();
@@ -5301,7 +5342,7 @@ function renderInfos() {
             </details>
         `;
     });
-    list.innerHTML = html;
+    list.innerHTML = html || '<p>Aucune info pour le moment. Garde ici une adresse, un code ou un numéro utile.</p>';
 
     populateHotelMapSelect();
     populateItineraryMapSelect();
@@ -5868,7 +5909,7 @@ function deleteItem(category, id) {
     const item = (appData[category] || []).find(entry => entry.id === id);
     if (!item) return;
     const keys = category === 'programme' ? ['programme', 'checklistsJour'] : [category];
-    deleteWithUndo(deletedLabel(item, 'Élément supprimé'), keys, () => {
+    deleteWithUndo(deletedLabel(item, 'Supprimé : élément'), keys, () => {
         appData[category] = appData[category].filter(entry => entry.id !== id);
         if (category === 'programme') {
             // La liste de préparatifs propre à cette étape part avec elle.
@@ -6545,7 +6586,9 @@ for (const eventType of ['click', 'change', 'input', 'keydown']) {
         const control = origin?.closest('[data-action]');
         if (!control) return;
         if (event.type === 'keydown' && control.hasAttribute('data-action-keyboard')) {
-            if (event.key === 'Enter' || event.key === ' ') dispatchAction(event, control);
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault(); // Espace ferait aussi défiler la page (T58)
+            dispatchAction(event, control);
             return;
         }
         if ((control.dataset.actionEvent || 'click') !== event.type) return;
