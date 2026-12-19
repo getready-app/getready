@@ -415,8 +415,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Masquer « Sauvegarder ce séjour » quand ownerUid !== user.uid et que le séjour est absent. À confirmer à l'émulateur (les règles en ligne refusent peut-être l'écriture).
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v1-connexion.mjs (« C10 … ») ; sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-connexion/s8b-jules.mjs (document absent puis créé).
 
-### [ ] T36 — Hors connexion, l'accueil affiche « Enregistrement des modifications dans le cloud… » sans fin, puis renvoie vers des Réglages sans action
+### [x] T36 — Hors connexion, l'accueil affiche « Enregistrement des modifications dans le cloud… » sans fin, puis renvoie vers des Réglages sans action
 
+- **Corrigé le 19/12/2026** (phase 2) : hors connexion, l'accueil dit que les modifications partiront au retour du réseau, sans renvoi vers les Réglages ; nouvel essai automatique.
 - **Écran :** Accueil, note de synchronisation, hors connexion · **sorte :** Firebase (phase 2) · **phase :** 2 · **tailles :** 375x812
 - **Pour le voir :** Léa, Bretagne : getreadyFictif.horsLigne(true), cocher un préparatif, attendre ; puis recharger, toujours hors connexion.
 - **Constaté :** Revérifié : avant rechargement, note « Enregistrement des modifications dans le cloud… » (aria-busy=true), statut « Synchronisation des modifications… », rien ne dit « hors connexion » ; après rechargement, « Une action dans les réglages est nécessaire pour terminer la synchronisation… Voir les réglages », alors que le bouton d'envoi des Réglages est masqué.
@@ -425,8 +426,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Un état offline distinct (événement offline, navigator.onLine) et son texte dans app.js ; à relier à E2 et au lot 1f. À confirmer à l'émulateur.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v7-invitation-horsligne.mjs (« PS9 … ») ; `captures/regroupement__v7-horsligne-accueil-375.png` ; `captures/regroupement__v7-horsligne-recharge-375.png`.
 
-### [ ] T37 — Faux « Deux versions… » après une modification hors connexion et un rechargement, alors que personne d'autre n'a rien modifié
+### [x] T37 — Faux « Deux versions… » après une modification hors connexion et un rechargement, alors que personne d'autre n'a rien modifié
 
+- **Corrigé le 19/12/2026** (phase 2) : le point de départ est gardé avec la modification en attente ; après un rechargement, elle part sans question si personne n'a changé la même chose.
 - **Précision du 19/12/2026** (vue en vérifiant T8, identique avant et après T8) : arrive **aussi en ligne**, dès qu'on recharge la page avant la fin de l'enregistrement. 4 essais sur 4 avec les données fictives (375 et 1280 px). Rien n'est perdu : la modification reste à l'écran, et « Sauvegarder ce séjour sur Firebase » débloque. À traiter tôt dans la phase 2.
 - **Écran :** Réglages > Compte, au retour du réseau · **sorte :** Firebase (phase 2) · **phase :** 2 · **tailles :** 375x812
 - **Pour le voir :** Léa seule : horsLigne(true), cocher un préparatif, recharger, puis horsLigne(false).
@@ -436,8 +438,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Garder l'empreinte de la version de base dans getready_pending_cloud_save_* ; à traiter avec C1 (champ revision). À confirmer à l'émulateur : le cache du faux SDK diffère du vrai.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v7-invitation-horsligne.mjs (« PS10 statuts au retour du réseau ») ; `captures/regroupement__v7-retour-reseau-reglages-375.png`.
 
-### [ ] T38 — (déjà connu : C1) Au retour du réseau de Yanis, la modification de Léa est effacée sans message
+### [x] T38 — (déjà connu : C1) Au retour du réseau de Yanis, la modification de Léa est effacée sans message
 
+- **Corrigé le 19/12/2026** (phase 2) : l'enregistrement relit la version en ligne avant d'écrire ; les changements de chacun sont réunis, et la question est posée si c'est la même chose.
 - **Écran :** Synchronisation à deux (Léa et Yanis sur la Bretagne) · **sorte :** Firebase (phase 2) · **phase :** 2 · **tailles :** 375x812
 - **Pour le voir :** Deux onglets : Yanis horsLigne(true) coche l'élément 6 ; Léa coche l'élément 8 ; Yanis horsLigne(false).
 - **Constaté :** Sur le serveur, l'élément 8 repasse à décoché ; Léa voit sa coche disparaître avec « Séjour synchronisé · les changements des autres membres sont à jour. ». Non relancé ici (parcours à deux onglets) : c'est C1, déjà prouvé par le test à l'émulateur marqué « échec attendu ».

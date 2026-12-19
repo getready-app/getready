@@ -18,7 +18,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Décisions de Mohamed : ~~valider le classement~~ (fait le 17/12) ; façon de faire les données fictives (0002) ; ~~nom de l'accueil~~ (« Accueil » partout, fait le 19/12) ; ~~vitesse sur téléphone~~ (E3, photos allégées le 19/12)
 - [ ] Premiers tests dans un vrai navigateur (Playwright : parcours et captures ; partie du lot 1a) — téléchargement à faire accepter par Mohamed
 - [x] Tour complet de bout en bout (18/12) : 106 défauts dans `docs/phase-1/tour-complet.md` (1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2)
-- [x] Corriger les défauts trouvés, un par un, avec un test pour chacun : **liste à cocher dans `docs/phase-1/tour-complet.md`** (elle reprend les défauts notés le 17/12 et ceux de la relecture de M9) — **T2 à T33, T39 à T100, T107 à T114 faits** (613 tests, 19/12) ; T47 clos par décision de Mohamed (le Fuji reste, photo au choix) ; T34, T36 à T38, T101 à T106 sont en phase 2 (T1 et T35 faits le 19/12)
+- [x] Corriger les défauts trouvés, un par un, avec un test pour chacun : **liste à cocher dans `docs/phase-1/tour-complet.md`** (elle reprend les défauts notés le 17/12 et ceux de la relecture de M9) — **T2 à T33, T39 à T100, T107 à T114 faits** (613 tests, 19/12) ; T47 clos par décision de Mohamed (le Fuji reste, photo au choix) ; T34, T101 à T106 sont en phase 2 (T1, T35 à T38 faits le 19/12)
 - [x] Essayer GetReady dans Safari sur iPhone (simulateur Xcode, 19/12) : clavier, listes, montants, notes, téléphone couché corrigés (634 tests). Reste : appli installée, hors ligne, VoiceOver.
 - [x] Page bloquée derrière les 13 autres fenêtres (F1, lot 1e) : fait avec `inert` (T74, 19/12), sans réécriture en `<dialog>` ; à confirmer avec Mohamed
 - [x] Design unifié (19/12) : une seule échelle, contrastes, et l'ancien style remplacé par un seul fichier, `css/base.css` (331 → 131 Ko). Reste du lot 1d : réduire Font Awesome aux icônes utilisées
@@ -34,7 +34,8 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Règles : E6 et M12 corrigés et testés à l'émulateur (19/12), pas encore publiés
 - [x] Essai avec un visiteur sans compte, et avec le code du site en ligne (19/12) ; guide `docs/PUBLIER-LES-REGLES.md`
 - [ ] Règles : **1re publication par Mohamed** (répare E5) ; `firestore.indexes.json`
-- [ ] C1 (transaction + `revision`), puis fin des écrasements (lot 2) ; identifiants en double possibles (F5, `Date.now()`)
+- [x] C1, T36, T37, T38 (19/12) : transaction, fusion des changements, reprise hors connexion ; sans champ `revision`
+- [ ] Identifiants en double possibles (F5, `Date.now()`)
 - [ ] E2, hors connexion complet, indicateur de synchronisation, écran « état du service » (lot 1f)
 - [ ] E7 pour un séjour partagé (message et sauvegarde avant de remplacer la version en ligne)
 - [ ] Lot 1c (dates ISO et migration ; à valider : tout en phase 2, ou partie locale en phase 1) ; M14 dans les autres navigateurs
@@ -96,7 +97,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] C2 (06/12/2026, `56441ea`, `5746428`, `f448357`) : l'écho local n'est plus une confirmation, brouillon gardé jusqu'à la résolution de `setDoc`, refus affiché (état final « error », pas de faux « Deux versions… ») ; M11 : supprimer le repli `|| localPendingSave` (le remettre à zéro ne suffit pas), reconnaître la confirmation de ses propres écritures ; adapter l'ancien test « A bis » ; test de bout en bout vrai SDK + `firebase-sync.js` + émulateur. **Fini quand** `npm test` donne `fail 0` sans aucun `EXPECTED FAILURE` restant pour C2/M11
 - [x] M13 (trouvé par la relecture, corrigé le 06/12/2026) : « Sauvegarder ce séjour sur Firebase » ne crée la fiche owner que si elle est absente (aujourd'hui, faux message « Firebase refuse l'accès » alors que le séjour est enregistré)
 - [x] Contre-relecture de la correction (06/12/2026) : D1 (choix non tranché réglé tout seul), D2 (saisie sur l'écran vide d'un séjour en chargement), D3 (faux choix au retour sur un séjour modifié par un autre membre) et 5 constats (ordre des clés, saisie sur place d'`app.js`, envoi confirmé sur un autre séjour, hors connexion) corrigés ; scénarios dans `tests/emulator/sync-scenarios.test.mjs` ; cache « eager » testé (`npm run test:emulator:eager`)
-- [ ] C1 (atténuation) : transaction + champ `revision`, pas d'écrasement silencieux — accord de Mohamed (champ ajouté dans Firestore) ; avant : test de contrat `runTransaction` (pas d'écho local, échec hors ligne) et `runTransaction` dans la simulation
+- [x] (19/12, sans champ `revision`) C1 (atténuation) : transaction + champ `revision`, pas d'écrasement silencieux — accord de Mohamed (champ ajouté dans Firestore) ; avant : test de contrat `runTransaction` (pas d'écho local, échec hors ligne) et `runTransaction` dans la simulation
 - [ ] E6 : une invitation n'ouvre que le séjour visé, en s'appuyant sur le chemin (séjour historique = invitation `legacy` ou sans `tripId`), jamais sur le `tripId` écrit dans la fiche ; M12 (trouvé par la relecture) : supprimer une invitation absente doit réussir (règle `resource == null || …`), sinon « Retirer » échoue — accord de Mohamed (règles). **Fini quand** `npm run test:emulator` donne `fail 0` sans `EXPECTED FAILURE` restant ; ensuite repérer dans la console les fiches `members` déjà créées grâce à E6 ; règles publiées par Mohamed
 - [ ] E7, partie locale (**phase 1**) : sauvegarde automatique avant import JSON
 - [ ] E7, séjour partagé (**phase 2**) : message clair et sauvegarde avant de remplacer la version en ligne
@@ -148,7 +149,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 
 ## Lot 2 — Socle produit · à faire
 
-- [ ] **Fin des écrasements entre collaborateurs** (C1, suite de l'atténuation du lot 0.5) : fiche `0002`, écritures par élément ou fusion contrôlée, tests à l'émulateur — accord de Mohamed (structure Firestore)
+- [x] (19/12, fusion contrôlée sans changer la structure) **Fin des écrasements entre collaborateurs** (C1, suite de l'atténuation du lot 0.5) : fiche `0002`, écritures par élément ou fusion contrôlée, tests à l'émulateur — accord de Mohamed (structure Firestore)
 - [ ] Règles Firestore testées à l'émulateur, validation des types et tailles, moindre privilège (M3)
 - [ ] Vérification de l'adresse e-mail exigée pour accepter une invitation (M2)
 - [ ] Premiers écrans en Vue 3 (îlots) selon 0001

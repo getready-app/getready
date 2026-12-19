@@ -305,7 +305,7 @@ test('page servie : chaque adresse du SDK mène, par l’import map, à un faux 
         assert.ok(NOMS_UTILISES[nom].size > 0, `noms relevés pour ${nom}`);
         for (const utilise of NOMS_UTILISES[nom]) assert.ok(utilise in module, `${cible} exporte ${utilise}`);
     }
-    assert.equal(Object.values(NOMS_UTILISES).reduce((total, noms) => total + noms.size, 0), 22, '22 fonctions du SDK, signOut compris');
+    assert.equal(Object.values(NOMS_UTILISES).reduce((total, noms) => total + noms.size, 0), 23, '23 fonctions du SDK, signOut compris');
 
     // En chargeant magasin.mjs, le faux SDK a lu la page : garde passée (127.0.0.1 + balise meta), outil installé,
     // latence lue dans l'adresse, puis paramètre retiré de l'adresse.

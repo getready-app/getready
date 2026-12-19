@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, onSnapshot, serverTimestamp, setDoc, setLogLevel } from 'firebase/firestore';
+import { disableNetwork, doc, onSnapshot, runTransaction, serverTimestamp, setDoc, setLogLevel } from 'firebase/firestore';
 
 // Les refus attendus sont des réussites de test : on n'affiche pas les avertissements du SDK.
 // Pour voir le détail d'évaluation des règles : FIRESTORE_DEBUG=1 npm run test:emulator
@@ -147,3 +147,63 @@ test('sans changement de données, la confirmation du serveur n’émet aucun in
     assert.deepEqual(defaults.map(s => s.hasPendingWrites), [true],
         'avec les options par défaut, seul l’écho local est reçu : la promesse de setDoc est le seul signal fiable de confirmation');
 });
+
+// --- runTransaction : l'enregistrement d'un séjour lit la version du serveur et écrit dans la même opération (C1) ---
+
+const writeVersion = (ref, title, onRead = () => {}) => runTransaction(ref.firestore, async transaction => {
+    const current = await transaction.get(ref);
+    await onRead(current);
+    transaction.set(ref, { data: { tripTitle: title }, updatedAt: serverTimestamp() });
+    return current.data()?.data?.tripTitle;
+});
+
+test('transaction acceptée : aucun écho local, l’instantané du serveur suffit ; l’ordre avec la promesse n’est pas garanti', async t => {
+    const ref = tripRef();
+    const recorder = recordSnapshots(ref);
+    await recorder.waitFor(snapshots => snapshots.some(s => s.title === 'Version du serveur'));
+    const read = await writeVersion(ref, 'Version locale');
+    recorder.events.push({ type: 'write-resolved' });
+    await recorder.waitFor(snapshots => snapshots.some(s => s.title === 'Version locale'));
+    recorder.stop();
+    assert.equal(read, 'Version du serveur', 'la version lue vient du serveur');
+    assert.deepEqual(recorder.snapshots().filter(s => s.title === 'Version locale').map(s => s.hasPendingWrites), [false]);
+    t.diagnostic(`ordre observé : ${describeEvents(recorder.events)}`);
+});
+
+test('transaction croisée : si quelqu’un écrit entre la lecture et l’écriture, elle relit la nouvelle version avant d’écrire', async () => {
+    const ref = tripRef();
+    const other = doc(testEnv.authenticatedContext('user-b').firestore(), 'trips', 'trip-1');
+    const reads = [];
+    let pending = null;
+    await writeVersion(ref, 'Version de A', current => {
+        reads.push(current.data().data.tripTitle);
+        // L'émulateur verrouille le document pendant une transaction : l'écriture de B est lancée, sans l'attendre.
+        if (reads.length === 1) pending = setDoc(other, { data: { tripTitle: 'Version de B' }, updatedAt: serverTimestamp() });
+    });
+    await pending;
+    assert.ok(reads.length >= 1);
+    assert.equal(reads[0], 'Version du serveur');
+    if (reads.length > 1) assert.equal(reads.at(-1), 'Version de B', 'relue, jamais écrasée à l’aveugle');
+});
+
+test('transaction refusée par les règles : promesse rejetée, aucun instantané à annuler', async () => {
+    const ref = tripRef();
+    const recorder = recordSnapshots(ref);
+    await recorder.waitFor(snapshots => snapshots.some(s => s.title === 'Version du serveur'));
+    await assert.rejects(writeVersion(ref, REFUSED_TITLE), error => error.code === 'permission-denied');
+    await new Promise(resolve => setTimeout(resolve, 200));
+    recorder.stop();
+    assert.equal(recorder.snapshots().some(s => s.title === REFUSED_TITLE), false);
+});
+
+test('disableNetwork ne coupe pas les transactions : le harnais doit simuler la coupure lui-même', async t => {
+    const ref = tripRef();
+    await disableNetwork(ref.firestore);
+    const outcome = await Promise.race([
+        writeVersion(ref, 'Pendant la coupure').then(() => 'acceptée', error => error.code),
+        new Promise(resolve => setTimeout(() => resolve('en attente'), 4000))
+    ]);
+    t.diagnostic(`transaction après disableNetwork : ${outcome}`);
+    assert.equal(outcome, 'acceptée');
+});
+

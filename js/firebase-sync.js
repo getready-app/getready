@@ -33,18 +33,23 @@ let syncContextGeneration = 0;
 let pendingCloudSaves = new Map();
 let cloudWriteChains = new Map();
 // Dernière version du séjour que l'on sait présente sur le serveur (texte de stableJson), par séjour
-// (context.key). Mise à jour par chaque instantané du serveur et par chaque réponse positive de setDoc ;
-// oubliée dès qu'un conflit est proposé. Elle permet de reconnaître un instantané qui n'apporte rien de
-// nouveau pendant qu'une modification locale attend (C2, M11).
+// (context.key). Mise à jour par chaque instantané du serveur et par chaque enregistrement accepté ;
+// oubliée dès qu'un conflit est proposé. C'est le point de départ des modifications faites sur cet appareil : elle
+// permet de reconnaître un instantané qui n'apporte rien de nouveau (C2, M11) et de réunir deux versions (C1).
 let lastKnownServerJson = new Map();
+// Version en cours d'enregistrement, par séjour : { json, sourceJson }. L'instantané du serveur peut arriver avant la
+// réponse de la transaction : on le reconnaît comme le nôtre. sourceJson diffère de json si deux versions sont réunies.
+let cloudWritesInFlight = new Map();
 // Le séjour actif est absent du cache de cet appareil et le serveur n'a pas encore confirmé cette absence (hors
 // ligne, ou vérification en cours) : rien n'est proposé à l'envoi. Au retour de la connexion, l'écoute est relancée.
 let missingFromCache = false;
 // L'écran montre le séjour vide affiché en attendant un séjour (D2) : il n'appartient à aucun séjour et ne doit jamais
 // être pris pour les données locales d'un autre séjour.
 let placeholderOnScreen = false;
-// Refus définitifs du serveur : réessayer la même version donnerait le même refus.
-const PERMANENT_WRITE_ERRORS = new Set(['permission-denied', 'invalid-argument', 'failed-precondition', 'out-of-range', 'unauthenticated']);
+// Refus définitifs du serveur : réessayer la même version donnerait le même refus. « failed-precondition » n'en est pas un :
+// une transaction le renvoie quand trop d'écritures se croisent.
+const PERMANENT_WRITE_ERRORS = new Set(['permission-denied', 'invalid-argument', 'out-of-range', 'unauthenticated']);
+const OFFLINE_SAVE_MESSAGE = 'Hors connexion : tes modifications partiront au retour du réseau.';
 let remoteVersionChoices = new Map();
 let appDataContextKey = null;
 let appDataSyncContext = null;
@@ -252,8 +257,9 @@ function resetShareToolsForTrip(tripKey) {
     setShareStatus('cloud-members-feedback', '');
 }
 
+// state « offline » : rien à choisir ni à corriger, la modification attend le réseau. Même couleur que « pending ».
 function setSyncStatus(message, state = '') {
-    setStatus(message, state);
+    setStatus(message, state === 'offline' ? 'pending' : state);
     if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
         window.dispatchEvent(new CustomEvent('getready:sync-status', { detail: { state, message } }));
     }
@@ -698,6 +704,38 @@ function readLocalTripData(context) {
     }
 }
 
+// Empreinte courte d'un texte (cyrb53), pour reconnaître une copie sans la garder deux fois.
+function textFingerprint(text) {
+    let a = 0xdeadbeef;
+    let b = 0x41c6ce57;
+    for (let i = 0; i < text.length; i += 1) {
+        const code = text.charCodeAt(i);
+        a = Math.imul(a ^ code, 2654435761);
+        b = Math.imul(b ^ code, 1597334677);
+    }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+    b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return `${text.length}-${(4294967296 * (2097151 & b) + (a >>> 0)).toString(36)}`;
+}
+
+function syncedCopyStorageKey(context) {
+    return localTripDataStorageKey(context).replace('getready_local_trip_data_', 'getready_local_trip_synced_');
+}
+
+// L'écran montre la version du serveur et rien n'attend : on marque la copie de l'appareil. Au prochain démarrage, si elle
+// n'a pas bougé, une version en ligne plus récente s'affiche sans question (T37). Une copie modifiée depuis, ou écrite par
+// l'ancienne version du site, n'a pas la bonne empreinte : la question reste posée.
+function markLocalCopySynced(context) {
+    if (pendingCloudSaves.has(context.key) || appDataContextKey !== context.key) return;
+    try {
+        localStorage.setItem(syncedCopyStorageKey(context), textFingerprint(stableJson(window.appData)));
+    } catch { /* simple repère : sans lui, la question est posée au prochain démarrage */ }
+}
+
+function isLocalCopySynced(context, data) {
+    try { return localStorage.getItem(syncedCopyStorageKey(context)) === textFingerprint(stableJson(data)); } catch { return false; }
+}
+
 function archivePendingSave(context, saved) {
     if (!saved?.mutationId) return false;
     try {
@@ -713,6 +751,9 @@ function archivePendingSave(context, saved) {
 }
 
 function persistPendingSave(save) {
+    // Version du serveur dont part cette modification : après un rechargement, elle dit si quelqu'un d'autre a changé le
+    // séjour entre-temps (T37). Une saisie rattachée à un autre séjour n'en a pas : la question reste posée.
+    save.baseJson = save.foreignContext ? undefined : lastKnownServerJson.get(save.context.key);
     try {
         const storageKey = pendingSaveStorageKey(save.context);
         const previous = JSON.parse(localStorage.getItem(storageKey) || 'null');
@@ -720,15 +761,22 @@ function persistPendingSave(save) {
             && previous.disposition === 'remote-selected') {
             if (!archivePendingSave(save.context, previous)) return;
         }
-        localStorage.setItem(storageKey, JSON.stringify({
+        const record = {
             mutationId: save.mutationId,
             userUid: save.context.userUid,
             ownerUid: save.context.ownerUid,
             tripId: save.context.tripId,
             data: save.data,
             queuedAt: save.queuedAt,
+            refused: save.refused || undefined,
             disposition: 'pending'
-        }));
+        };
+        try {
+            localStorage.setItem(storageKey, JSON.stringify({ ...record, baseJson: save.baseJson }));
+        } catch {
+            // Plus assez de place : la modification compte plus que son point de départ.
+            localStorage.setItem(storageKey, JSON.stringify(record));
+        }
     } catch (error) {
         // app.js has already stored the working data locally. The cloud journal
         // is an additional recovery copy, so a quota error must not break edits.
@@ -757,11 +805,28 @@ function clearPendingSave(save) {
         const storageKey = pendingSaveStorageKey(save.context);
         const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
         if (saved?.mutationId === save.mutationId) {
-            localStorage.setItem(storageKey, JSON.stringify({ ...saved, disposition: 'synced' }));
+            localStorage.setItem(storageKey, JSON.stringify({ ...saved, baseJson: undefined, disposition: 'synced' }));
         }
     } catch (error) {
         console.warn('Impossible de nettoyer le brouillon cloud local :', error);
     }
+}
+
+// Remplace le contenu d'une modification en attente (versions réunies) : nouvel identifiant, pour que la fin d'un envoi
+// plus ancien ne la règle pas par erreur.
+function replacePendingSave(save, data, context = save.context) {
+    if (save.timer) clearTimeout(save.timer);
+    const replacement = {
+        ...save,
+        context,
+        mutationId: `${context.generation}-${Date.now()}-${++saveMutationSequence}`,
+        data,
+        timer: null,
+        sending: false
+    };
+    pendingCloudSaves.set(context.key, replacement);
+    persistPendingSave(replacement);
+    return replacement;
 }
 
 function markPendingSaveSuperseded(save) {
@@ -806,55 +871,109 @@ function schedulePendingSave(save) {
         save.timer = null;
         if (!isCurrentSyncContext(save.context) || !syncReady) return;
         if (pendingCloudSaves.get(save.context.key)?.mutationId !== save.mutationId) return;
+        // Pas de réseau : rien ne part, retryPendingSaveOnReconnect s'en charge au retour (T36).
+        if (window.navigator?.onLine === false) {
+            setSyncStatus(OFFLINE_SAVE_MESSAGE, 'offline');
+            return;
+        }
         setSyncStatus('Synchronisation des modifications…', 'saving');
         save.sending = true;
+        let retry = false;
         try {
             const written = await enqueueCloudWrite(save.context, save.data, () =>
                 isCurrentSyncContext(save.context)
                 && syncReady
                 && pendingCloudSaves.get(save.context.key)?.mutationId === save.mutationId
             );
-            // Seule la réponse du serveur (la promesse de setDoc) confirme l'écriture, jamais l'écho local (C2).
+            if (written?.conflict) {
+                // Quelqu'un a modifié la même chose entre-temps : rien n'est écrit, la personne choisit (C1).
+                if (isCurrentSyncContext(save.context)) showVersionConflict(save.context, written.conflict);
+                return;
+            }
+            // Seule la réponse du serveur confirme l'écriture (C2).
             // Réglé d'après son identifiant, même si l'on a changé de séjour pendant l'envoi : sinon il serait
             // repris au retour comme s'il attendait encore, d'où un faux choix (contre-relecture, constat 4).
             if (written && pendingCloudSaves.get(save.context.key)?.mutationId === save.mutationId) {
                 clearPendingSave(save);
-                if (isCurrentSyncContext(save.context)) setSyncStatus('Toutes les modifications sont synchronisées.', 'success');
+                markLocalCopySynced(save.context);
+                if (isCurrentSyncContext(save.context)) {
+                    setSyncStatus(written.merged
+                        ? 'Tes modifications et celles des autres membres sont réunies.'
+                        : 'Toutes les modifications sont synchronisées.', 'success');
+                }
             }
         } catch (error) {
             // Refus du serveur (C2). La version refusée reste en attente sur cet appareil (journal « pending »)
-            // et n'est pas renvoyée telle quelle : elle repartira avec la prochaine modification (setDoc envoie
+            // et n'est pas renvoyée telle quelle : elle repartira avec la prochaine modification (on envoie
             // tout le séjour). Sans nouvelle saisie, au prochain démarrage, le choix entre les deux versions est
             // proposé. Le refus est signalé même si une saisie plus récente attend, et même après un
             // aller-retour vers un autre séjour (nouveau contexte pour le même séjour).
             // Seul un refus définitif (droits, données invalides) bloque les nouveaux essais automatiques ;
-            // une autre erreur sera réessayée au retour de la connexion.
+            // une autre erreur est réessayée toute seule, de moins en moins souvent, et au retour de la connexion.
             const current = pendingCloudSaves.get(save.context.key);
+            const unreachable = error?.code === 'unavailable' || window.navigator?.onLine === false;
             if (PERMANENT_WRITE_ERRORS.has(error?.code)) {
                 save.refused = true;
-                if (current?.mutationId === save.mutationId) current.refused = true;
+                if (current?.mutationId === save.mutationId) {
+                    current.refused = true;
+                    persistPendingSave(current);
+                }
+            } else {
+                retry = true;
             }
             if (current && activeSyncContext?.key === save.context.key) {
-                setSyncStatus(error?.code === 'permission-denied'
-                    ? 'Tes modifications ont été refusées en ligne. Elles sont gardées sur cet appareil.'
-                    : 'La synchronisation a échoué. Tes modifications sont gardées sur cet appareil.', 'error');
+                setSyncStatus(unreachable ? OFFLINE_SAVE_MESSAGE
+                    : error?.code === 'permission-denied'
+                        ? 'Tes modifications ont été refusées en ligne. Elles sont gardées sur cet appareil.'
+                        : 'La synchronisation a échoué. Tes modifications sont gardées sur cet appareil.', unreachable ? 'offline' : 'error');
             }
-            console.error('Erreur de synchronisation Firebase :', error);
+            if (unreachable) console.warn('Séjour pas encore enregistré, serveur injoignable :', error);
+            else console.error('Erreur de synchronisation Firebase :', error);
         } finally {
             save.sending = false;
             const newerSave = pendingCloudSaves.get(save.context.key);
             if (newerSave && newerSave.mutationId !== save.mutationId && isCurrentSyncContext(newerSave.context) && syncReady) {
                 schedulePendingSave(newerSave);
+            } else if (retry && newerSave === save) {
+                save.retries = (save.retries || 0) + 1;
+                save.timer = setTimeout(() => {
+                    save.timer = null;
+                    schedulePendingSave(save);
+                }, Math.min(60000, 2500 * 2 ** save.retries));
             }
         }
     }, 350);
+}
+
+// Deux personnes ont changé la même chose : la modification de cet appareil reste affichée et attend un choix.
+// Tant que l'utilisateur n'a pas choisi, on ne prétend pas savoir quelle version fait foi.
+function showVersionConflict(context, remoteData) {
+    lastKnownServerJson.delete(context.key);
+    syncReady = false;
+    pendingCloudData = { context, data: remoteData };
+    showSyncChoice('Le séjour a été modifié ailleurs pendant que tes changements attendaient. Garder tes changements remplace la version en ligne pour tout le monde. Prendre la version en ligne écarte tes changements.', true, 'Garder mes changements');
+    setSyncStatus('Deux versions du séjour : choisis celle à garder.', 'pending');
 }
 
 // Délai avant de relancer l'écoute d'un séjour resté invérifiable hors ligne : le SDK doit d'abord rétablir sa
 // connexion, sinon la nouvelle écoute ne relirait que son cache.
 const RECHECK_AFTER_ONLINE_MS = 1500;
 
+// Modifications faites hors connexion sur un séjour que l'on a quitté depuis : elles partent aussi au retour du réseau.
+// L'enregistrement vérifie la version en ligne ; en cas de conflit, la question est posée quand on rouvre ce séjour.
+function sendDraftsOfOtherTrips() {
+    for (const save of pendingCloudSaves.values()) {
+        const { context } = save;
+        const isStillWaiting = () => activeUser?.uid === context.userUid && pendingCloudSaves.get(context.key)?.mutationId === save.mutationId;
+        if (context.key === activeSyncContext?.key || save.foreignContext || save.refused || !lastKnownServerJson.has(context.key) || !isStillWaiting()) continue;
+        enqueueCloudWrite(context, save.data, isStillWaiting, { needsOpenTrip: false }).then(written => {
+            if (written && !('conflict' in written) && isStillWaiting()) clearPendingSave(save);
+        }).catch(error => console.warn('Modification d’un autre séjour pas encore enregistrée :', error));
+    }
+}
+
 function retryPendingSaveOnReconnect() {
+    sendDraftsOfOtherTrips();
     const context = activeSyncContext;
     if (context && missingFromCache && activeUser && isCurrentSyncContext(context)) {
         const user = activeUser;
@@ -869,26 +988,57 @@ function retryPendingSaveOnReconnect() {
     if (save) schedulePendingSave(save);
 }
 
-function enqueueCloudWrite(context, data, isStillValid = () => isCurrentSyncContext(context)) {
+// Enregistre le séjour en une seule opération indivisible : lire la version du serveur, puis écrire seulement si elle n'a
+// pas changé depuis le point de départ de cet appareil. Sinon, réunir les deux versions ; si c'est impossible, ne rien
+// écrire (C1). expected : versions que la personne a vues et accepte de remplacer (texte de stableJson, ou null pour
+// « aucun document ») ; sans lui, le point de départ est lastKnownServerJson.
+// Renvoie false (envoi abandonné), { conflict: version du serveur } ou { data, json, merged }.
+function enqueueCloudWrite(context, data, isStillValid = () => isCurrentSyncContext(context), { expected = null, needsOpenTrip = true } = {}) {
     const writeKey = `${context.ownerUid}:${context.tripId}`;
     const previousWrite = cloudWriteChains.get(writeKey) || Promise.resolve();
     const write = previousWrite.catch(() => {}).then(async () => {
-        if (!isStillValid() || !isCurrentSyncContext(context)) return false;
-        // Texte de la version envoyée, figé avant l'envoi : app.js modifie l'objet affiché sur place, et cet
+        if (!isStillValid() || (needsOpenTrip && !isCurrentSyncContext(context))) return false;
+        // Version envoyée, figée avant l'envoi : app.js modifie l'objet affiché sur place, et cet
         // objet peut être celui que l'on envoie (contre-relecture, constat 3).
-        const sentJson = stableJson(data);
-        await firestoreSdk.setDoc(context.tripRef, {
-            ownerUid: context.ownerUid,
-            tripId: context.tripId,
-            tripTitle: data?.tripTitle || 'Séjour GetReady',
-            data,
-            updatedAt: firestoreSdk.serverTimestamp()
-        });
-        // Réponse positive du serveur : il a maintenant cette version. L'instantané qui la confirme (livré
-        // juste après par l'écoute) ne sera pas pris pour une nouveauté, même si une saisie plus récente
-        // attend déjà (M11). Les écritures d'un même séjour partent une par une.
-        lastKnownServerJson.set(context.key, sentJson);
-        return true;
+        const sentData = JSON.parse(JSON.stringify(data));
+        const sentJson = stableJson(sentData);
+        const baseJson = lastKnownServerJson.get(context.key);
+        const choiceAtStart = remoteVersionChoices.get(context.key)?.token;
+        let outcome;
+        try {
+            // Le SDK peut rejouer cette fonction si une autre écriture passe entre la lecture et l'écriture.
+            outcome = await firestoreSdk.runTransaction(db, async transaction => {
+                cloudWritesInFlight.delete(context.key);
+                const snapshot = await transaction.get(context.tripRef);
+                // La personne a choisi l'autre version pendant la lecture : la sienne ne doit plus partir.
+                if (remoteVersionChoices.get(context.key)?.token !== choiceAtStart) return false;
+                const serverData = snapshot.exists() ? snapshot.data()?.data ?? null : null;
+                const serverJson = serverData ? stableJson(serverData) : null;
+                let result = sentData;
+                const isExpected = expected ? expected.includes(serverJson) : serverJson === (baseJson ?? null);
+                if (serverJson !== sentJson && !isExpected) {
+                    result = !expected && baseJson && serverData ? mergeTripVersions(JSON.parse(baseJson), sentData, serverData) : null;
+                    if (!result) return { conflict: serverData };
+                }
+                const json = stableJson(result);
+                // Déjà enregistré (réponse perdue en route, ou quelqu'un a fait le même changement) : rien à écrire.
+                if (json !== serverJson) {
+                    cloudWritesInFlight.set(context.key, { json, sourceJson: sentJson });
+                    transaction.set(context.tripRef, {
+                        ownerUid: context.ownerUid,
+                        tripId: context.tripId,
+                        tripTitle: result?.tripTitle || 'Séjour GetReady',
+                        data: result,
+                        updatedAt: firestoreSdk.serverTimestamp()
+                    });
+                }
+                return { data: result, json, merged: json !== sentJson };
+            });
+        } finally {
+            cloudWritesInFlight.delete(context.key);
+        }
+        if (outcome && outcome.conflict === undefined) adoptWrittenVersion(context, outcome, sentJson);
+        return outcome;
     });
     cloudWriteChains.set(writeKey, write);
     write.then(() => {
@@ -897,6 +1047,138 @@ function enqueueCloudWrite(context, data, isStillValid = () => isCurrentSyncCont
         if (cloudWriteChains.get(writeKey) === write) cloudWriteChains.delete(writeKey);
     });
     return write;
+}
+
+// Le serveur a maintenant cette version : elle devient le point de départ. L'instantané qui la confirme ne sera pas pris
+// pour une nouveauté, même si une saisie plus récente attend déjà (M11). Si elle réunit deux versions, l'écran et la
+// saisie plus récente reçoivent aussi les changements des autres.
+function adoptWrittenVersion(context, outcome, sentJson) {
+    lastKnownServerJson.set(context.key, outcome.json);
+    const queued = pendingCloudSaves.get(context.key);
+    const hasNewerEdit = !!queued && stableJson(queued.data) !== sentJson;
+    if (!outcome.merged) {
+        if (hasNewerEdit) persistPendingSave(queued);
+        return;
+    }
+    let shown = outcome.data;
+    if (hasNewerEdit) {
+        const merged = queued.foreignContext ? null : mergeTripVersions(JSON.parse(sentJson), queued.data, outcome.data);
+        if (!merged) {
+            // La saisie plus récente touche la même chose que les autres : son point de départ reste la version envoyée,
+            // et son envoi proposera le choix.
+            lastKnownServerJson.set(context.key, sentJson);
+            return;
+        }
+        shown = merged;
+        if (stableJson(merged) === outcome.json) clearPendingSave(queued);
+        else replacePendingSave(queued, merged);
+    }
+    const copy = JSON.parse(JSON.stringify(shown));
+    if (activeSyncContext?.key === context.key && appDataContextKey === context.key) applyRemoteData(copy, activeSyncContext);
+    else {
+        try { localStorage.setItem(localTripDataStorageKey(context), JSON.stringify(copy)); } catch { /* relue en ligne au retour */ }
+    }
+}
+
+// ---------- Réunir deux versions d'un séjour (C1) ----------
+// base : version dont les deux sont parties. Ce qu'une seule personne a changé est gardé. Si les deux ont changé la même
+// chose, ou si le résultat n'aurait pas de sens, la fonction renvoie null et la personne choisit : on ne devine jamais.
+const MERGE_CONFLICT = {};
+const TRIP_LISTS = ['vols', 'checklist', 'budget', 'infos', 'transports', 'billets'];
+const itemKey = item => (item && typeof item === 'object' && item.id !== undefined && item.id !== null ? String(item.id) : undefined);
+const textKey = item => (typeof item === 'string' ? item : undefined);
+const sameValue = (a, b) => stableJson(a) === stableJson(b);
+
+// Une valeur, ou un élément entier de liste (une dépense, un vol) : jamais un mélange de champs. undefined : absent.
+function mergeValue(base, mine, theirs) {
+    if (sameValue(mine, theirs) || sameValue(theirs, base)) return mine;
+    if (sameValue(mine, base)) return theirs;
+    throw MERGE_CONFLICT;
+}
+
+function mergeList(base, mine, theirs, keyOf, mergeItem = mergeValue) {
+    const maps = [base, mine, theirs].map(list => {
+        if (list !== undefined && !Array.isArray(list)) return null;
+        const map = new Map((list || []).map(item => [keyOf(item), item]));
+        return map.has(undefined) || map.size !== (list || []).length ? null : map;
+    });
+    // Éléments sans identifiant, ou en double : la liste entière compte pour une seule valeur.
+    if (maps.some(map => !map) || (mine === undefined) !== (theirs === undefined)) return mergeValue(base, mine, theirs);
+    if (mine === undefined) return undefined;
+    const [baseMap, mineMap, theirsMap] = maps;
+    const keepsOrder = map => sameValue([...map.keys()].filter(key => baseMap.has(key)), [...baseMap.keys()].filter(key => map.has(key)));
+    const theirsKeepsOrder = keepsOrder(theirsMap);
+    if (!theirsKeepsOrder && !keepsOrder(mineMap) && !sameValue([...mineMap.keys()], [...theirsMap.keys()])) throw MERGE_CONFLICT;
+    const order = [...(theirsKeepsOrder ? mineMap : theirsMap).keys()];
+    const others = [...(theirsKeepsOrder ? theirsMap : mineMap).keys()];
+    others.forEach((key, index) => {
+        if (order.includes(key)) return;
+        let place = 0;
+        for (let i = index - 1; i >= 0 && !place; i -= 1) place = order.indexOf(others[i]) + 1;
+        order.splice(place, 0, key);
+    });
+    return order.map(key => mergeItem(baseMap.get(key), mineMap.get(key), theirsMap.get(key))).filter(item => item !== undefined);
+}
+
+// Une étape : ses activités une par une, ses jours un par un, le reste (ville, dates, hébergement) d'un seul bloc.
+function mergeStage(base, mine, theirs) {
+    if (!base || !mine || !theirs) return mergeValue(base, mine, theirs);
+    const rest = ({ activites, jours, ...others }) => others;
+    const merged = { ...mergeValue(rest(base), rest(mine), rest(theirs)) };
+    const jours = mergeList(base.jours, mine.jours, theirs.jours, textKey);
+    const activites = mergeList(base.activites, mine.activites, theirs.activites, itemKey);
+    if (jours !== undefined) merged.jours = jours;
+    if (activites !== undefined) merged.activites = activites;
+    // Une activité ajoutée sur une journée que l'autre a supprimée ou déplacée disparaîtrait de l'écran.
+    const lost = (activites || []).some(activity => !(jours || []).includes(activity.date)
+        && [mine, theirs].some(stage => (stage.activites || []).some(item => itemKey(item) === itemKey(activity)) && (stage.jours || []).includes(activity.date)));
+    if (lost) throw MERGE_CONFLICT;
+    return merged;
+}
+
+function mergeObject(base, mine, theirs, mergeEntry) {
+    const isPlain = value => value && typeof value === 'object' && !Array.isArray(value);
+    if (![base, mine, theirs].every(isPlain)) return mergeValue(base, mine, theirs);
+    const merged = {};
+    for (const key of new Set([...Object.keys(theirs), ...Object.keys(mine)])) {
+        const value = mergeEntry(base[key], mine[key], theirs[key], key);
+        if (value !== undefined) merged[key] = value;
+    }
+    return merged;
+}
+
+function mergeTripVersions(base, mine, theirs) {
+    try {
+        // Départ et retour vont ensemble : le départ de l'un avec le retour de l'autre donnerait un séjour à l'envers.
+        const dates = trip => [trip.tripStart ?? null, trip.tripEnd ?? null];
+        mergeValue(dates(base), dates(mine), dates(theirs));
+        const merged = mergeObject(base, mine, theirs, (before, ours, others, key) => {
+            if (key === 'programme') return mergeList(before, ours, others, itemKey, mergeStage);
+            if (key === 'budgetPeople') return mergeList(before, ours, others, textKey);
+            if (TRIP_LISTS.includes(key)) return mergeList(before, ours, others, itemKey);
+            if (key === 'checklistsJour') return mergeObject(before, ours, others, (a, b, c) => mergeList(a, b, c, itemKey));
+            if (key === 'preferences') return mergeObject(before, ours, others, mergeValue);
+            return mergeValue(before, ours, others);
+        });
+        // Liste de préparatifs d'une étape que l'autre a supprimée : elle ne s'afficherait plus nulle part.
+        const stages = new Set((merged.programme || []).map(itemKey));
+        for (const [stage, items] of Object.entries(merged.checklistsJour || {})) {
+            const hadStage = [mine, theirs].some(trip => (trip.programme || []).some(item => itemKey(item) === stage));
+            if (items?.length && hadStage && !stages.has(stage)) return null;
+        }
+        // Dépense ajoutée ou changée pour une personne que l'autre a retirée du budget : les remboursements seraient faux.
+        for (const side of [mine, theirs]) {
+            for (const name of (base.budgetPeople || []).filter(person => !(side.budgetPeople || []).includes(person))) {
+                const unknown = (merged.budget || []).some(expense => JSON.stringify(expense).includes(JSON.stringify(name))
+                    && !(side.budget || []).some(item => sameValue(item, expense)));
+                if (unknown) return null;
+            }
+        }
+        return merged;
+    } catch (error) {
+        if (error === MERGE_CONFLICT) return null;
+        throw error;
+    }
 }
 
 // Texte JSON aux clés triées, pour comparer deux versions du séjour. Firestore ne renvoie pas les clés dans
@@ -924,8 +1206,10 @@ function persistRemoteChoice(choice) {
     setSyncStatus('Version en ligne chargée. Confirmation en cours…', 'saving');
     void enqueueCloudWrite(choice.context, choice.data, () =>
         isCurrentSyncContext(choice.context)
-        && remoteVersionChoices.get(choice.context.key)?.token === choice.token
-    ).then(written => {
+        && remoteVersionChoices.get(choice.context.key)?.token === choice.token,
+    // Seule la version écartée peut être remplacée. Si quelqu'un a encore modifié le séjour, sa version reste : l'écoute
+    // l'affichera.
+    { expected: [choice.dataJson, choice.discardedLocalJson].filter(Boolean) }).then(written => {
         if (remoteVersionChoices.get(choice.context.key)?.token !== choice.token || !isCurrentSyncContext(choice.context)) return;
         choice.writePending = false;
         if (!written) return;
@@ -1237,6 +1521,11 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
         // l'ancien contexte se termine sur l'ancien objet (sending: false).
         const resumedSave = { ...savedDraft, context, timer: null, sending: false };
         pendingCloudSaves.set(context.key, resumedSave);
+        // Point de départ gardé avec la modification : sans lui, tout rechargement donnait un faux « Deux versions » (T37).
+        // Modification refusée par le serveur avant le rechargement : le choix est proposé, sinon elle resterait bloquée.
+        if (!lastKnownServerJson.has(context.key) && !resumedSave.refused && typeof resumedSave.baseJson === 'string' && !resumedSave.foreignContext) {
+            lastKnownServerJson.set(context.key, resumedSave.baseJson);
+        }
         // Réafficher le brouillon dès que l'écran ne le montre pas, par exemple après un passage par un
         // séjour encore vide : sinon la saisie suivante partirait des données affichées par erreur.
         if (appDataContextKey !== context.key || stableJson(window.appData) !== stableJson(resumedSave.data)) {
@@ -1246,8 +1535,10 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
     } else {
         const localTripData = readLocalTripData(context);
         if (localTripData) {
+            const isSynced = isLocalCopySynced(context, localTripData);
             applyRemoteData(localTripData, context);
             restoredFromCache = true;
+            if (isSynced && !lastKnownServerJson.has(context.key)) lastKnownServerJson.set(context.key, stableJson(window.appData));
         } else if (appDataContextKey === null && !placeholderOnScreen && !localStorage.getItem('getready_local_data_context')) {
             // On the first authenticated session, existing local data is the
             // user's candidate for this trip. Later trip changes are never treated
@@ -1272,8 +1563,8 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
         if (!isCurrentSyncContext(context)) return;
         snapshotCount += 1;
         // Écho local d'une de nos écritures que le serveur n'a pas encore confirmée (hasPendingWrites) :
-        // ce n'est ni une confirmation ni une nouveauté venue du serveur. Seule la réponse de setDoc
-        // confirme une écriture ; un refus est suivi d'un instantané du serveur (C2).
+        // ce n'est ni une confirmation ni une nouveauté venue du serveur. Seule la réponse du serveur
+        // confirme une écriture (C2). Les séjours s'enregistrent par transaction, sans écho ; les créations en ont un.
         if (snapshot.metadata?.hasPendingWrites) {
             if (firstSnapshot) setSyncStatus('Synchronisation des modifications…', 'saving');
             return;
@@ -1332,7 +1623,11 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
         // Comparaisons sur le texte aux clés triées : Firestore renvoie les clés dans son propre ordre.
         const remoteJson = stableJson(remoteData);
         const localJson = stableJson(window.appData);
-        const knownServerJson = lastKnownServerJson.get(context.key);
+        const inFlight = cloudWritesInFlight.get(context.key);
+        const isOwnWrite = inFlight?.json === remoteJson;
+        // Notre propre enregistrement, vu avant sa réponse : adoptWrittenVersion s'occupe de la suite.
+        if (isOwnWrite && !firstSnapshot) return;
+        const knownServerJson = isOwnWrite ? inFlight.sourceJson : lastKnownServerJson.get(context.key);
         lastKnownServerJson.set(context.key, remoteJson);
         // Toujours relire pendingCloudSaves, la seule liste à jour : le brouillon repris au démarrage y est
         // déjà, et il en sort dès qu'il est réglé (M11).
@@ -1404,22 +1699,30 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             && knownServerJson !== undefined && localJson === knownServerJson) {
             // Rien n'attend sur cet appareil, et l'écran montre exactement la dernière version connue du serveur :
             // celle reçue est simplement plus récente (par exemple modifiée entre-temps par un autre membre). Elle
-            // s'applique sans question (D3). Après un rechargement, la version connue est perdue (elle n'est gardée
-            // qu'en mémoire) et le choix reste proposé, par prudence : une copie locale écrite par l'ancienne
+            // s'applique sans question (D3), aussi après un rechargement si la copie porte la bonne empreinte
+            // (markLocalCopySynced). Sinon le choix reste proposé, par prudence : une copie locale écrite par l'ancienne
             // version du site peut contenir une saisie jamais envoyée (C2).
             applyRemoteData(remoteData, context);
             syncReady = true;
             clearSyncChoice();
             setSyncStatus('Séjour mis à jour avec la version en ligne.', 'success');
         } else if (currentLocalSave && remoteJson !== localJson) {
-            // Preserve the local draft and stop its timer until the user chooses
-            // which version to keep. This is a guard, not an automatic merge.
-            // Tant que l'utilisateur n'a pas choisi, on ne prétend pas savoir quelle version fait foi.
-            lastKnownServerJson.delete(context.key);
-            syncReady = false;
-            pendingCloudData = { context, data: remoteData };
-            showSyncChoice('Le séjour a été modifié ailleurs pendant que tes changements attendaient. Garder tes changements remplace la version en ligne pour tout le monde. Prendre la version en ligne écarte tes changements.', true, 'Garder mes changements');
-            setSyncStatus('Deux versions du séjour : choisis celle à garder.', 'pending');
+            // Changements des deux côtés : réunis s'ils ne touchent pas la même chose, sinon la personne choisit (C1).
+            const merged = knownServerJson !== undefined && !currentLocalSave.foreignContext && !currentLocalSave.refused
+                ? mergeTripVersions(JSON.parse(knownServerJson), currentLocalSave.data, remoteData)
+                : null;
+            if (merged) {
+                const isAlreadyOnline = stableJson(merged) === remoteJson;
+                if (isAlreadyOnline) clearPendingSave(currentLocalSave);
+                else replacePendingSave(currentLocalSave, merged, context);
+                applyRemoteData(JSON.parse(JSON.stringify(merged)), context);
+                syncReady = true;
+                pendingCloudData = null;
+                clearSyncChoice();
+                setSyncStatus(isAlreadyOnline ? 'Séjour à jour.' : 'Synchronisation des modifications…', isAlreadyOnline ? 'success' : 'saving');
+            } else {
+                showVersionConflict(context, remoteData);
+            }
         } else if (syncReady && remoteJson !== localJson) {
             applyRemoteData(remoteData, context);
             setSyncStatus('Séjour synchronisé · les changements des autres membres sont à jour.', 'success');
@@ -1450,6 +1753,7 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
         if (syncReady && !forcedCloudLoad && latestLocalSave) {
             schedulePendingSave(latestLocalSave);
         }
+        if (syncReady) markLocalCopySynced(context);
         firstSnapshot = false;
     };
 
@@ -1462,7 +1766,7 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             // Serveur injoignable : on attend le retour de la connexion (retryPendingSaveOnReconnect).
             if (appDataContextKey === null) setTripScreenState('offline');
             showSyncChoice('Hors connexion : impossible de vérifier ce séjour en ligne. Tes données restent sur cet appareil.', false);
-            setSyncStatus('Hors connexion · séjour affiché depuis cet appareil.', 'pending');
+            setSyncStatus('Hors connexion · séjour affiché depuis cet appareil.', 'offline');
             console.warn('Vérification du séjour auprès de Firebase impossible :', error);
             return;
         }
@@ -1624,9 +1928,16 @@ async function uploadLocalData() {
     try {
         const data = JSON.parse(JSON.stringify(window.appData));
         sentJson = stableJson(data);
-        const written = await enqueueCloudWrite(context, data, () => isCurrentSyncContext(context));
+        // On ne remplace que la version que la personne a vue (ou l'absence de séjour en ligne).
+        const expected = remoteAtClick ? [stableJson(remoteAtClick.data), null] : [null, lastKnownServerJson.get(context.key)];
+        const written = await enqueueCloudWrite(context, data, () => isCurrentSyncContext(context), { expected });
         if (!written) return;
         if (!isCurrentSyncContext(context)) return;
+        if (written.conflict) {
+            showVersionConflict(context, written.conflict);
+            setSyncStatus('Une nouvelle version est arrivée pendant ta réponse : regarde-la avant de choisir.', 'pending');
+            return;
+        }
         // Une autre version est arrivée pendant l'envoi (vrai conflit affiché par l'écoute) : on ne la masque
         // pas, le choix reste proposé et rien n'est réglé.
         if (pendingCloudData && stableJson(pendingCloudData.data) !== sentJson
@@ -1644,6 +1955,7 @@ async function uploadLocalData() {
         setTripScreenState(null);
         const queued = pendingCloudSaves.get(context.key);
         if (queued && stableJson(queued.data) === sentJson) clearPendingSave(queued);
+        markLocalCopySynced(context);
         clearSyncChoice();
         const shareTools = document.getElementById('cloud-share-tools');
         if (shareTools) shareTools.hidden = context.userUid !== context.ownerUid;
@@ -1718,6 +2030,7 @@ function loadRemoteData() {
         ? 'Version en ligne chargée. Confirmation en cours…'
         : 'Version en ligne chargée sur cet appareil.', choice.needsPersistence ? 'pending' : 'success');
     if (choice.needsPersistence) persistRemoteChoice(choice);
+    else markLocalCopySynced(context);
 }
 
 async function createInvite() {
@@ -1852,6 +2165,10 @@ async function initializeFirebase() {
 }
 
 window.addEventListener('online', retryPendingSaveOnReconnect);
+// Coupure pendant qu'une modification attend : on le dit tout de suite, au lieu d'un « Enregistrement… » sans fin (T36).
+window.addEventListener('offline', () => {
+    if (activeSyncContext && syncReady && pendingCloudSaves.has(activeSyncContext.key)) setSyncStatus(OFFLINE_SAVE_MESSAGE, 'offline');
+});
 
 if (isDemoPreviewUrl(window.location.href)) {
     // The demo uses isolated local data and never needs an account or Firebase.

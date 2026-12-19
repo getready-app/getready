@@ -2253,6 +2253,7 @@ function renderDashboardTrips({ trips = [], selected = null, complete = true, si
 
 // Le texte est celui du statut de Réglages : une phrase par situation (T100).
 function renderDashboardSyncNotice(state, message = '') {
+    if (state === 'offline') state = 'pending';
     dashboardSyncState = ['loading', 'saving', 'pending', 'error'].includes(state) ? state : 'ready';
     const note = document.getElementById('dashboard-sync-note');
     if (!note || DEMO_PREVIEW) return;

@@ -8,7 +8,9 @@
 //      seulement si les données ont changé (l'heure du serveur remplace null) ;
 //    - refusée (refus forcé) : la promesse est rejetée (permission-denied), puis un instantané revient à la version
 //      du serveur, sans erreur d'écoute.
-// Hors connexion : les écritures attendent (écho local seulement) et partent au retour du réseau ; les lectures
+// Transaction (runTransaction) : lecture puis écriture sur le « serveur », sans écho local ; rejouée si le document lu a
+// changé entre-temps ; « unavailable » hors connexion.
+// Hors connexion : les autres écritures attendent (écho local seulement) et partent au retour du réseau ; les lectures
 // viennent du cache de l'onglet (metadata.fromCache = true) ou échouent avec « unavailable ».
 // Un autre onglet qui modifie la base est vu ici grâce à l'événement « storage » du navigateur.
 //
@@ -365,6 +367,52 @@ class MoteurFirestore {
         }, this.magasin.latenceActuelle);
     }
 
+    // Lecture puis écriture en une opération, comme runTransaction : rien n'est mis en attente ni montré avant la réponse.
+    async transaction(action) {
+        const surLeServeur = async () => {
+            await attendre(this.magasin.latenceActuelle);
+            if (this.magasin.horsLigne) throw erreurFirestore('unavailable');
+        };
+        for (let essai = 1; essai <= 5; essai += 1) {
+            const lus = new Map();
+            const operations = [];
+            const transaction = {
+                get: async ref => {
+                    verifierDocument(ref, 'Transaction.get');
+                    if (operations.length) throw erreurFirestore('invalid-argument', 'Firestore transactions require all reads to be executed before all writes.');
+                    await surLeServeur();
+                    const refus = this.magasin.refusPour(ref.path, 'runTransaction', 'lecture');
+                    if (refus) throw erreurFirestore(refus.code);
+                    lus.set(ref.path, this.magasin.documentServeur(ref.path));
+                    return new DocumentSnapshot(ref, lus.get(ref.path), new SnapshotMetadata(false, false));
+                },
+                set(ref, donnees, options) {
+                    verifierDocument(ref, 'Transaction.set');
+                    operations.push({ chemin: ref.path, type: 'set', donnees: encoderDocument(donnees, 'Transaction.set'), fusion: options?.merge === true });
+                    return transaction;
+                }
+            };
+            const resultat = await action(transaction);
+            if (!operations.length) return resultat;
+            await surLeServeur();
+            if ([...lus].some(([chemin, texte]) => this.magasin.documentServeur(chemin) !== texte)) continue;
+            // Même nom que l'écriture simple : les recettes de refuser() du mode d'emploi restent valables.
+            const refus = operations.map(operation => this.magasin.refusPour(operation.chemin, 'setDoc', 'ecriture')).find(Boolean);
+            if (refus) throw erreurFirestore(refus.code);
+            const heureDuServeur = encoder(Timestamp.now());
+            this.magasin.modifierBase(base => {
+                for (const operation of operations) {
+                    const avant = base.documents[operation.chemin] === undefined ? null : JSON.stringify(base.documents[operation.chemin]);
+                    base.documents[operation.chemin] = JSON.parse(appliquer(avant, operation, heureDuServeur));
+                }
+            });
+            for (const operation of operations) this.cache.set(operation.chemin, this.magasin.documentServeur(operation.chemin));
+            plusTard(() => this.rafraichir(operations));
+            return resultat;
+        }
+        throw erreurFirestore('failed-precondition', 'Trop d’écritures se croisent.');
+    }
+
     // --- Écoutes (onSnapshot) ---
 
     ecouter(cible, options, observateur) {
@@ -557,6 +605,10 @@ export function setDoc(ref, donnees, options) {
 export function deleteDoc(ref) {
     verifierDocument(ref, 'deleteDoc');
     return moteurDe(ref).ecrire('deleteDoc', [{ chemin: ref.path, type: 'delete' }]);
+}
+
+export function runTransaction(firestore, action) {
+    return moteurDe(firestore).transaction(action);
 }
 
 // Lot d'écritures : tout est enregistré, ou rien.

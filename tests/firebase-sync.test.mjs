@@ -16,6 +16,7 @@ globalThis.__syncTestHooks = {
     async handleUserState(user) { return handleUserState(user); },
     async changeActiveTrip(ownerUid, tripId = 'legacy') { return changeActiveTrip({ target: { value: tripId === 'legacy' ? ownerUid : JSON.stringify([ownerUid, tripId]) } }); },
     loadRemoteData() { return loadRemoteData(); },
+    mergeTripVersions(base, mine, theirs) { return mergeTripVersions(base, mine, theirs); },
     async uploadLocalData() { return uploadLocalData(); },
     async loadMembers() { return loadTripMembers(); },
     async createTrip() { return createPersonalTrip(); },
@@ -116,6 +117,34 @@ globalThis.__syncTestHooks = {
             const gate = this.writeGate;
             if (gate) await gate;
             cloudDocuments.set(ref.path, structuredClone(data));
+        },
+        // Comme le vrai SDK (tests/emulator/firestore-sdk-echo.test.mjs) : lecture sur le serveur, écriture, pas d'écho local ;
+        // rejouée si le document a changé entre la lecture et l'écriture. L'écriture est notée dès qu'elle part.
+        async runTransaction(_db, action) {
+            for (;;) {
+                if (firestoreSdk.serverUnreachable) throw Object.assign(new Error('offline'), { code: 'unavailable' });
+                const reads = new Map();
+                const operations = [];
+                const result = await action({
+                    async get(ref) {
+                        const saved = cloudDocuments.get(ref.path);
+                        reads.set(ref.path, JSON.stringify(saved));
+                        const copy = saved && structuredClone(saved);
+                        return { exists: () => !!copy, data: () => copy };
+                    },
+                    set(ref, data) { operations.push({ ref, data: structuredClone(data) }); }
+                });
+                if (!operations.length) return result;
+                writes.push(...operations);
+                const gate = firestoreSdk.writeGate;
+                if (gate) await gate;
+                if ([...reads].some(([path, text]) => JSON.stringify(cloudDocuments.get(path)) !== text)) {
+                    operations.forEach(operation => writes.splice(writes.indexOf(operation), 1));
+                    continue;
+                }
+                operations.forEach(operation => cloudDocuments.set(operation.ref.path, structuredClone(operation.data)));
+                return result;
+            }
         },
         serverTimestamp() { return 'server-time'; },
         collectionGroup() { return { path: '__collectionGroup__:members' }; },
@@ -475,10 +504,31 @@ test('A bis — le choix distant est réécrit après une sauvegarde locale déj
     await new Promise(resolve => setImmediate(resolve));
     await new Promise(resolve => setImmediate(resolve));
 
+    // Depuis C1, l'enregistrement relit le serveur : la version écartée n'est même plus écrite.
     assert.equal(h.window.appData.tripTitle, 'Version distante choisie');
-    assert.equal(h.__writes.length, 2);
-    assert.equal(h.__writes[0].data.data.tripTitle, 'Écriture locale déjà partie');
-    assert.equal(h.__writes[1].data.data.tripTitle, 'Version distante choisie');
+    assert.equal(h.__writes.length, 0);
+    assert.equal(h.__syncTestHooks.getCloudData('user-a').data.tripTitle, 'Version distante choisie');
+});
+
+test('A bis — version écartée déjà enregistrée au moment du choix : le choix est réécrit par-dessus', async () => {
+    const h = await makeHarness();
+    await connectAndReady(h, { uid: 'user-a', email: 'a@example.test' });
+    const server = deferred();
+    h.__syncTestHooks.setWriteGate(server.promise);
+    const localEdit = { tripTitle: 'Écriture locale déjà partie' };
+    h.window.appData = localEdit;
+    const localWrite = h.__syncTestHooks.runTimer(saveAndGetTimer(h, localEdit));
+    await flushMicrotasks();
+    // La version d'un autre membre a été vue, mais l'écriture de cet appareil est passée juste après elle.
+    h.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Version distante choisie' }, true, false);
+    h.__syncTestHooks.loadRemoteData();
+    h.__syncTestHooks.setWriteGate(null);
+    server.resolve();
+    await localWrite;
+    await flushMicrotasks();
+    await flushMicrotasks();
+    assert.equal(h.window.appData.tripTitle, 'Version distante choisie');
+    assert.deepEqual(h.__writes.map(write => write.data.data.tripTitle), ['Écriture locale déjà partie', 'Version distante choisie']);
     assert.equal(h.__syncTestHooks.getCloudData('user-a').data.tripTitle, 'Version distante choisie');
 });
 
@@ -1520,7 +1570,7 @@ test('M11 — une saisie sur l’écran vide pendant le chargement d’un autre 
 
 // Le contenu ne dit pas qui a écrit : un autre membre qui revient exactement à une version que cet appareil a
 // envoyée plus tôt fait un vrai changement. Il doit être proposé, et la saisie suivante ne doit pas l’écraser.
-test('M11 — un autre membre décoche ce que l’on vient de cocher : son changement est proposé, rien n’est écrasé', async () => {
+test('C1 — un autre membre décoche ce que l’on vient de cocher : son changement et la saisie suivante sont réunis', async () => {
     const h = await makeHarness();
     const item = (id, checked) => ({ id, categorie: 'Documents', texte: `Objet ${id}`, checked });
     const initial = { tripTitle: 'Séjour', checklist: [item(1, false), item(2, false), item(3, false)] };
@@ -1558,14 +1608,14 @@ test('M11 — un autre membre décoche ce que l’on vient de cocher : son chang
 
     // Un autre membre, qui voit l’objet 2 coché, le décoche : le séjour redevient exactement la version « objet 1 coché ».
     h.__syncTestHooks.emitSnapshot('user-a', structuredClone(checkedOne), true, true, 'legacy', FROM_SERVER);
-    assert.deepEqual(h.__syncTestHooks.getState().pendingCloudData?.data, checkedOne, 'le changement de l’autre membre est proposé comme conflit');
-    assert.deepEqual(h.window.appData, checkedThree, 'la saisie de l’utilisateur reste affichée');
+    const both = { tripTitle: 'Séjour', checklist: [item(1, true), item(2, false), item(3, true)] };
+    assert.equal(h.__syncTestHooks.getState().pendingCloudData, null, 'deux objets différents : aucune question');
+    assert.deepEqual(JSON.parse(JSON.stringify(h.window.appData)), both, 'objet 2 décoché par l’autre, objet 3 coché ici');
     await drainTimers(h);
-    assert.equal(tripWrites(h).length, 2, 'la saisie suivante n’écrase pas le changement de l’autre membre');
-    assert.deepEqual(h.__syncTestHooks.getCloudData('user-a').data, checkedOne);
+    assert.deepEqual(h.__syncTestHooks.getCloudData('user-a').data, both);
 });
 
-test('M11 — après « Prendre la version en ligne », l’« Annuler » d’un autre membre est proposé et n’est pas écrasé', async () => {
+test('C1 — l’« Annuler » d’un autre membre sur les dates est respecté, et le titre retouché ici est gardé', async () => {
     const h = await makeHarness();
     const base = { tripTitle: 'Lisbonne', tripStart: '2027-05-01', tripEnd: '2027-05-05' };
     h.window.appData = { ...base };
@@ -1585,22 +1635,19 @@ test('M11 — après « Prendre la version en ligne », l’« Annuler » d’un
     h.__syncTestHooks.emitSnapshot('user-a', firstInput, true, true, 'legacy', FROM_SERVER);
     assert.equal(h.__syncTestHooks.getState().pendingCloudData, null, 'sa propre confirmation ne crée pas de conflit');
 
-    // Un autre membre décale les dates : vrai conflit ; l’utilisateur garde la version du cloud.
+    // Un autre membre décale les dates pendant que le titre attend ici : les deux changements sont réunis.
     const fromOtherMember = { ...firstInput, tripStart: '2027-05-02', tripEnd: '2027-05-06' };
     h.__syncTestHooks.emitSnapshot('user-a', fromOtherMember, true, true, 'legacy', FROM_SERVER);
-    assert.deepEqual(h.__syncTestHooks.getState().pendingCloudData?.data, fromOtherMember, 'le conflit avec l’autre membre est proposé');
-    h.__syncTestHooks.loadRemoteData();
-    assert.deepEqual(h.window.appData, fromOtherMember, 'la version du cloud est chargée');
+    assert.equal(h.__syncTestHooks.getState().pendingCloudData, null);
+    assert.deepEqual(JSON.parse(JSON.stringify(h.window.appData)), { ...fromOtherMember, tripTitle: 'Lisbonne en mai, avec Éléa' });
+    await drainTimers(h);
 
     // L’utilisateur retouche le titre (envoi prévu dans 350 ms)… pendant que l’autre membre clique « Annuler » : le
     // séjour redevient exactement la saisie 1, une version que cet appareil a envoyée plus tôt.
-    const retouchTimer = editLikeApp(h, { ...fromOtherMember, tripTitle: 'Lisbonne en mai (retouché)' });
-    h.__syncTestHooks.emitSnapshot('user-a', firstInput, true, true, 'legacy', FROM_SERVER);
-    assert.deepEqual(h.__syncTestHooks.getState().pendingCloudData?.data, firstInput, 'l’« Annuler » de l’autre membre est proposé comme conflit');
-
-    await h.__syncTestHooks.runTimer(retouchTimer);
-    await flushMicrotasks();
-    assert.deepEqual(h.__syncTestHooks.getCloudData('user-a').data, firstInput, 'l’« Annuler » de l’autre membre n’est pas écrasé');
+    editLikeApp(h, { ...h.window.appData, tripTitle: 'Lisbonne en mai (retouché)' });
+    h.__syncTestHooks.emitSnapshot('user-a', { ...base, tripTitle: 'Lisbonne en mai, avec Éléa' }, true, true, 'legacy', FROM_SERVER);
+    await drainTimers(h);
+    assert.deepEqual(h.__syncTestHooks.getCloudData('user-a').data, { ...base, tripTitle: 'Lisbonne en mai (retouché)' }, 'dates d’origine et nouveau titre');
 });
 
 test('M11 — mêmes données, clés dans un autre ordre : aucune question au rechargement, aucun faux conflit pendant une saisie rapide', async () => {
@@ -1815,7 +1862,7 @@ test('« Enregistrer ce séjour en ligne » — choix affiché : une saisie fait
     }
 });
 
-test('« Enregistrer ce séjour en ligne » — la version d’un autre membre reçue pendant la lecture de la fiche owner reste proposée', async () => {
+test('« Enregistrer ce séjour en ligne » — la version d’un autre membre reçue pendant la lecture de la fiche owner est réunie avec la saisie', async () => {
     const h = await makeHarness({ cloudDocuments: new Map([[OWNER_RECORD_PATH, { uid: 'user-a', ownerUid: 'user-a', role: 'owner' }]]) });
     refuseOwnerRecordRewrite(h);
     h.window.appData = { tripTitle: 'Version enregistrée' };
@@ -1844,11 +1891,10 @@ test('« Enregistrer ce séjour en ligne » — la version d’un autre membre r
     await upload;
     await drainTimers(h);
 
-    assert.deepEqual(h.__syncTestHooks.getState().pendingCloudData?.data, fromOtherMember, 'la version de l’autre membre reste proposée');
-    assert.deepEqual(h.window.appData, typed, 'la saisie reste affichée');
-    assert.equal(pendingJournal(h).disposition, 'pending', 'la saisie reste à synchroniser');
-    assert.deepEqual(tripWrites(h), [draft], 'rien n’écrase la version de l’autre membre');
-    assert.equal(syncStates(h).at(-1), 'pending', 'le choix entre les deux versions reste affiché');
+    const both = { ...fromOtherMember, checklist: typed.checklist };
+    assert.deepEqual(JSON.parse(JSON.stringify(h.window.appData)), both);
+    assert.deepEqual(h.__syncTestHooks.getCloudData('user-a').data, both, 'rien n’est écrasé');
+    assert.equal(h.__syncTestHooks.getState().pendingCloudData, null);
 });
 
 test('« Enregistrer ce séjour en ligne » — après un refus et un rechargement, le nouveau refus reste affiché', async () => {
@@ -2082,13 +2128,29 @@ test('D2 — une saisie sur l’écran vide de B ne fait pas disparaître le bro
 // attente ; le serveur a reçu entre-temps la modification d’un autre membre.
 // Limite voulue de D3 : après un rechargement, la version connue du serveur est perdue (gardée en mémoire seulement).
 // Une copie locale écrite par l’ancienne version du site peut contenir une saisie jamais envoyée (C2) : on demande.
-test('D3 — au rechargement, sans version connue du serveur, le choix reste proposé (prudence)', async () => {
+test('T37 — au rechargement, sans modification en attente : la version plus récente d’un autre membre s’affiche sans question', async () => {
+    const first = await makeHarness();
+    first.window.appData = { tripTitle: 'Séjour' };
+    await connectAndReady(first, USER_A);
+    await first.__syncTestHooks.runTimer(editLikeApp(first, { tripTitle: 'Séjour', notes: 'v1' }));
+    const second = await makeHarness({ storage: first.__localStorageMap });
+    second.window.appData = JSON.parse(first.__localStorageMap.get('voyage_data'));
+    await second.__syncTestHooks.handleUserState(USER_A);
+    second.__syncTestHooks.emitSnapshot('user-a', { tripTitle: 'Séjour', notes: 'v2 écrite par un autre membre' }, true, true, 'legacy', FROM_SERVER);
+    const state = second.__syncTestHooks.getState();
+    assert.deepEqual([state.pendingCloudData, state.syncReady], [null, true]);
+    assert.equal(second.window.appData.notes, 'v2 écrite par un autre membre');
+    assert.equal(second.__writes.length, 0);
+});
+
+test('D3 — au rechargement, copie écrite par l’ancienne version du site (sans empreinte) : le choix reste proposé', async () => {
     const first = await makeHarness();
     first.window.appData = { tripTitle: 'Séjour' };
     await connectAndReady(first, USER_A);
     const v1 = { tripTitle: 'Séjour', notes: 'v1' };
     await first.__syncTestHooks.runTimer(editLikeApp(first, v1));
     assert.equal(pendingJournal(first).disposition, 'synced');
+    assert.ok(first.__localStorageMap.delete('getready_local_trip_synced_user-a_user-a'), 'empreinte posée par cette version du site');
     const second = await makeHarness({ storage: first.__localStorageMap });
     second.window.appData = JSON.parse(first.__localStorageMap.get('voyage_data'));
     await second.__syncTestHooks.handleUserState(USER_A);
@@ -2659,3 +2721,293 @@ test('fenêtres de l’appli — copie demandée pendant le chargement : si les 
     await upload;
     assert.equal(h.__writes.some(write => write.ref.path === 'userTrips/owner-b'), false, 'rien n’est réécrit');
 });
+
+
+// ——— C1 et T37 : réunir deux versions, ne jamais écraser sans prévenir ———
+const plain = value => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
+const TRIP = {
+    tripTitle: 'Voyage', tripStart: '2027-05-01', tripEnd: '2027-05-05', budgetCurrency: 'EUR', budgetPeople: ['Léa', 'Yanis'],
+    vols: [], checklist: [{ id: 1, texte: 'Passeport', checked: false }, { id: 2, texte: 'Visa', checked: false }],
+    checklistsJour: { 10: [{ id: 5, texte: 'Plan du métro', checked: false }] },
+    budget: [{ id: 1, nom: 'Hôtel', amount: 80, payeurs: ['Léa'] }], infos: [], transports: [], billets: [], preferences: {},
+    programme: [{ id: 10, ville: 'Lisbonne', hotel: '', jours: ['1 mai', '2 mai'], activites: [{ id: 100, date: '1 mai', texte: 'Tram' }] }]
+};
+const changed = change => { const trip = structuredClone(TRIP); change(trip); return trip; };
+const mergeHarness = makeHarness();
+const merge = async (mine, theirs, base = TRIP) => plain((await mergeHarness).__syncTestHooks.mergeTripVersions(base, changed(mine), changed(theirs)));
+
+test('C1 — réunir : chacun a touché à une chose différente, tout est gardé', async () => {
+    const mine = trip => {
+        trip.checklist[0].checked = true;
+        trip.budget.push({ id: 7, nom: 'Train', amount: 20, payeurs: ['Léa'] });
+        trip.programme[0].activites.push({ id: 101, date: '2 mai', texte: 'Musée' });
+        trip.tripTitle = 'Lisbonne à deux';
+        trip.budgetPeople.push('Sami');
+    };
+    const theirs = trip => {
+        trip.checklist.splice(1, 1);
+        trip.checklist.push({ id: 9, texte: 'Crème solaire', checked: false });
+        trip.budget.push({ id: 8, nom: 'Dîner', amount: 45, payeurs: ['Yanis'] });
+        trip.programme[0].hotel = 'Alfama';
+        trip.programme[0].jours.push('3 mai');
+        trip.programme.push({ id: 11, ville: 'Porto', jours: [], activites: [] });
+        trip.tripEnd = '2027-05-06';
+        trip.checklistsJour[10][0].checked = true;
+        trip.preferences.background = 'lisbon';
+    };
+    for (const result of [await merge(mine, theirs), await merge(theirs, mine)]) {
+        assert.deepEqual(result.checklist, [{ id: 1, texte: 'Passeport', checked: true }, { id: 9, texte: 'Crème solaire', checked: false }]);
+        assert.deepEqual(result.budget.map(item => item.id).sort(), [1, 7, 8]);
+        assert.deepEqual([result.tripTitle, result.tripStart, result.tripEnd], ['Lisbonne à deux', '2027-05-01', '2027-05-06']);
+        assert.deepEqual(result.budgetPeople, ['Léa', 'Yanis', 'Sami']);
+        assert.deepEqual([result.programme[0].hotel, result.programme[0].jours, result.programme[0].activites.map(item => item.id)], ['Alfama', ['1 mai', '2 mai', '3 mai'], [100, 101]]);
+        assert.equal(result.programme[1].ville, 'Porto');
+        assert.equal(result.checklistsJour[10][0].checked, true);
+        assert.deepEqual(result.preferences, { background: 'lisbon' });
+    }
+});
+
+test('C1 — réunir : même changement des deux côtés, ou un seul côté modifié', async () => {
+    const check = trip => { trip.checklist[0].checked = true; };
+    assert.deepEqual(await merge(check, check), changed(check));
+    assert.deepEqual(await merge(check, () => {}), changed(check));
+    assert.deepEqual(await merge(() => {}, check), changed(check));
+});
+
+test('C1 — même chose changée, ou résultat qui n’aurait pas de sens : null, la personne choisit', async () => {
+    const cases = {
+        'même titre': [trip => { trip.tripTitle = 'A'; }, trip => { trip.tripTitle = 'B'; }],
+        'même dépense, deux champs': [trip => { trip.budget[0].amount = 90; }, trip => { trip.budget[0].currency = 'USD'; }],
+        'dépense supprimée et modifiée': [trip => { trip.budget = []; }, trip => { trip.budget[0].amount = 90; }],
+        'départ de l’un, retour de l’autre': [trip => { trip.tripStart = '2027-05-05'; }, trip => { trip.tripEnd = '2027-05-02'; }],
+        'étape supprimée, activité ajoutée': [trip => { trip.programme = []; }, trip => { trip.programme[0].activites.push({ id: 102, date: '1 mai', texte: 'Fado' }); }],
+        'étape supprimée, préparatif ajouté': [trip => { trip.programme = []; delete trip.checklistsJour[10]; }, trip => { trip.checklistsJour[10].push({ id: 6, texte: 'Parapluie', checked: false }); }],
+        'journée supprimée, activité ajoutée dessus': [trip => { trip.programme[0].jours = ['1 mai']; }, trip => { trip.programme[0].activites.push({ id: 103, date: '2 mai', texte: 'Plage' }); }],
+        'personne retirée, dépense ajoutée pour elle': [trip => { trip.budgetPeople = ['Léa']; }, trip => { trip.budget.push({ id: 12, nom: 'Taxi', amount: 9, payeurs: ['Yanis'] }); }],
+        'deux ajouts avec le même identifiant': [trip => { trip.infos.push({ id: 3, titre: 'A' }); }, trip => { trip.infos.push({ id: 3, titre: 'B' }); }]
+    };
+    for (const [name, [mine, theirs]] of Object.entries(cases)) {
+        assert.equal(await merge(mine, theirs), null, name);
+        assert.equal(await merge(theirs, mine), null, `${name} (dans l’autre sens)`);
+    }
+    // Étape supprimée alors que sa liste de préparatifs n'existait pas encore au départ.
+    const noList = changed(trip => { trip.checklistsJour = {}; });
+    const hooks = (await mergeHarness).__syncTestHooks;
+    const deleted = structuredClone(noList); deleted.programme = [];
+    const added = structuredClone(noList); added.checklistsJour = { 10: [{ id: 6, texte: 'Parapluie', checked: false }] };
+    assert.equal(hooks.mergeTripVersions(noList, deleted, added), null);
+    // Anciens vols sans identifiant, modifiés des deux côtés : on ne devine pas lequel est lequel.
+    const flights = changed(trip => { trip.vols = [{ numero: 'TP1' }]; });
+    const withFlight = numero => { const trip = structuredClone(flights); trip.vols.push({ numero }); return trip; };
+    assert.equal(hooks.mergeTripVersions(flights, withFlight('TP2'), withFlight('TP3')), null);
+});
+
+test('C1 — réunir : 4 000 paires de modifications tirées au hasard, aucun changement perdu ni inventé', async () => {
+    const hooks = (await mergeHarness).__syncTestHooks;
+    let seed = 20261219;
+    const random = max => { seed = (seed * 48271) % 2147483647; return seed % max; };
+    const LISTS = ['checklist', 'budget', 'infos', 'billets'];
+    const base = changed(trip => { for (const key of LISTS) trip[key] = [1, 2, 3, 4].map(id => ({ id, texte: `${key} ${id}` })); });
+    let nextId = 1000;
+    const edit = author => {
+        const trip = structuredClone(base);
+        for (let i = random(4); i >= 0; i -= 1) {
+            const list = trip[LISTS[random(LISTS.length)]];
+            const action = random(4);
+            if (action === 0) list.push({ id: nextId += 1, texte: `ajout de ${author}` });
+            else if (action === 1 && list.length) list.splice(random(list.length), 1);
+            else if (action === 2 && list.length) list[random(list.length)].texte = `changé par ${author} ${random(3)}`;
+            else if (action === 3 && list.length > 1) list.unshift(list.pop());
+        }
+        return trip;
+    };
+    const text = item => JSON.stringify(item);
+    let merged = 0;
+    for (let round = 0; round < 4000; round += 1) {
+        const [mine, theirs] = [edit('A'), edit('B')];
+        const before = JSON.stringify([base, mine, theirs]);
+        const result = plain(hooks.mergeTripVersions(base, mine, theirs));
+        assert.equal(JSON.stringify([base, mine, theirs]), before, 'les versions de départ ne sont pas modifiées');
+        const reverse = plain(hooks.mergeTripVersions(base, theirs, mine));
+        assert.equal(result === null, reverse === null, 'même réponse dans les deux sens');
+        let realConflict = false;
+        for (const key of LISTS) {
+            const find = (trip, id) => text(trip[key].find(item => item.id === id));
+            const ids = new Set([base, mine, theirs].flatMap(trip => trip[key].map(item => item.id)));
+            for (const id of ids) {
+                const [b, m, t] = [base, mine, theirs].map(trip => find(trip, id));
+                if (m !== t && m !== b && t !== b) realConflict = true;
+                else if (result) {
+                    assert.equal(find(result, id), m === b ? t : m, `${key} ${id}`);
+                    assert.equal(find(reverse, id), m === b ? t : m, `${key} ${id} (autre sens)`);
+                }
+            }
+            if (result) assert.equal(new Set(result[key].map(item => item.id)).size, result[key].length, 'aucun doublon');
+        }
+        if (realConflict) assert.equal(result, null, 'même élément changé différemment : jamais deviné');
+        if (result) merged += 1;
+    }
+    assert.ok(merged > 1000 && merged < 4000, `les deux cas sont couverts (${merged} réunies)`);
+});
+
+async function reloadedWith(first, { before = () => {} } = {}) {
+    const second = await makeHarness({ storage: first.__localStorageMap, cloudDocuments: first.__cloudDocuments });
+    second.window.appData = JSON.parse(first.__localStorageMap.get('voyage_data'));
+    before(second);
+    await second.__syncTestHooks.handleUserState(USER_A);
+    return second;
+}
+const serverTrip = h => h.__syncTestHooks.getCloudData('user-a').data;
+
+test('T37 — page rechargée avant la fin de l’enregistrement : la modification part sans question', async () => {
+    const first = await makeHarness();
+    first.window.appData = structuredClone(TRIP);
+    await connectAndReady(first, USER_A);
+    const edited = changed(trip => { trip.checklist[0].checked = true; });
+    editLikeApp(first, edited);
+    const second = await reloadedWith(first);
+    emitServerVersion(second);
+    assert.equal(second.__syncTestHooks.getState().pendingCloudData, null);
+    await drainTimers(second);
+    assert.deepEqual(serverTrip(second), edited);
+    assert.equal(syncStates(second).includes('pending'), false, 'aucune question, même brève');
+});
+
+test('T37 et C1 — pendant que l’appli était fermée, un autre a ajouté autre chose : les deux sont gardés', async () => {
+    const first = await makeHarness();
+    first.window.appData = structuredClone(TRIP);
+    await connectAndReady(first, USER_A);
+    editLikeApp(first, changed(trip => { trip.checklist[0].checked = true; }));
+    first.__cloudDocuments.set('userTrips/user-a', { data: changed(trip => { trip.infos.push({ id: 4, titre: 'Wifi' }); }) });
+    const second = await reloadedWith(first);
+    emitServerVersion(second);
+    await drainTimers(second);
+    for (const trip of [serverTrip(second), plain(second.window.appData)]) assert.deepEqual([trip.checklist[0].checked, trip.infos.length], [true, 1]);
+});
+
+test('C1 — l’autre version n’est pas encore arrivée ici : l’enregistrement la relit et réunit les deux, à l’écran aussi', async () => {
+    const h = await makeHarness();
+    h.window.appData = structuredClone(TRIP);
+    await connectAndReady(h, USER_A);
+    h.__cloudDocuments.set('userTrips/user-a', { data: changed(trip => { trip.budget.push({ id: 8, nom: 'Dîner', amount: 45, payeurs: ['Yanis'] }); }) });
+    editLikeApp(h, changed(trip => { trip.checklist[0].checked = true; }));
+    await drainTimers(h);
+    for (const trip of [serverTrip(h), plain(h.window.appData), JSON.parse(h.__localStorageMap.get('voyage_data'))]) {
+        assert.deepEqual([trip.budget.length, trip.checklist[0].checked], [2, true]);
+    }
+    assert.equal(pendingJournal(h).disposition, 'synced');
+    assert.equal(h.__syncStatus.textContent, 'Tes modifications et celles des autres membres sont réunies.');
+});
+
+test('C1 — même élément changé ailleurs, pas encore reçu ici : rien n’est écrit, la question est posée, « Garder » puis « Prendre » marchent', async () => {
+    for (const keep of [true, false]) {
+        const h = await makeHarness();
+        h.window.appData = structuredClone(TRIP);
+        await connectAndReady(h, USER_A);
+        const theirs = changed(trip => { trip.budget[0].amount = 100; });
+        const mine = changed(trip => { trip.budget[0].amount = 90; });
+        h.__cloudDocuments.set('userTrips/user-a', { data: structuredClone(theirs) });
+        editLikeApp(h, mine);
+        await drainTimers(h);
+        assert.equal(tripWrites(h).length, 0);
+        assert.deepEqual(plain(h.__syncTestHooks.getState().pendingCloudData.data), theirs);
+        assert.equal(pendingJournal(h).disposition, 'pending');
+        assert.deepEqual(plain(h.window.appData), mine);
+        if (keep) await h.__syncTestHooks.uploadLocalData();
+        else h.__syncTestHooks.loadRemoteData();
+        await drainTimers(h);
+        assert.deepEqual(serverTrip(h), keep ? mine : theirs);
+        assert.deepEqual(plain(h.window.appData), keep ? mine : theirs);
+        assert.equal(h.__syncTestHooks.getState().syncReady, true);
+    }
+});
+
+test('C1 — « Garder mes changements » ne remplace que la version vue : si une troisième arrive, la question est reposée', async () => {
+    const h = await makeHarness();
+    h.window.appData = structuredClone(TRIP);
+    await connectAndReady(h, USER_A);
+    h.__cloudDocuments.set('userTrips/user-a', { data: changed(trip => { trip.budget[0].amount = 100; }) });
+    editLikeApp(h, changed(trip => { trip.budget[0].amount = 90; }));
+    await drainTimers(h);
+    const third = changed(trip => { trip.budget[0].amount = 110; });
+    h.__cloudDocuments.set('userTrips/user-a', { data: structuredClone(third) });
+    await h.__syncTestHooks.uploadLocalData();
+    assert.equal(tripWrites(h).length, 0);
+    assert.deepEqual(plain(h.__syncTestHooks.getState().pendingCloudData.data), third);
+});
+
+test('C1 — saisie pendant un envoi qui réunit deux versions : rien n’est perdu des trois changements', async () => {
+    const h = await makeHarness();
+    h.window.appData = structuredClone(TRIP);
+    await connectAndReady(h, USER_A);
+    h.__cloudDocuments.set('userTrips/user-a', { data: changed(trip => { trip.infos.push({ id: 4, titre: 'Wifi' }); }) });
+    const server = deferred();
+    h.__syncTestHooks.setWriteGate(server.promise);
+    const sending = h.__syncTestHooks.runTimer(editLikeApp(h, changed(trip => { trip.checklist[0].checked = true; })));
+    await flushMicrotasks();
+    editLikeApp(h, changed(trip => { trip.checklist[0].checked = true; trip.checklist[1].checked = true; }));
+    // L'instantané de notre enregistrement arrive avant la réponse (ordre possible avec le vrai SDK).
+    h.__syncTestHooks.emitSnapshot('user-a', tripWrites(h)[0], true, false, 'legacy', FROM_SERVER);
+    assert.equal(h.__syncTestHooks.getState().pendingCloudData, null, 'reconnu comme le nôtre');
+    server.resolve();
+    h.__syncTestHooks.setWriteGate(null);
+    await sending;
+    await drainTimers(h);
+    for (const trip of [serverTrip(h), plain(h.window.appData)]) {
+        assert.deepEqual([trip.infos.length, trip.checklist.map(item => item.checked)], [1, [true, true]]);
+    }
+    assert.equal(syncStates(h).includes('pending'), false);
+});
+
+test('T36 — serveur injoignable : message « Hors connexion », nouvel essai tout seul, puis enregistrement', async () => {
+    const h = await makeHarness();
+    h.window.appData = structuredClone(TRIP);
+    await connectAndReady(h, USER_A);
+    h.__syncTestHooks.setServerReachable(false);
+    const edited = changed(trip => { trip.checklist[0].checked = true; });
+    await h.__syncTestHooks.runTimer(editLikeApp(h, edited));
+    assert.equal(h.__syncStatus.textContent, 'Hors connexion : tes modifications partiront au retour du réseau.');
+    assert.equal(syncStates(h).at(-1), 'offline');
+    assert.equal(h.timers.size, 1, 'un nouvel essai est prévu, même si le navigateur ne signale pas le retour du réseau');
+    assert.equal(pendingJournal(h).disposition, 'pending');
+    h.__syncTestHooks.setServerReachable(true);
+    h.__syncTestHooks.dispatchOnline();
+    await drainTimers(h);
+    assert.deepEqual(serverTrip(h), edited);
+    assert.equal(syncStates(h).at(-1), 'success');
+});
+
+test('C1 — réponse du serveur perdue en route : le nouvel essai voit que c’est déjà enregistré et n’écrit pas deux fois', async () => {
+    const h = await makeHarness();
+    h.window.appData = structuredClone(TRIP);
+    await connectAndReady(h, USER_A);
+    const sdk = h.__fakeFirestore;
+    const runTransaction = sdk.runTransaction;
+    sdk.runTransaction = async function (...args) {
+        await runTransaction.apply(this, args);
+        sdk.runTransaction = runTransaction;
+        throw Object.assign(new Error('réponse perdue'), { code: 'unavailable' });
+    };
+    const edited = changed(trip => { trip.checklist[0].checked = true; });
+    editLikeApp(h, edited);
+    await drainTimers(h);
+    assert.equal(tripWrites(h).length, 1);
+    assert.deepEqual(serverTrip(h), edited);
+    assert.equal(pendingJournal(h).disposition, 'synced');
+});
+
+test('T37 — plus assez de place pour garder le point de départ : la modification est gardée quand même', async () => {
+    const h = await makeHarness();
+    h.window.appData = structuredClone(TRIP);
+    await connectAndReady(h, USER_A);
+    const storage = h.__localStorageMap;
+    const set = storage.set.bind(storage);
+    storage.set = (key, value) => {
+        if (key.startsWith('getready_pending_cloud_save_') && value.includes('baseJson')) throw new Error('QuotaExceededError');
+        return set(key, value);
+    };
+    editLikeApp(h, changed(trip => { trip.checklist[0].checked = true; }));
+    assert.equal(pendingJournal(h).data.checklist[0].checked, true);
+    assert.equal(pendingJournal(h).disposition, 'pending');
+});
+
