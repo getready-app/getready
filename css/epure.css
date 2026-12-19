@@ -4816,3 +4816,7 @@ body[data-page="settings"] #main-content.is-trip-waiting::after { display: none;
 @media (min-width: 1200px) {
     .has-no-trip #page-accueil.active { grid-template-columns: minmax(0, 640px); grid-template-areas: "header" "demo" "content" "more"; justify-content: center; }
 }
+
+/* Le titre du partage porte le nom du séjour, parfois long (T12). */
+.settings-share-panel .settings-panel-heading > div { min-width: 0; }
+#firebase-share-title { overflow-wrap: anywhere; }

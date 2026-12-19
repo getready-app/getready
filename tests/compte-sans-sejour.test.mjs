@@ -21,7 +21,7 @@ function setup({ data = {}, snapshot = {}, demo = false, onLine = true } = {}) {
         DEMO_PREVIEW: demo, navigator: { onLine }, appData: { ...BLANK, ...data },
         dashboardTripsSnapshot: { trips: [], complete: true, signedOut: false, loading: false, ...snapshot },
         document: { getElementById: id => elements[id] || null, body: { classList: { toggle(name, on) { if (on) classes.add(name); else classes.delete(name); } } } },
-        updateTripButtonLabel() {}, startNewTrip() { calls.push('créer'); }, openModal(id) { calls.push(id); }, openEditTripModal() { calls.push('modifier'); }
+        updateTripButtonLabel() {}, renderShareTitle() {}, startNewTrip() { calls.push('créer'); }, openModal(id) { calls.push(id); }, openEditTripModal() { calls.push('modifier'); }
     });
     vm.runInContext(['isBlankTrip', 'hasNoTrip', 'renderNoTripState', 'openTripSwitcherOrEdit'].map(body).join('\n'), context);
     vm.runInContext('renderNoTripState()', context);

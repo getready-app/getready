@@ -5,6 +5,22 @@
 
 ---
 
+## 19/12/2026 (T12) — T12 terminé : « Partager » nomme le séjour
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T12** : dans Réglages, le panneau s'appelle maintenant « Partager « Hiver à Montréal » ». Le titre suit le changement de séjour et le renommage. L'ancien lien et l'ancienne adresse étaient déjà effacés depuis T16.
+- **Vérification** : `npm test` 567 sur 567, dont 4 nouveaux ; parcours Chrome 5 sur 5 à 320, 375 (sombre) et 1280 px : lien créé pour la Bretagne, passage à Montréal, nom de 80 caractères, séjour de Yanis. `js/firebase-sync.js` n'est pas touché, donc pas d'émulateur.
+- **Versions** : `app.js?v=146`, `app.css?v=47`, service worker `v192`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T13 (une étape de 5 jours ou plus élargit la page), puis T25 à T28, T31 à T33.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (T11) — T11 et T66 corrigés : l'accueil d'un compte sans séjour
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

@@ -148,8 +148,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Phase 1 (app.js) : quand dashboardTripsSnapshot est vide et complet, état vide « Créer mon premier séjour » en tête de l'accueil, sans guide, carte « Mon séjour » ni note. Phase 2 : revoir l'offre « Sauvegarder ce séjour » pour un compte neuf (à confirmer à l'émulateur).
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v1-connexion.mjs (« C8 accueil ») ; `captures/regroupement__v1-sami-accueil-375.png` ; `captures/zone-connexion__nouveau-accueil-1280-clair.png`.
 
-### [ ] T12 — Le lien d'invitation d'un séjour reste affiché quand on ouvre un autre séjour
+### [x] T12 — Le lien d'invitation d'un séjour reste affiché quand on ouvre un autre séjour
 
+- **Terminé le 19/12/2026** : le panneau s'intitule « Partager « nom du séjour » » et suit les changements et le renommage (`renderShareTitle`, tests/partage-titre.test.mjs).
 - **En partie fait le 18/12/2026** (avec T16) : au changement de séjour, l'adresse, le lien et les messages sont effacés, même si le changement arrive pendant la création du lien. Reste le nom du séjour dans le titre du panneau.
 - **Écran :** Réglages > Partager le séjour (Léa propriétaire) · **sorte :** fonction · **phase :** 1 · **tailles :** 375x812
 - **Pour le voir :** Léa, Bretagne, Réglages : nora@exemple.test, « Créer un lien d'invitation » ; puis choisir « Hiver à Montréal (fictif) » dans « Séjour ouvert ».
