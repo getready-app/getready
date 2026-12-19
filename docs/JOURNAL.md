@@ -7,17 +7,18 @@
 
 ## 19/12/2026 (essai iPhone) — GetReady essayé dans Safari sur iPhone (simulateur Xcode), défauts corrigés
 
-**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Deux commits locaux, rien d'envoyé.
 
 ### Ce qui a été fait
 
 - **Premier essai dans Safari** : iPhone 18 Pro simulé par Xcode (installé par Mohamed), serveur fictif local. Cinq gestes faits : dates et heure, clavier, budget, itinéraire, mode sombre.
-- **Clavier** : il cachait « Annuler / Enregistrer ». `followKeyboard` (`js/app.js`) mesure la place visible (`visualViewport`) et la fenêtre s'y adapte (`data-keyboard`, `--ep-keyboard`, `--ep-view-top`). Téléphone couché : les boutons ne restent pas collés (règle testée, pas essayée sur l'iPhone).
+- **Clavier** : il cachait « Annuler / Enregistrer ». `followKeyboard` (`js/app.js`) mesure la place visible (`visualViewport`) et la fenêtre s'y adapte (`data-keyboard`, `--ep-keyboard`, `--ep-view-top`). Téléphone couché : les boutons ne restent pas collés et le champ se place en haut du peu de place restante (essayé).
 - **Listes déroulantes** : 28 px de haut dans Safari, qui ignore la hauteur minimale. La flèche est maintenant dessinée par l'appli (`css/epure-force.css`) ; le choix s'ouvre toujours avec la liste de l'appareil.
 - **Montants et parts** : pavé de chiffres (`inputmode="decimal"`) ; 12,5 avec une virgule est bien lu.
 - **Finitions** : coins du bas des fenêtres droits sur téléphone ; champs « Notes » à 88 px avec des marges ; liste « Mode » de l'itinéraire à 16 px (Safari agrandit la page sous 16 px).
-- **Contrôles** : Chrome 282 sur 282 (13 fenêtres, 4 tailles) ; budget 77, carnet 111, itinéraire 34, textes coupés 16, sans échec. `js/firebase-sync.js` et les fichiers protégés ne changent pas.
-- **Tests** : `npm test` 633 sur 633. **Versions** : `app.js?v=157`, `app.css?v=65`, service worker `v211`.
+- **Téléphone couché** : le contenu des pages passait sous l'encoche et les fenêtres dépassaient de l'écran ; corrigé (`.page`, `.modal-content` en `100dvh`).
+- **Contrôles** : Chrome 411 sur 411 (13 fenêtres, 5 tailles) ; budget 77, carnet 111, itinéraire 34, textes coupés 16, sans échec. `js/firebase-sync.js` et les fichiers protégés ne changent pas.
+- **Tests** : `npm test` 634 sur 634. **Versions** : `app.js?v=158`, `app.css?v=67`, service worker `v213`.
 
 ### PROCHAINE ÉTAPE
 

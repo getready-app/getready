@@ -5085,7 +5085,21 @@ body[data-page="settings"] #main-content.is-trip-waiting::before { display: none
     :root[data-keyboard]:has(.modal.active), :root[data-keyboard] body:has(.modal.active) { background: var(--ep-surface); }
     :root[data-keyboard] body:has(.modal.active) #main-content { visibility: hidden; }
 }
+:root[data-keyboard="serre"] .modal-content { scroll-padding: 8px 0; }
 :root[data-keyboard="serre"] .modal:not(#modal-vol, #modal-choose-type, #modal-choose-info-type) > .modal-content > .modal-buttons:last-of-type { position: static; }
+/* Téléphone couché : le contenu ne passe plus sous l'encoche (les pages ont déjà 16 à 32 px de marge), et une fenêtre ne
+   dépasse plus de la partie visible. */
+.page {
+    padding-left: max(0px, calc(env(safe-area-inset-left, 0px) - clamp(16px, 3vw, 32px)));
+    padding-right: max(0px, calc(env(safe-area-inset-right, 0px) - clamp(16px, 3vw, 32px)));
+}
+@media (min-width: 601px) { .modal-content { max-height: min(88vh, 860px, calc(100dvh - 36px)); } }
+@media (min-width: 601px) and (max-height: 480px) {
+    .modal { padding-block: 8px; }
+    .modal-content { max-height: calc(100dvh - 16px); }
+    :root[data-keyboard] .modal { padding-top: calc(4px + var(--ep-view-top, 0px)); padding-bottom: calc(4px + var(--ep-keyboard, 0px)); }
+    :root[data-keyboard] .modal-content { max-height: calc(100dvh - var(--ep-view-top, 0px) - var(--ep-keyboard, 0px) - 8px); }
+}
 /* Notes : deux à trois lignes visibles, texte décollé du bord (la règle des champs d'une ligne gagnait). */
 :is(#vol-paste-text, #billet-notes, #transport-notes, #info-desc) { min-height: 88px !important; padding: 10px 12px !important; line-height: 1.45; }
 /* Safari agrandit toute la page quand on touche un champ de moins de 16 px. */

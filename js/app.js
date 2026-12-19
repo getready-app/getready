@@ -2709,11 +2709,12 @@ function followKeyboard() {
     }
     const justOpened = !root.hasAttribute('data-keyboard');
     // « serre » : téléphone couché, trop peu de place pour garder les boutons collés en bas.
-    root.setAttribute('data-keyboard', view.height < 280 ? 'serre' : 'ouvert');
+    const tight = view.height < 280;
+    root.setAttribute('data-keyboard', tight ? 'serre' : 'ouvert');
     root.style.setProperty('--ep-keyboard', `${Math.max(0, keyboard)}px`);
     root.style.setProperty('--ep-view-top', `${top}px`);
     const field = document.activeElement;
-    if (justOpened && field?.closest?.('.modal, .app-dialog')) field.scrollIntoView({ block: 'nearest' });
+    if (justOpened && field?.closest?.('.modal, .app-dialog')) field.scrollIntoView({ block: tight ? 'start' : 'nearest' });
 }
 
 function watchKeyboard() {
