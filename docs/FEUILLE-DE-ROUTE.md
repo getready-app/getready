@@ -18,11 +18,11 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Décisions de Mohamed : ~~valider le classement~~ (fait le 17/12) ; façon de faire les données fictives (0002) ; nom de l'accueil (« Accueil » / « Vue d'ensemble ») ; vitesse sur téléphone (E3)
 - [ ] Premiers tests dans un vrai navigateur (Playwright : parcours et captures ; partie du lot 1a) — téléchargement à faire accepter par Mohamed
 - [x] Tour complet de bout en bout (18/12) : 106 défauts dans `docs/phase-1/tour-complet.md` (1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2)
-- [ ] Corriger les défauts trouvés, un par un, avec un test pour chacun : **liste à cocher dans `docs/phase-1/tour-complet.md`** (elle reprend les défauts notés le 17/12 et ceux de la relecture de M9) — **T2 à T33, T40 à T46, T48 à T100, T107 à T114 faits** (611 tests, 19/12) ; suite : copie automatique avant l'import ; T47 attend une photo choisie par Mohamed ; le reste de la liste est en phase 2
-- [ ] Les 13 autres fenêtres en `<dialog>` (F1, lot 1e)
+- [x] Corriger les défauts trouvés, un par un, avec un test pour chacun : **liste à cocher dans `docs/phase-1/tour-complet.md`** (elle reprend les défauts notés le 17/12 et ceux de la relecture de M9) — **T2 à T33, T40 à T46, T48 à T100, T107 à T114 faits** (613 tests, 19/12) ; reste T47 (photo à choisir par Mohamed) ; T1, T34 à T39, T101 à T106 sont en phase 2
+- [x] Page bloquée derrière les 13 autres fenêtres (F1, lot 1e) : fait avec `inert` (T74, 19/12), sans réécriture en `<dialog>` ; à confirmer avec Mohamed
 - [ ] Design unifié : cohérence entre les pages, typographie, couleurs, espacements ; CSS unique (lot 1d) ; contrastes
-- [ ] Copie de sauvegarde automatique avant l'import d'un fichier, avec retour à la version d'avant (partie locale de E7 ; reprend l'idée « sauvegarde horodatée » ci-dessous)
-- [ ] Nouvelle mesure axe et Lighthouse (E3, E4), meta description (F4)
+- [x] (19/12) Copie de sauvegarde automatique avant l'import d'un fichier, avec retour à la version d'avant (partie locale de E7 ; reprend l'idée « sauvegarde horodatée » ci-dessous)
+- [ ] Nouvelle mesure axe et Lighthouse (E3, E4), ~~meta description (F4)~~ (faite le 19/12) ; téléchargement à faire accepter par Mohamed
 - [ ] Essai sur de vrais téléphones (iPhone, Android), appli installée
 - [ ] **Validation de la phase 1 par Mohamed**, puis choix des nouvelles fonctionnalités (lots 2 à 7)
 

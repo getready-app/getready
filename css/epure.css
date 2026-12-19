@@ -4974,7 +4974,7 @@ body[data-page="settings"] #main-content.is-trip-waiting::after { display: none;
 body[data-page="settings"] #main-content.is-trip-waiting::before { display: none; }
 
 /* Aide sous un champ (T71) */
-.field-hint { display: flex; gap: 8px; margin: 6px 0 0; color: var(--ep-ink-2); font-size: 13px; line-height: 1.4; }
+.field-hint { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0 0; color: var(--ep-ink-2); font-size: 13px; line-height: 1.4; }
 .field-hint > i { flex: none; margin-top: 3px; color: var(--ep-accent-text); }
 .itinerary-date-rail:empty { display: none; }
 /* Gérer l'itinéraire : jamais sous 12 px (T75). */
@@ -4994,3 +4994,7 @@ body[data-page="settings"] #main-content.is-trip-waiting::before { display: none
     border-top: 1px solid var(--ep-line); background: var(--ep-surface);
 }
 #modal-vol .modal-content { padding-bottom: 0; }
+
+/* Copie de secours : version d'avant l'import */
+.trip-before-import { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0; padding: 12px 14px; border-radius: 12px; background: var(--ep-surface-2); }
+.trip-before-import p { flex: 1 1 220px; margin: 0; color: var(--ep-ink); font-size: 14px; line-height: 1.4; }

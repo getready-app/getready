@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 19/12/2026 (T74 corrigé).
+> Dernière mise à jour : 19/12/2026 (copie avant import ; défauts de phase 1 corrigés, sauf T47).
 
 ---
 
@@ -90,10 +90,11 @@
 - **Heures (T107)** (19/12) : trier avec `timeSortKey`, jamais en comparant le texte.
 - **Formulaires (T41, T91)** (19/12) : une nouvelle fenêtre de formulaire a un `.modal-buttons` en dernier et un bouton `.btn-modal.save` : pied collant et touche Entrée marchent tout seuls.
 - **Fenêtres (T74)** (19/12) : `lockPageBehindModal()` après tout changement de `.modal.active` ; jamais `active` à la main.
+- **Import (19/12)** : `replaceShownTrip()` remplace tout le séjour affiché ; la version d'avant est sous la clé `<STORAGE_KEY>_before_import`, rattachée à son séjour.
 
 ### En cours
 
-- **Corriger les défauts du tour complet** (étape 6) : liste à cocher dans `docs/phase-1/tour-complet.md` (106 défauts : 1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2). 114 défauts depuis le 18/12 (T107 à T114 vus pendant les corrections). **Faits : T2 à T33, T40 à T46, T48 à T100, T107 à T114.** Suite : copie automatique avant l'import ; T47 attend une photo choisie par Mohamed ; le reste de la liste est en phase 2, puis le reste des importants de phase 1.
+- **Corriger les défauts du tour complet** (étape 6) : liste à cocher dans `docs/phase-1/tour-complet.md` (106 défauts : 1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2). 114 défauts depuis le 18/12 (T107 à T114 vus pendant les corrections). **Faits : T2 à T33, T40 à T46, T48 à T100, T107 à T114.** Reste en phase 1 : T47 (photo à choisir par Mohamed). Le reste de la liste est en phase 2 : T1, T34 à T39, T101 à T106.
 
 ### À faire — phase 1 (dans l'ordre)
 
@@ -103,10 +104,10 @@
 4. Premiers tests dans un vrai navigateur (Playwright : parcours et captures). **Téléchargement à faire accepter par Mohamed** (fichiers, source et taille annoncés avant).
 5. ~~Tour complet de l'appli~~ (fait le 18/12 : `docs/phase-1/tour-complet.md`).
 6. Corriger ces défauts un par un, chacun avec un test, en cochant `docs/phase-1/tour-complet.md`. Le tour n'a pas couvert : axe, Lighthouse, vrais téléphones, vrais lecteurs d'écran, vrai service worker (voir la fin du fichier).
-7. Passer les 13 autres fenêtres en `<dialog>` (F1).
+7. ~~Passer les 13 autres fenêtres en `<dialog>` (F1)~~ : le but est atteint le 19/12 avec `inert` (T74), sans les réécrire ; à confirmer avec Mohamed.
 8. Design unifié : cohérence entre les pages, typographie, couleurs, espacements ; un seul système de styles (lot 1d, avec les captures avant/après) ; contrastes.
-9. Copie de sauvegarde automatique avant l'import d'un fichier, avec un bouton « revenir à la version d'avant » (partie locale de E7).
-10. Nouvelle mesure de l'accessibilité et de la vitesse (axe, Lighthouse) ; meta description (F4).
+9. ~~Copie automatique avant l'import d'un fichier, avec « Revenir à cette version »~~ (fait le 19/12 : `keepTripBeforeImport`, `restoreTripBeforeImport`).
+10. Nouvelle mesure de l'accessibilité et de la vitesse (axe, Lighthouse) : téléchargement à faire accepter par Mohamed. Description de la page (F4) : faite le 19/12.
 11. Essai sur de vrais téléphones (iPhone, Android), appli installée.
 12. **Validation de la phase 1 par Mohamed**, puis choix des nouvelles fonctionnalités.
 
@@ -133,7 +134,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** `css/app.css` importe les autres CSS sans `?v=`. Après une modification du CSS, le navigateur peut garder l'ancienne version, même après avoir vidé le service worker. Pour vérifier, ouvrir l'autre adresse (http://127.0.0.1:8000 au lieu de http://localhost:8000) ou un autre port.
-- Tests : `npm test` (611 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (81 tests chacun, Java 21 requis).
+- Tests : `npm test` (613 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (81 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -277,10 +278,11 @@
 - **19/12/2026 (T69, T70, T71, T72, T73, T75, T78, T79, T80, T107)** — itinéraire et préparatifs : petits défauts ; 603 tests.
 - **19/12/2026 (T41, T91, T93, T94, T95, T96, T97)** — carnet et formulaires ; 609 tests.
 - **19/12/2026 (T74)** — page bloquée derrière une fenêtre ouverte ; 611 tests.
+- **19/12/2026 (fin de la nuit)** — copie automatique avant l'import ; tous les défauts de phase 1 corrigés sauf T47 ; 613 tests.
 
 ## 9. En attente de Mohamed
 
-- Phase 1 : nom de l'accueil ; vitesse sur téléphone ; accord pour télécharger Playwright ; à la fin, validation de la phase 1 et choix des nouvelles fonctionnalités.
+- Phase 1 : nom de l'accueil ; vitesse sur téléphone ; photo du Fuji à changer (T47) ; une seule façon de supprimer un vol ou un trajet (T94) ; un champ lien pour les infos utiles (T97) ; téléchargement d'axe, Lighthouse et Playwright ; copie du dossier sur une clé USB ou un disque externe ; à la fin, validation de la phase 1 et choix des nouvelles fonctionnalités.
 - Copie du dossier GetReady sur une clé USB ou un disque externe ; retrouver l'ancienne sauvegarde `GetReady-SAUVEGARDE`.
 - Fiche de suivi BTS : décocher ce qu'il ne sait pas encore expliquer.
 - Plus tard : envoi sur GitHub ; effacer ou non son vrai voyage de l'historique public ; compter les comptes d'autres personnes dans Firebase *Authentication* (avant la migration des dates).

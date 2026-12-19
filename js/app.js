@@ -1393,33 +1393,97 @@ function importTripBackup(fileInput) {
                 return;
             }
 
-            const previousData = appData;
-            appData = data;
-            try {
-                ensureDataShape();
-                migrateLegacyProgramme();
-                saveToLocalStorage();
-            } catch (error) {
-                appData = previousData;
-                throw error;
-            }
-            selectedItineraryProgrammeId = null;
-            Object.keys(selectedItineraryDayByProgramme).forEach(key => delete selectedItineraryDayByProgramme[key]);
-            Object.keys(selectedItineraryMapActivityByProgramme).forEach(key => delete selectedItineraryMapActivityByProgramme[key]);
-            Object.keys(selectedItineraryRouteModeByDay).forEach(key => delete selectedItineraryRouteModeByDay[key]);
-            currentChecklistScope = 'voyage';
-            currentChecklistFilter = 'all';
-            currentChecklistSearch = '';
-            collapsedChecklistCategories.clear();
-            Object.keys(expandedVols).forEach(key => delete expandedVols[key]);
-            refreshAllUI();
-            setTripBackupFeedback(`« ${appData.tripTitle} » a été importé sur cet appareil.`, 'success');
+            // Le séjour actuel est mis de côté d'abord : sans cette copie, on n'importe pas.
+            if (!keepTripBeforeImport()) throw new Error('Pas assez de place pour garder ton séjour actuel : rien n’a été importé. Télécharge d’abord une copie, puis recommence.');
+            replaceShownTrip(data);
+            setTripBackupFeedback(`« ${appData.tripTitle} » a été importé. Tu peux revenir à la version d’avant, juste au-dessus.`, 'success');
         } catch (error) {
             setTripBackupFeedback(error.message || 'Import impossible. Vérifie le fichier et réessaie.', 'error');
         } finally {
             fileInput.value = '';
         }
     })();
+}
+
+// Séjour affiché remplacé d'un coup (import, retour à la version d'avant) : enregistré, puis tout est redessiné.
+function replaceShownTrip(data) {
+    const previousData = appData;
+    appData = data;
+    try {
+        ensureDataShape();
+        migrateLegacyProgramme();
+        saveToLocalStorage();
+    } catch (error) {
+        appData = previousData;
+        throw error;
+    }
+    selectedItineraryProgrammeId = null;
+    Object.keys(selectedItineraryDayByProgramme).forEach(key => delete selectedItineraryDayByProgramme[key]);
+    Object.keys(selectedItineraryMapActivityByProgramme).forEach(key => delete selectedItineraryMapActivityByProgramme[key]);
+    Object.keys(selectedItineraryRouteModeByDay).forEach(key => delete selectedItineraryRouteModeByDay[key]);
+    currentChecklistScope = 'voyage';
+    currentChecklistFilter = 'all';
+    currentChecklistSearch = '';
+    collapsedChecklistCategories.clear();
+    Object.keys(expandedVols).forEach(key => delete expandedVols[key]);
+    refreshAllUI();
+}
+
+// Version d'avant l'import (partie locale de E7) : une seule, gardée sur cet appareil, rattachée à son séjour.
+function beforeImportKey() {
+    return `${STORAGE_KEY}_before_import`;
+}
+
+function keepTripBeforeImport() {
+    try {
+        localStorage.setItem(beforeImportKey(), JSON.stringify({ trip: currentTripMark(), savedAt: new Date().toISOString(), data: appData }));
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+function readTripBeforeImport() {
+    try {
+        const copy = JSON.parse(localStorage.getItem(beforeImportKey()) || 'null');
+        return copy?.data && copy.trip === currentTripMark() ? copy : null;
+    } catch {
+        return null;
+    }
+}
+
+function renderTripBeforeImport() {
+    const block = document.getElementById('trip-before-import');
+    if (!block) return;
+    const copy = readTripBeforeImport();
+    block.hidden = !copy;
+    const label = document.getElementById('trip-before-import-label');
+    if (copy && label) label.textContent = `Version d’avant : « ${copy.data.tripTitle || 'Mon séjour'} », gardée le ${new Date(copy.savedAt).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.`;
+}
+
+async function restoreTripBeforeImport() {
+    const copy = readTripBeforeImport();
+    if (!copy) return;
+    const shownData = appData;
+    const confirmed = await askConfirm({
+        title: 'Revenir à la version d’avant ?',
+        message: `« ${copy.data.tripTitle || 'Mon séjour'} » remplacera le séjour affiché, aussi en ligne et pour toutes les personnes du séjour. La version affichée maintenant sera gardée à sa place.`,
+        confirmLabel: 'Revenir à cette version',
+        danger: true
+    });
+    if (!confirmed) return;
+    if (appData !== shownData) {
+        setTripBackupFeedback('Le séjour affiché a changé pendant la question : rien n’a été remplacé. Recommence si besoin.', 'error');
+        return;
+    }
+    try {
+        // Échange des deux versions : on peut toujours revenir en arrière, rien n'est perdu.
+        if (!keepTripBeforeImport()) throw new Error('Pas assez de place sur cet appareil : rien n’a été remplacé.');
+        replaceShownTrip(copy.data);
+        setTripBackupFeedback(`« ${appData.tripTitle} » est de nouveau affiché.`, 'success');
+    } catch (error) {
+        setTripBackupFeedback(error.message || 'Retour impossible. Réessaie.', 'error');
+    }
 }
 
 // Recalcule tout l'affichage - appelée au chargement ET quand une donnée arrive de l'autre téléphone
@@ -1434,6 +1498,7 @@ function clearExportMessages() {
 function refreshAllUI() {
     hideStaleUndoToast();
     clearExportMessages();
+    renderTripBeforeImport();
     applyAppearancePreferences();
     buildChecklistSelector();
     updateCountdown();
@@ -6585,6 +6650,7 @@ const ACTIONS = {
     exportItineraryCalendar,
     exportBudgetCsv,
     importTripBackup,
+    restoreTripBeforeImport,
     deleteItem,
 };
 
