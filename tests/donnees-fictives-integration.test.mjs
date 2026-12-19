@@ -7,7 +7,7 @@
 //    et il exporte tout ce que js/firebase-sync.js utilise ;
 // 3. le VRAI js/firebase-sync.js démarre avec ces modules, chargés comme le ferait le navigateur (d'abord l'import
 //    map, puis la règle CSP de la page), et Léa se connecte ;
-// 4. sans import map, la CSP de la page bloque le vrai SDK : « Firebase est indisponible », aucun appel extérieur ;
+// 4. sans import map, la CSP de la page bloque le vrai SDK : « Connexion impossible pour le moment », aucun appel extérieur ;
 // 5. la recherche de vol suit l'adresse du fichier de remplacement et renvoie les vols du séjour à Montréal ;
 // 6. le mode d'emploi (LISEZMOI.md) dit la même chose que le code.
 //
@@ -38,7 +38,7 @@ const attendre = ms => new Promise(resoudre => setTimeout(resoudre, ms));
 const MESSAGES = {
     deconnecte: 'Connecte-toi ou crée un compte pour ouvrir GetReady.',
     connecte: 'Compte connecté. Préparation du séjour…',
-    indisponible: 'Firebase est indisponible. Vérifie ta connexion ; l’accès reste verrouillé tant que le compte ne peut pas être vérifié.'
+    indisponible: 'Connexion impossible pour le moment. Vérifie ta connexion Internet, puis recharge la page.'
 };
 
 const sourceSync = await lire('js/firebase-sync.js');
@@ -356,7 +356,7 @@ test('bout en bout, sans import map : la CSP de la page bloque le vrai SDK, l’
         tentatives.push(specificateur);
         return importerCommeLeNavigateur(pageSansImportmap, serveurSansImportmap.url, specificateur);
     });
-    await attendreQue('« Firebase est indisponible »', () => navigateur.messages.includes(MESSAGES.indisponible), navigateur);
+    await attendreQue('« Connexion impossible pour le moment »', () => navigateur.messages.includes(MESSAGES.indisponible), navigateur);
     assert.deepEqual(tentatives.sort(), ['app', 'auth', 'firestore'].map(ADRESSE_SDK).sort(), 'les 3 adresses gstatic sont demandées');
     assert.ok(navigateur.erreursConsole.some(ligne => ligne.includes('Initialisation Firebase impossible') && ligne.includes('CSP')), navigateur.erreursConsole.join(' | '));
     assert.deepEqual(appelsVersLExterieur, [], 'la CSP arrête tout avant le réseau');

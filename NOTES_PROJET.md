@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 19/12/2026 (T113 corrigé).
+> Dernière mise à jour : 19/12/2026 (T100 corrigé).
 
 ---
 
@@ -85,10 +85,11 @@
 - **Couleurs (T27)** (19/12) : toujours les jetons `--ep-*`, jamais de vert écrit en dur (test) ; en sombre, la base des champs et cartes est dans `css/epure-force.css` avec `:where()`. T114 ajouté (mineur). 578 tests ; `app.css?v=51`, service worker `v196`.
 - **Date et heure (T28)** (19/12) : le champ natif est transparent sous un bouton de 44 px ; `openNativePicker` l'ouvre. Ne pas remettre de valeur visible dedans.
 - **Listes (T90)** (19/12) : construire le HTML dans une variable, puis une seule écriture `innerHTML` ; un test interdit `innerHTML +=`.
+- **Textes (T32)** (19/12) : jamais « Firebase », « Firestore » ni « cloud » à l'écran : dire « en ligne » ; un test le vérifie. Les messages de `js/firebase-sync.js` sont repris par la note de l'accueil.
 
 ### En cours
 
-- **Corriger les défauts du tour complet** (étape 6) : liste à cocher dans `docs/phase-1/tour-complet.md` (106 défauts : 1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2). 114 défauts depuis le 18/12 (T107 à T114 vus pendant les corrections). **Faits : T2 à T31, T49, T55, T57, T59, T63, T64, T66, T67, T76, T77, T81 à T90, T92, T109 à T111, T113.** Suite : T32 et T33 (derniers importants), puis les mineurs par page, puis le reste des importants de phase 1.
+- **Corriger les défauts du tour complet** (étape 6) : liste à cocher dans `docs/phase-1/tour-complet.md` (106 défauts : 1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2). 114 défauts depuis le 18/12 (T107 à T114 vus pendant les corrections). **Faits : T2 à T33, T45, T46, T48 à T51, T55 à T57, T59, T60, T63, T64, T66, T67, T76, T77, T81 à T90, T92, T98 à T100, T109 à T111, T113.** Suite : les défauts mineurs, par page (accueil et réglages, itinéraire, préparatifs, carnet), puis le reste des importants de phase 1.
 
 ### À faire — phase 1 (dans l'ordre)
 
@@ -128,7 +129,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** `css/app.css` importe les autres CSS sans `?v=`. Après une modification du CSS, le navigateur peut garder l'ancienne version, même après avoir vidé le service worker. Pour vérifier, ouvrir l'autre adresse (http://127.0.0.1:8000 au lieu de http://localhost:8000) ou un autre port.
-- Tests : `npm test` (587 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (81 tests chacun, Java 21 requis).
+- Tests : `npm test` (591 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (81 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -267,6 +268,7 @@
 - **19/12/2026 (T27)** — T27 corrigé : plus de restes verts ; 578 tests.
 - **19/12/2026 (T28, T109)** — date et heure lisibles en entier ; 581 tests.
 - **19/12/2026 (T31, T67, T77, T81, T82, T83, T84, T85, T86, T87, T88, T89, T90, T92, T110, T111, T113)** — Budget lisible, juste et plus rapide ; 587 tests.
+- **19/12/2026 (T32, T33, T45, T46, T48, T50, T51, T56, T60, T98, T99, T100)** — textes clairs pour la connexion, le compte et les séjours ; 591 tests.
 
 ## 9. En attente de Mohamed
 

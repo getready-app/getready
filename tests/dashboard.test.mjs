@@ -309,7 +309,7 @@ test('les cartes Mes séjours indiquent le séjour principal et un état partiel
         esc(value) { return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;'); }
     });
 
-    assert.match(values.get('dashboard-trips-grid').innerHTML, /SÉJOUR PRINCIPAL/);
+    assert.match(values.get('dashboard-trips-grid').innerHTML, /Créé par toi<\/b>[\s\S]*Ouvert/);
     assert.match(values.get('dashboard-trips-grid').innerHTML, /&lt;Voyage&gt;/);
     assert.match(values.get('dashboard-trips-status').textContent, /Liste partielle/);
 });

@@ -2088,17 +2088,18 @@ function renderDashboardTrips({ trips = [], selected = null, complete = true, si
         const endDate = formatTripDate(trip.tripEnd, { day: 'numeric', month: 'short', year: 'numeric' });
         const dates = startDate && endDate ? `${startDate} — ${endDate}` : 'Dates à définir';
         const destination = trip.destination ? `<span><i class="fa-solid fa-location-dot" aria-hidden="true"></i>${esc(trip.destination)}</span>` : '';
-        const accessLabel = trip.demo ? 'DÉMONSTRATION LOCALE' : trip.isOwner ? 'CRÉÉ PAR TOI' : 'SÉJOUR PARTAGÉ';
+        const accessLabel = trip.demo ? 'Démonstration locale' : trip.isOwner ? 'Créé par toi' : 'Séjour partagé';
         const staticCard = trip.demo || isSelected;
         const tag = staticCard ? 'article' : 'button type="button" data-action="openDashboardTrip"';
         const actionArgs = staticCard ? '' : `data-action-args='${args}'`;
-        const openLabel = trip.demo ? 'Aperçu fictif · données sur cet appareil' : isSelected ? 'Séjour ouvert' : 'Ouvrir le séjour';
-        return `<${tag} class="dashboard-trip-card${isSelected ? ' is-current' : ''}${trip.demo ? ' is-demo' : ''}" ${actionArgs} aria-current="${isSelected ? 'true' : 'false'}"><span class="dashboard-trip-card-top"><i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i><b>${isSelected ? 'SÉJOUR PRINCIPAL' : accessLabel}</b></span><strong>${esc(trip.title || 'Mon séjour')}</strong><span class="dashboard-trip-card-meta"><span><i class="fa-regular fa-calendar" aria-hidden="true"></i>${esc(dates)}</span>${destination}</span><span class="dashboard-trip-card-open">${openLabel}${staticCard ? '' : ' <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>'}</span></${staticCard ? 'article' : 'button'}>`;
+        const openLabel = trip.demo ? 'Aperçu fictif · données sur cet appareil' : isSelected ? 'Ouvert' : 'Ouvrir le séjour';
+        return `<${tag} class="dashboard-trip-card${isSelected ? ' is-current' : ''}${trip.demo ? ' is-demo' : ''}" ${actionArgs} aria-current="${isSelected ? 'true' : 'false'}"><span class="dashboard-trip-card-top"><i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i><b>${accessLabel}</b></span><strong>${esc(trip.title || 'Mon séjour')}</strong><span class="dashboard-trip-card-meta"><span><i class="fa-regular fa-calendar" aria-hidden="true"></i>${esc(dates)}</span>${destination}</span><span class="dashboard-trip-card-open">${openLabel}${staticCard ? '' : ' <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>'}</span></${staticCard ? 'article' : 'button'}>`;
     }).join('');
     status.textContent = complete ? `${trips.length} séjour${trips.length === 1 ? '' : 's'} accessible${trips.length === 1 ? '' : 's'}` : `Liste partielle · ${trips.length} séjour${trips.length === 1 ? '' : 's'} chargé${trips.length === 1 ? '' : 's'}`;
 }
 
-function renderDashboardSyncNotice(state) {
+// Le texte est celui du statut de Réglages : une phrase par situation (T100).
+function renderDashboardSyncNotice(state, message = '') {
     dashboardSyncState = ['loading', 'saving', 'pending', 'error'].includes(state) ? state : 'ready';
     const note = document.getElementById('dashboard-sync-note');
     if (!note || DEMO_PREVIEW) return;
@@ -2114,7 +2115,7 @@ function renderDashboardSyncNotice(state) {
         note.hidden = false;
         note.dataset.state = 'saving';
         note.setAttribute('aria-busy', 'true');
-        note.textContent = 'Enregistrement des modifications dans le cloud…';
+        note.textContent = 'Enregistrement de tes modifications en ligne…';
         renderDashboardSummary();
         return;
     }
@@ -2122,14 +2123,15 @@ function renderDashboardSyncNotice(state) {
     if (state === 'pending') {
         note.hidden = false;
         note.dataset.state = 'pending';
-        note.innerHTML = `Une action dans les réglages est nécessaire pour terminer la synchronisation. Les données affichées restent conservées sur cet appareil. <button type="button" class="dashboard-sync-action" ${actionAttrs('switchDashboardTab', ['settings'])}>Voir les réglages</button>`;
+        const offline = message.startsWith('Hors connexion');
+        note.innerHTML = `${esc(message || 'Un choix t’attend dans Réglages.')} Rien n’est perdu : tes données restent sur cet appareil.${offline ? '' : ` <button type="button" class="dashboard-sync-action" ${actionAttrs('switchDashboardTab', ['settings'])}>Voir les réglages</button>`}`;
         renderDashboardSummary();
         return;
     }
     if (state === 'error') {
         note.hidden = false;
         note.dataset.state = 'error';
-        note.innerHTML = `La synchronisation est indisponible. Les données affichées peuvent être incomplètes ou ne pas être à jour. <button type="button" class="dashboard-sync-action" ${actionAttrs('switchDashboardTab', ['settings'])}>Voir les réglages</button>`;
+        note.innerHTML = `${esc(message || 'Le séjour n’est pas à jour avec la version en ligne.')} <button type="button" class="dashboard-sync-action" ${actionAttrs('switchDashboardTab', ['settings'])}>Voir les réglages</button>`;
         renderDashboardSummary();
         return;
     }
@@ -2144,7 +2146,7 @@ window.addEventListener('getready:trips', event => {
     if (event.detail?.signedOut) renderDashboardSyncNotice('');
 });
 // Ces affichages se refont tout seuls (synchronisation, liste des séjours) : la personne garde sa place (T18).
-window.addEventListener('getready:sync-status', event => { keepFocus(() => { renderDashboardSyncNotice(event.detail?.state || ''); renderNoTripState(); }); });
+window.addEventListener('getready:sync-status', event => { keepFocus(() => { renderDashboardSyncNotice(event.detail?.state || '', event.detail?.message || ''); renderNoTripState(); }); });
 
 function openDashboardTrip(ownerUid, tripId) {
     const select = document.getElementById('cloud-trip-select');
@@ -2184,13 +2186,13 @@ function renderTripSwitcher() {
         const start = formatDate(trip.tripStart, { day: 'numeric', month: 'short' });
         const end = formatDate(trip.tripEnd, { day: 'numeric', month: 'short', year: 'numeric' });
         const dateLabel = start && end ? `${start} — ${end}` : start || end || 'Dates à définir';
-        const details = [dateLabel, trip.destination].filter(Boolean).join(' · ');
+        const details = [trip.isOwner === false ? 'Séjour partagé' : '', dateLabel, trip.destination].filter(Boolean).join(' · ');
         const args = esc(JSON.stringify([trip.ownerUid, tripId]));
         const tag = isCurrent ? 'article' : `button type="button" data-action="openDashboardTrip" data-action-args='${args}'`;
         return `<${tag} class="trip-switcher-option${isCurrent ? ' is-current' : ''}"${isCurrent ? ' aria-current="true"' : ''}>
             <span class="trip-switcher-icon" aria-hidden="true"><i class="fa-solid fa-suitcase-rolling"></i></span>
             <span class="trip-switcher-main"><strong>${esc(trip.title || 'Mon séjour')}</strong><small>${esc(details)}</small></span>
-            <span class="trip-switcher-state">${isCurrent ? '<i class="fa-solid fa-check" aria-hidden="true"></i><span>ACTIF</span>' : '<i class="fa-solid fa-arrow-right" aria-hidden="true"></i>'}</span>
+            <span class="trip-switcher-state">${isCurrent ? '<i class="fa-solid fa-check" aria-hidden="true"></i><span>Ouvert</span>' : '<i class="fa-solid fa-arrow-right" aria-hidden="true"></i>'}</span>
         </${isCurrent ? 'article' : 'button'}>`;
     }).join('');
     status.textContent = dashboardTripsSnapshot.complete

@@ -96,7 +96,7 @@ async function setUp(uid, deviceNames = ['téléphone']) {
     for (const name of deviceNames) {
         const device = await newDevice(testEnv, name, user, INITIAL, origin);
         await signInAndSync(device);
-        assert.equal(device.lastMessage(), 'Séjour synchronisé avec Firebase.', `${name} : départ sur la version du serveur`);
+        assert.equal(device.lastMessage(), 'Séjour à jour.', `${name} : départ sur la version du serveur`);
         created.push(device);
     }
     return { user, devices: created };
@@ -189,7 +189,7 @@ describe('règles de test : une version précise est refusée par le serveur', {
         const states = phone.statesSince(mark);
         assert.ok(states.includes('error'), `le refus est signalé (états : ${states.join(', ')})`);
         assert.equal(phone.lastState(), 'error', 'l’erreur reste affichée après le retour du SDK à la version du serveur');
-        assert.equal(phone.lastMessage(), 'Firebase a refusé tes modifications. Elles sont gardées sur cet appareil.');
+        assert.equal(phone.lastMessage(), 'Tes modifications ont été refusées en ligne. Elles sont gardées sur cet appareil.');
         assert.equal(states.includes('pending'), false, `aucun faux choix « Deux versions… » (états : ${states.join(', ')})`);
         assert.equal(phone.state().pendingCloudData, null, 'aucune version distante proposée');
         assert.equal(phone.choiceVisible(), false);
@@ -237,7 +237,7 @@ describe('règles de test : une version précise est refusée par le serveur', {
         const states = phone.statesSince(online);
         assert.ok(states.includes('error'), `le refus est signalé (états : ${states.join(', ')})`);
         assert.equal(phone.lastState(), 'pending', 'puis le vrai conflit est proposé');
-        assert.equal(phone.lastMessage(), 'Deux versions du séjour sont en attente de ton choix.');
+        assert.equal(phone.lastMessage(), 'Deux versions du séjour : choisis celle à garder.');
         assert.equal(phone.choiceVisible(), true, 'le choix des versions est affiché');
         assert.deepEqual(phone.state().pendingCloudData.data, FROM_LAPTOP, 'la version proposée est celle de l’ordinateur');
         assert.equal(phone.state().syncReady, false, 'plus aucun envoi automatique tant que le choix n’est pas fait');
@@ -245,12 +245,12 @@ describe('règles de test : une version précise est refusée par le serveur', {
         assert.equal(phone.journal().disposition, 'pending');
         assert.deepEqual(phone.journal().data, refused);
 
-        // Le téléphone choisit « Charger le séjour depuis le cloud » : il prend la version de l'ordinateur, sans écrire.
+        // Le téléphone choisit « Prendre la version en ligne » : il prend la version de l'ordinateur, sans écrire.
         const choice = phone.mark();
         phone.app.loadRemoteData();
         assert.deepEqual(phone.window.appData, FROM_LAPTOP, 'la version du cloud est affichée');
         assert.equal(phone.journal().disposition, 'remote-selected', 'le brouillon écarté est marqué comme tel');
-        assert.equal(phone.lastMessage(), 'Séjour du cloud chargé sur cet appareil.');
+        assert.equal(phone.lastMessage(), 'Version en ligne chargée sur cet appareil.');
         assert.equal(phone.state().syncReady, true);
 
         // Ensuite, une nouvelle modification de l'ordinateur arrive sur le téléphone sans faux conflit (M11).
@@ -289,7 +289,7 @@ describe('règles de test : une version précise est refusée par le serveur', {
         assert.equal(reloaded.writes.length, 0, 'rien n’est renvoyé automatiquement');
         assert.deepEqual((await readServerDoc(testEnv, 'userTrips', user.uid)).data, INITIAL, 'le serveur est inchangé');
         assert.equal(reloaded.lastState(), 'pending');
-        assert.equal(reloaded.lastMessage(), 'Deux versions du séjour sont en attente de ton choix.');
+        assert.equal(reloaded.lastMessage(), 'Deux versions du séjour : choisis celle à garder.');
         assert.deepEqual(reloaded.state().pendingCloudData?.data, INITIAL, 'la version du serveur est proposée à côté');
         assert.equal(reloaded.choiceVisible(), true);
     });
@@ -312,7 +312,7 @@ describe('règles de test : une version précise est refusée par le serveur', {
 
         assert.deepEqual(phone.tripWrites().map(write => write.outcome), ['permission-denied'], 'un seul envoi : le retour du réseau ne relance pas une sauvegarde déjà en cours');
         assert.equal(phone.lastState(), 'error', 'l’erreur reste affichée');
-        assert.equal(phone.lastMessage(), 'Firebase a refusé tes modifications. Elles sont gardées sur cet appareil.');
+        assert.equal(phone.lastMessage(), 'Tes modifications ont été refusées en ligne. Elles sont gardées sur cet appareil.');
         const states = phone.statesSince(mark);
         assert.equal(states.includes('pending'), false, `aucun faux choix « Deux versions… » (états : ${states.join(', ')})`);
         assert.equal(phone.state().pendingCloudData, null);
@@ -493,8 +493,8 @@ describe('règles de test : une version précise est refusée par le serveur', {
 });
 
 // M13 avec les vraies règles du dépôt (firestore.rules, lues sans être modifiées) : elles refusent de réécrire une
-// fiche owner existante. « Sauvegarder ce séjour sur Firebase » (uploadLocalData) ne doit la créer que si elle manque.
-describe('vraies règles (firestore.rules) : « Sauvegarder ce séjour sur Firebase » (M13)', { concurrency: true }, () => {
+// fiche owner existante. « Enregistrer ce séjour en ligne » (uploadLocalData) ne doit la créer que si elle manque.
+describe('vraies règles (firestore.rules) : « Enregistrer ce séjour en ligne » (M13)', { concurrency: true }, () => {
     const LOCAL_VERSION = nameVersion({ ...clone(INITIAL), tripTitle: 'Week-end à Lisbonne (version de cet appareil)' }, 'version de cet appareil');
 
     test('M13 de bout en bout — garder la version de l’appareil face à celle du serveur : séjour enregistré, fiche owner existante intacte, aucun faux refus', async t => {
@@ -518,7 +518,7 @@ describe('vraies règles (firestore.rules) : « Sauvegarder ce séjour sur Fireb
         assert.deepEqual(await readServerDoc(realRulesEnv, 'userTrips', user.uid, 'members', user.uid), memberBefore, 'la fiche owner est intacte');
         assert.deepEqual(phone.writes.map(write => [write.path, write.outcome]), [[`userTrips/${user.uid}`, 'acceptée']], 'seul le séjour est écrit');
         const states = phone.statesSince(mark);
-        assert.equal(states.includes('error'), false, `aucun faux « Firebase refuse l’accès » (états : ${states.join(', ')})`);
+        assert.equal(states.includes('error'), false, `aucun faux « Tu n’as pas accès » (états : ${states.join(', ')})`);
         assert.ok(phone.states.some(s => s.message === 'Séjour sauvegardé. La synchronisation est active.'));
         assert.equal(phone.lastState(), 'success');
         assert.equal(phone.state().syncReady, true);

@@ -79,7 +79,7 @@ function createAccountPanel() {
     panel.innerHTML = `
         <div class="settings-panel-heading">
             <span class="settings-panel-icon"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
-            <div><h2 id="firebase-account-title">Compte</h2><p>Ton séjour est enregistré en ligne automatiquement.</p></div>
+            <div><h2 id="firebase-account-title">Compte</h2><p>Ton compte et tes séjours.</p></div>
         </div>
         <p class="cloud-sync-status" id="cloud-sync-status" role="status" aria-live="polite">Connexion au service…</p>
         <form id="cloud-auth-form" class="cloud-auth-form">
@@ -87,7 +87,7 @@ function createAccountPanel() {
             <input id="cloud-auth-email" name="email" type="email" autocomplete="email" required placeholder="toi@exemple.fr">
             <label id="cloud-auth-password-label" for="cloud-auth-password">Mot de passe</label>
             <div class="cloud-password-field" id="cloud-auth-password-field">
-                <input id="cloud-auth-password" name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="6 caractères minimum">
+                <input id="cloud-auth-password" name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="6 caractères min.">
                 <button class="cloud-password-toggle" id="cloud-auth-password-toggle" type="button" aria-label="Afficher le mot de passe" aria-pressed="false"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
             </div>
             <button class="cloud-action-button is-primary" id="cloud-auth-submit" type="submit">Se connecter</button>
@@ -98,12 +98,12 @@ function createAccountPanel() {
         <div id="cloud-account-connected" hidden>
             <p class="cloud-account-email" id="cloud-account-email"></p>
             <label class="cloud-trip-label" for="cloud-trip-select">Séjour ouvert</label>
-            <select class="cloud-trip-select" id="cloud-trip-select" aria-label="Choisir un séjour"></select>
+            <select class="cloud-trip-select" id="cloud-trip-select"></select>
             <button class="cloud-text-button" id="cloud-create-trip" type="button">Créer un autre séjour</button>
             <div class="cloud-sync-choice" id="cloud-sync-choice" hidden>
                 <p id="cloud-sync-choice-copy"></p>
-                <button class="cloud-action-button is-primary" id="cloud-upload-local" type="button">Sauvegarder ce séjour sur Firebase</button>
-                <button class="cloud-action-button" id="cloud-load-remote" type="button" hidden>Charger le séjour depuis le cloud</button>
+                <button class="cloud-action-button is-primary" id="cloud-upload-local" type="button">Enregistrer ce séjour en ligne</button>
+                <button class="cloud-action-button" id="cloud-load-remote" type="button" hidden>Prendre la version en ligne</button>
             </div>
             <div class="cloud-share-tools" id="cloud-share-tools" hidden>
                 <label for="cloud-invite-email">Inviter une personne par e-mail</label>
@@ -252,8 +252,18 @@ function resetShareToolsForTrip(tripKey) {
 function setSyncStatus(message, state = '') {
     setStatus(message, state);
     if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
-        window.dispatchEvent(new CustomEvent('getready:sync-status', { detail: { state } }));
+        window.dispatchEvent(new CustomEvent('getready:sync-status', { detail: { state, message } }));
     }
+}
+
+// Arrivée par un lien d'invitation : l'écran le dit, et avec quelle adresse entrer (T98).
+function isInviteLink() {
+    try { return new URL(window.location.href).searchParams.has('invite'); } catch { return false; }
+}
+function signInDescription() {
+    return isInviteLink()
+        ? 'Tu es invité·e à rejoindre un séjour. Connecte-toi, ou crée ton compte avec l’adresse qui a reçu l’invitation.'
+        : 'Connecte-toi pour retrouver tes séjours, du premier plan jusqu’au retour.';
 }
 
 function setAuthGate(state, user = null) {
@@ -283,7 +293,14 @@ function setAuthGate(state, user = null) {
     if (loading) loading.hidden = state !== 'loading';
     if (form) form.hidden = state !== 'login';
     if (title) title.textContent = 'Bon voyage avec GetReady';
-    if (description) description.textContent = 'Connecte-toi pour retrouver tes séjours, du premier plan jusqu’au retour.';
+    if (description) description.textContent = signInDescription();
+    if (loading) loading.textContent = 'Préparation de la connexion sécurisée…';
+    // Connexion réussie : l'écran ne demande plus de se connecter (T50).
+    if (state === 'loading' && user) {
+        if (title) title.textContent = 'Connexion réussie';
+        if (description) description.textContent = 'Tes séjours s’ouvrent dans un instant.';
+        if (loading) loading.textContent = 'Ouverture de tes séjours…';
+    }
     if (email) email.textContent = user?.email || '';
     // Déconnexion : l'écran se rouvre en haut, focus sur son titre (T18, T49).
     if (reopened && state === 'login') {
@@ -345,6 +362,8 @@ function renderTripSelect(trips, selectedOwnerUid, selectedTripId = LEGACY_TRIP_
     const options = trips.map(trip => `<option value="${escapeHtml(tripSelectionValue(trip))}">${escapeHtml(trip.title)}</option>`).join('');
     select.innerHTML = options || `<option value="${escapeHtml(tripSelectionValue({ ownerUid: activeUser.uid, tripId: LEGACY_TRIP_ID }))}">Mon séjour</option>`;
     const selected = trips.find(trip => trip.ownerUid === selectedOwnerUid && (trip.tripId || LEGACY_TRIP_ID) === selectedTripId);
+    const createButton = document.getElementById('cloud-create-trip');
+    if (createButton) createButton.textContent = trips.length ? 'Créer un autre séjour' : 'Créer un séjour';
     select.value = tripSelectionValue(selected || trips[0] || { ownerUid: activeUser.uid, tripId: LEGACY_TRIP_ID });
 }
 
@@ -414,7 +433,7 @@ async function loadTripMembers(context = activeSyncContext) {
         renderTripMembers(members, context);
     } catch (error) {
         if (!isCurrentSyncContext(context)) return;
-        if (status) status.textContent = 'Impossible de charger les membres. Vérifie les règles Firestore puis actualise.';
+        if (status) status.textContent = 'Impossible de charger la liste des personnes. Vérifie ta connexion, puis actualise.';
         console.error('Lecture des membres impossible :', error);
     }
 }
@@ -437,8 +456,9 @@ function askTextDialog(options) {
 async function removeTripMember(memberUid, button = null) {
     const context = activeSyncContext;
     if (!context || context.userUid !== context.ownerUid || memberUid === context.ownerUid || !isCurrentSyncContext(context)) return;
+    const who = button?.closest?.('.cloud-member-row')?.querySelector?.('strong')?.textContent || 'cette personne';
     const confirmed = await askConfirmDialog({
-        title: 'Retirer cette personne ?',
+        title: `Retirer ${who}\u00a0?`,
         message: 'Elle n’aura plus accès au séjour, et le lien qu’elle a utilisé pour le rejoindre ne marchera plus.',
         confirmLabel: 'Retirer',
         danger: true
@@ -506,10 +526,10 @@ function setAuthMode(nextMode) {
     }
     if (title) title.textContent = isSignup ? 'Crée ton compte GetReady' : isReset ? 'Réinitialise ton mot de passe' : 'Bon voyage avec GetReady';
     if (description) description.textContent = isSignup
-        ? 'Crée ton espace personnel pour retrouver et partager tes séjours.'
+        ? (isInviteLink() ? 'Utilise l’adresse qui a reçu l’invitation pour rejoindre le séjour.' : 'Crée ton espace personnel pour retrouver et partager tes séjours.')
         : isReset
             ? 'Saisis l’adresse e-mail de ton compte. Nous t’enverrons un lien pour choisir un nouveau mot de passe.'
-            : 'Connecte-toi pour retrouver tes séjours, du premier plan jusqu’au retour.';
+            : signInDescription();
     if (form && document.getElementById('auth-gate')?.contains(form)) {
         form.classList.remove('auth-view-transition');
         void form.offsetWidth;
@@ -547,13 +567,15 @@ function friendlyAuthError(error) {
         'auth/user-not-found': 'Aucun compte ne correspond à cette adresse.',
         'auth/wrong-password': 'Mot de passe incorrect.',
         'auth/too-many-requests': 'Trop de tentatives. Réessaie un peu plus tard.',
-        'auth/operation-not-allowed': 'Active E-mail/Mot de passe dans Firebase Authentication.',
-        'auth/admin-restricted-operation': 'Active le fournisseur E-mail/Mot de passe dans Firebase Authentication.',
-        'auth/unauthorized-domain': 'Ce domaine n’est pas autorisé dans Firebase Authentication. Ajoute localhost ou getready-app.github.io.',
-        'auth/invalid-api-key': 'La configuration Firebase ne correspond pas au projet GetReady.',
+        'auth/operation-not-allowed': 'La création de compte n’est pas disponible pour le moment.',
+        'auth/admin-restricted-operation': 'La création de compte n’est pas disponible pour le moment.',
+        'auth/unauthorized-domain': 'La connexion n’est pas possible depuis cette adresse web.',
+        'auth/invalid-api-key': 'La connexion n’est pas disponible pour le moment. Réessaie plus tard.',
         'auth/network-request-failed': 'Connexion Internet indisponible. Vérifie le réseau puis réessaie.'
     };
-    return messages[error?.code] || 'Une erreur est survenue. Vérifie les paramètres Firebase et réessaie.';
+    // Le détail technique va dans la console, jamais à l'écran (T32).
+    if (!/invalid-credential|user-not-found|wrong-password|already-in-use|invalid-email|weak-password/.test(error?.code || '')) console.error('Connexion :', error?.code || error);
+    return messages[error?.code] || 'Une erreur est survenue. Réessaie dans un instant.';
 }
 
 // Champ à corriger après un refus : l'adresse, sinon le mot de passe (masqué en mode « mot de passe oublié »).
@@ -564,7 +586,7 @@ function authErrorField(error) {
 
 async function handleAuthSubmit(event) {
     event.preventDefault();
-    if (!authSdk || !auth) return setStatus('Firebase n’est pas joignable pour le moment.', 'error');
+    if (!authSdk || !auth) return setStatus('Le service de connexion ne répond pas pour le moment. Réessaie dans un instant.', 'error');
     if (mode === 'reset') return resetPassword();
     const email = document.getElementById('cloud-auth-email')?.value.trim();
     const password = document.getElementById('cloud-auth-password')?.value;
@@ -592,7 +614,7 @@ async function handleAuthSubmit(event) {
 
 async function resetPassword() {
     const email = document.getElementById('cloud-auth-email')?.value.trim();
-    if (!authSdk || !auth) return setStatus('Firebase n’est pas joignable pour le moment.', 'error');
+    if (!authSdk || !auth) return setStatus('Le service de connexion ne répond pas pour le moment. Réessaie dans un instant.', 'error');
     if (!email) {
         setStatus('Saisis l’adresse e-mail de ton compte pour recevoir le lien.', 'error');
         document.getElementById('cloud-auth-email')?.focus();
@@ -610,13 +632,16 @@ async function resetPassword() {
     }
 }
 
-function showSyncChoice(copy, hasRemote) {
+// « Garder… » dit ce que l'on garde ; sans version en ligne, il s'agit d'un premier enregistrement (T33).
+function showSyncChoice(copy, hasRemote, keepLabel = 'Garder la version de cet appareil') {
     const choice = document.getElementById('cloud-sync-choice');
     const description = document.getElementById('cloud-sync-choice-copy');
     const loadButton = document.getElementById('cloud-load-remote');
     if (choice) choice.hidden = false;
     if (description) description.textContent = copy;
     if (loadButton) loadButton.hidden = !hasRemote;
+    const keepButton = document.getElementById('cloud-upload-local');
+    if (keepButton) keepButton.textContent = hasRemote ? keepLabel : 'Enregistrer ce séjour en ligne';
 }
 
 function clearSyncChoice() {
@@ -808,7 +833,7 @@ function schedulePendingSave(save) {
             }
             if (current && activeSyncContext?.key === save.context.key) {
                 setSyncStatus(error?.code === 'permission-denied'
-                    ? 'Firebase a refusé tes modifications. Elles sont gardées sur cet appareil.'
+                    ? 'Tes modifications ont été refusées en ligne. Elles sont gardées sur cet appareil.'
                     : 'La synchronisation a échoué. Tes modifications sont gardées sur cet appareil.', 'error');
             }
             console.error('Erreur de synchronisation Firebase :', error);
@@ -885,7 +910,7 @@ function persistRemoteChoice(choice) {
     if (!isCurrentSyncContext(choice.context) || choice.writePending) return;
     choice.needsPersistence = true;
     choice.writePending = true;
-    setSyncStatus('Version distante chargée. Confirmation de la synchronisation…', 'saving');
+    setSyncStatus('Version en ligne chargée. Confirmation en cours…', 'saving');
     void enqueueCloudWrite(choice.context, choice.data, () =>
         isCurrentSyncContext(choice.context)
         && remoteVersionChoices.get(choice.context.key)?.token === choice.token
@@ -894,14 +919,14 @@ function persistRemoteChoice(choice) {
         choice.writePending = false;
         if (!written) return;
         choice.needsPersistence = false;
-        setSyncStatus('Version distante chargée et conservée dans Firebase.', 'success');
+        setSyncStatus('Version en ligne chargée. Séjour à jour.', 'success');
     }).catch(error => {
         if (remoteVersionChoices.get(choice.context.key)?.token !== choice.token || !isCurrentSyncContext(choice.context)) return;
         choice.writePending = false;
         choice.needsPersistence = true;
         pendingCloudData = { context: choice.context, data: choice.data };
-        showSyncChoice('La version distante est affichée, mais sa confirmation cloud a échoué. Réessaie de la charger.', true);
-        setSyncStatus('Version distante affichée localement ; synchronisation à confirmer.', 'error');
+        showSyncChoice('La version en ligne est affichée, mais pas encore confirmée. Réessaie de la prendre.', true);
+        setSyncStatus('Version en ligne affichée, pas encore confirmée.', 'error');
         console.error('Restauration de la version distante impossible :', error);
     });
 }
@@ -1155,7 +1180,7 @@ async function createPersonalTrip() {
         setStatus(`Le séjour « ${title} » est prêt.`, 'success');
     } catch (error) {
         setStatus(error?.code === 'permission-denied'
-            ? 'Les règles Firestore doivent être mises à jour pour créer un séjour.'
+            ? 'Tu n’as pas l’autorisation de créer un séjour avec ce compte.'
             : 'Impossible de créer ce séjour. Vérifie la connexion puis réessaie.', 'error');
         console.error('Création du séjour impossible :', error);
     } finally {
@@ -1270,7 +1295,7 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
 
         const remoteData = snapshot.data()?.data;
         if (!remoteData || typeof remoteData !== 'object') {
-            setSyncStatus('Le document Firebase existe mais son format est invalide. Tes données locales sont conservées.', 'error');
+            setSyncStatus('Ce séjour ne peut pas être lu en ligne. Tes données restent sur cet appareil.', 'error');
             firstSnapshot = false;
             return;
         }
@@ -1314,7 +1339,7 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             pendingCloudData = null;
             clearSyncChoice();
             if (currentLocalSave.refused) {
-                setSyncStatus('Firebase a refusé tes modifications. Elles sont gardées sur cet appareil.', 'error');
+                setSyncStatus('Tes modifications ont été refusées en ligne. Elles sont gardées sur cet appareil.', 'error');
             } else {
                 setSyncStatus('Synchronisation des modifications…', 'saving');
                 schedulePendingSave(currentLocalSave);
@@ -1346,7 +1371,7 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             applyRemoteData(remoteData, context);
             syncReady = true;
             clearSyncChoice();
-            setSyncStatus('Séjour chargé depuis Firebase.', 'success');
+            setSyncStatus('Séjour chargé. Tout est à jour.', 'success');
         } else if (firstSnapshot && restoredFromCache && !currentLocalSave && remoteJson !== localJson
             && knownServerJson !== undefined && localJson === knownServerJson) {
             // Rien n'attend sur cet appareil, et l'écran montre exactement la dernière version connue du serveur :
@@ -1357,7 +1382,7 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             applyRemoteData(remoteData, context);
             syncReady = true;
             clearSyncChoice();
-            setSyncStatus('Séjour mis à jour depuis Firebase.', 'success');
+            setSyncStatus('Séjour mis à jour avec la version en ligne.', 'success');
         } else if (currentLocalSave && remoteJson !== localJson) {
             // Preserve the local draft and stop its timer until the user chooses
             // which version to keep. This is a guard, not an automatic merge.
@@ -1365,8 +1390,8 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             lastKnownServerJson.delete(context.key);
             syncReady = false;
             pendingCloudData = { context, data: remoteData };
-            showSyncChoice('Une modification locale et une version distante sont en attente. Choisis laquelle conserver.', true);
-            setSyncStatus('Deux versions du séjour sont en attente de ton choix.', 'pending');
+            showSyncChoice('Le séjour a été modifié ailleurs pendant que tes changements attendaient. Garder tes changements remplace la version en ligne pour tout le monde. Prendre la version en ligne écarte tes changements.', true, 'Garder mes changements');
+            setSyncStatus('Deux versions du séjour : choisis celle à garder.', 'pending');
         } else if (syncReady && remoteJson !== localJson) {
             applyRemoteData(remoteData, context);
             setSyncStatus('Séjour synchronisé · les changements des autres membres sont à jour.', 'success');
@@ -1375,12 +1400,12 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             pendingCloudData = null;
             if (currentLocalSave && !remoteChoice) clearPendingSave(currentLocalSave);
             clearSyncChoice();
-            setSyncStatus('Séjour synchronisé avec Firebase.', 'success');
+            setSyncStatus('Séjour à jour.', 'success');
         } else {
             lastKnownServerJson.delete(context.key);
             syncReady = false;
             pendingCloudData = { context, data: remoteData };
-            showSyncChoice('Un séjour est déjà enregistré ici. Choisis la version à conserver pour éviter d’écraser des données.', true);
+            showSyncChoice('Ce séjour existe déjà en ligne, et cet appareil contient autre chose. La version que tu ne choisis pas sera remplacée.', true);
             setSyncStatus('Choisis la version à conserver.', 'pending');
         }
         if (shareTools) shareTools.hidden = !(syncReady && ownerUid === user.uid);
@@ -1417,8 +1442,8 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
         if (appDataContextKey === null) setTripScreenState('error');
         const permissionDenied = error?.code === 'permission-denied';
         setSyncStatus(permissionDenied
-            ? 'Firebase refuse l’accès : les règles firestore.rules doivent être publiées sur le projet getready-77e40.'
-            : 'Impossible de lire Firestore. Vérifie la connexion et les règles de la base.', 'error');
+            ? 'Tu n’as pas accès à ce séjour. Demande à la personne qui l’organise de t’inviter à nouveau.'
+            : 'Impossible de lire ce séjour en ligne. Vérifie ta connexion, puis réessaie.', 'error');
         console.error('Erreur Firestore GetReady :', error);
     });
 }
@@ -1532,7 +1557,7 @@ async function uploadLocalData() {
     }
     const button = document.getElementById('cloud-upload-local');
     if (button) button.disabled = true;
-    setSyncStatus('Sauvegarde du séjour sur Firebase…', 'saving');
+    setSyncStatus('Enregistrement du séjour en ligne…', 'saving');
     let sentJson = null;
     try {
         const data = JSON.parse(JSON.stringify(window.appData));
@@ -1585,7 +1610,7 @@ async function uploadLocalData() {
         console.error('Erreur de sauvegarde Firebase :', error);
         if (!isCurrentSyncContext(context)) return;
         setSyncStatus(error?.code === 'permission-denied'
-            ? 'Firebase a refusé tes modifications. Elles sont gardées sur cet appareil.'
+            ? 'Tes modifications ont été refusées en ligne. Elles sont gardées sur cet appareil.'
             : 'La sauvegarde a échoué. Vérifie ta connexion et réessaie.', 'error');
     } finally {
         if (button) button.disabled = false;
@@ -1628,8 +1653,8 @@ function loadRemoteData() {
     const shareTools = document.getElementById('cloud-share-tools');
     if (shareTools) shareTools.hidden = context.userUid !== context.ownerUid;
     setSyncStatus(choice.needsPersistence
-        ? 'Version distante chargée. Confirmation de la synchronisation…'
-        : 'Séjour du cloud chargé sur cet appareil.', choice.needsPersistence ? 'pending' : 'success');
+        ? 'Version en ligne chargée. Confirmation en cours…'
+        : 'Version en ligne chargée sur cet appareil.', choice.needsPersistence ? 'pending' : 'success');
     if (choice.needsPersistence) persistRemoteChoice(choice);
 }
 
@@ -1666,8 +1691,8 @@ async function createInvite() {
         moveFocusFrom(button, document.getElementById('cloud-copy-invite'));
     } catch (error) {
         if (activeSyncContext?.key === tripKey) setInviteStatus(error?.code === 'permission-denied'
-            ? 'La règle Firestore des invitations n’est pas encore publiée.'
-            : 'Impossible de créer le lien. Vérifie les règles Firestore et réessaie.', 'error');
+            ? 'Tu n’as pas l’autorisation d’inviter quelqu’un à ce séjour.'
+            : 'Impossible de créer le lien. Vérifie ta connexion, puis réessaie.', 'error');
         console.error('Création de lien impossible :', error);
     } finally {
         if (button) {
@@ -1708,7 +1733,7 @@ window.saveToCloud = function (data) {
         // Capture an independent snapshot at edit time, before the debounce.
         safeData = JSON.parse(JSON.stringify(data));
     } catch (error) {
-        setSyncStatus('Les données locales sont conservées, mais la copie cloud n’a pas pu être préparée.', 'error');
+        setSyncStatus('Tes données sont gardées sur cet appareil, mais pas encore enregistrées en ligne.', 'error');
         console.error('Préparation de la sauvegarde Firebase impossible :', error);
         return;
     }
@@ -1759,7 +1784,7 @@ async function initializeFirebase() {
         const loading = document.getElementById('auth-gate-loading');
         if (loading) loading.hidden = true;
         setAuthGate('login');
-        setSyncStatus('Firebase est indisponible. Vérifie ta connexion ; l’accès reste verrouillé tant que le compte ne peut pas être vérifié.', 'error');
+        setSyncStatus('Connexion impossible pour le moment. Vérifie ta connexion Internet, puis recharge la page.', 'error');
         console.error('Initialisation Firebase impossible :', error);
     }
 }

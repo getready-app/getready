@@ -14,7 +14,7 @@
 // - il écoute seulement sur 127.0.0.1 (l'ordinateur lui-même, jamais le réseau Wi-Fi) ;
 // - il refuse les ports du vrai mode : 8000, 5500 et ceux autorisés par le Worker de vols ;
 // - il ajoute une règle de sécurité du navigateur (CSP) : si l'import map ne marchait pas, le vrai SDK
-//   serait bloqué et l'appli afficherait « Firebase est indisponible » (elle échoue « fermée ») ;
+//   serait bloqué et l'appli afficherait « Connexion impossible pour le moment » (elle échoue « fermée ») ;
 // - il ne sert que les fichiers du dépôt : jamais « .. », un fichier caché (.git, .env…), node_modules,
 //   ni un fichier rangé à côté du dépôt (comme la vraie copie de sauvegarde du voyage) ;
 // - le vrai sw.js et la vraie configuration du Worker ne sont jamais servis, quelle que soit la façon d'écrire
@@ -515,7 +515,7 @@ Options :
   --port N           port à utiliser (${PORT_PAR_DEFAUT} par défaut ; 8000, 5500 et les ports du Worker sont refusés)
   --sans-externe     bloque aussi la météo, les taux de change et les cartes (pour voir les messages « hors ligne »)
   --sans-importmap   n'ajoute pas l'import map : sert seulement à vérifier que l'appli échoue « fermée »
-                     (« Firebase est indisponible », aucune requête vers le vrai Firebase)
+                     (« Connexion impossible pour le moment », aucune requête vers le vrai Firebase)
   --avec-sw          sert le vrai sw.js (par défaut, un service worker neutre vide les caches)
   --aide             affiche cette aide`;
 
@@ -556,7 +556,7 @@ async function lancer(argv) {
         const { url, fermer } = await creerServeur({ port: options.port, options });
         const reglages = [
             options.sansExterne ? 'météo, taux et cartes BLOQUÉS (--sans-externe)' : 'météo, taux et cartes : vrais services gratuits',
-            options.sansImportmap ? 'SANS import map : l’appli doit afficher « Firebase est indisponible »' : 'faux Firebase branché',
+            options.sansImportmap ? 'SANS import map : l’appli doit afficher « Connexion impossible pour le moment »' : 'faux Firebase branché',
             options.avecSw ? 'vrai sw.js (--avec-sw)' : 'service worker neutre (caches vidés)'
         ];
         console.log([
