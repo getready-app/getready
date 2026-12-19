@@ -444,3 +444,17 @@ html[data-color-mode="dark"] .prep-task.checked .checklist-label { color: var(--
 /* Pastille des taux de change : orange en cache, rouge sans taux (T77). */
 #page-budget > .page-header .live-dot[data-state="cache"] { background: var(--ep-warning-ink) !important; }
 #page-budget > .page-header .live-dot[data-state="error"] { background: var(--ep-danger) !important; }
+
+/* Listes déroulantes : Safari (iPhone) ignore la hauteur minimale de sa liste et la dessinait à 28 px au lieu de 44. On
+   dessine nous-mêmes la flèche ; le choix s'ouvre toujours avec la liste de l'appareil. */
+select {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    padding-right: 34px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.2l4 4 4-4' fill='none' stroke='%237C7A8A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 11px center !important;
+    background-size: 16px !important;
+}
+/* Petit écran : flèche plus près du bord, pour lire « CAD · dollar canadien » en entier. */
+@media (max-width: 359px) { .currency-pair select { padding-right: 20px !important; background-position: right 3px center !important; background-size: 14px !important; } }
