@@ -4766,7 +4766,7 @@ function renderBudgetPeopleManageList() {
     container.innerHTML = appData.budgetPeople.map((name, i) => `
         <span class="people-chip">
             ${esc(name)}
-            <button type="button" ${actionAttrs('removeBudgetPersonAt', [i])} aria-label="Retirer ce participant">✕</button>
+            <button type="button" ${actionAttrs('removeBudgetPersonAt', [i])} aria-label="Retirer ${esc(name)}">✕</button>
         </span>
     `).join('');
 }
@@ -4828,14 +4828,15 @@ function renderBudgetPeoplePicker() {
     const beneficiariesHint = document.getElementById('bud-beneficiaires-hint');
     if (!picker) return;
     hint.style.display = appData.budgetPeople.length === 0 ? 'block' : 'none';
+    // aria-pressed et un nom complet (T22) : le lecteur d'écran dit qui est choisi, et pour quoi.
     picker.innerHTML = appData.budgetPeople.map((name, i) => `
-            <button type="button" class="payeur-toggle-chip ${selectedPayeurs.includes(name) ? 'selected' : ''}" ${actionAttrs('toggleBudPayeurAt', [i])}>${esc(name)}</button>
+            <button type="button" class="payeur-toggle-chip ${selectedPayeurs.includes(name) ? 'selected' : ''}" ${actionAttrs('toggleBudPayeurAt', [i])} aria-pressed="${selectedPayeurs.includes(name)}" aria-label="Payé par ${esc(name)}">${esc(name)}</button>
     `).join('');
     if (beneficiariesPicker) {
         if (beneficiariesHint) beneficiariesHint.style.display = appData.budgetPeople.length === 0 ? 'block' : 'none';
         beneficiariesPicker.innerHTML = appData.budgetPeople.map((name, i) => `
             <div class="budget-beneficiary-option">
-                <button type="button" class="payeur-toggle-chip ${selectedBeneficiaires.includes(name) ? 'selected' : ''}" ${actionAttrs('toggleBudBeneficiaryAt', [i])}>${esc(name)}</button>
+                <button type="button" class="payeur-toggle-chip ${selectedBeneficiaires.includes(name) ? 'selected' : ''}" ${actionAttrs('toggleBudBeneficiaryAt', [i])} aria-pressed="${selectedBeneficiaires.includes(name)}" aria-label="Partagé avec ${esc(name)}">${esc(name)}</button>
                 ${selectedBeneficiaires.includes(name) && selectedBeneficiaires.length > 1 ? `<label><span>Parts</span><input type="number" min="0.01" step="0.01" value="${esc(getValidBudgetShare(selectedShareParts[name]))}" aria-label="Nombre de parts pour ${esc(name)}" ${actionAttrs('updateBudgetShare', [name], { event: 'input', target: true })}></label>` : ''}
             </div>
         `).join('');

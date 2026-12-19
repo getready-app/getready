@@ -3024,7 +3024,7 @@ body.reduce-motion * { transition: none; animation: none; }
     #page-budget select, #page-infos select { min-height: 44px; }
     :is(.dashboard-calendar-edit, .delete-btn, .delete-btn-round, .edit-action, .prep-task-delete,
         .swap-currencies, .activity-map-focus-button, .activity-link-btn, .itinerary-place-map,
-        [aria-label^="Retirer ce participant"]) { min-width: 44px; min-height: 44px; }
+        .people-chip button) { min-width: 44px; min-height: 44px; }
     :is(.settings-link-button, .billet-link, #page-budget a) {
         display: inline-block;
         padding-block: 12px;

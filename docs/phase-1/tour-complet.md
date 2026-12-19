@@ -255,8 +255,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** En-tête en <button type=button aria-expanded> (ou <details>) ; mettre à jour aria-expanded dans toggleVolExpand et toggleTransportExpand.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v6-carnet-partage.mjs (« CA2 carte vol », « CA2 Tab ») ; sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-carnet/s3-vols.mjs.
 
-### [ ] T22 — Les puces de prénoms n'annoncent pas si elles sont choisies (aria-pressed absent)
+### [x] T22 — Les puces de prénoms n'annoncent pas si elles sont choisies (aria-pressed absent)
 
+- **Corrigé le 19/12/2026** : `aria-pressed` sur chaque puce, et un nom complet (« Payé par Léa », « Partagé avec Yanis ») ; lu dans l'arbre d'accessibilité de Chrome (tests/prenoms-choisis.test.mjs).
 - **Écran :** Fenêtre Dépense > « Payé par » et « Partagé entre » · **sorte :** accessibilité · **phase :** 1 · **tailles :** 375x812, 1280x800
 - **Pour le voir :** Ouvrir une dépense de Bretagne et lire l'arbre d'accessibilité.
 - **Constaté :** Puces lues « Léa, bouton », « Yanis, bouton » deux fois ; la sélection n'est montrée que par la couleur (classe selected). Revérifié dans le code : les deux modèles de puces n'ont pas d'aria-pressed.
@@ -802,8 +803,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Tailles minimales dans epure.css.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-itineraire/polices.mjs.
 
-### [ ] T76 — Les boutons de retrait s'appellent tous « Retirer ce participant »
+### [x] T76 — Les boutons de retrait s'appellent tous « Retirer ce participant »
 
+- **Corrigé le 19/12/2026** (avec T22) : « Retirer Léa », « Retirer Yanis » ; la règle CSS des 44 px vise maintenant `.people-chip button`.
 - **Écran :** Budget > Qui participe ? · **sorte :** accessibilité · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Budget, lire les noms des boutons.
 - **Constaté :** Revérifié : [« Retirer ce participant », « Retirer ce participant »].
