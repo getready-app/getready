@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 19/12/2026 (T10 corrigé).
+> Dernière mise à jour : 19/12/2026 (T11 corrigé).
 
 ---
 
@@ -77,10 +77,11 @@
 - **« Mes séjours » à jour (T8)** (19/12) : la fiche du séjour ouvert suit ce qui est affiché (`refreshOpenTripEntry`). 552 tests ; `app.js?v=143`, service worker `v188`.
 - **Affichage propre à l'appareil (T9, T63, T64)** (19/12) : mode et animations dans `getready_appearance` (navigateur), jamais dans le séjour ; la photo reste dans le séjour. 556 tests ; `app.js?v=144`, `app.css?v=44`, service worker `v189`.
 - **Éléments cachés (T10)** (19/12) : `hidden` masque toujours, règle générale dans `css/epure-force.css` ; inutile d'ajouter une règle par élément. 558 tests ; `app.css?v=45`, service worker `v190`.
+- **Compte sans séjour (T11)** (19/12) : `hasNoTrip()` et `renderNoTripState()` dans `js/app.js`, classe `has-no-trip` sur `body`. Un nouveau champ du séjour doit être ajouté à `isBlankTrip`, sinon une saisie pourrait être cachée. T66 : fond sombre unique. 563 tests ; `app.js?v=145`, `app.css?v=46`, service worker `v191`.
 
 ### En cours
 
-- **Corriger les défauts du tour complet** (étape 6) : liste à cocher dans `docs/phase-1/tour-complet.md` (106 défauts : 1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2). 113 défauts depuis le 18/12 (T107 à T113 vus pendant les corrections). **Faits : T2 à T10, T14 à T24, T29, T30, T49, T57, T63, T64, T76.** Suite : T11 à T13 (séjours et affichage), puis le reste des importants de phase 1.
+- **Corriger les défauts du tour complet** (étape 6) : liste à cocher dans `docs/phase-1/tour-complet.md` (106 défauts : 1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2). 113 défauts depuis le 18/12 (T107 à T113 vus pendant les corrections). **Faits : T2 à T11, T14 à T24, T29, T30, T49, T57, T63, T64, T66, T76.** Suite : T12 et T13 (séjours et affichage), puis le reste des importants de phase 1.
 
 ### À faire — phase 1 (dans l'ordre)
 
@@ -120,7 +121,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** `css/app.css` importe les autres CSS sans `?v=`. Après une modification du CSS, le navigateur peut garder l'ancienne version, même après avoir vidé le service worker. Pour vérifier, ouvrir l'autre adresse (http://127.0.0.1:8000 au lieu de http://localhost:8000) ou un autre port.
-- Tests : `npm test` (558 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (81 tests chacun, Java 21 requis).
+- Tests : `npm test` (563 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (81 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -251,6 +252,7 @@
 - **19/12/2026 (fin de nuit)** — T8 corrigé : « Mes séjours » et « Changer de séjour » suivent le nom et les dates ; 552 tests.
 - **19/12/2026 (fin de nuit, suite)** — T9, T63 et T64 corrigés : mode d'affichage et animations propres à l'appareil ; 556 tests.
 - **19/12/2026 (fin de nuit, fin)** — T10 corrigé : un élément caché ne s'affiche plus ; 558 tests.
+- **19/12/2026 (T11)** — T11 et T66 corrigés : accueil d'un compte sans séjour, fond sombre unique ; 563 tests.
 
 ## 9. En attente de Mohamed
 

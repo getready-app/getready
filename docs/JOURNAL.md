@@ -5,6 +5,25 @@
 
 ---
 
+## 19/12/2026 (T11) — T11 et T66 corrigés : l'accueil d'un compte sans séjour
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T11** : un compte sans séjour voit une seule carte, « Prépare ton premier voyage », avec le bouton « Créer mon premier séjour » visible sans défiler. Plus de faux séjour, de chiffres vides ni de note vers Réglages. La barre du haut dit « Aucun séjour » et propose d'en créer un.
+- **Sécurité des données** : la carte n'apparaît que si la liste des séjours a été lue en entier, en ligne, et si rien n'a été saisi sur l'appareil. Sinon, accueil habituel.
+- **T66** : un seul fond sombre sur toutes les pages.
+- **Reste en phase 2** : dans Réglages, « Mon séjour » et « Sauvegarder ce séjour sur Firebase » s'affichent encore pour un compte neuf ; Jules (séjour partagé supprimé) garde l'ancien accueil et ne peut pas créer de séjour (T1).
+- **Vérification** : `npm test` 563 sur 563, dont 5 nouveaux ; parcours Chrome 16 sur 16 à 320, 375 (sombre) et 1280 px (clair et sombre) : compte neuf, Sami, création, rechargement, Léa, Jules, démo. `js/firebase-sync.js` n'est pas touché, donc pas d'émulateur.
+- **Versions** : `app.js?v=145`, `app.css?v=46`, service worker `v191`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T12 (nom du séjour dans le titre de Partager), puis T13, T25 à T28, T31 à T33.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (fin de nuit, fin) — T10 corrigé : ce qui est caché l'est vraiment
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

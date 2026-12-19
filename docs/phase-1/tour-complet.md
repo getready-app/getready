@@ -137,8 +137,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Une règle générale dans epure.css : [hidden] { display: none !important; } (ou au minimum .cloud-action-button[hidden], .cloud-text-button[hidden], .auth-gate .cloud-auth-form[hidden]). Vérifier ensuite les autres éléments masqués par hidden.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v1-connexion.mjs (« C4 form hidden -> display flex », « C5 cloud-load-remote », « C5 après clic ») ; `captures/regroupement__v1-sami-reglages-375.png` ; `captures/zone-connexion__prepa-375-clair-bas.png` ; `captures/zone-connexion__latence-apres-connexion-8s-375-clair.png`.
 
-### [ ] T11 — Compte sans séjour : « Créer mon premier séjour » relégué tout en bas, sous un faux séjour « Mon séjour » et une note qui renvoie vers Réglages
+### [x] T11 — Compte sans séjour : « Créer mon premier séjour » relégué tout en bas, sous un faux séjour « Mon séjour » et une note qui renvoie vers Réglages
 
+- **Corrigé le 19/12/2026 (partie phase 1)** : sans séjour, l'accueil ne montre qu'une carte « Prépare ton premier voyage » et son bouton, en haut (`hasNoTrip`, `renderNoTripState`). Des données saisies sur l'appareil gardent l'accueil habituel. Reste en phase 2 : l'offre « Sauvegarder ce séjour » dans Réglages, et le cas de Jules (T1) (tests/compte-sans-sejour.test.mjs).
 - **Écran :** Accueil et Réglages d'un compte sans séjour (Sami, compte neuf) · **sorte :** design · **phase :** 1 · **tailles :** 375x812, 1280x800
 - **Pour le voir :** ?fictif-reset=1, connexion sami@exemple.test (ou nouveau.compte@exemple.test), regarder l'accueil.
 - **Constaté :** L'accueil présente « Mon séjour » avec « Pour bien démarrer » et la note « Une action dans les réglages est nécessaire… », qui mène à « Sauvegarder ce séjour sur Firebase ». « Créer mon premier séjour » n'arrive qu'en bas : deux façons concurrentes de créer. Revérifié : bouton à y=2108 sur une page de 2296 px (375 px), guide affiché, note « Une action dans les réglages… ».
@@ -712,8 +713,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Même règle que le bandeau.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-accueil-sejours/s9.mjs (« MEME JOUR »).
 
-### [ ] T66 — Fond sombre en deux teintes : accueil #0B0B0F, bords et autres pages #111923 bleuté
+### [x] T66 — Fond sombre en deux teintes : accueil #0B0B0F, bords et autres pages #111923 bleuté
 
+- **Corrigé le 19/12/2026** avec T11 : `--ep-bg` partout, dans `css/epure-force.css`.
 - **Écran :** Toutes les pages en mode sombre · **sorte :** design · **phase :** 1 · **tailles :** 375x812 sombre, 1280x800 sombre, 1920x1080 sombre
 - **Pour le voir :** Mode sombre, accueil à 1920 px, puis Réglages.
 - **Constaté :** Revérifié dans Réglages : body, main et page en rgb(17,25,35) alors que la couleur de thème annoncée est #0B0B0F.
