@@ -3715,7 +3715,7 @@ body.reduce-motion * { transition: none; animation: none; }
 }
 :is(.ep-btn-tonal, .dashboard-upcoming-all, .calendar-export-button, .itinerary-day-map-link, .itinerary-add-activity,
     .budget-people-add-button, .notebook-row-edit, .trip-switcher-edit,
-    #expenses-list .budget-filter-empty button, .billet-filter-empty button, .itinerary-editor-add):hover:not(:disabled) { background: color-mix(in srgb, var(--ep-accent) 17%, transparent); }
+    #expenses-list .budget-filter-empty button, .billet-filter-empty button, .itinerary-editor-add):hover:not(:disabled) { background: color-mix(in srgb, var(--ep-accent) 14%, transparent); }
 
 /* --- États communs des boutons --- */
 :is(button, a[class], [role="button"]):active:not(:disabled) { transform: scale(.98); }
@@ -4837,3 +4837,33 @@ body[data-page="settings"] #main-content.is-trip-waiting::after { display: none;
     body.sidebar-collapsed .nav-brand .brand-type { display: none; }
     body.sidebar-collapsed .nav-new-trip { gap: 0; }
 }
+
+/* Restes de l'ancienne palette verte, remplacés par les couleurs du thème (T27). */
+.first-trip-progress { background: var(--ep-fill); }
+.first-trip-step strong { color: var(--ep-ink); }
+:is(.budget-search-field, .billet-search-field) > i { color: var(--ep-ink-3); }
+.flight-line { background: var(--ep-line-strong); }
+.flight-line::before, .flight-line::after { background: var(--ep-accent-text); }
+.info-source-link { border-color: var(--ep-line-strong); }
+.cloud-share-tools input { border: 1px solid var(--ep-line-strong); border-radius: 12px; color: var(--ep-ink); background-color: var(--ep-surface); }
+.cloud-share-tools input:focus { outline: none; border-color: var(--ep-focus); box-shadow: var(--ep-ring); }
+.itinerary-editor-day-select > i { color: var(--ep-accent-text); }
+.itinerary-editor-day > button:not(.itinerary-editor-day-select) { color: var(--ep-ink-2); }
+:is(.itinerary-editor-row-actions button, .itinerary-editor-day > button:not(.itinerary-editor-day-select)):hover { color: var(--ep-ink); background: var(--ep-fill); }
+/* Recherche d'un vol par son numéro */
+.flight-lookup-submit { color: var(--ep-accent-text); background: var(--ep-accent-soft); }
+.flight-lookup-submit:hover { background: color-mix(in srgb, var(--ep-accent) 14%, transparent); }
+.flight-lookup-feedback { color: var(--ep-ink-2); }
+.flight-lookup-feedback[data-state="error"] { color: var(--ep-danger); }
+.flight-lookup-feedback[data-state="success"] { color: var(--ep-success); }
+.flight-lookup-feedback[data-state="loading"] { color: var(--ep-ink-2); }
+.flight-lookup-result { border-color: var(--ep-line-strong); color: var(--ep-ink); background: var(--ep-surface); }
+.flight-lookup-result:hover { border-color: var(--ep-accent-text); box-shadow: var(--ep-shadow); }
+.flight-lookup-result-plane { color: var(--ep-tile-fg); background: var(--ep-tile-bg); }
+.flight-lookup-result-plane > i { color: inherit; }
+.flight-lookup-result-copy strong { color: var(--ep-ink); }
+.flight-lookup-result-copy small { color: var(--ep-ink-2); }
+.flight-lookup-result-arrow { color: var(--ep-ink-3); }
+/* Textes trop pâles vus au même contrôle */
+#page-programme a.itinerary-day-map-link:hover:not(:disabled) { color: #FFFFFF; background: var(--ep-gradient); filter: brightness(1.07) saturate(1.05); }
+.trip-switcher-state { color: var(--ep-accent-text); }
