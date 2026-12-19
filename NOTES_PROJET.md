@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 19/12/2026 (photo de connexion).
+> Dernière mise à jour : 19/12/2026 (phase 1 validée).
 
 ---
 
@@ -28,8 +28,8 @@
 ## 2. Organisation en deux phases
 
 **Décidé par Mohamed le 17/12/2026 :**
-- **Phase 1 — design et fonctionnalités · en cours.** Terminer complètement le design (mise en page, couleurs, typographie, cohérence entre les pages, affichage sur mobile) et faire marcher de bout en bout tous les écrans, boutons, formulaires et la navigation, **avec des données fictives en local à la place de Firebase**.
-- **Phase 2 — sécurité, Firebase et back-end · après validation de la phase 1.** Authentification, base de données, règles d'accès, synchronisation et tout ce qui va avec.
+- **Phase 1 — design et fonctionnalités · validée par Mohamed le 19/12/2026.** Terminer complètement le design (mise en page, couleurs, typographie, cohérence entre les pages, affichage sur mobile) et faire marcher de bout en bout tous les écrans, boutons, formulaires et la navigation, **avec des données fictives en local à la place de Firebase**.
+- **Phase 2 — sécurité, Firebase et back-end · à commencer** (ordre avec les nouvelles fonctionnalités : choix de Mohamed attendu). Authentification, base de données, règles d'accès, synchronisation et tout ce qui va avec.
 
 **Proposé le 17/12 et validé par Mohamed le même jour (« Oui, on commence ») :**
 - La phase 1 porte sur l'appli **existante**. Les nouvelles fonctionnalités des lots 2 à 7 (assistant de création, modèles de séjour, carte interactive, mode « Aujourd'hui », groupe, IA…) et la modernisation technique (lots 1a sauf les tests Playwright, 1b, Vue 3) ne sont dans aucune phase : à décider à la fin de la phase 1. L'architecture choisie le 06/12 (option A) reste acceptée ; seul le moment est à choisir.
@@ -120,7 +120,7 @@
 9. ~~Copie automatique avant l'import d'un fichier, avec « Revenir à cette version »~~ (fait le 19/12 : `keepTripBeforeImport`, `restoreTripBeforeImport`).
 10. Nouvelle mesure de l'accessibilité et de la vitesse (axe, Lighthouse) : téléchargement à faire accepter par Mohamed. Description de la page (F4) : faite le 19/12.
 11. Essai sur de vrais téléphones (iPhone, Android), appli installée.
-12. **Validation de la phase 1 par Mohamed**, puis choix des nouvelles fonctionnalités.
+12. ~~Validation de la phase 1 par Mohamed~~ (« Oui, je valide », 19/12). **Pas fait au moment de la validation, à reprendre plus tard :** mesures axe et Lighthouse, parcours Playwright (téléchargements à faire accepter par Mohamed), essai sur de vrais téléphones, icônes Font Awesome réduites à celles utilisées.
 
 ### À faire — phase 2
 
@@ -302,10 +302,12 @@
 - **19/12/2026 (comme une application)** — GetReady ajouté à l'écran d'accueil : plus de barre en haut, vraie ouverture d'application ; 659 tests.
 - **19/12/2026 (T39)** — appareil neuf : le séjour en ligne s'ouvre sans question ; 664 tests.
 - **19/12/2026 (photo de connexion)** — photo de l'écran de connexion au choix ; 671 tests.
+- **19/12/2026 (phase 1 validée)** — Mohamed valide la phase 1 ; choix de la suite attendu.
 
 ## 9. En attente de Mohamed
 
-- Phase 1 : téléchargement d'axe, Lighthouse et Playwright ; copie du dossier sur une clé USB ou un disque externe ; à la fin, validation de la phase 1 et choix des nouvelles fonctionnalités.
+- **Choix de la suite** : phase 2 d'abord (proposé : les défauts restants touchent aux données et à la sécurité), ou une nouvelle fonctionnalité d'abord.
+- Téléchargement d'axe, Lighthouse et Playwright.
 - Copie du dossier GetReady sur une clé USB ou un disque externe ; retrouver l'ancienne sauvegarde `GetReady-SAUVEGARDE`.
 - Fiche de suivi BTS : décocher ce qu'il ne sait pas encore expliquer.
 - Plus tard : envoi sur GitHub ; effacer ou non son vrai voyage de l'historique public ; compter les comptes d'autres personnes dans Firebase *Authentication* (avant la migration des dates).

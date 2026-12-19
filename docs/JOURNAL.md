@@ -5,6 +5,22 @@
 
 ---
 
+## 19/12/2026 (phase 1 validée) — Mohamed valide la phase 1
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Décision de Mohamed** : « Oui, je valide ». Tous les défauts de phase 1 du tour complet sont réglés. Aucun changement de code.
+- **Pas fait au moment de la validation, à reprendre** : mesures axe et Lighthouse, parcours Playwright (téléchargements à faire accepter par Mohamed), essai sur de vrais téléphones, icônes Font Awesome réduites à celles utilisées.
+- **Reste en phase 2** : T1 (bloquant), T34 à T38, T101 à T106, et la faille E6 des règles d'accès.
+
+### PROCHAINE ÉTAPE
+
+**Choix de Mohamed :** phase 2 d'abord (proposé), ou une nouvelle fonctionnalité. Pour la phase 2 : nouvelle branche à partir de la fin de `phase-1-design`, puis T1 avec l'émulateur.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 19/12/2026 (photo de connexion) — photo de l'écran de connexion au choix
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

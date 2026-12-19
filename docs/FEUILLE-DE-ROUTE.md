@@ -12,7 +12,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - **Proposé puis validé par Mohamed le 17/12 :** le classement des tâches ci-dessous (phase 1 = l'appli existante ; lot 1c en phase 2 ; une seule branche `phase-1-design`).
 - Les sous-lots 1a à 1f portent leur phase ; pour le lot 0.5, voir les listes ci-dessous ; lots 2 à 7 : « Pas encore placé », sauf leurs tâches de sécurité (phase 2).
 
-### Phase 1 — Design et fonctionnalités, avec des données fictives en local · **en cours**
+### Phase 1 — Design et fonctionnalités, avec des données fictives en local · **validée le 19/12/2026**
 - [x] Finir M9 (17/12) : test M13 adapté, émulateur 70/70, navigateur (téléphone, ordinateur, clair, sombre, clavier), relecture par 3 agents, 2 bugs corrigés (invitation invisible pendant la connexion, import pendant un changement de séjour) et 9 défauts d'affichage ; 280 tests
 - [x] Environnement local de test sans Firebase, avec données fictives (17/12) : `npm run fictif` → http://127.0.0.1:8010, faux SDK Firebase, décision 0002 ; vol fictif dans la démo publique
 - [ ] Décisions de Mohamed : ~~valider le classement~~ (fait le 17/12) ; façon de faire les données fictives (0002) ; ~~nom de l'accueil~~ (« Accueil » partout, fait le 19/12) ; ~~vitesse sur téléphone~~ (E3, photos allégées le 19/12)
@@ -26,7 +26,8 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Nouvelle mesure axe et Lighthouse (E3, E4), ~~meta description (F4)~~ (faite le 19/12) ; téléchargement à faire accepter par Mohamed
 - [x] Site ajouté à l'écran d'accueil essayé sur l'iPhone simulé (19/12) : plus de barre en haut sur téléphone, écran d'ouverture, clavier corrigé
 - [ ] Essai sur de vrais téléphones (iPhone, Android), appli installée
-- [ ] **Validation de la phase 1 par Mohamed**, puis choix des nouvelles fonctionnalités (lots 2 à 7)
+- [x] **Validation de la phase 1 par Mohamed** (19/12). Reportés, pas faits : mesures axe et Lighthouse, parcours Playwright (téléchargements à faire accepter par Mohamed), essai sur de vrais téléphones, icônes Font Awesome réduites à celles utilisées
+- [ ] Choix de la suite : phase 2 d'abord, ou nouvelles fonctionnalités (lots 2 à 7)
 
 ### Phase 2 — Sécurité, Firebase et back-end · après la phase 1
 - [ ] Règles : E6 + M12 + test avec un visiteur sans compte ; **1re publication par Mohamed** (répare E5) ; `firestore.indexes.json`
