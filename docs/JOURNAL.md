@@ -5,6 +5,22 @@
 
 ---
 
+## 19/12/2026 (T13) — T13 corrigé : plus de page trop large avec une longue étape
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T13** : avec une étape de 5 jours ou plus, un texte masqué élargissait la page à 701 px sur un téléphone de 375 px. Il reste maintenant dans sa carte, et la rangée des jours défile dans son cadre.
+- **Vérification** : `npm test` 568 sur 568, dont 1 nouveau ; 237 mesures de largeur dans Chrome, de 320 à 1920 px (3 séjours et la démo, 6 pages, 5 fenêtres) : 7 endroits trop larges avant, 0 après. Style seulement, donc pas d'émulateur.
+- **Versions** : `app.css?v=48`, service worker `v193` (`app.js` inchangé).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T25, puis T26 à T28 et T31 à T33 (les 7 derniers défauts importants), ensuite les mineurs par page.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (T12) — T12 terminé : « Partager » nomme le séjour
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
