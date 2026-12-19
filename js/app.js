@@ -824,6 +824,28 @@ function saveToLocalStorage() {
         // mutable appData object that later edits may continue to change.
         window.saveToCloud(JSON.parse(serialized));
     }
+    // Pendant le chargement d'un autre séjour, l'écran montre un séjour vide d'attente : on ne recopie pas son nom.
+    if (!document.getElementById('main-content')?.classList?.contains('is-trip-waiting')) refreshOpenTripEntry();
+}
+
+// « Mes séjours » et « Changer de séjour » viennent de la liste lue à la connexion (js/firebase-sync.js). La fiche du
+// séjour ouvert suit ce qui est affiché : nom, dates, première destination (T8). Elle est modifiée sur place, car
+// firebase-sync.js republie ces mêmes fiches quand on change de séjour.
+function refreshOpenTripEntry() {
+    const { trips, selected, loading, signedOut } = dashboardTripsSnapshot;
+    if (!selected || loading || signedOut) return;
+    const entry = trips.find(trip => trip.ownerUid === selected.ownerUid && (trip.tripId || 'legacy') === (selected.tripId || 'legacy'));
+    if (!entry) return;
+    const shown = {
+        title: appData.tripTitle || 'Mon séjour',
+        tripStart: appData.tripStart || '',
+        tripEnd: appData.tripEnd || '',
+        destination: (appData.programme || []).find(item => item?.ville)?.ville || ''
+    };
+    if (Object.keys(shown).every(key => (entry[key] || '') === shown[key])) return;
+    Object.assign(entry, shown);
+    renderDashboardTrips(dashboardTripsSnapshot);
+    if (document.getElementById('modal-trip-switcher')?.classList.contains('active')) renderTripSwitcher();
 }
 
 const TRAVEL_BACKGROUNDS = {
@@ -1318,7 +1340,7 @@ function refreshAllUI() {
     renderDashboardSummary();
 }
 // Appelé aussi quand une version arrive d'un autre appareil : la personne garde sa place (T18).
-window.refreshAllUI = () => { keepFocus(refreshAllUI); };
+window.refreshAllUI = () => { keepFocus(() => { refreshAllUI(); refreshOpenTripEntry(); }); };
 
 // Do not leave the previous account or trip visible while its cloud document
 // is being loaded. The sync layer restores a matching local draft when one exists.

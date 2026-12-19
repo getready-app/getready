@@ -118,7 +118,7 @@ test('le mécanisme est branché : actions, fenêtres, mises à jour reçues, ba
     assert.match(body('dispatchAction'), /describeFocus\(document\.activeElement\)[\s\S]*settleFocus\(/);
     assert.match(body('settleFocus'), /if \(keyboard && !undoToastHasFocus\(\)\) focusUndoToast\(\)/, 'seulement au clavier : au doigt, le focus ne saute pas');
     assert.match(body('closeModal'), /findFocus\(modal\.returnFocusPlace\)/);
-    assert.match(appSource, /window\.refreshAllUI = \(\) => \{ keepFocus\(refreshAllUI\); \};/);
+    assert.match(appSource, /window\.refreshAllUI = \(\) => \{ keepFocus\(\(\) => \{ refreshAllUI\(\);/);
     assert.match(body('renderDashboardMiniCalendar'), /tabindex="\$\{sameDay\(date, tabStop\) \? 0 : -1\}"/);
     assert.match(htmlSource, /data-action="undoLastDelete" aria-describedby="undo-toast-message"/);
     assert.match(swSource, /'\.\/js\/focus\.js'/, 'disponible hors connexion');

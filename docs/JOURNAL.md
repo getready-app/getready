@@ -5,6 +5,25 @@
 
 ---
 
+## 19/12/2026 (fin de nuit) — T8 corrigé : « Mes séjours » toujours à jour
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T8** : après un renommage, de nouvelles dates (fenêtre ou calendrier), « Annuler » ou une version reçue d'un autre appareil, « Mes séjours » et « Changer de séjour » montrent tout de suite le bon nom, les bonnes dates et la première destination.
+- **Précaution** : pendant le passage d'un séjour à l'autre, rien n'est recopié, sinon un séjour pouvait prendre le nom d'un autre.
+- **Limite** : un séjour qui n'est pas ouvert et qu'une autre personne modifie n'est relu qu'au rechargement.
+- **Vérification** : `npm test` 552 sur 552, dont 4 nouveaux ; parcours de 12 vérifications dans un Chrome invisible à 375 et 1280 px, données fictives, jusqu'au rechargement de la page. L'import passe par le même enregistrement mais n'a pas été rejoué dans le navigateur. `js/firebase-sync.js` pas touché, donc pas d'émulateur.
+- **Vu en vérifiant, pas corrigé (phase 2)** : T37 arrive aussi en ligne. Recharger la page juste après une modification, avant la fin de l'enregistrement, affiche un faux « Deux versions du séjour… ». C'était pareil avant T8, et rien n'est perdu.
+- **Versions** : `app.js?v=143`, service worker `v188` (CSS inchangé).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T9 (mode sombre et animations enregistrés dans le séjour, donc envoyés aux autres membres), puis T10 à T13.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (nuit, fin) — T24 corrigé : textes des onglets du bas lisibles
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

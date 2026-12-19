@@ -104,8 +104,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Dans inferTripDate sans dates de séjour : l'année en cours si la date est aujourd'hui ou plus tard, sinon l'année suivante (lecture seulement, aucune donnée enregistrée ne change). Ajouter un test.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v4-itineraire.mjs (« IT16 sélecteurs ») ; `captures/regroupement__v4-idees-lisbonne-1280.png` ; `captures/zone-itineraire__F2-idees-premiere-etape.png`.
 
-### [ ] T8 — Après un renommage, un changement de dates ou un import, Mes séjours et « Changer de séjour » gardent l'ancien nom et les anciennes dates
+### [x] T8 — Après un renommage, un changement de dates ou un import, Mes séjours et « Changer de séjour » gardent l'ancien nom et les anciennes dates
 
+- **Corrigé le 19/12/2026** : la fiche du séjour ouvert suit chaque enregistrement et chaque version reçue (`refreshOpenTripEntry` dans `js/app.js`) : nom, dates, première destination. Rien n'est recopié pendant le chargement d'un autre séjour. `js/firebase-sync.js` pas touché (tests/mes-sejours.test.mjs). Reste : un séjour **non ouvert** modifié par quelqu'un d'autre n'est relu qu'au rechargement.
 - **Écran :** Accueil (Mes séjours) et fenêtre « Changer de séjour » · **sorte :** fonction · **phase :** 1 · **tailles :** 320x640, 375x812, 768x1024, 1280x800, 1920x1080
 - **Pour le voir :** Léa, Bretagne : Modifier le séjour > nom « Bretagne et Jersey (fictif) » > Enregistrer ; regarder Mes séjours puis ouvrir Changer de séjour.
 - **Constaté :** Barre du haut et carte du séjour à jour, mais la carte Mes séjours et la fenêtre gardent « Road trip en Bretagne (fictif) · 17 janv. — 23 janv. 2027 » jusqu'au rechargement. Revérifié : appData.tripTitle = « Bretagne et Jersey (fictif) », carte = « Séjour principal · Road trip en Bretagne (fictif) · 17 janv. — 23 janv. 2027 ».
@@ -412,6 +413,7 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 
 ### [ ] T37 — Faux « Deux versions… » après une modification hors connexion et un rechargement, alors que personne d'autre n'a rien modifié
 
+- **Précision du 19/12/2026** (vue en vérifiant T8, identique avant et après T8) : arrive **aussi en ligne**, dès qu'on recharge la page avant la fin de l'enregistrement. 4 essais sur 4 avec les données fictives (375 et 1280 px). Rien n'est perdu : la modification reste à l'écran, et « Sauvegarder ce séjour sur Firebase » débloque. À traiter tôt dans la phase 2.
 - **Écran :** Réglages > Compte, au retour du réseau · **sorte :** Firebase (phase 2) · **phase :** 2 · **tailles :** 375x812
 - **Pour le voir :** Léa seule : horsLigne(true), cocher un préparatif, recharger, puis horsLigne(false).
 - **Constaté :** Revérifié : « Hors connexion · séjour affiché depuis cet appareil. » puis, 188 ms après le retour du réseau, « Deux versions du séjour sont en attente de ton choix. ». Garder sa propre modification passe par « Remplacer la version en ligne ? … pour toutes les personnes du séjour ».
