@@ -24,6 +24,20 @@ Tu reconnais le mode fictif :
 
 Le port **8000** reste celui du vrai site (vrai Firebase) : les deux ne se mélangent jamais, car chaque adresse a son propre stockage dans le navigateur.
 
+## Essayer sur un téléphone (même Wi-Fi)
+
+```bash
+npm run telephone
+```
+
+Le serveur affiche un lien à ouvrir sur le téléphone. À faire chez soi, jamais sur un Wi-Fi public.
+
+- **Éteint par défaut** : `npm run fictif` reste visible seulement sur le Mac.
+- Le lien contient un **code secret**, nouveau à chaque démarrage. Sans lui, rien n'est servi. Il devient un cookie et disparaît de l'adresse.
+- Seulement une adresse de réseau privé, seulement les fichiers de l'appli, arrêt automatique après 2 heures (ou `Ctrl + C`).
+- La connexion n'est pas chiffrée : données fictives seulement, jamais un vrai compte.
+- **Pas essayable ainsi** : l'installation de l'appli, le vrai hors connexion et la copie automatique d'un lien. Les navigateurs les réservent aux adresses en https.
+
 ## Comptes fictifs
 
 Mot de passe de test, le même pour tous les comptes : **`voyage-fictif-26`**

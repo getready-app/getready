@@ -23,6 +23,9 @@ export const CLE_REGLAGES = 'getready_fictif_reglages_v1';
 export const LATENCE_PAR_DEFAUT = 150;
 export const HOTES_LOCAUX = Object.freeze(['127.0.0.1', 'localhost', '[::1]', '::1']);
 export const NOM_META = 'getready-donnees-fictives';
+// Mode téléphone : le serveur écrit dans la page l'adresse Wi-Fi exacte qu'il a ouverte.
+export const NOM_META_TELEPHONE = 'getready-telephone';
+const ADRESSE_PRIVEE = /^(10\.\d{1,3}|172\.(1[6-9]|2\d|3[01])|192\.168)\.\d{1,3}\.\d{1,3}$/;
 // Clés de l'appli effacées par reinitialiser() (toutes commencent par l'un de ces préfixes).
 const PREFIXES_APPLI = ['getready_', 'voyage_', 'cap_commun_'];
 const PREFIXE_CONSOLE = '[Données fictives]';
@@ -154,7 +157,10 @@ export function texteStable(valeur) {
 
 export function verifierEnvironnement({ location, document } = {}) {
     const hote = location?.hostname;
-    if (!HOTES_LOCAUX.includes(hote)) {
+    const telephone = document?.querySelector?.(`meta[name="${NOM_META_TELEPHONE}"]`);
+    const hoteTelephone = telephone?.getAttribute?.('content') ?? telephone?.content;
+    const surTelephone = Boolean(hote) && hote === hoteTelephone && ADRESSE_PRIVEE.test(hote);
+    if (!HOTES_LOCAUX.includes(hote) && !surTelephone) {
         throw new Error(`${PREFIXE_CONSOLE} Démarrage refusé : le faux Firebase ne marche que sur 127.0.0.1, localhost ou [::1] (adresse actuelle : « ${hote ?? 'inconnue'} »).`);
     }
     const meta = document?.querySelector?.(`meta[name="${NOM_META}"]`);
@@ -162,6 +168,19 @@ export function verifierEnvironnement({ location, document } = {}) {
     if (contenu !== '1') {
         throw new Error(`${PREFIXE_CONSOLE} Démarrage refusé : la page n’a pas été servie par le serveur des données fictives (balise meta « ${NOM_META} » absente).`);
     }
+}
+
+// En Wi-Fi simple (http), les navigateurs cachent crypto.randomUUID : sans lui, l'appli ne peut créer ni séjour ni
+// invitation. Remplacé ici, dans le faux Firebase seulement : le vrai site est en https, où la fonction existe.
+export function ajouterRandomUUID(crypto = globalThis.crypto) {
+    if (!crypto?.getRandomValues || crypto.randomUUID) return;
+    crypto.randomUUID = () => {
+        const octets = crypto.getRandomValues(new Uint8Array(16));
+        octets[6] = (octets[6] & 0x0f) | 0x40;
+        octets[8] = (octets[8] & 0x3f) | 0x80;
+        const texte = [...octets].map(octet => octet.toString(16).padStart(2, '0')).join('');
+        return `${texte.slice(0, 8)}-${texte.slice(8, 12)}-${texte.slice(12, 16)}-${texte.slice(16, 20)}-${texte.slice(20)}`;
+    };
 }
 
 // --- Stockage en mémoire, pour les tests Node (même interface que localStorage) ---
@@ -576,4 +595,5 @@ if (typeof window === 'object' && window && typeof document === 'object' && wind
         await new Promise(() => {});
     }
     magasinDuNavigateur();
+    ajouterRandomUUID();
 }

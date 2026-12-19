@@ -11,7 +11,8 @@
 // outils/donnees-fictives/firebase/. Aucun fichier du site n'est modifié.
 //
 // Les verrous de sécurité (tous testés dans tests/donnees-fictives-*.test.mjs) :
-// - il écoute seulement sur 127.0.0.1 (l'ordinateur lui-même, jamais le réseau Wi-Fi) ;
+// - il écoute seulement sur 127.0.0.1 (l'ordinateur lui-même, jamais le réseau Wi-Fi), sauf avec --telephone :
+//   mode d'essai éteint par défaut, sur l'adresse Wi-Fi privée, avec un lien à code secret et un arrêt au bout de 2 h ;
 // - il refuse les ports du vrai mode : 8000, 5500 et ceux autorisés par le Worker de vols ;
 // - il ajoute une règle de sécurité du navigateur (CSP) : si l'import map ne marchait pas, le vrai SDK
 //   serait bloqué et l'appli afficherait « Connexion impossible pour le moment » (elle échoue « fermée ») ;
@@ -23,8 +24,10 @@
 //
 // Aucune dépendance : seulement des modules intégrés à Node.
 
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import http from 'node:http';
 import { readFile, realpath, stat } from 'node:fs/promises';
+import { networkInterfaces } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -34,6 +37,10 @@ import { normaliserNumero, rechercherVolFictif } from './vols.mjs';
 
 export const HOTE = '127.0.0.1';
 export const PORT_PAR_DEFAUT = 8010;
+// Mode téléphone (--telephone) : durée maximale, nom du cookie, et seuls fichiers servis (ceux de l'appli).
+export const DUREE_TELEPHONE_MS = 2 * 60 * 60 * 1000;
+const COOKIE_TELEPHONE = 'getready_telephone';
+const SERVIS_AU_TELEPHONE = [/^\/(css|js|images|vendor)\//, /^\/outils\/donnees-fictives\/(firebase\/)?[\w-]+\.mjs$/, /^\/(manifest\.json|sw\.js)$/];
 // Ports du vrai mode, toujours refusés (en plus de ceux lus dans flight-api/wrangler.toml).
 export const PORTS_TOUJOURS_REFUSES = Object.freeze([8000, 5500]);
 // Racine du dépôt : deux dossiers au-dessus de ce fichier.
@@ -171,7 +178,7 @@ function jsonPourHtml(valeur) {
 //   4. juste après <body> : le bandeau.
 // Le reste de la page ne change pas, et aucun JavaScript n'est ajouté (l'import map est du JSON).
 export function preparerPage(html, options = {}) {
-    const { versionFirebase, sansExterne = false, sansImportmap = false } = options;
+    const { versionFirebase, sansExterne = false, sansImportmap = false, telephone = '' } = options;
     const page = String(html ?? '');
 
     const head = page.match(/<head(\s[^>]*)?>/i);
@@ -198,6 +205,8 @@ export function preparerPage(html, options = {}) {
         '',
         '    <!-- Mode données fictives : ajouté par outils/donnees-fictives/serveur.mjs, absent du site publié. -->',
         '    <meta name="getready-donnees-fictives" content="1">',
+        // L'adresse exacte du mode téléphone : le faux Firebase refuse toute autre adresse que celle-ci ou le Mac.
+        ...(telephone ? [`    <meta name="getready-telephone" content="${telephone}">`] : []),
         ...(sansImportmap ? [] : [`    <script type="importmap">${jsonPourHtml(construireImportMap(versionFirebase))}</script>`]),
         `    <style>${CSS_BANDEAU}</style>`
     ].join('\n');
@@ -368,7 +377,7 @@ async function lirePagePreparee(contexte) {
     if (!reglages.sansImportmap) {
         versionFirebase = lireVersionFirebase(await readFile(path.join(racine, 'js', 'firebase-sync.js'), 'utf8'));
     }
-    return preparerPage(html, { versionFirebase, sansExterne: reglages.sansExterne, sansImportmap: reglages.sansImportmap });
+    return preparerPage(html, { versionFirebase, sansExterne: reglages.sansExterne, sansImportmap: reglages.sansImportmap, telephone: contexte.telephone?.hote });
 }
 
 // Sert un fichier ordinaire du dépôt, après toutes les vérifications.
@@ -403,6 +412,52 @@ async function servirFichier(res, contexte, segments, finitParBarre) {
     return envoyer(res, 200, type, await readFile(reel));
 }
 
+// ---------- Mode téléphone ----------
+
+// Adresses d'un réseau privé (maison), ou de cette machine. Une adresse publique est toujours refusée.
+export function estAdressePrivee(adresse) {
+    const texte = String(adresse ?? '').replace(/^::ffff:/i, '');
+    const parties = texte.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/)?.slice(1).map(Number);
+    if (!parties || parties.some(partie => partie > 255)) return false;
+    const [a, b] = parties;
+    return a === 10 || a === 127 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
+}
+
+// L'adresse Wi-Fi ou câble du Mac. en0 d'abord : c'est le Wi-Fi sur un Mac portable.
+export function trouverAdresseWifi(interfaces = networkInterfaces()) {
+    return Object.entries(interfaces)
+        .filter(([nom]) => /^en\d+$/.test(nom))
+        .sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true }))
+        .flatMap(([, adresses]) => adresses ?? [])
+        .find(({ family, internal, address }) => family === 'IPv4' && !internal && estAdressePrivee(address))?.address ?? null;
+}
+
+function memeCode(recu, attendu) {
+    const a = Buffer.from(String(recu ?? ''));
+    const b = Buffer.from(attendu);
+    return a.length === b.length && timingSafeEqual(a, b);
+}
+
+// Le lien contient le code une seule fois : il devient un cookie, puis disparaît de l'adresse. Sans lui, rien n'est servi.
+function laisserEntrerTelephone(req, res, telephone) {
+    if (!estAdressePrivee(req.socket.remoteAddress)) {
+        envoyerTexte(res, 403, 'Accès refusé.');
+        return false;
+    }
+    const cookie = String(req.headers.cookie ?? '').split(/;\s*/).find(morceau => morceau.startsWith(`${COOKIE_TELEPHONE}=`));
+    if (cookie && memeCode(cookie.slice(COOKIE_TELEPHONE.length + 1), telephone.code)) return true;
+    let code = null;
+    try { code = new URL(req.url, 'http://telephone').searchParams.get('code'); } catch { /* adresse illisible : refusée */ }
+    if (req.method === 'GET' && code !== null && memeCode(code, telephone.code)) {
+        res.setHeader('Set-Cookie', `${COOKIE_TELEPHONE}=${telephone.code}; Path=/; Max-Age=${DUREE_TELEPHONE_MS / 1000}; HttpOnly; SameSite=Lax`);
+        res.setHeader('Location', '/?fictif-compte=lea');
+        envoyerTexte(res, 302, 'Bienvenue.');
+        return false;
+    }
+    envoyerTexte(res, 403, 'Accès refusé : ouvre le lien complet donné pour l’essai sur téléphone.');
+    return false;
+}
+
 async function traiterRequete(req, res, contexte) {
     // En-têtes communs à toutes les réponses :
     // - no-store : le navigateur ne garde aucune copie (toujours la dernière version pendant le design) ;
@@ -418,10 +473,15 @@ async function traiterRequete(req, res, contexte) {
         return envoyerTexte(res, 403, 'Hôte refusé : ouvre l’adresse affichée au démarrage du serveur.');
     }
 
+    if (contexte.telephone && !laisserEntrerTelephone(req, res, contexte.telephone)) return;
+
     const analyse = analyserChemin(req.url);
     if (analyse.erreur) return envoyerTexte(res, analyse.erreur.statut, analyse.erreur.message);
     const { chemin, segments, finitParBarre } = analyse;
     const cheminMinuscule = chemin.toLowerCase(); // le disque du Mac ne distingue pas majuscules et minuscules
+
+    if (contexte.telephone && !['/', '/index.html', CHEMIN_REINITIALISER, `${URL_VOLS_FICTIFS}/api/flight-search`].includes(chemin)
+        && !SERVIS_AU_TELEPHONE.some(motif => motif.test(chemin))) return envoyerTexte(res, 404, 'Fichier introuvable.');
 
     if (chemin === `${URL_VOLS_FICTIFS}/api/flight-search`) return repondreRechercheDeVol(req, res);
 
@@ -473,8 +533,15 @@ export async function creerServeur({ port = PORT_PAR_DEFAUT, racine = RACINE_DEP
             sansImportmap: Boolean(options.sansImportmap),
             avecSw: Boolean(options.avecSw)
         },
-        hotesAutorises: new Set()
+        hotesAutorises: new Set(),
+        telephone: null
     };
+    if (options.telephone) {
+        const hote = options.hoteTelephone ?? trouverAdresseWifi();
+        if (!estAdressePrivee(hote)) throw new Error('aucune adresse Wi-Fi privée trouvée. Connecte le Mac au Wi-Fi de la maison, puis recommence.');
+        contexte.telephone = { hote, code: randomBytes(16).toString('base64url') };
+    }
+    const hoteEcoute = contexte.telephone?.hote ?? HOTE;
     // Vérification avant de démarrer : la page se prépare (FIREBASE_VERSION trouvée, import map possible).
     await lirePagePreparee(contexte);
 
@@ -492,10 +559,10 @@ export async function creerServeur({ port = PORT_PAR_DEFAUT, racine = RACINE_DEP
 
     await new Promise((resolve, reject) => {
         serveur.once('error', reject);
-        serveur.listen({ port, host: HOTE, exclusive: true }, () => {
+        serveur.listen({ port, host: hoteEcoute, exclusive: true }, () => {
             serveur.off('error', reject);
             const portReel = serveur.address().port;
-            for (const nom of [HOTE, 'localhost', '[::1]']) contexte.hotesAutorises.add(`${nom}:${portReel}`);
+            for (const nom of contexte.telephone ? [hoteEcoute] : [HOTE, 'localhost', '[::1]']) contexte.hotesAutorises.add(`${nom}:${portReel}`);
             resolve();
         });
     });
@@ -504,7 +571,8 @@ export async function creerServeur({ port = PORT_PAR_DEFAUT, racine = RACINE_DEP
         await fermer();
         throw new Error(`Le port ${portReel} est réservé au vrai mode.`);
     }
-    return { serveur, port: portReel, url: `http://${HOTE}:${portReel}`, fermer };
+    const url = `http://${hoteEcoute}:${portReel}`;
+    return { serveur, port: portReel, url, fermer, lienTelephone: contexte.telephone ? `${url}/?code=${contexte.telephone.code}` : null };
 }
 
 const AIDE = `Serveur du mode données fictives de GetReady (mode d'emploi : outils/donnees-fictives/LISEZMOI.md)
@@ -516,17 +584,19 @@ Options :
   --sans-externe     bloque aussi la météo, les taux de change et les cartes (pour voir les messages « hors ligne »)
   --sans-importmap   n'ajoute pas l'import map : sert seulement à vérifier que l'appli échoue « fermée »
                      (« Connexion impossible pour le moment », aucune requête vers le vrai Firebase)
+  --telephone        essai sur un téléphone du même Wi-Fi (chez soi) : lien à code secret, arrêt après 2 heures
   --avec-sw          sert le vrai sw.js (par défaut, un service worker neutre vide les caches)
   --aide             affiche cette aide`;
 
 // Lit les options de la ligne de commande (« npm run fictif -- --port 8011 --sans-externe »).
 export function lireArguments(argv = []) {
-    const options = { port: PORT_PAR_DEFAUT, sansExterne: false, sansImportmap: false, avecSw: false, aide: false };
+    const options = { port: PORT_PAR_DEFAUT, sansExterne: false, sansImportmap: false, avecSw: false, telephone: false, aide: false };
     for (let i = 0; i < argv.length; i += 1) {
         const argument = argv[i];
         if (argument === '--sans-externe') options.sansExterne = true;
         else if (argument === '--sans-importmap') options.sansImportmap = true;
         else if (argument === '--avec-sw') options.avecSw = true;
+        else if (argument === '--telephone') options.telephone = true;
         else if (argument === '--aide' || argument === '--help' || argument === '-h') options.aide = true;
         else if (argument === '--port' || argument.startsWith('--port=')) {
             const valeur = argument === '--port' ? argv[(i += 1)] : argument.slice('--port='.length);
@@ -553,7 +623,7 @@ async function lancer(argv) {
         return;
     }
     try {
-        const { url, fermer } = await creerServeur({ port: options.port, options });
+        const { url, fermer, lienTelephone } = await creerServeur({ port: options.port, options });
         const reglages = [
             options.sansExterne ? 'météo, taux et cartes BLOQUÉS (--sans-externe)' : 'météo, taux et cartes : vrais services gratuits',
             options.sansImportmap ? 'SANS import map : l’appli doit afficher « Connexion impossible pour le moment »' : 'faux Firebase branché',
@@ -562,7 +632,8 @@ async function lancer(argv) {
         console.log([
             '',
             'GetReady — mode données fictives',
-            `  Adresse : ${url}`,
+            lienTelephone ? `  Lien pour le téléphone (même Wi-Fi, ne le partage pas) : ${lienTelephone}` : `  Adresse : ${url}`,
+            ...(lienTelephone ? ['  - ouvert sur ton Wi-Fi, données fictives seulement ; arrêt automatique dans 2 heures'] : []),
             ...reglages.map(texte => `  - ${texte}`),
             '  Mode d’emploi : outils/donnees-fictives/LISEZMOI.md',
             '  Rappel : ne te connecte jamais ici avec un vrai compte, et n’importe jamais ta vraie copie de sauvegarde.',
@@ -572,6 +643,7 @@ async function lancer(argv) {
         const arreter = () => { fermer().then(() => process.exit(0)); };
         process.once('SIGINT', arreter);
         process.once('SIGTERM', arreter);
+        if (lienTelephone) setTimeout(() => { console.log('Essai sur téléphone terminé (2 heures) : le serveur s’arrête.'); arreter(); }, DUREE_TELEPHONE_MS);
     } catch (erreur) {
         if (erreur.code === 'EADDRINUSE') {
             console.error(`Le port ${options.port} est déjà utilisé. Arrête l’autre serveur ou choisis un autre port : npm run fictif -- --port 8011`);

@@ -5,6 +5,24 @@
 
 ---
 
+## 19/12/2026 (mode téléphone) — essai possible sur un téléphone du même Wi-Fi
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **`npm run telephone`** (accord de Mohamed le 19/12) : le serveur fictif s'ouvre sur l'adresse Wi-Fi privée du Mac, avec un lien à code secret nouveau à chaque démarrage, seulement les fichiers de l'appli, et un arrêt automatique après 2 heures. `npm run fictif` ne change pas : visible seulement sur le Mac.
+- **Faux Firebase** : accepte cette adresse seulement si le serveur l'a écrite dans la page ; remplace `crypto.randomUUID`, absent sans https. Rien n'est changé dans l'appli.
+- **Vérifié** : sans le code, rien n'est servi ; parcours en taille iPhone par l'adresse Wi-Fi, création d'un séjour comprise ; aucun appel au vrai Firebase.
+- **Pas essayable ainsi** : installation de l'appli, hors connexion, copie automatique d'un lien (réservés à https).
+- **Tests** : `npm test` 622 sur 622. **Versions** : `app.js?v=156`, `app.css?v=61`, service worker `v207`.
+
+### PROCHAINE ÉTAPE
+
+**Essai sur l'iPhone de Mohamed** (Safari), puis corriger ce qui est trouvé.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 19/12/2026 (étape 8, socle unique) — l'ancien style remplacé par un seul fichier
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

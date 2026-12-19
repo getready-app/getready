@@ -690,8 +690,8 @@ test('serveur : /__fictif/reinitialiser renvoie vers ?fictif-reset=1, les autres
 });
 
 test('lireArguments : options de la ligne de commande', () => {
-    assert.deepEqual(lireArguments([]), { port: 8010, sansExterne: false, sansImportmap: false, avecSw: false, aide: false });
-    assert.deepEqual(lireArguments(['--port', '8123', '--sans-externe']), { port: 8123, sansExterne: true, sansImportmap: false, avecSw: false, aide: false });
+    assert.deepEqual(lireArguments([]), { port: 8010, sansExterne: false, sansImportmap: false, avecSw: false, telephone: false, aide: false });
+    assert.deepEqual(lireArguments(['--port', '8123', '--sans-externe']), { port: 8123, sansExterne: true, sansImportmap: false, avecSw: false, telephone: false, aide: false });
     assert.equal(lireArguments(['--port=8124']).port, 8124);
     assert.equal(lireArguments(['--sans-importmap']).sansImportmap, true);
     assert.equal(lireArguments(['--avec-sw']).avecSw, true);
