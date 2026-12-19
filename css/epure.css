@@ -5077,7 +5077,9 @@ body[data-page="settings"] #main-content.is-trip-waiting::before { display: none
 :root[data-keyboard] .app-dialog { max-height: calc(100dvh - var(--ep-view-top, 0px) - var(--ep-keyboard, 0px) - 24px); margin-bottom: calc(12px + var(--ep-keyboard, 0px)); }
 @media (max-width: 600px) {
     :root[data-keyboard] .modal { padding-top: var(--ep-view-top, 0px); padding-bottom: var(--ep-keyboard, 0px); }
-    :root[data-keyboard] .modal-content { max-height: calc(100dvh - var(--ep-view-top, 0px) - var(--ep-keyboard, 0px) - 12px); }
+    /* Appli installée : la fenêtre reste sous l'heure, et le clavier couvre déjà la barre du bas de l'iPhone. */
+    :root[data-keyboard] .modal-content { max-height: calc(100dvh - var(--ep-view-top, 0px) - var(--ep-keyboard, 0px) - env(safe-area-inset-top, 0px) - 12px); }
+    :root[data-keyboard] .modal:not(#modal-choose-type, #modal-choose-info-type) > .modal-content > .modal-buttons:last-of-type { padding-bottom: 14px; }
     :root[data-keyboard] .app-dialog { margin-bottom: var(--ep-keyboard, 0px); }
     /* La feuille continue derrière le clavier : sinon un bout de la page se voyait entre les deux. */
     :root[data-keyboard] .modal-content { box-shadow: 0 100vh 0 0 var(--ep-surface); }
@@ -5134,3 +5136,103 @@ body[data-page="settings"] #main-content.is-trip-waiting::before { display: none
 .piece-mark { flex: none; color: var(--ep-accent-text); font-size: 13px; }
 /* Fond blanc, même en sombre : un code-barres se lit mieux. */
 #piece-view-image { display: block; width: 100%; height: auto; border-radius: 12px; background: #FFFFFF; }
+
+/* ==========================================================================
+   Comme une application (demande de Mohamed, 19/12/2026)
+   Téléphone et tablette : plus de barre en haut. « + » et Réglages sont posés sur la ligne du titre de la page, sans
+   hauteur en plus ; ils défilent avec elle. Le nom du séjour est sur sa carte, où l'on peut aussi en changer.
+   ========================================================================== */
+.hero-switch-trip { display: none; }
+@media (max-width: 1079px) {
+    #main-content { position: relative; padding-top: env(safe-area-inset-top, 0px); }
+    .app-topbar {
+        position: absolute;
+        top: 0;
+        right: 0;
+        left: auto;
+        width: auto;
+        min-height: 0;
+        padding: calc(10px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 0 0;
+        border: 0;
+        background: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+    .app-topbar-context { display: none; }
+    .app-topbar-actions { gap: 0; }
+    /* 36 px à l'œil, 44 px au doigt : le bord transparent compte dans la zone à toucher. */
+    .app-topbar :is(.app-topbar-add, .app-topbar-settings) {
+        display: inline-grid;
+        place-items: center;
+        width: 44px;
+        min-width: 44px;
+        height: 44px;
+        min-height: 44px;
+        padding: 0;
+        border: 4px solid transparent;
+        border-radius: 999px;
+        background-clip: padding-box;
+        box-shadow: none;
+        font-size: 15px;
+    }
+    /* L'heure et la batterie restent lisibles quand la page défile dessous. */
+    body::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 39;
+        height: env(safe-area-inset-top, 0px);
+        background: var(--ep-bar);
+        backdrop-filter: saturate(180%) blur(20px);
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
+        pointer-events: none;
+    }
+    /* Titres alignés sur les boutons, et jamais dessous. */
+    #page-accueil.active { padding-top: 10px; }
+    .page :is(.page-header h1, .settings-hero-copy h1), #page-accueil .dashboard-intro h1 { padding-right: 92px; }
+    #page-checklist .prep-header-layout .prep-eyebrow { display: none; }
+    #page-checklist .prep-header-layout { align-items: start; }
+    body[data-page="settings"] .app-topbar .app-topbar-settings { background-clip: padding-box; }
+    /* La page commence par son contenu : pas de phrase d'explication sous le titre. */
+    :is(#page-programme, #page-infos) > .page-header > p, #page-checklist .prep-heading-copy > p, #page-settings .settings-hero-copy > p { display: none; }
+    #page-checklist .prep-progress-bottom span { max-width: none; }
+    #page-checklist #checklist-progress-caption { flex: 1 1 100%; white-space: nowrap; }
+    #page-budget .budget-header-actions .live-rate { justify-content: flex-start; width: 100%; }
+    /* Trois repères de l'accueil : sans le vide du bas. */
+    #page-accueil .dashboard-stat { min-height: 64px; }
+    .hero-switch-trip:not([hidden]) {
+        grid-column: 1;
+        grid-row: 1;
+        align-self: start;
+        justify-self: start;
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 44px;
+        margin: 7px 0 0 7px;
+        padding: 0 12px;
+        border: 7px solid transparent;
+        border-radius: 999px;
+        color: #4A3BC4;
+        background: #FFFFFF;
+        background-clip: padding-box;
+        font-size: 13px;
+        font-weight: 600;
+    }
+}
+
+/* Déjà connecté sur cet appareil : le logo seul pendant l'ouverture, puis l'appli. La page de connexion complète revient
+   dès que le formulaire est nécessaire ; un message (hors connexion, erreur) reste toujours visible. */
+.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) .auth-gate-card { display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 100%; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) .auth-gate-content { position: fixed; top: calc(50vh + 110px); right: 0; left: 0; padding: 0 24px; text-align: center; }
+.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) :is(.auth-gate-visual, .auth-gate-eyebrow, .auth-gate-description, .auth-gate-benefits, .auth-gate-or, .auth-demo-link) { display: none; }
+.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) #auth-gate-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) .auth-gate-brand { position: fixed; top: calc(50vh - 76px); left: 50%; display: flex; flex-direction: column; align-items: center; gap: 14px; transform: translateX(-50%); }
+.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) .auth-gate-brand .brand-mark { width: 104px; height: 104px; border-radius: 24px; font-size: 44px; }
+.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) .auth-gate-brand .brand-type { font-size: 22px; }
+/* Même place que sur l'image d'ouverture (js/pwa.js). Les messages d'attente n'apparaissent que si cela dure ; une
+   erreur se voit tout de suite. */
+.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) :is(.auth-gate-loading, .auth-gate-status:not([data-state="error"])) { animation: launch-message .3s ease 2.5s both; }
+@keyframes launch-message { from { opacity: 0; } to { opacity: 1; } }
