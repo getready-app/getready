@@ -16,16 +16,16 @@ const BLANK = { tripTitle: 'Mon séjour', tripStart: '', tripEnd: '', vols: [], 
 
 function setup({ data = {}, snapshot = {}, demo = false, onLine = true } = {}) {
     const classes = new Set(), calls = [];
-    const elements = { 'no-trip-card': { hidden: true }, 'app-topbar-trip-title': { textContent: '' } };
+    const elements = { 'no-trip-card': { hidden: true }, 'app-topbar-trip-title': { textContent: '' }, 'no-trip-title': {}, 'no-trip-copy': {}, 'no-trip-create-label': {}, 'no-trip-switch': { hidden: true } };
     const context = vm.createContext({
         DEMO_PREVIEW: demo, navigator: { onLine }, appData: { ...BLANK, ...data },
         dashboardTripsSnapshot: { trips: [], complete: true, signedOut: false, loading: false, ...snapshot },
-        document: { getElementById: id => elements[id] || null, body: { classList: { toggle(name, on) { if (on) classes.add(name); else classes.delete(name); } } } },
-        updateTripButtonLabel() {}, renderShareTitle() {}, startNewTrip() { calls.push('créer'); }, openModal(id) { calls.push(id); }, openEditTripModal() { calls.push('modifier'); }
+        document: { getElementById: id => elements[id] || null, querySelector: () => null, body: { classList: { toggle(name, on) { if (on) classes.add(name); else classes.delete(name); } } } },
+        renderTripSwitcher() {}, updateTripButtonLabel() {}, renderShareTitle() {}, startNewTrip() { calls.push('créer'); }, openModal(id) { calls.push(id); }, openEditTripModal() { calls.push('modifier'); }
     });
     vm.runInContext(['isBlankTrip', 'hasNoTrip', 'renderNoTripState', 'openTripSwitcherOrEdit'].map(body).join('\n'), context);
     vm.runInContext('renderNoTripState()', context);
-    return { shown: !elements['no-trip-card'].hidden && classes.has('has-no-trip'), title: elements['app-topbar-trip-title'].textContent, run: code => vm.runInContext(code, context), calls };
+    return { shown: !elements['no-trip-card'].hidden && classes.has('has-no-trip'), title: elements['app-topbar-trip-title'].textContent, elements, run: code => vm.runInContext(code, context), calls };
 }
 
 test('compte sans séjour : la carte « premier séjour » remplace l’accueil, la barre du haut propose de créer', () => {
@@ -33,6 +33,20 @@ test('compte sans séjour : la carte « premier séjour » remplace l’accueil,
     assert.deepEqual([app.shown, app.title], [true, 'Aucun séjour']);
     app.run('openTripSwitcherOrEdit()');
     assert.deepEqual(app.calls, ['créer']);
+});
+
+test('T1 — séjour partagé supprimé : l’accueil le dit et propose d’en créer un, ou d’en ouvrir un autre s’il y en a', () => {
+    const alone = setup({ snapshot: { missing: true, trips: [{}] } });
+    assert.equal(alone.shown, true);
+    assert.equal(alone.elements['no-trip-title'].textContent, 'Ce séjour n’existe plus');
+    assert.equal(alone.elements['no-trip-create-label'].textContent, 'Créer un séjour');
+    assert.equal(alone.elements['no-trip-switch'].hidden, true);
+    const several = setup({ snapshot: { missing: true, trips: [{}, {}] } });
+    assert.equal(several.elements['no-trip-switch'].hidden, false);
+    several.run('openTripSwitcherOrEdit()');
+    assert.deepEqual(several.calls, ['modal-trip-switcher']);
+    assert.equal(setup({ data: { tripTitle: 'Copie gardée' }, snapshot: { missing: true, trips: [{}] } }).shown, false, 'une vraie copie reste visible');
+    assert.equal(setup().elements['no-trip-title'].textContent, 'Prépare ton premier voyage');
 });
 
 test('des données saisies sur l’appareil ne sont jamais cachées', () => {

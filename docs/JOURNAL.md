@@ -5,6 +5,26 @@
 
 ---
 
+## 19/12/2026 (T1, T35) — phase 2 commencée : créer son séjour depuis celui de quelqu'un d'autre, séjour partagé supprimé
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Décision de Mohamed** : phase 2 d'abord, avant les nouvelles fonctionnalités. Nouvelle branche `phase-2-securite`, à partir de la fin de `phase-1-design`.
+- **T1 (bloquant)** : « Nouveau séjour » ne faisait rien quand le séjour ouvert était celui de quelqu'un d'autre, ou n'existait plus. Le séjour est maintenant toujours créé dans l'espace de la personne connectée (`createPersonalTrip`). Déconnexion pendant l'enregistrement : rien ne s'ouvre, il est là à la prochaine connexion.
+- **T35** : séjour partagé supprimé (`showMissingSharedTrip`) : l'accueil dit « Ce séjour n'existe plus » et propose d'en créer un, ou d'en ouvrir un autre. L'appli ne propose plus de le recréer vide chez la personne qui l'organisait. Une vraie copie gardée sur l'appareil reste affichée ; les saisies y sont gardées sans partir en ligne.
+- **Vérifié** : émulateur 85 sur 85 dans les deux modes, dont 2 scénarios avec les vraies règles `firestore.rules` (lues, pas modifiées) ; Chrome en 320, 390, 820 et 1280 px avec Jules, Léa et Sami.
+- **Pas vérifié** : vrai compte Firebase. Les règles publiées datent du 14/11 et n'ont pas encore le bloc des séjours multiples (E5) : en ligne, créer un autre séjour reste refusé tant que les nouvelles règles ne sont pas publiées.
+- Tests adaptés : trois d'entre eux copiaient des données dans le séjour vide d'une autre personne ; ils portent maintenant sur un séjour à soi.
+- **Tests** : `npm test` 677 sur 677. **Versions** : `app.js?v=164`, `app.css?v=74`, service worker `v223`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** faille E6 des règles d'accès et M12 (accord de Mohamed avant de modifier `firestore.rules`), avec les tests de l'émulateur ; la publication est faite par Mohamed.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 19/12/2026 (phase 1 validée) — Mohamed valide la phase 1
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

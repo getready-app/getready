@@ -427,7 +427,7 @@ test('invitations impossibles comme en ligne : avec le refus des règles, l’ap
     }
 });
 
-test('même navigateur : après Léa, Jules et Sami voient l’écran d’attente ; après la remise à zéro, leurs vrais états', async () => {
+test('même navigateur : après Léa, Jules est prévenu et Sami voit l’écran d’attente ; après la remise à zéro, leurs vrais états', async () => {
     // Constat fidelite-F3 : firebase-sync.js ne prend l'écran affiché pour le séjour du compte que sur un appareil
     // « neuf » (clé getready_local_data_context absente). D'où la consigne du mode d'emploi : remise à zéro avant
     // d'essayer Jules ou Sami.
@@ -437,15 +437,15 @@ test('même navigateur : après Léa, Jules et Sami voient l’écran d’attent
     await lea.attendreMessage(MESSAGES.deconnecte);
 
     const julesApresLea = await ouvrirOnglet(navigateur, { adresse: 'http://127.0.0.1:8010/?fictif-compte=jules' });
-    await julesApresLea.attendreMessage('Séjour en attente de données locales.');
-    assert.equal(julesApresLea.messages.includes('Le séjour partagé est introuvable.'), false);
+    // Jules : son séjour partagé n'existe plus, le message est le même sur un appareil neuf ou non (T1, T35).
+    await julesApresLea.attendreMessage('Ce séjour partagé n’existe plus.');
     const samiApresLea = await ouvrirOnglet(navigateur, { adresse: 'http://127.0.0.1:8010/?fictif-compte=sami' });
     await samiApresLea.attendreMessage('Séjour en attente de données locales.');
     assert.equal(samiApresLea.messages.includes('Compte prêt · séjour encore local.'), false);
 
     // http://127.0.0.1:8010/__fictif/reinitialiser renvoie vers ?fictif-reset=1 : on repart d'un appareil neuf.
     const jules = await ouvrirOnglet(navigateur, { adresse: 'http://127.0.0.1:8010/?fictif-reset=1&fictif-compte=jules' });
-    await jules.attendreMessage('Le séjour partagé est introuvable.');
+    await jules.attendreMessage('Ce séjour partagé n’existe plus.');
     assert.equal(navigateur.stockage.onglet().getItem('getready_local_data_context'), null, 'aucun séjour local après la remise à zéro');
     // Jules n'ouvre aucun séjour existant : Sami, ensuite dans le même navigateur, voit encore l'état d'un appareil neuf.
     const sami = await ouvrirOnglet(navigateur, { adresse: 'http://127.0.0.1:8010/?fictif-compte=sami' });
@@ -483,8 +483,19 @@ test('constat (cache du faux SDK) : hors connexion, un séjour déjà lu à la c
 
 test('Jules : le séjour partagé dont le document n’existe plus est signalé', async () => {
     const onglet = await ouvrirOnglet(creerNavigateur(), { adresse: 'http://127.0.0.1:8010/?fictif-compte=jules' });
-    await onglet.attendreMessage('Le séjour partagé est introuvable.');
+    await onglet.attendreMessage('Ce séjour partagé n’existe plus.');
     assert.deepEqual(onglet.sejoursPublies().selected, { ownerUid: 'fictif-yanis', tripId: 'fictif-supprime' });
+    assert.equal(onglet.sejoursPublies().missing, true);
+    assert.equal(onglet.element('cloud-upload-local').hidden, true, 'on ne propose pas de le recréer (T35)');
+});
+
+test('T1 — Jules, dont le seul séjour a été supprimé, crée le sien', async () => {
+    const onglet = await ouvrirOnglet(creerNavigateur(), { adresse: 'http://127.0.0.1:8010/?fictif-compte=jules', reponses: { texte: 'Mon voyage (fictif)' } });
+    await onglet.attendreMessage('Ce séjour partagé n’existe plus.');
+    await onglet.app.creerSejour();
+    await attendreQue('séjour de Jules ouvert', () => onglet.app.etat().syncReady && onglet.fenetre.appData.tripTitle === 'Mon voyage (fictif)', onglet);
+    assert.equal(onglet.app.etat().proprietaire, 'fictif-jules');
+    assert.equal(onglet.base().documents['userTrips/fictif-yanis/trips/fictif-supprime'], undefined, 'rien n’est recréé chez Yanis');
 });
 
 test('deux onglets : Yanis modifie le séjour A, Léa reçoit la nouvelle version', async () => {

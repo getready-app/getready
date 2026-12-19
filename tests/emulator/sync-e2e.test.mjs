@@ -9,10 +9,11 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, describe, test } from 'node:test';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { setLogLevel } from 'firebase/firestore';
+import * as firestore from 'firebase/firestore';
 import {
     clone,
     createDevice,
+    createEmptyTripData,
     nameVersion,
     readServerDoc,
     realisticTrip,
@@ -23,7 +24,7 @@ import {
 } from './aides/harnais-sync.mjs';
 
 // Les refus attendus sont des réussites de test : on n'affiche pas les avertissements du SDK.
-setLogLevel(process.env.FIRESTORE_DEBUG ? 'debug' : 'error');
+firestore.setLogLevel(process.env.FIRESTORE_DEBUG ? 'debug' : 'error');
 
 // Projets fictifs propres à ce fichier : l'émulateur charge les règles par projet, et les autres fichiers de
 // tests/emulator tournent en même temps avec leurs propres règles.
@@ -80,8 +81,8 @@ function account(uid) {
     return { uid, email: `${uid}@example.test` };
 }
 
-async function newDevice(env, name, user, appData, origin, storage = []) {
-    const device = await createDevice(env, { name, user, appData, origin, storage });
+async function newDevice(env, name, user, appData, origin, storage = [], tripName = null) {
+    const device = await createDevice(env, { name, user, appData, origin, storage, tripName });
     devices.push(device);
     return device;
 }
@@ -548,5 +549,56 @@ describe('vraies règles (firestore.rules) : « Enregistrer ce séjour en ligne 
         assert.equal(phone.statesSince(mark).includes('error'), false);
         assert.equal(phone.lastState(), 'success');
         assert.deepEqual(phone.consoleErrors, []);
+    });
+});
+
+// T1 et T35 avec les vraies règles : le séjour partagé de Jules a été supprimé, il ne lui reste que sa fiche de membre.
+describe('vraies règles (firestore.rules) : créer son séjour depuis celui de quelqu’un d’autre (T1, T35)', { concurrency: true }, () => {
+    async function seedSharedTrip(owner, member, data) {
+        await realRulesEnv.withSecurityRulesDisabled(async context => {
+            const db = context.firestore();
+            const trip = ['userTrips', owner.uid, 'trips', 'partage'];
+            if (data) await firestore.setDoc(firestore.doc(db, ...trip), { ownerUid: owner.uid, tripId: 'partage', tripTitle: data.tripTitle, data });
+            await firestore.setDoc(firestore.doc(db, ...trip, 'members', member.uid), { uid: member.uid, ownerUid: owner.uid, tripId: 'partage', role: 'editor', email: member.email });
+        });
+    }
+    async function createOwnTrip(t, phone, user, owner) {
+        const mark = phone.mark();
+        await phone.app.createTrip();
+        await waitUntil('nouveau séjour ouvert', () => phone.state().syncReady && phone.window.appData.tripTitle === 'Mon séjour à moi', { devices: [phone] });
+        await waitForQuiet([phone]);
+        report(t, [phone], [mark]);
+        const { activeOwnerUid, activeTripId } = phone.state();
+        assert.equal(activeOwnerUid, user.uid);
+        assert.equal((await readServerDoc(realRulesEnv, 'userTrips', user.uid, 'trips', activeTripId)).data.tripTitle, 'Mon séjour à moi');
+        assert.equal((await readServerDoc(realRulesEnv, 'userTrips', user.uid, 'trips', activeTripId, 'members', user.uid)).role, 'owner');
+        assert.equal(phone.writes.some(write => write.path.startsWith(`userTrips/${owner.uid}`)), false, 'rien n’est écrit chez l’autre personne');
+        assert.deepEqual(phone.consoleErrors, []);
+    }
+    const newcomer = (name, user) => newDevice(realRulesEnv, name, user, createEmptyTripData(), undefined, [], 'Mon séjour à moi');
+
+    test('T35 puis T1 — séjour partagé supprimé : signalé, jamais recréé chez l’autre, puis création du sien', async t => {
+        const owner = account('e2e-t35-proprietaire');
+        const jules = account('e2e-t35-membre');
+        await seedSharedTrip(owner, jules, null);
+        const phone = await newcomer('téléphone de Jules', jules);
+        await phone.signIn();
+        await waitUntil('séjour disparu signalé', () => phone.lastMessage() === 'Ce séjour partagé n’existe plus.', { devices: [phone] });
+        await phone.app.uploadLocalData();
+        await waitForQuiet([phone]);
+        assert.deepEqual(phone.writes, []);
+        await createOwnTrip(t, phone, jules, owner);
+        assert.equal(await readServerDoc(realRulesEnv, 'userTrips', owner.uid, 'trips', 'partage'), null);
+    });
+
+    test('T1 — séjour partagé ouvert et bien présent : création du sien, le séjour partagé ne change pas', async t => {
+        const owner = account('e2e-t1-proprietaire');
+        const sami = account('e2e-t1-membre');
+        await seedSharedTrip(owner, sami, INITIAL);
+        const phone = await newcomer('téléphone de Sami', sami);
+        await phone.signIn();
+        await waitUntil('séjour partagé affiché', () => phone.state().syncReady && phone.window.appData.tripTitle === INITIAL.tripTitle, { devices: [phone] });
+        await createOwnTrip(t, phone, sami, owner);
+        assert.deepEqual((await readServerDoc(realRulesEnv, 'userTrips', owner.uid, 'trips', 'partage')).data, INITIAL);
     });
 });

@@ -22,8 +22,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 
 ## Bloquants (1)
 
-### [ ] T1 — Impossible de créer son propre séjour quand le séjour ouvert appartient à quelqu'un d'autre ou a été supprimé : le bouton ne fait rien, sans message
+### [x] T1 — Impossible de créer son propre séjour quand le séjour ouvert appartient à quelqu'un d'autre ou a été supprimé : le bouton ne fait rien, sans message
 
+- **Corrigé le 19/12/2026** (phase 2) : « Nouveau séjour » crée toujours le séjour dans l'espace de la personne connectée, quel que soit le séjour ouvert ; l'accueil dit quand un séjour partagé n'existe plus.
 - **Écran :** Nouveau séjour (barre latérale, menu Ajouter « Un nouveau séjour », Réglages « Créer un autre séjour ») quand le séjour ouvert n'appartient pas à la personne · **sorte :** Firebase (phase 2) · **phase :** 2 · **tailles :** 375x812, 1280x800, clair et sombre
 - **Pour le voir :** a) ?fictif-reset=1, connexion jules@exemple.test (son seul séjour partagé a été supprimé), puis « Nouveau séjour » ou Réglages > « Créer un autre séjour ». b) Sami ou Nora, après avoir rejoint la Bretagne par invitation, puis « Nouveau séjour ». c) Léa ouvre « Anniversaire à Marseille (fictif) » (séjour de Yanis), puis « Nouveau séjour ».
 - **Constaté :** Aucune fenêtre, aucun message : le séjour ouvert reste le même. Jules, Sami et Nora n'ont donc aucun moyen de créer un séjour à eux. Pour Jules, l'accueil montre en plus un faux séjour « Mon séjour » avec « Pour bien démarrer », et le statut « Le séjour partagé est introuvable. » ne propose rien. Revérifié : chez Jules, aucune fenêtre après « Nouveau séjour » ni après « Créer un autre séjour » (bouton actif), statut inchangé ; chez Léa sur Marseille, aucune fenêtre, titre inchangé.
@@ -403,8 +404,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Afficher le résultat avec showMessage() de js/dialogs.js et retirer ?invite après un échec définitif ; à traiter avec le défaut déjà noté « Missing or insufficient permissions. ». À confirmer à l'émulateur (test:emulator et :eager).
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v7-invitation-horsligne.mjs (« PS1 statuts », « PS1 accueil ») ; `captures/regroupement__v7-sami-expiree-accueil-375.png` ; `captures/zone-partage-sync__s21-permissions-final-accueil-375.png`.
 
-### [ ] T35 — « Sauvegarder ce séjour sur Firebase » recrée sans question le séjour supprimé de Yanis avec un séjour vide
+### [x] T35 — « Sauvegarder ce séjour sur Firebase » recrée sans question le séjour supprimé de Yanis avec un séjour vide
 
+- **Corrigé le 19/12/2026** (phase 2) : un séjour partagé supprimé n'est plus jamais recréé chez la personne qui l'organisait ; l'accueil propose de créer le sien.
 - **Écran :** Réglages > Compte (Jules) · **sorte :** Firebase (phase 2) · **phase :** 2 · **tailles :** 375x812
 - **Pour le voir :** ?fictif-reset=1, connexion jules@exemple.test, Réglages > « Sauvegarder ce séjour sur Firebase ».
 - **Constaté :** Le texte propose « Aucun séjour n'est encore sauvegardé ici. Tu peux envoyer celui de cet appareil. » ; le clic, sans fenêtre de confirmation, écrit « Mon séjour » vide dans userTrips/fictif-yanis/trips/fictif-supprime et affiche « Séjour synchronisé avec Firebase. ». Revérifié : dialogue null, statut « Séjour synchronisé avec Firebase. ».

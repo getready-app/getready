@@ -4817,6 +4817,7 @@ body[data-page="settings"] #main-content.is-trip-waiting::after { display: none;
 .no-trip-card h2 { margin: 6px 0 0; color: var(--ep-ink); font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
 .no-trip-card p { max-width: 360px; margin: 0; color: var(--ep-ink-2); font-size: 15px; line-height: 1.45; }
 .no-trip-action { min-height: 48px; margin-top: 10px; padding: 0 22px; font-size: 16px; }
+.no-trip-switch { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; color: var(--ep-accent-text); background: var(--ep-accent-soft); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .no-trip-card .no-trip-invite { margin-top: 8px; font-size: 14px; }
 @media (max-width: 359px) { .no-trip-action { padding: 0 12px; } }
 @media (min-width: 1200px) {
@@ -4975,6 +4976,9 @@ body[data-page="settings"] #main-content.is-trip-waiting::after { display: none;
 .quick-add-option:hover small { color: var(--ep-ink); }
 /* Séjour en attente, dans Réglages : le panneau Compte le dit déjà, la pastille cachait « Affichage » (T52). */
 body[data-page="settings"] #main-content.is-trip-waiting::before { display: none; }
+/* Séjour partagé disparu : sur l'accueil, la carte le dit déjà (T1). */
+body.has-no-trip[data-page="accueil"] #main-content.is-trip-waiting::before,
+body.has-no-trip[data-page="accueil"] #main-content.is-trip-waiting::after { display: none; }
 
 /* Aide sous un champ (T71) */
 .field-hint { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0 0; color: var(--ep-ink-2); font-size: 13px; line-height: 1.4; }

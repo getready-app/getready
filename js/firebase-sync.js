@@ -19,6 +19,8 @@ let authSdk = null;
 let firestoreSdk = null;
 let activeUser = null;
 let activeOwnerUid = null;
+// Séjour partagé ouvert dont le serveur confirme l'absence (T1, T35) : { ownerUid, tripId }, ou null.
+let missingSharedTrip = null;
 const LEGACY_TRIP_ID = 'legacy';
 let activeTripId = LEGACY_TRIP_ID;
 let activeTripRef = null;
@@ -61,6 +63,7 @@ function publishDashboardTrips(trips, selectedOwnerUid, selectedTripId, complete
         detail: {
             trips: dashboardAccessibleTrips,
             selected: selectedOwnerUid ? { ownerUid: selectedOwnerUid, tripId: selectedTripId || LEGACY_TRIP_ID } : null,
+            missing: Boolean(missingSharedTrip) && missingSharedTrip.ownerUid === selectedOwnerUid && missingSharedTrip.tripId === (selectedTripId || LEGACY_TRIP_ID),
             complete,
             signedOut,
             loading
@@ -1144,7 +1147,9 @@ async function changeActiveTrip(event) {
 }
 
 async function createPersonalTrip() {
-    if (!activeUser || activeOwnerUid !== activeUser.uid) return;
+    // Le séjour ouvert peut être celui de quelqu'un d'autre, ou ne plus exister : le nouveau va toujours dans l'espace
+    // de la personne connectée (T1).
+    if (!activeUser) return;
     const user = activeUser;
     const title = await askTextDialog({
         title: 'Nouveau séjour',
@@ -1153,40 +1158,44 @@ async function createPersonalTrip() {
         confirmLabel: 'Créer le séjour',
         maxLength: 80
     });
-    // Pendant la question, on a pu se déconnecter, changer de compte ou ouvrir le séjour de quelqu'un d'autre.
-    if (!title || activeUser !== user || activeOwnerUid !== user.uid) return;
+    // Pendant la question, on a pu se déconnecter ou changer de compte.
+    if (!title || activeUser !== user) return;
     const tripId = crypto.randomUUID();
     const trip = { ...(window.createEmptyTripData?.() || { tripTitle: title }), tripTitle: title };
-    const ref = tripDocumentRef(activeUser.uid, tripId);
+    const ref = tripDocumentRef(user.uid, tripId);
     const button = document.getElementById('cloud-create-trip');
     if (button) button.disabled = true;
     try {
         const batch = firestoreSdk.writeBatch(db);
         batch.set(ref, {
-            ownerUid: activeUser.uid,
+            ownerUid: user.uid,
             tripId,
             tripTitle: title,
             data: trip,
             createdAt: firestoreSdk.serverTimestamp(),
             updatedAt: firestoreSdk.serverTimestamp()
         });
-        batch.set(tripMemberRef(activeUser.uid, tripId, activeUser.uid), {
-            uid: activeUser.uid,
-            ownerUid: activeUser.uid,
+        batch.set(tripMemberRef(user.uid, tripId, user.uid), {
+            uid: user.uid,
+            ownerUid: user.uid,
             tripId,
             role: 'owner',
-            email: activeUser.email || '',
+            email: user.email || '',
             joinedAt: firestoreSdk.serverTimestamp()
         });
         await batch.commit();
-        const membershipState = await loadMemberships(activeUser);
+        const membershipState = await loadMemberships(user);
+        // Déconnexion ou autre compte pendant l'enregistrement : le séjour existe, il s'ouvrira à la prochaine connexion.
+        localStorage.setItem(`getready_active_trip_${user.uid}`, tripSelectionValue({ ownerUid: user.uid, tripId }));
+        if (activeUser !== user) return;
         const trips = membershipState.trips;
-        renderTripSelect(trips, activeUser.uid, tripId);
-        publishDashboardTrips(trips, activeUser.uid, tripId, membershipState.complete);
-        localStorage.setItem(`getready_active_trip_${activeUser.uid}`, tripSelectionValue({ ownerUid: activeUser.uid, tripId }));
-        await startTripSync(activeUser, activeUser.uid, tripId);
+        renderTripSelect(trips, user.uid, tripId);
+        publishDashboardTrips(trips, user.uid, tripId, membershipState.complete);
+        forceCloudLoadForOwner = null;
+        await startTripSync(user, user.uid, tripId);
         setStatus(`Le séjour « ${title} » est prêt.`, 'success');
     } catch (error) {
+        if (activeUser !== user) return;
         setStatus(error?.code === 'permission-denied'
             ? 'Tu n’as pas l’autorisation de créer un séjour avec ce compte.'
             : 'Impossible de créer ce séjour. Vérifie la connexion puis réessaie.', 'error');
@@ -1208,6 +1217,7 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
     activeTripRef = context.tripRef;
     syncReady = false;
     pendingCloudData = null;
+    missingSharedTrip = null;
     clearSyncChoice();
     const shareTools = document.getElementById('cloud-share-tools');
     if (shareTools) shareTools.hidden = true;
@@ -1289,13 +1299,19 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             lastSnapshotMissing = true;
             pendingCloudData = null;
             const isDataForTrip = appDataContextKey === context.key;
+            if (ownerUid !== user.uid) {
+                showMissingSharedTrip(context, isDataForTrip);
+                if (firstSnapshot) forceCloudLoadForOwner = null;
+                firstSnapshot = false;
+                return;
+            }
             setTripScreenState(isDataForTrip ? null : 'empty');
             showSyncChoice(isDataForTrip
                 ? 'Aucun séjour n’est encore sauvegardé ici. Tu peux envoyer celui de cet appareil.'
                 : 'Ce séjour ne contient pas encore de données. Les données affichées appartiennent à un autre séjour.', false);
             setSyncStatus(isDataForTrip
-                ? (ownerUid === user.uid ? 'Compte prêt · séjour encore local.' : 'Le séjour partagé est introuvable.')
-                : 'Séjour en attente de données locales.', isDataForTrip && ownerUid !== user.uid ? 'error' : 'pending');
+                ? 'Compte prêt · séjour encore local.'
+                : 'Séjour en attente de données locales.', 'pending');
             if (firstSnapshot) forceCloudLoadForOwner = null;
             firstSnapshot = false;
             return;
@@ -1309,6 +1325,10 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
         }
 
         lastSnapshotMissing = false;
+        if (missingSharedTrip) {
+            missingSharedTrip = null;
+            publishDashboardTrips(dashboardAccessibleTrips, ownerUid, tripId, dashboardMembershipsComplete);
+        }
         // Comparaisons sur le texte aux clés triées : Firestore renvoie les clés dans son propre ordre.
         const remoteJson = stableJson(remoteData);
         const localJson = stableJson(window.appData);
@@ -1464,11 +1484,36 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
     });
 }
 
+// Le serveur confirme que le séjour partagé ouvert n'existe plus. On ne propose jamais de le recréer chez la personne qui
+// l'organisait (T35) : l'accueil propose d'en créer un à soi ou d'en ouvrir un autre (T1). Une vraie copie gardée sur cet
+// appareil reste affichée, et les saisies y sont gardées sans partir en ligne.
+function showMissingSharedTrip(context, isDataForTrip) {
+    syncReady = false;
+    missingSharedTrip = { ownerUid: context.ownerUid, tripId: context.tripId };
+    const hasLocalCopy = isDataForTrip && !isUntouchedLocalTrip(window.appData);
+    if (hasLocalCopy) {
+        try { localStorage.setItem(localTripDataStorageKey(context), JSON.stringify(window.appData)); } catch (error) {
+            console.warn('Impossible de conserver une copie locale associée au séjour :', error);
+        }
+    }
+    setTripScreenState(hasLocalCopy ? null : 'gone');
+    const uploadButton = document.getElementById('cloud-upload-local');
+    if (uploadButton) uploadButton.hidden = true;
+    const shareTools = document.getElementById('cloud-share-tools');
+    if (shareTools) shareTools.hidden = true;
+    showSyncChoice(hasLocalCopy
+        ? 'Ce séjour partagé n’existe plus en ligne. La copie de cet appareil est gardée, mais elle n’est plus partagée.'
+        : 'Ce séjour partagé n’existe plus en ligne. Ouvre un autre séjour, ou crée le tien.', false);
+    publishDashboardTrips(dashboardAccessibleTrips, context.ownerUid, context.tripId, dashboardMembershipsComplete);
+    setSyncStatus('Ce séjour partagé n’existe plus.', 'error');
+}
+
 // Pages qui montrent les données du séjour (Réglages reste utilisable) et boutons qui ajoutent au séjour.
 const TRIP_PAGE_IDS = ['page-accueil', 'page-programme', 'page-checklist', 'page-budget', 'page-infos'];
 const TRIP_SCREEN_LABELS = {
     loading: 'Chargement du séjour…',
     empty: 'Ce séjour est vide. Tu peux l’initialiser depuis Réglages ou choisir un autre séjour.',
+    gone: 'Ce séjour partagé n’existe plus.',
     offline: 'Hors connexion : ce séjour n’est pas encore sur cet appareil.',
     error: 'Impossible de charger ce séjour pour l’instant.'
 };
@@ -1483,7 +1528,8 @@ function setTripScreenState(state) {
         if (!page) continue;
         // inert retire le focus de la page : on le rendra à la fin de l'attente (T18).
         if (document.activeElement && page.contains?.(document.activeElement)) focusInTripPage = true;
-        page.inert = waiting;
+        // Séjour partagé disparu : l'accueil reste utilisable, il porte les boutons pour en créer ou en ouvrir un autre.
+        page.inert = waiting && !(state === 'gone' && id === 'page-accueil');
     }
     if (waiting && focusInTripPage) focusAfterTripScreen = true;
     if (!waiting && focusAfterTripScreen) {
@@ -1532,7 +1578,7 @@ function applyRemoteData(data, context = activeSyncContext) {
 
 async function uploadLocalData() {
     const context = activeSyncContext;
-    if (!context || !isCurrentSyncContext(context)) return;
+    if (!context || !isCurrentSyncContext(context) || missingSharedTrip) return;
     if (missingFromCache) {
         // Le serveur n'a pas pu être consulté : un envoi maintenant pourrait écraser la version en ligne.
         setSyncStatus('Hors connexion : impossible de vérifier ce séjour en ligne. Rien n’est envoyé pour l’instant.', 'pending');

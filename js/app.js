@@ -889,14 +889,25 @@ function isBlankTrip(data) {
 }
 
 function hasNoTrip() {
-    const { trips, complete, signedOut, loading } = dashboardTripsSnapshot;
+    const { trips, complete, signedOut, loading, missing } = dashboardTripsSnapshot;
+    // Séjour partagé qui n'existe plus (T1) : le serveur l'a confirmé, même si la personne a d'autres séjours.
+    if (missing) return !DEMO_PREVIEW && !signedOut && !loading && isBlankTrip(appData);
     return !DEMO_PREVIEW && navigator.onLine !== false && complete && !signedOut && !loading && !trips.length && isBlankTrip(appData);
 }
 
 function renderNoTripState() {
     const none = hasNoTrip();
     const card = document.getElementById('no-trip-card');
-    if (card) card.hidden = !none;
+    if (card) {
+        card.hidden = !none;
+        const { missing = false, trips } = dashboardTripsSnapshot;
+        document.getElementById('no-trip-title').textContent = missing ? 'Ce séjour n’existe plus' : 'Prépare ton premier voyage';
+        document.getElementById('no-trip-copy').textContent = missing
+            ? 'Le séjour partagé avec toi a été supprimé. Tu peux créer le tien.'
+            : 'Donne-lui un nom. Tu ajouteras ensuite les dates, les étapes et le budget.';
+        document.getElementById('no-trip-create-label').textContent = missing ? 'Créer un séjour' : 'Créer mon premier séjour';
+        document.getElementById('no-trip-switch').hidden = !missing || trips.length < 2;
+    }
     document.body.classList.toggle('has-no-trip', none);
     const title = document.getElementById('app-topbar-trip-title');
     if (title) title.textContent = none ? 'Aucun séjour' : appData.tripTitle || 'Mon séjour';
@@ -2167,12 +2178,12 @@ function updateTripButtonLabel() {
     const tripButton = document.getElementById('app-topbar-trip');
     if (!tripButton) return;
     const shownTitle = document.getElementById('app-topbar-trip-title')?.textContent?.trim() || 'Mon séjour';
-    const action = hasNoTrip() ? 'créer un séjour' : tripButton.dataset.switchable === 'true' ? 'changer de séjour actif' : 'modifier le séjour actif';
+    const action = tripButton.dataset.switchable === 'true' ? 'changer de séjour actif' : hasNoTrip() ? 'créer un séjour' : 'modifier le séjour actif';
     tripButton.setAttribute('aria-label', `${shownTitle} · ${action}`);
 }
 
-function renderDashboardTrips({ trips = [], selected = null, complete = true, signedOut = false, loading = false } = {}) {
-    dashboardTripsSnapshot = { trips: Array.isArray(trips) ? trips : [], selected, complete, signedOut, loading };
+function renderDashboardTrips({ trips = [], selected = null, complete = true, signedOut = false, loading = false, missing = false } = {}) {
+    dashboardTripsSnapshot = { trips: Array.isArray(trips) ? trips : [], selected, complete, signedOut, loading, missing };
     const tripButton = document.querySelector('.app-topbar-trip');
     const canSwitchTrips = !DEMO_PREVIEW && dashboardTripsSnapshot.trips.length > 1;
     // Téléphone et tablette : la barre du haut n'existe plus, on change de séjour depuis sa carte.
@@ -2343,13 +2354,13 @@ function renderTripSwitcher() {
 }
 
 function openTripSwitcherOrEdit() {
-    if (hasNoTrip()) { void startNewTrip(); return; }
     if (!DEMO_PREVIEW && dashboardTripsSnapshot.trips.length > 1) {
         renderTripSwitcher();
         document.querySelector('.app-topbar-trip')?.setAttribute('aria-expanded', 'true');
         openModal('modal-trip-switcher');
         return;
     }
+    if (hasNoTrip()) { void startNewTrip(); return; }
     openEditTripModal();
 }
 

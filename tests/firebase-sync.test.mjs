@@ -2310,8 +2310,8 @@ test('écran d’attente : un séjour qui a une copie sur l’appareil s’affic
 test('écran d’attente : séjour vide confirmé par le serveur, puis hors connexion', async () => {
     const h = await makeHarness();
     await connectAndReady(h, USER_A);
-    await h.__syncTestHooks.changeActiveTrip('owner-b');
-    h.__syncTestHooks.emitSnapshot('owner-b', null, false, false, 'legacy', FROM_SERVER);
+    await h.__syncTestHooks.changeActiveTrip('user-a', 'trip-b');
+    h.__syncTestHooks.emitSnapshot('user-a', null, false, false, 'trip-b', FROM_SERVER);
     assert.deepEqual(waitingState(h), { inert: 'toutes', waiting: true, message: 'Ce séjour est vide. Tu peux l’initialiser depuis Réglages ou choisir un autre séjour.', busy: 'false' });
 
     h.__syncTestHooks.setServerReachable(false);
@@ -2399,6 +2399,75 @@ test('T39 — modèle du séjour vide absent : par prudence, la question reste p
     delete h.window.createEmptyTripData;
     receiveOnlineTrip(h);
     assert.ok(h.__syncTestHooks.getState().pendingCloudData);
+});
+
+
+// ——— T1 et T35 : créer son séjour depuis celui de quelqu’un d’autre, séjour partagé supprimé ———
+const ownTripWrites = h => h.__writes.filter(write => /^userTrips\/user-a\/trips\/[^/]+$/.test(write.ref.path));
+const foreignWrites = h => h.__writes.filter(write => write.ref.path.startsWith('userTrips/owner-b'));
+
+test('T1 — « Nouveau séjour » pendant que le séjour de quelqu’un d’autre est ouvert : créé chez soi, puis ouvert', async () => {
+    const h = await makeHarness({ tripName: 'Mon week-end' });
+    await connectAndReady(h, USER_A);
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    h.__syncTestHooks.emitSnapshot('owner-b', { tripTitle: 'Séjour B', budget: [{ id: 1 }] }, true, true, 'legacy', FROM_SERVER);
+    await h.__syncTestHooks.createTrip();
+    const [created] = ownTripWrites(h);
+    assert.equal(created.data.ownerUid, 'user-a');
+    assert.equal(created.data.data.tripTitle, 'Mon week-end');
+    assert.equal(created.data.data.budget.length, 0, 'rien du séjour de B n’est copié');
+    assert.equal(h.__writes.some(write => write.ref.path === `${created.ref.path}/members/user-a` && write.data.role === 'owner'), true);
+    assert.equal(foreignWrites(h).length, 0, 'le séjour de B n’est pas touché');
+    const state = h.__syncTestHooks.getState();
+    assert.deepEqual([state.activeOwnerUid, state.activeTripId], ['user-a', created.data.tripId]);
+});
+
+test('T1 — déconnexion pendant l’enregistrement du nouveau séjour : rien ne s’ouvre, il sera là à la prochaine connexion', async () => {
+    const h = await makeHarness({ tripName: 'Mon week-end' });
+    await connectAndReady(h, USER_A);
+    const gate = deferred();
+    h.__syncTestHooks.setWriteGate(gate.promise);
+    const creation = h.__syncTestHooks.createTrip();
+    await flushMicrotasks();
+    await h.__syncTestHooks.handleUserState(null);
+    gate.resolve();
+    await creation;
+    assert.equal(h.__syncTestHooks.getState().activeOwnerUid, null, 'aucun séjour ouvert après la déconnexion');
+    assert.deepEqual(JSON.parse(h.__localStorageMap.get('getready_active_trip_user-a')), ['user-a', ownTripWrites(h)[0].data.tripId]);
+});
+
+test('T35 — séjour partagé supprimé : signalé, jamais recréé chez l’autre ; l’accueil reste utilisable pour créer le sien', async () => {
+    const h = await makeHarness({ tripName: 'Mon week-end' });
+    await connectAndReady(h, USER_A);
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    h.__syncTestHooks.emitSnapshot('owner-b', null, false, false, 'legacy', FROM_SERVER);
+    assert.equal(h.__syncTestHooks.publishedDashboardTrips().missing, true);
+    assert.equal(h.__tripPages.get('page-accueil').inert, false);
+    assert.equal(h.__tripPages.get('page-budget').inert, true, 'aucune saisie perdue dans un séjour qui n’existe plus');
+    await h.__syncTestHooks.uploadLocalData();
+    assert.equal(foreignWrites(h).length, 0);
+    await h.__syncTestHooks.createTrip();
+    assert.equal(ownTripWrites(h).length, 1);
+    assert.equal(h.__syncTestHooks.publishedDashboardTrips().missing, false, 'le nouveau séjour n’est pas signalé comme disparu');
+});
+
+test('T35 — séjour partagé supprimé pendant qu’il est ouvert : la copie reste affichée, les saisies sont gardées sans partir', async () => {
+    const h = await makeHarness();
+    await connectAndReady(h, USER_A);
+    await h.__syncTestHooks.changeActiveTrip('owner-b');
+    const shared = { tripTitle: 'Séjour B', checklist: ['Passeport'] };
+    h.__syncTestHooks.emitSnapshot('owner-b', shared, true, true, 'legacy', FROM_SERVER);
+    h.__syncTestHooks.emitSnapshot('owner-b', null, false, false, 'legacy', FROM_SERVER);
+    assert.equal(h.window.appData.tripTitle, 'Séjour B');
+    assert.equal(waitingState(h).waiting, false);
+    editLikeApp(h, { ...shared, checklist: ['Passeport', 'Visa'] });
+    await drainTimers(h);
+    assert.equal(foreignWrites(h).length, 0, 'rien n’est envoyé');
+    assert.ok([...h.__localStorageMap].some(([key, value]) => key.startsWith('getready_local_trip_data_') && key.includes('owner-b') && value.includes('Visa')), 'la saisie est gardée sur l’appareil');
+    // Le séjour revient en ligne (restauré) : il n'est plus signalé, et la saisie n'écrase rien sans question.
+    h.__syncTestHooks.emitSnapshot('owner-b', shared, true, false, 'legacy', FROM_SERVER);
+    assert.equal(h.__syncTestHooks.publishedDashboardTrips().missing, false);
+    assert.ok(h.__syncTestHooks.getState().pendingCloudData, 'choix proposé');
 });
 
 
@@ -2546,8 +2615,8 @@ test('fenêtres de l’appli — copier les données affichées dans un séjour 
     const h = await makeHarness();
     h.window.appData = { tripTitle: 'Séjour A' };
     await connectAndReady(h, USER_A);
-    await h.__syncTestHooks.changeActiveTrip('owner-b');
-    h.__syncTestHooks.emitSnapshot('owner-b', null, false, false, 'legacy', FROM_SERVER);
+    await h.__syncTestHooks.changeActiveTrip('user-a', 'trip-b');
+    h.__syncTestHooks.emitSnapshot('user-a', null, false, false, 'trip-b', FROM_SERVER);
     const questions = controlledDialogs(h);
     const upload = h.__syncTestHooks.uploadLocalData();
     await flushMicrotasks();
@@ -2555,23 +2624,23 @@ test('fenêtres de l’appli — copier les données affichées dans un séjour 
     await h.__syncTestHooks.changeActiveTrip('user-a');
     questions[0].answer.resolve(true);
     await upload;
-    assert.equal(h.__writes.some(write => write.ref.path === 'userTrips/owner-b'), false);
+    assert.equal(h.__writes.some(write => write.ref.path === 'userTrips/user-a/trips/trip-b'), false);
 });
 
 test('fenêtres de l’appli — copie : passage à un autre séjour lui aussi vide pendant la question, rien n’est copié nulle part', async () => {
     const h = await makeHarness();
     h.window.appData = { tripTitle: 'Séjour A' };
     await connectAndReady(h, USER_A);
-    await h.__syncTestHooks.changeActiveTrip('owner-b');
-    h.__syncTestHooks.emitSnapshot('owner-b', null, false, false, 'legacy', FROM_SERVER);
+    await h.__syncTestHooks.changeActiveTrip('user-a', 'trip-b');
+    h.__syncTestHooks.emitSnapshot('user-a', null, false, false, 'trip-b', FROM_SERVER);
     const questions = controlledDialogs(h);
     const upload = h.__syncTestHooks.uploadLocalData();
     await flushMicrotasks();
     // Le séjour C n’a pas de copie sur l’appareil : l’écran reste un séjour vide, comme pour B.
-    await h.__syncTestHooks.changeActiveTrip('owner-c');
+    await h.__syncTestHooks.changeActiveTrip('user-a', 'trip-c');
     questions[0].answer.resolve(true);
     await upload;
-    assert.equal(h.__writes.some(write => ['userTrips/owner-b', 'userTrips/owner-c'].includes(write.ref.path)), false);
+    assert.equal(h.__writes.some(write => ['userTrips/user-a/trips/trip-b', 'userTrips/user-a/trips/trip-c'].includes(write.ref.path)), false);
 });
 
 test('fenêtres de l’appli — copie demandée pendant le chargement : si les données du séjour arrivent entre-temps, rien n’est copié', async () => {
