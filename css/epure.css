@@ -2727,7 +2727,11 @@ body.reduce-motion * { transition: none; animation: none; }
 /* Chaque bouton prend la largeur de son libellé ; s'ils ne tiennent pas côte à côte, chacun passe sur sa ligne. */
 .app-dialog-buttons .btn-modal { flex: 1 1 auto; padding-block: 10px; }
 /* hidden doit gagner contre les display: flex ci-dessus (et inline-flex des boutons). */
-.app-dialog :is(.app-dialog-message, .app-dialog-field, .app-dialog-error, .btn-modal)[hidden] { display: none; }
+.app-dialog-check { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; padding: 10px 12px; border-radius: 12px; background: var(--ep-surface-2); }
+.app-dialog-check-label { display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--ep-ink); font-size: 15px; font-weight: 600; cursor: pointer; }
+.app-dialog-checkbox { flex: none; }
+.app-dialog-check-hint { margin: 0; color: var(--ep-ink-2); font-size: 13px; line-height: 1.4; }
+.app-dialog :is(.app-dialog-message, .app-dialog-field, .app-dialog-error, .app-dialog-check, .app-dialog-check-hint, .btn-modal)[hidden] { display: none; }
 /* Action qui efface ou remplace des données : rouge fixe, texte blanc (5,3:1), dans les deux thèmes ; pilule comme
    les autres boutons principaux. */
 .btn-modal.danger { color: #FFFFFF; background: #C9302C; border-radius: 999px; box-shadow: 0 6px 16px rgba(201, 48, 44, .24); }

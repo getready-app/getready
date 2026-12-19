@@ -5,6 +5,27 @@
 
 ---
 
+## 20/12/2026 (T34, T101 à T106) — les 7 derniers défauts du tour complet : invitations, membres, appareil partagé
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T34** : un lien d'invitation expiré, inconnu ou pour une autre adresse ouvre une fenêtre claire, avec « Changer de compte » (le lien est gardé) ou « Rester ici » (le lien est oublié). En ligne, les règles refusent de lire ces invitations : avant, la personne voyait une demi-seconde « Missing or insufficient permissions. ».
+- **T102** : « Se déconnecter » propose « Effacer aussi mes séjours de cet appareil » (décoché). Un séjour pas entièrement enregistré en ligne n'est jamais effacé ; les photos et PDF joints non plus, ils n'existent que là. Un compte sans séjour voit son vrai accueil, même après un autre compte.
+- **T101** : le premier séjour envoyé entre tout de suite dans « Mes séjours ». **T104** : les personnes se chargent seules après « Prendre la version en ligne ».
+- **T105** : la liste des personnes est vidée au changement de séjour et si elle ne peut pas être relue ; « Retirer » ne prétend plus avoir retiré quelqu'un qui n'avait déjà plus accès. **T106** : inviter une personne déjà membre le dit, sans créer de lien.
+- **T103** : hors connexion, des avertissements dans la console au lieu d'erreurs.
+- **Vérifié** : 706 tests ; émulateur dans les deux modes ; Chrome en 390 et 1280 px, clair et sombre.
+- **Pas vérifié** : vrai compte, vrai téléphone.
+- **Tests** : `npm test` 706 sur 706. **Versions** : `app.js?v=167`, `app.css?v=76`, service worker `v226`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** F5 (identifiants en double), E7 (copie avant « Garder mes changements »), E2 (appli utilisable si Firebase ne charge pas), puis e-mail vérifié (M2) et contrôle des données (M3). Publication des règles par Mohamed : `docs/PUBLIER-LES-REGLES.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 19/12/2026 (C1, T36, T37, T38) — modifications à plusieurs et hors connexion : réunies, plus jamais effacées en silence
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

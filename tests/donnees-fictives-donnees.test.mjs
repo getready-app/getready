@@ -166,7 +166,7 @@ test('chemins identiques à ceux que lit et écrit js/firebase-sync.js', () => {
 test('documents avec les mêmes champs que ceux écrits par js/firebase-sync.js', () => {
     const champsSejour = champsEcrits(/transaction\.set\(context\.tripRef, \{([\s\S]*?)\}\);/);
     const champsCreation = champsEcrits(/batch\.set\(ref, \{([\s\S]*?)\}\);/);
-    const champsMembre = champsEcrits(/firestoreSdk\.setDoc\(memberRef, \{([\s\S]*?)\}\);\n\s*\}\n\s*url\.searchParams/);
+    const champsMembre = champsEcrits(/firestoreSdk\.setDoc\(memberRef, \{([\s\S]*?)\}\);\n\s*\}\n\s*forgetInviteLink/);
     const champsInvitation = champsEcrits(/firestoreSdk\.setDoc\(inviteRef, \{([\s\S]*?)\}\);/);
     for (const [chemin, document] of sejours) {
         const segments = chemin.split('/');

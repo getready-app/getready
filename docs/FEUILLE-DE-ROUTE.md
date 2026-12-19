@@ -18,7 +18,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Décisions de Mohamed : ~~valider le classement~~ (fait le 17/12) ; façon de faire les données fictives (0002) ; ~~nom de l'accueil~~ (« Accueil » partout, fait le 19/12) ; ~~vitesse sur téléphone~~ (E3, photos allégées le 19/12)
 - [ ] Premiers tests dans un vrai navigateur (Playwright : parcours et captures ; partie du lot 1a) — téléchargement à faire accepter par Mohamed
 - [x] Tour complet de bout en bout (18/12) : 106 défauts dans `docs/phase-1/tour-complet.md` (1 bloquant, 38 importants, 67 mineurs ; 93 en phase 1, 13 en phase 2)
-- [x] Corriger les défauts trouvés, un par un, avec un test pour chacun : **liste à cocher dans `docs/phase-1/tour-complet.md`** (elle reprend les défauts notés le 17/12 et ceux de la relecture de M9) — **T2 à T33, T39 à T100, T107 à T114 faits** (613 tests, 19/12) ; T47 clos par décision de Mohamed (le Fuji reste, photo au choix) ; T34, T101 à T106 sont en phase 2 (T1, T35 à T38 faits le 19/12)
+- [x] Corriger les défauts trouvés, un par un, avec un test pour chacun : **liste à cocher dans `docs/phase-1/tour-complet.md`** (elle reprend les défauts notés le 17/12 et ceux de la relecture de M9) — **T2 à T33, T39 à T100, T107 à T114 faits** (613 tests, 19/12) ; T47 clos par décision de Mohamed (le Fuji reste, photo au choix) ; T1, T34 à T38, T101 à T106 faits en phase 2 (19 et 20/12) : **liste terminée**
 - [x] Essayer GetReady dans Safari sur iPhone (simulateur Xcode, 19/12) : clavier, listes, montants, notes, téléphone couché corrigés (634 tests). Reste : appli installée, hors ligne, VoiceOver.
 - [x] Page bloquée derrière les 13 autres fenêtres (F1, lot 1e) : fait avec `inert` (T74, 19/12), sans réécriture en `<dialog>` ; à confirmer avec Mohamed
 - [x] Design unifié (19/12) : une seule échelle, contrastes, et l'ancien style remplacé par un seul fichier, `css/base.css` (331 → 131 Ko). Reste du lot 1d : réduire Font Awesome aux icônes utilisées
@@ -35,12 +35,13 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Essai avec un visiteur sans compte, et avec le code du site en ligne (19/12) ; guide `docs/PUBLIER-LES-REGLES.md`
 - [ ] Règles : **1re publication par Mohamed** (répare E5) ; `firestore.indexes.json`
 - [x] C1, T36, T37, T38 (19/12) : transaction, fusion des changements, reprise hors connexion ; sans champ `revision`
+- [x] T34, T101 à T106 (20/12) : invitations, membres, appareil partagé, déconnexion
 - [ ] Identifiants en double possibles (F5, `Date.now()`)
 - [ ] E2, hors connexion complet, indicateur de synchronisation, écran « état du service » (lot 1f)
 - [ ] E7 pour un séjour partagé (message et sauvegarde avant de remplacer la version en ligne)
 - [ ] Lot 1c (dates ISO et migration ; à valider : tout en phase 2, ou partie locale en phase 1) ; M14 dans les autres navigateurs
 - [ ] Lot 2 côté sécurité : M3, M2 (**2e publication des règles** quand la version qui envoie l'e-mail de vérification est en ligne), RGPD ; Worker de vols (M4, M5) ; clé Firebase restreinte ; SDK par npm ; CSP
-- [ ] Avant publication : versionner les `@import` de `css/app.css` et les imports de modules (sinon l'ancien service worker sert l'ancien CSS à la première visite) ; message « Invitation laissée de côté » effacé aussitôt (`firebase-sync.js:840`, ordre dans `handleUserState`)
+- [ ] Avant publication : versionner les `@import` de `css/app.css` et les imports de modules (sinon l'ancien service worker sert l'ancien CSS à la première visite) ; ~~message « Invitation laissée de côté » effacé aussitôt~~ (T34, 20/12)
 - [ ] Envoi sur GitHub et publication (Mohamed) ; proposer d'effacer ou non le vrai voyage de l'historique public (décision de Mohamed)
 
 ### Pas encore placé (à décider avec Mohamed à la fin de la phase 1)

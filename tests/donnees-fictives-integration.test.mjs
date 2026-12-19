@@ -445,20 +445,16 @@ test('mode d’emploi (LISEZMOI.md) : comptes, invitations, interrupteurs, optio
 test('mode d’emploi (LISEZMOI.md) : il dit ce que le site en ligne affiche vraiment (relecture de fidélité du 17/12)', async () => {
     const lisezmoi = await lire('outils/donnees-fictives/LISEZMOI.md');
 
-    // fidelite-F1 : en ligne, les règles refusent la lecture des trois invitations impossibles ; l'appli affiche
-    // le message brut du SDK. Le tableau le dit pour chacune, avec la recette pour le voir en mode fictif.
-    const messageSdk = 'Missing or insufficient permissions.';
+    // fidelite-F1 et T34 : les règles refusent la lecture des trois invitations impossibles ; l'appli donne la même réponse
+    // claire en ligne et en mode fictif.
     const lignes = lisezmoi.split('\n').filter(ligne => ligne.startsWith('|')
         && /\?invite=(invitation-fictive-expiree|invitation-fictive-nora|invitation-inconnue)\b/.test(ligne));
     assert.equal(lignes.length, 3, 'une ligne par invitation impossible');
-    for (const ligne of lignes) assert.ok(ligne.includes(messageSdk), ligne);
+    for (const ligne of lignes) assert.match(ligne, /Ce lien ne marche pas ici.*\| pareil \|$/, ligne);
     assert.ok(lisezmoi.includes("getreadyFictif.refuser({ chemin: 'tripInvites/*', operation: 'getDoc' })"), 'recette du refus des règles');
-    assert.match(lisezmoi, /\*\*Défaut à traiter\*\*/);
-    assert.doesNotMatch(lisezmoi, /le message peut être différent/, 'il EST différent');
 
-    // fidelite-F3 : remise à zéro avant Sami ; ce qui reste actif ou se perd au rechargement ;
+    // fidelite-F3 : ce qui reste actif ou se perd au rechargement ;
     // recette vérifiée de l'écran « Impossible de charger ce séjour ».
-    assert.ok(lisezmoi.includes("Avant d'essayer Sami, remets la base à zéro"));
     assert.match(lisezmoi, /les refus de `refuser\(\)` sont \*\*perdus\*\*/);
     assert.match(lisezmoi, /`\?fictif-latence` reste actif dans l'onglet/);
     assert.doesNotMatch(lisezmoi, /jusqu'à toutAccepter\)/, 'les refus ne durent pas « jusqu’à toutAccepter » seulement');
