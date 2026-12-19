@@ -831,8 +831,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Sortir de selectItineraryDay si le jour est déjà choisi ; garder l'iframe.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-itineraire/perf.mjs.
 
-### [ ] T74 — (déjà prévu : F1) Pendant ces fenêtres, la page derrière reste lisible et atteignable
+### [x] T74 — (déjà prévu : F1) Pendant ces fenêtres, la page derrière reste lisible et atteignable
 
+- **Corrigé le 19/12/2026** : la page et le menu deviennent `inert` tant qu'une fenêtre est ouverte (`lockPageBehindModal`, tests/fenetre-page-bloquee.test.mjs). La réécriture des 13 fenêtres en `<dialog>` n'est plus nécessaire pour ce défaut.
 - **Écran :** Gérer l'itinéraire, Ajouter une destination (fenêtres div.modal) · **sorte :** accessibilité · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Ouvrir Gérer l'itinéraire, lire l'arbre d'accessibilité.
 - **Constaté :** Onglets, « Ajouter au calendrier », étapes et jours de la page restent exposés ; le focus perdu (T18) y mène au clavier.

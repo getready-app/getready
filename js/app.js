@@ -2616,6 +2616,15 @@ function saveTripDates() {
     if (outside?.days) showMessageAfterModal(itineraryTripOutsideMessage(outside));
 }
 
+// Fenêtre ouverte : la page derrière n'est plus atteignable, ni au clavier ni par un lecteur d'écran (T74). Dès que la
+// fenêtre commence à se fermer, la page redevient libre : le focus peut y retourner.
+function lockPageBehindModal() {
+    const open = Boolean(document.querySelector('.modal.active:not(.is-closing)'));
+    for (const area of [document.getElementById('main-content'), document.querySelector('.nav-bar')]) {
+        if (area) area.inert = open;
+    }
+}
+
 function closeModal(modalId) {
     const modal = document.getElementById(modalId);
     if (!modal) return;
@@ -2625,6 +2634,7 @@ function closeModal(modalId) {
         window.clearTimeout(modal.closeTimer);
         modal.closeTimer = null;
         modal.classList.remove('active', 'is-closing');
+        lockPageBehindModal();
         if (!modal.returnFocusElement) return;
         // Le bouton d'ouverture a pu être redessiné ou supprimé par « Enregistrer » : on prend son équivalent (T18).
         const target = isReachable(modal.returnFocusElement) ? modal.returnFocusElement : findFocus(modal.returnFocusPlace);
@@ -2636,6 +2646,7 @@ function closeModal(modalId) {
         return;
     }
     modal.classList.add('is-closing');
+    lockPageBehindModal();
     modal.closeTimer = window.setTimeout(finishClose, 220);
 }
 
@@ -2708,6 +2719,7 @@ function openModal(modalId) {
     modal.returnFocusPlace = describeFocus(document.activeElement);
     modal.classList.remove('is-closing');
     modal.classList.add('active');
+    lockPageBehindModal();
     requestAnimationFrame(() => {
         syncPickerControls(modal);
         // Un champ précis a déjà reçu le focus (« Ajouter une activité ce jour ») : sur un appareil lent, on le lui laisse.
