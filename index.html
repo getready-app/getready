@@ -20,7 +20,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=57">
+    <link rel="stylesheet" href="css/app.css?v=58">
 </head>
 <body>
 
@@ -516,6 +516,10 @@
                     <button type="button" class="trip-backup-button primary" data-action="exportTripBackup"><i class="fa-solid fa-download" aria-hidden="true"></i> Télécharger une copie</button>
                     <input class="trip-backup-file" type="file" id="trip-backup-file" accept=".json,application/json" data-action="importTripBackup" data-action-event="change" data-action-target>
                     <label class="trip-backup-button secondary" for="trip-backup-file"><i class="fa-solid fa-upload" aria-hidden="true"></i> Importer une copie</label>
+                </div>
+                <div class="trip-before-import" id="trip-before-import" hidden>
+                    <p id="trip-before-import-label"></p>
+                    <button type="button" class="trip-backup-button secondary" data-action="restoreTripBeforeImport"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Revenir à cette version</button>
                 </div>
                 <p class="trip-backup-note">Le fichier contient les détails de ton séjour. Garde-le dans un espace privé.</p>
                 </details>
@@ -1172,7 +1176,7 @@
     </div>
 
     <script src="js/flight-api-config.js"></script>
-    <script type="module" src="js/app.js?v=154"></script>
+    <script type="module" src="js/app.js?v=155"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
     <script src="js/pwa.js"></script>

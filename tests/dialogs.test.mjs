@@ -334,7 +334,8 @@ const sliceApp = (start, end) => {
     return appSource.slice(from, to);
 };
 
-function runImport({ answer, changeDuringQuestion = false }) {
+function runImport({ answer, changeDuringQuestion = false, storageFull = false }) {
+    const stored = new Map();
     const backup = { format: 'cap-commun-backup', version: 1, data: { tripTitle: 'Copie (fictif)', vols: [], programme: [], checklist: [], budget: [], transports: [], billets: [], infos: [] } };
     const shown = { tripTitle: 'Séjour affiché (fictif)' };
     const arrived = { tripTitle: 'Version arrivée pendant la question (fictif)' };
@@ -354,6 +355,9 @@ function runImport({ answer, changeDuringQuestion = false }) {
             return answer;
         },
         setTripBackupFeedback(text, tone) { calls.push(['message', text, tone]); },
+        STORAGE_KEY: 'voyage_data', currentTripMark: () => 'sejour-a',
+        document: { getElementById: () => null },
+        localStorage: { getItem: key => stored.get(key) ?? null, setItem(key, value) { if (storageFull) throw new Error('plein'); stored.set(key, value); } },
         ensureDataShape() {}, migrateLegacyProgramme() {},
         saveToLocalStorage() { calls.push(['enregistré', context.appData.tripTitle]); },
         refreshAllUI() { calls.push(['affichage']); },
@@ -361,7 +365,7 @@ function runImport({ answer, changeDuringQuestion = false }) {
         collapsedChecklistCategories: new Set(), expandedVols: {}
     };
     vm.runInNewContext(`${sliceApp('function importTripBackup(', "\n// Recalcule tout l'affichage")}\nimportTripBackup(fileInput);`, { ...context, fileInput, get appData() { return context.appData; }, set appData(v) { context.appData = v; } });
-    return done.then(async () => { await settle(); return { calls, context, shown, arrived }; });
+    return done.then(async () => { await settle(); return { calls, context, shown, arrived, kept: JSON.parse(stored.get('voyage_data_before_import') ?? 'null') }; });
 }
 
 test('import d’une copie : question rouge, « non » ne change rien, « oui » importe le séjour affiché', async () => {
@@ -373,6 +377,12 @@ test('import d’une copie : question rouge, « non » ne change rien, « oui »
     const yes = await runImport({ answer: true });
     assert.ok(yes.calls.some(call => call[0] === 'enregistré' && call[1] === 'Copie (fictif)'));
     assert.match(yes.calls.at(-1)[1], /a été importé/);
+    assert.deepEqual([yes.kept.trip, yes.kept.data.tripTitle], ['sejour-a', 'Séjour affiché (fictif)'], 'la version d’avant est gardée');
+    assert.equal(no.kept, null);
+
+    const full = await runImport({ answer: true, storageFull: true });
+    assert.equal(full.calls.some(call => call[0] === 'enregistré'), false, 'sans copie gardée, rien n’est importé');
+    assert.match(full.calls.at(-1)[1], /Pas assez de place/);
 });
 
 test('import d’une copie : si le séjour affiché change pendant la question, rien n’est importé ni envoyé', async () => {

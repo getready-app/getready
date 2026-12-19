@@ -5,6 +5,28 @@
 
 ---
 
+## 19/12/2026 (fin de la nuit) — copie automatique avant l'import, et bilan
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed (« tu peux enchainer les prochaines étapes sans me demander la permission »). Commits locaux seulement, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Avant chaque import**, le séjour affiché est gardé sur l'appareil. Réglages > Copie de secours propose « Revenir à cette version », pour ce séjour seulement. Les deux versions sont échangées : rien n'est perdu. S'il n'y a plus de place pour la garder, l'import est refusé.
+- **Tests** : `npm test` 613 sur 613 ; `tests/avant-import.test.mjs` ajouté. **Versions** : `app.js?v=155`, `app.css?v=58`, service worker `v204`.
+- **Contrôle d'ensemble** sur cette version : les 7 parcours Chrome de la nuit (415 contrôles, 0 raté), plus les dates, les largeurs (320 à 1920 px), les couleurs et les contrastes en clair et en sombre. Seul point trouvé : l'icône d'une aide, étirée en hauteur ; corrigée, puis contrôle des icônes refait.
+- **Émulateur** : 81 sur 81 dans les deux modes après T32 et T33, dernier changement de `js/firebase-sync.js`.
+
+### Bilan de la nuit
+
+- Phase 1 : tous les défauts de la liste sont corrigés, sauf T47 (choix de photo). Restent en phase 2 : T1, T34 à T39, T101 à T106.
+- Pas vérifié : vrai téléphone, Safari, vrai lecteur d'écran, axe et Lighthouse.
+
+### PROCHAINE ÉTAPE
+
+**Avec Mohamed :** regarder l'appli en local, répondre aux questions ci-dessous, puis étape 8 (design unifié) et essai sur de vrais téléphones.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; photo du Fuji à changer (T47) ; une seule façon de supprimer un vol ou un trajet (T94) ; un champ lien pour les infos utiles (T97) ; téléchargement d'axe, Lighthouse et Playwright ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (T74) — page bloquée derrière une fenêtre ouverte
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed. Un commit local, rien d'envoyé.
