@@ -853,6 +853,16 @@ function renderNoTripState() {
     const title = document.getElementById('app-topbar-trip-title');
     if (title) title.textContent = none ? 'Aucun séjour' : appData.tripTitle || 'Mon séjour';
     updateTripButtonLabel();
+    renderShareTitle();
+}
+
+// Réglages : le panneau de partage nomme le séjour, pour ne pas inviter quelqu'un au mauvais voyage (T12). Le panneau
+// est créé par firebase-sync.js, qui le masque tant que le séjour affiché n'est pas celui que l'on partage.
+function renderShareTitle() {
+    const heading = document.getElementById('firebase-share-title');
+    if (!heading) return;
+    const name = String(appData.tripTitle || '').trim();
+    heading.textContent = name && name !== 'Mon séjour' ? `Partager «\u00a0${name}\u00a0»` : 'Partager le séjour';
 }
 
 // « Mes séjours » et « Changer de séjour » viennent de la liste lue à la connexion (js/firebase-sync.js). La fiche du
