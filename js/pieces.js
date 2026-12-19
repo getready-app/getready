@@ -159,16 +159,16 @@ async function loadImage(file) {
         await image.decode();
         return image;
     } catch {
-        throw refusal('Cette image ne s’ouvre pas. Essaie une capture d’écran ou un PDF.');
+        throw refusal('Cette image ne s’ouvre pas. Essaie avec une capture d’écran.');
     } finally {
         URL.revokeObjectURL(url);
     }
 }
 
 // Photo réduite à 2400 px : le code-barres reste lisible, et le lieu enregistré par l'appareil photo disparaît.
-async function reduceImage(file) {
+async function reduceImage(file, maxSide = MAX_SIDE) {
     const image = await loadImage(file);
-    const scale = Math.min(1, MAX_SIDE / Math.max(image.naturalWidth, image.naturalHeight));
+    const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
     if (scale === 1 && /^image\/(png|webp)$/.test(file.type) && file.size < MAX_BYTES / 4) return file;
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
@@ -182,6 +182,14 @@ async function reduceImage(file) {
     return blob;
 }
 
+const isImage = file => (/^image\//.test(file.type) && !/svg/.test(file.type)) || /\.(heic|heif)$/i.test(file.name);
+
+// Pour la photo de l'écran de connexion (js/photo-connexion.js).
+export async function preparePhoto(file, maxSide) {
+    if (!isImage(file)) throw refusal('Choisis une image, par exemple une photo de ton téléphone.');
+    return reduceImage(file, maxSide);
+}
+
 export async function preparePiece(file) {
     // On lit le début du fichier : le nom et le type annoncé peuvent mentir.
     const start = String.fromCharCode(...new Uint8Array(await file.slice(0, 5).arrayBuffer()));
@@ -189,8 +197,7 @@ export async function preparePiece(file) {
         if (file.size > MAX_BYTES) throw refusal('Ce PDF dépasse 10 Mo. Garde seulement la page du billet, ou prends-la en photo.');
         return { type: 'application/pdf', name: pieceName(file.name, 'application/pdf'), blob: file };
     }
-    const image = (/^image\//.test(file.type) && !/svg/.test(file.type)) || /\.(heic|heif)$/i.test(file.name);
-    if (!image) throw refusal('Choisis une image ou un PDF.');
+    if (!isImage(file)) throw refusal('Choisis une image ou un PDF.');
     const blob = await reduceImage(file);
     return { type: blob.type, name: pieceName(file.name, blob.type), blob };
 }

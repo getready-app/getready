@@ -12,6 +12,7 @@ import {
 import { askConfirm, showMessage } from './dialogs.js';
 import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js';
 import { addPieces, configurePieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js';
 import './firebase-sync.js';
 
 /**
@@ -782,6 +783,8 @@ function pieceItemId(category) {
     if (value === '') return null;
     return EDIT_MODAL_DELETE[category].removeAt ? appData[category]?.[Number(value)]?.id : Number(value);
 }
+
+void restoreLoginPhoto();
 
 configurePieces({
     getScope: pieceScope,
@@ -6796,6 +6799,10 @@ const ACTIONS = {
     removePiece,
     openPiece,
     sharePiece,
+    // Photo de l'écran de connexion (js/photo-connexion.js)
+    pickLoginPhoto,
+    setLoginPhoto,
+    resetLoginPhoto,
 };
 
 function dispatchAction(event, control) {

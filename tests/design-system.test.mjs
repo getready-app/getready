@@ -332,7 +332,7 @@ test('réglages : interrupteur iOS « Animations » branché sur la préférence
 
 test('connexion : carte photo + formulaire, titre « Bon voyage avec GetReady », carte jamais coupée en haut', () => {
     const syncSource = readFileSync(new URL('../js/firebase-sync.js', import.meta.url), 'utf8');
-    assert.match(html, /<div class="auth-gate-visual" aria-hidden="true"><\/div>\s*<div class="auth-gate-content">/);
+    assert.match(html, /<div class="auth-gate-visual">\s*<div class="login-photo-actions">[\s\S]*?<\/div>\s*<\/div>\s*<div class="auth-gate-content">/);
     assert.match(html, /<h1 id="auth-gate-title">Bon voyage avec GetReady<\/h1>/);
     assert.equal((syncSource.match(/'Bon voyage avec GetReady'/g) || []).length, 2);
     assert.doesNotMatch(syncSource, /Connecte-toi à GetReady/);
