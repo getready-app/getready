@@ -11,14 +11,14 @@
 //    laissé au réseau normal.
 // CACHE_VERSION doit être incrémenté à chaque modification de ce fichier pour
 // forcer le nettoyage de l'ancien cache.
-const CACHE_VERSION = 'v204';
+const CACHE_VERSION = 'v205';
 const CACHE_NAME = `cap-commun-cache-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
     './',
     './index.html',
     './manifest.json',
-    './css/app.css?v=58',
+    './css/app.css?v=59',
     './css/styles.css',
     './css/getready-shell.css',
     './css/epure.css',
@@ -31,7 +31,7 @@ const PRECACHE_URLS = [
     './vendor/fontawesome-free-6.4.0/webfonts/fa-brands-400.woff2',
     './vendor/fontawesome-free-6.4.0/webfonts/fa-v4compatibility.woff2',
     // Même adresse que dans index.html : sans le ?v=, le cache ne la retrouvait pas (M6).
-    './js/app.js?v=155',
+    './js/app.js?v=156',
     './js/dialogs.js',
     './js/firebase-sync.js',
     './js/focus.js',
