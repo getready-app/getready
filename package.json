@@ -10,7 +10,8 @@
     "test:emulator": "firebase emulators:exec --only firestore --project demo-getready \"node --test tests/emulator/*.test.mjs\"",
     "test:emulator:eager": "GETREADY_FIRESTORE_GC=eager firebase emulators:exec --only firestore --project demo-getready \"node --test tests/emulator/*.test.mjs\"",
     "emulator": "firebase emulators:start --only firestore --project demo-getready",
-    "fictif": "node outils/donnees-fictives/serveur.mjs"
+    "fictif": "node outils/donnees-fictives/serveur.mjs",
+    "telephone": "node outils/donnees-fictives/serveur.mjs --telephone"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",
