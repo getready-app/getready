@@ -316,8 +316,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** body.sidebar-collapsed .nav-brand .brand-type { display:none } et marque centrée dans epure.css ; bouton placé sous la marque.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v3-accueil.mjs (« AS2 menu réduit ») ; `captures/regroupement__v3-menu-reduit-1280.png`.
 
-### [ ] T27 — Restes de l'ancienne palette verte (et pêche, bleu ciel) hors de l'identité violette
+### [x] T27 — Restes de l'ancienne palette verte (et pêche, bleu ciel) hors de l'identité violette
 
+- **Corrigé le 19/12/2026** : vert, pêche et bleu-vert remplacés par les couleurs du thème, en clair et en sombre, survol compris (fin de `css/epure.css` et de `css/epure-force.css`, tests/palette.test.mjs). Le vert reste pour les réussites, l'orange pour les alertes.
 - **Écran :** Gérer l'itinéraire, formulaires de l'itinéraire, Carnet > détail d'un vol et recherche de vol, Budget > convertisseur (sombre), guide « Pour bien démarrer » · **sorte :** design · **phase :** 1 · **tailles :** 320x640, 375x812, 768x1024, 1280x800, 1920x1080, clair et sombre
 - **Pour le voir :** Ouvrir Gérer l'itinéraire, modifier une journée sur la page, déplier un vol, rechercher ZZ1234, ouvrir le convertisseur en sombre, ouvrir « Idées pour l'été ».
 - **Constaté :** Revérifié : bouton Fermer de Gérer l'itinéraire fond rgb(241,245,240) et icône rgb(109,124,115) même en sombre ; icône de l'état vide verte rgb(52,124,108) sur rgb(234,243,235) ; heures du vol en vert sarcelle (capture) ; résultat du convertisseur en sombre rgb(143,225,201) ; date du sélecteur « Choisir » en vert. Testeurs : icônes de calendrier vertes, boutons des journées gris-vert, frise du vol et carte d'escale pêche et brun, lien « Ouvrir » bleu ciel en sombre, résultat et message de la recherche de vol verts (en plus du bouton déjà noté), titres du guide vert-gris rgb(52,77,66) en 12,3 px.
@@ -1172,6 +1173,12 @@ Vus en vérifiant T2 à T7, sans être corrigés (hors du défaut en cours). Ils
 - **Écran :** Préparatifs d'une étape, Budget > Qui participe ? · **sorte :** fonction · **phase :** 1
 - **Constaté :** « Ajouter » avec le champ vide ne fait rien ; un prénom déjà présent est effacé sans message (lu dans le code : `addJourCheckItemGlobal`, `addBudgetPerson`).
 - **Correction proposée :** réutiliser `reportFieldErrors`.
+
+### [ ] T114 — Au survol, quelques petits textes passent juste sous le contraste de 4,5:1
+
+- **Écran :** Accueil (jours hors du mois, étiquettes de Mes séjours), menu Ajouter, Budget (retirer une personne), Carnet (badges « Annulée » et « Confirmée ») · **sorte :** accessibilité · **phase :** 1 · **tailles :** ordinateur, à la souris
+- **Constaté :** 3,6 à 4,49:1 pendant le survol seulement ; au repos, tous sont à 4,5:1 ou plus. Vu le 19/12/2026 pendant T27.
+- **Correction proposée :** Alléger le fond de survol (`--ep-fill-strong`) ou foncer ces textes au survol.
 
 ## Ce qui marche bien (vérifié pendant le tour)
 

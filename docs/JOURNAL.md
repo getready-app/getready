@@ -5,6 +5,25 @@
 
 ---
 
+## 19/12/2026 (T27) — T27 corrigé : plus de restes verts
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T27** : les restes de l'ancienne palette verte sont passés aux couleurs du thème : Gérer l'itinéraire, journée et activité modifiées sur la page, détail et recherche d'un vol, guide « Pour bien démarrer », liens du Carnet, champ d'invitation.
+- **Mode sombre** : champs, cartes du Budget et quelques textes étaient encore bleu-vert ; ils prennent le gris du thème.
+- **Textes trop pâles vus au même contrôle** : « Voir les lieux sur la carte » au survol (texte blanc sur fond pâle), « Actif » dans Changer de séjour en sombre, compteur de la liste choisie dans Préparatifs.
+- **Vérification** : `npm test` 578 sur 578, dont 4 nouveaux ; relevé automatique des couleurs dans Chrome, 76 écrans à 375 et 1280 px, en clair et en sombre, au repos et au survol : 0 couleur hors identité (l'ancienne version en montrait 28 en clair à 1280 px, 67 en sombre avant l'ajout du survol). Style seulement, donc pas d'émulateur.
+- **Nouveau défaut mineur noté : T114** (contraste un peu juste au survol).
+- **Versions** : `app.css?v=51`, service worker `v196` (`app.js` inchangé).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T28 (date et heure coupées dans « Choisir »), puis T31 à T33 (4 derniers importants), ensuite les mineurs par page.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (T26) — T26 et T59 corrigés : menu réduit
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
