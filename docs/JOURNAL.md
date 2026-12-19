@@ -5,6 +5,23 @@
 
 ---
 
+## 19/12/2026 (soir, fin) — T21 et T29 corrigés : cartes de vol et de trajet
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T21** : dans Carnet > Vols, le titre de chaque carte est un vrai bouton. Au clavier, on ouvre le détail avec Entrée ou Espace, puis on atteint « Supprimer » et « Modifier ». Le lecteur d'écran reçoit le trajet (« Paris vers Montréal ») et l'état ouvert ou fermé. Au doigt et à la souris, rien ne change.
+- **T29** : la corbeille ne recouvre plus la date sur téléphone et tablette ; l'icône ronde des cartes n'est plus écrasée.
+- **Vérification** : `npm test` 542 sur 542, dont 5 nouveaux ; 18 vérifications avec de vraies touches et de vrais clics à 320, 375 et 1280 px, données fictives ; autres pages inchangées par rapport à T20. `js/firebase-sync.js` pas touché, donc pas d'émulateur. Pas de vrai lecteur d'écran, ni Safari.
+- **Versions** : `app.js?v=140`, `app.css?v=40`, service worker `v184`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T22 (puces de prénoms : dire si elles sont choisies), puis T23 et T24.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
 ## 19/12/2026 (soir, suite) — T20 et T57 corrigés : contour de focus bien visible
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

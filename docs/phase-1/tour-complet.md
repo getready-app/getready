@@ -244,8 +244,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Donner à la règle :focus la même liste de :not() que la règle de base, ou mettre les deux sélecteurs dans :where().
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v1-connexion.mjs (« C7 repos », « C7 focus ») ; `captures/regroupement__v1-focus-email-375.png` ; sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-connexion/s11c-regles.mjs.
 
-### [ ] T21 — Les cartes de vol et de transport ne s'ouvrent pas au clavier : « Modifier ce vol » est inaccessible
+### [x] T21 — Les cartes de vol et de transport ne s'ouvrent pas au clavier : « Modifier ce vol » est inaccessible
 
+- **Corrigé le 19/12/2026** : le titre de la carte est un bouton (`travelCardToggleHtml`), avec `aria-expanded` et un nom qui dit le trajet. Entrée ou Espace ouvre le détail, Tab mène à « Modifier » ; toucher le reste de la carte marche comme avant (tests/cartes-voyage.test.mjs).
 - **Écran :** Carnet > Vols (cartes de vol et de transport) · **sorte :** accessibilité · **phase :** 1 · **tailles :** 320x640, 375x812, 768x1024, 1280x800, 1920x1080
 - **Pour le voir :** Carnet > Vols, focus sur l'onglet « Vols », puis Tab.
 - **Constaté :** La carte est un div cliquable sans tabindex, rôle ni aria-expanded. Tab va de l'onglet à « Supprimer ce vol », puis au vol suivant : au clavier on peut supprimer mais ni déplier le détail ni modifier. Revérifié : {tabindex:null, role:null, expanded:null, kb:false} ; Tab : « Infos utiles » → « Supprimer ce vol » → « Supprimer ce vol » → « Supprimer ce transport » → « Ajouter un vol ou un transport ».
@@ -324,8 +325,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Corriger une seule fois le composant avec le défaut déjà noté : sélecteur d'au moins 140 px ou icône seule, passage à la ligne sous 480 px, boutons de .itinerary-day-edit sur une 2e ligne sur téléphone.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v6-carnet-partage.mjs (« CA20 375 », « CA20 1280 ») ; `captures/regroupement__v6-billet-dates-375.png` ; `captures/regroupement__v6-billet-dates-1280.png` ; `captures/zone-itineraire__jour-inline-375-clair.png` ; `captures/zone-itineraire__ajout-375x812-clair.png`.
 
-### [ ] T29 — La corbeille ronde recouvre la date de la carte
+### [x] T29 — La corbeille ronde recouvre la date de la carte
 
+- **Corrigé le 19/12/2026** (avec T21) : 8 px entre la date et la corbeille à toutes les tailles, et l'icône de la carte n'est plus écrasée sur petit téléphone (`css/epure-force.css`).
 - **Écran :** Carnet > Vols (cartes de vol et de transport) sur téléphone et tablette · **sorte :** design · **phase :** 1 · **tailles :** 320x640, 375x812, 768x1024, clair et sombre
 - **Pour le voir :** Carnet > Vols, séjour Montréal, largeur ≤ 1079 px.
 - **Constaté :** Revérifié : sur les 3 cartes, la corbeille de 44 px recouvre la pastille de date sur 12×42 px (« 16 DÉC. », « 23 DÉC. »). Pas de chevauchement à 1280 et 1920 px (bouton de 32 px).

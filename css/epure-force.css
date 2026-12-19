@@ -388,3 +388,9 @@ html[data-color-mode="dark"] .currency-note a { color: var(--ep-accent-text) !im
    en blanc ; on garde la hiérarchie (pourcentages en gris, reste en vert). */
 #page-accueil .dashboard-budget-legend strong { color: var(--ep-ink-2) !important; }
 #page-accueil .dashboard-budget-paid-row span:last-child strong { color: var(--ep-success) !important; }
+
+/* Cartes de vol et de trajet : place pour la corbeille (44 px sur téléphone et tablette), à côté de la date et plus
+   par-dessus (T29) : 8 px entre les deux. L'icône garde sa forme ronde, c'est le titre qui passe à la ligne. */
+.card:has(.delete-btn-round) .card-header-row { padding-right: 38px !important; }
+@media (max-width: 1079px) { .card:has(.delete-btn-round) .card-header-row { padding-right: 50px !important; } }
+.card:has(.delete-btn-round) .card-icon { flex: none !important; }
