@@ -5,6 +5,23 @@
 
 ---
 
+## 19/12/2026 (étape 8, nettoyage) — ancien style : règles mortes retirées
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **368 règles retirées et 113 raccourcies** dans `css/styles.css` et `css/getready-shell.css` (377 → 331 Ko) : leurs classes n'existent plus ni dans la page ni dans le code. Les classes fabriquées par le code (`is-…`) sont protégées.
+- **Comparé dans Chrome** : 200 écrans (4 tailles et thèmes), 33 118 éléments visibles, styles calculés identiques, avec un relevé témoin de l'ancienne version. Les états au survol n'ont pas été comparés : une règle dont la classe n'existe pas ne peut pas s'appliquer.
+- **Reste** : environ 331 Ko d'ancien style encore utilisé, à remplacer petit à petit pour arriver à un seul système.
+- **Tests** : `npm test` 616 sur 616. **Versions** : `app.js?v=156`, `app.css?v=60`, service worker `v206`.
+
+### PROCHAINE ÉTAPE
+
+**Avec Mohamed :** regarder le nouveau design en local. Puis choisir : finir de remplacer l'ancien style, ou passer aux essais sur de vrais téléphones.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 19/12/2026 (étape 8, échelle unique) — design unifié : une seule échelle de textes, d'arrondis et de boutons
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
