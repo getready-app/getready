@@ -5,6 +5,24 @@
 
 ---
 
+## 19/12/2026 (étape 8, échelle unique) — design unifié : une seule échelle de textes, d'arrondis et de boutons
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Mesuré dans Chrome sur 8 pages et 11 fenêtres**, avant puis après : 29 tailles de texte → 12, 9 graisses → 4, 8 sortes de titres → 5, 25 sortes de boutons → 15, 6 arrondis de cartes → 4 (dont les blocs sans arrondi).
+- **Échelle** : textes 12 à 17, 20, 22, 28, 30 et 34 px (11 px pour les onglets du bas, choix de T24) ; graisses 400, 500, 600, 700 ; arrondis 12, 18, 24 px ; boutons de 36 ou 44 px. Aucun petit texte n'a rétréci.
+- **Champs de recherche** : même aspect que les autres champs ; texte de 16 px partout, pour que l'iPhone ne zoome pas.
+- **Vérifié dans Chrome** : 349 contrôles sur les parcours, 0 raté ; aucun débordement de 320 à 1920 px ; icônes, couleurs et contrastes.
+- **Tests** : `npm test` 616 sur 616. **Versions** : `app.js?v=156`, `app.css?v=59`, service worker `v205`.
+
+### PROCHAINE ÉTAPE
+
+**Étape 8, suite :** retirer l'ancien style devenu inutile (`css/styles.css`, `css/getready-shell.css`), avec comparaison avant/après.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 19/12/2026 (fin de la nuit) — copie automatique avant l'import, et bilan
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed (« tu peux enchainer les prochaines étapes sans me demander la permission »). Commits locaux seulement, rien d'envoyé.

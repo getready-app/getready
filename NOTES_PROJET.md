@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 19/12/2026 (copie avant import ; défauts de phase 1 corrigés, sauf T47).
+> Dernière mise à jour : 19/12/2026 (étape 8, échelle unique).
 
 ---
 
@@ -91,6 +91,7 @@
 - **Formulaires (T41, T91)** (19/12) : une nouvelle fenêtre de formulaire a un `.modal-buttons` en dernier et un bouton `.btn-modal.save` : pied collant et touche Entrée marchent tout seuls.
 - **Fenêtres (T74)** (19/12) : `lockPageBehindModal()` après tout changement de `.modal.active` ; jamais `active` à la main.
 - **Import (19/12)** : `replaceShownTrip()` remplace tout le séjour affiché ; la version d'avant est sous la clé `<STORAGE_KEY>_before_import`, rattachée à son séjour.
+- **Échelle du design (étape 8)** (19/12) : décrite en haut de `css/epure.css` et gardée par `tests/echelle-design.test.mjs` ; pas de taille ni de graisse écrite dans un `style="…"`.
 
 ### En cours
 
@@ -134,7 +135,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** `css/app.css` importe les autres CSS sans `?v=`. Après une modification du CSS, le navigateur peut garder l'ancienne version, même après avoir vidé le service worker. Pour vérifier, ouvrir l'autre adresse (http://127.0.0.1:8000 au lieu de http://localhost:8000) ou un autre port.
-- Tests : `npm test` (613 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (81 tests chacun, Java 21 requis).
+- Tests : `npm test` (616 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (81 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -279,6 +280,7 @@
 - **19/12/2026 (T41, T91, T93, T94, T95, T96, T97)** — carnet et formulaires ; 609 tests.
 - **19/12/2026 (T74)** — page bloquée derrière une fenêtre ouverte ; 611 tests.
 - **19/12/2026 (fin de la nuit)** — copie automatique avant l'import ; tous les défauts de phase 1 corrigés sauf T47 ; 613 tests.
+- **19/12/2026 (étape 8, échelle unique)** — design unifié : une seule échelle de textes, d'arrondis et de boutons ; 616 tests.
 
 ## 9. En attente de Mohamed
 

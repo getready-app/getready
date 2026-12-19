@@ -2998,11 +2998,11 @@ function buildVolDetailHtml(vol, index) {
     let html = `
         <div class="flight-detail-segment">
             <div class="segment-dot"></div>
-            <div style="font-weight: 800; font-size: 1rem; display: flex; justify-content: space-between;">
+            <div class="segment-head">
                 <span>${esc(vol.depCity)} (${esc(vol.dep)})</span>
                 <span style="color: var(--ep-accent-text);">${esc(vol.depTime || '')}</span>
             </div>
-            <div style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600; margin-top: 2px;">
+            <div class="segment-info">
                 ${esc([departureInfo, vol.num1 && `Vol ${vol.num1}`].filter(Boolean).join(' · '))}
             </div>
         </div>
@@ -3010,7 +3010,7 @@ function buildVolDetailHtml(vol, index) {
 
     if (vol.layoverCode) {
         const layoverTimesHtml = (vol.layoverArrTime || vol.layoverDepTime)
-            ? `<div style="font-weight: 600; font-size: 0.78rem; margin-top: 2px;">Arrivée ${esc(vol.layoverArrTime || '—')} · Départ ${esc(vol.layoverDepTime || '—')}</div>`
+            ? `<div class="segment-info">Arrivée ${esc(vol.layoverArrTime || '—')} · Départ ${esc(vol.layoverDepTime || '—')}</div>`
             : '';
         html += `
             <div class="layover-card">
@@ -3026,11 +3026,11 @@ function buildVolDetailHtml(vol, index) {
     html += `
         <div class="flight-detail-segment">
             <div class="segment-dot"></div>
-            <div style="font-weight: 800; font-size: 1rem; display: flex; justify-content: space-between;">
+            <div class="segment-head">
                 <span>${esc(vol.arrCity)} (${esc(vol.arr)})</span>
                 <span style="color: var(--ep-accent-text);">${esc(vol.arrTime || '')}</span>
             </div>
-            <div style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600; margin-top: 2px;">
+            <div class="segment-info">
                 ${esc([arrivalInfo, vol.num2 && `Vol ${vol.num2}`].filter(Boolean).join(' · '))}
             </div>
         </div>
@@ -3560,7 +3560,7 @@ function renderVols() {
                         <div class="card-icon"><i class="fa-solid fa-plane"></i></div>
                         <div>
                             ${travelCardToggleHtml('toggleVolExpand', index, `vol-details-${index}`, isExpanded, [vol.type, vol.compagnie].map(part => String(part || '').trim()).filter(Boolean).join(' — ') || 'Vol', vol.depCity || vol.dep, vol.arrCity || vol.arr)}
-                            <div class="card-subtitle" style="font-weight: 700; color: var(--accent-primary);">${esc([vol.num1, vol.num2].filter(Boolean).join(' & '))}</div>
+                            <div class="card-subtitle">${esc([vol.num1, vol.num2].filter(Boolean).join(' & '))}</div>
                         </div>
                     </div>
                     ${dateBadgeHtml(vol.date)}
@@ -3630,14 +3630,14 @@ function buildTransportDetailHtml(t, index) {
     return `
         <div class="flight-detail-segment">
             <div class="segment-dot"></div>
-            <div style="font-weight: 800; font-size: 1rem; display: flex; justify-content: space-between;">
+            <div class="segment-head">
                 <span>${esc(t.depStation)}</span>
                 <span style="color: var(--ep-accent-text);">${esc(t.depTime || '')}</span>
             </div>
         </div>
         <div class="flight-detail-segment">
             <div class="segment-dot"></div>
-            <div style="font-weight: 800; font-size: 1rem; display: flex; justify-content: space-between;">
+            <div class="segment-head">
                 <span>${esc(t.arrStation)}</span>
                 <span style="color: var(--ep-accent-text);">${esc(t.arrTime || '')}</span>
             </div>
@@ -3660,7 +3660,7 @@ function renderTransports() {
     list.innerHTML = '';
 
     if (!appData.transports || appData.transports.length === 0) {
-        list.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem; padding: 4px 5px 10px;">Aucun trajet pour le moment.</p>`;
+        list.innerHTML = `<p>Aucun trajet pour le moment.</p>`;
         return;
     }
 
@@ -3675,7 +3675,7 @@ function renderTransports() {
                         <div class="card-icon"><i class="fa-solid ${icon}"></i></div>
                         <div>
                             ${travelCardToggleHtml('toggleTransportExpand', index, `transport-details-${index}`, isExpanded, t.train || t.type || '', t.depStation, t.arrStation)}
-                            ${t.train && t.type ? `<div class="card-subtitle" style="font-weight: 700; color: var(--accent-primary);">${esc(t.type)}</div>` : ''}
+                            ${t.train && t.type ? `<div class="card-subtitle">${esc(t.type)}</div>` : ''}
                         </div>
                     </div>
                     ${dateBadgeHtml(t.date)}
@@ -3683,7 +3683,7 @@ function renderTransports() {
                 <button class="delete-btn-round" ${actionAttrs('deleteTransport', [index])} aria-label="Supprimer ce transport"><i class="fa-solid fa-trash-can"></i></button>
                 <div class="flight-route">
                     <div class="flight-airport">
-                        <div class="airport-code" style="font-size: 1.2rem;">${esc(t.depStation)}</div>
+                        <div class="airport-code is-name">${esc(t.depStation)}</div>
                         <div class="airport-city">${esc(t.depTime || '')}</div>
                     </div>
                     <div class="flight-line-container">
@@ -3691,7 +3691,7 @@ function renderTransports() {
                         <i class="fa-solid ${icon} flight-icon-center"></i>
                     </div>
                     <div class="flight-airport right">
-                        <div class="airport-code" style="font-size: 1.2rem;">${esc(t.arrStation)}</div>
+                        <div class="airport-code is-name">${esc(t.arrStation)}</div>
                         <div class="airport-city">${esc(t.arrTime || '')}</div>
                     </div>
                 </div>
