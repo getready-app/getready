@@ -305,8 +305,12 @@ function tripYear() {
 }
 
 function timeSortKey(str) {
+    // « 9h », « 9h30 », « 9:05 » : heure puis minutes. Sans cela, « 9h » valait 00:09 (T107).
+    const parts = String(str || '').match(/(\d{1,2})\s*[h:.]\s*(\d{1,2})?/i);
+    if (parts) return parts[1].padStart(2, '0') + (parts[2] || '').padStart(2, '0');
     const digits = String(str || '').replace(/\D/g, '');
     if (!digits) return '9999';
+    if (digits.length <= 2) return `${digits.padStart(2, '0')}00`;
     return digits.length <= 3 ? ('0' + digits).slice(-4) : digits.slice(0, 4);
 }
 
@@ -1579,7 +1583,7 @@ function renderDashboardSummary() {
                     : `${formatCurrency(paidBudget, baseCurrency)} payé · ${formatCurrency(Math.max(plannedBudget - paidBudget, 0), baseCurrency)} restant`;
     }
     const checklistElement = document.getElementById('dashboard-checklist');
-    if (checklistElement) checklistElement.textContent = isLoading ? 'Chargement…' : preparation.total ? `${preparation.remaining} à faire` : 'Aucune tâche';
+    if (checklistElement) checklistElement.textContent = isLoading ? 'Chargement…' : preparation.total ? `${preparation.remaining} à faire` : 'Aucun préparatif';
     const preparationProgress = document.getElementById('dashboard-prep-progress');
     if (preparationProgress) preparationProgress.textContent = isLoading ? 'Mise à jour du séjour' : preparation.total ? `${preparation.completed} sur ${preparation.total} terminée${preparation.total > 1 ? 's' : ''}` : 'Listes encore vides';
     const mainPreparationLabel = document.getElementById('dashboard-main-progress-label');
@@ -2095,7 +2099,7 @@ function renderDashboardTrips({ trips = [], selected = null, complete = true, si
     }
     if (!trips.length) {
         grid.innerHTML = complete
-            ? `<div class="dashboard-trips-empty is-actionable"><p class="dashboard-trips-empty-copy">Aucun séjour enregistré pour ce compte. Commence par définir les dates et la destination.</p><button type="button" class="dashboard-trips-empty-action" ${actionAttrs('startNewTrip', [])}>Créer mon premier séjour</button></div>`
+            ? `<div class="dashboard-trips-empty is-actionable"><p class="dashboard-trips-empty-copy">Aucun séjour enregistré pour ce compte. Commence par lui donner un nom.</p><button type="button" class="dashboard-trips-empty-action" ${actionAttrs('startNewTrip', [])}>Créer mon premier séjour</button></div>`
             : `<div class="dashboard-trips-empty is-actionable" role="status"><p class="dashboard-trips-empty-copy">Impossible de récupérer la liste des séjours. Vérifie la connexion ou l’accès à ton compte.</p><button type="button" class="dashboard-trips-empty-action" ${actionAttrs('switchDashboardTab', ['settings'])}>Voir les réglages</button></div>`;
         status.textContent = complete ? 'Aucun séjour' : 'Chargement impossible';
         return;
@@ -2478,7 +2482,7 @@ function updateCountdown() {
     // Une puce par information (type, groupe, participants), comme sur la carte de référence.
     document.getElementById('trip-context-label').innerHTML = tripContextParts.map(part => `<span>${esc(part)}</span>`).join('');
     const primaryDestination = (appData.programme || []).find(destination => String(destination?.ville || '').trim())?.ville || '';
-    const destinationLabel = primaryDestination || 'Destination à ajouter';
+    const destinationLabel = primaryDestination || 'Étape à ajouter';
     const destinationElement = document.getElementById('dashboard-main-destination');
     if (destinationElement) destinationElement.textContent = destinationLabel;
     const heroLocation = document.getElementById('dashboard-hero-location');
@@ -2492,7 +2496,7 @@ function updateCountdown() {
     renderDashboardGreeting();
     let introCopy = 'Voici où en est ton prochain voyage.';
     if (!dateDepart && !dateFin) {
-        introCopy = 'Commence par choisir les dates et une première destination.';
+        introCopy = 'Commence par choisir les dates et une première étape.';
     } else if (!dateDepart || !dateFin) {
         introCopy = 'Complète les dates de ton séjour pour en suivre l’avancement.';
     } else if (joursAvantDepart === 0) {
@@ -2520,7 +2524,7 @@ function updateCountdown() {
         } else if (!destinations.length) {
             action = 'openItineraryEditor';
             args = [];
-            label = 'Ajouter une destination';
+            label = 'Ajouter une étape';
         } else if (!hasActivities) {
             action = 'openItineraryEditor';
             args = [];
@@ -2632,16 +2636,16 @@ function populateChecklistScopeSelector() {
     const scopeSelect = document.getElementById('check-scope');
     const catGroup = document.getElementById('check-cat-group');
     if (!scopeSelect) return;
-    let html = `<option value="voyage">🧳 Checklist du voyage</option>`;
+    let html = `<option value="voyage">Tout le séjour</option>`;
     appData.programme.forEach(prog => {
-        html += `<option value="${prog.id}">📅 ${esc(prog.ville)}</option>`;
+        html += `<option value="${prog.id}">${esc(prog.ville)}</option>`;
     });
     scopeSelect.innerHTML = html;
     const categorySelect = document.getElementById('check-cat');
     if (categorySelect) {
         const defaults = ['PAPIERS & RÉSERVATIONS', 'BAGAGES & VÊTEMENTS', 'SANTÉ & BIEN-ÊTRE', 'TRANSPORTS', 'ÉLECTRONIQUE', 'PETITS PLAISIRS', 'AUTRE'];
-        const categories = [...new Set([...defaults, ...appData.checklist.map(item => item.categorie).filter(Boolean)])];
-        categorySelect.innerHTML = categories.map(category => `<option value="${esc(category)}">${esc(category)}</option>`).join('');
+        const categories = [...new Set([...defaults, ...appData.checklist.map(item => checklistCategoryGroup(item.categorie))])];
+        categorySelect.innerHTML = categories.map(category => `<option value="${esc(category)}">${esc(checklistCategoryLabel(category))}</option>`).join('');
     }
     updateChecklistScopeVisibility();
 }
@@ -2657,7 +2661,7 @@ function saveChecklist() {
     const scope = document.getElementById('check-scope').value;
     const texte = document.getElementById('check-text').value.trim();
     if (!texte) {
-        reportFieldErrors([[document.getElementById('check-text'), 'Indique le nom de l’élément.']]);
+        reportFieldErrors([[document.getElementById('check-text'), 'Indique le nom du préparatif.']]);
         return;
     }
     if (scope === 'voyage') {
@@ -3435,7 +3439,7 @@ function parseVolPasteText() {
 
     clearFilledFieldErrors(document.getElementById('modal-vol'));
     feedback.innerHTML = `✅ Trouvé automatiquement : ${found.length ? esc(found.join(', ')) : 'rien'}.` +
-        (missing.length ? `<br>⚠️ À vérifier/compléter à la main : ${esc(missing.join(', '))}.` : '<br>Relis quand même les champs avant d\'enregistrer.');
+        (missing.length ? `<br>À vérifier ou compléter à la main : ${esc(missing.join(', '))}.` : '<br>Relis quand même les champs avant d\'enregistrer.');
 }
 
 function deleteVol(index) {
@@ -3694,7 +3698,7 @@ function deleteTransport(index) {
 
 // --- PROGRAMME ---
 function openAddProgrammeModal() {
-    document.getElementById('prog-modal-title').innerText = "Ajouter une destination";
+    document.getElementById('prog-modal-title').innerText = "Ajouter une étape";
     document.getElementById('prog-edit-id').value = "";
     document.getElementById('prog-ville').value = "";
     document.getElementById('prog-hotel').value = "";
@@ -3708,7 +3712,7 @@ function openAddProgrammeModal() {
 function openEditProgrammeModal(id) {
     const item = appData.programme.find(p => p.id === id);
     if (item) {
-        document.getElementById('prog-modal-title').innerText = "Modifier la destination";
+        document.getElementById('prog-modal-title').innerText = "Modifier l’étape";
         document.getElementById('prog-edit-id').value = item.id;
         document.getElementById('prog-ville').value = item.ville;
         document.getElementById('prog-hotel').value = item.hotel;
@@ -3801,6 +3805,8 @@ function selectItineraryDestination(progId) {
 }
 
 function selectItineraryDay(progId, date) {
+    // Jour déjà affiché : rien à redessiner, la carte n'est pas rechargée (T73).
+    if (selectedItineraryProgrammeId === progId && selectedItineraryDayByProgramme[progId] === date && !editingDay) return;
     selectedItineraryProgrammeId = progId;
     selectedItineraryDayByProgramme[progId] = date;
     renderDestinationDayBar(progId);
@@ -3814,6 +3820,7 @@ function focusItineraryMap(progId, activityId) {
 
     selectedItineraryMapActivityByProgramme[progId] = activity.id;
     map.src = buildMapEmbedUrl(buildItineraryMapQuery(programme, [activity]));
+    map.title = `Carte : ${activity.texte || programme.ville || 'lieu sélectionné'}`;
     const label = document.getElementById(`itinerary-day-map-label-${safeId(progId)}`);
     if (label) label.textContent = activity.texte || programme.ville || 'Lieu sélectionné';
     document.querySelectorAll('[data-itinerary-map-activity]').forEach(button => {
@@ -3828,7 +3835,7 @@ function changeItineraryRouteMode(progId, mode) {
     const date = selectedItineraryDayByProgramme[progId];
     if (!programme || !date) return;
     const activities = (programme.activites || []).filter(activity => activity.date === date)
-        .sort((a, b) => String(a.heure || '').localeCompare(String(b.heure || '')));
+        .sort((a, b) => timeSortKey(a.heure).localeCompare(timeSortKey(b.heure)));
     const supportedModes = ['walking', 'driving', 'bicycling', 'transit'];
     const modeKey = `${progId}|${date}`;
     selectedItineraryRouteModeByDay[modeKey] = supportedModes.includes(mode) ? mode : 'walking';
@@ -3867,14 +3874,14 @@ function renderItineraryEditor() {
     const programmes = appData.programme || [];
     const selectedProgramme = programmes.find(item => item.id === selectedItineraryProgrammeId) || programmes[0];
     if (!selectedProgramme) {
-        content.innerHTML = `<div class="itinerary-editor-empty"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><strong>Aucune destination pour le moment</strong><p>Ajoute une étape pour commencer à préparer tes journées.</p><button class="cloud-action-button is-primary" ${actionAttrs('openAddProgrammeFromEditor')}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter une destination</button></div>`;
+        content.innerHTML = `<div class="itinerary-editor-empty"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><strong>Aucune étape pour le moment</strong><p>Ajoute une étape pour commencer à préparer tes journées.</p><button class="cloud-action-button is-primary" ${actionAttrs('openAddProgrammeFromEditor')}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter une étape</button></div>`;
         return;
     }
     selectedItineraryProgrammeId = selectedProgramme.id;
     if (!(selectedProgramme.id in selectedItineraryDayByProgramme)) selectedItineraryDayByProgramme[selectedProgramme.id] = bestItineraryDay(selectedProgramme);
     const selectedDate = selectedItineraryDayByProgramme[selectedProgramme.id] || '';
     const days = sortedItineraryDays(selectedProgramme);
-    const activities = (selectedProgramme.activites || []).filter(item => item.date === selectedDate).slice().sort((a, b) => String(a.heure || '').localeCompare(String(b.heure || '')));
+    const activities = (selectedProgramme.activites || []).filter(item => item.date === selectedDate).slice().sort((a, b) => timeSortKey(a.heure).localeCompare(timeSortKey(b.heure)));
     const destinationsHtml = programmes.map((item, index) => `
         <article class="itinerary-editor-destination${item.id === selectedProgramme.id ? ' is-current' : ''}">
             <button type="button" class="itinerary-editor-destination-select" ${actionAttrs('selectManagedDestination', [item.id])} aria-pressed="${item.id === selectedProgramme.id}">
@@ -4100,7 +4107,7 @@ function saveEditDay(progId, oldDate) {
 
     if (newDate !== oldDate) {
         if ((prog.jours || []).includes(newDate)) {
-            showMessage({ title: 'Date déjà utilisée', message: 'Cette date existe déjà pour cette destination. Choisis-en une autre.' });
+            showMessage({ title: 'Date déjà utilisée', message: 'Cette date existe déjà pour cette étape. Choisis-en une autre.' });
             return;
         }
         prog.jours = (prog.jours || []).map(d => d === oldDate ? newDate : d);
@@ -4189,7 +4196,7 @@ function focusItineraryActivity(activiteId) {
 function itineraryFullDate(value) {
     const parsed = resolveTripDate(value);
     if (!parsed) return String(value || '');
-    const label = parsed.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    const label = parsed.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/ 1 /, ' 1er ');
     return label.charAt(0).toLocaleUpperCase('fr-FR') + label.slice(1);
 }
 
@@ -4200,7 +4207,8 @@ function renderDestinationDayBar(progId) {
     const prog = appData.programme.find(p => p.id === progId);
     if (!prog) return;
 
-    if (!(prog.jours || []).length && prog.dateStart && prog.dateEnd) {
+    // Seulement pour une ancienne étape qui n'a jamais eu de liste : une journée supprimée ne doit pas revenir (T69).
+    if (!Array.isArray(prog.jours) && prog.dateStart && prog.dateEnd) {
         const generatedDays = itineraryDatesBetween(prog.dateStart, prog.dateEnd);
         if (generatedDays.length) {
             prog.jours = generatedDays;
@@ -4233,12 +4241,12 @@ function renderDestinationDayBar(progId) {
                 ${outside ? '<i class="fa-solid fa-triangle-exclamation itinerary-date-outside-icon" aria-hidden="true"></i>' : ''}
             </button>
         `;
-    }).join('') : `<div class="itinerary-no-dates"><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i><span>Ajoute les dates de cette étape pour créer ton planning.</span></div>`;
+    }).join('') : '';
 
     let activitiesHtml = '';
     let selectedDayActivities = [];
     if (selectedDate) {
-        selectedDayActivities = (prog.activites || []).filter(activity => activity.date === selectedDate).sort((a, b) => String(a.heure || '').localeCompare(String(b.heure || '')));
+        selectedDayActivities = (prog.activites || []).filter(activity => activity.date === selectedDate).sort((a, b) => timeSortKey(a.heure).localeCompare(timeSortKey(b.heure)));
         const rememberedMapActivity = selectedItineraryMapActivityByProgramme[progId];
         const initialMapActivity = selectedDayActivities.find(activity => String(activity.id) === String(rememberedMapActivity))
             || selectedDayActivities.find(activity => extractLatLng(activity.lien))
@@ -4251,7 +4259,7 @@ function renderDestinationDayBar(progId) {
                         <div class="field-required-note">Heure et nom obligatoires</div>
                         ${timePickerPairHtml(`edit-act-heure-${activity.id}`, activity.heure, 'Heure', true)}
                         <input type="text" id="edit-act-texte-${activity.id}" value="${esc(activity.texte)}" placeholder="Nom de l’activité" aria-label="Nom de l’activité" aria-required="true">
-                        <input type="text" id="edit-act-lien-${activity.id}" value="${esc(activity.lien || '')}" placeholder="Lien Maps ou coordonnées">
+                        <input type="text" id="edit-act-lien-${activity.id}" value="${esc(activity.lien || '')}" placeholder="Lien Maps ou coordonnées" aria-label="Lien Maps ou coordonnées, facultatif">
                         <div class="itinerary-edit-actions">
                             <button ${actionAttrs('saveEditActivite', [progId, activity.id])}>Enregistrer</button>
                             <button ${actionAttrs('cancelEditActivite', [progId])}>Annuler</button>
@@ -4277,7 +4285,7 @@ function renderDestinationDayBar(progId) {
         });
         if (!activitiesHtml) activitiesHtml = `<p class="itinerary-empty-activity">Aucune activité prévue. Ajoute une idée à ton planning.</p>`;
     } else {
-        activitiesHtml = `<div class="itinerary-plan-empty"><span class="itinerary-empty-icon"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span><strong>Ton planning prend forme ici</strong><p>Choisis une date ou ajoute une journée à cette étape.</p></div>`;
+        activitiesHtml = `<div class="itinerary-plan-empty"><span class="itinerary-empty-icon"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span><strong>Aucune journée pour cette étape</strong><p>Ajoute une journée pour y noter tes activités.</p><button type="button" class="ep-btn-tonal" ${actionAttrs('openItineraryEditor')}>Ajouter une journée</button></div>`;
     }
 
     // Journée choisie hors des dates (T6) : on le dit sous son titre, avec de quoi la déplacer ou la supprimer.
@@ -4360,7 +4368,7 @@ function renderProgramme() {
     focusInitialItineraryDay();
     const programmes = appData.programme || [];
     if (!programmes.length) {
-        list.innerHTML = `<div class="empty-state"><span class="empty-state-icon"><i class="fa-solid fa-map-location-dot"></i></span><h3>Le séjour commence ici</h3><p>Ajoute ta première ville, choisis tes dates, puis construis le planning journée par journée.</p><button ${actionAttrs('openAddProgrammeModal')}>Ajouter ma première ville</button></div>`;
+        list.innerHTML = `<div class="empty-state"><span class="empty-state-icon"><i class="fa-solid fa-map-location-dot"></i></span><h3>Le séjour commence ici</h3><p>Ajoute ta première étape, choisis tes dates, puis construis le planning journée par journée.</p><button ${actionAttrs('openAddProgrammeModal')}>Ajouter ma première étape</button></div>`;
         renderDashboardSummary();
         return;
     }
@@ -4444,16 +4452,15 @@ function updateChecklistProgress() {
     const bar = document.getElementById('checklist-progress-bar');
     const track = document.getElementById('checklist-progress-track');
     const caption = document.getElementById('checklist-progress-caption');
-    const checkedText = currentChecklistScope === 'voyage'
-        ? `${completed} sur ${items.length} préparatifs terminés`
-        : `${completed} sur ${items.length} éléments terminés`;
+    const plural = items.length > 1 ? 's' : '';
+    const checkedText = `${completed} sur ${items.length} préparatif${plural} terminé${plural}`;
 
     if (progress) progress.textContent = checkedText;
     if (percent) percent.textContent = `${percentage} %`;
     if (bar) bar.style.width = `${percentage}%`;
     if (track) track.setAttribute('aria-valuenow', String(percentage));
     if (caption) {
-        caption.textContent = !items.length ? 'Ajoute quelques éléments à ta liste.' : remaining === 0 ? 'Tout est prêt pour le départ ! 🎉' : `Encore ${remaining} préparatif${remaining > 1 ? 's' : ''} à cocher`;
+        caption.textContent = !items.length ? 'Ajoute un premier préparatif.' : remaining === 0 ? 'Tout est prêt pour le départ ! 🎉' : `Encore ${remaining} préparatif${remaining > 1 ? 's' : ''} à cocher`;
     }
 
     const counts = {
@@ -4485,6 +4492,17 @@ function checklistCategoryIcon(category) {
     return 'fa-list-check';
 }
 
+// Anciennes catégories proches d'une nouvelle : une seule carte à l'écran ; la valeur enregistrée ne change pas (T78).
+const CHECKLIST_CATEGORY_GROUPS = {
+    ADMINISTRATIF: 'PAPIERS & RÉSERVATIONS', PAPIERS: 'PAPIERS & RÉSERVATIONS',
+    VÊTEMENTS: 'BAGAGES & VÊTEMENTS', BAGAGES: 'BAGAGES & VÊTEMENTS', SANTÉ: 'SANTÉ & BIEN-ÊTRE', TRANSPORT: 'TRANSPORTS'
+};
+function checklistCategoryGroup(category) {
+    const name = String(category || 'AUTRE').trim();
+    const key = name.toLocaleUpperCase('fr-FR');
+    return CHECKLIST_CATEGORY_GROUPS[key] || (['AUTRE', 'PAPIERS & RÉSERVATIONS', 'BAGAGES & VÊTEMENTS', 'SANTÉ & BIEN-ÊTRE', 'TRANSPORTS', 'ÉLECTRONIQUE', 'PETITS PLAISIRS'].includes(key) ? key : name);
+}
+
 function checklistCategoryLabel(category) {
     const label = String(category || 'Autre').trim().toLocaleLowerCase('fr-FR');
     return label ? label[0].toLocaleUpperCase('fr-FR') + label.slice(1) : 'Autre';
@@ -4508,7 +4526,7 @@ function checklistEmptyState(container, message, description = 'Essaie un autre 
 function renderGeneralChecklist(container) {
     const categories = new Map();
     (appData.checklist || []).forEach(item => {
-        const category = item.categorie || 'AUTRE';
+        const category = checklistCategoryGroup(item.categorie);
         if (!categories.has(category)) categories.set(category, []);
         categories.get(category).push(item);
     });
@@ -4520,7 +4538,7 @@ function renderGeneralChecklist(container) {
 
     if (!visibleGroups.length) {
         if (appData.checklist.length) checklistEmptyState(container, 'Aucun résultat dans cette liste');
-        else checklistEmptyState(container, 'Ta liste est encore vide', 'Ajoute les premiers éléments à ne pas oublier avant le départ.', 'openModal', ['modal-checklist']);
+        else checklistEmptyState(container, 'Ta liste est encore vide', 'Ajoute les premiers préparatifs à ne pas oublier avant le départ.', 'openModal', ['modal-checklist']);
         return;
     }
 
@@ -4551,7 +4569,7 @@ function renderDayChecklist(container, progId) {
     const visibleItems = items.filter(checklistItemMatches);
     if (items.length && !visibleItems.length) checklistEmptyState(container, 'Aucun résultat dans cette liste');
     else if (!items.length) container.innerHTML = `<div class="prep-empty-state"><span class="prep-empty-icon"><i class="fa-solid fa-suitcase" aria-hidden="true"></i></span><h2>Rien à préparer ici, pour l’instant</h2><p>Ajoute les petits essentiels à ne pas oublier pour ${esc(prog?.ville || 'cette étape')}.</p></div>`;
-    else container.innerHTML = `<section class="prep-category prep-day-category"><div class="prep-day-heading"><span class="prep-category-icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span><span><strong>${esc(prog?.ville || 'Cette étape')}</strong><small>Les essentiels de cette destination</small></span></div><div class="prep-category-items">${visibleItems.map(item => checklistTaskHtml(item, true, progId)).join('')}</div></section>`;
+    else container.innerHTML = `<section class="prep-category prep-day-category"><div class="prep-day-heading"><span class="prep-category-icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span><span><strong>${esc(prog?.ville || 'Cette étape')}</strong><small>Les essentiels de cette étape</small></span></div><div class="prep-category-items">${visibleItems.map(item => checklistTaskHtml(item, true, progId)).join('')}</div></section>`;
 
     const addRow = document.createElement('div');
     addRow.className = 'prep-day-add-row';
@@ -5565,7 +5583,7 @@ function populateHotelMapSelect() {
     if (!select) return;
     const previousProgId = select.selectedIndex >= 0 ? select.options[select.selectedIndex].dataset.progId : '';
 
-    let html = '<option value="">-- Choisir une destination --</option>';
+    let html = '<option value="">Choisir une destination</option>';
     (appData.programme || []).forEach(prog => {
         const nameQuery = `${prog.hotel}, ${prog.ville}`;
         const query = extractLatLng(prog.maps) || nameQuery;
@@ -6114,7 +6132,7 @@ async function saveProgramme() {
     // En modification, une date déjà enregistrée et non modifiée est gardée telle quelle.
     const saved = editId ? appData.programme.find(p => p.id === parseInt(editId)) : null;
     if (reportFieldErrors([
-        [villeInput, ville ? '' : 'Indique la destination ou le lieu.'],
+        [villeInput, ville ? '' : 'Indique la ville ou le lieu.'],
         [hotelInput, hotel ? '' : 'Indique l’hébergement ou une adresse.'],
         [startInput, itineraryFieldError(startInput, 'date', 'Indique la date de début.', saved?.dateStart)],
         [endInput, itineraryFieldError(endInput, 'date', 'Indique la date de fin.', saved?.dateEnd)]

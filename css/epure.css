@@ -4972,3 +4972,15 @@ body[data-page="settings"] #main-content.is-trip-waiting::after { display: none;
 .quick-add-option:hover small { color: var(--ep-ink); }
 /* Séjour en attente, dans Réglages : le panneau Compte le dit déjà, la pastille cachait « Affichage » (T52). */
 body[data-page="settings"] #main-content.is-trip-waiting::before { display: none; }
+
+/* Aide sous un champ (T71) */
+.field-hint { display: flex; gap: 8px; margin: 6px 0 0; color: var(--ep-ink-2); font-size: 13px; line-height: 1.4; }
+.field-hint > i { flex: none; margin-top: 3px; color: var(--ep-accent-text); }
+.itinerary-date-rail:empty { display: none; }
+/* Gérer l'itinéraire : jamais sous 12 px (T75). */
+:is(.itinerary-editor-destination-select small, .itinerary-editor-day-select small, .itinerary-editor-activity small) { font-size: 12.5px; }
+:is(.itinerary-editor-destination-select strong, .itinerary-editor-day-select > span, .itinerary-editor-activity strong) { font-size: 14px; }
+.itinerary-editor-activity time { font-size: 13px; }
+:is(.itinerary-editor-destination-index, .itinerary-editor-add, .itinerary-editor-add-row > button, .itinerary-editor-add-activity > button) { font-size: 13px; }
+.itinerary-editor-note, .itinerary-editor-empty p { font-size: 13.5px; }
+.itinerary-editor-heading p { font-size: 13px; }

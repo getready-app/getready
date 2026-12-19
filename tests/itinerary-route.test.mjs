@@ -124,6 +124,7 @@ test('chaque journée conserve son propre mode et actualise son lien de parcours
     assert.ok(functionStart >= 0 && functionEnd > functionStart, 'expected route mode action to be present');
     const routeLink = { href: '' };
     const state = vm.runInNewContext(`
+        ${appSource.slice(appSource.indexOf('function timeSortKey('), appSource.indexOf('function isSameDay('))}
         ${helpers}
         const appData = { programme: [{ id: 7, ville: 'Lyon', activites: [
             { id: 1, date: '12 juin', texte: 'Musée', lien: '' },

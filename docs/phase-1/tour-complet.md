@@ -775,8 +775,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Ajouter <meta name=mobile-web-app-capable content=yes> (garder l'ancienne pour iOS).
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v8-focus-mineurs.mjs (« AS33 console 2 »).
 
-### [ ] T69 — Supprimer la dernière journée d'une étape la fait revenir aussitôt, vide
+### [x] T69 — Supprimer la dernière journée d'une étape la fait revenir aussitôt, vide
 
+- **Corrigé le 19/12/2026** : une journée supprimée ne revient plus ; l'étape sans journée propose « Ajouter une journée » (fin de T44).
 - **Écran :** Gérer l'itinéraire > Journées (Supprimer) · **sorte :** fonction · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Bretagne, Gérer l'itinéraire, Quimper : supprimer le 20 janv. puis le 21 janv.
 - **Constaté :** Revérifié : jours [20 janv., 21 janv.] avant, toujours [20 janv., 21 janv.] après deux suppressions, alors que le bandeau dit « Journée du 21 janv. supprimée » ; les activités sont effacées.
@@ -785,8 +786,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Créer les journées seulement à la création de l'étape (saveProgramme).
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v8-focus-mineurs.mjs (« IT5 ») ; `zone-itineraire/C9-quimper-dernier-jour.png` (capture temporaire).
 
-### [ ] T70 — Champs « Activité » et « Lien Maps » nommés seulement par leur exemple
+### [x] T70 — Champs « Activité » et « Lien Maps » nommés seulement par leur exemple
 
+- **Corrigé le 19/12/2026** : le champ du lien a un nom lu.
 - **Écran :** Itinéraire > formulaire « modifier une activité » · **sorte :** accessibilité · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Gérer l'itinéraire > crayon d'une activité.
 - **Constaté :** edit-act-texte-N et edit-act-lien-N n'ont ni label ni aria-label, seulement un placeholder.
@@ -795,8 +797,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Ajouter les deux aria-label.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-itineraire/scenarioD.mjs (D6).
 
-### [ ] T71 — Vocabulaire mélangé (étape, destination, ville, itinéraire), exemples écrits de trois façons, émoji ⚠️ et style en ligne
+### [x] T71 — Vocabulaire mélangé (étape, destination, ville, itinéraire), exemples écrits de trois façons, émoji ⚠️ et style en ligne
 
+- **Corrigé le 19/12/2026** : « étape » partout ; « Ex. : » partout, formulaires du carnet compris ; plus d'émoji ni de style en ligne ; « 1er août ».
 - **Écran :** Toute la zone Itinéraire · **sorte :** texte · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Lire l'état vide, Gérer l'itinéraire, la fenêtre d'ajout.
 - **Constaté :** « Ajouter ma première ville », « Ajouter une destination », « Ajouter une étape », « Ajouter un itinéraire », « Choisis une ville » ; « Ex : », « Ex. : », « (ex: …) » ; ⚠️ et style en ligne (index.html:1029) ; « Samedi 1 août » au lieu de « 1er ».
@@ -805,8 +808,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Relecture des textes (HTML et textes seulement).
 - **Preuve :** `zone-itineraire/ajout-375x812-clair.png` (capture temporaire) ; `zone-itineraire/gerer-idees-375x812-clair.png` (capture temporaire).
 
-### [ ] T72 — Le titre lu de la carte n'est pas mis à jour quand on touche une autre activité
+### [x] T72 — Le titre lu de la carte n'est pas mis à jour quand on touche une autre activité
 
+- **Corrigé le 19/12/2026** : le titre de la carte suit l'activité.
 - **Écran :** Itinéraire > carte du jour · **sorte :** accessibilité · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Montréal, 18 déc., toucher la 2e activité.
 - **Constaté :** Libellé et adresse changent, l'iframe garde title « Carte : Patin à glace au Vieux-Port ».
@@ -815,8 +819,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** map.title mis à jour dans focusItineraryMap.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-itineraire/explo5.mjs.
 
-### [ ] T73 — Chaque clic sur un jour, même déjà choisi, recrée et recharge la carte Google
+### [x] T73 — Chaque clic sur un jour, même déjà choisi, recrée et recharge la carte Google
 
+- **Corrigé le 19/12/2026** : toucher le jour déjà affiché ne recharge plus la carte ; un autre jour la recharge encore une fois.
 - **Écran :** Itinéraire > carte du jour · **sorte :** performance · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Bretagne à 1280 px : cliquer 3 jours, puis le jour déjà choisi.
 - **Constaté :** 3 clics : 6 requêtes vers google.com/maps ; clic sur le jour déjà choisi : 2 requêtes.
@@ -835,8 +840,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** À traiter avec F1 (étape 7 de la phase 1), en priorité pour ces deux fenêtres.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-itineraire/scenarioE.mjs (E7).
 
-### [ ] T75 — Textes trop petits dans Gérer l'itinéraire (9,6 à 10,9 px)
+### [x] T75 — Textes trop petits dans Gérer l'itinéraire (9,6 à 10,9 px)
 
+- **Corrigé le 19/12/2026** : 12 px au moins dans Gérer l'itinéraire.
 - **Écran :** Gérer l'itinéraire sur téléphone · **sorte :** design · **phase :** 1 · **tailles :** 320x640, 375x812
 - **Pour le voir :** Ouvrir Gérer l'itinéraire à 375 px.
 - **Constaté :** « 17 janv. · 3 jours » 9,6 px ; « Lieu renseigné » et « Choisir » 10,4 px ; heure 10,7 px ; dates des journées 10,9 px.
@@ -867,8 +873,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Couleurs cache et error dans epure-force.css ; test qui vérifie la couleur calculée dans un navigateur.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v6-carnet-partage.mjs (« PB2 … pastille rgb(24, 121, 78) state=error ») ; `zone-preparatifs-budget/zoom-pastille-taux-erreur-1280.png` (capture temporaire).
 
-### [ ] T78 — Catégories en majuscules et presque en double (ADMINISTRATIF / PAPIERS & RÉSERVATIONS…)
+### [x] T78 — Catégories en majuscules et presque en double (ADMINISTRATIF / PAPIERS & RÉSERVATIONS…)
 
+- **Corrigé le 19/12/2026** : casse de phrase ; les anciennes catégories proches sont réunies à l'écran, la valeur enregistrée ne change pas (`checklistCategoryGroup`).
 - **Écran :** Fenêtre « Ajouter un élément » (préparatif) · **sorte :** texte · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Bretagne > Préparatifs > Ajouter > Catégorie.
 - **Constaté :** Options en majuscules ; choisir « PAPIERS & RÉSERVATIONS » crée une 4e carte à côté d'« Administratif » ; « Activités & Billets » dans le budget.
@@ -877,8 +884,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Afficher checklistCategoryLabel() (valeur inchangée), rapprocher les anciennes catégories à l'affichage.
 - **Preuve :** `zone-preparatifs-budget/bzh-modal-checklist-375-clair.png` (capture temporaire) ; sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-preparatifs-budget/explo3.mjs.
 
-### [ ] T79 — Vocabulaire mélangé : « élément », « Checklist du voyage », « tâche » au lieu de « préparatif » et « Tout le séjour »
+### [x] T79 — Vocabulaire mélangé : « élément », « Checklist du voyage », « tâche » au lieu de « préparatif » et « Tout le séjour »
 
+- **Corrigé le 19/12/2026** : « préparatif » et « Tout le séjour ».
 - **Écran :** Préparatifs (fenêtre et liste d'étape) · **sorte :** texte · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Préparatifs > Ajouter ; liste d'une étape.
 - **Constaté :** « Ajouter un élément », « Nom de l'élément », « 🧳 Checklist du voyage », « Ajouter une tâche ».
@@ -887,8 +895,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Remplacer ces textes et adapter les tests qui les citent.
 - **Preuve :** `zone-preparatifs-budget/bzh-modal-checklist-1280-clair.png` (capture temporaire).
 
-### [ ] T80 — Accords faux : « 0 sur 1 éléments terminés »
+### [x] T80 — Accords faux : « 0 sur 1 éléments terminés »
 
+- **Corrigé le 19/12/2026** : « 0 sur 1 préparatif terminé ».
 - **Écran :** Préparatifs > carte d'avancement · **sorte :** texte · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Bretagne > Saint-Malo (1 élément).
 - **Constaté :** « 0 sur 1 éléments terminés » à côté de « Encore 1 préparatif à cocher ».
@@ -1175,8 +1184,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 
 Vus en vérifiant T2 à T7, sans être corrigés (hors du défaut en cours). Ils ne viennent pas du tour : les recherches dans la liste ci-dessus ne les ont pas trouvés.
 
-### [ ] T107 — Une activité à « 9h » s'affiche après « 17:30 »
+### [x] T107 — Une activité à « 9h » s'affiche après « 17:30 »
 
+- **Corrigé le 19/12/2026** : « 9h » est trié comme 09:00 (il valait 00:09 dans `timeSortKey`), dans l'itinéraire et sur l'accueil.
 - **Écran :** Itinéraire, activités d'une journée · **sorte :** fonction · **phase :** 1
 - **Constaté :** la liste trie l'heure comme du texte (« 9h » > « 17:30 »). Cela existait avant T5.
 - **Correction proposée :** trier avec `timeToPickerValue`, sans changer ce qui est enregistré.

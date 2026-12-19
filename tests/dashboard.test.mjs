@@ -290,7 +290,7 @@ test('la progression des préparatifs agrège les listes générales et celles d
 
 test('le tableau de bord distingue une liste de préparatifs encore vide de tâches terminées', () => {
     const values = renderSummary([], 'EUR', { EUR: 1 }, [], [], [{ id: 'paris' }], { paris: [] });
-    assert.equal(values.get('dashboard-checklist').textContent, 'Aucune tâche');
+    assert.equal(values.get('dashboard-checklist').textContent, 'Aucun préparatif');
     assert.equal(values.get('dashboard-prep-progress').textContent, 'Listes encore vides');
 });
 
