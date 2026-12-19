@@ -5,6 +5,22 @@
 
 ---
 
+## 19/12/2026 (nom de l'accueil) — la page d'accueil s'appelle « Accueil » partout
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Choix de Mohamed** : « Accueil ». Le menu de gauche sur ordinateur disait « Vue d'ensemble », le téléphone « Accueil ».
+- Changé aussi dans le nom lu par les lecteurs d'écran et dans le README ; un test l'interdit maintenant.
+- **Tests** : `npm test` 634 sur 634. **Versions** : `app.js?v=158`, `app.css?v=67`, service worker `v214`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1 :** décisions de Mohamed restantes (photo du Fuji T47, T94, T97, vitesse), puis sa validation de la phase 1.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 19/12/2026 (essai iPhone) — GetReady essayé dans Safari sur iPhone (simulateur Xcode), défauts corrigés
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Deux commits locaux, rien d'envoyé.
