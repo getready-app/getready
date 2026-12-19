@@ -24,6 +24,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Design unifié (19/12) : une seule échelle, contrastes, et l'ancien style remplacé par un seul fichier, `css/base.css` (331 → 131 Ko). Reste du lot 1d : réduire Font Awesome aux icônes utilisées
 - [x] (19/12) Copie de sauvegarde automatique avant l'import d'un fichier, avec retour à la version d'avant (partie locale de E7 ; reprend l'idée « sauvegarde horodatée » ci-dessous)
 - [ ] Nouvelle mesure axe et Lighthouse (E3, E4), ~~meta description (F4)~~ (faite le 19/12) ; téléchargement à faire accepter par Mohamed
+- [x] Site ajouté à l'écran d'accueil essayé sur l'iPhone simulé (19/12) : plus de barre en haut sur téléphone, écran d'ouverture, clavier corrigé
 - [ ] Essai sur de vrais téléphones (iPhone, Android), appli installée
 - [ ] **Validation de la phase 1 par Mohamed**, puis choix des nouvelles fonctionnalités (lots 2 à 7)
 

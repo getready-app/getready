@@ -157,6 +157,13 @@ const CSS_BANDEAU = `@layer epure-force {
         html:not(.auth-required) .getready-fictif-bandeau { margin-left: var(--ep-sidebar, 0px) !important; }
         html:not(.auth-required) body.sidebar-collapsed .getready-fictif-bandeau { margin-left: var(--ep-sidebar-collapsed, 0px) !important; }
     }
+    /* Téléphone et tablette : les boutons du haut sont posés dans la page, qui commence déjà sous le bandeau. */
+    @media (max-width: 1079px) { .app-topbar { top: 0 !important; } }
+    /* Site ajouté à l'écran d'accueil : petite pastille au-dessus des onglets, pour voir le vrai haut de l'écran. */
+    @media (display-mode: standalone) and (max-width: 1079px) {
+        :root { --getready-fictif-hauteur: 0px !important; }
+        .getready-fictif-bandeau { position: fixed !important; top: auto !important; bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important; left: 50% !important; width: max-content !important; height: 18px !important; padding: 0 10px !important; border-radius: 999px !important; transform: translateX(-50%) !important; font-size: 10px !important; line-height: 18px !important; opacity: .9 !important; box-shadow: none !important; }
+    }
 }`;
 // Notes sur les z-index : 10001 passe au-dessus de l'écran de connexion (10000) ; une fois connecté,
 // 990 laisse les fenêtres (.modal, 1000) et le bandeau « Annuler » (1200) passer devant.
@@ -496,6 +503,12 @@ async function traiterRequete(req, res, contexte) {
     // rattrapées dans servirFichier, sur le vrai fichier visé.
     if (cheminMinuscule === '/js/flight-api-config.js') {
         return envoyer(res, 200, TYPES['.js'], CONFIG_VOLS_FICTIFS);
+    }
+    // Site ajouté à l'écran d'accueil : l'appli installée a sa propre mémoire, séparée de Safari. Elle s'ouvre donc
+    // directement avec le compte fictif de Léa, au lieu de l'écran de connexion.
+    if (chemin === '/manifest.json') {
+        const manifeste = JSON.parse(await readFile(path.join(contexte.racine, 'manifest.json'), 'utf8'));
+        return envoyer(res, 200, TYPES['.json'], JSON.stringify({ ...manifeste, start_url: './index.html?fictif-compte=lea' }));
     }
     if (cheminMinuscule === '/sw.js' && !contexte.reglages.avecSw) {
         return envoyer(res, 200, TYPES['.js'], SW_NEUTRE);

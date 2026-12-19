@@ -2172,6 +2172,9 @@ function renderDashboardTrips({ trips = [], selected = null, complete = true, si
     dashboardTripsSnapshot = { trips: Array.isArray(trips) ? trips : [], selected, complete, signedOut, loading };
     const tripButton = document.querySelector('.app-topbar-trip');
     const canSwitchTrips = !DEMO_PREVIEW && dashboardTripsSnapshot.trips.length > 1;
+    // Téléphone et tablette : la barre du haut n'existe plus, on change de séjour depuis sa carte.
+    const switchButton = document.getElementById('hero-switch-trip');
+    if (switchButton) switchButton.hidden = !canSwitchTrips;
     if (tripButton) {
         tripButton.dataset.switchable = String(canSwitchTrips);
         updateTripButtonLabel();

@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 19/12/2026 (photos légères).
+> Dernière mise à jour : 19/12/2026 (comme une application).
 
 ---
 
@@ -99,6 +99,7 @@
 - **Supprimer un vol ou un trajet** (19/12) : depuis sa fenêtre de modification (`deleteFromEditModal`, `EDIT_MODAL_DELETE`), jamais depuis la carte.
 - **Photos et fichiers joints** (19/12) : `js/pieces.js`, dans l'appareil seulement (IndexedDB), par compte et par séjour ; jamais dans `appData`. Nouvelle carte : `piecesHtml` et `pieceMarkHtml` ; nouvelle fenêtre : `data-piece-editor` et `savePieceDraft`.
 - **Photos légères** (19/12) : `images/travel/*.webp` pour l'accueil, `*-mini.webp` pour les vignettes ; les `.jpg` sont les originaux, jamais chargés.
+- **Comme une application** (19/12) : pas de barre en haut sous 1080 px ; styles à la fin de `css/epure.css` (« Comme une application ») ; ouverture dans `js/pwa.js`. Pour essayer : `npm run fictif`, Safari, Partager, « Sur l'écran d'accueil ».
 
 ### En cours
 
@@ -142,7 +143,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** `css/app.css` importe les autres CSS sans `?v=`. Après une modification du CSS, le navigateur peut garder l'ancienne version, même après avoir vidé le service worker. Pour vérifier, ouvrir l'autre adresse (http://127.0.0.1:8000 au lieu de http://localhost:8000) ou un autre port.
-- Tests : `npm test` (650 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (81 tests chacun, Java 21 requis).
+- Tests : `npm test` (659 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (81 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -296,6 +297,7 @@
 - **19/12/2026 (supprimer un vol ou un trajet)** — un vol ou un trajet se supprime depuis sa fenêtre ; 636 tests.
 - **19/12/2026 (photos et fichiers joints, lien des infos)** — photo ou PDF du billet gardé dans l'appareil, champ « Lien » dans les infos utiles ; 647 tests.
 - **19/12/2026 (photos légères)** — photos du site 3,4 fois plus légères ; 650 tests.
+- **19/12/2026 (comme une application)** — GetReady ajouté à l'écran d'accueil : plus de barre en haut, vraie ouverture d'application ; 659 tests.
 
 ## 9. En attente de Mohamed
 

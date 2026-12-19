@@ -5,6 +5,27 @@
 
 ---
 
+## 19/12/2026 (comme une application) — GetReady ajouté à l'écran d'accueil : plus de barre en haut, vraie ouverture d'application
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Demande de Mohamed** : vérifier le site ajouté à l'écran d'accueil de l'iPhone, et retirer la barre du haut (nom, « + », Réglages) qui prenait trop de place. Essayé sur l'iPhone simulé (Xcode), en clair et en sombre.
+- **Téléphone et tablette (jusqu'à 1079 px)** : plus de barre. « + » et Réglages sur la ligne du titre (36 px à l'œil, 44 px au doigt) ; « Changer » sur la carte du séjour s'il y en a plusieurs ; phrases d'explication sous les titres retirées. Sur l'accueil, le contenu commence environ 85 px plus haut. L'ordinateur garde sa barre.
+- **Ouverture** : iOS montrait un écran noir. `js/pwa.js` dessine l'image d'ouverture (logo, quatre versions) à la taille exacte de l'appareil ; iOS la lit au moment de l'ajout, donc une icône déjà posée doit être remise. Déjà connecté : logo seul (`is-returning`), plus de page de connexion ; messages d'attente après 2,5 s, erreurs tout de suite.
+- **Clavier dans l'appli installée** : la fenêtre passait sous l'heure, et un vide restait sous « Enregistrer » ; corrigé.
+- **Mode fictif** : l'appli installée s'ouvre sur le compte de Léa (manifeste servi par le serveur d'essai) et le bandeau descend au-dessus des onglets.
+- **Vu et pas corrigé (accord de Mohamed nécessaire, code de synchronisation)** : T39. Sur une appli tout juste installée, le compte s'ouvre sur « Mon séjour » vide, et le bouton mis en avant est « Garder la version de cet appareil », qui remplacerait le vrai séjour par le séjour vide.
+- **Pas vérifié** : vrai iPhone, mode hors ligne de l'appli installée, anciens iOS (heure en blanc possible sur fond clair avec `black-translucent`). L'écran noir d'environ 3 s au tout premier instant, vu après une fermeture forcée dans le simulateur, est à revoir sur un vrai iPhone.
+- **Tests** : `npm test` 659 sur 659. **Versions** : `app.js?v=162`, `app.css?v=72`, service worker `v220`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1 :** accord de Mohamed pour T39, photo du Fuji à remplacer (T47), puis sa validation de la phase 1.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 19/12/2026 (photos légères) — photos du site 3,4 fois plus légères
 
 **Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

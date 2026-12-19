@@ -188,7 +188,7 @@ test('preparerPage : bandeau visible, même sur l’écran de connexion', () => 
     assert.equal(body[3].trim(), TEXTE_BANDEAU_ATTENDU);
     // Son style est dans <head>, entièrement dans la couche epure-force : ses !important l'emportent sur
     // « html.auth-required body > :not(#auth-gate) { visibility:hidden!important } » de css/base.css.
-    const styles = [...page.matchAll(/<style>([\s\S]*?)<\/style>/g)];
+    const styles = [...page.matchAll(/<style>([\s\S]*?)<\/style>/g)].filter(style => style[1].includes('getready-fictif-bandeau'));
     assert.equal(styles.length, 1);
     assert.ok(styles[0].index < page.indexOf('</head>'));
     const css = styles[0][1].trim();
@@ -202,7 +202,10 @@ test('preparerPage : bandeau visible, même sur l’écran de connexion', () => 
     // commencent sous lui ; il ne touche pas à la barre de navigation du bas.
     assert.match(css, /\.auth-gate \{ top: var\(--getready-fictif-hauteur\) !important; \}/);
     assert.match(css, /\.app-topbar \{ top: var\(--getready-fictif-hauteur\) !important; \}/);
-    assert.ok(!/(^|[^-\w])bottom\s*:/.test(css), 'le bandeau ne se place jamais en bas (barre de navigation)');
+    // Seule exception : le site ajouté à l'écran d'accueil, où il flotte au-dessus des onglets pour montrer le vrai haut.
+    const [ordinaire, installe] = css.split('@media (display-mode: standalone)');
+    assert.ok(!/(^|[^-\w])bottom\s*:/.test(ordinaire), 'le bandeau ne se place jamais en bas (barre de navigation)');
+    assert.match(installe, /bottom: calc\(68px \+ env\(safe-area-inset-bottom, 0px\)\) !important/);
 });
 
 test('preparerPage : rien d’autre ne change dans la page, et aucun JavaScript n’est ajouté', () => {
@@ -699,4 +702,17 @@ test('lireArguments : options de la ligne de commande', () => {
     assert.throws(() => lireArguments(['--port', 'abc']), /port/i);
     assert.throws(() => lireArguments(['--port']), /port/i);
     assert.throws(() => lireArguments(['--host', '0.0.0.0']), /--host/);
+});
+
+test('site ajouté à l’écran d’accueil : s’ouvre sur le compte fictif de Léa, le reste du manifeste ne change pas', async () => {
+    const { url, fermer } = await creerServeur({ port: 0 });
+    try {
+        const servi = await (await fetch(new URL('/manifest.json', url))).json();
+        const vrai = JSON.parse(await lire('manifest.json'));
+        assert.equal(servi.start_url, './index.html?fictif-compte=lea');
+        assert.equal(vrai.start_url, './index.html', 'le vrai site n’est pas touché');
+        assert.deepEqual({ ...servi, start_url: vrai.start_url }, vrai);
+    } finally {
+        await fermer();
+    }
 });
