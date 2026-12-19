@@ -40,7 +40,7 @@ function setup(expanded) {
         dateBadgeHtml: () => '', safeUrl: () => '',
         document: { getElementById: id => lists[id], querySelector: () => card }
     });
-    vm.runInContext(['esc', 'actionAttrs', 'travelCardToggleHtml', 'buildVolDetailHtml', 'buildTransportDetailHtml', 'renderVols', 'renderTransports', 'toggleVolExpand', 'toggleTransportExpand'].map(body).join('\n'), context);
+    vm.runInContext(['esc', 'actionAttrs', 'travelCardToggleHtml', 'terminalLabel', 'buildVolDetailHtml', 'buildTransportDetailHtml', 'renderVols', 'renderTransports', 'toggleVolExpand', 'toggleTransportExpand'].map(body).join('\n'), context);
     return { lists, attributes, run: code => vm.runInContext(code, context) };
 }
 

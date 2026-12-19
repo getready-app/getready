@@ -4984,3 +4984,13 @@ body[data-page="settings"] #main-content.is-trip-waiting::before { display: none
 :is(.itinerary-editor-destination-index, .itinerary-editor-add, .itinerary-editor-add-row > button, .itinerary-editor-add-activity > button) { font-size: 13px; }
 .itinerary-editor-note, .itinerary-editor-empty p { font-size: 13.5px; }
 .itinerary-editor-heading p { font-size: 13px; }
+
+.itinerary-plan-empty .ep-btn-tonal { min-height: 44px; margin-top: 6px; padding: 0 18px; }
+/* « Annuler / Enregistrer » toujours visible en bas des fenêtres de formulaire (T91). La fenêtre Vol a déjà le sien. */
+.modal:not(#modal-vol, #modal-choose-type, #modal-choose-info-type) > .modal-content { scroll-padding-bottom: 96px; }
+.modal:not(#modal-vol, #modal-choose-type, #modal-choose-info-type) > .modal-content > .modal-buttons:last-of-type {
+    position: sticky; bottom: -20px; z-index: 2;
+    margin: 20px -22px -20px; padding: 12px 22px calc(14px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--ep-line); background: var(--ep-surface);
+}
+#modal-vol .modal-content { padding-bottom: 0; }

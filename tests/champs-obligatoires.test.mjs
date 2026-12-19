@@ -30,6 +30,7 @@ const source = [
     slice('function saveEditDay(', '\nfunction deleteDayActivite('),
     slice('function saveEditActivite(', '\n// « 25 déc. » → « Jeudi 25 décembre »'),
     slice('function saveBudget(', '\n// --- INFOS ---'),
+    slice('function completeLink(', '\nfunction safeUrl('),
     slice('function saveBillet(', '\nfunction refreshAfterCategoryChange('),
     slice('function itineraryDatesBetween(', '\nfunction initializeApp(')
 ].join('\n');

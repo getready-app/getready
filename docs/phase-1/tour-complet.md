@@ -467,8 +467,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** align-items: stretch dans la section 42 d'epure.css.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v3-accueil.mjs (« AS9 largeurs ») ; `regroupement/v3-reglages-1280.png` (capture temporaire).
 
-### [ ] T41 — La touche Entrée ne valide pas ces formulaires (pas de <form>)
+### [x] T41 — La touche Entrée ne valide pas ces formulaires (pas de <form>)
 
+- **Corrigé le 19/12/2026** : Entrée valide les fenêtres, les formulaires de la page Itinéraire, l'invitation et la recherche de vol (`enterButtonFor`).
 - **Écran :** Ajouter une destination, Gérer l'itinéraire, formulaires sur la page, Réglages > Partager, fenêtres Préparatif et Dépense · **sorte :** accessibilité · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Taper un nom puis Entrée dans Ajouter une destination ; Entrée dans le nom d'une activité ; Entrée dans « Inviter une personne par e-mail » ; Entrée dans le montant d'une dépense.
 - **Constaté :** Rien ne se passe. Revérifié : Entrée dans « prog-ville », fenêtre toujours ouverte. Les fenêtres de js/dialogs.js acceptent Entrée, celles-ci non.
@@ -1016,8 +1017,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Construire un tableau de chaînes puis un seul innerHTML = rows.join('').
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-preparatifs-budget/perf.mjs.
 
-### [ ] T91 — À l'ouverture, « Enregistrer » est caché sous le bord de la fenêtre (la fenêtre Vol garde ses boutons visibles)
+### [x] T91 — À l'ouverture, « Enregistrer » est caché sous le bord de la fenêtre (la fenêtre Vol garde ses boutons visibles)
 
+- **Corrigé le 19/12/2026** : « Annuler / Enregistrer » collé en bas de toutes les fenêtres de formulaire, visible dès l'ouverture à 320, 375 et 1280 px.
 - **Écran :** Fenêtres Billet et Transport · **sorte :** design · **phase :** 1 · **tailles :** 375x812, 1280x800, 1920x1080
 - **Pour le voir :** Ouvrir « Ajouter un billet » ou « Ajouter un trajet ».
 - **Constaté :** Revérifié à 1280×800 : Enregistrer entre 868 et 912 px, fenêtre entre 48 et 752 px.
@@ -1037,8 +1039,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** :is(.billet-search-field, .budget-search-field) input { background: transparent !important; } dans epure-force.css.
 - **Preuve :** Sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/regroupement/v2-sombre.mjs (« recherche ») ; `zone-carnet/captures/zoom-search-sombre.png` (capture temporaire).
 
-### [ ] T93 — Un e-mail analysé donne « Terminal Terminal 2E » dans le détail du vol
+### [x] T93 — Un e-mail analysé donne « Terminal Terminal 2E » dans le détail du vol
 
+- **Corrigé le 19/12/2026** : le champ reçoit « 2E » ; un ancien « Terminal 2E » s'affiche une seule fois.
 - **Écran :** Fenêtre Vol > analyse d'un e-mail collé, puis détail du vol · **sorte :** fonction · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Coller un texte avec « Terminal 2E », Analyser et préremplir, Valider, déplier le vol.
 - **Constaté :** Le champ reçoit « Terminal 2E » et le détail ajoute « Terminal » devant ; durée d'escale « 2h 05 » avec une espace finale. Revérifié dans le code.
@@ -1047,8 +1050,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Garder seulement m[1], trim() sur la durée, test sur parseVolPasteText.
 - **Preuve :** js/app.js:2932 (`Terminal ${m[1]}`) avec 2442 et 2448 ; sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-carnet/s3-vols.mjs.
 
-### [ ] T94 — Textes vides ou en double : « Aller — », « • Vol » sans numéro, « Train / Train », « Vol supprimé » anonyme ; deux façons de supprimer
+### [x] T94 — Textes vides ou en double : « Aller — », « • Vol » sans numéro, « Train / Train », « Vol supprimé » anonyme ; deux façons de supprimer
 
+- **Corrigé le 19/12/2026** : plus de séparateur seul ni de « Train / Train » ; « Supprimé : vol CDG → YUL » sans numéro. Reste à décider avec Mohamed : garder la corbeille sur les cartes, ou supprimer depuis la fenêtre comme les réservations.
 - **Écran :** Carnet > Vols (cartes, détail, bandeau) · **sorte :** texte · **phase :** 1 · **tailles :** 375x812, 1280x800
 - **Pour le voir :** Vol avec seulement date, départ et arrivée ; vol direct déplié ; trajet sans nom ; supprimer un vol.
 - **Constaté :** Titre « — », ligne « Montréal-Trudeau • Vol », trajet « Train / Train », bandeau « Vol supprimé » ; corbeille sur les cartes alors que les réservations se suppriment depuis leur fenêtre.
@@ -1057,8 +1061,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** […].filter(Boolean).join(' — '), vol.num1, deletedLabel ; choix de la façon de supprimer avec Mohamed.
 - **Preuve :** `zone-carnet/captures/vol-minimal-375.png` (capture temporaire) ; sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-carnet/s13-divers.mjs.
 
-### [ ] T95 — Casse, ponctuation et vocabulaire incohérents dans les formulaires du carnet
+### [x] T95 — Casse, ponctuation et vocabulaire incohérents dans les formulaires du carnet
 
+- **Corrigé le 19/12/2026** : casse de phrase, étiquettes uniques, « réservation » partout dans les fenêtres.
 - **Écran :** Fenêtres Vol, Billet, Transport, Info utile · **sorte :** texte · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Lire étiquettes et exemples des quatre fenêtres.
 - **Constaté :** « Compagnie Aérienne », « Num Vol 1 », « Code Arrivée »… ; deux champs « Terminal » ; « Ex: », « Ex : », « Ex. : » ; « Lisbonne » dans un exemple ; « billet » et « réservation » pour la même chose (titre « Ajouter un billet » vu à la revérification).
@@ -1067,8 +1072,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** Relecture des textes (HTML), puis adapter les tests.
 - **Preuve :** `regroupement/v6-billet-dates-375.png` (capture temporaire) ; `zone-carnet/captures/formvol-375-clair-2.png` (capture temporaire) ; sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-carnet/s7-formvol.mjs.
 
-### [ ] T96 — « Itinéraire dans Maps » ouvre une deuxième copie de GetReady quand aucun lieu n'est choisi
+### [x] T96 — « Itinéraire dans Maps » ouvre une deuxième copie de GetReady quand aucun lieu n'est choisi
 
+- **Corrigé le 19/12/2026** : ni lien ni carte tant qu'aucun lieu n'est choisi.
 - **Écran :** Carnet > Infos utiles > Carte du séjour · **sorte :** fonction · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Carte du séjour sans destination ni activité choisie, cliquer « Itinéraire dans Maps ».
 - **Constaté :** href=# avec target=_blank : un nouvel onglet s'ouvre sur l'appli. Revérifié dans le code.
@@ -1077,8 +1083,9 @@ Les 6 testeurs ont relevé 155 défauts. Après fusion des doublons, il en reste
 - **Correction proposée :** hidden ou aria-disabled quand il n'y a ni origine ni destination ; pas d'iframe vide.
 - **Preuve :** js/app.js:4878 (link.href = '#') et index.html:382 (target=_blank) ; sortie de /private/tmp/claude-501/s/824122392345/scratchpad/tour/zone-carnet/s13-divers.mjs (onglets 1 → 2).
 
-### [ ] T97 — Un lien sans « https:// » disparaît sans message ; les liens d'une info ne sont pas cliquables
+### [x] T97 — Un lien sans « https:// » disparaît sans message ; les liens d'une info ne sont pas cliquables
 
+- **Corrigé le 19/12/2026** : « https:// » ajouté s'il manque ; sinon « Lien non valide » sous le champ (réservation et vol). Reste à décider avec Mohamed : un champ lien pour les infos utiles.
 - **Écran :** Fenêtre Billet et Infos utiles (liens) · **sorte :** fonction · **phase :** 1 · **tailles :** toutes
 - **Pour le voir :** Réservation avec « www.example.org/mon-billet » ; info dont la description contient une adresse.
 - **Constaté :** « Ouvrir le billet » n'apparaît pas, sans explication ; l'adresse d'une info reste du texte.

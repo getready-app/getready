@@ -29,6 +29,13 @@ function esc(str) {
 }
 
 // N'autorise que les liens http(s) — bloque javascript: et autres schémas dangereux dans les href
+// Lien tapé sans « https:// » : complété ; autre chose qu'une adresse web : null, à signaler (T97).
+function completeLink(value) {
+    const link = String(value || '').trim();
+    if (!link || /^https?:\/\/[^\s]+$/i.test(link)) return link;
+    return /^[\p{L}\d-]+(\.[\p{L}\d-]+)+([:/?#]\S*)?$/u.test(link) ? `https://${link}` : null;
+}
+
 function safeUrl(url) {
     if (!url) return '';
     const trimmed = String(url).trim();
@@ -1216,7 +1223,7 @@ function exportItineraryCalendar() {
         });
     });
     if (!events.length) {
-        if (status) status.textContent = 'Aucun élément daté à exporter. Ajoute une activité, un trajet, un vol ou un billet actif.';
+        if (status) status.textContent = 'Aucun élément daté à exporter. Ajoute une activité, un trajet, un vol ou une réservation.';
         return;
     }
     try {
@@ -2882,11 +2889,17 @@ function toggleVolExpand(index) {
     if (chevron) chevron.className = 'fa-solid fa-chevron-down travel-card-chevron';
 }
 
+// « Terminal 2E » enregistré par une ancienne analyse d'e-mail s'affichait « Terminal Terminal 2E » (T93).
+function terminalLabel(value) {
+    const name = String(value || '').replace(/^\s*terminal\s*/i, '').trim();
+    return name ? `Terminal ${name}` : '';
+}
+
 function buildVolDetailHtml(vol, index) {
     const pnrHtml = vol.pnr ? `<div class="flight-meta-pill"><span>Réservation (PNR)</span><span>${esc(vol.pnr)}</span></div>` : '';
-    const seatsHtml = vol.seats ? `<div class="flight-meta-pill"><span>Siège(s)</span><span>${esc(vol.seats)}</span></div>` : '';
+    const seatsHtml = vol.seats ? `<div class="flight-meta-pill"><span>Sièges</span><span>${esc(vol.seats)}</span></div>` : '';
     const ticketUrl = safeUrl(vol.ticketLink);
-    const ticketHtml = ticketUrl ? `<div class="flight-meta-pill"><span>Billet Électronique</span><span><a href="${ticketUrl}" target="_blank" rel="noopener" style="color: var(--ep-accent-text); text-decoration: underline;">Ouvrir</a></span></div>` : '';
+    const ticketHtml = ticketUrl ? `<div class="flight-meta-pill"><span>Billet électronique</span><span><a href="${ticketUrl}" target="_blank" rel="noopener" style="color: var(--ep-accent-text); text-decoration: underline;">Ouvrir</a></span></div>` : '';
 
     const flightStatusHtml = vol.flightStatus
         ? `<div class="flight-meta-pill"><span>État du vol</span><span>${esc(FLIGHT_STATUS_LABELS[vol.flightStatus] || vol.flightStatus)}${vol.flightLastUpdated ? ` · actualisé ${esc(vol.flightLastUpdated)}` : ''}</span></div>`
@@ -2894,13 +2907,13 @@ function buildVolDetailHtml(vol, index) {
     const flightQualityHtml = vol.flightQuality ? `<div class="flight-meta-pill"><span>Source des horaires</span><span>${esc(vol.flightQuality)}</span></div>` : '';
     const departureInfo = [
         vol.depAirportName,
-        vol.depTerminal && `Terminal ${vol.depTerminal}`,
+        terminalLabel(vol.depTerminal),
         vol.depGate && `Porte ${vol.depGate}`,
         vol.depCheckInDesk && `Enregistrement ${vol.depCheckInDesk}`
     ].filter(Boolean).join(' · ');
     const arrivalInfo = [
         vol.arrAirportName,
-        vol.arrTerminal && `Terminal ${vol.arrTerminal}`,
+        terminalLabel(vol.arrTerminal),
         vol.arrGate && `Porte ${vol.arrGate}`,
         vol.arrBaggageBelt && `Bagages ${vol.arrBaggageBelt}`
     ].filter(Boolean).join(' · ');
@@ -2913,7 +2926,7 @@ function buildVolDetailHtml(vol, index) {
                 <span style="color: var(--ep-accent-text);">${esc(vol.depTime || '')}</span>
             </div>
             <div style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600; margin-top: 2px;">
-                ${esc(departureInfo || vol.depTerminal || '')} • Vol ${esc(vol.num1 || '')}
+                ${esc([departureInfo, vol.num1 && `Vol ${vol.num1}`].filter(Boolean).join(' · '))}
             </div>
         </div>
     `;
@@ -2926,7 +2939,7 @@ function buildVolDetailHtml(vol, index) {
             <div class="layover-card">
                 <i class="fa-solid fa-clock"></i>
                 <div>
-                    <span>Escale à ${esc(vol.layoverCode)} (${esc(vol.layoverDuration || '')})</span>
+                    <span>Escale à ${esc(vol.layoverCode)}${vol.layoverDuration ? ` (${esc(vol.layoverDuration)})` : ''}</span>
                     ${layoverTimesHtml}
                 </div>
             </div>
@@ -2941,7 +2954,7 @@ function buildVolDetailHtml(vol, index) {
                 <span style="color: var(--ep-accent-text);">${esc(vol.arrTime || '')}</span>
             </div>
             <div style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600; margin-top: 2px;">
-                ${esc(arrivalInfo || vol.arrTerminal || '')} • Vol ${esc(vol.num2 || '')}
+                ${esc([arrivalInfo, vol.num2 && `Vol ${vol.num2}`].filter(Boolean).join(' · '))}
             </div>
         </div>
     `;
@@ -3249,14 +3262,15 @@ function saveVol() {
         flightQuality: document.getElementById('vol-data-quality').value,
         seats: document.getElementById('vol-seats').value,
         pnr: document.getElementById('vol-pnr').value,
-        ticketLink: document.getElementById('vol-ticket-link').value
+        ticketLink: completeLink(document.getElementById('vol-ticket-link').value)
     };
 
-    if (!volData.date || !volData.dep.trim() || !volData.arr.trim()) {
+    if (!volData.date || !volData.dep.trim() || !volData.arr.trim() || volData.ticketLink === null) {
         reportFieldErrors([
             [document.getElementById('vol-date'), volData.date ? '' : 'Indique la date du vol.'],
             [document.getElementById('vol-dep'), volData.dep.trim() ? '' : 'Indique le code de l’aéroport de départ, par exemple CDG.'],
-            [document.getElementById('vol-arr'), volData.arr.trim() ? '' : 'Indique le code de l’aéroport d’arrivée, par exemple LIS.']
+            [document.getElementById('vol-arr'), volData.arr.trim() ? '' : 'Indique le code de l’aéroport d’arrivée, par exemple LIS.'],
+            [document.getElementById('vol-ticket-link'), volData.ticketLink === null ? 'Lien non valide. Ex. : https://exemple.fr/billet' : '']
         ]);
         return;
     }
@@ -3392,7 +3406,7 @@ function parseVolPasteText() {
 
     // Terminaux (pas de dédoublonnage : "Terminal 1" peut désigner deux
     // terminaux différents selon l'aéroport, dédoublonner fausserait l'ordre)
-    const terminals = [...text.matchAll(/Terminal\s*([A-Za-z0-9]{1,3})/gi)].map(m => `Terminal ${m[1]}`);
+    const terminals = [...text.matchAll(/Terminal\s*([A-Za-z0-9]{1,3})/gi)].map(m => m[1].toUpperCase());
     if (terminals.length) {
         setIfFound('vol-dep-terminal', terminals[0]);
         if (terminals.length >= 2) setIfFound('vol-arr-terminal', terminals[terminals.length - 1]);
@@ -3409,7 +3423,7 @@ function parseVolPasteText() {
 
     // Durée d'escale (proche du mot "escale"/"layover"/"connection")
     const layoverDurationMatch = text.match(/(?:escale|layover|connect(?:ing|ion))[^\d]{0,20}(\d{1,2}\s?h(?:\s?\d{1,2}\s?m?)?)/i);
-    if (hasLayover && layoverDurationMatch) { setIfFound('vol-layover-duration', layoverDurationMatch[1].replace(/\s+/g, ' ')); found.push('durée escale'); } else if (hasLayover) { missing.push('durée escale'); }
+    if (hasLayover && layoverDurationMatch) { setIfFound('vol-layover-duration', layoverDurationMatch[1].replace(/\s+/g, ' ').trim()); found.push('durée escale'); } else if (hasLayover) { missing.push('durée escale'); }
 
     // PNR / référence de réservation
     const pnrMatch = text.match(/(?:PNR|Booking reference|R[ée]f[ée]rence(?:\s+de\s+r[ée]servation)?|Confirmation number|Record locator)[^A-Za-z0-9]{0,5}([A-Z0-9]{5,8})\b/i);
@@ -3438,7 +3452,7 @@ function parseVolPasteText() {
     }
 
     clearFilledFieldErrors(document.getElementById('modal-vol'));
-    feedback.innerHTML = `✅ Trouvé automatiquement : ${found.length ? esc(found.join(', ')) : 'rien'}.` +
+    feedback.innerHTML = `Trouvé automatiquement : ${found.length ? esc(found.join(', ')) : 'rien'}.` +
         (missing.length ? `<br>À vérifier ou compléter à la main : ${esc(missing.join(', '))}.` : '<br>Relis quand même les champs avant d\'enregistrer.');
 }
 
@@ -3446,7 +3460,7 @@ function deleteVol(index) {
     if (!requireEditor()) return;
     const vol = appData.vols?.[index];
     if (!vol) return;
-    deleteWithUndo(vol.num1 ? `Supprimé : vol ${vol.num1}` : 'Supprimé : vol', ['vols'], () => appData.vols.splice(index, 1), () => {
+    deleteWithUndo(`Supprimé : vol ${vol.num1 || [vol.dep, vol.arr].filter(Boolean).join(' → ')}`.trim(), ['vols'], () => appData.vols.splice(index, 1), () => {
         renderVols();
         applyAppearancePreferences();
     });
@@ -3468,8 +3482,8 @@ function renderVols() {
                     <div class="card-title-group">
                         <div class="card-icon"><i class="fa-solid fa-plane"></i></div>
                         <div>
-                            ${travelCardToggleHtml('toggleVolExpand', index, `vol-details-${index}`, isExpanded, `${vol.type || ''} — ${vol.compagnie || ''}`, vol.depCity || vol.dep, vol.arrCity || vol.arr)}
-                            <div class="card-subtitle" style="font-weight: 700; color: var(--accent-primary);">${esc(vol.num1)} ${vol.num2 ? ' & ' + esc(vol.num2) : ''}</div>
+                            ${travelCardToggleHtml('toggleVolExpand', index, `vol-details-${index}`, isExpanded, [vol.type, vol.compagnie].map(part => String(part || '').trim()).filter(Boolean).join(' — ') || 'Vol', vol.depCity || vol.dep, vol.arrCity || vol.arr)}
+                            <div class="card-subtitle" style="font-weight: 700; color: var(--accent-primary);">${esc([vol.num1, vol.num2].filter(Boolean).join(' & '))}</div>
                         </div>
                     </div>
                     ${dateBadgeHtml(vol.date)}
@@ -3569,7 +3583,7 @@ function renderTransports() {
     list.innerHTML = '';
 
     if (!appData.transports || appData.transports.length === 0) {
-        list.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem; padding: 4px 5px 10px;">Aucun trajet ajouté pour l'instant.</p>`;
+        list.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem; padding: 4px 5px 10px;">Aucun trajet pour le moment.</p>`;
         return;
     }
 
@@ -3584,7 +3598,7 @@ function renderTransports() {
                         <div class="card-icon"><i class="fa-solid ${icon}"></i></div>
                         <div>
                             ${travelCardToggleHtml('toggleTransportExpand', index, `transport-details-${index}`, isExpanded, t.train || t.type || '', t.depStation, t.arrStation)}
-                            <div class="card-subtitle" style="font-weight: 700; color: var(--accent-primary);">${esc(t.type || '')}</div>
+                            ${t.train && t.type ? `<div class="card-subtitle" style="font-weight: 700; color: var(--accent-primary);">${esc(t.type)}</div>` : ''}
                         </div>
                     </div>
                     ${dateBadgeHtml(t.date)}
@@ -3693,7 +3707,7 @@ function saveTransport() {
 function deleteTransport(index) {
     if (!requireEditor()) return;
     if (!appData.transports?.[index]) return;
-    deleteWithUndo('Supprimé : trajet', ['transports'], () => appData.transports.splice(index, 1), () => renderTransports());
+    deleteWithUndo(`Supprimé : trajet ${[appData.transports?.[index]?.depStation, appData.transports?.[index]?.arrStation].filter(Boolean).join(' → ')}`.trim(), ['transports'], () => appData.transports.splice(index, 1), () => renderTransports());
 }
 
 // --- PROGRAMME ---
@@ -4326,7 +4340,7 @@ function renderDestinationDayBar(progId) {
     const itineraryMapLabel = focusActivity?.texte || prog.ville || 'cette étape';
     container.innerHTML = `
         <section class="itinerary-day-picker-section" id="itinerary-day-choice">
-            <div class="itinerary-section-title"><div><h3>Choisis ta journée</h3></div><span class="itinerary-day-total">${jours.length} jour${jours.length === 1 ? '' : 's'}${progMapsUrl ? ` · <a class="itinerary-stage-map-link" href="${progMapsUrl}" target="_blank" rel="noopener" aria-label="${esc(`Carte de l’étape ${prog.ville || ''} · Google Maps`)}">Carte de l’étape</a>` : ''}</span></div>
+            <div class="itinerary-section-title"><div><h3>Choisis ta journée</h3></div><span class="itinerary-day-total">${jours.length} jour${jours.length > 1 ? 's' : ''}${progMapsUrl ? ` · <a class="itinerary-stage-map-link" href="${progMapsUrl}" target="_blank" rel="noopener" aria-label="${esc(`Carte de l’étape ${prog.ville || ''} · Google Maps`)}">Carte de l’étape</a>` : ''}</span></div>
             <div class="itinerary-date-rail" role="group" aria-label="Dates de cette étape">${daysHtml}</div>
         </section>
         <section class="itinerary-day-plan">
@@ -5524,6 +5538,8 @@ function refreshMapEmbed() {
     const iframe = document.getElementById('map-embed-iframe');
     const link = document.getElementById('map-directions-link');
     if (!iframe) return;
+    iframe.hidden = !mapOrigin && !mapDestination;
+    if (link) link.hidden = iframe.hidden;
 
     if (mapOrigin && mapDestination) {
         iframe.src = buildRouteEmbedUrl(mapOrigin, mapDestination);
@@ -5535,8 +5551,9 @@ function refreshMapEmbed() {
         iframe.src = buildMapEmbedUrl(mapOrigin);
         if (link) link.href = mapOriginLink || buildDirectionsUrl(mapOrigin);
     } else {
-        iframe.src = buildMapEmbedUrl('');
-        if (link) link.href = '#';
+        // Aucun lieu choisi : ni carte vide, ni lien qui rouvrirait GetReady (T96).
+        iframe.removeAttribute('src');
+        link?.removeAttribute('href');
     }
 }
 
@@ -5762,7 +5779,7 @@ function renderBillets() {
 
     if (billets.length === 0) {
         if (count) count.textContent = '0 réservation';
-        list.innerHTML = `<p class="notebook-empty">Aucun billet enregistré pour l'instant.</p>`;
+        list.innerHTML = `<p class="notebook-empty">Aucune réservation pour le moment.</p>`;
         return;
     }
 
@@ -5809,7 +5826,7 @@ function renderBillets() {
 }
 
 function openAddBilletModal() {
-    document.getElementById('billet-modal-title').innerText = "Ajouter un billet";
+    document.getElementById('billet-modal-title').innerText = "Ajouter une réservation";
     setEditModalDeleteVisible('billets', false);
     document.getElementById('billet-edit-id').value = '';
     document.getElementById('billet-nom').value = '';
@@ -5826,7 +5843,7 @@ function openAddBilletModal() {
 function openEditBilletModal(id) {
     const billet = appData.billets.find(b => b.id === id);
     if (!billet) return;
-    document.getElementById('billet-modal-title').innerText = "Modifier le billet";
+    document.getElementById('billet-modal-title').innerText = "Modifier la réservation";
     setEditModalDeleteVisible('billets', true);
     document.getElementById('billet-edit-id').value = billet.id;
     document.getElementById('billet-nom').value = billet.nom || '';
@@ -5849,10 +5866,13 @@ function saveBillet() {
     const heure = timeToPickerValue(document.getElementById('billet-heure').value);
     const statut = getBilletStatus({ statut: document.getElementById('billet-statut').value });
     const reference = document.getElementById('billet-reference').value.trim();
-    const lien = document.getElementById('billet-lien').value.trim();
+    const lien = completeLink(document.getElementById('billet-lien').value);
     const notes = document.getElementById('billet-notes').value.trim();
-    if (!nom) {
-        reportFieldErrors([[document.getElementById('billet-nom'), 'Indique le lieu ou l’activité.']]);
+    if (!nom || lien === null) {
+        reportFieldErrors([
+            [document.getElementById('billet-nom'), nom ? '' : 'Indique le lieu ou l’activité.'],
+            [document.getElementById('billet-lien'), lien === null ? 'Lien non valide. Ex. : https://exemple.fr/billet' : '']
+        ]);
         return;
     }
     if (!appData.billets) appData.billets = [];
@@ -6637,6 +6657,26 @@ document.addEventListener('keydown', event => {
     if (!input || !['Enter', ' '].includes(event.key)) return;
     event.preventDefault();
     openNativePicker(input);
+});
+
+// Entrée valide le formulaire où l'on écrit, comme dans les fenêtres de l'appli (T41). Le champ « Numéro de vol » lance
+// la recherche ; dans une zone de texte, Entrée passe à la ligne.
+function enterButtonFor(input) {
+    if (input.id === 'vol-lookup-number') return document.getElementById('vol-flight-search');
+    if (input.id === 'cloud-invite-email') return document.getElementById('cloud-create-invite');
+    const row = input.closest('.itinerary-editor-add-row, .itinerary-editor-add-activity, .itinerary-day-edit, .itinerary-activity-edit');
+    if (row) return row.querySelector('button');
+    return input.closest('.modal.active')?.querySelector('.btn-modal.save') || null;
+}
+
+document.addEventListener('keydown', event => {
+    const input = event.target;
+    if (event.key !== 'Enter' || event.isComposing || event.defaultPrevented || input?.tagName !== 'INPUT') return;
+    if (['checkbox', 'radio', 'search', 'file', 'button'].includes(input.type) || input.form || input.dataset.actionEvent === 'keydown' || input.closest('.picker-companion')) return;
+    const button = enterButtonFor(input);
+    if (!button || button.disabled) return;
+    event.preventDefault();
+    button.click();
 });
 
 document.addEventListener('focusout', restartUndoTimer);
