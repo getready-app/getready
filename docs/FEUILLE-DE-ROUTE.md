@@ -44,7 +44,8 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Lot 1c (dates ISO et migration ; à valider : tout en phase 2, ou partie locale en phase 1) ; M14 dans les autres navigateurs
 - [x] M2 (20/12), sans la publication : **2e publication des règles** quand la version qui envoie l'e-mail de vérification est en ligne
 - [x] M3 (20/12) : contenu contrôlé, dans `docs/firebase/regles-publication-2.rules`, **pas publié**
-- [ ] Lot 2 côté sécurité : RGPD ; Worker de vols (M4, M5) ; clé Firebase restreinte ; SDK par npm ; CSP
+- [x] CSP (F2, 20/12) : protection dans le navigateur, `index.html`
+- [ ] Lot 2 côté sécurité : RGPD ; Worker de vols (M4, M5) ; clé Firebase restreinte ; SDK par npm
 - [ ] Avant publication : versionner les `@import` de `css/app.css` et les imports de modules (sinon l'ancien service worker sert l'ancien CSS à la première visite) ; ~~message « Invitation laissée de côté » effacé aussitôt~~ (T34, 20/12)
 - [ ] Envoi sur GitHub et publication (Mohamed) ; proposer d'effacer ou non le vrai voyage de l'historique public (décision de Mohamed)
 
@@ -149,7 +150,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 ### 1f — Résilience et finitions · `lot-1f-resilience` · **phase 2, sauf la vitesse et la meta description : phase 1**
 - [ ] Mode hors connexion complet de la coquille : bandeau, modifications en attente visibles, nouvelle tentative (suite de E2)
 - [ ] Indicateur de synchronisation toujours visible
-- [ ] SDK Firebase via npm (évaluer son cache local persistant avant Dexie), `meta description` (F4), CSP si possible (F2)
+- [ ] SDK Firebase via npm (évaluer son cache local persistant avant Dexie), `meta description` (F4) ; CSP (F2) : faite le 20/12
 - [ ] Lighthouse mobile ≥ 90 partout, ≥ 95 accessibilité (E3, E4)
 
 ## Lot 2 — Socle produit · à faire

@@ -5,6 +5,26 @@
 
 ---
 
+## 20/12/2026 (F2) — protection du site dans le navigateur (CSP)
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Règle** dans `index.html`, avant tout script : seuls les scripts du site tournent, et la page ne contacte que les adresses de la liste (Firebase, météo, taux, vols, liens courts, cartes Google). Le petit script de la page est reconnu à son empreinte.
+- **Test** : `tests/protection-navigateur.test.mjs` compare la liste au code. Une nouvelle adresse oubliée, une adresse inutile ou un script de page modifié font échouer la suite.
+- **Trouvé en route** : sur iPhone et Safari, le SDK chargeait deux scripts de Google (`apis.google.com`) avant d'ouvrir l'appli, pour des fenêtres de connexion que GetReady n'utilise pas. `initializeAuth` remplace `getAuth`, avec la même mémoire de connexion.
+- **Mode fictif** : la règle du site s'applique aussi ; celle du mode fictif, plus sévère, s'ajoute.
+- **Vérifié** : 731 tests ; émulateur 156 sur 156 dans les deux modes ; parcours Chrome ; vrai SDK dans Chrome et dans Safari (iPhone simulé) : scripts ajoutés, envois et cadres vers une adresse inconnue bloqués, rien d'utile bloqué, connexion gardée après rechargement, PDF joint ouvert.
+- **Limites** : les styles écrits dans la page restent permis (l'appli s'en sert) ; GitHub Pages ne permet pas d'interdire l'affichage du site dans le cadre d'un autre site (`frame-ancestors`). `api.allorigins.win` reste dans la liste jusqu'à M5. Pas vérifié : vrai téléphone, vrai compte, site en ligne.
+- **Tests** : `npm test` 731 sur 731. **Versions** : `app.js?v=172`, `app.css?v=76`, service worker `v231`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** RGPD (supprimer un séjour et son compte, télécharger ses données), puis Worker de vols (M4, M5). Première publication des règles par Mohamed : `docs/PUBLIER-LES-REGLES.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (M3) — contenu contrôlé par les règles d'accès
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
