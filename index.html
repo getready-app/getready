@@ -5,7 +5,7 @@
     <!-- Protection dans le navigateur (CSP, F2) : seuls les scripts du site tournent, et la page ne peut contacter que les
          adresses de cette liste. Une nouvelle adresse dans le code s'ajoute ici (tests/protection-navigateur.test.mjs).
          « sha256-… » est l'empreinte du petit script ci-dessous : elle change si on le modifie. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YlUu+FNl+xOc2RZTzjVmRmKOv2GOXbn8QBNhD25ztA0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.open-meteo.com https://open.er-api.com https://cap-commun-flight-search.cap-commun-flight-search.workers.dev https://api.allorigins.win; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YlUu+FNl+xOc2RZTzjVmRmKOv2GOXbn8QBNhD25ztA0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.open-meteo.com https://open.er-api.com https://cap-commun-flight-search.cap-commun-flight-search.workers.dev; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'none'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <script>
         document.documentElement.classList.add('auth-required');
@@ -1233,7 +1233,7 @@
     </div>
 
     <script src="js/flight-api-config.js"></script>
-    <script type="module" src="js/app.js?v=174"></script>
+    <script type="module" src="js/app.js?v=175"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
     <script src="js/pwa.js"></script>

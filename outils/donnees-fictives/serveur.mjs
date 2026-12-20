@@ -127,7 +127,7 @@ export function construireImportMap(versionFirebase) {
 // navigateur applique les deux, donc la plus sévère l'emporte. L'import map est placée avant les deux.
 // - script-src 'self' : seulement les scripts de ce site (le vrai SDK en fait partie : c'est servirFichier qui ne le donne jamais) ;
 // - connect-src : appels autorisés = ce site + météo (Open-Meteo) + taux de change (open.er-api.com).
-//   Firebase, le Worker de vols et le relais allorigins ne sont PAS dans la liste : ils sont bloqués ;
+//   Firebase et le Worker (vols, liens courts) ne sont PAS dans la liste : ils sont bloqués ;
 // - frame-src : cartes Google intégrées (iframes construites par js/app.js).
 // Avec sansExterne : tout ce qui sort du site est bloqué (pour voir les messages « hors ligne »).
 export function construireCsp({ sansExterne = false } = {}) {
@@ -385,6 +385,17 @@ async function repondreRechercheDeVol(req, res) {
     return envoyerJson(res, statut, corps);
 }
 
+// Lien Google Maps court : mêmes réponses que le vrai relais, sans contacter Google. « …/fictif-point » donne des coordonnées,
+// « …/fictif-adresse » une adresse, tout autre lien court rien.
+async function repondreLienCourt(req, res) {
+    if (req.method !== 'POST') return envoyerJson(res, 404, { error: 'Adresse introuvable.' });
+    let lien = '';
+    try { lien = String(JSON.parse(await lireCorps(req, TAILLE_MAX_RECHERCHE))?.link ?? ''); } catch { /* refusé plus bas */ }
+    if (!/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)\/[\w-]{6,40}/.test(lien)) return envoyerJson(res, 400, { error: 'Ce n’est pas un lien court de Google Maps.' });
+    const place = lien.includes('/fictif-point') ? '48.636,-1.5115' : lien.includes('/fictif-adresse') ? 'Grande Rue, Le Mont-Saint-Michel' : null;
+    return envoyerJson(res, 200, { place });
+}
+
 // Relit index.html et js/firebase-sync.js à chaque fois : une modification du design se voit tout de suite.
 async function lirePagePreparee(contexte) {
     const { racine, reglages } = contexte;
@@ -500,10 +511,11 @@ async function traiterRequete(req, res, contexte) {
     const { chemin, segments, finitParBarre } = analyse;
     const cheminMinuscule = chemin.toLowerCase(); // le disque du Mac ne distingue pas majuscules et minuscules
 
-    if (contexte.telephone && !['/', '/index.html', CHEMIN_REINITIALISER, `${URL_VOLS_FICTIFS}/api/flight-search`].includes(chemin)
+    if (contexte.telephone && !['/', '/index.html', CHEMIN_REINITIALISER, `${URL_VOLS_FICTIFS}/api/flight-search`, `${URL_VOLS_FICTIFS}/api/map-link`].includes(chemin)
         && !SERVIS_AU_TELEPHONE.some(motif => motif.test(chemin))) return envoyerTexte(res, 404, 'Fichier introuvable.');
 
     if (chemin === `${URL_VOLS_FICTIFS}/api/flight-search`) return repondreRechercheDeVol(req, res);
+    if (chemin === `${URL_VOLS_FICTIFS}/api/map-link`) return repondreLienCourt(req, res);
 
     if (req.method !== 'GET' && req.method !== 'HEAD') {
         res.setHeader('Allow', 'GET, HEAD');
