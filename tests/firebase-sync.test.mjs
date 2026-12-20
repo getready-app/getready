@@ -2759,6 +2759,16 @@ test('C1 — activité déplacée par deux personnes : jamais perdue, jamais en 
     }
 });
 
+test('C1 — archivage : deux membres rangent le même séjour en même temps, sans question', async () => {
+    const archive = key => trip => { trip.archivedBy = { ...trip.archivedBy, [key]: true }; };
+    assert.deepEqual((await merge(archive('a'), archive('b'))).archivedBy, { a: true, b: true });
+    const base = { ...structuredClone(TRIP), archivedBy: { a: true, b: true } };
+    const hooks = (await mergeHarness).__syncTestHooks;
+    const without = key => { const trip = structuredClone(base); delete trip.archivedBy[key]; return trip; };
+    assert.deepEqual(plain(hooks.mergeTripVersions(base, without('a'), structuredClone(base))).archivedBy, { b: true });
+    assert.deepEqual(plain(hooks.mergeTripVersions(base, structuredClone(base), without('a'))).archivedBy, { b: true });
+});
+
 test('C1 — plafonds du budget : gardés avec la dépense de l’autre ; changés par les deux, la personne choisit', async () => {
     const limits = total => trip => { trip.budgetLimits = { currency: 'EUR', total }; };
     const spend = trip => { trip.budget.push({ id: 7, nom: 'Train', amount: 20, payeurs: ['Léa'] }); };

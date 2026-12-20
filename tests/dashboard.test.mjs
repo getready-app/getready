@@ -307,6 +307,7 @@ test('les cartes Mes séjours indiquent le séjour principal et un état partiel
     const renderTrips = appSource.slice(start, end);
     vm.runInNewContext(`${renderTrips}\nrenderDashboardTrips({ trips: [{ ownerUid: 'owner', tripId: 'legacy', title: '<Voyage>', isOwner: true }], selected: { ownerUid: 'owner', tripId: 'legacy' }, complete: false });`, {
         DEMO_PREVIEW: false,
+        isListedTrip: () => true,
         document: { getElementById(id) { return values.get(id); }, querySelector() { return null; } },
         esc(value) { return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;'); }
     });
