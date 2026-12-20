@@ -5,6 +5,45 @@
 
 ---
 
+## 20/12/2026 (Voir sur la carte) — petite carte Google du planning remplacée par un bouton, à mettre en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Choisi par Mohamed** (« Oui, remplace-la »).
+- **Planning** : plus de carte Google. Un bouton « Voir sur la carte » ouvre la carte du séjour, cadrée sur l'étape. Toucher une activité l'y montre ; si elle n'a pas de position, la fenêtre « Placer sur la carte » s'ouvre.
+- **Renommé** : le lien Google Maps « Voir 2 lieux sur la carte » devient « Trajet du jour », pour ne pas le confondre avec le nouveau bouton.
+- **Défaut ancien trouvé et corrigé** : la carte Google du Carnet se chargeait dès l'ouverture du site, même sans ouvrir le Carnet. Le lieu choisi partait donc à Google. Elle ne se charge maintenant que dans le Carnet, rubrique « Infos ». Page de confidentialité précisée.
+- **Contrôlé** : nouveau parcours à 4 tailles (68 sur 68) ; itinéraire, carte, iPhone, largeurs, appli installée, « Aujourd'hui », pièces jointes (1 303 sur 1 303) ; base simulée 160 sur 160 dans les deux modes.
+- **Tests** : 4 anciens tests de la petite carte retirés, 1 ajouté ; le chargement de la carte du Carnet est vérifié dans un test existant.
+- **Pas en ligne. Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 786 sur 786. **Versions** : `app.js?v=196`, `app.css?v=196`, service worker `v256`.
+
+### PROCHAINE ÉTAPE
+
+Avec le « oui » de Mohamed : mettre en ligne (Pull Request, contrôle de la démo publique et de son séjour). Ensuite : déplacer une activité d'un jour à l'autre, temps de trajet.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Version 194 en ligne) — choix Planning / Carte corrigé en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **En ligne** : Pull Request n° 30 fusionnée après le « Oui, mets en ligne » de Mohamed. `main` = `159d108`, version `?v=194`, 5 fichiers servis comparés, tous identiques.
+- **Démo publique en ligne** : choix « Planning / Carte » visible, vraie carte avec 3 étapes, téléphone et ordinateur (10 sur 10).
+- **Vrai compte** de Mohamed, sans rien modifier : contenu identique (empreinte), carte ouverte, 3 étapes placées.
+- **Pas essayé en ligne** : l'ajout d'une première étape (il faudrait créer un séjour) ; vérifié avec les données fictives. **Pas vérifié** : un vrai téléphone, Android, une connexion lente.
+- **Tests** : `npm test` 789 sur 789. **Versions** : `app.js?v=194`, `app.css?v=194`, service worker `v254`.
+
+### PROCHAINE ÉTAPE
+
+Décision de Mohamed sur la petite carte Google du planning (conseil : la remplacer par un bouton « Voir sur la carte »). Ensuite : déplacer une activité d'un jour à l'autre, temps de trajet.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 193 en ligne) — carte du séjour mise en ligne, petite correction prête sur la branche
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

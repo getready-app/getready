@@ -116,7 +116,7 @@ function setup(appData = bretagne(), { answer = true, duringQuestion = null } = 
         saveToLocalStorage() { calls.saved += 1; },
         renderProgramme() { calls.renders += 1; },
         renderItineraryEditor() {}, renderDashboardSummary() {}, buildChecklistSelector() {}, updateCountdown() {}, renderDashboardMiniCalendar() {},
-        mapsOpenLink: () => '', buildItineraryMapQuery: () => '', buildMapEmbedUrl: () => '', buildDayDirectionsUrl: () => '', extractLatLng: () => null,
+        mapsOpenLink: () => '', buildDayDirectionsUrl: () => '', extractLatLng: () => null,
         closeModal(id) { calls.closed.push(id); },
         async askConfirm(options) {
             calls.questions.push(options);
@@ -128,7 +128,7 @@ function setup(appData = bretagne(), { answer = true, duringQuestion = null } = 
     };
     vm.createContext(context);
     vm.runInContext(`let selectedItineraryProgrammeId = null; let editingDay = null; let editingActivite = null; let calendarPendingStart = null;
-        const selectedItineraryDayByProgramme = {}; const selectedItineraryMapActivityByProgramme = {}; const selectedItineraryRouteModeByDay = {};
+        const selectedItineraryDayByProgramme = {}; const selectedItineraryRouteModeByDay = {};
         ${source}`, context);
     const run = code => vm.runInContext(code, context);
     const add = (id, value) => { const element = field(id, value); elements.set(id, element); return element; };

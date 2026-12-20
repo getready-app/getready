@@ -7,15 +7,15 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=194';
+} from './currency.js?v=196';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=194';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=194';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=194';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=194';
-import { createTripMap, formatPosition, mapView, searchPlaces, suggestedQuery, tripPlaces } from './carte.js?v=194';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=194';
-import './firebase-sync.js?v=194';
+import { askConfirm, showMessage } from './dialogs.js?v=196';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=196';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=196';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=196';
+import { createTripMap, formatPosition, mapView, searchPlaces, suggestedQuery, tripPlaces } from './carte.js?v=196';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=196';
+import './firebase-sync.js?v=196';
 
 /**
  * Cap Commun — client application module.
@@ -1540,7 +1540,6 @@ function replaceShownTrip(data) {
     }
     selectedItineraryProgrammeId = null;
     Object.keys(selectedItineraryDayByProgramme).forEach(key => delete selectedItineraryDayByProgramme[key]);
-    Object.keys(selectedItineraryMapActivityByProgramme).forEach(key => delete selectedItineraryMapActivityByProgramme[key]);
     Object.keys(selectedItineraryRouteModeByDay).forEach(key => delete selectedItineraryRouteModeByDay[key]);
     currentChecklistScope = 'voyage';
     currentChecklistFilter = 'all';
@@ -2582,6 +2581,7 @@ function switchTab(tabId, el) {
     if (tabId === 'budget') {
         updateBudgetUI();
     }
+    if (tabId === 'infos') refreshMapEmbed();
 }
 
 function getDashboardGreeting(now = new Date(), name = '') {
@@ -4029,7 +4029,6 @@ function openEditProgrammeModal(id) {
 
 let selectedItineraryProgrammeId = null;
 const selectedItineraryDayByProgramme = {};
-const selectedItineraryMapActivityByProgramme = {};
 const selectedItineraryRouteModeByDay = {};
 let itineraryInitialFocusSet = false;
 
@@ -4108,29 +4107,26 @@ function selectItineraryDestination(progId) {
 }
 
 function selectItineraryDay(progId, date) {
-    // Jour déjà affiché : rien à redessiner, la carte n'est pas rechargée (T73).
+    // Jour déjà affiché : rien à redessiner (T73).
     if (selectedItineraryProgrammeId === progId && selectedItineraryDayByProgramme[progId] === date && !editingDay) return;
     selectedItineraryProgrammeId = progId;
     selectedItineraryDayByProgramme[progId] = date;
     renderDestinationDayBar(progId);
 }
 
-function focusItineraryMap(progId, activityId) {
-    const programme = (appData.programme || []).find(item => String(item.id) === String(progId));
-    const activity = programme?.activites?.find(item => String(item.id) === String(activityId));
-    const map = document.getElementById(`itinerary-day-map-${safeId(progId)}`);
-    if (!programme || !activity || !map) return;
-
-    selectedItineraryMapActivityByProgramme[progId] = activity.id;
-    map.src = buildMapEmbedUrl(buildItineraryMapQuery(programme, [activity]));
-    map.title = `Carte : ${activity.texte || programme.ville || 'lieu sélectionné'}`;
-    const label = document.getElementById(`itinerary-day-map-label-${safeId(progId)}`);
-    if (label) label.textContent = activity.texte || programme.ville || 'Lieu sélectionné';
-    document.querySelectorAll('[data-itinerary-map-activity]').forEach(button => {
-        if (String(button.dataset.itineraryMapProgramme) !== String(progId)) return;
-        const selected = String(button.dataset.itineraryMapActivity) === String(activity.id);
-        button.setAttribute('aria-pressed', String(selected));
-    });
+// Du planning à la carte du séjour, cadrée sur l'étape. L'activité touchée y est choisie ; sans position, on propose de la placer.
+function showStageOnMap(progId, activityId = '') {
+    const key = activityId ? `activity:${activityId}` : `stage:${progId}`;
+    const place = tripMapPlaces().find(item => item.key === key);
+    if (!place) return;
+    tripMapStage = String(progId);
+    tripMapSelected = place.position ? key : '';
+    tripMapDrawn = ''; // la carte se recadre, même si on l'avait déplacée
+    setItineraryView('map');
+    const tab = document.getElementById('itinerary-view-map');
+    tab.focus({ preventScroll: true }); // le planning est caché : le focus suit
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (!place.position) openPlaceModal(key);
 }
 
 function changeItineraryRouteMode(progId, mode) {
@@ -4247,7 +4243,6 @@ function deleteManagedDestination(progId) {
         appData.programme = appData.programme.filter(item => item.id !== progId);
         if (selectedItineraryProgrammeId === progId) selectedItineraryProgrammeId = appData.programme[0]?.id || null;
         delete selectedItineraryDayByProgramme[progId];
-        delete selectedItineraryMapActivityByProgramme[progId];
         Object.keys(selectedItineraryRouteModeByDay).forEach(key => {
             if (key.startsWith(`${progId}|`)) delete selectedItineraryRouteModeByDay[key];
         });
@@ -4551,11 +4546,6 @@ function renderDestinationDayBar(progId) {
     let selectedDayActivities = [];
     if (selectedDate) {
         selectedDayActivities = (prog.activites || []).filter(activity => activity.date === selectedDate).sort((a, b) => timeSortKey(a.heure).localeCompare(timeSortKey(b.heure)));
-        const rememberedMapActivity = selectedItineraryMapActivityByProgramme[progId];
-        const initialMapActivity = selectedDayActivities.find(activity => String(activity.id) === String(rememberedMapActivity))
-            || selectedDayActivities.find(activity => extractLatLng(activity.lien))
-            || selectedDayActivities[0];
-        if (initialMapActivity) selectedItineraryMapActivityByProgramme[progId] = initialMapActivity.id;
         selectedDayActivities.forEach(activity => {
             if (editingActivite === activity.id) {
                 activitiesHtml += `
@@ -4573,11 +4563,10 @@ function renderDestinationDayBar(progId) {
                 return;
             }
             const activityMapUrl = mapsOpenLink(activity.lien);
-            const isMapFocus = String(selectedItineraryMapActivityByProgramme[progId]) === String(activity.id);
-            // Toucher l'activité la montre sur la carte ; une seule icône ouvre Google Maps.
+            // Toucher l'activité la montre sur la carte du séjour ; une seule icône ouvre Google Maps.
             activitiesHtml += `
                 <article class="itinerary-activity">
-                    <button type="button" class="itinerary-activity-main" ${actionAttrs('focusItineraryMap', [progId, activity.id])} data-itinerary-map-activity="${esc(activity.id)}" data-itinerary-map-programme="${esc(progId)}" aria-pressed="${isMapFocus}" title="Afficher sur la carte">
+                    <button type="button" class="itinerary-activity-main" ${actionAttrs('showStageOnMap', [progId, activity.id])} data-itinerary-map-activity="${esc(activity.id)}" title="Voir sur la carte">
                         <time class="itinerary-activity-time">${esc(activity.heure || '—')}</time>
                         <span class="itinerary-activity-dot" aria-hidden="true"></span>
                         <span class="itinerary-activity-tile" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span>
@@ -4618,17 +4607,11 @@ function renderDestinationDayBar(progId) {
     ` : `
         <div class="itinerary-plan-heading">
             <div><h3>${esc(itineraryFullDate(selectedDate))}</h3><p class="itinerary-plan-stay"><i class="fa-solid fa-bed" aria-hidden="true"></i>${esc(prog.hotel || 'Hébergement à choisir')}</p></div>
-            ${buildDayDirectionsUrl(selectedDayActivities, prog.ville, selectedRouteMode) ? `<div class="itinerary-route-controls"><label class="itinerary-route-mode-label" for="itinerary-route-mode-${safeId(progId)}"><span>Mode</span><select id="itinerary-route-mode-${safeId(progId)}" class="itinerary-route-mode" ${actionAttrs('changeItineraryRouteMode', [progId], { event: 'change', value: true })}><option value="walking" ${selectedRouteMode === 'walking' ? 'selected' : ''}>À pied</option><option value="driving" ${selectedRouteMode === 'driving' ? 'selected' : ''}>Voiture</option><option value="bicycling" ${selectedRouteMode === 'bicycling' ? 'selected' : ''}>Vélo</option><option value="transit" ${selectedRouteMode === 'transit' ? 'selected' : ''}>Transports</option></select></label><a id="itinerary-day-route-link-${safeId(progId)}" class="itinerary-day-map-link" href="${esc(buildDayDirectionsUrl(selectedDayActivities, prog.ville, selectedRouteMode))}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-route" aria-hidden="true"></i><span>Voir ${selectedDayActivities.length} lieu${selectedDayActivities.length > 1 ? 'x' : ''} sur la carte</span></a></div>` : ''}
+            ${buildDayDirectionsUrl(selectedDayActivities, prog.ville, selectedRouteMode) ? `<div class="itinerary-route-controls"><label class="itinerary-route-mode-label" for="itinerary-route-mode-${safeId(progId)}"><span>Mode</span><select id="itinerary-route-mode-${safeId(progId)}" class="itinerary-route-mode" ${actionAttrs('changeItineraryRouteMode', [progId], { event: 'change', value: true })}><option value="walking" ${selectedRouteMode === 'walking' ? 'selected' : ''}>À pied</option><option value="driving" ${selectedRouteMode === 'driving' ? 'selected' : ''}>Voiture</option><option value="bicycling" ${selectedRouteMode === 'bicycling' ? 'selected' : ''}>Vélo</option><option value="transit" ${selectedRouteMode === 'transit' ? 'selected' : ''}>Transports</option></select></label><a id="itinerary-day-route-link-${safeId(progId)}" class="itinerary-day-map-link" title="Ouvrir le trajet dans Google Maps" href="${esc(buildDayDirectionsUrl(selectedDayActivities, prog.ville, selectedRouteMode))}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-route" aria-hidden="true"></i><span>Trajet du jour</span></a></div>` : ''}
         </div>
         ${outsideNote}
     `) : '';
 
-    const focusActivity = selectedDayActivities.find(activity => String(activity.id) === String(selectedItineraryMapActivityByProgramme[progId]))
-        || selectedDayActivities.find(activity => extractLatLng(activity.lien))
-        || selectedDayActivities[0];
-    const itineraryMapLabel = focusActivity?.texte || prog.ville || 'cette étape';
-    // La carte montre l'activité annoncée dans son titre, pas la première du jour.
-    const itineraryMapQuery = buildItineraryMapQuery(prog, focusActivity ? [focusActivity] : []);
     container.innerHTML = `
         <section class="itinerary-day-picker-section" id="itinerary-day-choice">
             <div class="itinerary-section-title"><div><h3>Choisis ta journée</h3></div><span class="itinerary-day-total">${jours.length} jour${jours.length > 1 ? 's' : ''}${progMapsUrl ? ` · <a class="itinerary-stage-map-link" href="${progMapsUrl}" target="_blank" rel="noopener" aria-label="${esc(`Carte de l’étape ${prog.ville || ''} · Google Maps`)}">Carte de l’étape</a>` : ''}</span></div>
@@ -4636,10 +4619,7 @@ function renderDestinationDayBar(progId) {
         </section>
         <section class="itinerary-day-plan">
             ${dayTools}
-            <div class="itinerary-map-layout">
-                <div class="itinerary-activities">${activitiesHtml}${selectedDate ? `<button type="button" class="itinerary-add-activity" ${actionAttrs('addActivityForDay', [progId, selectedDate])}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter une activité ce jour</button>` : ''}</div>
-                ${itineraryMapQuery ? `<aside class="itinerary-day-map-preview" aria-label="Carte de l’étape"><div class="itinerary-day-map-heading"><span>REPÈRE SUR LA CARTE</span><strong id="itinerary-day-map-label-${safeId(prog.id)}">${esc(itineraryMapLabel)}</strong><small>${esc(prog.ville || '')}</small></div><iframe id="itinerary-day-map-${safeId(prog.id)}" src="${esc(buildMapEmbedUrl(itineraryMapQuery))}" title="Carte : ${esc(itineraryMapLabel)}" loading="lazy" referrerpolicy="no-referrer"></iframe></aside>` : ''}
-            </div>
+            <div class="itinerary-activities">${activitiesHtml}<div class="itinerary-day-actions">${selectedDate ? `<button type="button" class="itinerary-add-activity" ${actionAttrs('addActivityForDay', [progId, selectedDate])}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter une activité ce jour</button>` : ''}<button type="button" class="itinerary-add-activity" ${actionAttrs('showStageOnMap', [progId])}><i class="fa-solid fa-map" aria-hidden="true"></i> Voir sur la carte</button></div></div>
         </section>
     `;
     syncPickerControls(container);
@@ -5881,16 +5861,6 @@ function buildMapEmbedUrl(query) {
     return `https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`;
 }
 
-function buildItineraryMapQuery(programme, activities) {
-    const dayActivities = activities || [];
-    const focusActivity = dayActivities.find(activity => extractLatLng(activity.lien)) || dayActivities[0];
-    if (focusActivity) {
-        return extractLatLng(focusActivity.lien)
-            || [String(focusActivity.texte || '').trim(), String(programme?.ville || '').trim()].filter(Boolean).join(', ');
-    }
-    return extractLatLng(programme?.maps) || String(programme?.ville || '').trim();
-}
-
 function buildRouteEmbedUrl(origin, destination) {
     // dirflg=w force l'affichage à pied plutôt qu'en voiture par défaut
     return `https://www.google.com/maps?saddr=${encodeURIComponent(origin)}&daddr=${encodeURIComponent(destination)}&dirflg=w&output=embed`;
@@ -6005,20 +5975,23 @@ function refreshMapEmbed() {
     iframe.hidden = !mapOrigin && !mapDestination;
     if (link) link.hidden = iframe.hidden;
 
+    let src = '';
     if (mapOrigin && mapDestination) {
-        iframe.src = buildRouteEmbedUrl(mapOrigin, mapDestination);
+        src = buildRouteEmbedUrl(mapOrigin, mapDestination);
         if (link) link.href = buildDirectionsUrl(mapDestination, mapOrigin);
     } else if (mapDestination) {
-        iframe.src = buildMapEmbedUrl(mapDestination);
+        src = buildMapEmbedUrl(mapDestination);
         if (link) link.href = mapDestinationLink || buildDirectionsUrl(mapDestination);
     } else if (mapOrigin) {
-        iframe.src = buildMapEmbedUrl(mapOrigin);
+        src = buildMapEmbedUrl(mapOrigin);
         if (link) link.href = mapOriginLink || buildDirectionsUrl(mapOrigin);
     } else {
         // Aucun lieu choisi : ni carte vide, ni lien qui rouvrirait GetReady (T96).
         iframe.removeAttribute('src');
         link?.removeAttribute('href');
     }
+    // Google ne reçoit le lieu que si la carte se voit : Carnet ouvert, rubrique « Infos ».
+    if (src && iframe.getClientRects().length && iframe.getAttribute('src') !== src) iframe.src = src;
 }
 
 function updateMapFromHotelSelect() {
@@ -6935,6 +6908,7 @@ function switchNotebookTab(tab) {
     document.querySelectorAll('[data-notebook-choice]').forEach(button => {
         button.setAttribute('aria-pressed', String(button.dataset.notebookChoice === next));
     });
+    refreshMapEmbed();
 }
 
 function editTripFromSwitcher() {
@@ -7018,7 +6992,7 @@ const ACTIONS = {
     openEditProgrammeModal,
     selectItineraryDestination,
     selectItineraryDay,
-    focusItineraryMap,
+    showStageOnMap,
     changeItineraryRouteMode,
     selectManagedDestination,
     selectManagedDay,

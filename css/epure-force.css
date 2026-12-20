@@ -368,9 +368,9 @@ html[data-color-mode="dark"] .currency-note a { color: var(--ep-accent-text) !im
 /* Pied collant de la fenêtre « vol » : fond du thème (il restait blanc en mode sombre). */
 .modal-content .modal-buttons { border-color: var(--ep-line) !important; background-color: var(--ep-surface) !important; }
 
-/* Derniers restes de l'ancien bleu-vert : fond d'attente des cartes Google
+/* Derniers restes de l'ancien bleu-vert : fond d'attente de la carte Google
    et texte de la pastille de date des transports. */
-:is(.itinerary-day-map-preview, .notebook-map-frame) iframe { background-color: var(--ep-surface-2) !important; }
+.notebook-map-frame iframe { background-color: var(--ep-surface-2) !important; }
 #page-infos .notebook-travel .date-badge { color: var(--ep-ink) !important; }
 
 /* Compte et Partager le séjour : l'ancien CSS fixait des couleurs claires

@@ -1216,8 +1216,7 @@ body.reduce-motion * { transition: none; animation: none; }
 .itinerary-route-heading span,
 .itinerary-section-title > div > span,
 .itinerary-plan-heading > div > span,
-.itinerary-place-overline,
-.itinerary-day-map-heading > span {
+.itinerary-place-overline {
     display: block;
     color: var(--ep-ink-2);
     font-size: 13px;
@@ -1228,8 +1227,7 @@ body.reduce-motion * { transition: none; animation: none; }
 .itinerary-route-heading span::first-letter,
 .itinerary-section-title > div > span::first-letter,
 .itinerary-plan-heading > div > span::first-letter,
-.itinerary-place-overline::first-letter,
-.itinerary-day-map-heading > span::first-letter { text-transform: uppercase; }
+.itinerary-place-overline::first-letter { text-transform: uppercase; }
 .itinerary-route-heading h2,
 .itinerary-section-title h3,
 .itinerary-plan-heading h3 {
@@ -1409,8 +1407,7 @@ body.reduce-motion * { transition: none; animation: none; }
     background-color: var(--ep-fill);
     font: 500 14px var(--ep-font);
 }
-.itinerary-map-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: 16px; align-items: start; }
-.itinerary-map-layout:not(:has(.itinerary-day-map-preview)) { grid-template-columns: minmax(0, 1fr); }
+.itinerary-day-actions { display: flex; flex-wrap: wrap; gap: 0 8px; }
 .itinerary-activities { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; background: none; border: 0; }
 .itinerary-activity {
     display: flex;
@@ -1471,20 +1468,6 @@ body.reduce-motion * { transition: none; animation: none; }
 .itinerary-plan-empty strong { color: var(--ep-ink); }
 .itinerary-empty-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: #FFFFFF; background: var(--ep-tile-teal); }
 
-/* Aperçu de carte */
-.itinerary-day-map-preview {
-    margin: 0;
-    padding: 12px;
-    border: 0;
-    border-radius: var(--ep-radius);
-    background: var(--ep-surface-2);
-    box-shadow: none;
-}
-.itinerary-day-map-heading { display: flex; flex-direction: column; gap: 1px; margin-bottom: 10px; }
-.itinerary-day-map-heading strong { color: var(--ep-ink); font-size: 15px; font-weight: 600; }
-.itinerary-day-map-heading small { color: var(--ep-ink-2); font-size: 13px; }
-.itinerary-day-map-preview iframe { display: block; width: 100%; height: 260px; border: 0; border-radius: 12px; }
-
 /* Édition rapide (journée, activité) */
 .itinerary-activity-edit,
 .itinerary-day-edit {
@@ -1522,7 +1505,6 @@ body.reduce-motion * { transition: none; animation: none; }
 #programme-list .empty-state button { margin-top: 6px; border: 0; border-radius: 999px; padding: 10px 16px; color: var(--ep-accent-ink); background: var(--ep-accent); font-weight: 600; }
 
 @media (max-width: 860px) {
-    .itinerary-map-layout { grid-template-columns: minmax(0, 1fr); }
     .itinerary-plan-heading { flex-direction: column; align-items: flex-start; }
     .itinerary-city-slide { width: 210px; }
     .itinerary-day-plan { padding: 4px 12px 12px; }
@@ -3539,8 +3521,6 @@ body.reduce-motion * { transition: none; animation: none; }
     cursor: pointer;
 }
 .itinerary-activity-main:hover { background: var(--ep-surface-2); }
-.itinerary-activity-main[aria-pressed="true"] { background: var(--ep-accent-soft); }
-.itinerary-activity-main[aria-pressed="true"] .itinerary-activity-time { color: var(--ep-accent-ink); background: var(--ep-accent); }
 .itinerary-activity-text { flex: 1; min-width: 0; color: var(--ep-ink); font-size: 15px; line-height: 1.35; }
 .itinerary-activity .activity-link-btn { justify-content: center; width: 44px; height: 44px; padding: 0; color: var(--ep-ink-2); }
 .itinerary-stage-map-link { color: var(--ep-accent-text); font-weight: 600; text-decoration: none; }
@@ -4215,7 +4195,6 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
     border-radius: 14px;
 }
 #page-programme .itinerary-activity-time { min-width: 0; padding: 0; color: var(--ep-ink-2); background: none; font-size: 14px; font-weight: 600; text-align: left; }
-#page-programme .itinerary-activity-main[aria-pressed="true"] .itinerary-activity-time { color: var(--ep-accent-text); background: none; }
 #page-programme .itinerary-activity-dot {
     position: relative;
     z-index: 1;
@@ -4225,7 +4204,6 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
     border-radius: 50%;
     background: var(--ep-surface);
 }
-#page-programme .itinerary-activity-main[aria-pressed="true"] .itinerary-activity-dot { background: var(--ep-accent); box-shadow: 0 0 0 4px var(--ep-accent-soft); }
 #page-programme .itinerary-activity-tile {
     display: inline-grid;
     place-items: center;
@@ -4243,8 +4221,6 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
     #page-programme .itinerary-activity-main { grid-template-columns: 44px 14px minmax(0, 1fr); gap: 0 10px; }
     #page-programme .itinerary-activity-tile { display: none; }
 }
-#page-programme .itinerary-day-map-preview { border-radius: var(--ep-radius-lg); }
-#page-programme .itinerary-day-map-preview iframe { border-radius: 14px; }
 
 /* ==========================================================================
    36. Préparatifs — identité violette
@@ -5108,7 +5084,7 @@ body.has-no-trip[data-page="accueil"] #main-content.is-trip-waiting::after { dis
 :is(#itinerary-city-choice, .itinerary-day-plan, .prep-progress-card, .budget-breakdown, .card) { border-radius: var(--ep-radius); }
 :is(.itinerary-day-plan, .prep-progress-card, .budget-breakdown) { padding: 16px; }
 .page .dashboard-trip-card { padding: 16px; }
-:is(.itinerary-day-map-preview, .settings-rows, .flight-lookup-box, .flight-paste-details) { border-radius: var(--ep-radius-sm); }
+:is(.settings-rows, .flight-lookup-box, .flight-paste-details) { border-radius: var(--ep-radius-sm); }
 .flight-lookup-box { padding: 16px; }
 
 /* Champs : 44 px, 12 px d'arrondi, texte de 16 px (sur iPhone, un texte plus petit fait zoomer la page) */
@@ -5151,7 +5127,7 @@ body.has-no-trip[data-page="accueil"] #main-content.is-trip-waiting::after { dis
 @media (min-width: 861px) { #page-accueil .dashboard-stats .dashboard-stat .stat-copy strong { font-size: 20px; } #page-budget .budget-stat-value { font-size: 22px; } }
 .picker-pair .picker-companion > span { font-weight: 600; }
 #page-programme :is(#itinerary-city-choice, .itinerary-day-plan) { border-radius: var(--ep-radius); }
-#page-programme .itinerary-day-map-preview, #page-settings .settings-rows, #modal-vol :is(.flight-lookup-box, .flight-paste-details) { border-radius: var(--ep-radius-sm); }
+#page-settings .settings-rows, #modal-vol :is(.flight-lookup-box, .flight-paste-details) { border-radius: var(--ep-radius-sm); }
 #page-checklist .prep-progress-card, #page-budget .budget-breakdown { padding: 16px; border-radius: var(--ep-radius); }
 #page-accueil :is(.dashboard-trip-card, .today-card) { padding: 16px; }
 #page-accueil .hero-primary-cta, #page-settings .trip-backup-button { min-height: 44px; font-size: 15px; }
