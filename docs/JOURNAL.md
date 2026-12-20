@@ -5,6 +5,25 @@
 
 ---
 
+## 20/12/2026 (Version 235 en ligne) — « Après le voyage » mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Accord** : « Oui, mets en ligne » (20/12). Pull Request n° 43, `main` = `19e7416`.
+- **Avant** : base simulée 162 sur 162 dans les deux modes, démo essayée sur l'ordinateur.
+- **En ligne** : 14 fichiers identiques à Git ; démo publique contrôlée (bilan, idées, documents, « Mes séjours », plafonds, création, heure de fin, carnet, carte). La carte a dépassé son délai une fois, puis 14 sur 14 relancée seule ; son code n'a pas changé.
+- **À FAIRE : séjour de Mohamed pas regardé.** L'extension Claude de Chrome n'était plus reliée (4 essais, aucun navigateur connecté). Dernière empreinte connue, en version 231 : `628b372cd5d2`. Dans les essais fictifs, ouvrir le bilan n'enregistre rien.
+- **Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 856 sur 856. **Versions** : `app.js?v=235`, `app.css?v=235`, service worker `v295`.
+
+### PROCHAINE ÉTAPE
+
+Dès que Chrome est relié : ouvrir le vrai séjour sans rien modifier, comparer l'empreinte (`628b372cd5d2`), vérifier la carte « Ton voyage est terminé » et le bilan. Puis proposer la suite : « Infos pratiques par destination » ou « Modèles de séjour ».
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Après le voyage) — bilan et souvenirs, construits avec des données fictives, à valider par Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
