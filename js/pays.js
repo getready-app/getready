@@ -43,9 +43,9 @@ export const COUNTRIES = {
         tip: ['Pas dans les habitudes, mais apprécié au restaurant ou avec un guide privé.', 'Office du tourisme du Vietnam', 'https://vietnam.travel/things-to-do/currency-and-payments-vietnam/'] }
 };
 
-const plain = text => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+export const plain = text => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, ' ').trim();
 const namesOf = country => [plain(country.name), ...country.cities.split(', ').filter(Boolean)];
-const ELSEWHERE = /\bporto (?:vecchio|cristo|cervo)\b/; // Corse, Baléares, Sardaigne : pas le Portugal
+export const ELSEWHERE = /\bporto (?:vecchio|cristo|cervo)\b/; // Corse, Baléares, Sardaigne : pas le Portugal
 
 // Pays reconnus dans les étapes, dans l'ordre du voyage. Jamais la France : à choisir soi-même.
 export function countriesOf(cities) {

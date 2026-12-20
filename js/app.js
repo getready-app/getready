@@ -8,27 +8,28 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=245';
+} from './currency.js?v=249';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=245';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=245';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=245';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=245';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=245';
-import { dayAlerts } from './alertes.js?v=245';
-import { tripBookHtml } from './carnet-pdf.js?v=245';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=245';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=245';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=245';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=245';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=245';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=245';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=245';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=245';
-import { readProfile, writeProfile } from './profil.js?v=245';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=245';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=245';
-import './firebase-sync.js?v=245';
+import { askConfirm, showMessage } from './dialogs.js?v=249';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=249';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=249';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=249';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=249';
+import { dayAlerts } from './alertes.js?v=249';
+import { tripBookHtml } from './carnet-pdf.js?v=249';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=249';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=249';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=249';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=249';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=249';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=249';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=249';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=249';
+import { readProfile, writeProfile } from './profil.js?v=249';
+import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=249';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=249';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=249';
+import './firebase-sync.js?v=249';
 
 /**
  * Cap Commun — client application module.
@@ -366,11 +367,11 @@ function collectScheduleItems() {
     const items = [];
     (appData.vols || []).forEach(v => {
         const d = resolveTripDate(v.date);
-        if (d) items.push({ date: d, time: v.depTime || '', sortKey: timeSortKey(v.depTime), icon: 'fa-plane', label: `${v.depCity || ''} → ${v.arrCity || ''}`, sub: `Vol ${v.num1 || ''}`, id: v.id, piece: 'vols', place: v.depAirportName || v.depCity || '', reference: v.pnr || '', ticketLink: v.ticketLink || '' });
+        if (d) items.push({ date: d, time: v.depTime || '', sortKey: timeSortKey(v.depTime), icon: 'fa-plane', label: `${v.depCity || ''} → ${v.arrCity || ''}`, sub: [`Vol ${v.num1 || ''}`.trim(), arrivalText(flightTimes(v), v.arrTime)].filter(Boolean).join(' · '), id: v.id, piece: 'vols', place: v.depAirportName || v.depCity || '', reference: v.pnr || '', ticketLink: v.ticketLink || '' });
     });
     (appData.transports || []).forEach(t => {
         const d = resolveTripDate(t.date);
-        if (d) items.push({ date: d, time: t.depTime || '', sortKey: timeSortKey(t.depTime), icon: 'fa-train', label: `${t.depStation || ''} → ${t.arrStation || ''}`, sub: t.train || t.type || '', id: t.id, piece: 'transports', place: t.depStation || '' });
+        if (d) items.push({ date: d, time: t.depTime || '', sortKey: timeSortKey(t.depTime), icon: 'fa-train', label: `${t.depStation || ''} → ${t.arrStation || ''}`, sub: [t.train || t.type || '', arrivalText(transportTimes(t), t.arrTime)].filter(Boolean).join(' · '), id: t.id, piece: 'transports', place: t.depStation || '' });
     });
     (appData.programme || []).forEach(prog => {
         (prog.activites || []).forEach(act => {
@@ -1276,6 +1277,9 @@ function calendarDurationBetween(startTime, endTime) {
     return `PT${hours ? `${hours}H` : ''}${remainder ? `${remainder}M` : ''}`;
 }
 
+// Durée réelle quand les deux fuseaux sont connus : Paris 10:00 – Londres 10:30 dure 1 h 30, pas 30 min.
+const calendarMinutes = minutes => (minutes ? `PT${Math.floor(minutes / 60) ? `${Math.floor(minutes / 60)}H` : ''}${minutes % 60 ? `${minutes % 60}M` : ''}` : '');
+
 function buildItineraryCalendar(events, tripTitle, generatedAt = new Date()) {
     const stamp = generatedAt.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
     const lines = [
@@ -1331,6 +1335,7 @@ function exportItineraryCalendar() {
             uid: `flight-${flight.id ?? index}@getready.local`,
             date: dateValue,
             time: timeToPickerValue(flight.depTime),
+            duration: calendarMinutes(flightTimes(flight)?.minutes),
             title: `${flight.type || 'Vol'}${route ? ` · ${route}` : ''}`,
             location: [flight.depCity, flight.dep].filter(Boolean).join(' · '),
             description: details.join('\n')
@@ -1342,7 +1347,7 @@ function exportItineraryCalendar() {
         const dateValue = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
         const time = timeToPickerValue(transport.depTime);
         const arrivalTime = timeToPickerValue(transport.arrTime);
-        const duration = calendarDurationBetween(time, arrivalTime);
+        const duration = calendarMinutes(transportTimes(transport)?.minutes) || calendarDurationBetween(time, arrivalTime);
         const details = [];
         if (transport.arrStation) details.push(`Arrivée : ${transport.arrStation}${arrivalTime ? ` à ${arrivalTime}` : ''}`);
         if (transport.notes) details.push(transport.notes);
@@ -3690,7 +3695,41 @@ function terminalLabel(value) {
     return name ? `Terminal ${name}` : '';
 }
 
+// --- FUSEAUX DES VOLS ET TRAJETS (js/fuseaux.js) ---
+// Les heures saisies sont celles du billet : l'heure locale de chaque lieu. null : lieu pas reconnu, rien n'est affiché.
+function flightTimes(vol) {
+    const day = dateToPickerValue(resolveTripDate(vol.date));
+    const stops = vol.layoverCode ? [{ zone: placeZone({ code: vol.layoverCode, city: vol.layoverCode }), arrive: timeToPickerValue(vol.layoverArrTime), depart: timeToPickerValue(vol.layoverDepTime) }] : [];
+    return travelTimes({ day, from: placeZone({ code: vol.dep, city: vol.depCity }), to: placeZone({ code: vol.arr, city: vol.arrCity }), depart: timeToPickerValue(vol.depTime), arrive: timeToPickerValue(vol.arrTime), stops });
+}
+
+function transportTimes(transport) {
+    const day = dateToPickerValue(resolveTripDate(transport.date));
+    return travelTimes({ day, from: placeZone({ city: transport.depStation }), to: placeZone({ city: transport.arrStation }), depart: timeToPickerValue(transport.depTime), arrive: timeToPickerValue(transport.arrTime) });
+}
+
+// Carte fermée : seulement s'il y a un décalage ou un autre jour d'arrivée.
+function travelNoteHtml(times) {
+    const text = !times ? '' : times.hasShift ? `Heures locales · ${times.offset} à l’arrivée${times.when && `, ${times.when.replaceAll(' ', '\u00a0')}`}` : times.when && `Arrivée ${times.when}`;
+    return text ? `<div class="travel-zone-note"><i class="fa-regular fa-clock" aria-hidden="true"></i> ${esc(text)}</div>` : '';
+}
+
+function travelTimePillsHtml(times) {
+    const pill = (label, value) => `<div class="flight-meta-pill"><span>${label}</span><span>${esc(value)}</span></div>`;
+    return !times ? '' : `${times.hasShift ? pill('Décalage à l’arrivée', times.offset) : ''}${times.minutes ? pill('Durée du trajet', durationLabel(times.minutes)) : ''}`;
+}
+
+// « 09:30 », puis « heure locale » et « le lendemain » dessous, quand elles ne sont pas dans le même fuseau.
+const travelClockHtml = (clock, times, when = '') => `<span class="travel-clock">${esc(clock || '')}${clock ? [times?.hasShift && 'heure locale', when].filter(Boolean).map(text => `<small>${esc(text)}</small>`).join('') : ''}</span>`;
+
+// Pour l'accueil et le carnet PDF : « arrivée 09:30 le lendemain, heure locale ».
+function arrivalText(times, clock) {
+    if (!times || !clock || !(times.hasShift || times.when)) return '';
+    return `arrivée ${clock}${times.when ? ` ${times.when}` : ''}${times.hasShift ? ', heure locale' : ''}`;
+}
+
 function buildVolDetailHtml(vol, index) {
+    const times = flightTimes(vol);
     const pnrHtml = vol.pnr ? `<div class="flight-meta-pill"><span>Réservation (PNR)</span><span>${esc(vol.pnr)}</span></div>` : '';
     const seatsHtml = vol.seats ? `<div class="flight-meta-pill"><span>Sièges</span><span>${esc(vol.seats)}</span></div>` : '';
     const ticketUrl = safeUrl(vol.ticketLink);
@@ -3718,7 +3757,7 @@ function buildVolDetailHtml(vol, index) {
             <div class="segment-dot"></div>
             <div class="segment-head">
                 <span>${esc(vol.depCity)} (${esc(vol.dep)})</span>
-                <span style="color: var(--ep-accent-text);">${esc(vol.depTime || '')}</span>
+                ${travelClockHtml(vol.depTime, times)}
             </div>
             <div class="segment-info">
                 ${esc([departureInfo, vol.num1 && `Vol ${vol.num1}`].filter(Boolean).join(' · '))}
@@ -3746,7 +3785,7 @@ function buildVolDetailHtml(vol, index) {
             <div class="segment-dot"></div>
             <div class="segment-head">
                 <span>${esc(vol.arrCity)} (${esc(vol.arr)})</span>
-                <span style="color: var(--ep-accent-text);">${esc(vol.arrTime || '')}</span>
+                ${travelClockHtml(vol.arrTime, times, times?.when)}
             </div>
             <div class="segment-info">
                 ${esc([arrivalInfo, vol.num2 && `Vol ${vol.num2}`].filter(Boolean).join(' · '))}
@@ -3762,6 +3801,7 @@ function buildVolDetailHtml(vol, index) {
         : `<div class="flight-meta-pill"><span>Appareils</span><span>Non renseigné</span></div>`;
 
     html += `
+        ${travelTimePillsHtml(times)}
         ${aircraftHtml}
         ${vol.aircraftRegistration ? `<div class="flight-meta-pill"><span>Immatriculation</span><span>${esc(vol.aircraftRegistration)}</span></div>` : ''}
         ${flightStatusHtml}
@@ -4321,6 +4361,7 @@ function renderVols() {
                         <div class="airport-city">${esc(vol.arrCity)}</div>
                     </div>
                 </div>
+                ${travelNoteHtml(flightTimes(vol))}
                 <div class="travel-card-details" id="vol-details-${index}" style="display: ${isExpanded ? 'block' : 'none'}; margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed var(--ep-line-strong);">
                     ${isExpanded ? buildVolDetailHtml(vol, index) : ''}
                 </div>
@@ -4363,6 +4404,7 @@ function toggleTransportExpand(index) {
 }
 
 function buildTransportDetailHtml(t, index) {
+    const times = transportTimes(t);
     const depVoieHtml = t.depPlatform ? `<div class="flight-meta-pill"><span>Voie de départ</span><span>${esc(t.depPlatform)}</span></div>` : '';
     const arrVoieHtml = t.arrPlatform ? `<div class="flight-meta-pill"><span>Voie d'arrivée</span><span>${esc(t.arrPlatform)}</span></div>` : '';
     const seatHtml = t.seat ? `<div class="flight-meta-pill"><span>Siège / Voiture</span><span>${esc(t.seat)}</span></div>` : '';
@@ -4373,16 +4415,17 @@ function buildTransportDetailHtml(t, index) {
             <div class="segment-dot"></div>
             <div class="segment-head">
                 <span>${esc(t.depStation)}</span>
-                <span style="color: var(--ep-accent-text);">${esc(t.depTime || '')}</span>
+                ${travelClockHtml(t.depTime, times)}
             </div>
         </div>
         <div class="flight-detail-segment">
             <div class="segment-dot"></div>
             <div class="segment-head">
                 <span>${esc(t.arrStation)}</span>
-                <span style="color: var(--ep-accent-text);">${esc(t.arrTime || '')}</span>
+                ${travelClockHtml(t.arrTime, times, times?.when)}
             </div>
         </div>
+        ${travelTimePillsHtml(times)}
         ${depVoieHtml}
         ${arrVoieHtml}
         ${seatHtml}
@@ -4436,6 +4479,7 @@ function renderTransports() {
                         <div class="airport-city">${esc(t.arrTime || '')}</div>
                     </div>
                 </div>
+                ${travelNoteHtml(transportTimes(t))}
                 <div class="travel-card-details" id="transport-details-${index}" style="display: ${isExpanded ? 'block' : 'none'}; margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed var(--ep-line-strong);">
                     ${isExpanded ? buildTransportDetailHtml(t, index) : ''}
                 </div>
@@ -4892,6 +4936,7 @@ function createTripBook() {
     }, {
         esc, safeUrl, toDate: value => resolveTripDate(value), sameDay: isSameDay, fullDate: itineraryFullDate, clock: timeToPickerValue, sortKey: timeSortKey, days: sortedItineraryDays,
         step: (before, after) => walkEstimate(positionOf(before), positionOf(after))?.label || '',
+        arrival: item => { const times = 'depStation' in item ? transportTimes(item) : flightTimes(item); return !times ? '' : [times.when, times.hasShift && `heure locale, ${times.offset}`].filter(Boolean).join(', '); },
         category: value => checklistCategoryLabel(checklistCategoryGroup(value)),
         total: expenses => {
             const currency = appData.budgetCurrency || 'EUR';

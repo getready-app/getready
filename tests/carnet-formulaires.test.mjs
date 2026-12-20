@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
+import * as fuseaux from '../js/fuseaux.js';
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const [app, html, css] = await Promise.all(['js/app.js', 'index.html', 'css/epure.css'].map(read));
+const travelHelpers = app.slice(app.indexOf('// --- FUSEAUX DES VOLS'), app.indexOf('function buildVolDetailHtml('));
 function body(name) {
     const start = app.indexOf(`function ${name}(`);
     assert.ok(start >= 0, name);
@@ -28,7 +30,7 @@ test('terminal : jamais « Terminal Terminal 2E », même pour un ancien vol (T9
 });
 
 test('vol incomplet : pas de séparateur seul, pas de « Vol » sans numéro (T94)', () => {
-    const detail = vm.runInNewContext(`${body('terminalLabel')}${body('buildVolDetailHtml')}buildVolDetailHtml`, { piecesHtml: () => '', pieceMarkHtml: () => '', esc: value => String(value ?? ''), safeUrl: () => '', FLIGHT_STATUS_LABELS: {}, actionAttrs: () => '' });
+    const detail = vm.runInNewContext(`${body('terminalLabel')}${travelHelpers}${body('buildVolDetailHtml')}buildVolDetailHtml`, { ...fuseaux, resolveTripDate: () => null, dateToPickerValue: () => '', timeToPickerValue: value => value || '', piecesHtml: () => '', pieceMarkHtml: () => '', esc: value => String(value ?? ''), safeUrl: () => '', FLIGHT_STATUS_LABELS: {}, actionAttrs: () => '' });
     const text = detail({ dep: 'CDG', depCity: 'Paris', arr: 'YUL', arrCity: 'Montréal', arrAirportName: 'Montréal-Trudeau', layoverCode: 'KEF' }, 0).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
     assert.doesNotMatch(text, /•|· Vol(?! [A-Z])|\(\)/);
     assert.match(text, /Montréal-Trudeau/);

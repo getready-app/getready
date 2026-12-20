@@ -4930,8 +4930,9 @@ body[data-page="sejours"] #main-content.is-trip-waiting::after { display: none; 
 .flight-meta-pill span:last-child { color: var(--ep-ink); text-align: right; overflow-wrap: anywhere; }
 .aircraft-chip i { color: var(--ep-accent-text); }
 .layover-card { color: var(--ep-warning-ink); background: var(--ep-warning-soft); }
-.flight-detail-segment::before { background: repeating-linear-gradient(to bottom, var(--ep-accent-text), var(--ep-accent-text) 4px, transparent 4px, transparent 8px); }
-.segment-dot { border-color: var(--ep-surface); background: var(--ep-accent-text); box-shadow: 0 0 0 2px var(--ep-accent-text); }
+.flight-detail-segment::before { left: 7px; background: repeating-linear-gradient(to bottom, var(--ep-accent-text), var(--ep-accent-text) 4px, transparent 4px, transparent 8px); }
+/* 2 px de marge : l'anneau (box-shadow) dépassait du détail et Safari le coupait. */
+.segment-dot { left: 2px; border-color: var(--ep-surface); background: var(--ep-accent-text); box-shadow: 0 0 0 2px var(--ep-accent-text); }
 /* Messages d'état (T17) : couleur et icône, pour distinguer une erreur d'une réussite sans compter sur la couleur seule.
    Compte, Copie de secours, Partager et écran de connexion. */
 #page-settings :is(.cloud-sync-status, .trip-backup-feedback):is([data-state="error"], [data-state="success"], [data-state="pending"]) { font-weight: 600; }
@@ -5662,3 +5663,11 @@ input::-webkit-date-and-time-value { margin: 0; text-align: left; }
 #page-settings .profile-fields :is(input, select):focus-visible { border-color: var(--ep-accent); outline: none; box-shadow: var(--ep-ring); }
 #profile-panel .place-privacy { margin-top: 12px; }
 #profile-status:empty { display: none; }
+
+/* ==========================================================================
+   Fuseaux horaires des vols et trajets (js/fuseaux.js)
+   ========================================================================== */
+.travel-zone-note { margin-top: 12px; color: var(--ep-ink-2); font-size: 13px; font-weight: 600; line-height: 1.4; text-align: center; overflow-wrap: anywhere; }
+.travel-zone-note i { margin-right: 2px; color: var(--ep-accent-text); }
+.travel-clock { flex: none; max-width: 50%; color: var(--ep-accent-text); text-align: right; }
+.travel-clock small { display: block; color: var(--ep-ink-2); font-size: 13px; font-weight: 500; line-height: 1.35; }
