@@ -239,6 +239,9 @@ describe(`scénarios de la contre-relecture (${VARIANT})`, { concurrency: true }
         await seedTripB(user);
         const phone = await newDevice('téléphone', user, INITIAL, Date.now());
         await signInAndSync(phone);
+        // Depuis le 20/12/2026, B est gardé sur l'appareil dès la connexion (hors ligne complet). Le cas visé ici reste
+        // possible pour un séjour jamais gardé (appareil plein, séjour ajouté entre-temps) : on retire sa copie.
+        for (const key of [...phone.storage.keys()]) if (key.includes('trip-b') && /getready_local_trip_(data|synced)_/.test(key)) phone.storage.delete(key);
         const mark = phone.mark();
 
         await phone.app.changeActiveTrip(user.uid, 'trip-b');
@@ -259,6 +262,26 @@ describe(`scénarios de la contre-relecture (${VARIANT})`, { concurrency: true }
         const server = await readServerDoc(testEnv, 'userTrips', user.uid);
         assert.deepEqual(server.data.programme, INITIAL.programme, 'PERTE : le programme du séjour A a été remplacé par des données neutres, sans aucun choix');
         assert.deepEqual(server.data, INITIAL, 'le séjour A est intact sur le serveur');
+    });
+    // F4 bis (20/12/2026) : B gardé sur l'appareil dès la connexion. Il s'affiche tout de suite, sans écran neutre ;
+    // la saisie va à B, et A reste intact sur le serveur.
+    test('F4 bis — séjour B gardé sur l’appareil : il s’affiche aussitôt, la saisie va à B, A n’est jamais touché', async t => {
+        const user = account('contre-f4-bis');
+        await seedOwnTrip(testEnv, user, INITIAL);
+        await seedTripB(user);
+        const phone = await newDevice('téléphone', user, INITIAL, Date.now());
+        await signInAndSync(phone);
+        await waitUntil('copie de B gardée', () => [...phone.storage.keys()].some(key => key.includes('trip-b') && key.startsWith('getready_local_trip_data_')), { devices: [phone] });
+        const mark = phone.mark();
+        await phone.app.changeActiveTrip(user.uid, 'trip-b');
+        assert.equal(phone.window.appData.tripTitle, TRIP_B.tripTitle, 'B affiché aussitôt, depuis sa copie');
+        editInPlace(phone, data => data.checklist.push({ id: 11, categorie: 'PAPIERS & RÉSERVATIONS', texte: 'Acheter une carte SIM', checked: false }));
+        await waitForQuiet([phone], { quietMs: 1200 });
+        report(t, [phone], [mark]);
+        assert.deepEqual(await readServerDoc(testEnv, 'userTrips', user.uid).then(doc => doc.data), INITIAL, 'A intact sur le serveur');
+        const tripB = await readServerDoc(testEnv, 'userTrips', user.uid, 'trips', 'trip-b');
+        assert.ok(tripB.data.checklist.some(item => item.texte === 'Acheter une carte SIM'), 'la saisie est arrivée dans B');
+        assert.equal(tripB.data.tripTitle, TRIP_B.tripTitle);
     });
     // F1 bis : même mécanisme, déclenché par une déconnexion puis reconnexion du même compte (sans changer de séjour).
     test('F1 bis — conflit affiché, sauvegarde « à l’identique » de l’ordinateur, déconnexion puis reconnexion : pas d’écrasement sans choix', async t => {
