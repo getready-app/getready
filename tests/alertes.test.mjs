@@ -21,6 +21,23 @@ test('pas le temps d’y aller à pied : signalé seulement si c’est sûr', ()
     assert.equal(jour(['09:30', VIEUX_PORT], ['10:00']).between[1], null, 'lieu inconnu : rien à dire');
 });
 
+test('heure de fin : vrai chevauchement, même avec une activité plus ancienne', () => {
+    const avec = (...items) => dayAlerts(items.map(([clock, end, name, position = null]) => ({ clock, end, name, position })));
+    assert.deepEqual(avec(['10:00', '12:00', 'Musée'], ['11:30', '', 'Café']).between[1], { text: 'commence avant la fin de «\u00a0Musée\u00a0»', isAlert: true });
+    const longue = avec(['09:00', '13:00', 'Visite guidée'], ['10:00', '10:30', 'Pause'], ['12:00', '', 'Parc']);
+    assert.deepEqual(longue.between.slice(1).map(item => item.text), ['commence avant la fin de «\u00a0Visite guidée\u00a0»', 'commence avant la fin de «\u00a0Visite guidée\u00a0»']);
+    assert.equal(avec(['10:00', '12:00', 'Musée'], ['12:00', '', 'Café']).hasAlert, false, 'l’une finit quand l’autre commence');
+    assert.equal(avec(['10:00', '12:00', 'Musée'], ['23:00', '01:00', 'Concert']).hasAlert, false, 'fin après minuit');
+    assert.equal(avec(['22:00', '01:00', 'Concert'], ['23:30', '', 'Taxi']).hasAlert, true);
+});
+
+test('heure de fin : le temps de trajet se compte depuis la fin', () => {
+    const avec = end => dayAlerts([{ clock: '09:30', end, position: VIEUX_PORT }, { clock: '11:30', position: BELVEDERE }]).between[1];
+    assert.deepEqual(avec(''), { text: 'environ 50 min à pied', isAlert: false });
+    assert.deepEqual(avec('11:00'), { text: 'environ 50 min à pied, mais seulement 30 min entre les deux', isAlert: true });
+    assert.deepEqual(avec('11:30'), { text: 'environ 50 min à pied, mais aucun temps entre les deux', isAlert: true });
+});
+
 test('trop loin à pied : signalé seulement si même en voiture c’est trop court', () => {
     assert.equal(jour(['09:30', VIEUX_PORT], ['10:30', AEROPORT]).hasAlert, false);
     assert.deepEqual(jour(['09:30', VIEUX_PORT], ['09:40', AEROPORT]).between[1], { text: 'environ 20 km, loin à pied, mais seulement 10 min entre les deux', isAlert: true });

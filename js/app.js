@@ -7,18 +7,18 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=209';
+} from './currency.js?v=212';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=209';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=209';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=209';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=209';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=209';
-import { dayAlerts } from './alertes.js?v=209';
-import { tripBookHtml } from './carnet-pdf.js?v=209';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=209';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=209';
-import './firebase-sync.js?v=209';
+import { askConfirm, showMessage } from './dialogs.js?v=212';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=212';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=212';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=212';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=212';
+import { dayAlerts } from './alertes.js?v=212';
+import { tripBookHtml } from './carnet-pdf.js?v=212';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=212';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=212';
+import './firebase-sync.js?v=212';
 
 /**
  * Cap Commun — client application module.
@@ -306,9 +306,29 @@ function itineraryFieldError(input, kind, missingMessage, storedValue = null) {
 }
 
 // Formulaires d'activité (Gérer l'itinéraire et page) : l'heure et le nom sont obligatoires.
-function reportActivityErrors(timeInput, nameInput, storedTime = null) {
+// Heure de fin, facultative : après le début, ou dans la nuit pour une soirée (22:00 – 01:00).
+function activityEndError(start, end) {
+    if (!String(end || '').trim()) return '';
+    const [from, to] = [timeToPickerValue(start), timeToPickerValue(end)];
+    if (!to) return ITINERARY_TIME_ERROR;
+    return !from || to > from || (from >= '18:00' && to <= '06:00') ? '' : 'L’heure de fin doit être après l’heure de début.';
+}
+
+// « 09:30 – 11:00 », ou seulement le début.
+function activityTimeLabel(activity) {
+    return [activity.heure, activity.heureFin].filter(Boolean).join(' – ');
+}
+
+function setActivityEnd(activity, end) {
+    if (end) activity.heureFin = end;
+    else delete activity.heureFin;
+}
+
+function reportActivityErrors(timeInput, nameInput, storedTime = null, endInput = null) {
+    const timeError = itineraryFieldError(timeInput, 'time', 'Indique l’heure, par exemple 14:30.', storedTime);
     return reportFieldErrors([
-        [timeInput, itineraryFieldError(timeInput, 'time', 'Indique l’heure, par exemple 14:30.', storedTime)],
+        [timeInput, timeError],
+        ...(endInput ? [[endInput, timeError ? '' : activityEndError(timeInput.value, endInput.value)]] : []),
         [nameInput, nameInput?.value.trim() ? '' : 'Indique le nom de l’activité.']
     ]);
 }
@@ -345,7 +365,7 @@ function collectScheduleItems() {
     (appData.programme || []).forEach(prog => {
         (prog.activites || []).forEach(act => {
             const d = resolveTripDate(act.date);
-            if (d) items.push({ date: d, time: act.heure || '', sortKey: timeSortKey(act.heure), icon: 'fa-location-dot', label: act.texte || '', sub: prog.ville || '', type: 'activity', programmeId: prog.id, activityDate: act.date, id: act.id, mapsLink: act.position || act.lien || '' });
+            if (d) items.push({ date: d, time: act.heure || '', sortKey: timeSortKey(act.heure), icon: 'fa-location-dot', label: act.texte || '', sub: prog.ville || '', type: 'activity', end: act.heureFin || '', programmeId: prog.id, activityDate: act.date, id: act.id, mapsLink: act.position || act.lien || '' });
         });
     });
     (appData.billets || []).forEach(billet => {
@@ -457,7 +477,7 @@ function renderTodayMode(items, now) {
         if (section) { section.hidden = true; section.innerHTML = todayModeHtml = ''; }
         return false;
     }
-    const plan = dayPlan(items.filter(item => isSameDay(item.date, now)).map(item => ({ ...item, clock: timeToPickerValue(item.time) })), now);
+    const plan = dayPlan(items.filter(item => isSameDay(item.date, now)).map(item => ({ ...item, clock: timeToPickerValue(item.time), clockEnd: timeToPickerValue(item.end) })), now);
     if (plan.next) {
         const { mapsLink, place, notes } = plan.next;
         const target = extractLatLng(mapsLink) || placeInMapsLink(mapsLink) || place;
@@ -473,7 +493,7 @@ function renderTodayMode(items, now) {
         fetchAndShowWeather();
     }
     const when = section.querySelector('[data-today-when]');
-    const text = plan.next ? whenText(plan.next.clock, now) : '';
+    const text = plan.next ? whenText(plan.next.clock, now, plan.next.clockEnd) : '';
     if (when && when.textContent !== text) when.textContent = text;
     return true;
 }
@@ -1283,7 +1303,7 @@ function exportItineraryCalendar() {
                 uid: `activity-${activity.id ?? `${destinationIndex}-${activityIndex}`}@getready.local`,
                 date: dateValue,
                 time: timeToPickerValue(activity.heure),
-                duration: 'PT1H',
+                duration: calendarDurationBetween(timeToPickerValue(activity.heure), timeToPickerValue(activity.heureFin)) || 'PT1H',
                 title: activity.texte || destination.ville || 'Activité du séjour',
                 location: destination.ville || '',
                 description: activity.lien ? `Lien utile : ${activity.lien}` : ''
@@ -4189,7 +4209,7 @@ function openMoveActivity(progId, activityId) {
     const activity = stage?.activites?.find(item => String(item.id) === String(activityId));
     if (!activity) return;
     movingActivity = { stageId: stage.id, activityId: activity.id };
-    document.getElementById('move-activity-name').textContent = [activity.texte, activity.heure].filter(Boolean).join(' · ');
+    document.getElementById('move-activity-name').textContent = [activity.texte, activityTimeLabel(activity)].filter(Boolean).join(' · ');
     const stages = appData.programme.filter(item => item.jours?.length);
     const isOnlyDay = stages.length === 1 && stages[0].jours.length === 1;
     document.getElementById('move-activity-hint').textContent = isOnlyDay ? 'Ce séjour n’a qu’une journée. Ajoute d’abord une journée à ton étape.' : 'Choisis la nouvelle journée. L’heure ne change pas.';
@@ -4328,13 +4348,13 @@ function renderItineraryEditor() {
         </div>
     `).join('') : `<p class="itinerary-editor-note">Aucune journée prévue pour cette étape. Ajoute une date ci-dessous.</p>`;
     const activitiesHtml = activities.length ? activities.map(item => `
-        <article class="itinerary-editor-activity"><div><time>${esc(item.heure || '—')}</time><strong>${esc(item.texte)}</strong>${item.lien ? `<small><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Lieu renseigné</small>` : ''}</div><div class="itinerary-editor-row-actions"><button type="button" ${actionAttrs('editManagedActivity', [selectedProgramme.id, item.id])} aria-label="Modifier ${esc(item.texte)}" title="Modifier"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button><button type="button" ${actionAttrs('deleteManagedActivity', [selectedProgramme.id, selectedDate, item.id])} aria-label="Supprimer ${esc(item.texte)}" title="Supprimer"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></div></article>
+        <article class="itinerary-editor-activity"><div><time>${esc(activityTimeLabel(item) || '—')}</time><strong>${esc(item.texte)}</strong>${item.lien ? `<small><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Lieu renseigné</small>` : ''}</div><div class="itinerary-editor-row-actions"><button type="button" ${actionAttrs('editManagedActivity', [selectedProgramme.id, item.id])} aria-label="Modifier ${esc(item.texte)}" title="Modifier"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button><button type="button" ${actionAttrs('deleteManagedActivity', [selectedProgramme.id, selectedDate, item.id])} aria-label="Supprimer ${esc(item.texte)}" title="Supprimer"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></div></article>
     `).join('') : `<p class="itinerary-editor-note">${selectedDate ? 'Aucune activité ce jour-là pour l’instant.' : 'Choisis d’abord une journée ci-dessus.'}</p>`;
     const activitySuffix = `${selectedProgramme.id}_${safeId(selectedDate || 'new')}`;
     content.innerHTML = `
         <section class="itinerary-editor-section"><div class="itinerary-editor-section-heading"><h4>Étapes du voyage</h4><button type="button" class="itinerary-editor-add" ${actionAttrs('openAddProgrammeFromEditor')}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter une étape</button></div><div class="itinerary-editor-destination-list">${destinationsHtml}</div></section>
         <section class="itinerary-editor-section"><div class="itinerary-editor-section-heading"><h4>Journées à ${esc(selectedProgramme.ville)}</h4></div><div class="itinerary-editor-day-list">${daysHtml}</div><div class="itinerary-editor-add-row">${datePickerPairHtml(`managed-new-day-${selectedProgramme.id}`, '', 'Ajouter une date')}<button type="button" ${actionAttrs('addManagedDay', [selectedProgramme.id])}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter</button></div></section>
-        <section class="itinerary-editor-section"><div class="itinerary-editor-section-heading"><h4>${selectedDate ? `Activités du ${esc(selectedDate)}` : 'Activités'}</h4></div><div class="itinerary-editor-activity-list">${activitiesHtml}</div>${selectedDate ? `<div class="field-required-note">Heure et nom obligatoires</div><div class="itinerary-editor-add-activity">${timePickerPairHtml(`managed-activity-time-${activitySuffix}`, '', 'Heure', true)}<input type="text" id="managed-activity-name-${activitySuffix}" placeholder="Nom de l’activité" aria-label="Nom de l’activité" aria-required="true"><input type="text" id="managed-activity-link-${activitySuffix}" placeholder="Lien Maps (facultatif)" aria-label="Lien Maps facultatif"><button type="button" ${actionAttrs('addManagedActivity', [selectedProgramme.id, selectedDate])}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter l’activité</button></div>` : ''}</section>
+        <section class="itinerary-editor-section"><div class="itinerary-editor-section-heading"><h4>${selectedDate ? `Activités du ${esc(selectedDate)}` : 'Activités'}</h4></div><div class="itinerary-editor-activity-list">${activitiesHtml}</div>${selectedDate ? `<div class="field-required-note">Heure et nom obligatoires</div><div class="itinerary-editor-add-activity">${timePickerPairHtml(`managed-activity-time-${activitySuffix}`, '', 'Heure', true, 'Heure de début', 'Début')}${timePickerPairHtml(`managed-activity-end-${activitySuffix}`, '', 'Facultatif', false, 'Heure de fin, facultative', 'Fin')}<input type="text" id="managed-activity-name-${activitySuffix}" placeholder="Nom de l’activité" aria-label="Nom de l’activité" aria-required="true"><input type="text" id="managed-activity-link-${activitySuffix}" placeholder="Lien Maps (facultatif)" aria-label="Lien Maps facultatif"><button type="button" ${actionAttrs('addManagedActivity', [selectedProgramme.id, selectedDate])}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter l’activité</button></div>` : ''}</section>
     `;
     syncPickerControls(content);
 }
@@ -4409,14 +4429,17 @@ function addManagedActivity(progId, date) {
     const suffix = `${progId}_${safeId(date)}`;
     const timeInput = document.getElementById(`managed-activity-time-${suffix}`);
     const nameInput = document.getElementById(`managed-activity-name-${suffix}`);
-    if (reportActivityErrors(timeInput, nameInput)) return;
+    const endInput = document.getElementById(`managed-activity-end-${suffix}`);
+    if (reportActivityErrors(timeInput, nameInput, null, endInput)) return;
     const heure = timeInput?.value.trim();
     const texte = nameInput?.value.trim();
     const lien = document.getElementById(`managed-activity-link-${suffix}`)?.value.trim() || '';
     const destination = (appData.programme || []).find(item => item.id === progId);
     if (!destination || !heure || !texte) return;
     if (!destination.activites) destination.activites = [];
-    destination.activites.push({ id: newItemId(), date, heure, texte, lien });
+    const activity = { id: newItemId(), date, heure, texte, lien };
+    setActivityEnd(activity, endInput?.value.trim());
+    destination.activites.push(activity);
     selectedItineraryProgrammeId = progId;
     selectedItineraryDayByProgramme[progId] = date;
     saveToLocalStorage();
@@ -4592,7 +4615,8 @@ function saveEditActivite(progId, activiteId) {
     const act = (prog?.activites || []).find(a => a.id === activiteId);
     const timeInput = document.getElementById('edit-act-heure-' + activiteId);
     const nameInput = document.getElementById('edit-act-texte-' + activiteId);
-    if (reportActivityErrors(timeInput, nameInput, act?.heure)) return;
+    const endInput = document.getElementById('edit-act-fin-' + activiteId);
+    if (reportActivityErrors(timeInput, nameInput, act?.heure, endInput)) return;
     const heure = timeInput.value.trim();
     const texte = nameInput.value.trim();
     const lien = document.getElementById('edit-act-lien-' + activiteId).value.trim();
@@ -4600,6 +4624,7 @@ function saveEditActivite(progId, activiteId) {
     if (!prog || !act) return;
     if (act.lien !== lien) delete act.position; // autre lien, autre lieu
     act.heure = heure;
+    if (endInput) setActivityEnd(act, endInput.value.trim());
     act.texte = texte;
     act.lien = lien;
     saveToLocalStorage();
@@ -4645,7 +4670,7 @@ function renderDestinationDayBar(progId) {
     const selectedSuffix = selectedDate ? `${progId}_${safeId(selectedDate)}` : '';
     const progMapsUrl = mapsOpenLink(prog.maps);
     const activitiesOf = date => (prog.activites || []).filter(activity => activity.date === date).sort((a, b) => timeSortKey(a.heure).localeCompare(timeSortKey(b.heure)));
-    const checksOf = activities => dayAlerts(activities.map(activity => ({ clock: timeToPickerValue(activity.heure), position: parsePosition(activity.position || extractLatLng(activity.lien)) })));
+    const checksOf = activities => dayAlerts(activities.map(activity => ({ clock: timeToPickerValue(activity.heure), end: timeToPickerValue(activity.heureFin), name: activity.texte, position: parsePosition(activity.position || extractLatLng(activity.lien)) })));
     let dayChecks = checksOf([]);
 
     const daysHtml = jours.length ? jours.map((date, index) => {
@@ -4680,7 +4705,8 @@ function renderDestinationDayBar(progId) {
                 activitiesHtml += `
                     <div class="itinerary-activity-edit">
                         <div class="field-required-note">Heure et nom obligatoires</div>
-                        ${timePickerPairHtml(`edit-act-heure-${activity.id}`, activity.heure, 'Heure', true)}
+                        ${timePickerPairHtml(`edit-act-heure-${activity.id}`, activity.heure, 'Heure', true, 'Heure de début', 'Début')}
+                        ${timePickerPairHtml(`edit-act-fin-${activity.id}`, activity.heureFin || '', 'Facultatif', false, 'Heure de fin, facultative', 'Fin')}
                         <input type="text" id="edit-act-texte-${activity.id}" value="${esc(activity.texte)}" placeholder="Nom de l’activité" aria-label="Nom de l’activité" aria-required="true">
                         <input type="text" id="edit-act-lien-${activity.id}" value="${esc(activity.lien || '')}" placeholder="Lien Maps ou coordonnées" aria-label="Lien Maps ou coordonnées, facultatif">
                         <div class="itinerary-edit-actions">
@@ -4697,7 +4723,7 @@ function renderDestinationDayBar(progId) {
             activitiesHtml += `${step ? `<div class="itinerary-walk${step.isAlert ? ' is-alert' : ''}"><i class="fa-solid ${step.isAlert ? 'fa-triangle-exclamation' : 'fa-person-walking'}" aria-hidden="true"></i>${esc(step.text)}</div>` : ''}
                 <article class="itinerary-activity">
                     <button type="button" class="itinerary-activity-main" ${actionAttrs('showStageOnMap', [progId, activity.id])} data-itinerary-map-activity="${esc(activity.id)}" title="Voir sur la carte">
-                        <time class="itinerary-activity-time">${esc(activity.heure || '—')}</time>
+                        <time class="itinerary-activity-time">${esc(activity.heure || '—')}${activity.heureFin ? `<small> – ${esc(activity.heureFin)}</small>` : ''}</time>
                         <span class="itinerary-activity-dot" aria-hidden="true"></span>
                         <span class="itinerary-activity-tile" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span>
                         <span class="itinerary-activity-text">${esc(activity.texte)}</span>
@@ -6892,10 +6918,10 @@ function datePickerPairHtml(id, value = '', placeholder = 'Ex. : 16 avr.') {
     </div>`;
 }
 
-function timePickerPairHtml(id, value = '', placeholder = '09:15', required = false) {
+function timePickerPairHtml(id, value = '', placeholder = '09:15', required = false, label = 'Saisir une heure', caption = '') {
     const pickerId = `${id}-picker`;
-    return `<div class="picker-pair time-picker-pair compact">
-        <input type="text" id="${esc(id)}" value="${esc(value)}" placeholder="${esc(placeholder)}" aria-label="Saisir une heure"${required ? ' aria-required="true"' : ''} data-action="syncTimeText" data-action-event="input" data-action-target data-time-picker="${esc(pickerId)}">
+    return `<div class="picker-pair time-picker-pair compact"${caption ? ` data-caption="${esc(caption)}"` : ''}>
+        <input type="text" id="${esc(id)}" value="${esc(value)}" placeholder="${esc(placeholder)}" aria-label="${esc(label)}"${required ? ' aria-required="true"' : ''} data-action="syncTimeText" data-action-event="input" data-action-target data-time-picker="${esc(pickerId)}">
         <label class="picker-companion"><span>Choisir</span><input type="time" id="${esc(pickerId)}" data-action="syncTimePicker" data-action-event="change" data-action-target data-time-text="${esc(id)}" aria-label="Choisir une heure"></label>
     </div>`;
 }
