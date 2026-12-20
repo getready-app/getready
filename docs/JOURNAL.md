@@ -5,6 +5,25 @@
 
 ---
 
+## 20/12/2026 (Version 238 en ligne) — quatre corrections d'affichage mises en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Accord** : « Oui, mets en ligne » (20/12). Pull Request n° 44, `main` = `ca9dbed`.
+- **Avant** : base simulée 162 sur 162 dans les deux modes, démo essayée sur l'ordinateur à trois largeurs.
+- **En ligne** : 8 fichiers identiques à Git ; démo publique contrôlée (9 parcours).
+- **Séjour de Mohamed** : regardé sans rien modifier dans son Chrome. Empreinte identique (`628b372cd5d2`), carte du bilan espacée, bouton « Ajouter » correct.
+- **Pas vérifié** : Safari pour ces corrections, un vrai téléphone, Android.
+- **Tests** : `npm test` 857 sur 857. **Versions** : `app.js?v=238`, `app.css?v=238`, service worker `v298`.
+
+### PROCHAINE ÉTAPE
+
+« Infos pratiques par destination » (urgences, prises, monnaie, pourboires, décalage), avec sources datées, si Mohamed est d'accord.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Séjour de Mohamed regardé, quatre défauts corrigés) — contrôle de la version 235 dans le vrai compte, corrections sur la branche
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
