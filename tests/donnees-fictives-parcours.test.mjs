@@ -596,7 +596,9 @@ test('constat (cache du faux SDK) : hors connexion, un séjour déjà lu à la c
     lea.fenetre.getreadyFictif.horsLigne(true);
     await lea.app.changerSejour('fictif-lea', 'fictif-montreal');
     await attendreQue('Montréal affiché', () => lea.fenetre.appData.tripTitle === 'Hiver à Montréal (fictif)', lea);
-    assert.equal(lea.messages.at(-1), 'Séjour chargé. Tout est à jour.');
+    // Depuis le 20/12/2026, la copie de Montréal est gardée sur l'appareil dès la connexion (hors ligne complet) :
+    // elle s'affiche d'abord (« Vérification du séjour en ligne… »), puis le cache du faux confirme.
+    await attendreQue('à jour', () => /^Séjour (chargé\. Tout est à jour|à jour)\.$/.test(lea.messages.at(-1)), lea);
     assert.equal(lea.messages.includes(MESSAGES.horsLigne), false);
 });
 
@@ -809,6 +811,96 @@ test('E2 — ouverture hors connexion : le dernier séjour ouvert reste affiché
     await attendreQue('ajout enregistré', () => onglet.base().documents['userTrips/fictif-lea/trips/fictif-montreal'].data.tripGroup === 'Ajout sans réseau', onglet);
     await attendreQue('liste complète', () => onglet.sejoursPublies().trips.length === 4 && onglet.sejoursPublies().complete, onglet);
     await attendreQue('synchronisé', () => onglet.app.etat().syncReady, onglet);
+});
+
+// --- Hors ligne complet (20/12/2026) : tous les séjours gardés sur l'appareil, et on passe de l'un à l'autre sans réseau ---
+
+const COPIE = (proprietaire, sejour) => `getready_local_trip_data_fictif-lea_${proprietaire}${sejour === 'legacy' ? '' : `_${sejour}`}`;
+const AUTRES = [['fictif-lea', 'fictif-montreal'], ['fictif-lea', 'fictif-idees'], ['fictif-yanis', 'fictif-marseille']];
+const enLigne = (onglet, chemin) => onglet.base().documents[chemin].data;
+
+async function leaAvecCopies(navigateur) {
+    const lea = await connecterLea(navigateur);
+    await attendreQue('les autres séjours gardés sur l’appareil', () => AUTRES.every(([proprietaire, sejour]) => lea.localStorage.getItem(COPIE(proprietaire, sejour))), lea);
+    return lea;
+}
+
+test('hors ligne complet — dès la connexion, les séjours non ouverts sont gardés sur l’appareil, identiques et marqués « à jour »', async () => {
+    const lea = await leaAvecCopies(creerNavigateur());
+    for (const [proprietaire, sejour] of AUTRES) {
+        const copie = JSON.parse(lea.localStorage.getItem(COPIE(proprietaire, sejour)));
+        assert.deepEqual(copie, enLigne(lea, `userTrips/${proprietaire}/trips/${sejour}`), sejour);
+        assert.ok(lea.localStorage.getItem(COPIE(proprietaire, sejour).replace('_local_trip_data_', '_local_trip_synced_')), `${sejour} marqué à jour`);
+    }
+    assert.deepEqual(lea.vraiesErreurs, []);
+});
+
+test('hors ligne complet — une copie de l’appareil différente, jamais confirmée en ligne, n’est pas remplacée', async () => {
+    const navigateur = creerNavigateur();
+    const avant = await ouvrirOnglet(navigateur);
+    await avant.attendreMessage(MESSAGES.deconnecte);
+    const ancienne = { tripTitle: 'Montréal, version gardée ici (fictif)', budgetPeople: ['Léa'] };
+    avant.localStorage.setItem(COPIE('fictif-lea', 'fictif-montreal'), JSON.stringify(ancienne));
+    const lea = await connecterLea(navigateur);
+    await attendreQue('les autres copies', () => lea.localStorage.getItem(COPIE('fictif-yanis', 'fictif-marseille')), lea);
+    assert.deepEqual(JSON.parse(lea.localStorage.getItem(COPIE('fictif-lea', 'fictif-montreal'))), ancienne, 'la question sera posée à l’ouverture');
+});
+
+test('hors ligne complet — serveur injoignable : tous les séjours gardés sont proposés ; deux séjours modifiés partent au retour du réseau', async () => {
+    const navigateur = creerNavigateur();
+    await leaAvecCopies(navigateur);
+    const onglet = await ouvrirOnglet(navigateur, { reglages: { latence: 0, horsLigne: true } });
+    await onglet.attendreMessage(MESSAGES.horsLigne);
+    await attendreQue('4 séjours proposés', () => onglet.sejoursPublies()?.trips.length === 4, onglet);
+    await onglet.app.changerSejour('fictif-yanis', 'fictif-marseille');
+    await attendreQue('Marseille ouvert', () => onglet.fenetre.appData.tripTitle === 'Anniversaire à Marseille (fictif)', onglet);
+    onglet.modifier({ tripGroup: 'Marseille sans réseau' });
+    await onglet.app.changerSejour('fictif-lea', 'fictif-montreal');
+    await attendreQue('Montréal ouvert', () => onglet.fenetre.appData.tripTitle === 'Hiver à Montréal (fictif)', onglet);
+    onglet.modifier({ tripGroup: 'Montréal sans réseau' });
+    assert.equal(enLigne(onglet, 'userTrips/fictif-lea/trips/fictif-montreal').tripGroup === 'Montréal sans réseau', false, 'rien n’est parti');
+    onglet.fenetre.getreadyFictif.horsLigne(false);
+    onglet.fenetre.dispatchEvent({ type: 'online' });
+    await attendreQue('Montréal enregistré', () => enLigne(onglet, 'userTrips/fictif-lea/trips/fictif-montreal').tripGroup === 'Montréal sans réseau', onglet, 8000);
+    await attendreQue('Marseille enregistré', () => enLigne(onglet, 'userTrips/fictif-yanis/trips/fictif-marseille').tripGroup === 'Marseille sans réseau', onglet, 8000);
+    assert.equal(onglet.messages.some(message => /Deux versions|Choisis/.test(message)), false, 'aucune question');
+});
+
+test('hors ligne complet — Firebase ne se charge pas : on passe d’un séjour gardé à l’autre ; un séjour absent est refusé clairement', async () => {
+    const navigateur = creerNavigateur();
+    const lea = await leaAvecCopies(navigateur);
+    for (const cle of [COPIE('fictif-lea', 'fictif-idees'), COPIE('fictif-lea', 'fictif-idees').replace('_local_trip_data_', '_local_trip_synced_')]) lea.localStorage.removeItem(cle);
+    const panne = { active: true };
+    const onglet = await ouvrirOnglet(navigateur, { panne });
+    await onglet.attendreMessage(SANS_SERVICE);
+    assert.deepEqual(onglet.sejoursPublies().trips.map(sejour => sejour.title).sort(), ['Anniversaire à Marseille (fictif)', 'Hiver à Montréal (fictif)', 'Road trip en Bretagne (fictif)']);
+    await onglet.app.changerSejour('fictif-yanis', 'fictif-marseille');
+    assert.equal(onglet.fenetre.appData.tripTitle, 'Anniversaire à Marseille (fictif)');
+    onglet.modifier({ tripGroup: 'Marseille sans Firebase' });
+    await onglet.attendreMessage('Hors connexion : tes modifications partiront au retour du réseau.');
+    await onglet.app.changerSejour('fictif-lea', 'fictif-montreal');
+    assert.equal(onglet.fenetre.appData.tripTitle, 'Hiver à Montréal (fictif)');
+    onglet.modifier({ tripGroup: 'Montréal sans Firebase' });
+    await onglet.app.changerSejour('fictif-lea', 'fictif-idees');
+    assert.equal(onglet.fenetres.at(-1).title, 'Pas disponible sans réseau');
+    assert.equal(onglet.fenetre.appData.tripTitle, 'Hiver à Montréal (fictif)', 'le séjour affiché ne change pas');
+    // Rouvert sans réseau : le dernier séjour choisi revient.
+    const encore = await ouvrirOnglet(navigateur, { panne });
+    await encore.attendreMessage('Hors connexion : tes modifications partiront au retour du réseau.'); // une modification attend
+    assert.equal(encore.fenetre.appData.tripTitle, 'Hiver à Montréal (fictif)');
+    assert.equal(encore.fenetre.appData.tripGroup, 'Montréal sans Firebase');
+    panne.active = false;
+    encore.fenetre.dispatchEvent({ type: 'online' });
+    await attendreQue('Montréal enregistré', () => enLigne(encore, 'userTrips/fictif-lea/trips/fictif-montreal').tripGroup === 'Montréal sans Firebase', encore, 8000);
+    await attendreQue('Marseille enregistré', () => enLigne(encore, 'userTrips/fictif-yanis/trips/fictif-marseille').tripGroup === 'Marseille sans Firebase', encore, 8000);
+    assert.equal(encore.messages.some(message => /Deux versions|Choisis/.test(message)), false, 'aucune question');
+});
+
+test('hors ligne complet — déconnexion avec « Effacer aussi mes séjours » : les copies gardées partent aussi', async () => {
+    const lea = await leaAvecCopies(creerNavigateur());
+    lea.fenetre.getReadyDialogs.askConfirm = async options => { lea.fenetres.push(options); return { checked: true }; };
+    await lea.app.seDeconnecterDepuisReglages();
+    await attendreQue('copies effacées', () => !AUTRES.some(([proprietaire, sejour]) => lea.localStorage.getItem(COPIE(proprietaire, sejour))), lea);
 });
 
 test('Jules : le séjour partagé dont le document n’existe plus est signalé', async () => {

@@ -180,7 +180,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Heure de fin facultative d'une activité, pour signaler les vrais chevauchements (20/12, en ligne)
 - [x] Fuseaux horaires visibles : heures locales, décalage, jour d'arrivée et durée réelle des vols et trajets (20/12, en ligne)
 - [x] Mode « Aujourd'hui » (en ligne le 20/12) : prochain rendez-vous, trajet, billet à présenter, météo, adresse à montrer au taxi, boutons Itinéraire et Appeler, dépense en un geste
-- [ ] Hors ligne complet : IndexedDB (cache local de Firestore et/ou Dexie, choix documenté), file de synchronisation, gestion des conflits, indicateur
+- [x] Hors ligne complet : tous les séjours gardés sur l'appareil et accessibles sans réseau, modifications envoyées au retour, conflits et indicateur existants ; choix documenté dans `docs/decisions/0003-hors-ligne.md` (20/12, sur la branche, pas en ligne)
 - [x] Budget : plafonds et alertes, pour le séjour et par catégorie (20/12, en ligne)
 - [x] Bilan des dépenses en CSV : montants convertis, totaux, catégories, soldes, qui doit quoi (20/12, en ligne)
 - [x] Bilan du budget en PDF : bouton direct et rubrique Budget du carnet (20/12, en ligne)

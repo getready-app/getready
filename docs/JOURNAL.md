@@ -5,6 +5,28 @@
 
 ---
 
+## 20/12/2026 (Hors ligne complet) — Sans réseau : tous les séjours gardés sur l'appareil, on passe de l'un à l'autre, et tout part au retour
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Hors ligne complet », puis « Oui, fais les deux » (20/12). Pas en ligne.
+- **Constat d'abord** (essai réseau coupé, vrai service worker) : modification gardée, appli rouverte en avion, envoi au retour du réseau, conflits : tout existait. Manquaient : passer à un autre séjour sans réseau, et les séjours jamais ouverts sur l'appareil.
+- **1. Tous les séjours gardés** : la liste des séjours lit déjà chacun en ligne ; sa version est gardée sur l'appareil une fois le séjour affiché confirmé. Aucune lecture Firebase en plus. Jamais par-dessus le séjour affiché, une modification en attente, ou une copie jamais confirmée (la question « quelle version garder ? » reste). Place limitée (2 millions de caractères).
+- **2. Changer de séjour sans réseau**, dans les deux cas : Firebase injoignable (liste complétée par les séjours gardés) ou pas chargé du tout (mode « appareil seul »). Séjour absent : « Pas disponible sans réseau ». Les modifications faites dans plusieurs séjours partent toutes au retour du réseau.
+- **Choix documenté** : `docs/decisions/0003-hors-ligne.md` (système actuel gardé, pas d'IndexedDB ni de Dexie, pas de changement de la configuration Firebase).
+- **Tests mis à jour** : un test du banc d'essai (le message de vérification change, car la copie existe) et F4 de l'émulateur (copie retirée pour garder le cas « jamais gardé ») ; nouvelle variante F4 bis.
+- **Essais** : 5 nouveaux tests sur le vrai code de synchronisation (banc d'essai), émulateur Firestore 163 sur 163 dans les deux modes (dont F4 bis), parcours Chrome réseau vraiment coupé avec le vrai service worker (26 contrôles : 4 séjours proposés, Montréal et Marseille modifiés en avion, tout arrivé au retour, aucune question), les 25 autres parcours, Safari sur l'iPhone simulé avec Firebase en panne.
+- **Pas vérifié** : un vrai téléphone en mode avion, Android.
+- **Tests** : `npm test` 895 sur 895. **Versions** : `app.js?v=254`, `app.css?v=254`, service worker `v314`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut mettre en ligne le hors ligne complet.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 253 en ligne) — « Rappels sur l'accueil » mis en ligne avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
