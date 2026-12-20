@@ -178,7 +178,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Temps de trajet estimés entre deux lieux : à pied, calculés sur l'appareil (20/12, en ligne)
 - [x] Alertes du planning : même heure, trajet trop court, journée chargée (20/12, en ligne)
 - [x] Heure de fin facultative d'une activité, pour signaler les vrais chevauchements (20/12, en ligne)
-- [ ] Fuseaux horaires visibles
+- [x] Fuseaux horaires visibles : heures locales, décalage, jour d'arrivée et durée réelle des vols et trajets (20/12, sur la branche, pas en ligne)
 - [x] Mode « Aujourd'hui » (en ligne le 20/12) : prochain rendez-vous, trajet, billet à présenter, météo, adresse à montrer au taxi, boutons Itinéraire et Appeler, dépense en un geste
 - [ ] Hors ligne complet : IndexedDB (cache local de Firestore et/ou Dexie, choix documenté), file de synchronisation, gestion des conflits, indicateur
 - [x] Budget : plafonds et alertes, pour le séjour et par catégorie (20/12, en ligne)

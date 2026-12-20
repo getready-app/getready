@@ -11,9 +11,9 @@ function money(amount, currency) {
 }
 
 // show : { travel, bookings, infos, checklist, budget, memories }. isPrivate : sans références, places, notes, souvenirs ni infos utiles.
-// helpers (js/app.js) : esc, safeUrl, toDate, sameDay, fullDate, clock, sortKey, days(étape), step(avant, après), category, total.
+// helpers (js/app.js) : esc, safeUrl, toDate, sameDay, fullDate, clock, sortKey, days(étape), step(avant, après), arrival(vol ou trajet), category, total.
 export function tripBookHtml(trip, { show, isPrivate = false, isExample = false, today = new Date() }, helpers) {
-    const { esc, safeUrl, toDate, sameDay, fullDate, clock, sortKey, days, step, category, total } = helpers;
+    const { esc, safeUrl, toDate, sameDay, fullDate, clock, sortKey, days, step, arrival = () => '', category, total } = helpers;
     const secret = value => (isPrivate ? '' : value);
     const time = value => clock(value) || String(value || '').trim();
     // Le titre reste avec son premier bloc : Safari ignore « break-after: avoid », le titre finissait seul en bas de page.
@@ -21,6 +21,7 @@ export function tripBookHtml(trip, { show, isPrivate = false, isExample = false,
     const section = (title, blocks) => (blocks.length ? `<section class="book-section">${keep(`<h2>${esc(title)}</h2>`, blocks[0])}${blocks.slice(1).join('')}</section>` : '');
     const card = (title, ...lines) => `<div class="book-card"><h3>${esc(title)}</h3>${lines.filter(Boolean).map(line => `<p>${esc(line)}</p>`).join('')}</div>`;
     const byDate = (a, b) => ((toDate(a.date)?.getTime() ?? Infinity) - (toDate(b.date)?.getTime() ?? Infinity) || 0) || sortKey(a.time).localeCompare(sortKey(b.time));
+    const arrivalClock = item => `${time(item.arrTime)}${arrival(item) ? ` (${arrival(item)})` : ''}`;
     const dateLabel = value => (toDate(value) ? fullDate(value) : String(value || '').trim());
 
     const flights = show.travel ? trip.vols || [] : [];
@@ -78,11 +79,11 @@ export function tripBookHtml(trip, { show, isPrivate = false, isExample = false,
         join(dateLabel(item.date), item.compagnie, item.num1),
         join(item.depTime && `Départ ${time(item.depTime)}`, item.depAirportName, known(item.depTerminal) && `terminal ${item.depTerminal}`, known(item.depGate) && `porte ${item.depGate}`),
         item.layoverCode && join(`Escale ${item.layoverCode}`, item.layoverDuration, item.num2),
-        join(item.arrTime && `Arrivée ${time(item.arrTime)}`, item.arrAirportName, known(item.arrTerminal) && `terminal ${item.arrTerminal}`),
+        join(item.arrTime && `Arrivée ${arrivalClock(item)}`, item.arrAirportName, known(item.arrTerminal) && `terminal ${item.arrTerminal}`),
         secret(join(known(item.pnr) && `Référence ${item.pnr}`, known(item.seats) && `Places ${item.seats}`)));
     const transportCard = item => card(join(item.type, `${item.depStation || ''} → ${item.arrStation || ''}`),
         join(dateLabel(item.date), secret(item.train)),
-        join(item.depTime && `Départ ${time(item.depTime)}`, known(item.depPlatform) && `quai ${item.depPlatform}`, item.arrTime && `arrivée ${time(item.arrTime)}`, known(item.arrPlatform) && `quai ${item.arrPlatform}`),
+        join(item.depTime && `Départ ${time(item.depTime)}`, known(item.depPlatform) && `quai ${item.depPlatform}`, item.arrTime && `arrivée ${arrivalClock(item)}`, known(item.arrPlatform) && `quai ${item.arrPlatform}`),
         secret(known(item.seat) && `Place ${item.seat}`), secret(item.notes));
     const travel = [...flights.map(item => ({ date: item.date, time: item.depTime, html: flightCard(item) })), ...transports.map(item => ({ date: item.date, time: item.depTime, html: transportCard(item) }))]
         .sort(byDate).map(item => item.html);

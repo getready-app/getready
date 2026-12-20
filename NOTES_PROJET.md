@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Version 245 en ligne).
+> Dernière mise à jour : 20/12/2026 (Fuseaux horaires visibles).
 
 ---
 
@@ -176,6 +176,7 @@
 - **Copies du vrai voyage effacées** (20/12) : plus aucune copie de travail sur le Mac ; reste l'historique public de GitHub, à décider.
 - **Profil** (20/12) : `js/profil.js`, section « PROFIL » de `js/app.js`, tests `tests/profil.test.mjs`, parcours `profil`. Sur l'appareil seulement. Sur la branche, pas en ligne.
 - **Version 245 en ligne** (20/12) : profil (prénom, devise, ville de départ) mis en ligne ; 872 tests.
+- **Fuseaux horaires visibles** (20/12) : `js/fuseaux.js` : heures locales, décalage, jour d'arrivée et durée réelle des vols et trajets ; rien n'est deviné ; pas en ligne.
 
 ### En cours
 
@@ -219,7 +220,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (872 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (877 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -459,6 +460,7 @@
 - **20/12/2026 (Copies du vrai voyage effacées)** — à la demande de Mohamed ; 868 tests.
 - **20/12/2026 (Profil)** — prénom, devise et ville de départ, construits avec des données fictives, à valider par Mohamed ; 872 tests.
 - **20/12/2026 (Version 245 en ligne)** — « Profil » mis en ligne avec l'accord de Mohamed ; 872 tests.
+- **20/12/2026 (Fuseaux horaires visibles)** — Vols et trajets entre deux pays : heures locales, décalage, jour d'arrivée et durée réelle ; 877 tests.
 
 ## 9. En attente de Mohamed
 

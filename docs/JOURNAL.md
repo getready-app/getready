@@ -5,6 +5,31 @@
 
 ---
 
+## 20/12/2026 (Fuseaux horaires visibles) — Vols et trajets entre deux pays : heures locales, décalage, jour d'arrivée et durée réelle
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, commence » (20/12). Pas en ligne.
+- **Carte fermée** d'un vol ou d'un trajet : « Heures locales · −6 h à l'arrivée » (avec « le lendemain » si besoin). Même fuseau : rien, sauf « Arrivée le lendemain » pour un trajet de nuit.
+- **Carte ouverte** : « heure locale » sous chaque heure, puis « Décalage à l'arrivée » et « Durée du trajet ».
+- **Aussi** : l'accueil (« arrivée 07:30 le lendemain, heure locale »), le carnet en PDF et le fichier calendrier, où un Paris–Londres de 10:00 à 10:30 durait 30 min au lieu de 1 h 30.
+- **Comment** : `js/fuseaux.js` trouve le fuseau avec le code de l'aéroport (226 codes), sinon avec la ville ; calcul sur l'appareil, heure d'été comprise. Aucun champ ajouté aux données, rien n'est envoyé.
+- **Règle** : lieu inconnu ou ambigu, heure manquante, escale sans ses heures : rien n'est deviné.
+- **Sources des fuseaux** : 220 codes comparés par script à la base publique OpenFlights, les 6 autres (BER, IST, YIA, DOH, PKX, DSS) à la base mwgg/Airports. Aucune différence.
+- **Limite connue** : le compte à rebours du mode « Aujourd'hui » suit l'heure du téléphone, comme avant.
+- **Corrigé au passage** : dans le détail d'un vol, Safari coupait de 2 px le rond violet à gauche (défaut ancien).
+- **Essais** : nouveau parcours (88 contrôles à 320, 375, 820 et 1 280 px, clair et sombre), les 21 autres parcours du site, la démo (14 contrôles), Safari sur l'iPhone simulé ; base simulée 162 sur 162 dans les deux modes.
+- **Pas vérifié** : un vrai téléphone, Android, le fichier calendrier ouvert dans un vrai agenda.
+- **Tests** : `npm test` 877 sur 877. **Versions** : `app.js?v=249`, `app.css?v=249`, service worker `v309`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut mettre en ligne « Fuseaux horaires visibles ». Ensuite : bilan des dépenses en CSV, ou autre choix.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 245 en ligne) — « Profil » mis en ligne avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
