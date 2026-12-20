@@ -5,7 +5,7 @@
 
 const CACHE_MS = 10 * 60 * 1000;
 const CACHE_SIZE = 50;
-const DEFAULTS = { person: 8, day: 20, month: 200 };
+const DEFAULTS = { person: 8, day: 20, month: 180 };
 // Liens Google Maps courts : gratuits, mais jamais sans limite.
 export const LINK_LIMITS = { person: 40, day: 400, month: 6000 };
 

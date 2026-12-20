@@ -137,11 +137,11 @@ export default {
   }
 };
 
-// Une vraie date, à un an au plus : le reste ne peut pas donner de vol et consommerait une recherche.
+// Une vraie date, à un an au plus (limite de l'offre gratuite) : le reste ne peut pas donner de vol et consommerait une recherche.
 function isSearchableDate(date) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
   const time = Date.parse(`${date}T00:00:00Z`);
-  return Number.isFinite(time) && new Date(time).toISOString().startsWith(date) && Math.abs(time - Date.now()) <= 366 * DAY_MS;
+  return Number.isFinite(time) && new Date(time).toISOString().startsWith(date) && Math.abs(time - Date.now()) <= 365 * DAY_MS;
 }
 
 // Lieu d'un lien court. Compté à part : ces demandes ne prennent rien sur les recherches de vols.

@@ -5,6 +5,26 @@
 
 ---
 
+## 20/12/2026 (Étape 1, vols) — quota de l'offre de vols, plafond ajusté et source citée
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Quota** lu sur la page publique des tarifs RapidAPI : offre gratuite « Basic », 400 unités par mois, arrêt net à la limite. Mohamed n'était pas connecté à RapidAPI dans Chrome : son offre exacte reste à confirmer.
+- **Coût** : 1, 2 ou 6 unités selon le type de demande ; celui de la recherche par numéro n'est pas écrit sur les pages lues. Compté à 2 unités, soit 200 recherches au plus. Plafond du mois passé de 200 à **180**. À vérifier à la première vraie recherche.
+- **Source à citer** : obligatoire avec l'offre gratuite, partout où les données s'affichent, avec un lien (conditions d'AeroDataBox, 5.4 ; fin du délai le 7/11/2026). Ajoutée dans la recherche de vol, sous la liste des vols et dans les mentions légales. Cachée en démo, où les vols sont inventés. **Le site en ligne ne la cite pas encore.**
+- **Garder ses vols** : permis pour les vols qu'une personne enregistre pour elle et les personnes de son choix (conditions, 5.8). Le cache du relais (10 minutes) reste sous les 7 jours permis.
+- **Dates** : recherche limitée à 365 jours, comme l'offre.
+- **Vérifié** : 770 tests ; Chrome en 320, 390 et 1280 px. **Limite** : un vol affiché sur l'accueil ou dans l'itinéraire ne répète pas la source.
+- **Tests** : `npm test` 770 sur 770. **Versions** : `app.js?v=177`, `app.css?v=177`, service worker `v237`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 1 :** adresse de contact (Mohamed), copie sur une clé USB, confirmer l'offre RapidAPI, puis relecture de la page. Suite dans `docs/AVANT-LA-MISE-EN-LIGNE.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Étape 1) — mise en ligne, étape 1 : copie du projet et lieu de la base
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

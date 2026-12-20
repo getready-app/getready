@@ -4980,6 +4980,9 @@ body.has-no-trip[data-page="accueil"] #main-content.is-trip-waiting::after { dis
 
 /* Aide sous un champ (T71) */
 .field-hint { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0 0; color: var(--ep-ink-2); font-size: 13px; line-height: 1.4; }
+.flight-source { margin: 8px 0 0; color: var(--ep-ink-2); font-size: 13px; }
+.flight-source a { color: var(--ep-accent-text); }
+#vols-list:not(:has(.flight-card)) + .flight-source { display: none; }
 .field-hint > i { flex: none; margin-top: 3px; color: var(--ep-accent-text); }
 .itinerary-date-rail:empty { display: none; }
 /* Gérer l'itinéraire : jamais sous 12 px (T75). */

@@ -129,11 +129,11 @@ test('vie privée : aucune adresse IP gardée, empreintes effacées et changées
 }));
 
 test('réglages : valeur absente ou mal écrite, jamais « sans limite » ; une connexion IPv6 compte pour une personne', async () => {
-    const parDefaut = { person: 8, day: 20, month: 200 };
+    const parDefaut = { person: 8, day: 20, month: 180 };
     for (const valeur of [undefined, '', 'beaucoup', '-1', '1e9', 'Infinity']) assert.deepEqual(readLimits({ MAX_PER_PERSON_PER_DAY: valeur, MAX_PER_DAY: valeur, MAX_PER_MONTH: valeur }), parDefaut);
     assert.equal(readLimits({ MAX_PER_DAY: '0' }).day, 0, '0 coupe la recherche');
     const reglages = await readFile(new URL('../flight-api/wrangler.toml', import.meta.url), 'utf8');
-    for (const [nom, valeur] of [['MAX_PER_PERSON_PER_DAY', 8], ['MAX_PER_DAY', 20], ['MAX_PER_MONTH', 200]]) assert.match(reglages, new RegExp(`^${nom} = "${valeur}"$`, 'm'));
+    for (const [nom, valeur] of [['MAX_PER_PERSON_PER_DAY', 8], ['MAX_PER_DAY', 20], ['MAX_PER_MONTH', 180]]) assert.match(reglages, new RegExp(`^${nom} = "${valeur}"$`, 'm'));
     assert.match(reglages, /name = "FLIGHT_QUOTA"\nclass_name = "FlightQuota"/);
     assert.doesNotMatch(reglages, /RAPIDAPI_KEY/, 'la clé n’est jamais dans un fichier');
     assert.equal(personFromIp('2001:0db8:1:2:3:4:5:6'), personFromIp('2001:db8:1:2:ffff::1'));
@@ -145,4 +145,15 @@ test('mode fictif : ZZ4290 montre le même message que le vrai relais', async ()
     const source = await readFile(new URL('../flight-api/src/index.js', import.meta.url), 'utf8');
     assert.ok(source.includes(`person: "${MESSAGE_LIMITE}"`));
     assert.deepEqual(rechercherVolFictif({ numero: 'zz 4290' }), { statut: 429, corps: { error: MESSAGE_LIMITE } });
+});
+
+test('AeroDataBox est cité là où ses données s’affichent, avec un lien, sauf en démo (condition de l’offre gratuite)', async () => {
+    const lire = chemin => readFile(new URL(`../${chemin}`, import.meta.url), 'utf8');
+    const [page, mentions, app] = await Promise.all(['index.html', 'confidentialite.html', 'js/app.js'].map(lire));
+    const lien = '<a href="https://aerodatabox.com" target="_blank" rel="noopener">AeroDataBox</a>';
+    assert.equal(page.split(lien).length - 1, 2, 'recherche et liste des vols');
+    assert.match(page, /<div id="vols-list"><\/div>\s*<p class="flight-source">/);
+    assert.ok(mentions.includes('href="https://aerodatabox.com"'));
+    assert.doesNotMatch(page, /noreferrer/, 'le fournisseur demande à voir d’où vient la visite');
+    assert.match(app, /if \(DEMO_PREVIEW\) \{\s+\/\/ Vols inventés[^\n]*\n\s+document\.querySelectorAll\('\.flight-source'\)/);
 });
