@@ -13,12 +13,12 @@
 
 - **En ligne** : Pull Request n° 27 fusionnée après le « Oui, mets en ligne » de Mohamed. `main` = `3729e0d`, version `?v=184`, 18 fichiers servis comparés, tous identiques.
 - **Vrai compte**, dans le Chrome de Mohamed et sans rien modifier : séjour ouvert avec la version 184, contenu identique (empreinte), ouverture animée absente dans le navigateur, comme prévu.
-- **Pas vérifié** : la nouvelle ouverture sur le vrai iPhone de Mohamed.
+- **Validé par Mohamed** (20/12) : l'ouverture animée lui plaît sur son iPhone.
 - **Tests** : `npm test` 773 sur 773. **Versions** : `app.js?v=184`, `app.css?v=184`, service worker `v244`.
 
 ### PROCHAINE ÉTAPE
 
-**Mohamed** regarde l'ouverture sur son iPhone, et met la copie de secours ailleurs que sur le Mac. Ensuite : choisir le prochain travail dans `docs/FEUILLE-DE-ROUTE.md`.
+**Mohamed** met la copie de secours ailleurs que sur le Mac. Ensuite : choisir le prochain travail dans `docs/FEUILLE-DE-ROUTE.md`.
 
 En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
 
