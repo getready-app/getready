@@ -5,6 +5,25 @@
 
 ---
 
+## 20/12/2026 (Version 216 en ligne) — création guidée d'un séjour mise en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **En ligne** : Pull Request n° 38 fusionnée après le « Oui, mets en ligne » de Mohamed. `main` = `8937d49`, version `?v=216`, 9 fichiers servis comparés, tous identiques (une réponse 503 de GitHub au premier essai, refait).
+- **Avant la mise en ligne** : création complète dans Safari sur l'iPhone simulé ; base simulée 160 sur 160 dans les deux modes.
+- **Démo publique en ligne** : pas de création, question claire ; heure de fin, carnet en PDF et carte toujours bons (48 sur 48).
+- **Vrai compte** de Mohamed : fenêtre ouverte puis refermée, aucun séjour créé, contenu identique (empreinte).
+- **Pas vérifié** : une création avec un vrai compte sur le site en ligne, un vrai téléphone, Android.
+- **Tests** : `npm test` 817 sur 817. **Versions** : `app.js?v=216`, `app.css?v=216`, service worker `v276`.
+
+### PROCHAINE ÉTAPE
+
+Choisir la suite avec Mohamed dans `docs/FEUILLE-DE-ROUTE.md` (proposé avant : budget avec plafond). Essai sur son vrai iPhone toujours utile.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Création guidée) — création d'un séjour en trois écrans, construite avec des données fictives, à valider par Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
