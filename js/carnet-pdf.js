@@ -10,10 +10,64 @@ function money(amount, currency) {
     catch { return `${amount} ${currency || ''}`.trim(); }
 }
 
+// Bilan du budget : les chiffres de la page Budget (budgetExportSummary dans js/app.js), jamais un second calcul.
+// Taux manquant : « total partiel » et « remboursements à recalculer », pas un chiffre faux (T3).
+function budgetBlocks(trip, summary, esc) {
+    const { baseCurrency: base, total, paid, totalsByCategory, paidByPerson, sharedByPerson, settlements, converted, partialNote, splitNote, unpaidNote, isForeign } = summary;
+    const amount = value => money(value, base);
+    const cell = (value, isNumber) => `<td${isNumber ? ' class="book-num"' : ''}>${esc(value)}</td>`;
+    const table = (head, rows, totalRow) => `<table class="book-budget">${head ? `<thead><tr>${head.map((title, index) => `<th${index ? ' class="book-num"' : ''}>${esc(title)}</th>`).join('')}</tr></thead>` : ''}<tbody>${
+        rows.map(row => `<tr${row === totalRow ? ' class="book-total"' : ''}>${row.map((value, index) => cell(value, index > 0 && index === row.length - 1 || (head && index > 0))).join('')}</tr>`).join('')}</tbody></table>`;
+    const block = (title, ...parts) => `<div class="book-keep"><h3 class="book-subtitle">${esc(title)}</h3>${parts.filter(Boolean).join('')}</div>`;
+    const note = (text, isWarning) => (text ? `<p class="${isWarning ? 'book-warning' : 'book-note'}">${esc(text)}</p>` : '');
+    const people = [...new Set(trip.budgetPeople || [])];
+    const expenses = trip.budget || [];
+
+    const totals = block('En résumé', table(null, [['Total prévu', amount(total)], ['Déjà payé', amount(paid)], ['Reste à payer', amount(total - paid)]]),
+        note(partialNote && `Total partiel : ${partialNote}.`, true));
+    const categories = Object.entries(totalsByCategory).filter(([, value]) => value > 0).sort((a, b) => b[1] - a[1]);
+    const byCategory = categories.length ? block('Par catégorie', table(['Catégorie', 'Montant', 'Part'], categories.map(([name, value]) => [name, amount(value), `${total > 0 ? Math.round(value / total * 100) : 0} %`]))) : '';
+    const signed = value => `${value > 0.004 ? '+' : ''}${amount(Math.abs(value) < 0.005 ? 0 : value)}`;
+    const split = people.length < 2 ? block('Qui doit quoi', note('Ajoute au moins deux participants dans Budget pour savoir qui doit quoi.'))
+        : splitNote ? block('Qui doit quoi', note(`Remboursements à recalculer : ${splitNote}.`, true), note(unpaidNote))
+            : block('Qui doit quoi',
+                table(['Personne', 'A payé', 'Sa part', 'Solde'], people.map(name => [name, amount(paidByPerson[name] || 0), amount(sharedByPerson[name] || 0), signed((paidByPerson[name] || 0) - (sharedByPerson[name] || 0))])),
+                note('Solde : + à recevoir, − à rendre.'),
+                settlements.length ? `<ul class="book-debts">${settlements.map(({ from, to, amount: value }) => `<li><b>${esc(from)}</b> doit <b>${esc(amount(value))}</b> à <b>${esc(to)}</b></li>`).join('')}</ul>`
+                    : note(paid > 0 ? 'Les comptes sont équilibrés : personne ne doit rien.' : 'Aucune dépense payée pour l’instant.'),
+                note(isForeign && settlements.length ? 'Calculé avec les taux de change du moment : les montants peuvent bouger un peu.' : ''), note(unpaidNote));
+    const detail = expenses.length ? block('Détail des dépenses', table(null, expenses.map((item, index) => {
+        const currency = item.currency || 'EUR';
+        const value = money(Number(item.amount ?? item.eur) || 0, currency);
+        const inBase = currency === base ? '' : converted?.[index] == null ? ' (taux indisponible)' : ` (≈ ${amount(converted[index])})`;
+        return [item.nom || 'Dépense', [item.categorie || 'Autre', item.paid ? 'payé' : 'à payer', (item.payeurs || []).length ? `par ${item.payeurs.join(' + ')}` : ''].filter(Boolean).join(' · '), `${value}${inBase}`];
+    }))) : '';
+    return [totals, byCategory, split, detail].filter(Boolean);
+}
+
+function coverHtml(trip, brand, isExample, { esc, toDate, sameDay, fullDate }, extra = '') {
+    const start = trip.tripStart && toDate(trip.tripStart);
+    const end = trip.tripEnd && toDate(trip.tripEnd);
+    const range = start && end && !sameDay(start, end) ? `Du ${fullDate(trip.tripStart).toLowerCase()} au ${fullDate(trip.tripEnd).toLowerCase()} ${end.getFullYear()}` : start ? `${fullDate(trip.tripStart)} ${start.getFullYear()}` : 'Dates à choisir';
+    const people = (trip.budgetPeople || []).join(', ');
+    return `<header class="book-cover"><p class="book-brand">${esc(brand)}</p><h1>${esc(trip.tripTitle || 'Mon séjour')}</h1><p>${esc(range)}</p>${people ? `<p>${esc(`Avec ${people}`)}</p>` : ''}${
+        isExample ? '<p class="book-example">Voyage d’exemple : toutes les informations sont inventées.</p>' : ''}${extra}</header>`;
+}
+const footerHtml = (esc, today, text) => `<footer class="book-footer">${esc(`Créé le ${today.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })} avec GetReady. ${text}`)}</footer>`;
+
+// Bilan du budget seul (boutons « Bilan en PDF ») : summary comme pour le carnet. helpers : esc, toDate, sameDay, fullDate.
+export function budgetReportHtml(trip, { summary, isExample = false, today = new Date() }, helpers) {
+    const { esc } = helpers;
+    const blocks = budgetBlocks(trip, summary, esc);
+    return `${coverHtml(trip, 'GetReady · Bilan du budget', isExample, helpers)}<section class="book-section">${blocks.join('')}</section>${
+        footerHtml(esc, today, 'Ce document ne se met pas à jour : refais-le après une nouvelle dépense.')}`;
+}
+
 // show : { travel, bookings, infos, checklist, budget, memories }. isPrivate : sans références, places, notes, souvenirs ni infos utiles.
-// helpers (js/app.js) : esc, safeUrl, toDate, sameDay, fullDate, clock, sortKey, days(étape), step(avant, après), arrival(vol ou trajet), category, total.
-export function tripBookHtml(trip, { show, isPrivate = false, isExample = false, today = new Date() }, helpers) {
-    const { esc, safeUrl, toDate, sameDay, fullDate, clock, sortKey, days, step, arrival = () => '', category, total } = helpers;
+// summary : chiffres de la page Budget, pour la rubrique Budget.
+// helpers (js/app.js) : esc, safeUrl, toDate, sameDay, fullDate, clock, sortKey, days(étape), step(avant, après), arrival(vol ou trajet), category.
+export function tripBookHtml(trip, { show, summary = null, isPrivate = false, isExample = false, today = new Date() }, helpers) {
+    const { esc, safeUrl, toDate, sameDay, fullDate, clock, sortKey, days, step, arrival = () => '', category } = helpers;
     const secret = value => (isPrivate ? '' : value);
     const time = value => clock(value) || String(value || '').trim();
     // Le titre reste avec son premier bloc : Safari ignore « break-after: avoid », le titre finissait seul en bas de page.
@@ -97,19 +151,10 @@ export function tripBookHtml(trip, { show, isPrivate = false, isExample = false,
     const checklist = groups.map(group => `<div class="book-card"><h3>${esc(group)}</h3><ul class="book-tasks">${tasks.filter(item => item.group === group)
         .map(item => `<li>${item.checked ? '☑' : '☐'} ${esc(item.texte)}</li>`).join('')}</ul></div>`);
 
-    const expenses = show.budget ? trip.budget || [] : [];
-    const sum = expenses.length ? total(expenses) : null;
-    const budget = expenses.length ? [`<table class="book-budget"><tbody>${expenses.map(item => `<tr><td>${esc(item.nom)}</td><td>${esc(item.paid ? 'payé' : 'à payer')}</td><td>${esc(money(Number(item.amount ?? item.eur) || 0, item.currency))}</td></tr>`).join('')}${
-        sum ? `<tr class="book-total"><td>Total</td><td></td><td>${esc(money(sum.amount, sum.currency))}</td></tr>` : ''}</tbody></table>${sum ? '' : '<p class="book-empty">Total non calculé : il manque un taux de change.</p>'}`] : [];
+    const budget = show.budget && summary && (trip.budget || []).length ? budgetBlocks(trip, summary, esc) : [];
 
-    const start = trip.tripStart && toDate(trip.tripStart);
-    const end = trip.tripEnd && toDate(trip.tripEnd);
-    const range = start && end && !sameDay(start, end) ? `Du ${fullDate(trip.tripStart).toLowerCase()} au ${fullDate(trip.tripEnd).toLowerCase()} ${end.getFullYear()}` : start ? `${fullDate(trip.tripStart)} ${start.getFullYear()}` : 'Dates à choisir';
-    const people = (trip.budgetPeople || []).join(', ');
-    return `<header class="book-cover"><p class="book-brand">GetReady · Carnet de voyage</p><h1>${esc(trip.tripTitle || 'Mon séjour')}</h1><p>${esc(range)}</p>${people ? `<p>${esc(`Avec ${people}`)}</p>` : ''}${
-        isExample ? '<p class="book-example">Voyage d’exemple : toutes les informations sont inventées.</p>' : ''}${
-        stages.length ? `<ol class="book-stages">${stages.map(stage => `<li><b>${esc(stage.ville || 'Étape')}</b> ${esc(join([stage.dateStart, stage.dateEnd].filter(Boolean).join(' – '), plural(days(stage).length, 'jour')))}</li>`).join('')}</ol>` : ''}</header>${
+    const stageList = stages.length ? `<ol class="book-stages">${stages.map(stage => `<li><b>${esc(stage.ville || 'Étape')}</b> ${esc(join([stage.dateStart, stage.dateEnd].filter(Boolean).join(' – '), plural(days(stage).length, 'jour')))}</li>`).join('')}</ol>` : '';
+    return `${coverHtml(trip, 'GetReady · Carnet de voyage', isExample, helpers, stageList)}${
         planning ? `<section class="book-section">${planning}</section>` : section('Planning jour par jour', ['<p class="book-empty">Pas encore d’étape dans ce voyage.</p>'])}${
-        section(planning ? 'Autres souvenirs' : 'Souvenirs', otherMemories)}${section('Vols et trajets', travel)}${section('Réservations', bookingCards)}${section('Infos utiles', infos)}${section('Préparatifs', checklist)}${section('Budget', budget)}<footer class="book-footer">${
-        esc(`Créé le ${today.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })} avec GetReady. Vérifie les horaires avant de partir : ce document ne se met pas à jour.`)}</footer>`;
+        section(planning ? 'Autres souvenirs' : 'Souvenirs', otherMemories)}${section('Vols et trajets', travel)}${section('Réservations', bookingCards)}${section('Infos utiles', infos)}${section('Préparatifs', checklist)}${section('Budget', budget)}${footerHtml(esc, today, 'Vérifie les horaires avant de partir : ce document ne se met pas à jour.')}`;
 }
