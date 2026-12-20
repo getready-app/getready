@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Étape 3).
+> Dernière mise à jour : 20/12/2026 (Étape 4, iPhone simulé).
 
 ---
 
@@ -126,6 +126,7 @@
 - **Règles en ligne** (20/12) : Celles du 20/12/2026 (`firestore.rules`, copie dans `docs/firebase/regles-publiees-2026-12-20.rules`). Règles n° 2 : seulement après la mise en ligne du nouveau site.
 - **Vérifications** (20/12) : Depuis le 20/12, l'agent les fait lui-même (Chrome de Mohamed en lecture, console, simulateur). Une vraie donnée n'est modifiée qu'avec son accord, puis remise comme avant.
 - **Relais en service** (20/12) : Depuis le 20/12/2026, avec plafonds et liens courts. L'ancien site l'utilise pour les vols ; les liens courts serviront avec le nouveau site.
+- **Carte de l'itinéraire** (20/12) : Titre et carte suivent la même activité (`focusActivity`, `js/app.js`). Simulateur : le clavier met quelques secondes à sortir la première fois, ce n'est pas un défaut du site.
 
 ### En cours
 
@@ -169,7 +170,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (770 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (771 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -354,6 +355,7 @@
 - **20/12/2026 (Étape 2)** — règles n° 1 publiées par Mohamed ; 770 tests.
 - **20/12/2026 (Étape 2, vérifiée)** — site en ligne vérifié avec les règles n° 1 et un vrai compte ; 770 tests.
 - **20/12/2026 (Étape 3)** — relais en service : plafonds de recherches et liens Google Maps courts (M4, M5) ; 770 tests.
+- **20/12/2026 (Étape 4, iPhone simulé)** — nouveau site essayé au doigt sur l'iPhone simulé, carte de l'itinéraire corrigée ; 771 tests.
 
 ## 9. En attente de Mohamed
 

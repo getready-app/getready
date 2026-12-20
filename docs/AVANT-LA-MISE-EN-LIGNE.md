@@ -31,9 +31,10 @@ Les règles n° 1 et le relais marchent avec l'ancien site **et** avec le nouvea
 
 `npm run telephone` affiche un lien pour ton téléphone, sur ton Wi-Fi, avec des données fictives.
 
-- [ ] Ouvrir un séjour, ajouter une activité, une dépense, un préparatif.
-- [ ] Joindre une photo prise avec l'appareil, puis un PDF ; les rouvrir.
-- [ ] Le clavier ne cache pas le champ ; rien ne défile sur le côté.
+- [x] Ouvrir un séjour, ajouter une activité, une dépense, un préparatif (iPhone simulé, 20/12).
+- [x] Joindre un PDF, le rouvrir après un rechargement (iPhone simulé, 20/12).
+- [ ] **Toi, sur ton vrai téléphone :** prendre une photo, la joindre, la rouvrir.
+- [x] Le clavier ne cache pas le champ ; rien ne défile sur le côté (iPhone simulé et Chrome, 20/12).
 
 ## Étape 5 — Mettre le nouveau site en ligne (10 min)
 
