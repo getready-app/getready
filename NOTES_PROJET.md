@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Version 238 en ligne).
+> Dernière mise à jour : 20/12/2026 (Infos pratiques par destination).
 
 ---
 
@@ -167,6 +167,7 @@
 - **Version 235 en ligne** (20/12) : bilan du voyage et souvenirs mis en ligne ; 856 tests. Vrai séjour à regarder dès que Chrome est relié.
 - **Séjour réel contrôlé en version 235 ; quatre défauts d'affichage corrigés** (20/12) : bouton « Ajouter » entre 601 et 1079 px, espace de la carte du bilan, glissement du bilan rouvert. Sur la branche, pas en ligne.
 - **Version 238 en ligne** (20/12) : quatre corrections d'affichage mises en ligne ; 857 tests. Vrai séjour contrôlé.
+- **Pays du voyage** (20/12) : `js/pays.js`, section « PAYS DU VOYAGE » de `js/app.js`, champ `pays`, tests `tests/pays.test.mjs`, parcours `pays`. Numéro d'urgence : deux sources officielles au moins, jamais de mémoire. Sur la branche, pas en ligne.
 
 ### En cours
 
@@ -210,7 +211,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (857 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (864 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -441,6 +442,7 @@
 - **20/12/2026 (Version 235 en ligne)** — « Après le voyage » mis en ligne avec l'accord de Mohamed ; 856 tests.
 - **20/12/2026 (Séjour de Mohamed regardé, quatre défauts corrigés)** — contrôle de la version 235 dans le vrai compte, corrections sur la branche ; 857 tests.
 - **20/12/2026 (Version 238 en ligne)** — quatre corrections d'affichage mises en ligne avec l'accord de Mohamed ; 857 tests.
+- **20/12/2026 (Infos pratiques par destination)** — fiches de 25 pays, sources officielles recoupées, à valider par Mohamed ; 864 tests.
 
 ## 9. En attente de Mohamed
 

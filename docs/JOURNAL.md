@@ -5,6 +5,30 @@
 
 ---
 
+## 20/12/2026 (Infos pratiques par destination) — fiches de 25 pays, sources officielles recoupées, à valider par Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Choisi par Mohamed** (« Oui, commence »).
+- **Fait** : Carnet, Infos utiles, « Pays du voyage ». Urgences, heure et décalage, prises, monnaie, pourboire, sources et date. Lisible sans réseau (`js/pays.js`). Pays reconnus dans les étapes, ou choisis. La France n'est jamais devinée.
+- **RÈGLE pour les numéros d'urgence** : un numéro n'entre que si au moins deux gouvernements l'indiquent. Relevé du 20/12/2026 : GOV.UK (`/api/content/foreign-travel-advice/…`), voyage.gc.ca, diplomatie.gouv.fr (`conseils-aux-voyageurs-contacts-utiles`). 47 numéros, tous recoupés par script. Figés dans `tests/pays.test.mjs`.
+- **Désaccords trouvés** : Indonésie, seul le 110 (police) est confirmé, et la fiche le dit. Maroc, 190 et 150 (Royaume-Uni et Canada), 19 et 15 selon France Diplomatie : les deux sont écrits.
+- **Prises** : seulement les types communs à Wikipédia (en) et WorldStandards. L'IEC et le ministère suisse refusent la lecture automatique : pas utilisés.
+- **Pourboires** : 6 pays avec une source relue (Japon, Suisse, Espagne, Grèce, Vietnam : offices du tourisme ; États-Unis : Pew Research). Les autres fiches disent qu'il n'y a pas de source.
+- **Appel** : le numéro ne se touche que pendant le voyage ; composé d'ailleurs, il appellerait un autre service.
+- **Données** : `pays` dans le séjour, liste de codes, seulement après un choix. Après un an, la fiche demande de revérifier (`CHECKED`).
+- **Contrôlé** : nouveau parcours à 4 tailles (80 sur 80), onze autres parcours du site, base simulée 162 sur 162 dans les deux modes, et Safari sur l'iPhone simulé (choix d'un pays, fiche de l'Indonésie avec son avertissement).
+- **Pas en ligne. Pas vérifié** : un vrai téléphone, Android, un vrai appel (volontairement).
+- **Tests** : `npm test` 864 sur 864. **Versions** : `app.js?v=240`, `app.css?v=240`, service worker `v300`.
+
+### PROCHAINE ÉTAPE
+
+Montrer à Mohamed. Avec son « oui » : mise en ligne habituelle. Revérifier les fiches avant décembre 2027.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 238 en ligne) — quatre corrections d'affichage mises en ligne avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
