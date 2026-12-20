@@ -5,6 +5,28 @@
 
 ---
 
+## 20/12/2026 (M4) — plafond de recherches sur le relais de vols
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Problème** : l'en-tête `Origin` se falsifie ; un script pouvait lancer des recherches en boucle et épuiser le quota gratuit du fournisseur.
+- **Relais** (`flight-api/src/quota.js`) : compteur unique et exact (Durable Object, inclus dans l'offre gratuite de Cloudflare). 8 recherches par personne et par jour, 20 par jour et 200 par mois en tout, réglables dans `flight-api/wrangler.toml`. Compteur en panne : recherche refusée, jamais sans limite.
+- **Moins d'appels** : même recherche resservie pendant 10 minutes ; dates impossibles ou à plus d'un an refusées avant l'appel.
+- **Vie privée** : empreinte de l'adresse IP avec un sel changé chaque jour, jamais l'adresse ; page de confidentialité mise à jour.
+- **Accord de Mohamed** (20/12, « Oui, continue ») pour préparer la limite et ses tests ; `flight-api/wrangler.toml` modifié dans ce cadre. **Rien n'est déployé** : guide `docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`.
+- **Vérifié** : 757 tests, avec un Cloudflare et un fournisseur simulés (50 demandes simultanées, redémarrage, changement de jour et de mois) ; 15 contrôles retirés un par un, 14 détectés, le 15e étant doublé par un autre ; Chrome pour le message et la page de confidentialité.
+- **Pas vérifié** : le relais sur le vrai moteur de Cloudflare (demande `wrangler`, environ 180 Mo, à faire accepter) ; le quota exact de l'offre AeroDataBox.
+- **Limites** : quelqu'un peut encore atteindre la limite du jour et priver les autres de recherche jusqu'au lendemain. Après la mise en service, Cloudflare ne permet pas de revenir à la version d'avant.
+- **Tests** : `npm test` 757 sur 757. **Versions** : `app.js?v=174`, `app.css?v=78`, service worker `v234`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** essayer le relais sur le vrai moteur de Cloudflare (téléchargement à faire accepter), puis M5 (remplacer AllOrigins). Mohamed : adresse de contact, lieu de la base, quota AeroDataBox, première publication des règles.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (RGPD, page) — page de confidentialité et mentions légales
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
