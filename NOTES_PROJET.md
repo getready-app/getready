@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Version 209 en ligne).
+> Dernière mise à jour : 20/12/2026 (Journées ajoutées).
 
 ---
 
@@ -150,6 +150,7 @@
 - **Comparaison des fichiers en ligne** (20/12) : GitHub Pages peut répondre 503 juste après une mise en ligne : refaire la comparaison avant de conclure.
 - **Carnet en PDF** (20/12) : `js/carnet-pdf.js`, section « CARNET EN PDF » de `js/app.js`, styles d'impression à la fin de `css/epure-force.css`, tests `tests/carnet-pdf.test.mjs`. Tout élément fixe ajouté au `body` doit être caché à l'impression. En ligne depuis le 20/12.
 - **Essayer le carnet en PDF sans imprimer** (20/12) : remplacer `window.print` par une fonction vide dans la page, puis regarder `#trip-book`.
+- **Modifier le vrai séjour** (20/12) : copie d'abord dans le navigateur de Mohamed, modification avec les fonctions du site, puis comparaison avec le serveur. Toujours avec son « oui ».
 
 ### En cours
 
@@ -407,6 +408,7 @@
 - **20/12/2026 (Version 204 en ligne)** — alertes du planning mises en ligne ; 797 tests.
 - **20/12/2026 (Carnet en PDF)** — carnet de voyage en PDF construit avec des données fictives, à valider par Mohamed ; 805 tests.
 - **20/12/2026 (Version 209 en ligne)** — carnet de voyage en PDF mis en ligne ; 805 tests.
+- **20/12/2026 (Journées ajoutées)** — journées manquantes ajoutées au séjour de Mohamed, avec son accord ; 805 tests.
 
 ## 9. En attente de Mohamed
 

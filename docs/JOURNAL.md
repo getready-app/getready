@@ -5,6 +5,25 @@
 
 ---
 
+## 20/12/2026 (Journées ajoutées) — journées manquantes ajoutées au séjour de Mohamed, avec son accord
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Accord de Mohamed** : « Oui, ajoute-les ».
+- **Fait dans son vrai séjour**, depuis son navigateur, avec la fonction du site (`addManagedDay`) : 12 journées vides, 5 pour la deuxième étape et 7 pour la troisième, d'après leurs dates.
+- **Contrôlé sur le serveur** : seules les listes de journées de ces deux étapes ont changé ; le reste du séjour est identique à la copie prise juste avant. Cette copie, gardée dans son navigateur, est retirée après le contrôle.
+- **À savoir** : le fichier `GetReady-copie-2026-12-20.zip` contient le code du site, pas les séjours. Pour une copie d'un séjour : Réglages, export.
+- **Remarque** : une journée du voyage, entre la première et la deuxième étape, n'appartient à aucune étape. Dit à Mohamed, rien changé.
+- **Tests** : `npm test` 805 sur 805. **Versions** : `app.js?v=209`, `app.css?v=209`, service worker `v269`.
+
+### PROCHAINE ÉTAPE
+
+Avec l'accord de Mohamed : heure de fin facultative d'une activité, pour signaler les vrais chevauchements.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 209 en ligne) — carnet de voyage en PDF mis en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
