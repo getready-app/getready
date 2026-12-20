@@ -5,6 +5,25 @@
 
 ---
 
+## 20/12/2026 (Version 197 en ligne) — ouverture rapide de la carte en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **En ligne** : Pull Request n° 32 fusionnée après le « Oui, mets en ligne » de Mohamed. `main` = `75ba249`, version `?v=197`, 6 fichiers servis comparés, tous identiques.
+- **Avant la mise en ligne** : base simulée 160 sur 160 dans les deux modes.
+- **En ligne, animations actives** : la carte s'ouvre directement sur l'étape, téléphone et ordinateur (8 sur 8) ; démo publique (14 sur 14).
+- **Vrai compte** de Mohamed, sans rien modifier : contenu identique (empreinte), carte tout de suite sur Osaka.
+- **Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 786 sur 786. **Versions** : `app.js?v=197`, `app.css?v=197`, service worker `v257`.
+
+### PROCHAINE ÉTAPE
+
+Avec l'accord de Mohamed : déplacer une activité d'un jour à l'autre (glisser-déposer, et un bouton pour le clavier). Ensuite : temps de trajet estimés.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 196 en ligne) — « Voir sur la carte » en ligne, ouverture plus rapide prête sur la branche
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
