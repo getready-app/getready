@@ -261,6 +261,8 @@ function sejourMontreal(jour) {
             { id: 32701, type: 'Bus', train: 'Navette 747 aéroport → centre-ville', date: c(-2), depStation: 'Aéroport Montréal-Trudeau', depTime: '13:00', depPlatform: '', arrStation: 'Station Berri-UQAM', arrTime: '13:45', arrPlatform: '', seat: '', notes: 'Trajet inventé pour les essais.' }
         ],
         billets: [
+            // Ce soir, avec un numéro de téléphone inventé (plage 555-01xx, jamais attribuée) : mode « Aujourd'hui ».
+            { id: 32903, nom: 'Dîner sur le Plateau', lieu: 'Avenue du Mont-Royal, Montréal', date: c(0), heure: '19:30', statut: 'confirme', reference: 'FICTIF-MTL-003', lien: '', notes: 'Table inventée pour deux. Téléphone : +1 514 555 0142.' },
             { id: 32901, nom: 'Match de hockey', lieu: 'Centre-ville de Montréal', date: c(3), heure: '19:00', statut: 'confirme', reference: 'FICTIF-MTL-001', lien: '', notes: 'Billet inventé pour les essais.' },
             { id: 32902, nom: 'Musée des beaux-arts', lieu: 'Rue Sherbrooke', date: c(2), heure: '10:00', statut: 'a-reserver', reference: '', lien: '', notes: '' }
         ]
