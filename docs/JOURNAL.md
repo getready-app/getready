@@ -5,6 +5,25 @@
 
 ---
 
+## 20/12/2026 (Étape 2, vérifiée) — site en ligne vérifié avec les règles n° 1 et un vrai compte
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Demande de Mohamed** (20/12) : l'agent fait lui-même toutes les vérifications. Publier, mettre en ligne et se connecter restent à Mohamed.
+- **Vérifié sur le site en ligne**, dans son Chrome déjà connecté et avec son accord : séjour ouvert, liste des séjours complète, modification enregistrée en ligne et gardée après rechargement (puis remise comme avant), liste des membres lue.
+- **Deux versions du séjour** : une ancienne modification de ce navigateur, jamais envoyée, avait des dates fausses. Version en ligne gardée, après comparaison ; l'ancien site a mis l'autre de côté.
+- **Défaut de l'ancien site confirmé en vrai** : il repose « Choisis la version à conserver » à chaque ouverture, même quand les deux contenus sont identiques (ordre des champs). Corrigé dans la nouvelle version (T37).
+- **Pas vérifié** : accepter une invitation avec les nouvelles règles en ligne (vérifié à l'émulateur).
+- **Tests** : `npm test` 770 sur 770. **Versions** : `app.js?v=179`, `app.css?v=179`, service worker `v239`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 3 :** relais (`docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`), puis étape 4 : essai sur téléphone.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Étape 2) — règles n° 1 publiées par Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
