@@ -5,6 +5,26 @@
 
 ---
 
+## 20/12/2026 (Version 221 en ligne) — « Mes séjours » mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Accord** : « Oui, mets en ligne » (20/12). Pull Request n° 40, `main` = `d7686ed`.
+- **Avant** : base simulée 162 sur 162 dans les deux modes ; dupliquer essayé dans Safari sur l'iPhone simulé (copie sans dates, original non modifié).
+- **En ligne** : 9 fichiers identiques à Git ; démo publique contrôlée (« Mes séjours », plafonds, création, heure de fin, carnet, carte).
+- **Séjour de Mohamed** : regardé sans rien modifier. Contenu identique à avant, rangé dans « Passés », pas archivé.
+- **Un contrôle instable, expliqué** : « fin avant le début » ratait parfois quand l'ordinateur était chargé. L'activité était bien refusée, mais le message s'effaçait : à l'ouverture de la fenêtre, `openModal` règle les champs d'heure à la première image (`syncPickerControls`) et efface les messages. Le contrôle validait avant cette image, ce qu'une personne ne peut pas faire. Contrôle corrigé (il attend le curseur), 5 passages sur 5 sous la même charge. Site non modifié.
+- **Pas vérifié** : un vrai téléphone, Android ; archiver et dupliquer dans le vrai compte (pas sans son accord).
+- **Tests** : `npm test` 832 sur 832. **Versions** : `app.js?v=221`, `app.css?v=221`, service worker `v281`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Proposition : « Documents de voyage » (type et date de fin seulement, jamais de numéro).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Mes séjours) — page « Mes séjours », archiver et dupliquer, construits avec des données fictives, à valider par Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
