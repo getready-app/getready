@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 const lire = chemin => readFile(new URL(`../${chemin}`, import.meta.url), 'utf8');
 
-test('règles de la 2e publication : celles de firestore.rules, plus l’adresse confirmée et le contrôle du contenu, rien d’autre', async () => {
+test('règles de la 2e publication : celles de firestore.rules, plus l’adresse confirmée et le contrôle du contenu et le droit d’effacer ses données, rien d’autre', async () => {
     const premiere = await lire('firestore.rules');
     const deuxieme = await lire('docs/firebase/regles-publication-2.rules');
     assert.match(deuxieme, /^\/\/ NE PAS PUBLIER MAINTENANT/);
@@ -14,12 +14,14 @@ test('règles de la 2e publication : celles de firestore.rules, plus l’adresse
     const sansM2 = deuxieme
         .replace(/ {4}\/\/ --- Contenu accepté \(M3\)[\s\S]*?\/\/ --- fin M3 ---\n\n/, '')
         .replace(/^ +&& .* \/\/ M3\n/gm, '')
+        .replace(/^ +allow (?:delete|list): .* \/\/ RGPD\n/gm, '')
         .replace(/^\/\/ NE PAS PUBLIER[^\n]*\n/, '')
         .replace(/ {4}\/\/ Adresse e-mail prouvée[\s\S]*?\n {4}\}\n\n/, '')
         .replaceAll('hasVerifiedEmail()', 'signedIn()');
     assert.equal(sansM2, premiere);
     assert.equal(deuxieme.split('hasVerifiedEmail()').length - 1, 4, 'la fonction, les deux invitations et leur lecture');
     assert.equal(deuxieme.match(/ \/\/ M3$/gm).length, 9, 'chaque écriture est contrôlée');
+    assert.equal(deuxieme.match(/ \/\/ RGPD$/gm).length, 3, 'effacer sa fiche de membre (deux endroits), lister ses invitations');
 });
 
 test('le guide ne fait publier que firestore.rules, et explique quand publier la suite', async () => {

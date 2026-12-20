@@ -127,6 +127,7 @@ function createAccountPanel() {
             <label class="cloud-trip-label" for="cloud-trip-select">Séjour ouvert</label>
             <select class="cloud-trip-select" id="cloud-trip-select"></select>
             <button class="cloud-text-button" id="cloud-create-trip" type="button">Créer un autre séjour</button>
+            <button class="cloud-text-button is-danger" id="cloud-delete-trip" type="button" hidden>Supprimer ce séjour</button>
             <div class="cloud-sync-choice" id="cloud-sync-choice" hidden>
                 <p id="cloud-sync-choice-copy"></p>
                 <button class="cloud-action-button is-primary" id="cloud-upload-local" type="button">Enregistrer ce séjour en ligne</button>
@@ -153,6 +154,7 @@ function createAccountPanel() {
                 </div>
             </div>
             <button class="cloud-action-button is-secondary" id="cloud-sign-out" type="button">Se déconnecter</button>
+            <button class="cloud-text-button is-danger" id="cloud-delete-account" type="button">Supprimer mon compte</button>
         </div>
     `;
     sideColumn.prepend(panel);
@@ -192,6 +194,8 @@ function createAccountPanel() {
     panel.querySelector('#cloud-load-remote').addEventListener('click', loadRemoteData);
     panel.querySelector('#cloud-trip-select').addEventListener('change', changeActiveTrip);
     panel.querySelector('#cloud-create-trip').addEventListener('click', createPersonalTrip);
+    panel.querySelector('#cloud-delete-trip').addEventListener('click', event => { void deleteOpenTrip(event.currentTarget); });
+    panel.querySelector('#cloud-delete-account').addEventListener('click', event => { void deleteAccount(event.currentTarget); });
     inPanels('#cloud-create-invite').addEventListener('click', createInvite);
     inPanels('#cloud-copy-invite').addEventListener('click', copyInviteLink);
     inPanels('#cloud-invite-email').addEventListener('input', () => setInviteStatus(''));
@@ -500,6 +504,14 @@ function parseTripSelection(value) {
     return typeof value === 'string' && value ? { ownerUid: value, tripId: LEGACY_TRIP_ID } : null;
 }
 
+// Son séjour se supprime ; celui de quelqu'un d'autre se quitte. Rien à proposer pour un séjour absent de la liste.
+function renderDeleteTripButton(trips, ownerUid, tripId) {
+    const button = document.getElementById('cloud-delete-trip');
+    if (!button) return;
+    button.hidden = !trips.some(trip => trip.ownerUid === ownerUid && (trip.tripId || LEGACY_TRIP_ID) === tripId);
+    button.textContent = ownerUid === activeUser?.uid ? 'Supprimer ce séjour' : 'Quitter ce séjour';
+}
+
 function renderTripSelect(trips, selectedOwnerUid, selectedTripId = LEGACY_TRIP_ID) {
     const select = document.getElementById('cloud-trip-select');
     if (!select) return;
@@ -508,6 +520,7 @@ function renderTripSelect(trips, selectedOwnerUid, selectedTripId = LEGACY_TRIP_
     const selected = trips.find(trip => trip.ownerUid === selectedOwnerUid && (trip.tripId || LEGACY_TRIP_ID) === selectedTripId);
     const createButton = document.getElementById('cloud-create-trip');
     if (createButton) createButton.textContent = trips.length ? 'Créer un autre séjour' : 'Créer un séjour';
+    renderDeleteTripButton(trips, selectedOwnerUid, selectedTripId);
     select.value = tripSelectionValue(selected || trips[0] || { ownerUid: activeUser.uid, tripId: LEGACY_TRIP_ID });
 }
 
@@ -557,8 +570,10 @@ function renderTripMembers(members, context) {
         : 'Aucun membre enregistré pour le moment.';
 }
 
-async function readTripMembers(context) {
+// needsServer : avant d'effacer, une liste lue dans le cache ne suffit pas, elle peut être incomplète.
+async function readTripMembers(context, { needsServer = false } = {}) {
     const snapshot = await firestoreSdk.getDocs(tripMembersCollection(context.ownerUid, context.tripId));
+    if (needsServer && snapshot.metadata?.fromCache) throw Object.assign(new Error('Serveur injoignable'), { code: 'unavailable' });
     const members = [];
     snapshot.forEach(doc => {
         const data = doc.data();
@@ -566,7 +581,8 @@ async function readTripMembers(context) {
             uid: data.uid || doc.id,
             ownerUid: data.ownerUid,
             email: data.email || '',
-            role: data.role || 'editor'
+            role: data.role || 'editor',
+            inviteId: data.inviteId || ''
         });
     });
     return members;
@@ -1050,9 +1066,13 @@ function schedulePendingSave(save) {
                 && syncReady
                 && pendingCloudSaves.get(save.context.key)?.mutationId === save.mutationId
             );
-            if (written?.conflict) {
-                // Quelqu'un a modifié la même chose entre-temps : rien n'est écrit, la personne choisit (C1).
-                if (isCurrentSyncContext(save.context)) showVersionConflict(save.context, written.conflict);
+            if (written && 'conflict' in written) {
+                // Quelqu'un a modifié la même chose entre-temps : rien n'est écrit, la personne choisit (C1). null : le séjour
+                // a été supprimé en ligne ; la modification reste en attente, au lieu d'être annoncée « synchronisée ».
+                if (isCurrentSyncContext(save.context)) {
+                    if (written.conflict) showVersionConflict(save.context, written.conflict);
+                    else if (save.context.ownerUid === save.context.userUid) showOwnTripGone();
+                }
                 return;
             }
             // Seule la réponse du serveur confirme l'écriture (C2).
@@ -1113,6 +1133,14 @@ function schedulePendingSave(save) {
 
 // Deux personnes ont changé la même chose : la modification de cet appareil reste affichée et attend un choix.
 // Tant que l'utilisateur n'a pas choisi, on ne prétend pas savoir quelle version fait foi.
+// Séjour de la personne, connu en ligne, qui n'y est plus : supprimé depuis un autre appareil. Rien n'est renvoyé sans elle.
+function showOwnTripGone() {
+    syncReady = false;
+    pendingCloudData = null;
+    showSyncChoice('Ce séjour a été supprimé en ligne, peut-être depuis un autre appareil. La copie de cet appareil est encore là : tu peux l’enregistrer de nouveau, ou la supprimer.', false);
+    setSyncStatus('Ce séjour n’est plus en ligne.', 'pending');
+}
+
 function showVersionConflict(context, remoteData) {
     lastKnownServerJson.delete(context.key);
     syncReady = false;
@@ -1497,12 +1525,14 @@ function tripCopiesOnDevice(user) {
 
 function forgetTripsOnDevice(user, suffixes) {
     const account = `${encodeURIComponent(user.uid)}_`;
+    // Après le séjour, il ne reste que le numéro de la modification : sinon, c'est l'archive d'un autre séjour.
+    const isArchiveOf = (key, start) => key.startsWith(start) && !key.slice(start.length).includes('_');
     const contextKeyOf = suffix => [user.uid, ...suffix.split('_').map(decodeURIComponent)].join(':');
     const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i));
     for (const suffix of suffixes) {
         for (const key of keys) {
             if (SIGN_OUT_KEYS.slice(0, 3).some(start => key === start + account + suffix)
-                || key.startsWith(`${SIGN_OUT_KEYS[3]}${account}${suffix}_`)) localStorage.removeItem(key);
+                || isArchiveOf(key, `${SIGN_OUT_KEYS[3]}${account}${suffix}_`)) localStorage.removeItem(key);
         }
         const contextKey = contextKeyOf(suffix);
         const [ownerUid, tripId = LEGACY_TRIP_ID] = suffix.split('_').map(decodeURIComponent);
@@ -1619,6 +1649,209 @@ async function redeemPendingInvite(user) {
     }
 }
 
+// ---------- Supprimer ou quitter un séjour, supprimer son compte (RGPD) ----------
+// Effacer un séjour en ligne n'efface ni les fiches de ses membres ni ses invitations, qui contiennent des adresses e-mail :
+// l'appli les efface aussi. Chaque étape peut être refaite sans risque si la précédente a été coupée.
+const ERASE_BATCH = 400; // le service accepte 500 écritures par lot
+const NEEDS_NETWORK = { title: 'Pas encore possible', message: 'Il faut une connexion pour supprimer en ligne. Réessaie quand le réseau est revenu.' };
+const canErase = () => Boolean(firestoreSdk) && !isDeviceOnly && window.navigator?.onLine !== false;
+const tripSuffix = ({ ownerUid, tripId }) => `${encodeURIComponent(ownerUid)}${(tripId || LEGACY_TRIP_ID) === LEGACY_TRIP_ID ? '' : `_${encodeURIComponent(tripId)}`}`;
+const plural = (count, one, many) => `${count} ${count > 1 ? many : one}`;
+
+// Tout ou rien. Une transaction échoue franchement sans réseau ; un lot ordinaire attendrait, l'écran bloqué, et l'effacement
+// partirait plus tard, sans prévenir.
+async function eraseDocs(refs) {
+    for (let start = 0; start < refs.length; start += ERASE_BATCH) {
+        await firestoreSdk.runTransaction(db, async transaction => {
+            refs.slice(start, start + ERASE_BATCH).forEach(ref => transaction.delete(ref));
+        });
+    }
+}
+
+// Invitations créées par cette personne, même jamais utilisées. Avec les règles de la 1re publication, la liste est refusée :
+// il reste celles notées dans les fiches des membres.
+async function readOwnInvites(user) {
+    try {
+        const found = await firestoreSdk.getDocs(firestoreSdk.query(firestoreSdk.collection(db, 'tripInvites'), firestoreSdk.where('ownerUid', '==', user.uid)));
+        const invites = [];
+        found.forEach(invite => invites.push({ id: invite.id, tripId: invite.data().tripId || LEGACY_TRIP_ID }));
+        return invites;
+    } catch (error) {
+        if (error?.code !== 'permission-denied') throw error;
+        console.warn('Liste des invitations refusée : seules celles des membres seront effacées.');
+        return [];
+    }
+}
+
+async function eraseOwnTrip(user, tripId, invites) {
+    const trip = { ownerUid: user.uid, tripId };
+    // Un enregistrement déjà parti se termine d'abord : il ne doit pas recréer le séjour.
+    await cloudWriteChains.get(`${user.uid}:${tripId}`)?.catch(() => {});
+    const members = await readTripMembers(trip, { needsServer: true });
+    const inviteIds = new Set([...members.map(member => member.inviteId), ...invites.filter(invite => invite.tripId === tripId).map(invite => invite.id)].filter(Boolean));
+    // Le séjour en dernier : coupée avant, la suppression peut être relancée depuis la liste des séjours.
+    await eraseDocs([
+        ...[...inviteIds].map(id => firestoreSdk.doc(db, 'tripInvites', id)),
+        ...members.filter(member => member.uid !== user.uid).map(member => tripMemberRef(user.uid, tripId, member.uid)),
+        tripDocumentRef(user.uid, tripId)
+    ]);
+}
+
+// Plus aucun envoi pour ces séjours. Les brouillons restent dans l'appareil : si la suppression échoue, ils sont repris.
+function stopSavesOf(trips) {
+    const isOpenTrip = trips.some(trip => trip.ownerUid === activeOwnerUid && (trip.tripId || LEGACY_TRIP_ID) === activeTripId);
+    if (isOpenTrip) {
+        invalidateActiveSyncContext();
+        if (stopTripListener) stopTripListener();
+        stopTripListener = null;
+        pendingCloudData = null;
+    }
+    for (const [key, save] of pendingCloudSaves) {
+        if (!trips.some(trip => trip.ownerUid === save.context.ownerUid && (trip.tripId || LEGACY_TRIP_ID) === save.context.tripId)) continue;
+        if (save.timer) clearTimeout(save.timer);
+        pendingCloudSaves.delete(key);
+    }
+}
+
+async function deleteOpenTrip(button = null) {
+    const user = activeUser;
+    const trip = dashboardAccessibleTrips.find(item => item.ownerUid === activeOwnerUid && (item.tripId || LEGACY_TRIP_ID) === activeTripId);
+    if (!user || !trip) return;
+    if (!canErase()) return showMessageDialog(NEEDS_NETWORK);
+    const { ownerUid } = trip;
+    const tripId = trip.tripId || LEGACY_TRIP_ID;
+    const isStillOpen = () => activeUser === user && activeOwnerUid === ownerUid && activeTripId === tripId;
+    const key = tripId === LEGACY_TRIP_ID ? `${user.uid}:${ownerUid}` : `${user.uid}:${ownerUid}:${tripId}`;
+    const isShown = appDataContextKey === key;
+    const isOwner = ownerUid === user.uid;
+    const title = (isShown && window.appData?.tripTitle) || trip.title || 'Mon séjour';
+    const failed = reason => showMessageDialog({ title: isOwner ? 'Séjour pas supprimé' : 'Séjour pas quitté', message: reason });
+    if (button) button.disabled = true;
+    try {
+        let others = 0;
+        try {
+            if (isOwner) others = (await readTripMembers({ ownerUid, tripId }, { needsServer: true })).filter(member => member.uid !== user.uid).length;
+        } catch (error) {
+            logSyncProblem('Lecture des membres impossible :', error);
+            return await failed('Impossible de vérifier qui partage ce séjour. Vérifie ta connexion, puis réessaie.');
+        }
+        if (!isStillOpen()) return;
+        const answer = await askConfirmDialog({
+            title: isOwner ? `Supprimer «\u00a0${title}\u00a0»\u00a0?` : `Quitter «\u00a0${title}\u00a0»\u00a0?`,
+            message: isOwner
+                ? ['Le séjour sera effacé en ligne et sur cet appareil, avec ses photos et PDF joints. C’est définitif.',
+                    others ? `${plural(others, 'autre personne n’y aura', 'autres personnes n’y auront')} plus accès.` : ''].filter(Boolean).join('\n')
+                : 'Tu n’y auras plus accès, et il sera effacé de cet appareil avec tes photos et PDF joints. Les autres personnes le gardent. Pour revenir, il faudra une nouvelle invitation.',
+            confirmLabel: isOwner ? 'Supprimer le séjour' : 'Quitter le séjour',
+            danger: true,
+            ...(isShown && window.exportTripBackup && !isUntouchedLocalTrip(window.appData)
+                ? { checkbox: 'Télécharger une copie avant', checkboxHint: 'Le fichier pourra être importé dans un autre séjour. Les photos et PDF joints n’y sont pas.' } : {})
+        });
+        if (!answer || !isStillOpen()) return;
+        if (answer.checked) window.exportTripBackup();
+        stopSavesOf([trip]);
+        setSyncStatus(isOwner ? 'Suppression du séjour…' : 'Tu quittes le séjour…', 'loading');
+        try {
+            if (isOwner) {
+                await eraseOwnTrip(user, tripId, await readOwnInvites(user));
+                // Refusé par les règles de la 1re publication : sans séjour, cette fiche n'ouvre plus rien.
+                await eraseDocs([tripMemberRef(ownerUid, tripId, user.uid)]).catch(error => console.warn('Fiche personnelle pas effacée :', error?.code || error));
+            } else await eraseDocs([tripMemberRef(ownerUid, tripId, user.uid)]);
+        } catch (error) {
+            console.error('Suppression du séjour impossible :', error);
+            if (activeUser === user) await handleUserState(user);
+            return await failed('La suppression n’a pas pu se faire en ligne. Ton séjour est toujours sur cet appareil. Réessaie dans un instant.');
+        }
+        forgetTripsOnDevice(user, [tripSuffix(trip)]);
+        missingSharedTrip = null;
+        try { localStorage.removeItem(`getready_active_trip_${user.uid}`); } catch { /* relu sans effet : ce séjour n'est plus dans la liste */ }
+        const filesGone = await forgetJoinedFiles(key);
+        if (activeUser !== user) return;
+        await handleUserState(user);
+        await showMessageDialog({
+            title: isOwner ? 'Séjour supprimé' : 'Séjour quitté',
+            message: [isOwner ? `«\u00a0${title}\u00a0» est effacé.` : `Tu as quitté «\u00a0${title}\u00a0».`, filesGone ? '' : FILES_LEFT].filter(Boolean).join('\n')
+        });
+    } finally {
+        if (button) button.disabled = false;
+    }
+}
+
+const FILES_LEFT = 'Les photos et PDF joints n’ont pas pu être effacés de cet appareil. Pour les enlever, efface les données du site dans les réglages du navigateur.';
+async function forgetJoinedFiles(scope, options) {
+    return window.forgetPieces ? window.forgetPieces(scope, options) : true;
+}
+
+async function deleteAccount(button = null) {
+    const user = activeUser;
+    if (!user) return;
+    if (!canErase()) return showMessageDialog(NEEDS_NETWORK);
+    if (button) button.disabled = true;
+    const nothingDone = message => showMessageDialog({ title: 'Compte pas supprimé', message: `${message} Rien n’a été supprimé.` });
+    try {
+        const { trips, complete } = await loadMemberships(user);
+        if (activeUser !== user) return;
+        if (!complete) return await nothingDone('Impossible de lire la liste de tes séjours. Vérifie ta connexion, puis réessaie.');
+        const own = trips.filter(trip => trip.ownerUid === user.uid);
+        const shared = trips.filter(trip => trip.ownerUid !== user.uid);
+        const confirmed = await askConfirmDialog({
+            title: 'Supprimer ton compte\u00a0?',
+            message: [
+                'C’est définitif, en ligne et sur cet appareil.',
+                own.length ? `${plural(own.length, 'séjour sera effacé, aussi pour les personnes qui le partagent', 'séjours seront effacés, aussi pour les personnes qui les partagent')} : ${own.map(trip => trip.title).join(', ')}.` : '',
+                shared.length ? `${plural(shared.length, 'séjour partagé restera', 'séjours partagés resteront')} aux autres personnes, sans toi : ${shared.map(trip => trip.title).join(', ')}.` : '',
+                'Pour garder un séjour, ouvre-le et télécharge une copie avant (« Copie de secours »). Sur tes autres appareils, déconnecte-toi d’abord en effaçant les séjours.'
+            ].filter(Boolean).join('\n'),
+            confirmLabel: 'Continuer',
+            danger: true
+        });
+        if (!confirmed || activeUser !== user) return;
+        const password = await askTextDialog({
+            title: 'Confirme avec ton mot de passe',
+            message: 'Dernière étape : après, rien ne pourra être retrouvé.',
+            label: 'Mot de passe',
+            inputType: 'password',
+            requiredMessage: 'Saisis ton mot de passe.',
+            confirmLabel: 'Supprimer mon compte',
+            danger: true
+        });
+        if (!password || activeUser !== user) return;
+        try {
+            await authSdk.reauthenticateWithCredential(user, authSdk.EmailAuthProvider.credential(user.email, password));
+        } catch (error) {
+            return await nothingDone(/invalid-credential|wrong-password/.test(error?.code || '') ? 'Mot de passe incorrect.' : friendlyAuthError(error));
+        }
+        if (activeUser !== user) return;
+        stopSavesOf(trips);
+        setSyncStatus('Suppression du compte…', 'loading');
+        let hasStarted = false;
+        try {
+            // D'abord toutes ses fiches de membre, en un seul lot quand c'est possible : si les règles le refusent, rien n'est
+            // encore effacé.
+            await eraseDocs(trips.map(trip => tripMemberRef(trip.ownerUid, trip.tripId, user.uid)));
+            hasStarted = true;
+            const invites = await readOwnInvites(user);
+            for (const trip of own) await eraseOwnTrip(user, trip.tripId, invites);
+            await eraseDocs(invites.map(invite => firestoreSdk.doc(db, 'tripInvites', invite.id)));
+            await authSdk.deleteUser(user);
+        } catch (error) {
+            console.error('Suppression du compte impossible :', error);
+            if (activeUser === user) await handleUserState(user);
+            if (!hasStarted) return await nothingDone('La suppression n’est pas possible pour le moment. Réessaie plus tard.');
+            return await showMessageDialog({ title: 'Suppression pas terminée', message: 'Une partie est déjà effacée, mais ton compte existe encore. Recommence : ce qui reste sera effacé.' });
+        }
+        forgetTripsOnDevice(user, [...new Set([...tripCopiesOnDevice(user).map(copy => copy.suffix), ...trips.map(tripSuffix)])]);
+        const owner = encodeURIComponent(user.uid);
+        for (const key of Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i))) {
+            if (key?.startsWith('getready_') && key.split('_').includes(owner)) localStorage.removeItem(key);
+        }
+        const filesGone = await forgetJoinedFiles(user.uid, { wholeAccount: true });
+        await showMessageDialog({ title: 'Compte supprimé', message: ['Ton compte et tes séjours sont effacés. Merci d’avoir utilisé GetReady.', filesGone ? '' : FILES_LEFT].filter(Boolean).join('\n') });
+    } finally {
+        if (button) button.disabled = false;
+    }
+}
+
 async function loadMemberships(user) {
     const tripsByKey = new Map();
     let complete = true;
@@ -1677,7 +1910,8 @@ async function loadMemberships(user) {
         const { ownerUid, tripId, title: fallbackTitle } = trip;
         try {
             const snapshot = await firestoreSdk.getDoc(tripDocumentRef(ownerUid, tripId));
-            if (!snapshot.exists() && trip.fallback) continue;
+            // Séjour à soi qui n'existe pas, ou plus : une fiche de membre oubliée ne doit pas le faire réapparaître.
+            if (!snapshot.exists() && (trip.fallback || ownerUid === user.uid)) continue;
             const documentData = snapshot.exists() ? snapshot.data() || {} : {};
             const tripData = documentData.data || {};
             const title = documentData.tripTitle || tripData.tripTitle || fallbackTitle;
@@ -1855,6 +2089,7 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
     activeTripId = tripId;
     activeSyncContext = makeSyncContext(user, ownerUid, tripId);
     resetShareToolsForTrip(activeSyncContext.key);
+    renderDeleteTripButton(dashboardAccessibleTrips, ownerUid, tripId);
     const context = activeSyncContext;
     activeTripRef = context.tripRef;
     syncReady = false;
@@ -1945,6 +2180,7 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
         const uploadButton = document.getElementById('cloud-upload-local');
         if (uploadButton) uploadButton.hidden = false;
         if (!snapshot.exists()) {
+            const wasOnline = lastKnownServerJson.has(context.key);
             lastKnownServerJson.delete(context.key);
             // Toujours aucun document (par exemple après le refus d'un premier envoi) : rien de nouveau, on
             // garde l'affichage, et donc un éventuel message d'erreur.
@@ -1967,6 +2203,12 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
                 isDataForTrip = true;
             }
             setTripScreenState(isDataForTrip ? null : 'empty');
+            if (wasOnline && isDataForTrip) {
+                showOwnTripGone();
+                if (firstSnapshot) forceCloudLoadForOwner = null;
+                firstSnapshot = false;
+                return;
+            }
             showSyncChoice(isDataForTrip
                 ? 'Aucun séjour n’est encore sauvegardé ici. Tu peux envoyer celui de cet appareil.'
                 : 'Ce séjour ne contient pas encore de données. Les données affichées appartiennent à un autre séjour.', false);

@@ -57,6 +57,7 @@ function nativeAnswer(kind, options) {
     const text = [options.title, options.message].filter(Boolean).join('\n\n');
     if (kind === 'confirm') return window.confirm(text) && (options.checkbox ? { checked: false } : true);
     if (kind === 'text') {
+        if (options.inputType === 'password') return null; // jamais de mot de passe en clair
         const value = window.prompt(text || options.label || '', options.value || '');
         return value === null ? null : (value.trim() || null);
     }
@@ -87,6 +88,9 @@ function show(request) {
     if (kind === 'text') {
         p.label.textContent = request.label || request.title || '';
         p.input.placeholder = request.placeholder || '';
+        // Mot de passe : masqué, et proposé par le gestionnaire de mots de passe.
+        p.input.setAttribute('type', request.inputType || 'text');
+        p.input.setAttribute('autocomplete', request.inputType === 'password' ? 'current-password' : 'off');
         if (request.maxLength) p.input.setAttribute('maxlength', String(request.maxLength));
         else p.input.removeAttribute('maxlength');
     }
@@ -117,6 +121,7 @@ function show(request) {
         settled = true;
         controller.abort();
         if (p.dialog.open) p.dialog.close();
+        if (request.inputType === 'password') p.input.value = ''; // ne reste pas dans la page
         if (returnFocus && returnFocus !== document.body && typeof returnFocus.focus === 'function' && returnFocus.isConnected !== false) {
             returnFocus.focus();
         }
@@ -129,7 +134,7 @@ function show(request) {
     p.form.addEventListener('submit', event => {
         event.preventDefault();
         if (kind !== 'text') return finish(kind === 'confirm' ? (request.checkbox ? { checked: p.checkbox.checked } : true) : undefined);
-        const value = p.input.value.trim();
+        const value = request.inputType === 'password' ? p.input.value : p.input.value.trim();
         if (!value && request.required !== false) {
             p.input.setAttribute('aria-invalid', 'true');
             p.input.setAttribute('aria-describedby', 'app-dialog-error');
@@ -188,7 +193,8 @@ function open(kind, options = {}) {
 // pour Échap et le fond seulement (par défaut false, comme « Annuler »). Avec l'option checkbox (libellé d'une case, et
 // checkboxHint pour l'aide), « confirmer » résout { checked } au lieu de true.
 export function askConfirm(options) { return open('confirm', options); }
-// Question avec un champ texte. Résout le texte saisi, sans espaces autour, ou null (annuler).
+// Question avec un champ texte. Résout le texte saisi, sans espaces autour, ou null (annuler). inputType: 'password' masque la
+// saisie et la rend telle quelle.
 export function askText(options) { return open('text', options); }
 // Simple message. Résout quand la personne l'a fermé.
 export function showMessage(options) { return open('message', options); }

@@ -33,6 +33,7 @@ return {
     loadRemoteData() { return loadRemoteData(); },
     uploadLocalData() { return uploadLocalData(); },
     createTrip() { return createPersonalTrip(); },
+    deleteTrip() { return deleteOpenTrip(); },
     // Changement de séjour, comme le menu « Séjour » du panneau compte.
     changeActiveTrip(ownerUid, tripId) { return changeActiveTrip({ target: { value: JSON.stringify([ownerUid, tripId]) } }); },
     getState() {
@@ -337,6 +338,10 @@ export async function createDevice(testEnv, { name, user, appData, storage: save
                             writes.push(entry);
                             note('envoi', `transaction ${target(entry.data)}`);
                             transaction.set(ref, data);
+                        },
+                        delete(ref) {
+                            note('envoi', `effacement de ${ref.path}`);
+                            transaction.delete(ref);
                         }
                     });
                 });

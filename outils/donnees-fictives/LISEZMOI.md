@@ -105,6 +105,7 @@ getreadyFictif.confirmerEmail('nora') // adresse confirmée (avec false en plus 
 getreadyFictif.etat()               // latence, hors connexion, refus en cours
 getreadyFictif.latence(2000)        // lenteur de 2 secondes
 getreadyFictif.horsLigne(true)      // hors connexion (false pour revenir), gardé même après un rechargement
+getreadyFictif.refuser({ operation: 'deleteDoc' })                      // suppressions refusées
 getreadyFictif.refuser({ operation: 'setDoc' })                         // sauvegardes refusées (jusqu'à toutAccepter ou au rechargement)
 getreadyFictif.refuser({ chemin: 'userTrips/fictif-lea', operation: 'onSnapshot' }) // écoute du séjour Bretagne refusée, la prochaine fois qu'il s'ouvre
 getreadyFictif.refuser({ operation: 'setDoc', code: 'unavailable', fois: 1 })      // un seul refus, avec un autre code

@@ -60,6 +60,8 @@ return {
     creerSejour() { return createPersonalTrip(); },
     verifierAdresse() { return recheckEmail(true); },
     demanderEmail() { return askForVerificationEmail(); },
+    supprimerSejour() { return deleteOpenTrip(); },
+    supprimerCompte() { return deleteAccount(); },
     oublierDernierControle() { lastEmailCheckAt = 0; },
     creerInvitation() { return createInvite(); },
     retirerMembre(uid) { return removeTripMember(uid); },
@@ -608,6 +610,142 @@ test('M3 — séjour trop gros : rien n’est envoyé, le message l’explique, 
     await attendreQue('enregistré', () => enLigne().infos[0]?.texte === 'court', lea);
     // L'état, pas la phrase : « … synchronisées. » est aussitôt remplacée par « Séjour à jour. ».
     await attendreQue('synchronisé', () => lea.element('cloud-sync-status').dataset.state === 'success', lea);
+});
+
+// --- RGPD : supprimer ou quitter un séjour, supprimer son compte ---
+
+const BRETAGNE = 'userTrips/fictif-lea';
+const clesDe = (onglet, texte) => Array.from({ length: onglet.localStorage.length }, (_, i) => onglet.localStorage.key(i)).filter(cle => cle.includes(texte));
+const titres = onglet => onglet.fenetres.map(fenetre => fenetre.title);
+function suivreFichiers(onglet, resultat = true) {
+    const appels = [];
+    onglet.fenetre.forgetPieces = async (...args) => { appels.push(args); return resultat; };
+    return appels;
+}
+
+test('RGPD — Léa supprime la Bretagne : séjour, membres et invitations effacés, rien d’autre ; un autre séjour s’ouvre', async () => {
+    const lea = await connecterLea(creerNavigateur());
+    const fichiers = suivreFichiers(lea);
+    await attendreQue('copie enregistrée', () => clesDe(lea, 'getready_local_trip_data_fictif-lea_fictif-lea').length > 0, lea);
+    const avant = lea.base().documents;
+    const invitations = documents => Object.entries(documents).filter(([chemin, valeur]) => chemin.startsWith('tripInvites/') && valeur.ownerUid === 'fictif-lea' && (valeur.tripId || 'legacy') === 'legacy');
+    assert.ok(invitations(avant).length >= 2);
+    await lea.app.supprimerSejour();
+    const apres = lea.base().documents;
+    const effaces = Object.keys(avant).filter(chemin => !(chemin in apres)).sort();
+    assert.deepEqual(effaces, [BRETAGNE, `${BRETAGNE}/members/fictif-lea`, `${BRETAGNE}/members/fictif-yanis`, ...invitations(avant).map(([chemin]) => chemin)].sort());
+    for (const chemin of Object.keys(apres)) assert.deepEqual(apres[chemin], avant[chemin], `${chemin} intact`);
+    assert.match(lea.fenetres[0].message, /1 autre personne n’y aura plus accès/);
+    assert.deepEqual([lea.fenetres[0].danger, titres(lea).at(-1)], [true, 'Séjour supprimé']);
+    assert.deepEqual(fichiers, [['fictif-lea:fictif-lea', undefined]]);
+    assert.equal(clesDe(lea, 'getready_local_trip_data_fictif-lea_fictif-lea').filter(cle => cle.endsWith('fictif-lea_fictif-lea')).length, 0);
+    await attendreQue('autre séjour', () => lea.app.etat().syncReady && lea.fenetre.appData.tripTitle !== 'Road trip en Bretagne (fictif)', lea);
+    assert.equal(lea.sejoursPublies().trips.length, 3);
+    assert.equal(lea.sejoursPublies().trips.some(sejour => sejour.tripId === 'legacy'), false, 'pas de séjour fantôme');
+});
+
+test('RGPD — annuler, hors connexion ou refus en ligne : rien n’est perdu et le séjour reste ouvert', async () => {
+    for (const cas of ['annuler', 'hors connexion', 'refus']) {
+        const lea = await connecterLea(creerNavigateur(), { reponses: { confirmer: cas !== 'annuler' } });
+        const fichiers = suivreFichiers(lea);
+        const avant = JSON.stringify(lea.base().documents);
+        if (cas === 'hors connexion') lea.fenetre.getreadyFictif.horsLigne(true);
+        if (cas === 'refus') lea.fenetre.getreadyFictif.refuser({ operation: 'deleteDoc' });
+        await lea.app.supprimerSejour();
+        assert.equal(JSON.stringify(lea.base().documents), avant, cas);
+        assert.equal(lea.fenetre.appData.tripTitle, 'Road trip en Bretagne (fictif)', cas);
+        assert.deepEqual(fichiers, [], cas);
+        if (cas !== 'annuler') assert.equal(titres(lea).at(-1), 'Séjour pas supprimé');
+        lea.fenetre.getreadyFictif.horsLigne(false);
+        lea.fenetre.getreadyFictif.toutAccepter();
+        lea.modifier({ tripGroup: 'Famille' });
+        await attendreQue('enregistrement repris', () => lea.base().documents[BRETAGNE].data.tripGroup === 'Famille', lea);
+    }
+});
+
+test('RGPD — Yanis quitte la Bretagne : seule sa fiche disparaît ; Jules se débarrasse d’un séjour qui n’existe plus', async () => {
+    for (const [compte, fiche] of [['yanis', `${BRETAGNE}/members/fictif-yanis`], ['jules', 'userTrips/fictif-yanis/trips/fictif-supprime/members/fictif-jules']]) {
+        const onglet = await ouvrirOnglet(creerNavigateur(), { adresse: `http://127.0.0.1:8010/?fictif-compte=${compte}` });
+        await attendreQue('connecté', () => onglet.sejoursPublies()?.trips.length && !onglet.sejoursPublies().loading, onglet);
+        if (compte === 'yanis') {
+            await onglet.app.changerSejour('fictif-lea', 'legacy');
+            await attendreQue('Bretagne', () => onglet.app.etat().syncReady && onglet.fenetre.appData.tripTitle.includes('Bretagne'), onglet);
+            await onglet.app.changerSejour('fictif-yanis', 'fictif-marseille');
+            assert.equal(onglet.element('cloud-delete-trip').textContent, 'Supprimer ce séjour');
+            await onglet.app.changerSejour('fictif-lea', 'legacy');
+            await attendreQue('retour en Bretagne', () => onglet.app.etat().syncReady && onglet.fenetre.appData.tripTitle.includes('Bretagne'), onglet);
+        }
+        assert.deepEqual([onglet.element('cloud-delete-trip').hidden, onglet.element('cloud-delete-trip').textContent], [false, 'Quitter ce séjour']);
+        const avant = onglet.base().documents;
+        await onglet.app.supprimerSejour();
+        assert.deepEqual(Object.keys(avant).filter(chemin => !(chemin in onglet.base().documents)), [fiche]);
+        assert.match(onglet.fenetres[0].title, /^Quitter/);
+        assert.equal(titres(onglet).at(-1), 'Séjour quitté');
+        assert.equal(onglet.sejoursPublies().missing, false);
+    }
+});
+
+test('RGPD — séjour supprimé depuis un autre appareil : signalé, jamais recréé, et la modification n’est pas dite enregistrée', async () => {
+    const navigateur = creerNavigateur();
+    const telephone = await connecterLea(navigateur);
+    const ordinateur = await ouvrirOnglet(navigateur);
+    await attendreQue('ordinateur prêt', () => ordinateur.app.etat().syncReady, ordinateur);
+    const debut = ordinateur.messages.length;
+    ordinateur.modifier({ tripGroup: 'Famille' });
+    ordinateur.magasin.modifierBase(base => { delete base.documents[BRETAGNE]; });
+    await ordinateur.attendreMessage('Ce séjour n’est plus en ligne.');
+    await attendre(600);
+    assert.equal(ordinateur.base().documents[BRETAGNE], undefined);
+    assert.equal(ordinateur.messages.slice(debut).some(message => /synchronisées|à jour/.test(message)), false);
+    assert.equal(ordinateur.fenetre.appData.tripGroup, 'Famille', 'la copie de l’appareil reste');
+    assert.equal(telephone.base().documents[BRETAGNE], undefined);
+});
+
+test('RGPD — compte : mauvais mot de passe ou refus des règles, rien n’est effacé', async () => {
+    for (const cas of ['sans réponse', 'mauvais mot de passe', 'refus']) {
+        const lea = await connecterLea(creerNavigateur(), { reponses: { texte: { 'sans réponse': null, 'mauvais mot de passe': 'pas le bon', refus: MOT_DE_PASSE_FICTIF }[cas] } });
+        const avant = JSON.stringify(lea.base());
+        if (cas === 'refus') lea.fenetre.getreadyFictif.refuser({ operation: 'deleteDoc' });
+        await lea.app.supprimerCompte();
+        assert.equal(JSON.stringify(lea.base()), avant, cas);
+        assert.equal(lea.app.etat().utilisateur, 'fictif-lea');
+        if (cas !== 'sans réponse') assert.match(lea.fenetres.at(-1).message, /Rien n’a été supprimé\./);
+        if (cas === 'mauvais mot de passe') assert.match(lea.fenetres.at(-1).message, /^Mot de passe incorrect\./);
+        assert.ok(clesDe(lea, 'fictif-lea').length > 0);
+    }
+});
+
+test('RGPD — compte supprimé : plus rien de Léa en ligne ni sur l’appareil, les séjours des autres restent', async () => {
+    const lea = await connecterLea(creerNavigateur(), { reponses: { texte: MOT_DE_PASSE_FICTIF } });
+    const fichiers = suivreFichiers(lea);
+    await attendreQue('copie enregistrée', () => clesDe(lea, '_synced_').length > 0, lea);
+    const avant = lea.base().documents;
+    await lea.app.supprimerCompte();
+    const { comptes, documents } = lea.base();
+    assert.equal(comptes['fictif-lea'], undefined);
+    assert.deepEqual(Object.keys(documents).filter(chemin => /fictif-lea/.test(chemin)), []);
+    assert.deepEqual(Object.entries(documents).filter(([, valeur]) => valeur.ownerUid === 'fictif-lea').map(([chemin]) => chemin), []);
+    const marseille = 'userTrips/fictif-yanis/trips/fictif-marseille';
+    assert.deepEqual(documents[marseille], avant[marseille], 'le séjour de Yanis est intact');
+    assert.match(lea.fenetres[0].message, /3 séjours seront effacés.*\n1 séjour partagé restera aux autres personnes, sans toi : Anniversaire à Marseille/);
+    assert.deepEqual(fichiers, [['fictif-lea', { wholeAccount: true }]]);
+    assert.deepEqual(clesDe(lea, 'fictif-lea').concat(clesDe(lea, 'voyage_')), []);
+    assert.equal(lea.app.etat().utilisateur, null);
+    assert.equal(titres(lea).at(-1), 'Compte supprimé');
+    await lea.connecter('lea@exemple.test');
+    assert.match(lea.statut(), /incorrect/);
+});
+
+test('RGPD — compte : coupure au milieu, la personne recommence et tout est effacé', async () => {
+    const lea = await connecterLea(creerNavigateur(), { reponses: { texte: MOT_DE_PASSE_FICTIF } });
+    lea.fenetre.getreadyFictif.refuser({ operation: 'deleteUser', fois: 1 });
+    await lea.app.supprimerCompte();
+    assert.equal(titres(lea).at(-1), 'Suppression pas terminée');
+    assert.equal(lea.app.etat().utilisateur, 'fictif-lea');
+    await lea.app.supprimerCompte();
+    assert.equal(titres(lea).at(-1), 'Compte supprimé');
+    assert.equal(lea.base().comptes['fictif-lea'], undefined);
+    assert.deepEqual(Object.keys(lea.base().documents).filter(chemin => /fictif-lea/.test(chemin)), []);
 });
 
 // --- E2 : le service en ligne ne répond pas ---

@@ -602,4 +602,31 @@ for (const rulesFile of RULES_FILES) {
             assert.deepEqual((await readServerDoc(realEnv(), 'userTrips', owner.uid, 'trips', 'partage')).data, INITIAL);
         });
     });
+
+    describe(`vraies règles (${rulesFile}) : supprimer un séjour (RGPD)`, { concurrency: true }, () => {
+        test('supprimé depuis le téléphone : plus rien en ligne, pas de séjour fantôme, et l’ordinateur ne le recrée pas', async () => {
+            const user = account('e2e-rgpd');
+            await seedOwnTrip(realEnv(), user, INITIAL);
+            await realEnv().withSecurityRulesDisabled(async context => {
+                const db = context.firestore();
+                await firestore.setDoc(firestore.doc(db, 'userTrips', user.uid, 'members', 'ami'), { uid: 'ami', ownerUid: user.uid, role: 'editor', email: 'ami@example.test', inviteId: 'rgpd-invitation' });
+                await firestore.setDoc(firestore.doc(db, 'tripInvites', 'rgpd-invitation'), { ownerUid: user.uid, tripId: 'legacy', inviteeEmail: 'ami@example.test' });
+            });
+            const phone = await newDevice(realEnv(), 'téléphone', user, clone(INITIAL));
+            const laptop = await newDevice(realEnv(), 'ordinateur', user, clone(INITIAL));
+            for (const device of [phone, laptop]) {
+                await device.signIn();
+                await waitUntil(`${device.name} prêt`, () => device.state().syncReady, { devices: [device] });
+            }
+            await phone.app.deleteTrip();
+            await waitUntil('ordinateur prévenu', () => laptop.lastMessage() === 'Ce séjour n’est plus en ligne.', { devices: [laptop] });
+            await waitForQuiet([phone, laptop]);
+            assert.equal(await readServerDoc(realEnv(), 'userTrips', user.uid), null);
+            assert.equal(await readServerDoc(realEnv(), 'userTrips', user.uid, 'members', 'ami'), null);
+            assert.equal(await readServerDoc(realEnv(), 'tripInvites', 'rgpd-invitation'), null);
+            // Règles de la 1re publication : la fiche de l'organisateur ne peut pas être effacée, mais elle n'ouvre plus rien.
+            assert.equal(await readServerDoc(realEnv(), 'userTrips', user.uid, 'members', user.uid) === null, rulesFile !== 'firestore.rules');
+            assert.deepEqual(phone.consoleErrors, []);
+        });
+    });
 }

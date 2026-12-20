@@ -11,7 +11,7 @@ import {
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
 import { askConfirm, showMessage } from './dialogs.js';
 import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js';
-import { addPieces, configurePieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js';
 import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js';
 import './firebase-sync.js';
 
@@ -1504,6 +1504,7 @@ function keepReplacedTrip(mark, data) {
     }
 }
 if (typeof window !== 'undefined') window.keepReplacedTrip = keepReplacedTrip;
+if (typeof window !== 'undefined') Object.assign(window, { exportTripBackup, forgetPieces }); // suppression d'un séjour (js/firebase-sync.js)
 
 function keepTripBeforeImport() {
     try {

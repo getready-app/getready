@@ -227,6 +227,29 @@ export async function sendEmailVerification(utilisateur) {
     moteur.magasin.console.info(`[Données fictives] Confirmation de ${utilisateur.email} : aucun e-mail n’est envoyé. Pour faire comme si : ouvre /?fictif-confirmer=${nom} dans un autre onglet, ou tape getreadyFictif.confirmerEmail('${nom}').`);
 }
 
+// Suppression du compte : mot de passe redemandé, puis compte effacé de la base fictive et session fermée.
+export class EmailAuthProvider {
+    static credential(email, motDePasse) { return { providerId: 'password', email: normaliserEmail(email), motDePasse }; }
+}
+
+export async function reauthenticateWithCredential(utilisateur, justificatif) {
+    const moteur = moteurs.get(utilisateur);
+    if (!moteur) throw erreurAuth('auth/argument-error');
+    await moteur.verifier('reauthenticateWithCredential', justificatif.email);
+    const compte = moteur.magasin.lireBase().comptes[utilisateur.uid];
+    if (!compte || compte.email !== justificatif.email || compte.motDePasse !== justificatif.motDePasse) throw erreurAuth('auth/invalid-credential');
+    return { user: utilisateur, providerId: null, operationType: 'reauthenticate' };
+}
+
+export async function deleteUser(utilisateur) {
+    const moteur = moteurs.get(utilisateur);
+    if (!moteur) throw erreurAuth('auth/argument-error');
+    await moteur.verifier('deleteUser', utilisateur.email);
+    moteur.magasin.modifierBase(base => { delete base.comptes[utilisateur.uid]; });
+    moteur.magasin.ecrireSession(null);
+    moteur.changer(null);
+}
+
 export async function signOut(auth) {
     const moteur = moteurDe(auth);
     moteur.magasin.ecrireSession(null);

@@ -226,6 +226,21 @@ test('simple message : un seul bouton « Compris »', async () => {
     assert.equal(await next, false);
 });
 
+test('mot de passe : masqué, rendu tel quel, effacé de la page ensuite ; la question suivante redevient ordinaire', async () => {
+    const d = loadDialogs();
+    const answer = d.api.askText({ title: 'Confirme', label: 'Mot de passe', inputType: 'password', danger: true });
+    const input = d.part('app-dialog-input');
+    assert.deepEqual([input.getAttribute('type'), input.getAttribute('autocomplete')], ['password', 'current-password']);
+    input.value = ' avec espaces ';
+    d.part('app-dialog-card').dispatch('submit');
+    assert.equal(await answer, ' avec espaces ');
+    assert.equal(input.value, '');
+    const next = d.api.askText({ title: 'Nouveau séjour', label: 'Nom du séjour' });
+    assert.deepEqual([input.getAttribute('type'), input.getAttribute('autocomplete')], ['text', 'off']);
+    d.part('app-dialog-cancel').dispatch('click');
+    await next;
+});
+
 test('toucher le fond n’annule pas un glisser commencé dans la carte, ni le 2e clic d’un double-clic', async () => {
     const d = loadDialogs();
     const answer = d.api.askText({ title: 'Nouveau séjour', label: 'Nom du séjour' });
