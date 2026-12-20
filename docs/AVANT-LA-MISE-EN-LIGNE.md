@@ -41,7 +41,7 @@ Les règles n° 1 et le relais marchent avec l'ancien site **et** avec le nouvea
 Le dépôt est public : ces travaux, les notes et le journal le deviennent aussi. Contrôle du 20/12 : aucun mot de passe, aucune clé secrète, aucune adresse e-mail nouvelle.
 
 - [x] **L'agent :** `npm test` et l'émulateur sont verts, `git status` est vide (20/12).
-- [ ] **Toi :** envoie la branche.
+- [x] Branche envoyée par l'agent, à la demande de Mohamed (20/12). La commande, pour mémoire :
 
 ```bash
 cd ~/Documents/Moi/ProjetBTS/GetReady
@@ -51,7 +51,8 @@ cd ~/Documents/Moi/ProjetBTS/GetReady
 git push -u origin phase-2-securite
 ```
 
-- [ ] **Toi :** sur GitHub, ouvre une *Pull Request* de `phase-2-securite` vers `main`, puis *Merge pull request*.
+- [x] *Pull Request* n° 25 de `phase-2-securite` vers `main` ouverte (20/12).
+- [ ] Fusionner la *Pull Request* (*Merge pull request*), après le « oui » de Mohamed.
 - [ ] Attends environ 10 minutes : GitHub garde l'ancienne page pendant ce temps.
 
 ## Étape 6 — Vérifier le nouveau site (20 min)
