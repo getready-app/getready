@@ -60,7 +60,7 @@ test('rappel : votes ouverts sans ma réponse', () => {
 
 test('deux personnes votent en même temps : les deux bulletins sont gardés, sans question (fusion du séjour)', async () => {
     const source = await readFile(new URL('../js/firebase-sync.js', import.meta.url), 'utf8');
-    assert.match(source, /const TRIP_LISTS = \[[^\]]*'votes', 'voteBallots'\]/);
+    assert.match(source, /const TRIP_LISTS = \[[^\]]*'votes', 'voteBallots'[^\]]*\]/);
     const start = source.indexOf('// ---------- Réunir deux versions d\'un séjour (C1) ----------');
     const end = source.indexOf('\nfunction isUntouchedLocalTrip(', start);
     const merge = vm.runInNewContext(`${source.slice(start, end)}\nmergeTripVersions`, {});

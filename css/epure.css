@@ -3977,7 +3977,7 @@ button[aria-busy="true"]::after {
 
 /* --- Champs de saisie : blancs, bordure fine, anneau violet au focus --- */
 :is(.modal, .app-dialog, .auth-gate, #firebase-account-panel, .budget-filter-select, .billet-status-filter, .billet-sort-filter,
-    .currency-tool, .budget-currency-setting, .budget-people-add-row, .notebook-map-card, .prep-day-add-row)
+    .currency-tool, .budget-currency-setting, .budget-people-add-row, .wishlist-add, .notebook-map-card, .prep-day-add-row)
     :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]), select, textarea) {
     min-height: 44px;
     border: 1px solid var(--ep-line-strong);
@@ -3988,7 +3988,7 @@ button[aria-busy="true"]::after {
     transition: border-color .15s ease, box-shadow .15s ease;
 }
 :is(.modal, .app-dialog, .auth-gate, #firebase-account-panel, .budget-filter-select, .billet-status-filter, .billet-sort-filter,
-    .currency-tool, .budget-currency-setting, .budget-people-add-row, .notebook-map-card, .prep-day-add-row)
+    .currency-tool, .budget-currency-setting, .budget-people-add-row, .wishlist-add, .notebook-map-card, .prep-day-add-row)
     /* Mêmes :not() que la règle précédente : moins précise, elle perdait et le champ actif n'avait aucun contour (T15). */
     :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]), select, textarea):focus { outline: none; border-color: var(--ep-focus); box-shadow: var(--ep-ring); }
 :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--ep-danger) !important; box-shadow: 0 0 0 4px var(--ep-danger-soft) !important; }
@@ -5725,3 +5725,30 @@ input::-webkit-date-and-time-value { margin: 0; text-align: left; }
 .vote-options-fields { display: flex; flex-direction: column; gap: 4px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .vote-options-fields legend { margin-bottom: 8px; padding: 0; color: var(--ep-ink); font-size: 15px; font-weight: 600; }
 .vote-option-add { align-self: flex-start; min-height: 44px; padding: 0 16px; }
+
+/* ==========================================================================
+   Itinéraire : liste d'envies (js/envies.js)
+   ========================================================================== */
+#page-programme .wishlist { margin: 24px 0 0; padding: 16px; border-radius: var(--ep-radius); color: var(--ep-ink); background: var(--ep-surface); box-shadow: var(--ep-shadow); }
+.wishlist-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.wishlist-head h2 { margin: 0; color: var(--ep-ink); font-size: 20px; font-weight: 700; }
+.wishlist-vote { min-height: 44px; padding: 0 16px; }
+.wishlist-intro { margin: 6px 0 12px; color: var(--ep-ink-2); font-size: 14px; line-height: 1.45; }
+.wishlist-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wishlist-add > .field-error { order: 3; flex-basis: 100%; }
+.wishlist-add input { flex: 1 1 0; min-width: 0; width: 0; padding: 0 14px; font-size: 16px; } /* 16 px : Safari ne zoome pas sur le champ */
+.wish-add-button { flex: none; min-height: 44px; padding: 0 16px; } /* même hauteur que le champ, aussi sur ordinateur */
+.wishlist-items { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.wishlist-empty { color: var(--ep-ink-2); font-size: 14px; }
+.wish-item { display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 2px 4px 2px 0; border-radius: 12px; background: var(--ep-surface-2); }
+.wish-item.is-moving { opacity: .45; }
+.wish-drag { display: inline-grid; place-items: center; flex: none; width: 36px; height: 44px; color: var(--ep-ink-2); cursor: grab; touch-action: none; }
+.wish-text { flex: 1; min-width: 0; min-height: 44px; padding: 8px 4px; border: 0; color: var(--ep-ink); background: none; font: inherit; font-size: 15px; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.wish-place { flex: none; min-height: 44px; padding: 0 12px; border: 0; border-radius: 999px; color: var(--ep-accent-text); background: var(--ep-accent-soft); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+/* Petit téléphone : « Placer » en icône seule (son nom reste dit aux lecteurs d'écran), pour laisser la place au texte. */
+@media (max-width: 420px) {
+    .wish-place { width: 44px; padding: 0; }
+    .wish-place-label { display: none; }
+}
+.wish-delete { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 12px; color: var(--ep-ink-2); background: none; cursor: pointer; }
+.wish-delete:hover { color: var(--ep-danger); background: var(--ep-danger-soft); }
