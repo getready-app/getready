@@ -5,6 +5,62 @@
 
 ---
 
+## 20/12/2026 (Étape 6, e-mail confirmé) — e-mail de confirmation essayé en vrai, texte du site corrigé
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Essayé en vrai** : e-mail reçu par Mohamed, adresse du compte de test confirmée (Firebase : `emailVerified` à vrai), message « Adresse confirmée » affiché par le site.
+- **Défaut trouvé** : toucher le lien ne suffit pas, la page de Firebase demande encore « Terminer la validation ». Le site ne le disait pas, et Mohamed s'est cru confirmé deux fois.
+- **Corrigé** dans `js/firebase-sync.js` : les trois phrases citent « Terminer la validation » ; le bouton dit « J'ai confirmé mon adresse ». **Pas encore en ligne** : attend une nouvelle fusion.
+- **Tests** : `npm test` 772 sur 772. **Versions** : `app.js?v=181`, `app.css?v=181`, service worker `v241`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne :** avec le « oui » de Mohamed, fusionner ce texte corrigé. Puis étape 7 : vérifier ses séjours face aux règles n° 2, et les publier.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Étape 6, compte de test) — compte de test créé, séjour créé puis supprimé sur le site en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Compte de test** créé par Mohamed sur le site en ligne, dans le navigateur intégré de Claude (son vrai compte reste dans son Chrome).
+- **Séjour « Essai fictif »** : créé, rouvert après un rechargement, supprimé ; il n'est plus dans la liste après un nouveau rechargement.
+- **Adresse e-mail pas encore confirmée** d'après Firebase (`emailVerified` à faux, relu trois fois), alors que Mohamed pensait l'avoir confirmée. À reprendre avec lui : e-mail reçu ou non, lien touché ou non.
+- **Navigateur intégré** : il refuse le service worker (« unknown error when fetching the script »). Marche dans Chrome : pas un défaut du site.
+- **Tests** : `npm test` 771 sur 771. **Versions** : `app.js?v=180`, `app.css?v=180`, service worker `v240`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 6 :** obtenir la confirmation de l'adresse du compte de test. Ne pas publier les règles n° 2 avant.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Étape 5, site en ligne) — nouveau site en ligne, vérifié avec le vrai compte
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **En ligne** depuis le 20/12/2026, 11 h 50 (UTC) : Pull Request n° 25 fusionnée après le « Oui, mets en ligne » de Mohamed. `main` = `f388e8f`, contenu identique à la version testée, version `?v=180`.
+- **Fichiers servis** : les 50 fichiers du site comparés à Git, tous identiques.
+- **Vrai compte**, dans le Chrome de Mohamed qui connaissait l'ancien site : séjour ouvert sans se reconnecter, nouvel aspect, bonnes dates, aucune question sur deux versions, aucun message d'erreur. Mêmes quantités qu'avant la mise en ligne.
+- **Enregistrement** : un préparatif coché, gardé après rechargement, remis comme avant ; empreinte du séjour identique au départ.
+- **Sans réseau** : la démo du site en ligne se rouvre dans un Chrome coupé de tout réseau.
+- **Vu dans ses données** (pas causé par la mise en ligne) : les étapes 2 et 3 de son voyage n'ont aucune journée enregistrée. C'était déjà le cas en ligne avant.
+- **Pas vérifié** : e-mail de confirmation, séjour réel en mode avion, écran d'accueil de l'iPhone avec le site en ligne, invitation.
+- **Tests** : `npm test` 771 sur 771. **Versions** : `app.js?v=180`, `app.css?v=180`, service worker `v240`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 6, fin :** compte de test avec une autre adresse de Mohamed (e-mail de confirmation, créer puis supprimer un séjour), écran d'accueil de l'iPhone. Puis étape 7 : règles n° 2.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Étape 5, branche envoyée) — branche envoyée sur GitHub et Pull Request n° 25 ouverte
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
