@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Suppression du compte voulue par Mohamed).
+> Dernière mise à jour : 20/12/2026 (Copies du vrai voyage effacées).
 
 ---
 
@@ -173,6 +173,7 @@
 - **Version 242 en ligne** (20/12) : modèles de séjour mis en ligne ; 868 tests. Mohamed déconnecté dans Chrome, cause non trouvée : séjour en ligne à relire après sa reconnexion.
 - **Compte de Mohamed supprimé** (20/12) : séjour en ligne absent ; copie complète seulement dans Chrome sur le Mac, à mettre à l'abri si Mohamed le veut.
 - **Plus de vrai séjour à contrôler** (20/12) : compte supprimé volontairement par Mohamed ; les mises en ligne se contrôlent avec la démo et les données fictives. Copies locales : ne pas effacer sans sa demande.
+- **Copies du vrai voyage effacées** (20/12) : plus aucune copie de travail sur le Mac ; reste l'historique public de GitHub, à décider.
 
 ### En cours
 
@@ -217,7 +218,7 @@
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
 - Tests : `npm test` (868 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
-- Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
+- Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
 
@@ -453,6 +454,7 @@
 - **20/12/2026 (Version 242 en ligne)** — modèles de séjour mis en ligne avec l'accord de Mohamed ; 868 tests.
 - **20/12/2026 (Compte de Mohamed supprimé, séjour en ligne absent)** — constat en lecture seule, rien de modifié ; 868 tests.
 - **20/12/2026 (Suppression du compte voulue par Mohamed)** — décision notée, rien de recréé ni d'effacé ; 868 tests.
+- **20/12/2026 (Copies du vrai voyage effacées)** — à la demande de Mohamed ; 868 tests.
 
 ## 9. En attente de Mohamed
 
