@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Bilan).
+> Dernière mise à jour : 20/12/2026 (Étape 1).
 
 ---
 
@@ -119,6 +119,7 @@
 - **Relais de vols essayé sur le moteur de Cloudflare** (20/12) : 16 sur 16 le 20/12 avec `wrangler` 4.176.0, installé hors du projet. Le relais peut être mis en service.
 - **Liens Google Maps courts (M5)** (20/12) : `flight-api/src/map-link.js` et `resolveShortLink` (`js/app.js`), tests dans `tests/relais-liens.test.mjs`. Mode fictif : `https://maps.app.goo.gl/fictif-point` et `…/fictif-adresse`. Pas déployé.
 - **Mise en ligne** (20/12) : Ordre et vérifications dans `docs/AVANT-LA-MISE-EN-LIGNE.md`. Après tout changement du site : `npm run versions` (un seul numéro partout, testé par `tests/versions.test.mjs`).
+- **Lieu de la base** (20/12) : `nam5` (États-Unis). Écrit sur la page de confidentialité.
 
 ### En cours
 
@@ -340,13 +341,14 @@
 - **20/12/2026 (M4, essai)** — relais de vols essayé sur le vrai moteur de Cloudflare ; 757 tests.
 - **20/12/2026 (M5)** — liens Google Maps courts lus par le relais de GetReady, AllOrigins retiré ; 766 tests.
 - **20/12/2026 (Bilan)** — liste avant la mise en ligne, et passage de l'ancien au nouveau site sans mélange ; 769 tests.
+- **20/12/2026 (Étape 1)** — mise en ligne, étape 1 : copie du projet et lieu de la base ; 769 tests.
 
 ## 9. En attente de Mohamed
 
 **Tout est dans l'ordre dans `docs/AVANT-LA-MISE-EN-LIGNE.md`.**
 
 - **Mettre en service le relais** (limite de recherches de vols, liens Google Maps courts) : `docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`, après avoir lu le quota de l'offre AeroDataBox.
-- **Compléter la page de confidentialité** : adresse e-mail dédiée à GetReady, et lieu de la base (console Firebase, Firestore). Puis `npm run avant-publication`.
+- **Compléter la page de confidentialité** : adresse e-mail dédiée à GetReady. Lieu de la base : `nam5` (États-Unis), écrit le 20/12. Puis `npm run avant-publication`.
 - **Publier les règles corrigées** (`firestore.rules`, E6 et M12) : action de Mohamed dans la console Firebase, en suivant `docs/PUBLIER-LES-REGLES.md`.
 - Téléchargement d'axe, Lighthouse et Playwright.
 - Copie du dossier GetReady sur une clé USB ou un disque externe ; retrouver l'ancienne sauvegarde `GetReady-SAUVEGARDE`.

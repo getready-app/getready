@@ -11,7 +11,7 @@
 //    laissé au réseau normal.
 // CACHE_VERSION doit être incrémenté à chaque modification de ce fichier pour
 // forcer le nettoyage de l'ancien cache.
-const CACHE_VERSION = 'v236';
+const CACHE_VERSION = 'v237';
 const CACHE_NAME = `cap-commun-cache-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
@@ -20,10 +20,10 @@ const PRECACHE_URLS = [
     './manifest.json',
     './confidentialite.html',
     './css/confidentialite.css',
-    './css/app.css?v=176',
-    './css/base.css?v=176',
-    './css/epure.css?v=176',
-    './css/epure-force.css?v=176',
+    './css/app.css?v=177',
+    './css/base.css?v=177',
+    './css/epure.css?v=177',
+    './css/epure-force.css?v=177',
     // Icônes (E1) : la feuille de Font Awesome et toutes ses polices woff2 (solid et regular sont utilisées ;
     // brands et v4compatibility, légères, sont gardées pour qu'une icône ajoutée plus tard marche aussi hors ligne).
     './vendor/fontawesome-free-6.4.0/css/all.min.css',
@@ -36,15 +36,15 @@ const PRECACHE_URLS = [
     './vendor/firebase-10.12.2/firebase-auth.js',
     './vendor/firebase-10.12.2/firebase-firestore.js',
     // Même adresse que dans index.html : sans le ?v=, le cache ne la retrouvait pas (M6).
-    './js/app.js?v=176',
-    './js/dialogs.js?v=176',
-    './js/firebase-sync.js?v=176',
-    './js/focus.js?v=176',
-    './js/pieces.js?v=176',
-    './js/photo-connexion.js?v=176',
-    './js/flight-api-config.js?v=176',
-    './js/currency.js?v=176',
-    './js/pwa.js?v=176',
+    './js/app.js?v=177',
+    './js/dialogs.js?v=177',
+    './js/firebase-sync.js?v=177',
+    './js/focus.js?v=177',
+    './js/pieces.js?v=177',
+    './js/photo-connexion.js?v=177',
+    './js/flight-api-config.js?v=177',
+    './js/currency.js?v=177',
+    './js/pwa.js?v=177',
     './images/cap-commun.svg?v=3',
     './images/getready-maskable.svg?v=3',
     './images/icon-192.png?v=3',
