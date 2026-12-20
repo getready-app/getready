@@ -150,7 +150,7 @@ test('accueil : « Mes séjours » n’apparaît qu’avec plusieurs séjours, l
 test('itinéraire : un seul bouton carte par activité, sans carte d’étape répétée', () => {
     assert.doesNotMatch(appSource, /activity-map-focus-button/);
     assert.doesNotMatch(appSource, /TON ÉTAPE \$\{/);
-    assert.match(appSource, /class="itinerary-activity-main" \$\{actionAttrs\('focusItineraryMap', \[progId, activity\.id\]\)\}/);
+    assert.match(appSource, /class="itinerary-activity-main" \$\{actionAttrs\('showStageOnMap', \[progId, activity\.id\]\)\}/);
 });
 
 test('une suppression est immédiate et peut être annulée, sans fenêtre de confirmation', () => {
@@ -312,7 +312,7 @@ test('carnet : onglets Réservations / Vols / Infos utiles, vols et transports d
     const page = { dataset: {} };
     const buttons = ['reservations', 'vols', 'infos'].map(choice => ({ dataset: { notebookChoice: choice }, pressed: null, setAttribute(_, value) { this.pressed = value; } }));
     vm.runInNewContext(`${appSource.slice(start, end)}\nswitchNotebookTab('vols'); switchNotebookTab('inconnu');`, {
-        document: { getElementById: () => page, querySelectorAll: () => buttons }
+        refreshMapEmbed() {}, document: { getElementById: () => page, querySelectorAll: () => buttons }
     });
     assert.equal(page.dataset.notebookTab, 'reservations');
     assert.deepEqual(buttons.map(button => button.pressed), ['true', 'false', 'false']);

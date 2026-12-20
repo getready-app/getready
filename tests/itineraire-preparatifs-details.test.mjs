@@ -25,7 +25,7 @@ test('supprimer la dernière journée d’une étape ne la fait pas revenir (T69
     assert.match(render, /Aucune journée pour cette étape[\s\S]*Ajouter une journée/);
 });
 
-test('toucher le jour déjà affiché ne redessine rien ; la carte change de titre avec l’activité (T72, T73)', () => {
+test('toucher le jour déjà affiché ne redessine rien (T73)', () => {
     const drawn = [];
     const context = vm.createContext({ selectedItineraryProgrammeId: 1, selectedItineraryDayByProgramme: { 1: '18 janv.' }, editingDay: null, renderDestinationDayBar: id => drawn.push(id) });
     vm.runInContext(body('selectItineraryDay'), context);
@@ -35,7 +35,6 @@ test('toucher le jour déjà affiché ne redessine rien ; la carte change de tit
     assert.deepEqual(drawn, [1]);
     vm.runInContext("editingDay = '1|19 janv.'; selectItineraryDay(1, '19 janv.')", context);
     assert.deepEqual(drawn, [1, 1], 'pendant une modification, on peut revenir à la journée');
-    assert.match(body('focusItineraryMap'), /map\.title = `Carte : /);
 });
 
 test('anciennes catégories rapprochées à l’écran, sans changer ce qui est enregistré (T78)', () => {
