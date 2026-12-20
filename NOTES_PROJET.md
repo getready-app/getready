@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Version 197 en ligne).
+> Dernière mise à jour : 20/12/2026 (Déplacer une activité).
 
 ---
 
@@ -142,6 +142,7 @@
 - **Du planning à la carte** (20/12) : `showStageOnMap` (`js/app.js`). La carte Google du Carnet (`refreshMapEmbed`) ne reçoit son adresse que si elle est visible. En ligne depuis le 20/12.
 - **Animations dans les contrôles** (20/12) : les parcours Chrome les coupent (`prefers-reduced-motion`). Pour une nouveauté animée, refaire un essai animations actives.
 - **Contrôles après mise en ligne** (20/12) : démo publique avec et sans animations, puis séjour de Mohamed en lecture seule (empreinte, centre de la carte).
+- **Déplacer une activité** (20/12) : `js/deplacement.js` (calcul et geste) et la section « DÉPLACER UNE ACTIVITÉ » de `js/app.js`, tests `tests/deplacement.test.mjs`. Sur la branche, pas en ligne.
 
 ### En cours
 
@@ -185,7 +186,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (786 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (790 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -390,6 +391,7 @@
 - **20/12/2026 (Voir sur la carte)** — petite carte Google du planning remplacée par un bouton, à mettre en ligne ; 786 tests.
 - **20/12/2026 (Version 196 en ligne)** — « Voir sur la carte » en ligne, ouverture plus rapide prête sur la branche ; 786 tests.
 - **20/12/2026 (Version 197 en ligne)** — ouverture rapide de la carte en ligne ; 786 tests.
+- **20/12/2026 (Déplacer une activité)** — déplacer une activité d'un jour à l'autre, construit avec des données fictives, à valider par Mohamed ; 790 tests.
 
 ## 9. En attente de Mohamed
 
