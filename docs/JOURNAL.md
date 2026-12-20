@@ -5,6 +5,26 @@
 
 ---
 
+## 20/12/2026 (Version 242 en ligne) — modèles de séjour mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Accord** : « Oui, mets en ligne » (20/12). Pull Request n° 46, `main` = `94dfe72`.
+- **Avant** : base simulée 162 sur 162 dans les deux modes, démo essayée sur l'ordinateur.
+- **En ligne** : 9 fichiers identiques à Git ; démo publique contrôlée (11 parcours).
+- **Séjour de Mohamed** : son Chrome affichait l'écran de connexion, alors qu'il était connecté vers 20 h 07 (version 240). Cause non trouvée. `js/firebase-sync.js` et le SDK sont identiques dans les deux versions. Une déconnexion faite par la personne ou un mot de passe changé donnent le même résultat. Copie locale sur le Mac intacte (`628b372cd5d2`).
+- **À FAIRE** : la version en ligne de son séjour n'a pas été relue depuis la version 240. La relire dès qu'il est reconnecté (jamais à sa place).
+- **Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 868 sur 868. **Versions** : `app.js?v=242`, `app.css?v=242`, service worker `v302`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed de se reconnecter dans Chrome, puis relire son séjour. Ensuite, proposition : « Profil » (prénom, devise par défaut, ville de départ).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Modèles de séjour) — six modèles dans « Nouveau séjour », construits avec des données fictives, à valider par Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
