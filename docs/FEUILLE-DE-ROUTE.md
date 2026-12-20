@@ -167,7 +167,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Profil : prénom, devise et langue par défaut, ville de départ
 - [x] Assistant de création de séjour en 3 étapes (où et quand → avec qui → type), aussi au premier lancement (20/12, en ligne)
 - [ ] Modèles de séjour (week-end, famille, road trip, pro, événement, scolaire) qui pré-remplissent budget, préparatifs, carnet
-- [x] « Mes séjours » complet (photo, progression, prochaine échéance, statut, archivage) (20/12, sur la branche, pas en ligne)
+- [x] « Mes séjours » complet (photo, progression, prochaine échéance, statut, archivage) (20/12, en ligne)
 - [ ] Page d'accueil publique qui donne envie, création de compte sans friction
 - [x] RGPD (20/12) : mentions légales, confidentialité, liste des services tiers, suppression d'un séjour et du compte
 
@@ -201,7 +201,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Carnet de voyage imprimable / PDF (20/12, en ligne)
 - [ ] Abonnement calendrier (flux ICS mis à jour)
 - [ ] Infos pratiques par destination (urgences, prises, monnaie, pourboires, décalage) avec sources datées
-- [x] Dupliquer un séjour comme modèle (20/12, sur la branche, pas en ligne)
+- [x] Dupliquer un séjour comme modèle (20/12, en ligne)
 - [ ] Après le voyage : bilan « qui doit quoi », souvenirs par journée
 
 ## Lot 6 — Lancement · à faire
