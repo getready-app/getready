@@ -1,0 +1,1793 @@
+# Carnet de bord — GetReady
+
+> Entrée la plus récente en haut. Une entrée par session.
+> Chaque entrée finit par la **PROCHAINE ÉTAPE** exacte : c'est là que reprend la session suivante.
+
+---
+
+## 20/12/2026 (Étape 5, branche envoyée) — branche envoyée sur GitHub et Pull Request n° 25 ouverte
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Décision de Mohamed** (20/12) : l'agent envoie lui-même sur GitHub (« j'aimerais que tu le fasse toi même […] je t'autorise à faire ce que tu veux »). Règle d'`AGENTS.md` mise à jour.
+- **Fait** : `phase-2-securite` envoyée avec l'accès GitHub déjà enregistré sur le Mac, reçue identique ; Pull Request n° 25 vers `main` ouverte.
+- **Contrôlé** : fusion sans conflit ; `main` est contenu dans la branche, donc le résultat sera la version testée ; rien qui bloque la publication GitHub Pages ; tous les fichiers gardés hors connexion sont dans Git.
+- **Pas fait** : la fusion. Le site en ligne est toujours la version du 26/11.
+- **Tests** : `npm test` 771 sur 771. **Versions** : `app.js?v=180`, `app.css?v=180`, service worker `v240`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 5, fin :** fusionner la Pull Request n° 25 après le « oui » de Mohamed, attendre la publication, puis étape 6.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Étape 4, terminée) — photo essayée sur le vrai téléphone de Mohamed, contrôles avant publication verts
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Photo** : Mohamed l'a prise et rouverte sur son téléphone, sur son Wi-Fi, avec des données fictives (« Oui, ça marche »). Serveur d'essai arrêté ensuite.
+- **Contrôles avant publication** : `npm test`, émulateur 160 sur 160 dans les deux modes, page de confidentialité complète.
+- **Ce qui deviendra public** (tout l'historique de la branche) relu : aucune clé ni jeton ; la seule adresse personnelle est l'adresse de contact choisie par Mohamed.
+- **Pas fait** : rien n'est envoyé sur GitHub.
+- **Tests** : `npm test` 771 sur 771. **Versions** : `app.js?v=180`, `app.css?v=180`, service worker `v240`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 5 :** Mohamed envoie la branche, ouvre la *Pull Request* et la fusionne (`docs/AVANT-LA-MISE-EN-LIGNE.md`). Puis étape 6.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Étape 4, iPhone simulé) — nouveau site essayé au doigt sur l'iPhone simulé, carte de l'itinéraire corrigée
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Essayé dans Safari** (iPhone 18 Pro Max simulé par Xcode), données fictives, textes tapés sur le clavier de l'iPhone : une activité, une dépense de 45 €, un préparatif.
+- **PDF** : choisi dans l'app Fichiers, joint à une réservation, toujours là après un rechargement, rouvert et lisible.
+- **Clavier** : le champ et « Enregistrer » restent visibles au-dessus ; le montant ouvre un clavier de chiffres. La page Carnet ne glisse pas sur le côté.
+- **Défaut trouvé et corrigé** : après l'ajout d'une activité plus tôt dans la journée, le titre de la carte gardait l'activité choisie mais la carte montrait la première du jour. `renderDestinationDayBar` (`js/app.js`) calcule maintenant la carte avec la même activité que le titre. Nouveau test dans `tests/itinerary-route.test.mjs` ; il échoue quand l'ancienne erreur est remise.
+- **Contrôles Chrome sur la version corrigée** : 836 sur 836 (fenêtres et clavier, largeurs de 320 à 1280 px, fichiers joints, itinéraire).
+- **Pas vérifié** : la photo prise avec un vrai appareil (le simulateur n'en a pas), et un vrai téléphone.
+- **Tests** : `npm test` 771 sur 771. **Versions** : `app.js?v=180`, `app.css?v=180`, service worker `v240`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 4, fin :** Mohamed prend une photo avec son téléphone (`npm run telephone`), la joint et la rouvre. Puis étape 5.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Étape 3) — relais en service : plafonds de recherches et liens Google Maps courts (M4, M5)
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **En service** depuis le 20/12/2026, version `12570786`. Mohamed s'est connecté lui-même à Cloudflare et a donné son accord (« Oui, vas-y ») ; l'agent a envoyé le relais avec `wrangler` 4.176.0.
+- **Vérifié en vrai** : clé toujours enregistrée ; demandes d'un autre site, date impossible et faux lien refusés ; deux liens courts lus depuis Cloudflare (un point exact, une adresse) ; vol AF6 trouvé ; même recherche resservie en moins d'une seconde.
+- **Sur le site en ligne**, dans le Chrome de Mohamed : recherche d'un vol réussie, rien d'enregistré dans son séjour.
+- **Coût des essais** : deux vraies recherches, environ 4 unités sur 400.
+- **Pas de retour à l'ancien relais**. Plafonds dans `flight-api/wrangler.toml`, puis `wrangler deploy`, avec l'accord de Mohamed. `wrangler` reste relié à son compte sur le Mac (autorisation à retirer dans le profil Cloudflare).
+- **Pas vérifié en vrai** : un plafond atteint et la remise à zéro du lendemain (vérifiés par les tests).
+- **Tests** : `npm test` 770 sur 770. **Versions** : `app.js?v=179`, `app.css?v=179`, service worker `v239`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 4 :** essai sur téléphone, dans `docs/AVANT-LA-MISE-EN-LIGNE.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Étape 2, vérifiée) — site en ligne vérifié avec les règles n° 1 et un vrai compte
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Demande de Mohamed** (20/12) : l'agent fait lui-même toutes les vérifications. Publier, mettre en ligne et se connecter restent à Mohamed.
+- **Vérifié sur le site en ligne**, dans son Chrome déjà connecté et avec son accord : séjour ouvert, liste des séjours complète, modification enregistrée en ligne et gardée après rechargement (puis remise comme avant), liste des membres lue.
+- **Deux versions du séjour** : une ancienne modification de ce navigateur, jamais envoyée, avait des dates fausses. Version en ligne gardée, après comparaison ; l'ancien site a mis l'autre de côté.
+- **Défaut de l'ancien site confirmé en vrai** : il repose « Choisis la version à conserver » à chaque ouverture, même quand les deux contenus sont identiques (ordre des champs). Corrigé dans la nouvelle version (T37).
+- **Pas vérifié** : accepter une invitation avec les nouvelles règles en ligne (vérifié à l'émulateur).
+- **Tests** : `npm test` 770 sur 770. **Versions** : `app.js?v=179`, `app.css?v=179`, service worker `v239`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 3 :** relais (`docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`), puis étape 4 : essai sur téléphone.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Étape 2) — règles n° 1 publiées par Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Publiées** le 20/12/2026 à 4 h 23. Mohamed a cliqué lui-même sur « Publier ». Avec son accord (« oui »), l'agent avait collé le texte dans la console, sans publier.
+- **Avant** : les règles en ligne étaient identiques à celles attendues (14/11). Copie de retour : `regles-firebase-avant.txt`, à côté du dossier GetReady, et `docs/firebase/regles-publiees-2026-11-14.rules`.
+- **Après** : page rechargée, texte en ligne identique à `firestore.rules` (136 lignes, même empreinte). Copie datée : `docs/firebase/regles-publiees-2026-12-20.rules`.
+- **Effet** : faille E6 fermée en ligne, séjours multiples permis, M12 corrigé.
+- **Pas encore vérifié** : le site en ligne avec le vrai compte (séjour ouvert, modification gardée, liste des membres).
+- **Tests** : `npm test` 770 sur 770. **Versions** : `app.js?v=179`, `app.css?v=179`, service worker `v239`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, fin de l'étape 2 :** Mohamed vérifie son séjour sur le site en ligne. Puis étape 3 : relais (`docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Étape 1, contact) — page de confidentialité complète
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Adresse de contact** donnée par Mohamed le 20/12, écrite aux deux endroits de `confidentialite.html`, avec un lien qui ouvre un message. Elle devient publique à la mise en ligne.
+- `npm run avant-publication` répond « Page de confidentialité complète. »
+- **Copie du projet** refaite après ce commit : `GetReady-copie-2026-12-20.zip`.
+- **Vérifié** : 770 tests ; page dans Chrome en 320, 390, 820 et 1280 px.
+- **Tests** : `npm test` 770 sur 770. **Versions** : `app.js?v=178`, `app.css?v=178`, service worker `v238`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, fin de l'étape 1 :** relecture de la page par Mohamed, copie sur une clé USB. Puis étape 2 : règles n° 1 (`docs/PUBLIER-LES-REGLES.md`).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Étape 1, offre) — offre de vols confirmée et coût réel d'une recherche
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Offre** : « BASIC », active depuis le 4/11/2026, lue dans le compte RapidAPI de Mohamed (il s'est connecté lui-même ; lecture seule).
+- **Coût réel** : du 4/11 au 4/12, 30 demandes ont consommé 58 unités sur 400, soit 2 unités par recherche. Le plafond de 180 recherches par mois est confirmé.
+- **À savoir** : le mois de RapidAPI commence le 4, celui du relais le 1er. Au pire, le quota s'arrête avant le plafond : la recherche répond alors par une erreur, sans frais de dépassement sur les unités.
+- **Vérifié** : 770 tests. Aucun changement du code.
+- **Tests** : `npm test` 770 sur 770. **Versions** : `app.js?v=178`, `app.css?v=178`, service worker `v238`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 1 :** adresse de contact (Mohamed), relecture de la page de confidentialité, copie du projet sur une clé USB. Suite dans `docs/AVANT-LA-MISE-EN-LIGNE.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Étape 1, vols) — quota de l'offre de vols, plafond ajusté et source citée
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Quota** lu sur la page publique des tarifs RapidAPI : offre gratuite « Basic », 400 unités par mois, arrêt net à la limite. Mohamed n'était pas connecté à RapidAPI dans Chrome : son offre exacte reste à confirmer.
+- **Coût** : 1, 2 ou 6 unités selon le type de demande ; celui de la recherche par numéro n'est pas écrit sur les pages lues. Compté à 2 unités, soit 200 recherches au plus. Plafond du mois passé de 200 à **180**. À vérifier à la première vraie recherche.
+- **Source à citer** : obligatoire avec l'offre gratuite, partout où les données s'affichent, avec un lien (conditions d'AeroDataBox, 5.4 ; fin du délai le 7/11/2026). Ajoutée dans la recherche de vol, sous la liste des vols et dans les mentions légales. Cachée en démo, où les vols sont inventés. **Le site en ligne ne la cite pas encore.**
+- **Garder ses vols** : permis pour les vols qu'une personne enregistre pour elle et les personnes de son choix (conditions, 5.8). Le cache du relais (10 minutes) reste sous les 7 jours permis.
+- **Dates** : recherche limitée à 365 jours, comme l'offre.
+- **Vérifié** : 770 tests ; Chrome en 320, 390 et 1280 px. **Limite** : un vol affiché sur l'accueil ou dans l'itinéraire ne répète pas la source.
+- **Tests** : `npm test` 770 sur 770. **Versions** : `app.js?v=177`, `app.css?v=177`, service worker `v237`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 1 :** adresse de contact (Mohamed), copie sur une clé USB, confirmer l'offre RapidAPI, puis relecture de la page. Suite dans `docs/AVANT-LA-MISE-EN-LIGNE.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Étape 1) — mise en ligne, étape 1 : copie du projet et lieu de la base
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Copie** `GetReady-copie-2026-12-20.zip` (21 Mo, sans `node_modules`), à côté du dossier GetReady, rouverte et comparée : aucune différence, historique Git complet. À mettre sur une clé USB par Mohamed.
+- **Lieu de la base** : `nam5`, aux États-Unis. Lu avec l'outil Firebase déjà relié au compte sur le Mac (`firestore:databases:get`, lecture seule), car la connexion à la console échouait dans le navigateur intégré et Chrome n'était pas joignable.
+- **Page de confidentialité** : lieu écrit dans « L'essentiel » et dans les services. Il ne manque que l'adresse de contact.
+- **Vérifié** : 769 tests, page dans Chrome en 320, 390, 820 et 1280 px.
+- **Tests** : `npm test` 769 sur 769. **Versions** : `app.js?v=176`, `app.css?v=176`, service worker `v236`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 1 :** adresse de contact et quota AeroDataBox (Mohamed), copie sur une clé USB, puis relecture de la page. Suite dans `docs/AVANT-LA-MISE-EN-LIGNE.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Bilan) — liste avant la mise en ligne, et passage de l'ancien au nouveau site sans mélange
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Liste** : `docs/AVANT-LA-MISE-EN-LIGNE.md`, sept étapes dans l'ordre (règles n° 1, relais, téléphone, site, vérification, règles n° 2), avec les retours en arrière.
+- **Défaut trouvé** : les scripts et styles appelés entre eux n'avaient pas de `?v=`. Un appareil déjà utilisé, revenu plus de 10 minutes après la mise en ligne, recevait la nouvelle page avec l'ancien `firebase-sync.js` et l'ancien style.
+- **Corrigé** : un seul numéro sur tous les scripts et styles (`npm run versions` les change tous) ; le service worker redemande toujours la page au site.
+- **Vérifié** : passage du vrai site du 26/11 au nouveau, avec le vrai SDK, l'émulateur et la durée de cache de GitHub, juste après et plus tard : séjour affiché sans se reconnecter, puis ouvert sans réseau. Le défaut était reproduit avant la correction. 769 tests, quatre parcours Chrome. Émulateur pas relancé : la synchronisation et les règles n'ont pas changé.
+- **Contrôle du dépôt public** : aucun secret ni adresse d'auteur nouvelle dans les 92 commits à envoyer.
+- **Site en ligne** : identique à `main` (26/11), vérifié le 20/12.
+- **Tests** : `npm test` 769 sur 769. **Versions** : `app.js?v=176`, `app.css?v=176`, service worker `v236`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne :** suivre `docs/AVANT-LA-MISE-EN-LIGNE.md`. Étape 1 à Mohamed : copie du dossier, adresse de contact, lieu de la base, quota AeroDataBox.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (M5) — liens Google Maps courts lus par le relais de GetReady, AllOrigins retiré
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Problème** : un lien court (`maps.app.goo.gl`) était envoyé à `api.allorigins.win`, un service public que personne ne contrôle.
+- **Relais** : nouvelle route `/api/map-link` (`flight-api/src/map-link.js`). Il ne contacte que les deux adresses de liens courts de Google, lit seulement l'adresse de redirection et rend des coordonnées, ou l'adresse écrite. Limite à part : 40 liens par personne et par jour, sans rien prendre sur les vols.
+- **Appli** : relais absent, ancien ou en panne, la carte garde la recherche par nom. Aucun appel en démo. Adresse AllOrigins retirée de la règle du navigateur (CSP) et de la page de confidentialité.
+- **Trouvé en route et corrigé** : les coordonnées après « @ » (centre de l'écran) passaient avant celles du lieu ; un lien ajouté dans l'itinéraire n'apparaissait dans la carte du Carnet qu'après un rechargement.
+- **Accord de Mohamed** (20/12, « Oui, continue ») pour préparer ; **rien n'est déployé**. Une seule mise en service pour M4 et M5.
+- **Vérifié** : 766 tests ; relais sur le vrai moteur de Cloudflare (9 sur 9 pour les liens, 16 sur 16 pour les vols), dont deux liens publics lus chez Google ; 17 contrôles retirés un par un, 15 détectés, un supprimé car inutile, un doublé par la gestion d'erreur ; Chrome en 320, 390 et 1280 px.
+- **Pas vérifié** : la réponse de Google depuis les serveurs de Cloudflare (l'essai partait du Mac), les anciens liens `goo.gl/maps` réels.
+- **Tests** : `npm test` 766 sur 766. **Versions** : `app.js?v=175`, `app.css?v=78`, service worker `v235`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** clé Firebase restreinte (guide pour Mohamed), puis bilan avant la mise en ligne. Mohamed : mise en service du relais (`docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`), quota AeroDataBox, adresse de contact, lieu de la base, première publication des règles.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (M4, essai) — relais de vols essayé sur le vrai moteur de Cloudflare
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Accord de Mohamed** (20/12, « Oui, télécharge ») : `wrangler` 4.176.0 depuis le registre npm, installé dans un dossier temporaire hors du projet (279 Mo avec ses dépendances). Aucun compte, rien de mis en ligne.
+- **Configuration** : `wrangler deploy --dry-run` reconnaît le compteur `FLIGHT_QUOTA` et les trois plafonds.
+- **Essai** : le relais assemblé tourne sur `workerd`, avec une fausse clé et un fournisseur simulé. 16 vérifications sur 16 : plafonds par personne et par mois, 50 demandes simultanées pour 5 places, compteur gardé après un redémarrage, aucune adresse IP dans la mémoire sur le disque, refus sans coût, panne du fournisseur, compteur absent. Aucun changement du code.
+- **Pas vérifié** : le changement de jour sur le vrai moteur (vérifié seulement dans `tests/relais-vols.test.mjs`), la mise en service elle-même, le vrai fournisseur.
+- **Tests** : `npm test` 757 sur 757. **Versions** : `app.js?v=174`, `app.css?v=78`, service worker `v234`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** M5 (remplacer AllOrigins pour les liens Google Maps courts). Mohamed : mise en service du relais (`docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`), quota AeroDataBox, adresse de contact, lieu de la base, première publication des règles.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (M4) — plafond de recherches sur le relais de vols
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Problème** : l'en-tête `Origin` se falsifie ; un script pouvait lancer des recherches en boucle et épuiser le quota gratuit du fournisseur.
+- **Relais** (`flight-api/src/quota.js`) : compteur unique et exact (Durable Object, inclus dans l'offre gratuite de Cloudflare). 8 recherches par personne et par jour, 20 par jour et 200 par mois en tout, réglables dans `flight-api/wrangler.toml`. Compteur en panne : recherche refusée, jamais sans limite.
+- **Moins d'appels** : même recherche resservie pendant 10 minutes ; dates impossibles ou à plus d'un an refusées avant l'appel.
+- **Vie privée** : empreinte de l'adresse IP avec un sel changé chaque jour, jamais l'adresse ; page de confidentialité mise à jour.
+- **Accord de Mohamed** (20/12, « Oui, continue ») pour préparer la limite et ses tests ; `flight-api/wrangler.toml` modifié dans ce cadre. **Rien n'est déployé** : guide `docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`.
+- **Vérifié** : 757 tests, avec un Cloudflare et un fournisseur simulés (50 demandes simultanées, redémarrage, changement de jour et de mois) ; 15 contrôles retirés un par un, 14 détectés, le 15e étant doublé par un autre ; Chrome pour le message et la page de confidentialité.
+- **Pas vérifié** : le relais sur le vrai moteur de Cloudflare (demande `wrangler`, environ 180 Mo, à faire accepter) ; le quota exact de l'offre AeroDataBox.
+- **Limites** : quelqu'un peut encore atteindre la limite du jour et priver les autres de recherche jusqu'au lendemain. Après la mise en service, Cloudflare ne permet pas de revenir à la version d'avant.
+- **Tests** : `npm test` 757 sur 757. **Versions** : `app.js?v=174`, `app.css?v=78`, service worker `v234`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** essayer le relais sur le vrai moteur de Cloudflare (téléchargement à faire accepter), puis M5 (remplacer AllOrigins). Mohamed : adresse de contact, lieu de la base, quota AeroDataBox, première publication des règles.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (RGPD, page) — page de confidentialité et mentions légales
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Page** `confidentialite.html`, sans script, lisible sans compte et sans réseau. Liens sur l'écran de connexion et dans Réglages, dans un nouvel onglet : le formulaire commencé et le lien d'invitation restent ouverts.
+- **Contenu** tiré du code : données gardées, raisons, accès, services contactés et ce que chacun reçoit, durées, droits, éditeur, hébergeur. Sources lues le 20/12 : CNIL (informations obligatoires, traceurs nécessaires), GitHub, Firebase, Open-Meteo, ExchangeRate-API.
+- **Décisions de Mohamed** (20/12) : nom affiché « Mohamed Aiteur » ; contact : une adresse e-mail dédiée, qu'il créera.
+- **Reste à compléter** : cette adresse, et le lieu de la base (console Firebase ; Chrome n'était pas joignable). `npm run avant-publication` refuse tant qu'il en manque.
+- **Test** : une nouvelle adresse dans la règle du navigateur (CSP) oblige à expliquer le service sur la page ; les boutons cités doivent exister dans l'appli.
+- **Vérifié** : 746 tests ; Chrome en 320, 390, 820 et 1280 px, contrastes d'au moins 4,5, page ouverte serveur coupé. Émulateur pas relancé : ni la synchronisation ni les règles n'ont changé.
+- **Limites** : texte pas relu par un juriste ; Légifrance n'a pas pu être lu ; le numéro de téléphone de l'hébergeur n'a pas été trouvé. Supprimer son compte demande la 2e publication des règles : ne pas mettre la page en ligne sans elle.
+- **Tests** : `npm test` 746 sur 746. **Versions** : `app.js?v=174`, `app.css?v=78`, service worker `v234`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** Worker de vols (M4 : limiter le débit, M5 : remplacer AllOrigins). Mohamed : adresse de contact, lieu de la base, première publication des règles (`docs/PUBLIER-LES-REGLES.md`).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (RGPD) — supprimer ou quitter un séjour, supprimer son compte
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Réglages, « Compte »** : « Supprimer ce séjour » (le sien), « Quitter ce séjour » (celui de quelqu'un d'autre), « Supprimer mon compte ».
+- **Séjour** : effacé en ligne avec les fiches de ses membres et ses invitations (elles contiennent des adresses e-mail), et sur l'appareil avec ses photos et PDF joints. La question dit combien de personnes perdent l'accès et propose de télécharger une copie.
+- **Compte** : liste de ce qui part et de ce qui reste, puis mot de passe. Les fiches de membre partent d'abord : si les règles refusent, rien n'est encore effacé. Coupée au milieu, la suppression peut être relancée.
+- **Trouvé en route et corrigé** : sans réseau, un lot d'écritures aurait attendu puis effacé plus tard sans prévenir (remplacé par une transaction, qui échoue tout de suite). Un séjour supprimé depuis un autre appareil est signalé ; avant, une modification en attente pouvait être annoncée « synchronisée ».
+- **Règles** (`// RGPD` dans `docs/firebase/regles-publication-2.rules`) : effacer sa propre fiche de membre, lister ses propres invitations. `firestore.rules` n'est **pas modifié**. Avec les règles de la 1re publication, supprimer son séjour marche ; quitter un séjour ou supprimer un compte qui a un séjour est refusé, sans rien effacer.
+- **Vérifié** : 740 tests ; émulateur 160 sur 160 dans les deux modes ; vrai SDK avec les deux fichiers de règles ; Chrome en 320, 390 et 1280 px.
+- **Limites** : les copies sur les autres appareils restent jusqu'à une déconnexion avec effacement ; une invitation envoyée par quelqu'un d'autre garde l'adresse invitée jusqu'à la suppression de ce séjour ; la photo de l'écran de connexion reste (elle est liée à l'appareil). Pas vérifié : vrai compte, vrai téléphone. Pas encore fait : mentions légales et page de confidentialité.
+- **Tests** : `npm test` 740 sur 740. **Versions** : `app.js?v=174`, `app.css?v=77`, service worker `v233`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** page de confidentialité et mentions légales (RGPD), puis Worker de vols (M4, M5). Première publication des règles par Mohamed : `docs/PUBLIER-LES-REGLES.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (F2) — protection du site dans le navigateur (CSP)
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Règle** dans `index.html`, avant tout script : seuls les scripts du site tournent, et la page ne contacte que les adresses de la liste (Firebase, météo, taux, vols, liens courts, cartes Google). Le petit script de la page est reconnu à son empreinte.
+- **Test** : `tests/protection-navigateur.test.mjs` compare la liste au code. Une nouvelle adresse oubliée, une adresse inutile ou un script de page modifié font échouer la suite.
+- **Trouvé en route** : sur iPhone et Safari, le SDK chargeait deux scripts de Google (`apis.google.com`) avant d'ouvrir l'appli, pour des fenêtres de connexion que GetReady n'utilise pas. `initializeAuth` remplace `getAuth`, avec la même mémoire de connexion.
+- **Mode fictif** : la règle du site s'applique aussi ; celle du mode fictif, plus sévère, s'ajoute.
+- **Vérifié** : 731 tests ; émulateur 156 sur 156 dans les deux modes ; parcours Chrome ; vrai SDK dans Chrome et dans Safari (iPhone simulé) : scripts ajoutés, envois et cadres vers une adresse inconnue bloqués, rien d'utile bloqué, connexion gardée après rechargement, PDF joint ouvert.
+- **Limites** : les styles écrits dans la page restent permis (l'appli s'en sert) ; GitHub Pages ne permet pas d'interdire l'affichage du site dans le cadre d'un autre site (`frame-ancestors`). `api.allorigins.win` reste dans la liste jusqu'à M5. Pas vérifié : vrai téléphone, vrai compte, site en ligne.
+- **Tests** : `npm test` 731 sur 731. **Versions** : `app.js?v=172`, `app.css?v=76`, service worker `v231`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** RGPD (supprimer un séjour et son compte, télécharger ses données), puis Worker de vols (M4, M5). Première publication des règles par Mohamed : `docs/PUBLIER-LES-REGLES.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (M3) — contenu contrôlé par les règles d'accès
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Problème** : un membre qui contourne l'appli pouvait enregistrer n'importe quoi dans un séjour, et le rendre illisible pour tous.
+- **Séjours** : types des champs, 2000 éléments par liste, 500 caractères pour le nom, aucun champ en trop dans le document, date d'enregistrement posée par le serveur. Un champ inconnu dans les données reste accepté (40 champs au plus) : une future version ne bloquera personne.
+- **Membres** : l'adresse affichée est celle du compte, et la fiche ne change plus après sa création. **Invitations** : vraie forme d'adresse, 8 jours au plus.
+- **Appli** : mêmes limites vérifiées avant l'envoi (`ONLINE_LIMITS`), avec un message clair si un séjour est trop gros ; l'enregistrement reprend dès qu'il est allégé. Nom du séjour : 80 caractères au plus dans « Modifier le séjour ».
+- **Règles** : ajoutées seulement à `docs/firebase/regles-publication-2.rules`. `firestore.rules` n'est **pas modifié**, rien n'est publié.
+- **Vérifié** : 726 tests ; émulateur 156 sur 156 dans les deux modes ; l'appli joue les mêmes scénarios avec les deux fichiers de règles ; chacun des 31 contrôles, enlevé, fait échouer un test ; vrai SDK avec ces règles ; Chrome en 320, 390 et 1280 px.
+- **Limites** : les règles ne regardent pas l'intérieur de chaque activité ou dépense (le langage des règles n'a pas de boucle). Pas vérifié : les vrais séjours déjà en ligne, à contrôler avant la 2e publication.
+- **Tests** : `npm test` 726 sur 726. **Versions** : `app.js?v=171`, `app.css?v=76`, service worker `v230`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** règle de sécurité du navigateur (CSP) sur le vrai site, puis RGPD (supprimer un séjour et son compte). Première publication des règles par Mohamed : `docs/PUBLIER-LES-REGLES.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (M2) — adresse e-mail confirmée pour accepter une invitation
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Problème** : un compte pouvait être créé avec l'adresse de quelqu'un d'autre, puis utiliser son lien d'invitation.
+- **Appli** : e-mail de confirmation envoyé à la création du compte, demandé en français. Réglages, « Compte » : bloc pour le recevoir ou le renvoyer, visible seulement si l'adresse n'est pas confirmée.
+- **Invitation** : elle attend la confirmation ; au retour dans l'appli, elle s'ouvre toute seule. Le jeton de connexion est renouvelé, sinon les règles refuseraient encore pendant une heure au plus.
+- **Rien d'autre n'est bloqué** : ses propres séjours et les séjours déjà rejoints marchent sans confirmation.
+- **Règles** : `docs/firebase/regles-publication-2.rules` = `firestore.rules` plus l'adresse confirmée (un test le garantit). `firestore.rules` n'est **pas modifié** : publiée avant le nouveau site, cette règle empêcherait d'accepter toute invitation, car le site en ligne n'envoie pas l'e-mail.
+- **Mode fictif** : `?fictif-confirmer=nora` ou `getreadyFictif.confirmerEmail('nora')` remplace le lien de l'e-mail.
+- **Vérifié** : 724 tests ; émulateur 147 sur 147 dans les deux modes (tests des règles rejoués sur les deux fichiers) ; Chrome en 320, 390 et 1280 px ; vrai SDK avec les émulateurs de connexion et de base : lien touché, invitation acceptée, contournement refusé (403).
+- **Pas vérifié** : un vrai e-mail reçu dans une vraie boîte, un vrai téléphone. Rien n'est publié.
+- **Tests** : `npm test` 724 sur 724. **Versions** : `app.js?v=170`, `app.css?v=76`, service worker `v229`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** contrôle des données dans les règles (M3, à ajouter à `regles-publication-2.rules`), puis CSP. Première publication des règles par Mohamed : `docs/PUBLIER-LES-REGLES.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (SDK Firebase hébergé (lot 1f)) — Firebase rangé avec le site, ouverture sans réseau
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Accord de Mohamed** (20/12, « Oui, télécharge ») : trois fichiers officiels 10.12.2 de `www.gstatic.com` (690 Ko, 0 €) dans `vendor/firebase-10.12.2/`, avec la licence Apache 2.0 et leurs empreintes.
+- **Seule modification** : `firebase-auth.js` et `firebase-firestore.js` chargent `./firebase-app.js` au lieu de l'adresse de Google. `tests/firebase-heberge.test.mjs` vérifie que rien d'autre n'a changé.
+- **Hors connexion** : `sw.js` garde ces fichiers sur l'appareil. L'accueil montre tout de suite le séjour de l'appareil pendant la vérification en ligne (état `checking`), au lieu de « Chargement… ».
+- **Corrigé aussi** : une modification faite après une ouverture sans réseau affiche « tes modifications partiront au retour du réseau ».
+- **Mode fictif** : le vrai SDK étant maintenant dans le dossier du site, la CSP ne suffisait plus. Le serveur fictif ne le donne jamais : un module qui s'arrête avec une erreur le remplace.
+- **Vérifié** : 720 tests ; émulateur 94 sur 94 dans les deux modes ; parcours Chrome ; vrai SDK de `vendor/` avec l'émulateur, Internet bloqué puis tout coupé : séjour ouvert en 2 à 3 secondes, ajout envoyé tout seul au retour, appli fermée après une déconnexion.
+- **Pas vérifié** : vrai téléphone, vrai compte, réseau qui ne répond pas avec le vrai SDK (l'ouverture après 6 secondes n'est vérifiée qu'avec une lenteur simulée). La toute première ouverture demande toujours une connexion.
+- **Tests** : `npm test` 720 sur 720. **Versions** : `app.js?v=169`, `app.css?v=76`, service worker `v228`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** e-mail vérifié (M2), contrôle des données dans les règles (M3), puis CSP. Publication des règles par Mohamed : `docs/PUBLIER-LES-REGLES.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (E7, F5, E2) — protection des données : copie avant de remplacer, identifiants uniques, appli ouverte sans le service en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **E7** : face à deux versions, celle qui n'est pas choisie est gardée sur l'appareil (Réglages, « Copie de secours », « Revenir à cette version »), une par séjour. Plus de place : une deuxième question prévient qu'elle sera perdue.
+- **F5** : `newItemId()` remplace `Date.now()` pour tous les nouveaux éléments (heure, trois chiffres au hasard, toujours croissant sur l'appareil). Les anciens identifiants restent valables.
+- **E2** : si le service en ligne ne répond pas (panne, ou plus de 6 secondes d'attente), l'appli s'ouvre avec le dernier séjour gardé sur l'appareil. Les modifications partent toutes seules ensuite ; nouvel essai toutes les 30 secondes et au retour du réseau.
+- **Sécurité** : l'appli ne s'ouvre ainsi que pour le compte encore connecté (`getready_signed_in`), jamais après une déconnexion ni avec un lien d'invitation.
+- **Trouvé en route et corrigé** : ouverte hors connexion, l'appli montrait le séjour principal à la place du dernier séjour ouvert. La liste des séjours se complète maintenant au retour du réseau.
+- **Vérifié** : 716 tests ; émulateur dans les deux modes ; Chrome avec une panne et une lenteur simulées, en 390 et 1280 px.
+- **Limites** : sans service, seul le dernier séjour ouvert s'affiche ; créer un séjour et se déconnecter demandent une connexion. La première ouverture après la mise à jour doit se faire en ligne. Le SDK Firebase vient toujours de gstatic.com : l'héberger avec le site rendrait l'ouverture hors connexion immédiate (téléchargement à faire accepter). Pas vérifié : vrai téléphone, vraie panne.
+- **Tests** : `npm test` 716 sur 716. **Versions** : `app.js?v=168`, `app.css?v=76`, service worker `v227`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** SDK Firebase hébergé avec le site (téléchargement à faire accepter par Mohamed), e-mail vérifié (M2), contrôle des données dans les règles (M3). Publication des règles par Mohamed : `docs/PUBLIER-LES-REGLES.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (T34, T101 à T106) — les 7 derniers défauts du tour complet : invitations, membres, appareil partagé
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T34** : un lien d'invitation expiré, inconnu ou pour une autre adresse ouvre une fenêtre claire, avec « Changer de compte » (le lien est gardé) ou « Rester ici » (le lien est oublié). En ligne, les règles refusent de lire ces invitations : avant, la personne voyait une demi-seconde « Missing or insufficient permissions. ».
+- **T102** : « Se déconnecter » propose « Effacer aussi mes séjours de cet appareil » (décoché). Un séjour pas entièrement enregistré en ligne n'est jamais effacé ; les photos et PDF joints non plus, ils n'existent que là. Un compte sans séjour voit son vrai accueil, même après un autre compte.
+- **T101** : le premier séjour envoyé entre tout de suite dans « Mes séjours ». **T104** : les personnes se chargent seules après « Prendre la version en ligne ».
+- **T105** : la liste des personnes est vidée au changement de séjour et si elle ne peut pas être relue ; « Retirer » ne prétend plus avoir retiré quelqu'un qui n'avait déjà plus accès. **T106** : inviter une personne déjà membre le dit, sans créer de lien.
+- **T103** : hors connexion, des avertissements dans la console au lieu d'erreurs.
+- **Vérifié** : 706 tests ; émulateur dans les deux modes ; Chrome en 390 et 1280 px, clair et sombre.
+- **Pas vérifié** : vrai compte, vrai téléphone.
+- **Tests** : `npm test` 706 sur 706. **Versions** : `app.js?v=167`, `app.css?v=76`, service worker `v226`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** F5 (identifiants en double), E7 (copie avant « Garder mes changements »), E2 (appli utilisable si Firebase ne charge pas), puis e-mail vérifié (M2) et contrôle des données (M3). Publication des règles par Mohamed : `docs/PUBLIER-LES-REGLES.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 19/12/2026 (C1, T36, T37, T38) — modifications à plusieurs et hors connexion : réunies, plus jamais effacées en silence
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **C1 et T38 (le plus grave)** : chaque enregistrement réécrivait tout le séjour sans regarder la version en ligne ; la dernière personne effaçait le travail de l'autre. `enqueueCloudWrite` passe maintenant par `runTransaction` : lire la version en ligne, puis écrire seulement si elle n'a pas changé depuis le point de départ de l'appareil.
+- **Réunir deux versions** (`mergeTripVersions`, dans `js/firebase-sync.js`) : deux choses différentes sont gardées toutes les deux, sans question. La même dépense, le même vol, le même titre changés des deux côtés : rien n'est écrit, la personne choisit. Même prudence quand le résultat n'aurait pas de sens (activité sur une journée supprimée, dépense pour une personne retirée, départ de l'un et retour de l'autre).
+- **T37** : le point de départ est gardé avec la modification en attente. Après un rechargement, elle part toute seule ; sans modification en attente, la version plus récente d'un autre s'affiche sans question (empreinte `getready_local_trip_synced_…`).
+- **T36** : hors connexion, « tes modifications partiront au retour du réseau », sans « Enregistrement… » sans fin ni renvoi vers les Réglages. Nouvel essai automatique (5 s, puis de plus en plus espacé), et au retour du réseau, y compris pour un séjour quitté entre-temps.
+- **Pas de champ `revision`** (prévu le 06/12) : on compare le contenu. La structure des données ne change pas, et les appareils restés sur l'ancienne version du site ne gênent pas.
+- **Vérifié** : 20 nouveaux tests, dont 4 000 paires de modifications au hasard ; émulateur 94 sur 94 dans les deux modes avec le vrai SDK ; Chrome avec Léa et Yanis dans deux onglets.
+- **Limites** : la protection vaut pour les appareils qui ont cette version. Tant que le site en ligne a l'ancien code, il peut encore écraser. « Garder mes changements » remplace toute la version en ligne : l'amélioration (E7) reste à faire. Pas vérifié : vrai compte, vraie coupure de réseau sur un téléphone.
+- **Tests** : `npm test` 695 sur 695. **Versions** : `app.js?v=166`, `app.css?v=75`, service worker `v225`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** T34 (message d'échec d'invitation effacé trop vite), T101 à T106, puis E7 (sauvegarde avant de remplacer la version en ligne). Publication des règles par Mohamed : `docs/PUBLIER-LES-REGLES.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 19/12/2026 (guide de publication des règles) — guide pour publier les règles d'accès, essayé avec le code du site en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Demande de Mohamed** : un guide pas à pas, `docs/PUBLIER-LES-REGLES.md` (copie des règles actuelles, comparaison, publication, vérification, retour arrière). **Rien n'est publié.** Copie des règles en ligne (14/11) dans `docs/firebase/regles-publiees-2026-11-14.rules`.
+- **Code du site en ligne (`main`, 26/11) essayé à l'émulateur** : avec les règles publiées, « Lecture des séjours personnels impossible » et création d'un séjour refusée (E5 reproduit) ; avec les nouvelles, aucune erreur, création acceptée, séjour principal et membres actuels inchangés. Test temporaire, pas gardé dans le dépôt.
+- **Précision sur E6** : avec les règles publiées, l'appli ne peut pas créer de deuxième séjour, donc pas d'invitation à un autre séjour. Le risque en ligne est faible aujourd'hui ; la faille se serait ouverte en publiant les règles du 17/11 sans correction.
+- **Visiteur sans compte** : 3 nouveaux tests (lecture, liste, écriture) ; tout est refusé. Émulateur 89 sur 89 dans les deux modes.
+- **Tests** : `npm test` 680 sur 680. **Versions** : `app.js?v=165`, `app.css?v=75`, service worker `v224`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** Mohamed publie les règles avec `docs/PUBLIER-LES-REGLES.md`, puis dit ce qu'il a vu. Ensuite T37 et C1 (modifications hors connexion et à plusieurs).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 19/12/2026 (E6, M12) — règles d'accès : une invitation n'ouvre plus que son séjour
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Accord de Mohamed** (19/12) pour modifier `firestore.rules`, **sans rien publier**.
+- **E6 (faille)** : une invitation à un seul séjour permettait aussi d'entrer dans le séjour principal de la personne qui invite. `hasValidInvite` exige maintenant une invitation faite pour ce séjour (`legacy`, ou sans `tripId` pour les anciennes). La règle lit l'invitation, jamais ce que la personne écrit dans sa propre fiche.
+- **M12** : supprimer une invitation déjà absente est accepté ; sinon « Retirer » une personne échouait.
+- **Vérifié** : les 4 tests qui reproduisaient ces défauts (« échec attendu ») sont devenus de vrais tests et passent ; un test de plus contre les abus (autre compte, visiteur sans compte). Émulateur 86 sur 86 dans les deux modes.
+- **À savoir** : les règles publiées sur Firebase restent les anciennes tant que Mohamed ne les publie pas, donc la faille est encore ouverte en ligne. Corriger les règles n'enlève pas une personne déjà entrée grâce à la faille : vérifier la liste des membres du séjour principal après la publication.
+- **Pas fait** : M2 (adresse e-mail vérifiée) : une personne qui crée un compte avec l'adresse d'un autre, sans la prouver, peut encore utiliser un lien qu'elle aurait reçu.
+- **Tests** : `npm test` 680 sur 680. **Versions** : `app.js?v=165`, `app.css?v=75`, service worker `v224`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** préparer avec Mohamed la 1re publication des règles (c'est lui qui la fait), puis T37 et C1 (modifications hors connexion et à plusieurs).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 19/12/2026 (rien ne défile sur les côtés) — pages et fenêtres défilent seulement de haut en bas
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Demande de Mohamed** : la fenêtre « Ajouter une activité ce jour » glissait sur les côtés ; plus aucun défilement horizontal, partout, sur téléphone et ordinateur.
+- **Cause, reproduite au doigt sur l'iPhone simulé** : Safari donne au champ date invisible du petit bouton calendrier (44 px) une largeur à lui de 131 px. Il dépassait de l'écran, et une fenêtre en `overflow-y: auto` accepte aussi de glisser sur l'autre axe. Six fenêtres touchées : activité, vol, réservation, trajet, étape, « Modifier le séjour ». Chrome ne le montrait pas, et `overflow-x: hidden` sur `body` cachait les débordements aux anciens contrôles.
+- **Corrigé** : champs date et heure contenus dans leur bouton, axe horizontal fermé sur toutes les fenêtres (`css/epure.css`, dernière section).
+- **Aussi** : étapes et jours de l'itinéraire, listes de Préparatifs : ils passent à la ligne au lieu de défiler. Mots et liens très longs coupés au lieu d'élargir leur carte. Recentrages horizontaux automatiques retirés de `js/app.js`.
+- **Vérifié** : dans Safari (iPhone simulé), 41 contrôles, toutes les pages et fenêtres, textes très longs compris, téléphone droit et couché, et le même glissé du doigt ne déplace plus rien ; dans Chrome, 240 contrôles de 320 à 1280 px, avec 11 étapes et 17 jours. Un test interdit les zones qui défilent sur les côtés.
+- **Pas vérifié** : vrai iPhone, iPad.
+- **Tests** : `npm test` 680 sur 680. **Versions** : `app.js?v=165`, `app.css?v=75`, service worker `v224`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** faille E6 des règles d'accès et M12.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 19/12/2026 (T1, T35) — phase 2 commencée : créer son séjour depuis celui de quelqu'un d'autre, séjour partagé supprimé
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Décision de Mohamed** : phase 2 d'abord, avant les nouvelles fonctionnalités. Nouvelle branche `phase-2-securite`, à partir de la fin de `phase-1-design`.
+- **T1 (bloquant)** : « Nouveau séjour » ne faisait rien quand le séjour ouvert était celui de quelqu'un d'autre, ou n'existait plus. Le séjour est maintenant toujours créé dans l'espace de la personne connectée (`createPersonalTrip`). Déconnexion pendant l'enregistrement : rien ne s'ouvre, il est là à la prochaine connexion.
+- **T35** : séjour partagé supprimé (`showMissingSharedTrip`) : l'accueil dit « Ce séjour n'existe plus » et propose d'en créer un, ou d'en ouvrir un autre. L'appli ne propose plus de le recréer vide chez la personne qui l'organisait. Une vraie copie gardée sur l'appareil reste affichée ; les saisies y sont gardées sans partir en ligne.
+- **Vérifié** : émulateur 85 sur 85 dans les deux modes, dont 2 scénarios avec les vraies règles `firestore.rules` (lues, pas modifiées) ; Chrome en 320, 390, 820 et 1280 px avec Jules, Léa et Sami.
+- **Pas vérifié** : vrai compte Firebase. Les règles publiées datent du 14/11 et n'ont pas encore le bloc des séjours multiples (E5) : en ligne, créer un autre séjour reste refusé tant que les nouvelles règles ne sont pas publiées.
+- Tests adaptés : trois d'entre eux copiaient des données dans le séjour vide d'une autre personne ; ils portent maintenant sur un séjour à soi.
+- **Tests** : `npm test` 677 sur 677. **Versions** : `app.js?v=164`, `app.css?v=74`, service worker `v223`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** faille E6 des règles d'accès et M12 (accord de Mohamed avant de modifier `firestore.rules`), avec les tests de l'émulateur ; la publication est faite par Mohamed.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 19/12/2026 (phase 1 validée) — Mohamed valide la phase 1
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Décision de Mohamed** : « Oui, je valide ». Tous les défauts de phase 1 du tour complet sont réglés. Aucun changement de code.
+- **Pas fait au moment de la validation, à reprendre** : mesures axe et Lighthouse, parcours Playwright (téléchargements à faire accepter par Mohamed), essai sur de vrais téléphones, icônes Font Awesome réduites à celles utilisées.
+- **Reste en phase 2** : T1 (bloquant), T34 à T38, T101 à T106, et la faille E6 des règles d'accès.
+
+### PROCHAINE ÉTAPE
+
+**Choix de Mohamed :** phase 2 d'abord (proposé), ou une nouvelle fonctionnalité. Pour la phase 2 : nouvelle branche à partir de la fin de `phase-1-design`, puis T1 avec l'émulateur.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 19/12/2026 (photo de connexion) — photo de l'écran de connexion au choix
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Décision de Mohamed** : la photo du mont Fuji reste, et chacun peut la changer soi-même.
+- **Écran de connexion** : bouton « Changer la photo » dans le coin de l'image ; une fois changée, « Photo d'origine » la remet (icônes seules sur téléphone, pour ne pas couvrir la photo). **Réglages › Affichage** : aperçu, « Changer » et « Photo d'origine ».
+- **Rangement** : nouveau module `js/photo-connexion.js`, base IndexedDB `getready-apparence`, image réduite à 1600 px. Dans l'appareil seulement, la même pour tous les comptes ; rien ne part en ligne. Le repère `getready_login_photo` (localStorage) est lu avant l'affichage : le Fuji n'apparaît pas une seconde avant la photo choisie. Photo effacée par le navigateur : le Fuji revient.
+- **T47 clos par décision** : la petite étoile (marque d'un générateur d'images) reste sur la photo du Fuji d'origine, visible sur grand écran. À savoir dire à l'oral.
+- **Vérifié** : 7 nouveaux tests ; Chrome en 320, 390, 820 et 1280 px, clair et sombre (choix, rechargement, PDF refusé, clavier, retour au Fuji) ; Safari sur l'iPhone simulé.
+- **Limites** : sur un très petit téléphone (320 × 640), l'image est masquée à la connexion (T48), la photo se change dans Réglages. Photo centrée, sans recadrage. Pas vérifié : vrai iPhone, appareil photo.
+- **Tests** : `npm test` 671 sur 671. **Versions** : `app.js?v=163`, `app.css?v=73`, service worker `v222`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1 :** tous les défauts de la liste sont réglés ; validation de la phase 1 par Mohamed, puis choix des nouvelles fonctionnalités.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 19/12/2026 (T39) — appareil neuf : le séjour en ligne s'ouvre sans question
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Défaut T39** : sur un navigateur neuf ou une appli tout juste ajoutée à l'écran d'accueil, le compte s'ouvrait sur « Mon séjour » vide, et le bouton mis en avant (« Garder la version de cet appareil ») aurait remplacé le vrai séjour par ce vide.
+- **Accord de Mohamed** (19/12) : exception à la règle de la phase 1, pour cette seule correction dans le code de synchronisation de `js/firebase-sync.js`. Console Firebase et `firestore.rules` non touchées.
+- **Correction** : `isUntouchedLocalTrip` compare l'appareil au séjour vide d'origine (`createEmptyTripData`). S'ils sont identiques et que rien n'attend d'être envoyé, le séjour en ligne s'ouvre, sans aucune écriture en ligne. À la moindre différence (titre, une seule entrée, champ inconnu) ou si le modèle manque, la question reste posée comme avant.
+- **Vérifié** : 5 nouveaux tests et 2 scénarios d'émulateur (83 sur 83 dans les deux modes) ; Chrome en 390 et 1280 px avec Léa, Yanis, Sami et un brouillon local ; Safari sur l'iPhone simulé.
+- **Pas vérifié** : icône ajoutée à neuf sur l'écran d'accueil (même code que Safari neuf), vrai iPhone, vrai compte Firebase.
+- **Tests** : `npm test` 664 sur 664. **Versions** : `app.js?v=162`, `app.css?v=72`, service worker `v221`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1 :** photo du Fuji à remplacer (T47), puis validation de la phase 1 par Mohamed.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 19/12/2026 (comme une application) — GetReady ajouté à l'écran d'accueil : plus de barre en haut, vraie ouverture d'application
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Demande de Mohamed** : vérifier le site ajouté à l'écran d'accueil de l'iPhone, et retirer la barre du haut (nom, « + », Réglages) qui prenait trop de place. Essayé sur l'iPhone simulé (Xcode), en clair et en sombre.
+- **Téléphone et tablette (jusqu'à 1079 px)** : plus de barre. « + » et Réglages sur la ligne du titre (36 px à l'œil, 44 px au doigt) ; « Changer » sur la carte du séjour s'il y en a plusieurs ; phrases d'explication sous les titres retirées. Sur l'accueil, le contenu commence environ 85 px plus haut. L'ordinateur garde sa barre.
+- **Ouverture** : iOS montrait un écran noir. `js/pwa.js` dessine l'image d'ouverture (logo, quatre versions) à la taille exacte de l'appareil ; iOS la lit au moment de l'ajout, donc une icône déjà posée doit être remise. Déjà connecté : logo seul (`is-returning`), plus de page de connexion ; messages d'attente après 2,5 s, erreurs tout de suite.
+- **Clavier dans l'appli installée** : la fenêtre passait sous l'heure, et un vide restait sous « Enregistrer » ; corrigé.
+- **Mode fictif** : l'appli installée s'ouvre sur le compte de Léa (manifeste servi par le serveur d'essai) et le bandeau descend au-dessus des onglets.
+- **Vu et pas corrigé (accord de Mohamed nécessaire, code de synchronisation)** : T39. Sur une appli tout juste installée, le compte s'ouvre sur « Mon séjour » vide, et le bouton mis en avant est « Garder la version de cet appareil », qui remplacerait le vrai séjour par le séjour vide.
+- **Pas vérifié** : vrai iPhone, mode hors ligne de l'appli installée, anciens iOS (heure en blanc possible sur fond clair avec `black-translucent`). L'écran noir d'environ 3 s au tout premier instant, vu après une fermeture forcée dans le simulateur, est à revoir sur un vrai iPhone.
+- **Tests** : `npm test` 659 sur 659. **Versions** : `app.js?v=162`, `app.css?v=72`, service worker `v220`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1 :** accord de Mohamed pour T39, photo du Fuji à remplacer (T47), puis sa validation de la phase 1.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 19/12/2026 (photos légères) — photos du site 3,4 fois plus légères
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Accord de Mohamed** (E3) : les quatre images de voyage passent de 2 398 à 702 Ko (− 71 %), en WebP, aux mêmes dimensions (1800 × 1013). Sur l'accueil, l'image par défaut passe de 460 à 104 Ko.
+- **Vignettes** : « Modifier le séjour » chargeait les quatre grandes images pour des vignettes de 152 px ; elle charge maintenant quatre petites versions (52 Ko en tout).
+- **Rendu** : écart mesuré à la taille réelle d'affichage (PSNR de 39 à 41 dB, SSIM de 0,95 à 0,97) et comparaison à l'œil sur les zones les plus détaillées : pas de différence visible.
+- **Originaux** `.jpg` gardés dans `images/travel/` (une maquette s'en sert), plus jamais chargés par le site. Créés avec Chrome, sans rien télécharger.
+- **Contrôles Chrome** : 55 sur 55 (5 tailles), accueil 42 sur 42. Safari (iPhone simulé) : l'accueil affiche bien la nouvelle image ; les vignettes n'y ont pas été regardées. Lighthouse pas refait (téléchargement à accepter).
+- **Tests** : `npm test` 650 sur 650. **Versions** : `app.js?v=161`, `app.css?v=70`, service worker `v217`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1 :** photo du Fuji à remplacer (T47, image à choisir par Mohamed), puis sa validation de la phase 1.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 19/12/2026 (photos et fichiers joints, lien des infos) — photo ou PDF du billet gardé dans l'appareil, champ « Lien » dans les infos utiles
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Demande de Mohamed** : pouvoir garder un billet qu'on n'a ni par e-mail ni par lien. « Prendre en photo » (au doigt) et « Choisir un fichier » (image ou PDF, 5 au plus, 10 Mo par PDF) dans les fenêtres réservation, vol, trajet et info utile ; trombone sur la carte, vue en grand sur fond blanc, « Partager une copie ».
+- **Rangement** : nouveau module `js/pieces.js`, base IndexedDB `getready-pieces`, séparée par compte et par séjour (`pieceScope`). Rien ne part en ligne, aucun nom de fichier dans les données du séjour ; Cloud Storage demanderait l'offre payante Blaze. Photo réduite à 2400 px, ce qui retire aussi le lieu de prise de vue.
+- **Aucune perte** : rien n'est gardé ni retiré avant « Enregistrer » ; le fichier d'un élément supprimé est effacé 30 jours après, et retrouvé avec « Annuler ».
+- **Un vol a maintenant un identifiant** (`id`), créé à l'enregistrement, pour le relier à son fichier.
+- **Infos utiles** : champ « Lien » vérifié comme pour une réservation, bouton « Ouvrir le lien » (T97).
+- **Défaut trouvé pendant les contrôles et corrigé** : après un rechargement, la lecture des fichiers était interrompue et ils ne s'affichaient pas.
+- **Limites dites à l'écran** : seulement sur cet appareil, pas dans la copie de secours. Safari peut effacer ces données d'un site non installé après 7 jours d'utilisation sans l'ouvrir : garder l'original.
+- **Tests** : `npm test` 647 sur 647. **Versions** : `app.js?v=160`, `app.css?v=69`, service worker `v216`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1 :** décisions de Mohamed restantes (photo du Fuji T47, vitesse), puis sa validation de la phase 1.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 19/12/2026 (supprimer un vol ou un trajet) — un vol ou un trajet se supprime depuis sa fenêtre
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Choix de Mohamed** : plus de corbeille sur les cartes ; bouton « Supprimer ce vol » ou « Supprimer ce trajet » en bas de la fenêtre de modification, caché pour un ajout, avec « Annuler » ensuite.
+- **Défaut trouvé et corrigé** : les cartes ouvertes sont retenues par position ; supprimer un vol ouvrait la carte suivante (`openCardsAfterDelete`). Les trajets ouverts sont aussi refermés au changement de séjour.
+- **Séjour partagé** : si la liste a changé pendant que la fenêtre était ouverte, on retrouve le bon vol par son contenu, sinon rien n'est supprimé et un message le dit (`openedTravelIndex`).
+- **Contrôles Chrome** : 68 nouveaux (4 tailles), carnet 111, accueil 42, sans échec. `js/firebase-sync.js` et les fichiers protégés ne changent pas.
+- **Tests** : `npm test` 636 sur 636. **Versions** : `app.js?v=159`, `app.css?v=68`, service worker `v215`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1 :** décisions de Mohamed restantes (photo du Fuji T47, champ lien des infos utiles T97, vitesse), puis sa validation de la phase 1.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 19/12/2026 (nom de l'accueil) — la page d'accueil s'appelle « Accueil » partout
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Choix de Mohamed** : « Accueil ». Le menu de gauche sur ordinateur disait « Vue d'ensemble », le téléphone « Accueil ».
+- Changé aussi dans le nom lu par les lecteurs d'écran et dans le README ; un test l'interdit maintenant.
+- **Tests** : `npm test` 634 sur 634. **Versions** : `app.js?v=158`, `app.css?v=67`, service worker `v214`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1 :** décisions de Mohamed restantes (photo du Fuji T47, T94, T97, vitesse), puis sa validation de la phase 1.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 19/12/2026 (essai iPhone) — GetReady essayé dans Safari sur iPhone (simulateur Xcode), défauts corrigés
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Deux commits locaux, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Premier essai dans Safari** : iPhone 18 Pro simulé par Xcode (installé par Mohamed), serveur fictif local. Cinq gestes faits : dates et heure, clavier, budget, itinéraire, mode sombre.
+- **Clavier** : il cachait « Annuler / Enregistrer ». `followKeyboard` (`js/app.js`) mesure la place visible (`visualViewport`) et la fenêtre s'y adapte (`data-keyboard`, `--ep-keyboard`, `--ep-view-top`). Téléphone couché : les boutons ne restent pas collés et le champ se place en haut du peu de place restante (essayé).
+- **Listes déroulantes** : 28 px de haut dans Safari, qui ignore la hauteur minimale. La flèche est maintenant dessinée par l'appli (`css/epure-force.css`) ; le choix s'ouvre toujours avec la liste de l'appareil.
+- **Montants et parts** : pavé de chiffres (`inputmode="decimal"`) ; 12,5 avec une virgule est bien lu.
+- **Finitions** : coins du bas des fenêtres droits sur téléphone ; champs « Notes » à 88 px avec des marges ; liste « Mode » de l'itinéraire à 16 px (Safari agrandit la page sous 16 px).
+- **Téléphone couché** : le contenu des pages passait sous l'encoche et les fenêtres dépassaient de l'écran ; corrigé (`.page`, `.modal-content` en `100dvh`).
+- **Contrôles** : Chrome 411 sur 411 (13 fenêtres, 5 tailles) ; budget 77, carnet 111, itinéraire 34, textes coupés 16, sans échec. `js/firebase-sync.js` et les fichiers protégés ne changent pas.
+- **Tests** : `npm test` 634 sur 634. **Versions** : `app.js?v=158`, `app.css?v=67`, service worker `v213`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1 :** décisions de Mohamed (photo du Fuji T47, nom de l'accueil, T94, T97, vitesse), puis sa validation de la phase 1.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 19/12/2026 (mode téléphone) — essai possible sur un téléphone du même Wi-Fi
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **`npm run telephone`** (accord de Mohamed le 19/12) : le serveur fictif s'ouvre sur l'adresse Wi-Fi privée du Mac, avec un lien à code secret nouveau à chaque démarrage, seulement les fichiers de l'appli, et un arrêt automatique après 2 heures. `npm run fictif` ne change pas : visible seulement sur le Mac.
+- **Faux Firebase** : accepte cette adresse seulement si le serveur l'a écrite dans la page ; remplace `crypto.randomUUID`, absent sans https. Rien n'est changé dans l'appli.
+- **Vérifié** : sans le code, rien n'est servi ; parcours en taille iPhone par l'adresse Wi-Fi, création d'un séjour comprise ; aucun appel au vrai Firebase.
+- **Pas essayable ainsi** : installation de l'appli, hors connexion, copie automatique d'un lien (réservés à https).
+- **Tests** : `npm test` 622 sur 622. **Versions** : `app.js?v=156`, `app.css?v=61`, service worker `v207`.
+
+### PROCHAINE ÉTAPE
+
+**Essai sur l'iPhone de Mohamed** (Safari), puis corriger ce qui est trouvé.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 19/12/2026 (étape 8, socle unique) — l'ancien style remplacé par un seul fichier
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **`css/base.css` (131 Ko) remplace `css/styles.css` et `css/getready-shell.css` (331 Ko).** Il ne garde que les déclarations qui décidaient encore de quelque chose. Tout le CSS de l'appli passe de 597 à 397 Ko (hors icônes).
+- **Relevé dans Chrome** : 125 écrans et états (erreurs, compte vide, hors dates, invitation, fenêtres, démo…), 16 largeurs, clair et sombre, souris, clavier, boutons désactivés, avec et sans animations. 2 653 règles : 924 utiles, 66 mortes, 56 jamais vues mais gardées par prudence.
+- **Comparé avant/après** avec un relevé témoin : 3 472 relevés, aucune différence de style. Trois états ambigus refaits à part : 84 lectures sur 84 identiques.
+- **Tests** : sept fichiers lisaient le texte de l'ancien style ; ils vérifient maintenant ce qui décide vraiment de l'affichage.
+- **Parcours rejoués** : 8 parcours (431 contrôles, 0 raté), plus les dates, les largeurs, les icônes, les couleurs et les contrastes.
+- **Tests** : `npm test` 616 sur 616. **Versions** : `app.js?v=156`, `app.css?v=61`, service worker `v207`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1 :** répondre aux questions en attente, puis essai sur de vrais téléphones et validation par Mohamed. Au passage, faire passer petit à petit les règles de `base.css` vers `epure.css`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 19/12/2026 (étape 8, nettoyage) — ancien style : règles mortes retirées
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **368 règles retirées et 113 raccourcies** dans `css/styles.css` et `css/getready-shell.css` (377 → 331 Ko) : leurs classes n'existent plus ni dans la page ni dans le code. Les classes fabriquées par le code (`is-…`) sont protégées.
+- **Comparé dans Chrome** : 200 écrans (4 tailles et thèmes), 33 118 éléments visibles, styles calculés identiques, avec un relevé témoin de l'ancienne version. Les états au survol n'ont pas été comparés : une règle dont la classe n'existe pas ne peut pas s'appliquer.
+- **Reste** : environ 331 Ko d'ancien style encore utilisé, à remplacer petit à petit pour arriver à un seul système.
+- **Tests** : `npm test` 616 sur 616. **Versions** : `app.js?v=156`, `app.css?v=60`, service worker `v206`.
+
+### PROCHAINE ÉTAPE
+
+**Avec Mohamed :** regarder le nouveau design en local. Puis choisir : finir de remplacer l'ancien style, ou passer aux essais sur de vrais téléphones.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 19/12/2026 (étape 8, échelle unique) — design unifié : une seule échelle de textes, d'arrondis et de boutons
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Mesuré dans Chrome sur 8 pages et 11 fenêtres**, avant puis après : 29 tailles de texte → 12, 9 graisses → 4, 8 sortes de titres → 5, 25 sortes de boutons → 15, 6 arrondis de cartes → 4 (dont les blocs sans arrondi).
+- **Échelle** : textes 12 à 17, 20, 22, 28, 30 et 34 px (11 px pour les onglets du bas, choix de T24) ; graisses 400, 500, 600, 700 ; arrondis 12, 18, 24 px ; boutons de 36 ou 44 px. Aucun petit texte n'a rétréci.
+- **Champs de recherche** : même aspect que les autres champs ; texte de 16 px partout, pour que l'iPhone ne zoome pas.
+- **Vérifié dans Chrome** : 349 contrôles sur les parcours, 0 raté ; aucun débordement de 320 à 1920 px ; icônes, couleurs et contrastes.
+- **Tests** : `npm test` 616 sur 616. **Versions** : `app.js?v=156`, `app.css?v=59`, service worker `v205`.
+
+### PROCHAINE ÉTAPE
+
+**Étape 8, suite :** retirer l'ancien style devenu inutile (`css/styles.css`, `css/getready-shell.css`), avec comparaison avant/après.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 19/12/2026 (fin de la nuit) — copie automatique avant l'import, et bilan
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed (« tu peux enchainer les prochaines étapes sans me demander la permission »). Commits locaux seulement, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Avant chaque import**, le séjour affiché est gardé sur l'appareil. Réglages > Copie de secours propose « Revenir à cette version », pour ce séjour seulement. Les deux versions sont échangées : rien n'est perdu. S'il n'y a plus de place pour la garder, l'import est refusé.
+- **Tests** : `npm test` 613 sur 613 ; `tests/avant-import.test.mjs` ajouté. **Versions** : `app.js?v=155`, `app.css?v=58`, service worker `v204`.
+- **Contrôle d'ensemble** sur cette version : les 7 parcours Chrome de la nuit (415 contrôles, 0 raté), plus les dates, les largeurs (320 à 1920 px), les couleurs et les contrastes en clair et en sombre. Seul point trouvé : l'icône d'une aide, étirée en hauteur ; corrigée, puis contrôle des icônes refait.
+- **Émulateur** : 81 sur 81 dans les deux modes après T32 et T33, dernier changement de `js/firebase-sync.js`.
+
+### Bilan de la nuit
+
+- Phase 1 : tous les défauts de la liste sont corrigés, sauf T47 (choix de photo). Restent en phase 2 : T1, T34 à T39, T101 à T106.
+- Pas vérifié : vrai téléphone, Safari, vrai lecteur d'écran, axe et Lighthouse.
+
+### PROCHAINE ÉTAPE
+
+**Avec Mohamed :** regarder l'appli en local, répondre aux questions ci-dessous, puis étape 8 (design unifié) et essai sur de vrais téléphones.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; photo du Fuji à changer (T47) ; une seule façon de supprimer un vol ou un trajet (T94) ; un champ lien pour les infos utiles (T97) ; téléchargement d'axe, Lighthouse et Playwright ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (T74) — page bloquée derrière une fenêtre ouverte
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed. Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T74** : derrière une fenêtre ouverte, la page et le menu ne sont plus atteignables au clavier ni par un lecteur d'écran. Ils redeviennent libres dès que la fenêtre commence à se fermer, pour que le focus y retourne.
+- **F4** : description de la page ajoutée pour les moteurs de recherche et les partages.
+- **Vérifié dans Chrome** : les 13 fenêtres, avec et sans animations, à 375 et 1280 px. `js/firebase-sync.js` n'est pas touché.
+- **Tests** : `npm test` 611 sur 611. **Versions** : `app.js?v=154`, `app.css?v=57`, service worker `v203`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** copie automatique avant l'import ; T47 attend une photo choisie par Mohamed ; le reste de la liste est en phase 2.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (T41, T91, T93, T94, T95, T96, T97) — carnet et formulaires
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed. Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Formulaires** : T41 (touche Entrée) et T91 (boutons toujours visibles).
+- **Carnet** : T93 à T97.
+- **À décider par Mohamed** : une seule façon de supprimer un vol ou un trajet (T94), un champ lien pour les infos utiles (T97).
+- **Vérifié dans Chrome** : parcours complet à 320, 375 (sombre) et 1280 px. `js/firebase-sync.js` n'est pas touché.
+- **Tests** : `npm test` 609 sur 609. **Versions** : `app.js?v=153`, `app.css?v=57`, service worker `v202`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T74 avec les fenêtres `<dialog>` (étape 7) ; T47 attend une photo choisie par Mohamed ; le reste de la liste est en phase 2.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (T69, T70, T71, T72, T73, T75, T78, T79, T80, T107) — itinéraire et préparatifs : petits défauts
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed. Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Itinéraire** : T69 à T73, T75, T107. Une journée supprimée ne revient plus, les heures sont triées même écrites « 9h », et la carte n'est plus rechargée pour rien.
+- **Préparatifs** : T78 à T80.
+- **Vérifié dans Chrome** : 34 contrôles sur 34 à 375 px (sombre) et 1280 px (clair). `js/firebase-sync.js` n'est pas touché.
+- **Tests** : `npm test` 603 sur 603. **Versions** : `app.js?v=152`, `app.css?v=56`, service worker `v201`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** carnet (T91, T93 à T97) et touche Entrée (T41), puis T74 avec les fenêtres `<dialog>` (étape 7).
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (T40, T42, T43, T44, T52, T53, T54, T58, T61, T62, T65, T68, T108, T112, T114) — accueil, réglages et carnet : petits défauts
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed. Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **15 petits défauts** : T40, T42 à T44, T52 à T54, T58, T61, T62, T65, T68, T108, T112, T114. Détail dans `docs/phase-1/tour-complet.md`.
+- **À savoir** : la photo d'un séjour ne change plus au toucher, mais avec « Enregistrer » ; « Annuler » garde l'ancienne.
+- **T47 laissé à Mohamed** : la petite étoile sur la photo du Fuji est la marque d'un outil de génération d'images ; mieux vaut changer de photo que l'effacer.
+- **Vérifié dans Chrome** : 42 contrôles sur 42 à 375 px (sombre) et 1280 px (clair), et les contrastes sur 76 écrans. `js/firebase-sync.js` n'est pas touché.
+- **Tests** : `npm test` 598 sur 598. **Versions** : `app.js?v=151`, `app.css?v=55`, service worker `v200`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** itinéraire et préparatifs (T69 à T73, T75, T78 à T80, T107), puis carnet (T91, T93 à T97) et touche Entrée (T41).
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (T32, T33, T45, T46, T48, T50, T51, T56, T60, T98, T99, T100) — textes clairs pour la connexion, le compte et les séjours
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed. Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T32, T33** : plus de « Firebase », « cloud » ni « règles Firestore » à l'écran. Face à deux versions, les textes et les boutons disent ce que l'on garde et ce que l'on perd.
+- **Connexion, compte, séjours** : T45, T46, T48, T50, T51, T56, T60, T98 à T100.
+- **`js/firebase-sync.js`** : textes et affichage seulement ; émulateur 81 sur 81 dans les deux modes. L'événement `getready:sync-status` transporte en plus le message.
+- **Vérifié dans Chrome** : 67 contrôles sur 67 à 320, 375 et 1280 px.
+- **Tests** : `npm test` 591 sur 591. **Versions** : `app.js?v=150`, `app.css?v=54`, service worker `v199`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** les défauts mineurs, par page (accueil et réglages, itinéraire, préparatifs, carnet).
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (T31, T67, T77, T81, T82, T83, T84, T85, T86, T87, T88, T89, T90, T92, T110, T111, T113) — Budget lisible, juste et plus rapide
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed. Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Dépenses sur téléphone (T31)** : nom entier, payé ou à payer et par qui, sans rien de coupé de 320 à 430 px.
+- **Budget, petits défauts** : T77, T81 à T90, T92, T110, T111, T113 ; accueil : T67. Détail dans `docs/phase-1/tour-complet.md`.
+- **Vitesse (T90)** : avec 300 dépenses, un clic prend 47 ms au lieu de 503 ms (Chrome sur ce Mac, mesure faite seule).
+- **Vérifié dans Chrome** : 77 contrôles sur 77 à 320, 375, 430 et 1280 px. `js/firebase-sync.js` n'est pas touché.
+- **Tests** : `npm test` 587 sur 587. **Versions** : `app.js?v=149`, `app.css?v=53`, service worker `v198`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T32 et T33 (derniers importants), puis les mineurs par page.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (T28, T109) — date et heure lisibles en entier
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude), seul pendant la nuit, avec l'accord de Mohamed. Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T28, T109** : la date et l'heure se lisent dans le champ texte ; à côté, un bouton calendrier ou horloge de 44 px ouvre le sélecteur du navigateur, au clic, avec Entrée ou Espace. « Début » et « Fin » d'une étape passent l'un sous l'autre sur un petit téléphone.
+- **Vérifié dans Chrome** : 16 champs, 10 largeurs, souris et clavier, recopie dans les deux sens. À confirmer sur un vrai téléphone : l'ouverture du sélecteur au doigt.
+- **Tests** : `npm test` 581 sur 581. **Versions** : `app.js?v=148`, `app.css?v=52`, service worker `v197`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T31 à T33 (derniers importants).
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (T27) — T27 corrigé : plus de restes verts
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T27** : les restes de l'ancienne palette verte sont passés aux couleurs du thème : Gérer l'itinéraire, journée et activité modifiées sur la page, détail et recherche d'un vol, guide « Pour bien démarrer », liens du Carnet, champ d'invitation.
+- **Mode sombre** : champs, cartes du Budget et quelques textes étaient encore bleu-vert ; ils prennent le gris du thème.
+- **Textes trop pâles vus au même contrôle** : « Voir les lieux sur la carte » au survol (texte blanc sur fond pâle), « Actif » dans Changer de séjour en sombre, compteur de la liste choisie dans Préparatifs.
+- **Vérification** : `npm test` 578 sur 578, dont 4 nouveaux ; relevé automatique des couleurs dans Chrome, 76 écrans à 375 et 1280 px, en clair et en sombre, au repos et au survol : 0 couleur hors identité (l'ancienne version en montrait 28 en clair à 1280 px, 67 en sombre avant l'ajout du survol). Style seulement, donc pas d'émulateur.
+- **Nouveau défaut mineur noté : T114** (contraste un peu juste au survol).
+- **Versions** : `app.css?v=51`, service worker `v196` (`app.js` inchangé).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T28 (date et heure coupées dans « Choisir »), puis T31 à T33 (4 derniers importants), ensuite les mineurs par page.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (T26) — T26 et T59 corrigés : menu réduit
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T26** : menu de gauche réduit, le logo est entier et centré, le nom est masqué et le bouton « Développer » est juste dessous. Le « + » du bouton du bas est centré lui aussi.
+- **T59** : après un rechargement en menu réduit, le bouton s'appelle bien « Développer le menu » pour un lecteur d'écran.
+- **Vérification** : `npm test` 574 sur 574, dont 2 nouveaux ; Chrome à 1080, 1280 et 1920 px (clair et sombre), souris et écran tactile : 10 contrôles sur 10 à chaque taille. `js/firebase-sync.js` n'est pas touché, donc pas d'émulateur.
+- **Versions** : `app.js?v=147`, `app.css?v=50`, service worker `v195`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T27 (restes de l'ancienne palette verte), puis T28, T31 à T33 (5 derniers importants), ensuite les mineurs par page.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (T25) — T25 et T55 corrigés : icônes centrées
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T25** : les icônes sont au centre de leur pastille (menu de gauche, Mes séjours, Réinitialiser l'affichage, « Un vol / Un transport », ajout rapide d'un préparatif).
+- **T55** : la coche de la photo choisie n'est plus une barre verticale.
+- **Restes de T64 et T66 corrigés** : en sombre, l'icône « Réinitialiser » était encore rouge, et une bande bleutée restait en bas de toutes les pages sauf l'accueil. Les contrôles de ces deux défauts n'avaient pas regardé ces endroits.
+- **Vérification** : `npm test` 572 sur 572, dont 4 nouveaux ; environ 2 000 icônes regardées dans Chrome à 375 px (sombre) et 1280 px (clair), 6 pages, 13 fenêtres, compte vide et connexion : plus aucune mal centrée. Style seulement, donc pas d'émulateur.
+- **Versions** : `app.css?v=49`, service worker `v194` (`app.js` inchangé).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T26 (menu réduit : logo coupé), puis T27, T28, T31 à T33 (6 derniers importants), ensuite les mineurs par page.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (T13) — T13 corrigé : plus de page trop large avec une longue étape
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T13** : avec une étape de 5 jours ou plus, un texte masqué élargissait la page à 701 px sur un téléphone de 375 px. Il reste maintenant dans sa carte, et la rangée des jours défile dans son cadre.
+- **Vérification** : `npm test` 568 sur 568, dont 1 nouveau ; 237 mesures de largeur dans Chrome, de 320 à 1920 px (3 séjours et la démo, 6 pages, 5 fenêtres) : 7 endroits trop larges avant, 0 après. Style seulement, donc pas d'émulateur.
+- **Versions** : `app.css?v=48`, service worker `v193` (`app.js` inchangé).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T25, puis T26 à T28 et T31 à T33 (les 7 derniers défauts importants), ensuite les mineurs par page.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (T12) — T12 terminé : « Partager » nomme le séjour
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T12** : dans Réglages, le panneau s'appelle maintenant « Partager « Hiver à Montréal » ». Le titre suit le changement de séjour et le renommage. L'ancien lien et l'ancienne adresse étaient déjà effacés depuis T16.
+- **Vérification** : `npm test` 567 sur 567, dont 4 nouveaux ; parcours Chrome 5 sur 5 à 320, 375 (sombre) et 1280 px : lien créé pour la Bretagne, passage à Montréal, nom de 80 caractères, séjour de Yanis. `js/firebase-sync.js` n'est pas touché, donc pas d'émulateur.
+- **Versions** : `app.js?v=146`, `app.css?v=47`, service worker `v192`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T13 (une étape de 5 jours ou plus élargit la page), puis T25 à T28, T31 à T33.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (T11) — T11 et T66 corrigés : l'accueil d'un compte sans séjour
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T11** : un compte sans séjour voit une seule carte, « Prépare ton premier voyage », avec le bouton « Créer mon premier séjour » visible sans défiler. Plus de faux séjour, de chiffres vides ni de note vers Réglages. La barre du haut dit « Aucun séjour » et propose d'en créer un.
+- **Sécurité des données** : la carte n'apparaît que si la liste des séjours a été lue en entier, en ligne, et si rien n'a été saisi sur l'appareil. Sinon, accueil habituel.
+- **T66** : un seul fond sombre sur toutes les pages.
+- **Reste en phase 2** : dans Réglages, « Mon séjour » et « Sauvegarder ce séjour sur Firebase » s'affichent encore pour un compte neuf ; Jules (séjour partagé supprimé) garde l'ancien accueil et ne peut pas créer de séjour (T1).
+- **Vérification** : `npm test` 563 sur 563, dont 5 nouveaux ; parcours Chrome 16 sur 16 à 320, 375 (sombre) et 1280 px (clair et sombre) : compte neuf, Sami, création, rechargement, Léa, Jules, démo. `js/firebase-sync.js` n'est pas touché, donc pas d'émulateur.
+- **Versions** : `app.js?v=145`, `app.css?v=46`, service worker `v191`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T12 (nom du séjour dans le titre de Partager), puis T13, T25 à T28, T31 à T33.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (fin de nuit, fin) — T10 corrigé : ce qui est caché l'est vraiment
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T10** : une règle CSS générale fait que tout élément marqué `hidden` ne s'affiche pas. Le bouton « Charger le séjour depuis le cloud » n'apparaît que si une version en ligne existe, et le formulaire de connexion disparaît pendant « Préparation de la connexion sécurisée… ».
+- **Reste de T15 et T17 corrigé** : à 375 px, le message d'erreur de connexion pouvait dépasser du bas de l'écran de 5 px quand il passait sur deux lignes (une fois sur deux environ). 18 essais sur 18 visibles maintenant.
+- **Vérification** : `npm test` 558 sur 558, dont 2 nouveaux ; 42 relevés par taille (3 comptes, 6 pages, connexion, préparation, 12 fenêtres) à 375 et 1280 px, avant et après : 2 éléments cachés mais visibles avant, 0 après ; parcours de connexion de T15 rejoué. Style seulement, donc pas d'émulateur.
+- **Versions** : `app.css?v=45`, service worker `v190` (`app.js` inchangé).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T11 (compte sans séjour : « Créer mon premier séjour » tout en bas), puis T12 (nom du séjour dans le titre de Partager) et T13.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (fin de nuit, suite) — T9, T63 et T64 corrigés : l'affichage appartient à l'appareil
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T9** : le mode clair, sombre ou automatique et les animations sont gardés sur l'appareil. Ils ne changent plus avec le séjour ouvert et ne partent plus chez les autres membres.
+- **Aucune donnée effacée** : au premier démarrage, l'appareil reprend ce qu'il affichait ; les anciennes valeurs restent dans les séjours (la version en ligne les lit encore), sans effet ici.
+- **Changement de comportement** : « Réinitialiser l'affichage » ne remet plus la photo du séjour en automatique, car la photo est la même pour tous les membres.
+- **T63 et T64** : le texte sous « Animations » suit l'interrupteur ; « Réinitialiser l'affichage » n'est plus en rouge.
+- **Vérification** : `npm test` 556 sur 556, dont 5 nouveaux ; 11 vérifications dans un Chrome invisible à 375 et 1280 px, données fictives. `js/firebase-sync.js` pas touché, donc pas d'émulateur.
+- **Versions** : `app.js?v=144`, `app.css?v=44`, service worker `v189`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T10 (éléments masqués qui restent affichés), puis T11 à T13.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (fin de nuit) — T8 corrigé : « Mes séjours » toujours à jour
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T8** : après un renommage, de nouvelles dates (fenêtre ou calendrier), « Annuler » ou une version reçue d'un autre appareil, « Mes séjours » et « Changer de séjour » montrent tout de suite le bon nom, les bonnes dates et la première destination.
+- **Précaution** : pendant le passage d'un séjour à l'autre, rien n'est recopié, sinon un séjour pouvait prendre le nom d'un autre.
+- **Limite** : un séjour qui n'est pas ouvert et qu'une autre personne modifie n'est relu qu'au rechargement.
+- **Vérification** : `npm test` 552 sur 552, dont 4 nouveaux ; parcours de 12 vérifications dans un Chrome invisible à 375 et 1280 px, données fictives, jusqu'au rechargement de la page. L'import passe par le même enregistrement mais n'a pas été rejoué dans le navigateur. `js/firebase-sync.js` pas touché, donc pas d'émulateur.
+- **Vu en vérifiant, pas corrigé (phase 2)** : T37 arrive aussi en ligne. Recharger la page juste après une modification, avant la fin de l'enregistrement, affiche un faux « Deux versions du séjour… ». C'était pareil avant T8, et rien n'est perdu.
+- **Versions** : `app.js?v=143`, service worker `v188` (CSS inchangé).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T9 (mode sombre et animations enregistrés dans le séjour, donc envoyés aux autres membres), puis T10 à T13.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (nuit, fin) — T24 corrigé : textes des onglets du bas lisibles
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T24** : les mots sous les icônes du bas passent de 8,3 px (9,3 px sur tablette) à 11 px, en graisse normale. Une ancienne règle avec `!important` écrasait la taille prévue.
+- **La série accessibilité des défauts importants (T14 à T24) est terminée.** Restent 13 importants en phase 1 : T8 à T13, T25 à T28, T31 à T33.
+- **Vérification** : `npm test` 548 sur 548, dont 1 nouveau ; comparaison avant et après dans un Chrome invisible à 320, 375, 768 et 1280 px : aucun mot coupé, barre toujours à 63 px, menu d'ordinateur inchangé. Style seulement, donc pas d'émulateur. Pas de vrai téléphone.
+- **Versions** : `app.css?v=43`, service worker `v187` (`app.js` inchangé).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** les importants qui touchent aux séjours, T8 à T13, en commençant par T8 (ancien nom gardé dans « Mes séjours » après un renommage).
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (nuit, suite) — T23 et T30 corrigés : boutons assez grands pour le doigt
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T23** : tout ce qui se touche fait au moins 44 px sur téléphone, tablette et grand écran tactile : panneaux Compte et Partager, Gérer l'itinéraire, filtres, onglets du Carnet, prénoms d'une dépense, recherche, œil du mot de passe, interrupteur… (dernière section de `css/epure.css`, `@media (max-width: 1079px), (pointer: coarse)`).
+- **« Déjà payé »** : la case est dans son étiquette, toute la ligne la coche.
+- **T30** : dans les préparatifs d'une étape, le bouton rond n'a plus le mot « Ajouter » qui débordait.
+- **Exception gardée** : calendrier de l'accueil à 320 px de large (sept jours de 44 px n'y tiennent pas).
+- **Vérification** : `npm test` 547 sur 547, dont 3 nouveaux ; environ 235 zones mesurées avec un écran tactile simulé à 320, 375, 768 et 1180 px ; à la souris à 1280 px, 18 vues identiques à avant. `js/firebase-sync.js` pas touché, donc pas d'émulateur. Pas de vrai téléphone.
+- **Versions** : `app.js?v=142`, `app.css?v=42`, service worker `v186`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T24 (textes des onglets du bas en 8 px), puis les autres importants : T8 à T13, T25 à T28, T31 à T33.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (nuit) — T22 et T76 corrigés : prénoms annoncés au lecteur d'écran
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T22** : dans la fenêtre Dépense, chaque prénom dit son rôle et s'il est choisi (« Payé par Léa », `aria-pressed`). Rien ne change à l'écran.
+- **T76** : dans « Qui participe ? », les croix s'appellent « Retirer Léa », « Retirer Yanis ».
+- **Vérification** : `npm test` 544 sur 544, dont 2 nouveaux ; arbre d'accessibilité de Chrome lu avant et après un appui au clavier, à 375 et 1280 px, données fictives ; croix toujours à 44 px sur téléphone. `js/firebase-sync.js` pas touché, donc pas d'émulateur. Pas de vrai lecteur d'écran.
+- **Versions** : `app.js?v=141`, `app.css?v=41`, service worker `v185`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T23 (zones à toucher de moins de 44 px), puis T24 (textes des onglets du bas trop petits).
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (soir, fin) — T21 et T29 corrigés : cartes de vol et de trajet
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T21** : dans Carnet > Vols, le titre de chaque carte est un vrai bouton. Au clavier, on ouvre le détail avec Entrée ou Espace, puis on atteint « Supprimer » et « Modifier ». Le lecteur d'écran reçoit le trajet (« Paris vers Montréal ») et l'état ouvert ou fermé. Au doigt et à la souris, rien ne change.
+- **T29** : la corbeille ne recouvre plus la date sur téléphone et tablette ; l'icône ronde des cartes n'est plus écrasée.
+- **Vérification** : `npm test` 542 sur 542, dont 5 nouveaux ; 18 vérifications avec de vraies touches et de vrais clics à 320, 375 et 1280 px, données fictives ; autres pages inchangées par rapport à T20. `js/firebase-sync.js` pas touché, donc pas d'émulateur. Pas de vrai lecteur d'écran, ni Safari.
+- **Versions** : `app.js?v=140`, `app.css?v=40`, service worker `v184`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T22 (puces de prénoms : dire si elles sont choisies), puis T23 et T24.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (soir, suite) — T20 et T57 corrigés : contour de focus bien visible
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T20** : après T15, plus aucun champ n'était sans contour, mais 105 à 130 éléments sur environ 175 avaient un contour trop pâle (1,4 à 2,7:1 pour 3:1 demandé). Une seule couleur maintenant, `--ep-focus` : violet en clair, violet éclairci en sombre. Cas à part : bandeau « Annuler » (fond inversé), titre sur la photo (blanc), jours du calendrier (double trait). « Anneau trop pâle », reporté le 17/12, est réglé.
+- **T57** : contour coupé sur les bords des listes ; dessiné à l'intérieur des lignes. Même réglage pour les autres listes, les rangées de jours et de préparatifs, et la fenêtre Vol.
+- **Style seulement** : aucun JavaScript changé, donc pas de test à l'émulateur.
+- **Vérification** : `npm test` 537 sur 537, dont 1 nouveau ; contour mesuré sur environ 175 éléments dans un Chrome invisible (6 pages, connexion, 7 fenêtres ; 375 et 1280 px ; clair et sombre) ; positions inchangées par rapport à T19 à 320, 375, 768 et 1280 px. Pas de Safari ni de vrai téléphone.
+- **Versions** : `app.css?v=39`, service worker `v183`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T21 (cartes de vol et de transport impossibles à ouvrir au clavier), puis T22 à T24.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (soir) — T19 corrigé : Tab suit l'ordre affiché
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T19** : les blocs d'`index.html` sont dans l'ordre où on les voit ; le CSS ne les déplace plus. Sur ordinateur, le menu de gauche est atteint dès le 2ᵉ appui sur Tab (après « Aller au contenu »), au lieu du 59ᵉ lors du tour. Sur téléphone et tablette, il reste après le contenu, comme la barre du bas.
+- **Accueil** : `.dashboard-content` est coupé en deux (`.dashboard-content-more` pour « À faire » et « Mes séjours »), avec le calendrier et « À venir » entre les deux.
+- **Seul changement visible** : en bas du Budget, à partir de 861 px, participants et devise passent à gauche, le convertisseur à droite.
+- **Exception gardée** : guide de démarrage d'un nouveau séjour, sous 1200 px.
+- **`js/firebase-sync.js`** : ordre de deux boutons du formulaire de connexion, rien d'autre.
+- **Vérification** : `npm test` 536 sur 536, dont 3 nouveaux ; émulateur 81 sur 81 dans les deux modes ; position de chaque élément comparée avant et après à 320, 375, 768, 1100 et 1280 px ; parcours clavier de T18 rejoué. Pas de vrai lecteur d'écran, ni Safari.
+- **Versions** : `app.js?v=139`, `app.css?v=38`, service worker `v182`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T20 (aucun contour sur les champs de saisie hors des fenêtres ; en partie réglé avec T15, à remesurer), puis T21 à T24.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 (suite) — T18 corrigé : on garde sa place au clavier (et T49)
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **`js/focus.js` (nouveau)** : décrit l'élément actif avant une action, puis retrouve son équivalent après le nouvel affichage (même bouton, ligne suivante, élément voisin, titre). Branché à un seul endroit pour toutes les actions (`dispatchAction` dans `js/app.js`), plus la fermeture des fenêtres et les affichages qui se refont tout seuls (synchronisation, liste des séjours).
+- **Bandeau « Annuler »** : après une suppression **au clavier**, il reçoit le focus et attend ; Tab ou Échap ramènent à la liste ; garder Entrée enfoncée n'annule pas. À la souris ou au doigt, rien ne change.
+- **Fenêtres** : Tab ramène dedans si le focus en est sorti ; à l'ouverture, un champ déjà choisi garde le focus.
+- **Calendrier** : 1 arrêt de Tab au lieu de 35, flèches pour se déplacer.
+- **`js/firebase-sync.js`** : affichage seulement (focus sur le titre après connexion, déconnexion et changement de séjour ; T49 réglé au passage). Les appels à Firebase n'ont pas changé.
+- **Vérification** : `npm test` 533 sur 533, dont 6 nouveaux ; émulateur 81 sur 81 dans les deux modes ; parcours de 33 vérifications avec de vraies touches dans un Chrome invisible, à 1280 px (animations réduites) et 375 px (animations normales). Pas de vrai lecteur d'écran, ni Safari.
+- **Versions** : `app.js?v=138`, service worker `v181` (`js/focus.js` ajouté au précache).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T19 (l'ordre du clavier ne suit pas l'ordre affiché), puis T20 à T24.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 19/12/2026 — T17 corrigé : une erreur ne ressemble plus à une réussite
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T17** : erreurs en rouge, réussites en vert, attentes en orange (hors connexion, choix de version), avec une icône, dans Réglages > Compte, la copie de secours, le partage et l'écran de connexion. Messages neutres toujours gris. Boutons de la copie de secours alignés sur le texte.
+- **Style seulement** : `css/epure.css` et `css/epure-force.css` (l'ancien CSS impose le gris aux paragraphes des réglages en mode sombre : vu dans le navigateur, pas par les tests). Aucun fichier JavaScript changé, donc pas de test à l'émulateur.
+- **Vérification** : `npm test` 527 sur 527, dont 1 nouveau ; contrastes d'au moins 4,5:1 en clair et en sombre ; Chrome invisible à 320, 375 et 1280 px, données fictives. Pas de vrai téléphone.
+- **Versions** : `app.css?v=37`, service worker `v180`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T18 (le focus clavier se perd après presque chaque action ; « Annuler » du bandeau hors d'atteinte au clavier), puis T19 à T24.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 18/12/2026 (nuit) — T16 corrigé : réponses du partage visibles, et lien du mauvais séjour effacé (T12)
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T16** : dans Réglages > Partager, les réponses de « Créer un lien », « Copier le lien » et « Retirer » s'affichent à côté du bouton touché (rouge ou vert). Adresse refusée : champ en erreur, avec le focus. « Copié » pendant 2,5 s sur le bouton.
+- **T12, en partie** : le lien d'invitation, l'adresse et les messages disparaissent quand on ouvre un autre séjour (on pouvait envoyer le lien de la Bretagne en pensant inviter à Montréal). Reste le nom du séjour dans le titre du panneau.
+- **`js/firebase-sync.js`** : affichage seulement. Les lectures et écritures dans Firebase, les règles et la configuration n'ont pas changé.
+- Ligne blanche du panneau Partager en mode sombre : couleur du thème (oubli de T14).
+- **Vérification** : `npm test` 526 sur 526, dont 9 nouveaux ; émulateur 81 sur 81 dans les deux modes ; Chrome invisible à 320, 375 et 1280 px, clair ou sombre, données fictives. Pas de vrai téléphone.
+- **Versions** : `app.css?v=36`, service worker `v179` (`app.js` inchangé).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T17 (erreurs et réussites de la même couleur grise ; déjà fait pour l'écran de connexion et le partage, reste le panneau Compte et la copie de secours), puis T18 à T24.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 18/12/2026 (soir, fin) — T15 corrigé : erreurs de connexion visibles
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T15** : sur l'écran de connexion, le message s'affiche juste sous le bouton principal (rouge pour une erreur) et il est amené à l'écran. Le focus va dans le champ à corriger. Valable pour « Se connecter », « Créer un compte », « Mot de passe oublié ? » et la panne de Firebase.
+- **`js/firebase-sync.js`** : affichage seulement (`setStatus`, `showAuthError`, `authErrorField`). Les appels à Firebase, les règles et la configuration n'ont pas changé.
+- **Contour du champ actif** : une règle plus précise l'annulait sur l'écran de connexion, dans le compte et dans quelques champs du budget et du carnet ; rétabli dans `css/epure.css`.
+- **Vérification** : `npm test` 517 sur 517, dont 10 nouveaux ; émulateur 81 sur 81 dans les deux modes ; Chrome invisible à 320, 375 et 1280 px, clair ou sombre, données fictives. Pas de vrai téléphone (clavier ouvert non testé).
+- **Versions** : `app.css?v=35`, service worker `v178` (`app.js` inchangé).
+- **Progression demandée par Mohamed** : 3 grandes étapes sur 12 de la phase 1, et 8 défauts corrigés sur 100 en phase 1 (dont 8 importants sur 32).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T16 (les retours de « Créer un lien », « Copier le lien » et « Retirer » s'écrivent hors de l'écran), puis T17 à T24.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 18/12/2026 (soir, suite) — T14 corrigé : mode sombre lisible
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T14** : choix de version (Réglages > Compte), membres (Partager), détail d'un vol et « Gérer l'itinéraire » vide gardaient des couleurs claires de l'ancien CSS en mode sombre. Ils utilisent maintenant les jetons `--ep-*` (dernière section de `css/epure.css`).
+- **Trouvés par la mesure, corrigés en même temps** : bouton « Fermer » de Gérer l'itinéraire resté blanc ; textes trop pâles en mode clair (listes vides, heures des trajets, lien du billet, « Payé », compteur des préparatifs, « Aller au contenu »).
+- **Vérification** : mesure du contraste de tous les textes affichés dans un Chrome invisible (5 pages, réglages, carnet, 13 fenêtres ; 375 et 1280 px ; clair et sombre). Avant : 8 textes sous le seuil en sombre, 7 à 8 en clair (sans compter le titre de l'accueil, posé sur une photo). Après : 0. Les textes sur photo ou dégradé ne sont pas mesurés. `npm test` 507 sur 507, dont 12 nouveaux (`tests/contrastes.test.mjs`). Pas de vrai téléphone, pas d'axe.
+- **Versions** : `app.js?v=137`, `app.css?v=34`, service worker `v177`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T15 (message d'erreur de connexion loin du bouton, focus perdu), puis T16 à T24.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 18/12/2026 (soir) — T4 corrigé : « Enregistrer » dit quel champ manque
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **T4** : séjour, destination, journée, activité (fenêtre et page), préparatif, dépense, vol, trajet, billet, info. Message rouge sous chaque champ manquant, focus sur le premier, rien d'enregistré. Le message part dès qu'on corrige, quand la recherche de vol remplit le champ, ou quand on rouvre la fenêtre. « (obligatoire) » dans les étiquettes ; « Date de début / de fin » d'une étape devient « Début / Fin » (une seule ligne sur téléphone).
+- **Perte de données évitée** : dans « Modifier le séjour », une date laissée incomplète était lue comme vide et pouvait effacer les dates du séjour.
+- **Fonctions communes** (`js/app.js`) : `reportFieldErrors`, `clearFieldErrorOnEdit`, `clearFilledFieldErrors`, `itineraryFieldError` (remplace `checkItineraryField` de T5).
+- **Vérification** : `npm test` 495 sur 495, dont 23 nouveaux (22 échouent sur l'ancien code) ; les 11 formulaires essayés dans un Chrome invisible à 320, 375 et 1280 px, clair ou sombre, données fictives, aucune erreur JavaScript. Pas de relecture par agents, pas de test à l'émulateur (`js/firebase-sync.js` pas touché).
+- **Versions** : `app.js?v=136`, `app.css?v=33`, service worker `v176`. T112 et T113 ajoutés à la liste.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** accessibilité T14 à T24, en commençant par T14 (blocs illisibles en mode sombre) et T18 (focus, « Annuler » du bandeau au clavier).
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 18/12/2026 (suite) — Défauts de données corrigés : T2, T3, T5, T6, T7
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). 7 commits locaux (`22c9d18` à `826b345`, puis versions et notes), rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Un agent par défaut, l'un après l'autre**, chacun avec un test qui échoue avant la correction, une vérification dans un Chrome invisible (téléphone et ordinateur, clair et sombre, clavier) et son propre commit :
+  - **T2** (`22c9d18`) : retirer un participant du budget passe par le bandeau « Retiré : Nora · 2 dépenses modifiées » ; « Annuler » remet tout (payeurs, bénéficiaires, parts, remboursements).
+  - **T3** (`5d836f5`) : sans taux de change, note « Total partiel : 3 dépenses en $CA ne sont pas comptées » ; avances affichées dans leur devise ; « Remboursements à recalculer » à la place d'un faux remboursement. Le champ `eur` vaut `null` (et non 0) quand la conversion est impossible : la version en ligne ne le lit pas.
+  - **T7** (`4f99106`) : dans un séjour sans dates, « 1er août » est la prochaine occurrence (2027 vu le 18/12/2026). **Écart validé par Mohamed le 18/12** : une date passée depuis 30 jours au plus reste dans l'année en cours (`RECENT_PAST_DAYS` dans `js/app.js`), sinon un séjour en cours sans dates aurait ses journées dans le désordre.
+  - **T5** (`ae307af`) : date, heure illisible ou fin avant le début refusées dans l'itinéraire, avec un message rouge sous le champ (lu par les lecteurs d'écran). « 9h » et « 9 h 30 » sont maintenant lus comme des heures.
+  - **T6** (`c21348a`) : nouvelles dates d'une étape de même durée → question « Décaler aussi les journées ? » ; autre durée ou nouvelles dates du séjour → rien n'est déplacé ni supprimé, un message prévient et les journées hors dates sont signalées dans l'itinéraire.
+- **Garde-fou ajouté en route (perte de données évitée)** : avant, « Annuler » après un changement de séjour pendant les 7 s écrivait le budget de Montréal dans la Bretagne. Maintenant « Annuler » ne remet rien si un autre séjour est ouvert ou si quelqu'un a modifié les mêmes parties (valable pour toutes les suppressions et le calendrier).
+- **Relecture adverse par 2 agents** (données, interface), **vérification** par un 3ᵉ : 8 constats, tous confirmés. 7 corrigés dans `826b345` (« Annuler » qui disparaissait dès qu'un autre appareil modifiait n'importe quoi ; 29 février ; Échap sur la question de T6 qui enregistrait quand même ; bandeau du calendrier coupé ; message « fin avant le début » qui restait ; focus ; note de l'accueil). Le 8ᵉ (« Annuler » au clavier, 22 Tab) est noté sous T18.
+- **Ma vérification** : `npm test` 472 sur 472 ; les 5 corrections rejouées dans un Chrome invisible avec les données fictives (taux bloqués) et 4 captures regardées ; aucun appel hors de 127.0.0.1. `js/firebase-sync.js`, `firestore.rules`, `firebase.json`, `flight-api/` et `outils/` pas touchés.
+- **Versions** : `app.js?v=135`, `app.css?v=32`, service worker `v175`.
+- **5 nouveaux défauts mineurs** vus en route : T107 à T111 ajoutés à `docs/phase-1/tour-complet.md`.
+- Port 8021 pris par un service du Mac : utiliser d'autres ports pour les serveurs fictifs (8700 et plus).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6, suite :** T4 (« Enregistrer » silencieux quand un champ manque ; réutiliser `showFieldError` et `clearFieldError` faites pour T5), puis l'accessibilité T14 à T24 (dont T18 : « Annuler » du bandeau au clavier), puis le reste des importants de phase 1.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 18/12/2026 — Tour complet de la phase 1
+
+**Branche :** `phase-1-design`. **Outil :** Claude Code (appli de bureau Claude). Aucun fichier de l'appli modifié pendant le tour.
+
+### Ce qui a été fait
+
+- **Outil de tour** (dans le dossier de travail temporaire, pas dans le dépôt) : un petit pilote de Chrome invisible par le protocole DevTools, sans dépendance, avec un profil temporaire par testeur (le Chrome de Mohamed n'est jamais touché). Il change la taille et le thème, clique, tape, capture l'écran, mesure les débordements, lit l'arbre d'accessibilité, la console et les requêtes.
+- **Tour par 6 agents en parallèle**, chacun avec son serveur fictif (ports 8011 à 8016) et son Chrome : connexion et compte ; accueil, séjours, navigation, réglages et démo ; itinéraire ; préparatifs et budget ; carnet ; partage, invitations et synchronisation. 5 tailles (320, 375, 768, 1280, 1920) en clair et en sombre, clavier, noms lus, console, environ 800 captures regardées.
+- **Regroupement par un 7ᵉ agent** : 155 défauts relevés, 23 doublons fusionnés, **106 défauts** ; chaque défaut bloquant ou important revérifié (tous reproduits), 22 mineurs aussi.
+- **Résultat : `docs/phase-1/tour-complet.md`** (cases à cocher T1 à T106, avec étapes, constat, attendu, cause probable, correction proposée, preuve). Captures des défauts graves gardées dans `~/Documents/Moi/ProjetBTS/Captures tour phase 1 (18-12-2026)/` (hors du dépôt, 8,4 Mo).
+  - 1 bloquant (phase 2) : T1, impossible de créer son propre séjour quand le séjour ouvert appartient à quelqu'un d'autre ou a été supprimé.
+  - Les plus graves de phase 1 : T2 (retirer un participant du budget efface ses paiements sans « Annuler »), T3 (sans taux de change, totaux faux sans avertissement), T4 (« Enregistrer » ne fait rien quand un champ manque, sans message), T14 (blocs illisibles en mode sombre), T18 (focus clavier perdu après presque chaque action).
+  - À noter pour l'oral : T47, la photo du Fuji de l'écran de connexion porte le filigrane d'une image générée.
+- **Ce qui marche** : connexion, création de compte, séjours de Léa, invitations valides, fenêtres de l'appli, exports CSV et calendrier, recherche de vol fictive, synchronisation entre deux onglets ; aucune erreur console dans les parcours normaux ; aucun débordement de 320 à 1920 px sauf l'itinéraire d'une étape de 5 jours ou plus sur téléphone (T13).
+- **Pas couvert** (fin du fichier) : axe, Lighthouse, vrais téléphones, vrais lecteurs d'écran, vrai service worker, zoom 200 %, paysage.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 6 : corriger les défauts de `docs/phase-1/tour-complet.md`**, un par un, chacun avec un test qui échoue avant la correction, en cochant la case. Ordre proposé : T2, T3, T5, T6, T7 (données), puis T4 (formulaires), puis T14 à T24 (accessibilité), puis le reste des importants de phase 1, puis les mineurs page par page. Pour T1 (phase 2), un message clair en attendant dans `startNewTrip` (app.js) est possible dès la phase 1.
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 17/12/2026 (2e session) — Phase 1 commencée : M9 terminé, inventaire, proposition pour les données fictives
+
+**Branche :** `phase-1-design` (nouvelle, créée à partir de `lot-0-5-correctifs`). **Outil :** Claude Code (appli de bureau Claude).
+
+### Ce qui a été fait
+
+- **Découpage validé par Mohamed** (« Oui, on commence ») : phase 1 = l'appli existante, lot 1c en phase 2, une seule branche `phase-1-design`.
+- **Test M13 adapté** (`5cff253`) : il attendait l'ancien texte de la fenêtre. Émulateur : **70 sur 70** dans les deux réglages de cache (5 « échecs attendus » : C1, E6 ×3, M12).
+- **Fenêtres de l'appli vérifiées dans le navigateur** (démo, 320, 375 et 1280 px, clair et sombre, clavier) : ouverture, Tab, Échap, focus rendu, champ obligatoire, file d'attente, titre avec HTML affiché en texte, import annulé, « Restaurer la démo ».
+- **Relecture de M9 par 3 agents** (logique, interface, tests) + 1 vérificateur : 22 constats, 21 confirmés. Corrigé (`5ef013e`) :
+  - **invitation invisible** : `html.auth-required body > :not(#auth-gate)` (css/styles.css) cachait aussi la fenêtre de l'appli ; la question « Rejoindre ce séjour ? », posée pendant l'écran de connexion, était invisible et intouchable. Vérifié dans le navigateur après correction ;
+  - **import d'une copie** : si le séjour affiché change pendant la question, rien n'est importé ;
+  - toucher le fond n'annule plus sur un glisser ou un double-clic ; erreur lue par les lecteurs d'écran ; champ obligatoire annoncé ;
+  - style : champ bordé (invisible en sombre avant), boutons à la largeur du libellé, à droite sur ordinateur, bouton rouge en pilule ; « Restaurer la démo » en rouge ;
+  - 8 nouveaux tests (**280 sur 280**), chacun vérifié en réintroduisant le bug (il échoue alors).
+- **Noté pour plus tard** (feuille de route) : anneau de focus trop pâle partout, fenêtres `.modal` sans marge iPhone, imports CSS à versionner avant publication, message « Invitation laissée de côté » effacé aussitôt (phase 2).
+- **Piège rencontré :** le navigateur gardait l'ancien `styles.css` (importé sans `?v=`), même après avoir vidé le service worker. Solution pour vérifier : ouvrir http://127.0.0.1:8000 (autre origine, cache vide).
+- **Inventaire de la phase 1** et **3 façons de faire les données fictives** comparées par un juge : `docs/decisions/0002-donnees-fictives.md`. Recommandation : un faux SDK Firebase, servi par un petit serveur local (`npm run fictif`), pour que le vrai code de connexion et de partage tourne sur une base fictive sans modifier `js/firebase-sync.js`. Constat important : aujourd'hui, sur `localhost` sans `?demo`, le site parle au **vrai** Firebase.
+
+- **Décision 0002 acceptée par Mohamed** : faux Firebase local ; oui au vol fictif dans la démo publique ; vrais appels gratuits pour la météo, les taux et les cartes.
+- **Mode données fictives construit** par un workflow de 8 agents : 3 constructeurs (faux SDK et données ; serveur ; vol de la démo), 1 assemblage, 2 relecteurs (sécurité, fidélité au vrai SDK), 1 vérificateur, 1 correcteur. 5 constats confirmés et corrigés (adresses de remplacement contournables, messages d'invitation différents du site en ligne, désabonnement non testé, pièges du mode d'emploi, cache).
+  - `outils/donnees-fictives/` : faux SDK (22 fonctions), base fictive (Léa, Yanis, Sami, Jules, Nora ; 4 séjours « (fictif) » ; invitations), serveur `node:http` sans dépendance (127.0.0.1:8010, import map, CSP, bandeau, vols fictifs ZZ, service worker neutre), `LISEZMOI.md`.
+  - `js/app.js` : en démo, « Rechercher le vol » renvoie un exemple fictif sans appel réseau (app.js v134, service worker v174).
+  - Tests : **405 sur 405** ; émulateur **81 sur 81** dans les deux réglages (dont 11 scénarios qui rejouent le contrat du faux SDK contre le vrai). Fichiers protégés (`js/firebase-sync.js`, `js/dialogs.js`, `css/`, `firestore.rules`, `firebase.json`, `flight-api/`) inchangés.
+- **Vérifié dans le navigateur** : bandeau et titre « [Données fictives] », connexion de Léa, ses 4 séjours, chargement du séjour Bretagne, panneau Partager, lien d'invitation local, liste des membres avec « Retirer », passage au séjour Montréal ; aucune requête hors 127.0.0.1:8010. Démo publique : exemple fictif affiché, aucune requête vers le service de vols.
+- **Notes techniques** : l'aperçu de l'appli Claude ne démarre pas le serveur fictif (reste « en démarrage ») : le lancer soi-même. Dans le navigateur intégré de Claude, le service worker ne s'enregistre pas sur un serveur lancé hors aperçu (vu aussi avec un serveur Python) : message dans la console sans lien avec GetReady.
+- **Premiers défauts vus avec le mode fictif** (feuille de route, ligne « Corriger les défauts ») : choix de version proposé sur un navigateur neuf face à un séjour vide ; champs de connexion nommés par leur exemple ; bouton de vol vert ; date coupée dans « Choisir » ; liste des membres vide jusqu'à « Actualiser » ; message anglais brut pour les invitations impossibles.
+
+### PROCHAINE ÉTAPE
+
+**Phase 1, étape 4 ou 5** (ordre dans `NOTES_PROJET.md`, section 3) :
+1. Décisions de Mohamed : nom de l'accueil ; vitesse sur téléphone ; accord pour télécharger Playwright (fichiers, source et taille à annoncer).
+2. Tour complet de l'appli avec `npm run fictif` (http://127.0.0.1:8010), écran par écran selon l'inventaire de 0002, de 320 à 1920 px, clair et sombre ; chaque défaut noté « design » ou « Firebase, à confirmer à l'émulateur (phase 2) ».
+
+En attente de Mohamed : nom de l'accueil ; vitesse sur téléphone ; Playwright (plus tard) ; copie du dossier sur une clé USB ou un disque externe.
+
+## 17/12/2026 — Découpage en deux phases, fichier `NOTES_PROJET.md`
+
+**Branche :** `lot-0-5-correctifs`. **Outil :** Claude Code (appli de bureau Claude). Aucun code de l'appli modifié.
+
+### Ce qui a été fait
+
+- **Tests à l'émulateur** relancés après les fenêtres de l'appli (`977a752`) : 69 sur 70, dans les deux réglages de cache. **Échec : « M13 de bout en bout — garder la version de l'appareil face à celle du serveur »** (`tests/emulator/sync-e2e.test.mjs`). Il passait avant ce commit. **Cause trouvée après la relecture des notes :** l'assertion de la ligne 516 attend encore l'ancien texte de la fenêtre du navigateur (« Remplacer le séjour enregistré dans Firebase par celui de cet appareil ? »), alors que la fenêtre de l'appli envoie un nouveau texte (le harnais passe par le repli `window.confirm(options.message)`). Ce n'est pas un bug de synchronisation, mais un test à adapter. Les assertions suivantes de ce test n'ont pas encore tourné. Les 5 « échecs attendus » (C1, E6 ×3, M12) sont inchangés.
+- Vérification dans le navigateur des fenêtres de l'appli : arrêtée par Mohamed avant de commencer (serveur de test arrêté, réglage temporaire supprimé).
+- **Décision de Mohamed : deux phases.**
+  - **Phase 1 — design et fonctionnalités** : finir le design (mise en page, couleurs, typographie, cohérence entre les pages, mobile) et faire marcher de bout en bout tous les écrans, boutons, formulaires et la navigation, avec des **données fictives en local à la place de Firebase**.
+  - **Phase 2 — sécurité et Firebase** : authentification, base de données, règles d'accès et tout ce qui va avec, après validation de la phase 1.
+  - Reporté dans `docs/FEUILLE-DE-ROUTE.md` (section en tête, phase des sous-lots), `AGENTS.md` (état actuel, règle de la phase 1) et `docs/MODE-EMPLOI-CODEX.md` (texte de reprise).
+- **Demande de Mohamed : un fichier de notes** `NOTES_PROJET.md` à la racine : contexte et objectif, état par phase, choix validés et pourquoi, structure des fichiers, problèmes et solutions, journal daté d'une ligne par session. À **relire au début de chaque session** et à **mettre à jour à la fin** (ajouté au rituel de `AGENTS.md`).
+
+- **Relecture des notes par 3 agents** (exactitude, oublis, cohérence du découpage) : 39 constats, dont 7 importants, intégrés. Les principaux : séparer ce que Mohamed a décidé de ce qui est proposé ; règle de la phase 1 rendue applicable (on peut changer textes et style des écrans de `js/firebase-sync.js`, pas leur logique) ; vol fictif en mode fictif ; problèmes ouverts (C1, E7, E2, M12) ajoutés ; ordre de la phase 1 réaliste ; deux publications des règles en phase 2.
+
+### Choix faits pour le découpage (à valider par Mohamed)
+
+- Phase 1 = l'appli **existante**, terminée et soignée. Les **nouvelles fonctionnalités** des lots 2 à 7 (assistant de création, modèles, carte interactive…) et la modernisation technique (lots 1a, 1b, Vue) ne sont dans aucune phase pour l'instant : à décider à la fin de la phase 1.
+- Données fictives : on part de la démo `?demo=japon`, déjà locale et sans Firebase, et on la complète pour que chaque écran soit testable.
+- La migration des dates (lot 1c) va en phase 2 : elle touche aux données enregistrées, y compris dans Firestore. Autre choix : modèle, affichage et migration locale en phase 1, seule l'activation sur Firestore en phase 2.
+- En mode fictif, la recherche de vol renvoie un vol fictif au lieu d'appeler le Worker (quota gratuit limité).
+- Une seule branche pour la phase 1 : `phase-1-design` (exception à « une branche par lot »).
+
+### PROCHAINE ÉTAPE
+
+**Phase 1** (ordre complet dans `NOTES_PROJET.md`, section 3) :
+1. **Finir M9** : adapter l'assertion de `tests/emulator/sync-e2e.test.mjs:516` au nouveau texte de la fenêtre, relancer `npm run test:emulator` et `:eager` (attendu : 70 sur 70, dont les 5 « échecs attendus »), vérifier les fenêtres dans le navigateur (téléphone, ordinateur, clair, sombre, clavier), relecture, commit final.
+2. **Environnement local avec données fictives** : branche `phase-1-design` (si Mohamed valide) ; lister ce que la démo ne permet pas encore de tester (plusieurs séjours, « Nouveau séjour », compte, partage, membres, invitations, recherche de vol) et le simuler en local, marqué « données fictives », sans toucher à la logique Firebase.
+3. Puis le tour complet de l'appli et la liste des défauts.
+
+En attente de Mohamed : valider le découpage ci-dessus ; nom de l'accueil ; vitesse sur téléphone ; copie du dossier sur une clé USB ou un disque externe.
+
+## 14/12/2026 — Projet déplacé, reprise reportée (aucun code modifié)
+
+**Branche :** `lot-0-5-correctifs`. **Outil :** Claude Code (appli de bureau Claude).
+
+- **Le dossier a changé de place** : `~/Documents/Moi/ProjetBTS/GetReady` (avant : `~/Documents/YnovCampus/ProjetBTS/`). Les chemins des entrées plus anciennes du journal sont donc périmés. La copie du voyage au Japon (`notre-voyage-au-japon-cap-commun.json`) est toujours à côté du projet.
+- **`~/Documents/GetReady 2.0` est un autre projet** (précision de Mohamed) : ne pas en tenir compte.
+- Vérifié après le déplacement : même commit qu'à la pause (`977a752`), aucun fichier modifié, `npm test` → 272 tests, 0 échec. Pas relancé : les tests à l'émulateur.
+- **`GetReady-SAUVEGARDE` est introuvable sur le Mac** (cherché par nom). Comme rien n'est envoyé sur GitHub, le travail depuis le 06/12 n'existe que dans ce dossier. Conseillé à Mohamed : le copier sur un disque externe ou une clé USB, et retrouver l'ancienne sauvegarde.
+- Autre copie vue, plus ancienne : `~/Music/test` (dépôt Git arrêté à `2cb9d57`, fin du lot 0) : pas une sauvegarde à jour.
+- Chemins et état corrigés dans `AGENTS.md` et `docs/MODE-EMPLOI-CODEX.md`.
+- **Fiche de suivi BTS remplie** (demande de Mohamed) : `../Fiche de Suivi/Japan_Sync_Roadmap_BTS_SIO_SLAM.html`, 147 cases sur 312, chacune avec sa preuve ou ce qui reste dans les notes de la semaine (l'original vide est gardé à côté). À lui de décocher ce qu'il ne sait pas encore expliquer.
+- Trouvé en la remplissant :
+  - aucun mot de passe ni clé secrète dans tout l'historique Git (seulement des clés web Firebase, publiques par nature), mais **son vrai voyage au Japon (vols, hôtels, dates) reste lisible dans l'historique public** sur GitHub ;
+  - la démo encore en ligne affiche deux vrais prénoms, jusqu'à la publication de la nouvelle ;
+  - aucun test de règles n'essaie avec un **visiteur sans compte** (à ajouter à l'étape 4) ;
+  - le README actuel ne dit plus comment l'IA a été utilisée (celui de juillet le disait) ;
+  - documents BTS manquants : MVP, profils d'utilisateurs, cahier des charges, schéma d'architecture, matrice de tests, guide utilisateur.
+
+### PROCHAINE ÉTAPE
+
+**1. Finir M9** (fenêtres de l'appli ; détail dans l'entrée du 06/12, 3e session) :
+- `npm run test:emulator` et `npm run test:emulator:eager` (la synchronisation a changé) ;
+- vérification dans le navigateur, sur un port neuf : téléphone et ordinateur, clair et sombre, clavier (Échap, Entrée, focus), les fenêtres de la démo ;
+- relecture indépendante, corrections, puis commit final et case M9 cochée.
+
+**2. Étape 3 du lot 0.5 : C1** (transaction + champ `revision`, accord déjà donné), puis étape 4 (règles E6 + M12, publication par Mohamed), E7 et E2 (E1 est fait).
+
+En attente de Mohamed : nom de l'accueil et vitesse sur téléphone (design) ; transfert sur GitHub (en pause) ; sauvegarde à faire ; comptes d'autres personnes dans *Authentication* (avant le lot 1c).
+
+---
+
+## 06/12/2026 (3e session) — Accord sur 0001, point 0 Firebase, lot 0.5 étapes 1 et 2, démo Japon, design et UX
+
+**Branches :** `lot-0-memoire-audit` (réponses aux questions), puis `lot-0-5-correctifs`. **Outil :** Claude Code (appli de bureau Claude) ; Codex était ouvert sur le Mac mais n'a pas travaillé sur le projet pendant la session.
+
+### Réponses de Mohamed aux 5 questions de 0001 (06/12/2026)
+
+1. **Architecture : option A acceptée** (Vite + TypeScript au lot 1, puis Vue 3 écran par écran à partir du lot 2).
+2. **Publication par GitHub Actions : décision reportée à la fin du lot 1a** (« je déciderai à la fin du 1a »). On prépare tout au lot 1a ; tant que la bascule n'est pas faite, le site publié doit continuer à marcher sans build.
+3. **Migration des dates : principe accepté** (migration automatique dans le navigateur avec sauvegarde, anciens champs gardés ; données Firestore réelles seulement après son feu vert au lot 1c). Existe-t-il de vrais séjours d'autres personnes dans Firestore ? **Mohamed ne sait pas** : à vérifier avant le lot 1c (nombre de comptes dans *Authentication*, sans ouvrir le contenu des séjours). D'ici là, on fait comme s'il y en avait.
+4. **Icônes : Font Awesome gardé** (hébergé dans le projet au lot 0.5, puis réduit aux icônes utilisées au lot 1d).
+5. **Lot 0.5 : validé en entier**, y compris l'ajout d'un champ `revision` aux séjours dans Firestore.
+
+Conséquence : `docs/decisions/0001-architecture.md` passe en « Acceptée » (bascule de publication à décider à la fin du 1a).
+
+Autres accords donnés pendant la session :
+- consultation de la console Firebase en **lecture seule** (règles publiées, index) ; toute modification reste soumise à un « oui » action par action ;
+- téléchargements pour l'étape 1 du lot 0.5 : Java 21 (JRE Eclipse Temurin 21.0.13.1, 47,9 Mo, empreinte SHA-256 vérifiée, installé dans `~/Library/Java/JavaVirtualMachines` sans droits administrateur), émulateur Firestore (`cloud-firestore-emulator-v1.22.0.jar`, 137 Mo, via firebase-tools), paquets npm de test `firebase` 13.4.0 et `@firebase/rules-unit-testing` 6.0.0 (Apache-2.0, jamais chargés par le site).
+
+### Point 0 de `A-ACTIVER-PLUS-TARD.md` (console Firebase)
+
+Fait dans le Chrome de Mohamed (déjà connecté), chaque action décrite avant et acceptée :
+1. **Règles publiées lues et comparées** (lecture seule). La version publiée date du **14/11/2026 14:52** (historique de la console : 04/11 22:17, 04/11 22:46, 14/11 14:52). Elle est identique, à l'indentation près, au `firestore.rules` du commit `2ad28e8` (14/11). Il lui manque tout ce que le commit `db7765b` (17/11, séjours multiples) a ajouté et qui n'a jamais été publié : la fonction `hasValidTripInvite`, tout le bloc `match /trips/{tripId}` avec sa sous-collection `members`, et le contrôle facultatif `tripId is string` à la création d'une invitation. Conséquence en ligne depuis le 17/11 : tout accès à `userTrips/{uid}/trips/…` est refusé (créer un 2e séjour, lister ses séjours, rejoindre un séjour autre que l'historique). C'est la cause de l'erreur de permission de E5. Le reste est identique, **faille E6 comprise** (elle est donc aussi en ligne).
+2. **Exemption d'index créée** : *Firestore → Index → Automatiques → Exceptions* → `members` / `uid` ; portée « collection » : aucune modification par rapport aux réglages automatiques ; portée « groupe de collections » : Croissant activé. Index construit en moins de 10 minutes.
+3. **Aucune règle publiée** (garde-fou n° 6, E6 d'abord).
+4. **Vérifié sur le site publié** (compte de Mohamed) : l'erreur « Lecture des séjours associés impossible » (`firebase-sync.js:788`) a disparu ; reste « Lecture des séjours personnels impossible : Missing or insufficient permissions » (`:817`), qui partira avec la publication des règles testées (étape 4 du lot 0.5).
+
+Constats au passage (rien modifié) :
+- Sur ce navigateur, l'appli affiche « Compte prêt · séjour encore local » et « Aucun séjour n'est encore sauvegardé ici » : le séjour affiché (« Lisbonne entre copines ») n'existe que dans le stockage local de ce navigateur, pas dans Firestore. **À Mohamed de décider** s'il l'envoie en ligne (Réglages → « Sauvegarder ce séjour sur Firebase », après une copie de secours ; écriture sur le séjour historique, autorisée par les règles publiées).
+- La page *Données* de Firestore semblait ne lister aucune collection (vu en passant, sans ouvrir de document) : à confirmer avant le lot 1c (question 3).
+- Les liens directs vers une page de la console renvoient à l'accueil du projet : passer par le menu *Firestore*.
+
+### Question de Mohamed : pourquoi le site en ligne montre Lisbonne et pas le Japon ?
+
+- **Jusqu'au 03/11/2026**, l'appli s'appelait « Notre Voyage au Japon » : le vrai voyage de Mohamed (vols Qatar Airways Paris → Osaka, Osaka, Kyoto, Tokyo, du 31/08 au 14/09/2026) était écrit **dans `index.html`** comme données par défaut.
+- **Le 04/11/2026** (commit `49e5e65`), l'appli est devenue GetReady : le Japon a été retiré du code, remplacé par une démo fictive « Lisbonne entre copines 🌞 » (16 → 20/04/2027). Défaut de cette version : un navigateur **sans séjour enregistré** recevait cette démo comme s'il s'agissait de son propre séjour (`… || defaultData`), puis l'enregistrait dans `voyage_data`.
+- **Le 17/11/2026** (commit `db7765b`), c'est corrigé pour les nouveaux visiteurs (séjour vide, démo seulement avec `?demo=lisbonne`, renommée « Lisbonne & Sintra entre amies 🌞 »). Mais les navigateurs qui avaient déjà la copie la gardent : c'est ce que montre le Chrome de Mohamed (« séjour encore local »).
+- **Aujourd'hui, `index.html` ne contient plus aucun séjour** : ce qui s'affiche vient de la mémoire du navigateur (`localStorage`) ou du compte (Firestore), jamais du HTML.
+- Le voyage au Japon existe encore dans **l'historique Git** (`index.html` jusqu'au commit `6fa3cf6`, 03/11/2026) et peut-être dans le navigateur d'un autre appareil utilisé à l'époque ; pas dans Firestore (le compte n'a aucun séjour en ligne).
+- Nouveau problème **M14** (voir plus bas). Recommandation : ne pas envoyer ce séjour Lisbonne en ligne comme s'il était réel.
+
+**Récupération du voyage au Japon (demandée par Mohamed) :**
+- Données extraites de `index.html` dans la dernière version qui les contenait (commit `784a901`, 20/07/2026, identique jusqu'au 03/11) : c'est le **séjour préparé**, pas un carnet complet. Titre « Notre voyage au Japon », 31/08 → 14/09/2026, 2 vols Qatar Airways (QR040/QR802 et QR813/QR039), 3 étapes avec hôtels (Osaka, Kyoto, Tokyo ; rien n'est prévu le 2 septembre, comme dans l'original), 4 préparatifs, 2 dépenses (Disney 212 €, USJ 580 €), 4 infos utiles. Aucune activité détaillée : celles ajoutées dans l'appli à l'époque restaient dans le navigateur utilisé alors.
+- Fichier prêt à importer, au format de « Télécharger une copie » (`cap-commun-backup`, version 1) : `~/Documents/YnovCampus/ProjetBTS/notre-voyage-au-japon-cap-commun.json`. Il est **hors du dépôt** (données personnelles, rien de commité).
+- Vérifié dans l'appli locale (navigateur intégré, démo New York, sans compte ni Firebase) : import accepté ; accueil « Terminé » ; itinéraire avec 2 jours à Osaka, 5 à Kyoto, 7 à Tokyo (jours créés par l'appli à l'ouverture de chaque étape) ; vols, infos, préparatifs, budget (792 €) ; aucune erreur dans la console. Démo New York remise à zéro ensuite.
+- **Reste à faire par Mohamed, s'il le veut**, dans son Chrome sur le site publié : Réglages → Copie de secours → « Télécharger une copie » (sauvegarde du séjour Lisbonne actuel), puis importer le fichier du Japon, puis, pour le mettre en ligne, « Sauvegarder ce séjour sur Firebase » (si un message rouge « Firebase refuse l'accès » apparaît, c'est M13 : recharger la page, le séjour est en général bien enregistré). Son compte n'ayant aucun séjour en ligne, l'import n'écrase rien sur Firebase (E7 sans conséquence ici).
+
+### Lot 0.5 — étape 1 : émulateur et tests qui reproduisent les bugs
+
+**Plan :** outillage de test sans toucher au site → règles testées à l'émulateur (E6 + parcours actuels à protéger) → contrat du vrai SDK (écho local, refus) → reproductions de C2 et M11 dans la simulation existante → relecture indépendante.
+
+**Côté utilisateur :** rien ne change sur le site (aucun fichier du site modifié).
+
+**Côté code :**
+- Java 21 (JRE Eclipse Temurin 21.0.13.1, empreinte SHA-256 vérifiée) installé dans `~/Library/Java/JavaVirtualMachines` (sans droits administrateur ; `/usr/bin/java` le trouve seul). Émulateur Firestore v1.22.0 téléchargé par firebase-tools 15.37.0 (Homebrew).
+- `package.json` (outils de test seulement) : `npm test`, `npm run test:emulator` (démarre l'émulateur, lance `tests/emulator/*.test.mjs`, l'arrête), `npm run emulator`. Dépendances de développement : `firebase` 13.4.0 et `@firebase/rules-unit-testing` 6.0.0 (Apache-2.0, Google), versions exactes, `package-lock.json` commité. 227 Mo dans `node_modules` (ignoré par Git) ; le site n'en charge rien.
+- `tests/emulator/firestore-rules.test.mjs` (46 tests, dont 4 « échecs attendus ») : règles du dépôt testées dans le projet fictif `demo-getready-rules` (l'outil de test ne parle qu'à l'émulateur : rien ne sort de la machine) : séjour historique, séjours multiples, invitations, règles `tripInvites`, retrait d'un membre, fiches owner, parcours réels de l'appli (mêmes champs que le code), appartenances `collectionGroup`. **E6 reproduit sous 3 formes** (fiche avec `tripId` « legacy », « trip-1 », sans `tripId`) et **M12 reproduit**.
+- `tests/emulator/firestore-sdk-echo.test.mjs` (3 tests) : contrat du vrai SDK (projet `demo-getready-sdk`) : écriture acceptée : écho local `hasPendingWrites`, promesse résolue, **puis** instantané confirmé ; écriture refusée : écho, promesse rejetée, **puis** retour à la version du serveur (ordres stables sur plus de 5 exécutions) ; sans changement de données, la confirmation n'émet aucun instantané (la promesse de `setDoc` est le seul signal fiable).
+- `tests/firebase-sync.test.mjs` (simulation, qui transmet maintenant `snapshot.metadata`) : 7 reproductions en « échec attendu » : **C2** ×3 (la modification refusée disparaît, remplacée par la version du serveur, sans message ; refus après une nouvelle saisie ; refus quand un autre membre a écrit entre-temps), **M11** ×4 (brouillon repris, puis « Charger le séjour depuis le cloud », saisie rapide, ordre « réseau lent ») ; 3 garde-fous qui passent déjà (pas de double envoi d'une modification refusée ; un vrai conflit avec un autre membre reste proposé, après une confirmation comme après un refus).
+
+**Décisions :**
+- Convention des tests de reproduction : d'abord `todo`, remplacé après la relecture par `expectFailure` (Node ≥ 24.14, `engines` dans `package.json`). Le test décrit le comportement attendu et « échoue comme prévu » ; dès qu'une correction le fait passer, la suite devient rouge jusqu'à ce qu'on retire le marqueur. Plus sûr que `todo`, qui laissait la suite verte même si le test échouait pour une mauvaise raison ou continuait d'échouer après la correction.
+- Tests d'émulateur à part dans `tests/emulator/` : `npm test` reste rapide, sans Java ni réseau.
+- `package.json` arrive dès le lot 0.5 (prévu au 1a), pour les seules dépendances de test ; le site reste sans build ni paquet npm. Dépendances justifiées : `@firebase/rules-unit-testing` est l'outil officiel de test des règles, `firebase` son complément obligatoire (il servira aussi à l'appli au lot 1f). Ajoutées au tableau de 0001.
+- firebase-tools reste installé globalement (Homebrew) ; il entrera dans `package.json` ou l'intégration continue au lot 1a.
+- **Décision de Mohamed (06/12/2026) : pas de transfert sur GitHub pour l'instant.** Conséquence : le site en ligne garde la version du 26/11 (`main` = `8b1c543`) ; les correctifs du lot 0.5 ne l'atteindront qu'après un transfert, quand il le décidera. Les actions dans la console Firebase (index, et plus tard les règles) agissent, elles, tout de suite sur le site en ligne : les règles publiées devront rester compatibles avec la version `8b1c543` (même code de synchronisation qu'aujourd'hui, `js/` inchangé).
+
+**Relecture indépendante (workflow de 6 agents : 3 relecteurs, puis 3 vérificateurs adverses) :** 21 constats, **tous confirmés**, aucun réfuté. Les relecteurs ont écrit de fausses corrections de `firebase-sync.js` qui faisaient passer mes premiers tests : la preuve qu'ils étaient trop faibles. Tout a été intégré par un second workflow (2 implémenteurs, puis 2 contrôleurs adverses) :
+- *Synchronisation* (`npm test` : 190 tests, 0 échec, dont 7 « échecs attendus ») : assertions juste après l'écho local (C2) ; **décision produit** : après un refus du serveur, l'état final est « error » et l'appli ne propose pas un faux « Deux versions… » quand l'instantané d'annulation est identique à la dernière version déjà reçue ; s'il porte une version écrite entre-temps par un autre membre (le SDK relit son cache, tenu à jour par l'écoute), c'est un vrai conflit, qui doit être proposé (garde-fou ajouté sur demande du contrôleur) ; nouvelles reproductions : refus après une nouvelle saisie, brouillon repris puis « Charger le séjour depuis le cloud », saisie 2 réellement envoyée puis confirmée, ordre « réseau lent » ; garde-fous qui passent déjà : un vrai changement d'un autre membre juste après une confirmation reste un conflit (sinon perte de données), une modification refusée n'est pas renvoyée en double.
+- *Banc d'essai* : les relecteurs ont fabriqué des variantes de `firebase-sync.js` (corrections plausibles et fausses). Avec les tests finaux, le code actuel échoue exactement aux 7 reproductions ; deux corrections complètes (« R_strict », « S_strict ») passent les 38 tests ; les 10 fausses corrections du banc final (6 des relecteurs, 4 inventées par le contrôleur : ignorer l'instantané suivant un refus, tout geler après un refus, réessayer automatiquement de deux façons) sont toutes attrapées. Banc gardé dans le dossier temporaire de la session (non commité ; méthode décrite ici, à refaire si besoin à l'étape 2).
+- *Outillage* : `expectFailure` au lieu de `todo` ; `engines` Node ≥ 24.14 ; `.claude/` ignoré par Git ; prérequis, ports et avertissement `npm audit fix --force` dans `AGENTS.md` ; commentaire corrigé (ce ne sont pas les identifiants `demo-*` qui protègent, c'est rules-unit-testing qui ne parle qu'à l'émulateur ; `npm run emulator` ne redirige pas le site local).
+
+- *Règles* (`npm run test:emulator` : 49 tests, 0 échec, dont 4 « échecs attendus ») : E6 sous ses 3 formes d'attaque ; garde-fous : ancienne appli (fiche sans `tripId`), invitations « pirates » créées à son propre nom, règles `tripInvites` (création, lecture, liste, suppression), retrait d'un membre (séjour historique et `trips/`), contrat des fiches owner (M13), parcours réels (création par lot, écritures d'un éditeur, listes du propriétaire dont la requête refusée en ligne par E5). Le contrôleur a retiré une à une 25 conditions des règles (« mutations ») : chaque retrait ne fait échouer que le test qui la vise ; les bonnes corrections (E6 par le chemin, M12) ne font tomber que leurs marqueurs ; les mauvaises corrections plausibles sont toutes détectées. Deux trous signalés (retrait sur `trips/`, listes du propriétaire) ont été comblés.
+
+**Tests (fin de session, relancés par l'agent principal) :** `npm test` → 190 tests, 190 réussis, 0 échec (7 « échecs attendus ») ; `npm run test:emulator` → 49 tests, 49 réussis, 0 échec (4 « échecs attendus »). Aucun fichier du site modifié depuis `main` (`js/`, `css/`, `index.html`, `sw.js`, `firestore.rules`, `firebase.json` : diff vide).
+
+**Nouveaux problèmes trouvés pendant la session (absents de l'audit) :**
+- **M12 — Retrait impossible si l'invitation n'existe plus.** `removeTripMember` supprime d'abord l'invitation, puis la fiche. Supprimer une invitation déjà absente est refusé (`firestore.rules` L128 lit `resource.data`, qui est vide), donc « Retirer » échoue à chaque essai. Cas typique : une personne entrée par E6, dont l'invitation a déjà été supprimée. Correction prévue avec E6 (étape 4) : `resource == null || …`.
+- **M13 — Faux refus de « Sauvegarder ce séjour sur Firebase ».** `uploadLocalData` réécrit toujours la fiche owner ; si elle existe déjà, la règle refuse la mise à jour et l'appli affiche « Firebase refuse l'accès » alors que le séjour est bien enregistré. Correction prévue dans le code : créer la fiche seulement si elle est absente.
+- **M14 — Démo enregistrée comme vrai séjour.** Les versions du 04/11 au 17/11/2026 donnaient la démo « Lisbonne entre copines 🌞 » à tout navigateur sans séjour enregistré, qui la gardait ensuite comme son propre séjour (`voyage_data`). Ces copies existent encore (constaté chez Mohamed) et peuvent être envoyées en ligne par « Sauvegarder ce séjour sur Firebase ». Contraire au garde-fou n° 7 (une démo n'est jamais présentée comme réelle). Correction à prévoir (lot 0.5 ou 1c) : reconnaître cette ancienne démo au chargement (titre et références « EXEMPLES FICTIFS ») et proposer de l'effacer ou de la garder, sans jamais l'envoyer seule. Récupération possible du voyage au Japon depuis l'historique Git, si Mohamed le souhaite.
+
+**À savoir pour l'étape 2 :** l'ancien test « A bis » simule une version distante pendant une écriture locale en vol, ce que le vrai SDK masque : une correction juste le casse, c'est le test qu'il faudra adapter (pas la correction). Le cœur de M11 n'est pas de « remettre `localPendingSave` à zéro » mais de supprimer le repli `|| localPendingSave` (`firebase-sync.js:1025`). La promesse de `setDoc` est le seul signal fiable de confirmation (test de contrat).
+
+**Non vérifié :**
+- Pas encore de test de bout en bout « vrai SDK + code de l'appli (`firebase-sync.js`) + émulateur » : la simulation est validée par le test de contrat. Piège technique noté : exécuter `firebase-sync.js` dans un bac à sable `vm` avec le vrai SDK bute sur le contrôle « objet simple » de Firestore (objets créés dans un autre contexte JavaScript) ; prévoir une copie des données vers le contexte principal.
+- Le contenu réel de Firestore (vrais séjours d'autres personnes) : non regardé.
+- Les tests sous Node 24 n'ont été rejoués que par un agent (Node 24.22.0 présent dans `/usr/local/bin`) ; la vérification finale a été faite sous Node 26.13.1.
+
+**Problèmes rencontrés :**
+- Les liens directs vers une page de la console Firebase renvoient à l'accueil du projet : passer par le menu.
+- L'extension Chrome refuse de renvoyer le texte des règles lu par script (filtre « cookie / query string ») : lecture par le texte affiché, en faisant défiler l'éditeur.
+- Le second workflow a duré environ 5 h 40 (le premier 40 min), probablement à cause de pauses ou de la mise en veille du Mac : garder le Mac éveillé pendant les longs travaux.
+- `npm install` annonce 5 vulnérabilités « élevées » : toutes dans `@grpc/grpc-js` côté serveur, sans risque pour nos tests ; ne jamais lancer `npm audit fix --force` (noté dans `AGENTS.md`).
+
+### Lot 0.5 — étape 2 : C2, M11 et M13 corrigés (commits `56441ea`, `5746428`, `f448357`)
+
+**Côté utilisateur** (quand le code sera en ligne) : une modification refusée par Firebase n'est plus perdue (« Firebase a refusé tes modifications. Elles sont gardées sur cet appareil. ») ; plus de faux « Deux versions… » ni de faux « Choisis la version à conserver » (changement de séjour pendant un envoi, rechargement, ordre des champs renvoyé par Firebase) ; « Sauvegarder ce séjour sur Firebase » n'affiche plus de faux refus (M13). **Rien n'est encore en ligne** (transfert GitHub en pause).
+
+**Côté code** (`js/firebase-sync.js`) :
+- l'écho local n'est plus une confirmation : seule la réponse de `setDoc` règle un brouillon, même si l'on a changé de séjour entre-temps ; un refus définitif (`permission-denied`…) garde le brouillon, marqué refusé, jamais renvoyé tout seul ;
+- « dernière version connue du serveur » par séjour (`lastKnownServerJson`), comparée sur un texte aux clés triées (`stableJson`) : **Firebase renvoie les champs dans un autre ordre que celui écrit** (constaté en ligne), d'où les faux « Choisis la version » ; elle est oubliée dès qu'un choix est affiché (D1) ;
+- reprise sans question au retour sur un séjour pendant un envoi, si le serveur n'a rien reçu d'autre ; jamais pour une saisie faite sur un autre écran (`foreignContext`, transmis aux saisies suivantes) ;
+- l'écran vide affiché pendant le chargement d'un séjour n'appartient à aucun séjour (D2) et n'est jamais pris pour les données locales du séjour suivant ;
+- retour sur un séjour modifié par un autre membre : sa version s'applique sans question si l'écran montre exactement la dernière version connue (D3). **Après un rechargement, le choix reste proposé**, par prudence : la version connue n'est gardée qu'en mémoire, et une copie écrite par l'ancienne version du site peut contenir une saisie jamais envoyée ;
+- `app.js` modifie le séjour affiché sur place : la version envoyée est figée avant l'envoi, et l'écran reçoit des copies ;
+- un « document absent » lu dans le cache du SDK est confirmé auprès du serveur (`getDocFromServer`) avant de proposer l'envoi ; hors ligne, rien n'est envoyé (« Hors connexion : impossible de vérifier ce séjour en ligne ») et l'écoute est relancée au retour de la connexion ;
+- M13 : la fiche owner n'est créée que si elle manque.
+
+**Relectures :** une contre-relecture adverse de `5746428` (vrai SDK, émulateur, deux réglages de cache) a trouvé 6 constats, dont 2 régressions (un choix non tranché réglé tout seul après un aller-retour de séjour ; `foreignContext` perdu). En parallèle, un agent a porté les scénarios des relecteurs en tests (40 → 61) et trouvé D1, D2 et D3. Tout est corrigé dans `f448357` ; chaque nouveau test échoue sur l'ancien code et passe sur le nouveau (11 tests vérifiés ainsi, plus 2 garde-fous contrôlés en retirant la protection qu'ils visent). Les scénarios de la contre-relecture sont dans `tests/emulator/sync-scenarios.test.mjs`.
+
+**Décision technique :** le cache du SDK change le comportement (le paquet 13.4.0 garde les documents, « LRU » ; un cache vidé dès la fin d'une écoute, « eager », montre d'autres défauts). Les deux réglages sont testés (`npm run test:emulator:eager`). Le réglage du SDK 10.12.2 chargé par le site n'est pas vérifié : le code gère les deux.
+
+### Voyage au Japon remis en ligne (demande de Mohamed, avec son accord)
+
+- Dans son Chrome, sur le site publié : l'ancienne démo « Lisbonne entre copines 🌞 » (M14) a été retirée, et le voyage au Japon a été importé puis envoyé sur Firebase (séjour historique de son compte). Copie de secours : `~/Documents/YnovCampus/ProjetBTS/notre-voyage-au-japon-cap-commun.json`.
+- Sur le site en ligne (ancien code), un faux « Choisis la version à conserver » peut apparaître au rechargement (ordre des champs) : choisir « Charger le séjour depuis le cloud » est sans risque. C'est corrigé dans la branche, pas encore en ligne.
+
+### Démo unique « Printemps au Japon » (`4e106dd`, `8f39adc`)
+
+- Demande de Mohamed : supprimer les démos Lisbonne et New York, garder le Japon ; son choix : une démo **fictive, inspirée de son voyage**.
+- `?demo=japon` : Osaka, Kyoto, Tokyo, du 29/03 au 09/04/2027, Léa et Yanis (fictifs), 20 activités, 5 200 € indicatifs, rien de réservé ; bannière « Démo · Printemps au Japon · Données fictives, rien n'est réservé » ; les anciens liens y mènent ; les anciennes données de démo sont effacées des navigateurs ; en démo, Réglages ne prétend plus que le séjour est enregistré en ligne.
+
+### Design et UX (demande de Mohamed en cours de session)
+
+- Accessibilité, en avance sur le lot 1e (`98c5867`) : 55 champs reliés à leur étiquette ; 19 boutons dont le nom lu contient enfin le texte affiché (par exemple « Détails », annoncé avant « Ouvrir le budget ») ; 7 zones nommées en groupe ; calendrier de l'accueil en groupe de boutons, jours hors du mois lisibles (contraste ≥ 4,5:1). F3 : pastille des taux orange (taux en cache) ou rouge (indisponibles), au lieu du vert imposé par les feuilles de style.
+- Écran d'attente pendant le chargement d'un séjour (`8b16fb1`) : pages voilées et inertes (aucune saisie ne peut s'y perdre), message (« Chargement du séjour… », séjour vide, hors connexion, erreur) ; le choix du séjour et Réglages restent utilisables.
+- Service worker : précache tiré du réseau, réponses en erreur jamais mises en cache (début de M6).
+- Itinéraire sur téléphone (`0637170`) : le nom de l'activité tient sur 3 lignes au lieu de 6.
+- Vérifié dans le navigateur intégré (démo, serveur local neuf) : 6 pages à 320, 375, 1366 et 1920 px, en clair et en sombre : aucun débordement horizontal, aucune erreur dans la console.
+- **Propositions qui attendent le choix de Mohamed** : (1) remplacer les 9 fenêtres natives du navigateur (`prompt`, `confirm`, `alert`) par des fenêtres de l'appli (M9) ; (2) un seul nom pour l'accueil (« Accueil » sur téléphone, « Vue d'ensemble » sur ordinateur) ; (3) icônes disponibles hors connexion (E1 : Font Awesome dans le dépôt, moins d'1 Mo à télécharger) ; (4) vitesse sur téléphone (E3 : photos plus légères, CSS regroupé).
+
+### E1 — Icônes hors connexion (choix de Mohamed parmi les propositions)
+
+**Côté utilisateur :** sans réseau, les boutons qui n'ont qu'une icône ne deviennent plus des ronds vides ; la page s'ouvre et l'appli fonctionne depuis le cache.
+
+**Téléchargement** (accord de Mohamed donné dans la conversation, fichiers, source et taille annoncés avant) : Font Awesome Free 6.4.0, la version déjà utilisée, soit `css/all.min.css` et 4 polices `woff2` depuis cdnjs.cloudflare.com (le serveur que le site utilisait), plus `LICENSE.txt` depuis cdn.jsdelivr.net : 397 108 octets. Les 6 fichiers ont exactement les empreintes SHA-256 publiées pour le paquet npm officiel `@fortawesome/fontawesome-free@6.4.0` ; un relecteur l'a revérifié (et les noms internes des polices).
+
+**Côté code :**
+- `vendor/fontawesome-free-6.4.0/` (fichiers jamais modifiés ; pas de `.ttf`, jamais demandés par les navigateurs qui font tourner l'appli) ; `index.html` : préchargement de la police principale et feuille locale, toujours hors des couches CSS, avant `css/app.css` ;
+- `sw.js` (v171) : la feuille et les 4 polices précachées, ainsi que l'image du bandeau de connexion (`images/fuji-sakura.webp`, oubliée jusque-là) ; **`js/app.js?v=131` précaché sous l'adresse exacte que demande la page** (avant : `./js/app.js`, que le cache ne retrouvait pas : hors connexion juste après une mise à jour, l'appli pouvait ne pas démarrer — problème ancien, signalé par la relecture) ;
+- tests : empreintes figées, aucune feuille ni script d'une autre origine dans `index.html`, toutes les polices précachées, chaque fichier du précache existe avec la bonne casse (GitHub Pages distingue les majuscules), chaque fichier demandé par `index.html`, par les feuilles de style ou par les scripts est précaché sous la même adresse. Chaque test a été vérifié en abîmant une copie (script externe ajouté, police retirée du précache, `?v=` oublié, majuscule en trop).
+
+**Vérifié dans le navigateur intégré :** sur un port neuf, aucune requête vers une autre origine ; puis serveur local coupé (connexion refusée) et page rechargée : la page, `js/app.js?v=131` et les polices viennent du service worker, l'appli fonctionne (démo Japon), les icônes s'affichent (familles 900 et 400).
+
+**Relecture indépendante** (3 relecteurs : hors connexion, affichage, intégrité et tests ; puis vérification adverse) : aucun défaut bloquant ; le seul constat « important » (fichiers nouveaux pas encore suivis par Git) a été écarté par le vérificateur : c'est une question de rigueur au moment du commit (nommer `vendor/` et vérifier `git ls-tree`) ; les deux améliorations de tests proposées sont faites. Le relecteur « affichage » a comparé pixel par pixel les captures en ligne et hors ligne (identiques), confirmé que le préchargement est réutilisé sans double requête, et que GitHub Pages servira bien `vendor/` ; il a signalé l'image du bandeau de connexion, ajoutée au précache.
+
+### M9 — Fenêtres de l'appli à la place des fenêtres du navigateur (EN COURS, pause demandée par Mohamed)
+
+**Fait (commit « en cours ») :**
+- `js/dialogs.js` : `askConfirm`, `askText`, `showMessage`, élément `<dialog>` (fond inerte, Échap, toucher le fond = annuler, focus rendu), une question à la fois, textes posés avec `textContent`, repli sur les fenêtres du navigateur si `<dialog>` manque ; style dans `css/epure.css` (feuille en bas d'écran sur téléphone, bouton rouge pour les actions qui effacent).
+- Les 9 fenêtres du navigateur remplacées : import d'une copie, remise à zéro de la démo, « Nouveau séjour » en démo, date en double (`js/app.js`) ; rejoindre un séjour, nouveau séjour (nom dans la fenêtre), retirer une personne, copier les données affichées, remplacer la version en ligne (`js/firebase-sync.js`).
+- Comme une question ne bloque plus la page, chaque réponse est revérifiée avant d'écrire (séjour, compte, version en ligne arrivée pendant la question).
+- Tests : `tests/dialogs.test.mjs` (9), 8 tests de « course » dans la simulation ; `npm test` : 272 tests, 0 échec. Chaque vérification après réponse est attrapée par un test quand on la retire, sauf celle du contexte dans la copie, doublée par la vérification de `enqueueCloudWrite`.
+
+**Reste à faire avant de cocher M9 :** `npm run test:emulator` et `:eager` (le code de synchronisation a changé) ; vérification dans le navigateur (téléphone, ordinateur, clair et sombre, clavier, lecteur d'écran) ; relecture indépendante ; mise à jour d'AGENTS.md.
+
+### Tests (fin de session)
+
+- `npm test` : 255 tests, 0 échec, aucun « échec attendu ».
+- `npm run test:emulator` (cache LRU) et `npm run test:emulator:eager` : 70 tests chacun, 0 échec ; 5 « échecs attendus » restent, prévus : C1 (étape 3), E6 ×3 et M12 (étape 4).
+
+### Non vérifié
+
+- L'écran d'attente avec un vrai compte (la démo ne change jamais de séjour) : vérifié par les tests et par un affichage simulé dans le navigateur.
+- Le réglage du cache du SDK 10.12.2 chargé par le site.
+- Rien n'est en ligne : le site publié garde `8b1c543`.
+
+### Problème rencontré
+
+- Pendant les vérifications locales, le service worker resservait d'anciennes feuilles de style (même nom de fichier, cache du navigateur) : utiliser un port neuf, ou désinscrire le service worker et recharger les fichiers avec `fetch(…, { cache: 'reload' })`. Le précache tire maintenant ses fichiers du réseau.
+
+### PROCHAINE ÉTAPE
+
+**D'abord, finir M9** (fenêtres de l'appli, commit « en cours ») : tests à l'émulateur dans les deux réglages de cache, vérification dans le navigateur, relecture indépendante, puis commit final.
+
+**Ensuite, étape 3 du lot 0.5 : C1 (atténuation)**, branche `lot-0-5-correctifs` ; l'accord pour le champ `revision` est déjà donné (question 5) :
+- d'abord un test de contrat `runTransaction` à l'émulateur (pas d'écho local, échec hors ligne), puis `runTransaction` dans la simulation ;
+- écriture par transaction avec un champ `revision` : si un autre appareil a écrit entre-temps, pas d'écrasement silencieux (le choix est proposé) ; prévoir le cas hors ligne (la transaction échoue sans réseau) ;
+- **fini quand** le test « C1 de bout en bout » passe sans marqueur `expectFailure`, avec `npm run test:emulator` et `npm run test:emulator:eager`, puis relecture indépendante.
+
+Ensuite : étape 4 (règles E6 + M12 testées à l'émulateur, publication par Mohamed), puis E7, E1, E2.
+
+En attente de Mohamed : choisir parmi les 2 propositions de design et UX restantes (nom de l'accueil, vitesse sur téléphone) ; transfert sur GitHub (en pause, sa décision) ; regarder dans *Authentication* s'il existe des comptes d'autres personnes (avant le lot 1c).
+
+---
+
+## 06/12/2026 (suite) — Passage à Codex comme outil principal
+
+**Branche :** `lot-0-memoire-audit`. **Outil :** Claude (appli de bureau), dossier GetReady connecté.
+
+### Ce qui a été fait
+
+**Côté utilisateur :** rien ne change sur le site (aucun fichier de code modifié).
+
+**Côté projet :**
+- Mohamed préfère continuer avec **Codex**. `AGENTS.md` devient le fichier d'instructions principal (Codex le lit automatiquement) ; `CLAUDE.md` l'importe (`@AGENTS.md`) pour garder les mêmes règles si Claude Code est réutilisé.
+- `AGENTS.md` : ajout d'une section « Ton rôle » (reprise de la mission) et d'une section « Outils et environnement » (Codex en mode Local, navigateur intégré, VS Code pour suivre, pas de pilotage du Terminal).
+- Garde-fou n° 2 adapté : Mohamed transfère lui-même sur GitHub (commits locaux seulement) ; la console Firebase peut être **consultée** par l'agent et **modifiée** uniquement pour une action prévue, testée, décrite à Mohamed et acceptée par un « oui » à chaque fois ; jamais de connexion à sa place.
+- Nouveau `docs/MODE-EMPLOI-CODEX.md` : réglages à faire une fois, prompt de démarrage, prompt de reprise.
+- `docs/A-ACTIVER-PLUS-TARD.md` : nouvelle section « Transférer le travail sur GitHub » (méthode Git conseillée, envoi manuel déconseillé) ; point 0 adapté à Codex.
+- En-têtes d'archive des anciens prompts : renvoi vers `AGENTS.md`.
+
+### Tests
+
+Aucun code modifié ; `node --test tests/*.test.mjs` : 180 / 180.
+
+### Décisions prises
+
+- Codex = outil principal (choix de Mohamed). La mémoire reste dans le dépôt, commune à tous les outils.
+- Transfert sur GitHub par Mohamed ; recommandation : après chaque lot validé, **au plus tard dès la fin du lot 0.5** (les correctifs de données n'agissent en ligne qu'une fois transférés).
+
+### Non vérifié
+
+- Que Codex charge bien `AGENTS.md` sur le Mac de Mohamed (à vérifier en début de première session).
+- Disponibilité de l'utilisation de l'ordinateur de Codex en France (au lancement, elle était exclue de l'Espace économique européen) ; sinon, Mohamed fait lui-même les actions Firebase.
+
+### PROCHAINE ÉTAPE
+
+Première session **Codex** avec le prompt de démarrage de `docs/MODE-EMPLOI-CODEX.md` : poser les 5 questions de 0001 et noter les réponses, traiter le point 0 de `docs/A-ACTIVER-PLUS-TARD.md` (exemption d'index ; comparaison des règles, sans rien publier), puis, si le lot 0.5 est validé, créer `lot-0-5-correctifs` et commencer par son étape 1.
+
+---
+
+## 06/12/2026 — Lot 0 : mémoire et audit
+
+**Branche :** `lot-0-memoire-audit` (créée depuis `main` = `8b1c543`, identique à `origin/main`).
+**Outil :** Claude dans l'appli de bureau, dossier GetReady connecté (VS Code peut rester ouvert sur le même dossier).
+
+### Plan de la session
+
+1. Lire README, `docs/PROMPT-contexte-GetReady.md`, `docs/PROMPT-ameliorations-GetReady.md`, puis le code.
+2. Créer les fichiers de mémoire (section 3 de la mission).
+3. Audit : tests, puis site dans un vrai navigateur (Playwright) sur 6 pages × 3 tailles × clair/sombre × 2 démos, et les 13 fenêtres ; axe, Lighthouse ; relecture du code (sécurité, données, performance).
+4. Proposer l'architecture cible (`docs/decisions/0001-architecture.md`) et détailler le lot 1.
+5. Mettre à jour feuille de route et journal, commit, compte rendu. **Ne pas commencer le lot 1.**
+
+### Ce qui a été fait
+
+**Côté utilisateur :** rien ne change sur le site (aucun fichier de code modifié).
+
+**Côté projet :**
+- Création de `CLAUDE.md`, `AGENTS.md` (pour les autres agents, renvoie à `CLAUDE.md`), `docs/JOURNAL.md`, `docs/FEUILLE-DE-ROUTE.md`, `docs/decisions/0001-architecture.md`, `docs/A-ACTIVER-PLUS-TARD.md`, `docs/BTS/realisations.md`.
+- `docs/PROMPT-contexte-GetReady.md` marqué « archivé » (remplacé par `CLAUDE.md`), `docs/PROMPT-ameliorations-GetReady.md` marqué « remplacé » (par la feuille de route). Le dossier `docs/` n'était pas encore suivi par Git : il est ajouté dans ce commit.
+- Audit complet ci-dessous.
+
+### Tests
+
+- `node --test tests/*.test.mjs` : **180 / 180 réussis** (19 fichiers, ~0,5 s).
+- La commande documentée `node --test tests/` **échoue** avec Node 22 (« MODULE_NOT_FOUND ») : il faut le motif `tests/*.test.mjs`. Corrigé dans `CLAUDE.md`.
+
+### Vérifications navigateur effectuées
+
+Playwright (Chrome headless), serveur local `python3 -m http.server`, accès Internet coupé hors localhost (limite de l'environnement d'audit), service worker désactivé.
+- 72 combinaisons pages (6 pages × 375 / 768 / 1366 px × clair / sombre × New York / Lisbonne) : toutes s'affichent, **aucun débordement horizontal**, **aucune erreur JavaScript** de l'application.
+- 13 fenêtres testées à 375 et 1366 px, clair et sombre (52 cas) : toutes s'ouvrent, le focus entre dans la fenêtre, **Échap ferme**, **Tab reste dans la fenêtre**, aucun débordement.
+- axe-core sur chaque page et chaque fenêtre ; Lighthouse mobile sur `?demo=newyork`.
+- Contrôle de la mise en page bureau (1080 / 1366 / 1920 px) : la barre latérale ne recouvre pas le contenu.
+- Démarrage sans démo, Firebase injoignable : écran de connexion bloqué (voir E2).
+- Site publié, dans le Chrome de Mohamed (lecture seule, rien modifié) : Firebase se charge, le compte est reconnu, Font Awesome et les taux de change fonctionnent, la démo New York n'affiche aucune erreur ni débordement ; deux erreurs Firestore sur la page du compte (voir E5).
+
+### Audit — problèmes classés par gravité
+
+Gravité : **C** critique (perte de données ou faille), **E** élevée (bloque un usage clé ou la « définition de fini »), **M** moyenne, **F** faible.
+
+**Critique**
+- **C1 — Écrasement entre collaborateurs.** Chaque sauvegarde réécrit tout le séjour (`setDoc` du document entier, `js/firebase-sync.js:681`). Un garde-fou existe : si une modification locale attend encore et qu'une version distante différente arrive, l'appli demande laquelle garder (`firebase-sync.js:1053-1058`). Mais quand deux sauvegardes se croisent (chacune part avant d'avoir reçu l'autre), la dernière arrivée efface l'autre sans avertissement. Le code ne fusionne pas. Atténuation proposée au lot 0.5 (transaction + numéro de révision), vraie correction au lot 2 (fiche 0002), avec tests à l'émulateur.
+- **C2 — Perte silencieuse si Firebase refuse une écriture** (trouvée par la relecture indépendante, reproduite en simulation, à confirmer à l'émulateur). Firestore renvoie d'abord un « écho local » de l'écriture : l'appli le prend pour une confirmation et marque la modification comme synchronisée (`firebase-sync.js:1066`). Si le serveur refuse ensuite (règles publiées différentes, membre retiré, document > 1 Mio), l'erreur n'est pas affichée (le `catch` vers `:652` ne voit plus de modification en attente) et l'instantané d'annulation renvoyé par Firestore remplace la modification, `voyage_data` et la copie locale. Lien avec E5 : les règles publiées semblent différentes de celles du dépôt.
+
+**Élevée**
+- **E5 — En ligne, la liste des séjours ne se charge pas entièrement** (constaté sur le site publié, compte de Mohamed connecté, 06/12/2026 04:39). La console affiche deux erreurs :
+  - `firebase-sync.js:788` « Lecture des séjours associés impossible » : la requête `collectionGroup('members')` filtrée sur `uid` exige un **index (exemption) de groupe de collections** qui n'existe pas dans le projet Firebase. Conséquence : les séjours partagés avec toi (invitations) n'apparaissent pas ;
+  - `firebase-sync.js:817` « Lecture des séjours personnels impossible : Missing or insufficient permissions » sur `userTrips/{uid}/trips`. Le `firestore.rules` du dépôt autorise pourtant cette lecture au propriétaire : **les règles publiées dans Firebase ne correspondent probablement pas à celles du dépôt**. Conséquence : les séjours créés après le premier n'apparaissent pas.
+  - Correction : exemption d'index à créer par Mohamed dans la console ; règles publiées à comparer avec celles du dépôt, puis à publier **seulement après les tests à l'émulateur du lot 0.5** (garde-fou n° 6, et E6 doit être corrigé avant). Voir `docs/A-ACTIVER-PLUS-TARD.md`, point 0. Le dépôt n'a pas de fichier `firestore.indexes.json` : à ajouter (avec accord) pour versionner l'index.
+- **E6 — Une invitation à un séjour ouvre aussi le séjour historique du propriétaire** (relecture indépendante, constaté en lisant les règles, pas encore testé à l'émulateur). `hasValidInvite` (`firestore.rules:15-24`) ne vérifie pas `tripId` ; or c'est elle qui autorise l'ajout d'un membre au séjour historique `userTrips/{owner}/members/{uid}` (`:52-58`). Une personne invitée à n'importe quel séjour du propriétaire peut donc se donner lecture et écriture sur son séjour historique, et cet accès reste si elle est retirée de l'autre séjour. Correction : exiger que l'invitation vise ce séjour-là. À corriger avant toute publication des règles.
+- **E7 — L'import d'une copie JSON écrase le séjour partagé en ligne, sans sauvegarde** (relecture indépendante, vérifié dans le code). Le message dit « remplacer le séjour enregistré dans ce navigateur » (`js/app.js:1216`), mais `saveToLocalStorage()` envoie aussi le séjour importé à Firebase (`js/app.js:781`), pour tous les membres. Aucune copie de l'ancien séjour n'est gardée.
+- **E1 — Hors connexion, les icônes disparaissent.** Font Awesome vient d'un CDN (`index.html:17`) que le service worker ne met pas en cache (`sw.js:59`). Vérifié en coupant le CDN : les boutons qui n'ont qu'une icône (roue des Réglages, cases à cocher, actions) deviennent des ronds vides. Grave pour une appli de voyage utilisée sans réseau.
+- **E2 — Firebase indisponible = appli verrouillée.** `js/firebase-sync.js:1305-1311` : si le SDK ne charge pas, l'écran de connexion reste affiché avec « l'accès reste verrouillé », même si le séjour est déjà dans le navigateur.
+- **E3 — Performance mobile.** Lighthouse mobile local : performance **51** (FCP 6,5 s, LCP 10,8 s, TBT 340 ms). Causes : 611 Ko de CSS chargés en chaîne par `@import` (blocage estimé ~3 s), dont ~464 Ko inutilisés ; `app.js` 300 Ko non découpé ; 2,3 Mo de photos JPG en précache du service worker (`journey`, `lisbon`, `tokyo`, `coast`). Valeurs approximatives (CDN coupé), à remesurer en ligne.
+- **E4 — Accessibilité.** Lighthouse accessibilité **87** (objectif 95). axe : 7 règles graves ou critiques :
+  - mini-calendrier de l'accueil (`#dashboard-mini-calendar`, `role="grid"`) : rôles `grid` / `row` / `gridcell` mal imbriqués, jours hors du mois à 2,18:1 de contraste en clair (2,51:1 en sombre) ;
+  - 25 champs sans étiquette liée dans 5 fenêtres : séjour (`#edit-trip-title`, `-start`, `-end`, `-type`, `-group`), vol (15 champs `#vol-*`), transport (`#transport-type`), préparatif (`#check-scope`, `#check-cat`), dépense (`#bud-cat`, `#bud-methode`) ;
+  - boutons dont le nom accessible ne reprend pas le texte visible (`label-content-name-mismatch`) : activités de l'accueil, « Détails » annoncé « Ouvrir le budget », lien carte de l'étape, lignes de dépense, bouton « Auto » des Réglages ;
+  - `aria-label` sur une `div` sans rôle (`#vol-lookup-results`).
+
+**Moyenne**
+- **M1 — Dates sans année ni fuseau.** `programme[].jours` et `activites[].date` sont en texte (« 23 déc. ») ; l'année est devinée par `resolveTripDate()`. Aucun fuseau horaire. Tri entre séjours et séjours de plus d'un an fragiles.
+- **M2 — Invitations et e-mail non vérifié.** Les règles comparent l'e-mail de l'invitation à `request.auth.token.email` (`firestore.rules:21`, `:33`, `:114`) sans exiger `email_verified`, et l'appli n'envoie pas d'e-mail de vérification. Quelqu'un qui obtient le lien d'invitation pourrait créer un compte avec l'adresse de l'invité et rejoindre le séjour.
+- **M3 — Règles Firestore sans validation des données** (types, tailles, champs autorisés) et **sans tests** à l'émulateur.
+- **M4 — Relais de vols ouvert aux scripts.** Le Worker vérifie l'en-tête `Origin` (`flight-api/src/index.js:16`), qu'un script hors navigateur peut inventer ; aucune limite de débit : le quota RapidAPI peut être consommé par n'importe qui.
+- **M5 — Proxy tiers `api.allorigins.win`** (`js/app.js:4842`) : les liens Google Maps courts collés par l'utilisateur passent par un service tiers non maîtrisé (vie privée, fiabilité).
+- **M6 — Service worker.** Met en cache n'importe quelle réponse, même une erreur 404 ou 500 (`sw.js:68`, `:79`, pas de test `res.ok`). Précache `./js/app.js` alors que la page charge `js/app.js?v=130` : le précache ne sert pas pour ce fichier. Les versions sont incrémentées à la main.
+- **M7 — `js/app.js` monolithique** : 5 738 lignes, ~314 déclarations au niveau du module, 70 `innerHTML` (échappement par `esc()` présent mais manuel), un seul séjour en mémoire.
+- **M8 — CSS empilé** : 4 fichiers, une trentaine de blocs `:root`, 800 `!important`, 54 styles en ligne dans `index.html`.
+- **M11 — Synchronisation bloquée ou faux conflits** (relecture indépendante, reproduit en simulation, à confirmer à l'émulateur) : `localPendingSave` (`firebase-sync.js:980`) n'est jamais remis à zéro, donc après la restauration d'un brouillon, chaque modification d'un autre membre affiche « Deux versions… » ; en saisie rapide, la résolution du `serverTimestamp` peut renvoyer une ancienne version et déclencher un faux conflit. Les simulations des tests actuels n'émettent ni écho local ni annulation, d'où C2 et M11 passés inaperçus.
+- **M9 — 9 boîtes natives** `prompt` / `confirm` / `alert` (4 dans `app.js`, 5 dans `firebase-sync.js`), dont la création de séjour (`firebase-sync.js:918`).
+- **M10 — Tests fragiles** : ils découpent `app.js` par son texte (un renommage casse un test sans bug).
+
+**Faible**
+- **F1 — Fenêtres en `div`.** Les 13 fenêtres sont des `div role="dialog" aria-modal="true"` (le chiffre « 44 » du PDF comptait aussi leurs sous-éléments). Bonne base vérifiée : focus, Échap et Tab fonctionnent. Passer à `<dialog>` apportera le fond inerte natif.
+- **F2 — Dépendances externes sans garde-fou** : Font Awesome 6.4.0 sans `integrity` (SRI), SDK Firebase 10.12.2 (ancien), pas de Content-Security-Policy.
+- **F3 —** « Taux indisponibles · connexion requise » s'affiche avec une **pastille verte** (couleur de succès pour une erreur) : `js/currency.js` demande bien du rouge, mais `css/epure-force.css:200` force le vert avec `!important`.
+- **F4 — SEO** : pas de `meta description` (Lighthouse SEO 90).
+- **F5 — Identifiants `Date.now()`** : collision possible si deux personnes ajoutent un élément à la même milliseconde.
+
+**Points forts vérifiés :** échappement HTML systématique (`esc`, `safeUrl`), actions en liste blanche (pas de JS dans le HTML), clé RapidAPI uniquement côté Worker, aucun secret dans le dépôt (la clé `apiKey` Firebase est publique par nature), invitations à jeton aléatoire (`crypto.randomUUID`) et expirantes, démos indépendantes de Firebase, aucun débordement, fenêtres déjà utilisables au clavier, Lighthouse bonnes pratiques 96.
+
+### Décisions prises
+
+- Mémoire du projet dans le dépôt (`CLAUDE.md` + `docs/`), partagée par tous les outils ; `AGENTS.md` pour les agents qui ne lisent pas `CLAUDE.md`.
+- Architecture cible **proposée** (pas encore validée) : `docs/decisions/0001-architecture.md` — Vite + TypeScript, migration progressive, puis Vue 3 écran par écran.
+- Lot 1 découpé en 6 sous-lots (1a à 1f) dans la feuille de route : il était trop gros pour une seule branche.
+- **Nouveau lot 0.5 proposé (correctifs urgents, sans build)** avant le lot 1 : C1 (atténuation), C2, E1, E2, E6, E7 protègent les données des vrais utilisateurs et ne doivent pas attendre des semaines de refonte. Détail dans 0001 et la feuille de route.
+
+### Relecture indépendante
+
+Un sous-agent qui n'avait pas écrit l'audit a vérifié les constats contre le code et relu 0001. Résultat :
+- confirmés exacts : 13 fenêtres, 9 boîtes natives, 54 styles en ligne, `setDoc` (`:681`), verrouillage (`:1305-1311`), service worker (`:59`, `:68`, `:79`), Font Awesome (`index.html:17`), absence de `email_verified`, `allorigins` (`:4842`), 180 tests, structure Firestore, tailles des fichiers ;
+- corrigés : formulation de C1 (un garde-fou existe), cause de F3, comptages de M8, liste des clés `localStorage` et des champs du séjour dans `CLAUDE.md` ;
+- ajoutés : C2, E6, E7, M11 (vérifiés dans le code ; C2 et M11 restent à confirmer à l'émulateur) ;
+- architecture : service worker à générer dès 1a (sinon le build casse le hors-ligne), Prettier à ne pas appliquer à `js/` avant 1b (tests textuels), port de dev fixé à 8000 (origines autorisées du Worker), copie des fichiers statiques par Vite, migration 1c robuste aux anciennes versions de l'appli, choix des icônes et de Dexie à reconsidérer. Tout est intégré dans 0001.
+
+### Problèmes rencontrés
+
+- `node --test tests/` ne marche pas avec Node 22 (voir Tests).
+- Une branche `lot-0-memoire-audit` existait déjà sans commit (session précédente interrompue) : réutilisée.
+
+### Non vérifié (à faire)
+
+- Synchronisation, invitations, météo et Google Maps en conditions réelles (seuls le chargement de Firebase, le compte, les taux et les icônes ont été vus sur le site publié).
+- Règles réellement publiées dans Firebase (seule la console permet de les lire) : à comparer avec `firestore.rules` (E5).
+- Lighthouse sur le site en ligne (les valeurs locales sont approximatives).
+- Lecteur d'écran réel (VoiceOver), vrais téléphones iPhone / Android, appli installée.
+- Contenu réel de Firestore et des `localStorage` des utilisateurs (pour préparer la migration des dates).
+- Comportement hors ligne réel du service worker (désactivé pendant l'audit).
+
+### PROCHAINE ÉTAPE
+
+0. **Mohamed (urgent, 0 €) :** point 0 de `docs/A-ACTIVER-PLUS-TARD.md` — créer l'exemption d'index `members.uid` et copier le texte des règles publiées dans la conversation pour comparaison. **Ne pas publier les règles du dépôt** avant le lot 0.5 (E6).
+1. **Mohamed** lit `docs/decisions/0001-architecture.md` (section « Questions à valider ») et répond aux 5 questions.
+2. Après accord : passer 0001 en « Acceptée », créer la branche `lot-0-5-correctifs` depuis `lot-0-memoire-audit` (ou depuis `main` si Mohamed a fusionné le lot 0), puis commencer par l'étape 1 du lot 0.5 dans `docs/FEUILLE-DE-ROUTE.md` (émulateur Firestore + tests qui reproduisent C2 et E6).

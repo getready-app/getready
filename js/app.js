@@ -7,8 +7,13 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js';
-import './firebase-sync.js';
+} from './currency.js?v=180';
+// Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
+import { askConfirm, showMessage } from './dialogs.js?v=180';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=180';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=180';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=180';
+import './firebase-sync.js?v=180';
 
 /**
  * Cap Commun — client application module.
@@ -26,6 +31,13 @@ function esc(str) {
 }
 
 // N'autorise que les liens http(s) — bloque javascript: et autres schémas dangereux dans les href
+// Lien tapé sans « https:// » : complété ; autre chose qu'une adresse web : null, à signaler (T97).
+function completeLink(value) {
+    const link = String(value || '').trim();
+    if (!link || /^https?:\/\/[^\s]+$/i.test(link)) return link;
+    return /^[\p{L}\d-]+(\.[\p{L}\d-]+)+([:/?#]\S*)?$/u.test(link) ? `https://${link}` : null;
+}
+
 function safeUrl(url) {
     if (!url) return '';
     const trimmed = String(url).trim();
@@ -92,14 +104,34 @@ function parseExactDate(value) {
     return null;
 }
 
+// Sans dates de séjour, une date sans année est la prochaine fois que ce jour
+// revient : cette année si elle est à venir, sinon l'an prochain (vu le 18 déc.
+// 2026, « 1er août » est le 1er août 2027). Une date passée depuis 30 jours au
+// plus reste dans l'année en cours : le séjour est sans doute en cours, et ses
+// journées doivent rester dans l'ordre. Lecture seulement : le texte enregistré
+// (« 1 août ») ne change pas. On cherche jusqu'à 4 ans plus loin : le 29 février
+// prend le prochain 29 février qui existe (vu le 18 déc. 2026 : 29 févr. 2028).
+// Les autres dates s'arrêtent à la première année trouvée, comme avant.
+const RECENT_PAST_DAYS = 30;
+
+function upcomingDate(day, monthIndex) {
+    const now = new Date();
+    const oldestKept = new Date(now.getFullYear(), now.getMonth(), now.getDate() - RECENT_PAST_DAYS);
+    for (let year = now.getFullYear() - 1; year <= now.getFullYear() + 4; year++) {
+        const date = buildCalendarDate(year, monthIndex, day);
+        if (date && date >= oldestKept) return date;
+    }
+    return null;
+}
+
 // Une date « jour + mois » sans année prend l'année qui la place pendant le
 // séjour : pour un séjour du 28 déc. 2026 au 3 janv. 2027, « 2 janv. » est le
 // 2 janvier 2027. Hors du séjour, on garde l'année la plus proche des dates du
-// séjour ; sans dates de séjour, l'année en cours comme auparavant.
+// séjour ; sans dates de séjour, la prochaine occurrence (upcomingDate).
 function inferTripDate(day, monthIndex, data) {
     const start = parseExactDate(data?.tripStart);
     const end = parseExactDate(data?.tripEnd);
-    if (!start && !end) return buildCalendarDate(new Date().getFullYear(), monthIndex, day);
+    if (!start && !end) return upcomingDate(day, monthIndex);
     const from = start || end;
     const to = end && end >= from ? end : from;
     const years = [...new Set([from.getFullYear() - 1, from.getFullYear(), to.getFullYear(), to.getFullYear() + 1])];
@@ -143,36 +175,137 @@ function dateToStoredValue(value) {
 }
 
 function syncDateText(input) {
+    clearFieldError(input);
+    clearRangeErrorAfterStartChange(input);
     const picker = document.getElementById(input.dataset.datePicker);
     if (picker) picker.value = dateToPickerValue(parsePickerDate(input.value));
 }
 
 function syncDatePicker(picker) {
     const input = document.getElementById(picker.dataset.dateText);
-    if (input && picker.value) input.value = dateToStoredValue(picker.value);
+    if (input && picker.value) {
+        input.value = dateToStoredValue(picker.value);
+        clearFieldError(input);
+        clearRangeErrorAfterStartChange(input);
+    }
 }
 
+// « La fin est avant le début. » est écrit sous la date de fin, mais l'erreur venait souvent de la date de début :
+// la corriger efface aussi ce message (le prochain « Enregistrer » revérifie). Une date de fin illisible reste signalée.
+function clearRangeErrorAfterStartChange(input) {
+    if (input?.id !== 'prog-date-start') return;
+    if (document.getElementById('prog-date-end-error')?.textContent === ITINERARY_RANGE_ERROR) {
+        clearFieldError(document.getElementById('prog-date-end'));
+    }
+}
+
+// « 14:30 », « 14h30 », « 9h » ou « 9 h 30 » → « 09:30 » ; '' si ce n'est pas une heure.
 function timeToPickerValue(value) {
-    const match = String(value || '').trim().match(/^(\d{1,2})(?::|h)(\d{2})/i);
+    const match = String(value || '').trim().match(/^(\d{1,2})\s*(?::\s*(\d{2})|h\s*(\d{2})?)(?!\d)/i);
     if (!match) return '';
-    const hours = Number(match[1]), minutes = Number(match[2]);
+    const hours = Number(match[1]), minutes = Number(match[2] ?? match[3] ?? 0);
     if (hours > 23 || minutes > 59) return '';
     return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 }
 
 function syncTimeText(input) {
+    clearFieldError(input);
     const picker = document.getElementById(input.dataset.timePicker);
     if (picker) picker.value = timeToPickerValue(input.value);
 }
 
 function syncTimePicker(picker) {
     const input = document.getElementById(picker.dataset.timeText);
-    if (input) input.value = picker.value;
+    if (input) {
+        input.value = picker.value;
+        clearFieldError(input);
+    }
 }
 
 function syncPickerControls(root = document) {
     root.querySelectorAll('[data-date-picker]').forEach(syncDateText);
     root.querySelectorAll('[data-time-picker]').forEach(syncTimeText);
+}
+
+// --- Message sous un champ (T5) ---
+// Comme le champ des fenêtres de l'appli (js/dialogs.js) : bordure rouge (aria-invalid),
+// texte relié au champ (aria-describedby) et lu aussitôt (role="alert"). Le message se
+// place sous la paire champ + « Choisir », et disparaît dès qu'on corrige le champ.
+// Une <div> et pas un <p> : en mode sombre, l'ancien CSS force la couleur des <p> de la page.
+function showFieldError(input, message) {
+    if (!input) return;
+    clearFieldError(input);
+    const error = document.createElement('div');
+    error.className = 'field-error';
+    error.setAttribute('role', 'alert');
+    error.textContent = message;
+    (input.closest('.picker-pair') || input.closest('.budget-amount-row') || input.closest('.budget-beneficiary-option') || input).after(error);
+    error.id = `${input.id}-error`;
+    const describedBy = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+    input.setAttribute('aria-describedby', [...describedBy, error.id].join(' '));
+    input.setAttribute('aria-invalid', 'true');
+}
+
+function clearFieldError(input) {
+    if (!input?.id) return;
+    const errorId = `${input.id}-error`;
+    document.getElementById(errorId)?.remove();
+    input.removeAttribute('aria-invalid');
+    const describedBy = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(token => token && token !== errorId);
+    if (describedBy.length) input.setAttribute('aria-describedby', describedBy.join(' '));
+    else input.removeAttribute('aria-describedby');
+}
+
+// --- Champ obligatoire vide (T4) ---
+// « Enregistrer » ne s'arrête plus en silence. entries : [champ, message] dans l'ordre de la fenêtre, message vide
+// si le champ est bon. Tous les messages sont affichés, le focus va sur le premier champ à corriger.
+function reportFieldErrors(entries) {
+    entries.forEach(([input, message]) => (message ? showFieldError(input, message) : clearFieldError(input)));
+    const first = entries.find(([, message]) => message);
+    first?.[0]?.focus();
+    return Boolean(first);
+}
+
+// Dès que la personne corrige le champ, son message disparaît. Seulement les messages de showFieldError :
+// js/dialogs.js gère celui de ses propres fenêtres.
+function clearFieldErrorOnEdit(input) {
+    if (!input?.id) return;
+    if (document.getElementById(`${input.id}-error`)?.classList.contains('field-error')) clearFieldError(input);
+    // Départ et retour du séjour se vérifient ensemble : corriger l'un efface aussi le message de l'autre.
+    if (input.id === 'edit-trip-start') clearFieldError(document.getElementById('edit-trip-end'));
+    if (input.id === 'edit-trip-end') clearFieldError(document.getElementById('edit-trip-start'));
+}
+
+// Champs remplis par l'appli (recherche de vol, e-mail analysé) : aucun événement de saisie n'efface leur message.
+function clearFilledFieldErrors(root) {
+    root?.querySelectorAll?.('[aria-invalid="true"]').forEach(input => {
+        if (String(input.value || '').trim()) clearFieldError(input);
+    });
+}
+
+// --- Dates et heures de l'itinéraire (T5) ---
+// Une date ou une heure que l'appli ne sait pas lire n'est plus enregistrée telle quelle
+// (journée « abc », activité à « demain ») : message sous le champ, rien n'est enregistré.
+// Un champ vide reçoit le message missingMessage (T4). Une valeur déjà enregistrée et non
+// modifiée est gardée telle quelle, même illisible : on ne touche pas aux anciennes données.
+const ITINERARY_DATE_ERROR = 'Date non reconnue : écris 24/01 ou 24 janv.';
+const ITINERARY_TIME_ERROR = 'Heure non reconnue : écris 14:30';
+const ITINERARY_RANGE_ERROR = 'La fin est avant le début.';
+
+function itineraryFieldError(input, kind, missingMessage, storedValue = null) {
+    const value = String(input?.value || '').trim();
+    if (!value) return missingMessage;
+    if (storedValue !== null && storedValue !== undefined && value === String(storedValue).trim()) return '';
+    if (kind === 'time' ? timeToPickerValue(value) : parsePickerDate(value)) return '';
+    return kind === 'time' ? ITINERARY_TIME_ERROR : ITINERARY_DATE_ERROR;
+}
+
+// Formulaires d'activité (Gérer l'itinéraire et page) : l'heure et le nom sont obligatoires.
+function reportActivityErrors(timeInput, nameInput, storedTime = null) {
+    return reportFieldErrors([
+        [timeInput, itineraryFieldError(timeInput, 'time', 'Indique l’heure, par exemple 14:30.', storedTime)],
+        [nameInput, nameInput?.value.trim() ? '' : 'Indique le nom de l’activité.']
+    ]);
 }
 
 function tripYear() {
@@ -181,8 +314,12 @@ function tripYear() {
 }
 
 function timeSortKey(str) {
+    // « 9h », « 9h30 », « 9:05 » : heure puis minutes. Sans cela, « 9h » valait 00:09 (T107).
+    const parts = String(str || '').match(/(\d{1,2})\s*[h:.]\s*(\d{1,2})?/i);
+    if (parts) return parts[1].padStart(2, '0') + (parts[2] || '').padStart(2, '0');
     const digits = String(str || '').replace(/\D/g, '');
     if (!digits) return '9999';
+    if (digits.length <= 2) return `${digits.padStart(2, '0')}00`;
     return digits.length <= 3 ? ('0' + digits).slice(-4) : digits.slice(0, 4);
 }
 
@@ -271,7 +408,7 @@ function renderTodayCard() {
     const itemsHtml = showItems.map(i => {
         const isActivity = i.type === 'activity';
         const tag = isActivity ? 'button' : 'div';
-        const action = isActivity ? `${actionAttrs('openDashboardActivity', [i.programmeId, i.activityDate])} aria-label="Ouvrir ${esc(i.label)} dans l’itinéraire"` : '';
+        const action = isActivity ? actionAttrs('openDashboardActivity', [i.programmeId, i.activityDate]) : '';
         return `
         <${tag} class="today-item${isActivity ? ' today-item-action' : ''}" ${action}>
             <div class="today-item-icon" aria-hidden="true"><i class="fa-solid ${i.icon}"></i></div>
@@ -280,6 +417,7 @@ function renderTodayCard() {
                 ${i.sub ? `<div class="today-item-sub">${esc(i.sub)}</div>` : ''}
             </div>
             ${i.time ? `<div class="today-item-time">${esc(i.time)}</div>` : ''}
+            ${isActivity ? '<span class="visually-hidden"> · ouvrir dans l’itinéraire</span>' : ''}
         </${tag}>
     `;
     }).join('');
@@ -421,217 +559,133 @@ async function fetchAndShowWeather() {
 }
 
 const demoUrl = new URL(window.location.href);
-const DEMO_SCENARIO = demoUrl.searchParams.get('demo');
-const DEMO_PREVIEW = ['lisbonne', 'newyork'].includes(DEMO_SCENARIO);
+// Une seule démonstration publique : le Japon (demande de Mohamed, 06/12/2026). Les anciens liens
+// ?demo=lisbonne et ?demo=newyork, peut-être déjà partagés, y mènent aussi.
+const DEMO_ALIASES = { japon: 'japon', lisbonne: 'japon', newyork: 'japon' };
+const DEMO_SCENARIO = DEMO_ALIASES[demoUrl.searchParams.get('demo')] || null;
+const DEMO_PREVIEW = DEMO_SCENARIO === 'japon';
 const DEMO_STORAGE_KEYS = {
-    lisbonne: 'cap_commun_demo_lisbonne_v2',
-    newyork: 'cap_commun_demo_newyork_v1'
+    japon: 'getready_demo_japon_v1'
 };
+// Les anciennes démos (Lisbonne, New York) n'existent plus : leurs données fictives sont effacées des navigateurs.
+['cap_commun_demo_lisbonne', 'cap_commun_demo_lisbonne_v2', 'cap_commun_demo_newyork_v1'].forEach(key => {
+    try { localStorage.removeItem(key); } catch {}
+});
+if (DEMO_PREVIEW && demoUrl.searchParams.get('demo') !== DEMO_SCENARIO) {
+    demoUrl.searchParams.set('demo', DEMO_SCENARIO);
+    window.history.replaceState(window.history.state, '', demoUrl);
+}
 const RESET_DEMO_PREVIEW = DEMO_PREVIEW && demoUrl.searchParams.get('reset') === '1';
 if (RESET_DEMO_PREVIEW) {
-    if (DEMO_SCENARIO === 'lisbonne') localStorage.removeItem('cap_commun_demo_lisbonne');
     localStorage.removeItem(DEMO_STORAGE_KEYS[DEMO_SCENARIO]);
     demoUrl.searchParams.delete('reset');
     window.history.replaceState(window.history.state, '', demoUrl);
 }
 
-// Scénario fictif réservé à l'aperçu public du mode démonstration.
-const defaultData = {
-    tripTitle: "Lisbonne & Sintra entre amies 🌞",
-    tripStart: "2027-04-16",
-    tripEnd: "2027-04-20",
+// Seule démonstration publique (demande de Mohamed, 06/12/2026) : un séjour FICTIF au Japon, inspiré de son
+// propre voyage (Osaka, Kyoto, Tokyo) mais sans aucune donnée personnelle. Voyageurs, hébergements, vols et
+// montants sont inventés ; les lieux cités sont publics. Rien n'est réservé.
+const japanDemoData = {
+    tripTitle: "Printemps au Japon 🌸",
+    tripStart: "2027-03-29",
+    tripEnd: "2027-04-09",
     tripType: "Vacances",
     tripGroup: "Amis",
     budgetCurrency: "EUR",
-    budgetPeople: ["Léa", "Inès", "Maya", "Zoé"],
-    // Aucun vol n’est inventé : les cartes de vols restent vides jusqu’à une vraie réservation.
+    budgetPeople: ["Léa", "Yanis"],
     vols: [],
     programme: [
         {
-            id: 701, ville: "Lisbonne", hotel: "Baixa · hébergement à choisir", dateStart: "16 avr.", dateEnd: "18 avr.",
-            maps: "https://maps.google.com/?q=Baixa+Lisbon+Portugal", jours: ["16 avr.", "17 avr.", "18 avr."],
+            id: 2701, ville: "Osaka", hotel: "Namba · hébergement à choisir", dateStart: "29 mars", dateEnd: "31 mars",
+            maps: "https://maps.google.com/?q=Namba+Osaka", jours: ["29 mars", "30 mars", "31 mars"],
             activites: [
-                { id: 7101, date: "16 avr.", heure: "15:00", texte: "Poser ses affaires à Baixa · hébergement à réserver", lien: "https://maps.google.com/?q=Baixa+Lisbon+Portugal" },
-                { id: 7102, date: "16 avr.", heure: "17:00", texte: "Praça do Comércio et promenade au bord du Tage", lien: "https://maps.google.com/?q=Pra%C3%A7a+do+Com%C3%A9rcio+Lisbon" },
-                { id: 7103, date: "17 avr.", heure: "09:30", texte: "Belém · balade le long du Tage", lien: "https://maps.google.com/?q=Belem+Lisbon" },
-                { id: 7104, date: "17 avr.", heure: "10:30", texte: "Visiter le Padrão dos Descobrimentos", lien: "https://maps.google.com/?q=Padrao+dos+Descobrimentos+Lisbon" },
-                { id: 7105, date: "17 avr.", heure: "12:00", texte: "Pause chez Pastéis de Belém · Rua de Belém 84–92", lien: "https://maps.google.com/?q=Pasteis+de+Belem" },
-                { id: 7106, date: "18 avr.", heure: "09:30", texte: "Flâner dans les ruelles d’Alfama", lien: "https://maps.google.com/?q=Alfama+Lisbon" },
-                { id: 7107, date: "18 avr.", heure: "11:30", texte: "Miradouro de Santa Luzia · vue et azulejos", lien: "https://maps.google.com/?q=Miradouro+de+Santa+Luzia+Lisbon" },
-                { id: 7108, date: "18 avr.", heure: "17:30", texte: "Miradouro da Senhora do Monte · fin de journée", lien: "https://maps.google.com/?q=Miradouro+da+Senhora+do+Monte" }
+                { id: 27101, date: "29 mars", heure: "17:00", texte: "Arrivée à l’aéroport du Kansai · transfert vers Namba à organiser", lien: "https://maps.google.com/?q=Kansai+International+Airport" },
+                { id: 27102, date: "29 mars", heure: "19:30", texte: "Première balade le long du canal de Dōtonbori", lien: "https://maps.google.com/?q=Dotonbori+Osaka" },
+                { id: 27103, date: "30 mars", heure: "09:30", texte: "Château d’Osaka et parc Nishinomaru · cerisiers selon la floraison", lien: "https://maps.google.com/?q=Osaka+Castle" },
+                { id: 27104, date: "30 mars", heure: "13:00", texte: "Déjeuner au marché Kuromon", lien: "https://maps.google.com/?q=Kuromon+Market+Osaka" },
+                { id: 27105, date: "31 mars", heure: "09:00", texte: "Excursion à Nara : parc aux daims et temple Tōdai-ji · trajet en train à vérifier", lien: "https://maps.google.com/?q=Todai-ji+Nara" }
             ]
         },
         {
-            id: 702, ville: "Sintra", hotel: "Excursion à la journée · retour à Lisbonne", dateStart: "19 avr.", dateEnd: "19 avr.",
-            maps: "https://maps.google.com/?q=Sintra+Portugal", jours: ["19 avr."],
+            id: 2702, ville: "Kyoto", hotel: "Gion · ryokan à choisir", dateStart: "1 avr.", dateEnd: "4 avr.",
+            maps: "https://maps.google.com/?q=Gion+Kyoto", jours: ["1 avr.", "2 avr.", "3 avr.", "4 avr."],
             activites: [
-                { id: 7201, date: "19 avr.", heure: "09:00", texte: "Train depuis Lisboa–Rossio · horaire à choisir", lien: "https://maps.google.com/?q=Rossio+Station+Lisbon" },
-                { id: 7202, date: "19 avr.", heure: "11:30", texte: "Palais national de Pena · créneau d’entrée à réserver", lien: "https://maps.google.com/?q=Pena+Palace+Sintra" },
-                { id: 7203, date: "19 avr.", heure: "15:30", texte: "Pause et balade dans le centre historique de Sintra", lien: "https://maps.google.com/?q=Sintra+historic+centre" }
+                { id: 27201, date: "1 avr.", heure: "10:00", texte: "Trajet Osaka → Kyoto en train · environ 15 min en Shinkansen, ou train local", lien: "https://maps.google.com/?q=Kyoto+Station" },
+                { id: 27202, date: "1 avr.", heure: "17:00", texte: "Quartier de Gion et ruelle Hanamikōji en fin de journée", lien: "https://maps.google.com/?q=Hanamikoji+Kyoto" },
+                { id: 27203, date: "2 avr.", heure: "07:30", texte: "Sanctuaire Fushimi Inari tôt le matin, pour éviter la foule", lien: "https://maps.google.com/?q=Fushimi+Inari+Taisha" },
+                { id: 27204, date: "2 avr.", heure: "14:00", texte: "Temple Kiyomizu-dera et ruelles de Higashiyama", lien: "https://maps.google.com/?q=Kiyomizu-dera" },
+                { id: 27205, date: "3 avr.", heure: "08:30", texte: "Forêt de bambous d’Arashiyama et pont Togetsukyō", lien: "https://maps.google.com/?q=Arashiyama+Bamboo+Grove" },
+                { id: 27206, date: "3 avr.", heure: "16:00", texte: "Chemin de la Philosophie sous les cerisiers", lien: "https://maps.google.com/?q=Philosopher%27s+Path+Kyoto" },
+                { id: 27207, date: "4 avr.", heure: "10:00", texte: "Pavillon d’or (Kinkaku-ji) · horaires à vérifier", lien: "https://maps.google.com/?q=Kinkaku-ji" }
             ]
         },
         {
-            id: 703, ville: "Lisbonne", hotel: "Fin du séjour · départ à confirmer", dateStart: "20 avr.", dateEnd: "20 avr.",
-            maps: "https://maps.google.com/?q=Lisbon+Portugal", jours: ["20 avr."],
+            id: 2703, ville: "Tokyo", hotel: "Shinjuku · hôtel à choisir", dateStart: "5 avr.", dateEnd: "9 avr.",
+            maps: "https://maps.google.com/?q=Shinjuku+Tokyo", jours: ["5 avr.", "6 avr.", "7 avr.", "8 avr.", "9 avr."],
             activites: [
-                { id: 7301, date: "20 avr.", heure: "09:30", texte: "Dernier café et temps libre avant le départ", lien: "https://maps.google.com/?q=Lisbon+Portugal" }
+                { id: 27301, date: "5 avr.", heure: "10:00", texte: "Trajet Kyoto → Tokyo en Shinkansen · environ 2 h 15, places à réserver", lien: "https://maps.google.com/?q=Tokyo+Station" },
+                { id: 27302, date: "5 avr.", heure: "17:30", texte: "Carrefour de Shibuya à la tombée de la nuit", lien: "https://maps.google.com/?q=Shibuya+Crossing" },
+                { id: 27303, date: "6 avr.", heure: "09:00", texte: "Temple Sensō-ji et quartier d’Asakusa", lien: "https://maps.google.com/?q=Senso-ji+Asakusa" },
+                { id: 27304, date: "6 avr.", heure: "15:00", texte: "Hanami au parc d’Ueno · selon la floraison", lien: "https://maps.google.com/?q=Ueno+Park+Tokyo" },
+                { id: 27305, date: "7 avr.", heure: "10:00", texte: "Sanctuaire Meiji-jingū puis rue Takeshita à Harajuku", lien: "https://maps.google.com/?q=Meiji+Jingu" },
+                { id: 27306, date: "7 avr.", heure: "15:30", texte: "Jardin national Shinjuku Gyoen · entrée payante, horaires à vérifier", lien: "https://maps.google.com/?q=Shinjuku+Gyoen" },
+                { id: 27307, date: "8 avr.", heure: "10:00", texte: "Journée libre : Akihabara, un musée ou une excursion à choisir", lien: "https://maps.google.com/?q=Akihabara+Tokyo" },
+                { id: 27308, date: "9 avr.", heure: "11:00", texte: "Départ de Tokyo · vol et transfert vers l’aéroport à confirmer", lien: "https://maps.google.com/?q=Haneda+Airport" }
             ]
         }
     ],
     checklist: [
-        { id: 1, categorie: "PAPIERS & RÉSERVATIONS", texte: "Vérifier les documents de voyage selon sa nationalité", checked: false },
+        { id: 1, categorie: "PAPIERS & RÉSERVATIONS", texte: "Vérifier la validité du passeport et les formalités pour sa nationalité", checked: true },
         { id: 2, categorie: "PAPIERS & RÉSERVATIONS", texte: "Comparer puis réserver les vols aller-retour", checked: false },
-        { id: 3, categorie: "PAPIERS & RÉSERVATIONS", texte: "Choisir un hébergement à Lisbonne", checked: false },
-        { id: 4, categorie: "À GLISSER DANS LE SAC", texte: "Chapeau, lunettes et crème solaire", checked: false },
-        { id: 5, categorie: "À GLISSER DANS LE SAC", texte: "Chaussures confortables pour les pavés et Sintra", checked: false },
-        { id: 6, categorie: "À GLISSER DANS LE SAC", texte: "Batterie externe et adaptateur", checked: false },
-        { id: 7, categorie: "PETITS PLAISIRS", texte: "Créer une playlist pour le trajet", checked: true },
-        { id: 8, categorie: "PETITS PLAISIRS", texte: "Garder une place pour les pastéis 🍮", checked: false }
+        { id: 3, categorie: "PAPIERS & RÉSERVATIONS", texte: "Réserver les hébergements : Osaka, Kyoto (ryokan), Tokyo", checked: false },
+        { id: 4, categorie: "PAPIERS & RÉSERVATIONS", texte: "Choisir entre JR Pass et billets à l’unité selon les trajets", checked: false },
+        { id: 5, categorie: "PAPIERS & RÉSERVATIONS", texte: "Souscrire une assurance voyage", checked: false },
+        { id: 6, categorie: "À GLISSER DANS LE SAC", texte: "Adaptateur de prise type A (100 V)", checked: true },
+        { id: 7, categorie: "À GLISSER DANS LE SAC", texte: "Batterie externe", checked: false },
+        { id: 8, categorie: "À GLISSER DANS LE SAC", texte: "Chaussures confortables pour marcher toute la journée", checked: false },
+        { id: 9, categorie: "SUR PLACE", texte: "Carte IC (Suica, ICOCA) ou équivalent sur téléphone · disponibilité à vérifier", checked: false },
+        { id: 10, categorie: "SUR PLACE", texte: "eSIM ou Pocket Wi-Fi", checked: false },
+        { id: 11, categorie: "SUR PLACE", texte: "Un peu d’espèces en yens : certains lieux n’acceptent pas la carte", checked: false },
+        { id: 12, categorie: "PETITS PLAISIRS", texte: "Liste des spécialités à goûter : okonomiyaki, takoyaki, matcha…", checked: true }
     ],
     checklistsJour: {
-        701: [
-            { id: 1, texte: "Chapeau, eau et appareil photo", checked: false },
-            { id: 2, texte: "Repérer le tram vers Belém", checked: true }
-        ],
-        702: [
-            { id: 3, texte: "Vérifier les billets du palais", checked: false },
-            { id: 4, texte: "Chaussures de marche pour Sintra", checked: false }
-        ]
+        2701: [{ id: 1, texte: "Vérifier les prévisions de floraison des cerisiers", checked: false }],
+        2702: [{ id: 2, texte: "Demander au ryokan si le dîner est compris", checked: false }],
+        2703: [{ id: 3, texte: "Réserver les places du Shinkansen Kyoto → Tokyo", checked: false }]
     },
     budget: [
-        { id: 801, nom: "Vols · enveloppe de démonstration pour 4", amount: 560, currency: "EUR", eur: 560, categorie: "Transport", payeurs: ["Léa"], methode: "Carte bleue", paid: false },
-        { id: 802, nom: "Hébergement · enveloppe pour 4 nuits", amount: 640, currency: "EUR", eur: 640, categorie: "Hébergement", payeurs: ["Inès"], methode: "Carte bleue", paid: false },
-        { id: 803, nom: "Repas & pauses gourmandes", amount: 320, currency: "EUR", eur: 320, categorie: "Nourriture", payeurs: ["Maya"], methode: "Espèces", paid: false },
-        { id: 804, nom: "Transports et visites", amount: 180, currency: "EUR", eur: 180, categorie: "Activités & Billets", payeurs: ["Zoé"], methode: "Carte bleue", paid: false },
-        { id: 805, nom: "Petits extras & souvenirs", amount: 160, currency: "EUR", eur: 160, categorie: "Shopping", payeurs: [], methode: "", paid: false }
+        { id: 27801, nom: "Vols aller-retour · estimation pour deux", amount: 1800, currency: "EUR", eur: 1800, categorie: "Transport", payeurs: [], methode: "", paid: false },
+        { id: 27802, nom: "Hébergements · 11 nuits · estimation", amount: 1900, currency: "EUR", eur: 1900, categorie: "Hébergement", payeurs: [], methode: "", paid: false },
+        { id: 27803, nom: "Trains (Shinkansen et lignes locales) · estimation", amount: 550, currency: "EUR", eur: 550, categorie: "Transport", payeurs: [], methode: "", paid: false },
+        { id: 27804, nom: "Repas et pauses · estimation", amount: 650, currency: "EUR", eur: 650, categorie: "Nourriture", payeurs: [], methode: "", paid: false },
+        { id: 27805, nom: "Visites et activités · estimation", amount: 200, currency: "EUR", eur: 200, categorie: "Activités & Billets", payeurs: [], methode: "", paid: false },
+        { id: 27806, nom: "Marge pour imprévus · estimation", amount: 100, currency: "EUR", eur: 100, categorie: "Autre", payeurs: [], methode: "", paid: false }
     ],
     infos: [
         {
-            id: 901,
-            titre: "Repères publics · sources officielles",
-            desc: "Itinéraire proposé pour un séjour fictif du 16 au 20 avril 2027. Les lieux et repères ci-dessous ont été consultés le 16 novembre 2026. Les heures de l’itinéraire sont des suggestions, pas des horaires de rendez-vous ou de transport. Les horaires, tarifs et conditions d’accès peuvent évoluer avant le voyage : revalide-les auprès des organismes officiels.",
+            id: 27901,
+            titre: "Japon au printemps · repères",
+            desc: "Séjour fictif du 29 mars au 9 avril 2027 pour deux voyageurs. Les créneaux sont des suggestions, pas des horaires confirmés : ouvertures, prix et trajets restent à vérifier avant le départ. La floraison des cerisiers change chaque année.",
             sources: [
-                { label: "Métro de Lisbonne · depuis l’aéroport", url: "https://www.metrolisboa.pt/lisboa-de-metro-desde-o-aeroporto/" },
-                { label: "CP · trains vers Sintra", url: "https://www.cp.pt/info/documents/d/cp/completo-comboios-urbanos-lisboa" },
-                { label: "Padrão · adresse et horaires", url: "https://padraodosdescobrimentos.pt/en/contacts-schedules/" },
-                { label: "Pastéis de Belém · adresse et horaires", url: "https://pasteisdebelem.pt/en/contact/" },
-                { label: "Parques de Sintra · Pena", url: "https://www.parquesdesintra.pt/en/plan-your-visit/opening-times-and-prices/" },
-                { label: "Visit Lisboa · Alfama", url: "https://www.visitlisboa.com/en/places/alfama" }
+                { label: "Office national du tourisme japonais (JNTO)", url: "https://www.japan.travel/fr/" },
+                { label: "France Diplomatie · conseils aux voyageurs", url: "https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/" },
+                { label: "Ambassade de France au Japon", url: "https://jp.ambafrance.org/" },
+                { label: "Japan Rail Pass · site officiel", url: "https://japanrailpass.net/" }
             ]
         },
-        { id: 902, titre: "Hébergement · à choisir", desc: "Baixa est seulement un quartier repère pour la démonstration. Aucune adresse ni aucun hébergement ne sont renseignés ou réservés." },
-        { id: 903, titre: "Budget · enveloppe fictive", desc: "Les 1 860 € affichés sont un exemple de budget de groupe pour 4 personnes, sans devis ni tarifs vérifiés. Remplace ces montants par les prix réellement trouvés avant de partager les dépenses." },
-        { id: 904, titre: "Organisation du groupe 💛", desc: "Léa, Inès, Maya et Zoé sont des profils fictifs. Chacune peut proposer une pause, signaler une contrainte ou ajuster le programme." }
+        { id: 27902, titre: "Numéros utiles", desc: "Police : 110\nAmbulance et pompiers : 119\nAmbassade de France à Tokyo : coordonnées sur jp.ambafrance.org" },
+        { id: 27903, titre: "Hébergements · à réserver", desc: "Namba (Osaka), Gion (Kyoto) et Shinjuku (Tokyo) servent seulement de quartiers repères. Aucun établissement ni aucune nuit ne sont réservés." },
+        { id: 27904, titre: "Budget · 5 200 € indicatifs", desc: "Les lignes totalisent 5 200 € pour deux personnes : ce sont des enveloppes fictives, pas des devis ni des achats. Remplace-les par les tarifs réellement trouvés." },
+        { id: 27905, titre: "Voyageurs 🌸", desc: "Léa et Yanis sont les voyageurs fictifs de cette démonstration. Les dates, le programme et les montants peuvent être modifiés dans les pages GetReady." }
     ],
     transports: [
-        { id: 1001, type: "Métro", train: "Aéroport → Baixa-Chiado · trajet à planifier", date: "16 avr.", depStation: "Aéroport (ligne rouge)", depTime: "", depPlatform: "À confirmer", arrStation: "Baixa-Chiado", arrTime: "", arrPlatform: "À confirmer", seat: "—", notes: "La page officielle indique actuellement environ 31 min via Alameda et 1,92 € par trajet. Repères du 16/11/2026, à revalider en 2027." },
-        { id: 1002, type: "Train", train: "Lisboa–Rossio → Sintra · horaire à choisir", date: "19 avr.", depStation: "Lisboa–Rossio", depTime: "", depPlatform: "À vérifier", arrStation: "Sintra", arrTime: "", arrPlatform: "À vérifier", seat: "—", notes: "Ligne desservie par CP. Les horaires d’avril 2027 ne sont pas encore ajoutés : consulter le calendrier officiel avant le départ." }
+        { id: 27701, type: "Train", train: "Shin-Osaka → Kyoto · Shinkansen ou train local", date: "1 avr.", depStation: "Shin-Osaka", depTime: "", depPlatform: "À vérifier", arrStation: "Kyoto", arrTime: "", arrPlatform: "À vérifier", seat: "—", notes: "Trajet court. Billet à l’unité ou JR Pass à décider. Aucun billet n’est acheté." },
+        { id: 27702, type: "Train", train: "Kyoto → Tokyo · Shinkansen", date: "5 avr.", depStation: "Kyoto", depTime: "", depPlatform: "À vérifier", arrStation: "Tokyo", arrTime: "", arrPlatform: "À vérifier", seat: "À réserver", notes: "Environ 2 h 15 selon le train. Réserver les places, surtout pendant la floraison. Aucun billet n’est acheté." }
     ],
     billets: [
-        { id: 1101, nom: "Palais & Parc de Pena · billet à choisir", date: "19 avr. 2027", statut: "a-reserver", lien: "https://www.parquesdesintra.pt/en/plan-your-visit/opening-times-and-prices/", notes: "La visite de l’intérieur du palais se fait sur créneau choisi à l’avance. Horaires et tarifs affichés par le site officiel à revalider avant avril 2027." },
-        { id: 1102, nom: "Vols Paris–Lisbonne · aller-retour à choisir", date: "16 avr. 2027", statut: "a-reserver", lien: "", notes: "Dates prévues : aller le 16 avril, retour le 20 avril. Aucune compagnie, aucun horaire et aucun billet ne sont renseignés. Ajouter les vrais détails après réservation." }
-    ]
-};
-
-// Scénario de démonstration demandé : Mohamed et Mélissa à New York à Noël.
-// Les enveloppes sont des estimations fictives et aucune réservation n’est créée.
-const newYorkDemoData = {
-    tripTitle: "Noël à New York 🎄",
-    tripStart: "2026-12-23",
-    tripEnd: "2026-12-30",
-    tripType: "Vacances",
-    tripGroup: "Couple",
-    budgetCurrency: "EUR",
-    budgetPeople: ["Mohamed", "Mélissa"],
-    vols: [],
-    programme: [
-        {
-            id: 1301, ville: "New York", hotel: "Manhattan · hébergement à choisir", dateStart: "23 déc.", dateEnd: "25 déc.",
-            maps: "https://maps.google.com/?q=Manhattan+New+York", jours: ["23 déc.", "24 déc.", "25 déc."],
-            activites: [
-                { id: 13101, date: "23 déc.", heure: "16:00", texte: "Arrivée à New York · vol et transfert à organiser", lien: "https://maps.google.com/?q=Manhattan+New+York" },
-                { id: 13102, date: "23 déc.", heure: "18:00", texte: "Installation dans un hébergement à Manhattan · à réserver", lien: "https://maps.google.com/?q=Manhattan+New+York" },
-                { id: 13103, date: "24 déc.", heure: "10:00", texte: "Balade autour de Bryant Park et de la New York Public Library", lien: "https://maps.google.com/?q=Bryant+Park+New+York" },
-                { id: 13104, date: "24 déc.", heure: "15:00", texte: "Découvrir les décorations de la 5th Avenue et le sapin du Rockefeller Center · accès public gratuit", lien: "https://www.rockefellercenter.com/holidays/rockefeller-center-christmas-tree/" },
-                { id: 13105, date: "25 déc.", heure: "11:00", texte: "Promenade de Noël à Central Park · vérifier la météo et les accès le jour même", lien: "https://www.centralparknyc.org/visit" }
-            ]
-        },
-        {
-            id: 1302, ville: "New York", hotel: "Manhattan · hébergement à choisir", dateStart: "26 déc.", dateEnd: "27 déc.",
-            maps: "https://maps.google.com/?q=Lower+Manhattan+New+York", jours: ["26 déc.", "27 déc."],
-            activites: [
-                { id: 13201, date: "26 déc.", heure: "09:00", texte: "Statue de la Liberté et Ellis Island · ferry officiel à réserver, horaires à vérifier", lien: "https://www.nps.gov/stli/planyourvisit/index.htm" },
-                { id: 13202, date: "26 déc.", heure: "16:00", texte: "Retour à Battery Park et balade dans le sud de Manhattan", lien: "https://maps.google.com/?q=Battery+Park+New+York" },
-                { id: 13203, date: "27 déc.", heure: "10:00", texte: "Découvrir le Financial District et le mémorial du 11-Septembre · vérifier les conditions d’accès", lien: "https://maps.google.com/?q=9%2F11+Memorial+New+York" },
-                { id: 13204, date: "27 déc.", heure: "14:00", texte: "Temps libre à Chinatown et dans le Lower East Side", lien: "https://maps.google.com/?q=Chinatown+New+York" }
-            ]
-        },
-        {
-            id: 1303, ville: "New York", hotel: "Manhattan · hébergement à choisir", dateStart: "28 déc.", dateEnd: "28 déc.",
-            maps: "https://maps.google.com/?q=DUMBO+Brooklyn+New+York", jours: ["28 déc."],
-            activites: [
-                { id: 13301, date: "28 déc.", heure: "10:00", texte: "Traverser le Brooklyn Bridge à pied · prévoir des vêtements chauds", lien: "https://maps.google.com/?q=Brooklyn+Bridge+New+York" },
-                { id: 13302, date: "28 déc.", heure: "13:00", texte: "Explorer DUMBO et les quais de Brooklyn Bridge Park", lien: "https://maps.google.com/?q=Brooklyn+Bridge+Park+New+York" },
-                { id: 13303, date: "28 déc.", heure: "17:00", texte: "Admirer la vue sur Manhattan avant le retour", lien: "https://maps.google.com/?q=Main+Street+Park+DUMBO" }
-            ]
-        },
-        {
-            id: 1304, ville: "New York", hotel: "Manhattan · hébergement à choisir", dateStart: "29 déc.", dateEnd: "30 déc.",
-            maps: "https://maps.google.com/?q=Midtown+Manhattan+New+York", jours: ["29 déc.", "30 déc."],
-            activites: [
-                { id: 13401, date: "29 déc.", heure: "10:00", texte: "Découvrir le High Line et le quartier de Chelsea · accès et météo à vérifier", lien: "https://maps.google.com/?q=The+High+Line+New+York" },
-                { id: 13402, date: "29 déc.", heure: "15:00", texte: "Dernier après-midi libre · musée ou quartier à choisir selon les ouvertures", lien: "https://maps.google.com/?q=New+York+City+Museums" },
-                { id: 13403, date: "30 déc.", heure: "09:00", texte: "Départ de New York · vol et transfert à confirmer", lien: "https://maps.google.com/?q=New+York+City+Airport" }
-            ]
-        }
-    ],
-    checklist: [
-        { id: 1, categorie: "PAPIERS & RÉSERVATIONS", texte: "Vérifier les formalités de voyage applicables à sa nationalité", checked: false },
-        { id: 2, categorie: "PAPIERS & RÉSERVATIONS", texte: "Comparer puis réserver les vols aller-retour", checked: false },
-        { id: 3, categorie: "PAPIERS & RÉSERVATIONS", texte: "Choisir et réserver un hébergement pour 7 nuits", checked: false },
-        { id: 4, categorie: "PAPIERS & RÉSERVATIONS", texte: "Vérifier les horaires de Noël des lieux et réserver les billets utiles", checked: false },
-        { id: 5, categorie: "À GLISSER DANS LE SAC", texte: "Prévoir des vêtements chauds, des gants et des chaussures adaptées", checked: false },
-        { id: 6, categorie: "À GLISSER DANS LE SAC", texte: "Préparer adaptateur électrique et batterie externe", checked: false },
-        { id: 7, categorie: "PETITS PLAISIRS", texte: "Créer une playlist pour le vol", checked: true },
-        { id: 8, categorie: "PETITS PLAISIRS", texte: "Garder un créneau pour un chocolat chaud de Noël", checked: false }
-    ],
-    checklistsJour: {
-        1301: [{ id: 1, texte: "Vérifier la météo et les horaires spéciaux du 24–25 décembre", checked: false }],
-        1302: [{ id: 2, texte: "Réserver le ferry officiel pour Liberty et Ellis Islands", checked: false }],
-        1303: [{ id: 3, texte: "Prévoir une couche chaude pour la marche sur le pont", checked: false }]
-    },
-    budget: [
-        { id: 13801, nom: "Vols aller-retour · estimation pour deux", amount: 1500, currency: "EUR", eur: 1500, categorie: "Transport", payeurs: [], methode: "", paid: false },
-        { id: 13802, nom: "Hébergement · 7 nuits · estimation", amount: 2300, currency: "EUR", eur: 2300, categorie: "Hébergement", payeurs: [], methode: "", paid: false },
-        { id: 13803, nom: "Transports locaux · estimation", amount: 200, currency: "EUR", eur: 200, categorie: "Transport", payeurs: [], methode: "", paid: false },
-        { id: 13804, nom: "Repas et pauses · estimation", amount: 700, currency: "EUR", eur: 700, categorie: "Nourriture", payeurs: [], methode: "", paid: false },
-        { id: 13805, nom: "Visites et activités · estimation", amount: 200, currency: "EUR", eur: 200, categorie: "Activités & Billets", payeurs: [], methode: "", paid: false },
-        { id: 13806, nom: "Marge pour imprévus · estimation", amount: 100, currency: "EUR", eur: 100, categorie: "Shopping", payeurs: [], methode: "", paid: false }
-    ],
-    infos: [
-        {
-            id: 13901,
-            titre: "New York à Noël · repères officiels",
-            desc: "Séjour fictif du 23 au 30 décembre 2026 pour Mohamed et Mélissa. Repères consultés le 17 novembre 2026. Les créneaux sont des suggestions, pas des horaires confirmés. Le 25 décembre, le site de la Statue de la Liberté est fermé selon le National Park Service ; les horaires et ouvertures de chaque lieu restent à revérifier avant le départ.",
-            sources: [
-                { label: "Rockefeller Center · sapin 2026", url: "https://www.rockefellercenter.com/holidays/rockefeller-center-christmas-tree/" },
-                { label: "Central Park Conservancy · visite et horaires", url: "https://www.centralparknyc.org/visit" },
-                { label: "NPS · horaires et fermetures de la Statue de la Liberté", url: "https://www.nps.gov/stli/planyourvisit/hours.htm" },
-                { label: "NPS · préparer la visite et billets de ferry officiels", url: "https://www.nps.gov/stli/planyourvisit/index.htm" },
-                { label: "MTA · tarifs et OMNY", url: "https://www.mta.info/fares" }
-            ]
-        },
-        { id: 13902, titre: "Hébergement · à réserver", desc: "Manhattan sert uniquement de quartier repère. Aucune adresse, aucun établissement et aucune nuitée ne sont réservés." },
-        { id: 13903, titre: "Budget · 5 000 € indicatifs", desc: "Les lignes totalisent 5 000 € pour deux personnes, mais ce sont des enveloppes fictives et non des devis, prix en direct ou achats réalisés. Les vols et l’hébergement de Noël peuvent varier fortement : remplace-les par les tarifs réellement trouvés." },
-        { id: 13904, titre: "Voyageurs 💛", desc: "Mohamed et Mélissa sont les deux voyageurs de cette simulation. Les dates, le programme et les montants peuvent être modifiés dans les pages GetReady." }
-    ],
-    transports: [
-        { id: 13701, type: "Métro", train: "Réseau MTA · trajets à planifier", date: "23 déc.", depStation: "Aéroport à confirmer", depTime: "", depPlatform: "À vérifier", arrStation: "Manhattan", arrTime: "", arrPlatform: "À vérifier", seat: "—", notes: "La MTA annonce un tarif de base métro/bus local de 3 USD à partir du 4 janvier 2026. Prévoir une enveloppe indicative et revérifier les tarifs, le moyen de paiement OMNY et l’itinéraire avant le départ. Aucun trajet n’est réservé." }
-    ],
-    billets: [
-        { id: 13911, nom: "Vols aller-retour · à choisir", date: "23 déc. 2026", statut: "a-reserver", lien: "", notes: "Dates prévues : départ le 23 décembre, retour le 30 décembre 2026. Aucun aéroport de départ, compagnie, horaire ou tarif n’est renseigné. Ajouter les vrais détails après réservation." },
-        { id: 13912, nom: "Ferry Statue de la Liberté & Ellis Island · à réserver", date: "26 déc. 2026", statut: "a-reserver", lien: "https://www.nps.gov/stli/planyourvisit/index.htm", notes: "Le National Park Service désigne Statue City Cruises comme vendeur et opérateur officiel. Vérifier les départs, tarifs et disponibilités pour la date avant toute réservation." },
-        { id: 13913, nom: "Top of the Rock · optionnel", date: "24 déc. 2026", statut: "a-reserver", lien: "https://www.rockefellercenter.com/holiday-top-of-the-rock/", notes: "Le sapin est visible gratuitement depuis les espaces publics du Rockefeller Center. Le billet de l’observatoire est une option payante ; aucun billet n’est acheté." }
+        { id: 27911, nom: "Vols aller-retour · à choisir", date: "29 mars 2027", statut: "a-reserver", lien: "", notes: "Arrivée prévue à Osaka (Kansai), retour depuis Tokyo le 9 avril 2027. Aucune compagnie, aucun horaire ni tarif n’est renseigné." },
+        { id: 27912, nom: "Nuit en ryokan à Kyoto · à réserver", date: "1 avr. 2027", statut: "a-reserver", lien: "", notes: "Auberge traditionnelle, souvent avec dîner et petit-déjeuner. Établissement à choisir." },
+        { id: 27913, nom: "Musée Ghibli · optionnel", date: "8 avr. 2027", statut: "a-reserver", lien: "https://www.ghibli-museum.jp/en/", notes: "Billets à horaire fixe, mis en vente longtemps à l’avance. Vérifier les conditions sur le site officiel." }
     ]
 };
 
@@ -658,7 +712,16 @@ function createEmptyTripData() {
 }
 if (typeof window !== 'undefined') window.createEmptyTripData = createEmptyTripData;
 
-function createInitialTripData(isDemoPreview, savedData, demoSeed = defaultData) {
+// Identifiant d'un nouvel élément : l'heure en millisecondes ne suffit pas, deux personnes (ou deux ajouts à la suite)
+// pouvaient recevoir le même (F5). On ajoute trois chiffres au hasard, et il augmente toujours sur cet appareil. Il reste
+// un nombre exact (moins de 2^53) : les anciens identifiants, plus petits, restent valables.
+let lastItemId = 0;
+function newItemId() {
+    lastItemId = Math.max(lastItemId + 1, Date.now() * 1000 + Math.floor(Math.random() * 1000));
+    return lastItemId;
+}
+
+function createInitialTripData(isDemoPreview, savedData, demoSeed = japanDemoData) {
     if (savedData) {
         const parsed = JSON.parse(savedData);
         if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
@@ -668,7 +731,7 @@ function createInitialTripData(isDemoPreview, savedData, demoSeed = defaultData)
 
 const savedTripData = localStorage.getItem(STORAGE_KEY)
     || (!DEMO_PREVIEW ? localStorage.getItem('voyage_japon_data') : null);
-let appData = createInitialTripData(DEMO_PREVIEW, savedTripData, DEMO_SCENARIO === 'newyork' ? newYorkDemoData : defaultData);
+let appData = createInitialTripData(DEMO_PREVIEW, savedTripData, japanDemoData);
 Object.defineProperty(window, 'appData', { configurable: true, get: () => appData, set: value => { appData = value; } });
 
 // Rétrocompatibilité : complète les champs manquants sur d'anciennes
@@ -710,6 +773,40 @@ configureCurrency({
     refreshDashboard: renderDashboardSummary
 });
 
+// Compte et séjour affichés, pour ranger les photos et fichiers joints : js/firebase-sync.js note le séjour enregistré
+// sur l'appareil. Pendant un changement de séjour, les deux repères diffèrent : on ne montre alors aucun fichier.
+function pieceScope() {
+    if (DEMO_PREVIEW) return `demo:${DEMO_SCENARIO}`;
+    try {
+        const [owner, trip] = JSON.parse(currentTripMark() || '[]');
+        const context = localStorage.getItem('getready_local_data_context') || '';
+        const shown = trip === 'legacy' ? owner : `${owner}:${trip}`;
+        return owner && context.slice(context.indexOf(':') + 1) === shown ? context : null;
+    } catch {
+        return null;
+    }
+}
+
+function pieceItemId(category) {
+    const value = document.getElementById(EDIT_MODAL_DELETE[category].input)?.value ?? '';
+    if (value === '') return null;
+    return EDIT_MODAL_DELETE[category].removeAt ? appData[category]?.[Number(value)]?.id : Number(value);
+}
+
+void restoreLoginPhoto();
+
+configurePieces({
+    getScope: pieceScope,
+    isTripShown: () => !document.getElementById('main-content')?.classList.contains('is-trip-waiting'),
+    hasItem: key => {
+        const [category, id] = key.split(':');
+        return (appData[category] || []).some(entry => String(entry.id) === id);
+    },
+    getItemId: pieceItemId,
+    openModal,
+    showMessage
+});
+
 // L'édition est toujours disponible. Aucun compte éditeur n'est requis.
 window.isEditor = true;
 
@@ -736,7 +833,7 @@ function migrateLegacyProgramme() {
             group.lastDate = prog.date;
             if (!group.jours.includes(prog.date)) group.jours.push(prog.date);
             (prog.activites || []).forEach(act => {
-                group.activites.push({ id: act.id || (Date.now() + Math.floor(Math.random() * 1000)), date: prog.date, heure: act.heure, texte: act.texte, lien: act.lien || '' });
+                group.activites.push({ id: act.id || newItemId(), date: prog.date, heure: act.heure, texte: act.texte, lien: act.lien || '' });
             });
         });
 
@@ -775,6 +872,7 @@ window.migrateLegacyProgramme = migrateLegacyProgramme;
 function saveToLocalStorage() {
     // Toute nouvelle modification rend caduque l'annulation de la dernière suppression.
     if (typeof hideUndoToast === 'function') hideUndoToast();
+    if (typeof clearExportMessages === 'function') clearExportMessages();
     const serialized = JSON.stringify(appData);
     localStorage.setItem(STORAGE_KEY, serialized);
     if (!DEMO_PREVIEW) localStorage.setItem('voyage_japon_data', serialized); // compatibilité avec l'ancienne version
@@ -783,13 +881,85 @@ function saveToLocalStorage() {
         // mutable appData object that later edits may continue to change.
         window.saveToCloud(JSON.parse(serialized));
     }
+    // Pendant le chargement d'un autre séjour, l'écran montre un séjour vide d'attente : on ne recopie pas son nom.
+    if (!document.getElementById('main-content')?.classList?.contains('is-trip-waiting')) refreshOpenTripEntry();
+    renderNoTripState();
 }
 
+// Compte sans séjour (T11) : l'accueil ne montre que « Créer mon premier séjour », pas un faux séjour « Mon séjour ».
+// Seulement si la liste a vraiment été lue en entier, en ligne, et si rien n'a été saisi sur cet appareil : des données
+// pas encore enregistrées en ligne restent toujours visibles.
+function isBlankTrip(data) {
+    const lists = ['vols', 'programme', 'checklist', 'budget', 'budgetPeople', 'infos', 'transports', 'billets'];
+    return ['', 'Mon séjour'].includes(String(data?.tripTitle || '').trim())
+        && !data?.tripStart && !data?.tripEnd && !data?.preferences?.background
+        && lists.every(key => !(data?.[key] || []).length)
+        && Object.values(data?.checklistsJour || {}).every(items => !(items || []).length);
+}
+
+function hasNoTrip() {
+    const { trips, complete, signedOut, loading, missing } = dashboardTripsSnapshot;
+    // Séjour partagé qui n'existe plus (T1) : le serveur l'a confirmé, même si la personne a d'autres séjours.
+    if (missing) return !DEMO_PREVIEW && !signedOut && !loading && isBlankTrip(appData);
+    return !DEMO_PREVIEW && navigator.onLine !== false && complete && !signedOut && !loading && !trips.length && isBlankTrip(appData);
+}
+
+function renderNoTripState() {
+    const none = hasNoTrip();
+    const card = document.getElementById('no-trip-card');
+    if (card) {
+        card.hidden = !none;
+        const { missing = false, trips } = dashboardTripsSnapshot;
+        document.getElementById('no-trip-title').textContent = missing ? 'Ce séjour n’existe plus' : 'Prépare ton premier voyage';
+        document.getElementById('no-trip-copy').textContent = missing
+            ? 'Le séjour partagé avec toi a été supprimé. Tu peux créer le tien.'
+            : 'Donne-lui un nom. Tu ajouteras ensuite les dates, les étapes et le budget.';
+        document.getElementById('no-trip-create-label').textContent = missing ? 'Créer un séjour' : 'Créer mon premier séjour';
+        document.getElementById('no-trip-switch').hidden = !missing || trips.length < 2;
+    }
+    document.body.classList.toggle('has-no-trip', none);
+    const title = document.getElementById('app-topbar-trip-title');
+    if (title) title.textContent = none ? 'Aucun séjour' : appData.tripTitle || 'Mon séjour';
+    updateTripButtonLabel();
+    renderShareTitle();
+}
+
+// Réglages : le panneau de partage nomme le séjour, pour ne pas inviter quelqu'un au mauvais voyage (T12). Le panneau
+// est créé par firebase-sync.js, qui le masque tant que le séjour affiché n'est pas celui que l'on partage.
+function renderShareTitle() {
+    const heading = document.getElementById('firebase-share-title');
+    if (!heading) return;
+    const name = String(appData.tripTitle || '').trim();
+    heading.textContent = name && name !== 'Mon séjour' ? `Partager «\u00a0${name}\u00a0»` : 'Partager le séjour';
+}
+
+// « Mes séjours » et « Changer de séjour » viennent de la liste lue à la connexion (js/firebase-sync.js). La fiche du
+// séjour ouvert suit ce qui est affiché : nom, dates, première destination (T8). Elle est modifiée sur place, car
+// firebase-sync.js republie ces mêmes fiches quand on change de séjour.
+function refreshOpenTripEntry() {
+    const { trips, selected, loading, signedOut } = dashboardTripsSnapshot;
+    if (!selected || loading || signedOut) return;
+    const entry = trips.find(trip => trip.ownerUid === selected.ownerUid && (trip.tripId || 'legacy') === (selected.tripId || 'legacy'));
+    if (!entry) return;
+    const shown = {
+        title: appData.tripTitle || 'Mon séjour',
+        tripStart: appData.tripStart || '',
+        tripEnd: appData.tripEnd || '',
+        destination: (appData.programme || []).find(item => item?.ville)?.ville || ''
+    };
+    if (Object.keys(shown).every(key => (entry[key] || '') === shown[key])) return;
+    Object.assign(entry, shown);
+    renderDashboardTrips(dashboardTripsSnapshot);
+    if (document.getElementById('modal-trip-switcher')?.classList.contains('active')) renderTripSwitcher();
+}
+
+// Photos en WebP (E3) : mêmes dimensions que les originaux .jpg gardés à côté, trois à quatre fois plus légères ; « mini » sert
+// aux petites vignettes du choix de l'image.
 const TRAVEL_BACKGROUNDS = {
-    lisbon: { image: 'images/travel/lisbon.jpg', label: 'Lisbonne' },
-    tokyo: { image: 'images/travel/tokyo.jpg', label: 'Tokyo' },
-    coast: { image: 'images/travel/coast.jpg', label: 'une côte ensoleillée' },
-    journey: { image: 'images/travel/journey.jpg', label: 'ta destination' }
+    lisbon: { image: 'images/travel/lisbon.webp', mini: 'images/travel/lisbon-mini.webp', label: 'Lisbonne' },
+    tokyo: { image: 'images/travel/tokyo.webp', mini: 'images/travel/tokyo-mini.webp', label: 'Tokyo' },
+    coast: { image: 'images/travel/coast.webp', mini: 'images/travel/coast-mini.webp', label: 'une côte ensoleillée' },
+    journey: { image: 'images/travel/journey.webp', mini: 'images/travel/journey-mini.webp', label: 'ta destination' }
 };
 
 function getAutomaticTravelBackground() {
@@ -805,16 +975,56 @@ function getAutomaticTravelBackground() {
     return { key, destination: destination || 'Ta prochaine destination' };
 }
 
+// Mode d'affichage et animations : propres à cet appareil (T9). Avant, ils étaient enregistrés dans le séjour : ils
+// changeaient avec le séjour ouvert et partaient chez les autres membres. La photo, elle, reste dans le séjour.
+const APPEARANCE_STORAGE_KEY = 'getready_appearance';
+let deviceAppearance = null;
+
+function cleanAppearance(value) {
+    return {
+        colorMode: ['light', 'dark', 'auto'].includes(value?.colorMode) ? value.colorMode : 'auto',
+        motion: value?.motion === 'reduced' || value?.reduceMotion ? 'reduced' : 'system'
+    };
+}
+
+// Premier démarrage avec cette version : on reprend ce que cet appareil affichait, lu dans la copie locale du séjour.
+// Ensuite, les anciennes valeurs restées dans les séjours ne comptent plus (elles n'y sont pas effacées).
+function readDeviceAppearance() {
+    if (deviceAppearance) return deviceAppearance;
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(APPEARANCE_STORAGE_KEY)); } catch {}
+    deviceAppearance = cleanAppearance(saved || appData.preferences);
+    // La démo ne décide pas à la place du vrai séjour.
+    if (!saved && !DEMO_PREVIEW) storeDeviceAppearance();
+    return deviceAppearance;
+}
+
+function storeDeviceAppearance() {
+    try { localStorage.setItem(APPEARANCE_STORAGE_KEY, JSON.stringify(deviceAppearance)); } catch {}
+}
+
+function changeDeviceAppearance(values) {
+    deviceAppearance = cleanAppearance({ ...readDeviceAppearance(), ...values });
+    storeDeviceAppearance();
+    applyAppearancePreferences();
+}
+
+// Autre onglet ouvert sur le même appareil : même affichage.
+window.addEventListener('storage', event => {
+    if (event.key !== APPEARANCE_STORAGE_KEY || !event.newValue) return;
+    deviceAppearance = null;
+    applyAppearancePreferences();
+});
+
 function applyAppearancePreferences() {
     const preferences = appData.preferences || {};
+    const { colorMode: colorPreference, motion } = readDeviceAppearance();
     // Identité violette unique : l'ancien choix de palette n'est plus proposé.
     const theme = 'sun';
     // « auto » suit le thème clair/sombre du système ; c'est le choix par défaut.
-    const colorPreference = ['light', 'dark', 'auto'].includes(preferences.colorMode) ? preferences.colorMode : 'auto';
     const systemPrefersDark = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
     const colorMode = colorPreference === 'auto' ? (systemPrefersDark ? 'dark' : 'light') : colorPreference;
     const selectedBackground = ['auto', ...Object.keys(TRAVEL_BACKGROUNDS)].includes(preferences.background) ? preferences.background : 'auto';
-    const motion = preferences.motion === 'reduced' || preferences.reduceMotion ? 'reduced' : 'system';
     const automatic = getAutomaticTravelBackground();
     const backgroundKey = selectedBackground === 'auto' ? automatic.key : selectedBackground;
     const background = TRAVEL_BACKGROUNDS[backgroundKey] || TRAVEL_BACKGROUNDS.journey;
@@ -825,8 +1035,7 @@ function applyAppearancePreferences() {
     document.documentElement.dataset.colorMode = colorMode;
     document.documentElement.dataset.colorPreference = colorPreference;
     try { document.body.classList.toggle('sidebar-collapsed', localStorage.getItem('getready_sidebar_collapsed') === 'true'); } catch {}
-    const sidebarButton = document.querySelector('.nav-collapse-button');
-    if (sidebarButton) sidebarButton.setAttribute('aria-expanded', String(!document.body.classList.contains('sidebar-collapsed')));
+    labelSidebarButton();
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) themeMeta.content = colorMode === 'dark' ? '#0B0B0F' : '#F5F5FA';
     document.body.classList.toggle('reduce-motion', motion === 'reduced');
@@ -842,13 +1051,9 @@ function applyAppearancePreferences() {
         heroOrbit.style.backgroundSize = 'cover';
     }
 
-    document.querySelectorAll('[data-background]').forEach(button => {
-        const selected = button.dataset.background === selectedBackground;
-        button.classList.toggle('is-selected', selected);
-        button.setAttribute('aria-pressed', String(selected));
-    });
+    markTravelBackground(pendingTravelBackground || selectedBackground);
     const autoPreview = document.querySelector('[data-background-preview="auto"]');
-    if (autoPreview) autoPreview.style.backgroundImage = `linear-gradient(180deg,rgba(26,49,46,.12),rgba(26,49,46,.44)),url("${TRAVEL_BACKGROUNDS[automatic.key].image}")`;
+    if (autoPreview) autoPreview.style.backgroundImage = `linear-gradient(180deg,rgba(26,49,46,.12),rgba(26,49,46,.44)),url("${TRAVEL_BACKGROUNDS[automatic.key].mini}")`;
     document.querySelectorAll('[data-color-mode-choice]').forEach(button => {
         const selected = button.dataset.colorModeChoice === colorPreference;
         button.classList.toggle('is-selected', selected);
@@ -859,15 +1064,32 @@ function applyAppearancePreferences() {
     // Interrupteur « Animations » : allumé = suit l'appareil, éteint = réduites.
     const motionSwitch = document.getElementById('settings-motion-switch');
     if (motionSwitch) motionSwitch.checked = motion !== 'reduced';
+    const motionHint = document.getElementById('settings-motion-hint');
+    if (motionHint) motionHint.textContent = motion === 'reduced' ? 'Réduites sur cet appareil.' : 'Activées, elles suivent le réglage de ton appareil.';
 }
 
+// Photo choisie dans « Modifier le séjour » : gardée dans la fenêtre, écrite seulement avec « Enregistrer » (T54).
+let pendingTravelBackground = null;
 function setTravelBackground(background) {
     if (!['auto', ...Object.keys(TRAVEL_BACKGROUNDS)].includes(background)) return;
-    const changed = appData.preferences.background !== background;
-    appData.preferences.background = background;
-    saveToLocalStorage();
-    applyAppearancePreferences();
-    if (changed) animateTravelBackgroundChange();
+    pendingTravelBackground = background;
+    markTravelBackground(background);
+}
+
+function markTravelBackground(background) {
+    document.querySelectorAll('[data-background]').forEach(button => {
+        const selected = button.dataset.background === background;
+        button.classList.toggle('is-selected', selected);
+        button.setAttribute('aria-pressed', String(selected));
+    });
+}
+
+function savePendingTravelBackground() {
+    const background = pendingTravelBackground;
+    pendingTravelBackground = null;
+    if (!background || background === (appData.preferences?.background || 'auto')) return false;
+    appData.preferences = { ...appData.preferences, background };
+    return true;
 }
 
 function shouldReduceMotion() {
@@ -885,27 +1107,26 @@ function animateTravelBackgroundChange() {
 
 function setColorMode(mode) {
     if (!['light', 'dark', 'auto'].includes(mode)) return;
-    appData.preferences.colorMode = mode;
-    saveToLocalStorage();
-    applyAppearancePreferences();
+    changeDeviceAppearance({ colorMode: mode });
 }
 
-function toggleSidebar(event) {
+// Le nom du bouton suit l'état du menu, au clic comme après un rechargement (T59).
+function labelSidebarButton() {
+    const collapsed = document.body.classList.contains('sidebar-collapsed');
+    const button = document.querySelector('.nav-collapse-button');
+    button?.setAttribute('aria-expanded', String(!collapsed));
+    button?.setAttribute('aria-label', collapsed ? 'Développer le menu' : 'Réduire le menu');
+}
+
+function toggleSidebar() {
     const collapsed = document.body.classList.toggle('sidebar-collapsed');
-    const button = event?.target?.closest?.('.nav-collapse-button') || document.querySelector('.nav-collapse-button');
-    if (button) {
-        button.setAttribute('aria-expanded', String(!collapsed));
-        button.setAttribute('aria-label', collapsed ? 'Développer le menu' : 'Réduire le menu');
-    }
+    labelSidebarButton();
     try { localStorage.setItem('getready_sidebar_collapsed', String(collapsed)); } catch {}
 }
 
 function setMotionPreference(mode) {
     if (!['system', 'reduced'].includes(mode)) return;
-    appData.preferences.motion = mode;
-    appData.preferences.reduceMotion = mode === 'reduced';
-    saveToLocalStorage();
-    applyAppearancePreferences();
+    changeDeviceAppearance({ motion: mode });
 }
 
 function toggleMotionPreference(input) {
@@ -913,9 +1134,8 @@ function toggleMotionPreference(input) {
 }
 
 function resetAppearance() {
-    appData.preferences = { ...appData.preferences, theme: 'sun', colorMode: 'auto', background: 'auto', motion: 'system', reduceMotion: false };
-    saveToLocalStorage();
-    applyAppearancePreferences();
+    // L'appareil seulement : la photo, choisie dans « Modifier le séjour », est la même pour tous les membres.
+    changeDeviceAppearance({ colorMode: 'auto', motion: 'system' });
 }
 
 function setTripBackupFeedback(message, state = '') {
@@ -1061,7 +1281,7 @@ function exportItineraryCalendar() {
         });
     });
     if (!events.length) {
-        if (status) status.textContent = 'Aucun élément daté à exporter. Ajoute une activité, un trajet, un vol ou un billet actif.';
+        if (status) status.textContent = 'Aucun élément daté à exporter. Ajoute une activité, un trajet, un vol ou une réservation.';
         return;
     }
     try {
@@ -1189,7 +1409,7 @@ function exportTripBackup() {
             .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
             .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sejour';
         link.href = objectUrl;
-        link.download = `${safeTitle}-cap-commun.json`;
+        link.download = `${safeTitle}-getready.json`;
         document.body.appendChild(link);
         link.click();
         link.remove();
@@ -1211,34 +1431,30 @@ function importTripBackup(fileInput) {
             const requiredLists = ['vols', 'programme', 'checklist', 'budget', 'transports', 'billets', 'infos'];
             if (!data || typeof data !== 'object' || Array.isArray(data) || typeof data.tripTitle !== 'string' ||
                 requiredLists.some(key => !Array.isArray(data[key]))) {
-                throw new Error('Ce fichier ne ressemble pas à une sauvegarde Cap Commun valide.');
+                throw new Error('Ce fichier n’est pas une copie GetReady valide.');
             }
-            if (!confirm(`Importer « ${data.tripTitle} » et remplacer le séjour actuellement enregistré dans ce navigateur ?`)) {
+            // La question ne bloque plus la page (M9) : pendant qu'elle est ouverte, une mise à jour peut arriver, ou
+            // le séjour et le compte peuvent changer (autre onglet). On n'importe que si le séjour affiché est le même.
+            const shownData = appData;
+            const confirmed = await askConfirm({
+                title: 'Importer cette copie ?',
+                message: `« ${data.tripTitle} » remplacera le séjour affiché. S’il est enregistré en ligne, la version en ligne sera aussi remplacée, pour toutes les personnes du séjour.`,
+                confirmLabel: 'Importer et remplacer',
+                danger: true
+            });
+            if (!confirmed) {
                 setTripBackupFeedback('Import annulé. Tes données actuelles n’ont pas été remplacées.');
                 return;
             }
-
-            const previousData = appData;
-            appData = data;
-            try {
-                ensureDataShape();
-                migrateLegacyProgramme();
-                saveToLocalStorage();
-            } catch (error) {
-                appData = previousData;
-                throw error;
+            if (appData !== shownData) {
+                setTripBackupFeedback('Le séjour affiché a changé pendant la question (mise à jour reçue, autre séjour ou autre compte) : rien n’a été importé. Recommence l’import si besoin.', 'error');
+                return;
             }
-            selectedItineraryProgrammeId = null;
-            Object.keys(selectedItineraryDayByProgramme).forEach(key => delete selectedItineraryDayByProgramme[key]);
-            Object.keys(selectedItineraryMapActivityByProgramme).forEach(key => delete selectedItineraryMapActivityByProgramme[key]);
-            Object.keys(selectedItineraryRouteModeByDay).forEach(key => delete selectedItineraryRouteModeByDay[key]);
-            currentChecklistScope = 'voyage';
-            currentChecklistFilter = 'all';
-            currentChecklistSearch = '';
-            collapsedChecklistCategories.clear();
-            Object.keys(expandedVols).forEach(key => delete expandedVols[key]);
-            refreshAllUI();
-            setTripBackupFeedback(`« ${appData.tripTitle} » a été importé sur cet appareil.`, 'success');
+
+            // Le séjour actuel est mis de côté d'abord : sans cette copie, on n'importe pas.
+            if (!keepTripBeforeImport()) throw new Error('Pas assez de place pour garder ton séjour actuel : rien n’a été importé. Télécharge d’abord une copie, puis recommence.');
+            replaceShownTrip(data);
+            setTripBackupFeedback(`« ${appData.tripTitle} » a été importé. Tu peux revenir à la version d’avant, juste au-dessus.`, 'success');
         } catch (error) {
             setTripBackupFeedback(error.message || 'Import impossible. Vérifie le fichier et réessaie.', 'error');
         } finally {
@@ -1247,8 +1463,114 @@ function importTripBackup(fileInput) {
     })();
 }
 
+// Séjour affiché remplacé d'un coup (import, retour à la version d'avant) : enregistré, puis tout est redessiné.
+function replaceShownTrip(data) {
+    const previousData = appData;
+    appData = data;
+    try {
+        ensureDataShape();
+        migrateLegacyProgramme();
+        saveToLocalStorage();
+    } catch (error) {
+        appData = previousData;
+        throw error;
+    }
+    selectedItineraryProgrammeId = null;
+    Object.keys(selectedItineraryDayByProgramme).forEach(key => delete selectedItineraryDayByProgramme[key]);
+    Object.keys(selectedItineraryMapActivityByProgramme).forEach(key => delete selectedItineraryMapActivityByProgramme[key]);
+    Object.keys(selectedItineraryRouteModeByDay).forEach(key => delete selectedItineraryRouteModeByDay[key]);
+    currentChecklistScope = 'voyage';
+    currentChecklistFilter = 'all';
+    currentChecklistSearch = '';
+    collapsedChecklistCategories.clear();
+    [expandedVols, expandedTransports].forEach(open => Object.keys(open).forEach(key => delete open[key]));
+    refreshAllUI();
+}
+
+// Version d'avant (E7) : celle que remplace un import, ou celle qui n'est pas choisie entre deux versions d'un séjour. Une
+// par séjour, gardée sur cet appareil. L'ancienne clé, sans séjour, est encore lue.
+function beforeImportKey(mark = currentTripMark()) {
+    return `${STORAGE_KEY}_before_import${mark ? `:${mark}` : ''}`;
+}
+
+// Appelée par js/firebase-sync.js avant de remplacer une version. false : plus de place sur l'appareil.
+function keepReplacedTrip(mark, data) {
+    try {
+        localStorage.setItem(beforeImportKey(mark), JSON.stringify({ trip: mark, savedAt: new Date().toISOString(), data }));
+        renderTripBeforeImport();
+        return true;
+    } catch {
+        return false;
+    }
+}
+if (typeof window !== 'undefined') window.keepReplacedTrip = keepReplacedTrip;
+if (typeof window !== 'undefined') Object.assign(window, { exportTripBackup, forgetPieces }); // suppression d'un séjour (js/firebase-sync.js)
+
+function keepTripBeforeImport() {
+    try {
+        localStorage.setItem(beforeImportKey(), JSON.stringify({ trip: currentTripMark(), savedAt: new Date().toISOString(), data: appData }));
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+function readTripBeforeImport() {
+    try {
+        const copy = JSON.parse(localStorage.getItem(beforeImportKey()) || localStorage.getItem(beforeImportKey(null)) || 'null');
+        return copy?.data && copy.trip === currentTripMark() ? copy : null;
+    } catch {
+        return null;
+    }
+}
+
+function renderTripBeforeImport() {
+    const block = document.getElementById('trip-before-import');
+    if (!block) return;
+    const copy = readTripBeforeImport();
+    block.hidden = !copy;
+    const label = document.getElementById('trip-before-import-label');
+    if (copy && label) label.textContent = `Version d’avant : « ${copy.data.tripTitle || 'Mon séjour'} », gardée le ${new Date(copy.savedAt).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.`;
+}
+
+async function restoreTripBeforeImport() {
+    const copy = readTripBeforeImport();
+    if (!copy) return;
+    const shownData = appData;
+    const confirmed = await askConfirm({
+        title: 'Revenir à la version d’avant ?',
+        message: `« ${copy.data.tripTitle || 'Mon séjour'} » remplacera le séjour affiché, aussi en ligne et pour toutes les personnes du séjour. La version affichée maintenant sera gardée à sa place.`,
+        confirmLabel: 'Revenir à cette version',
+        danger: true
+    });
+    if (!confirmed) return;
+    if (appData !== shownData) {
+        setTripBackupFeedback('Le séjour affiché a changé pendant la question : rien n’a été remplacé. Recommence si besoin.', 'error');
+        return;
+    }
+    try {
+        // Échange des deux versions : on peut toujours revenir en arrière, rien n'est perdu.
+        if (!keepTripBeforeImport()) throw new Error('Pas assez de place sur cet appareil : rien n’a été remplacé.');
+        replaceShownTrip(copy.data);
+        setTripBackupFeedback(`« ${appData.tripTitle} » est de nouveau affiché.`, 'success');
+    } catch (error) {
+        setTripBackupFeedback(error.message || 'Retour impossible. Réessaie.', 'error');
+    }
+}
+
 // Recalcule tout l'affichage - appelée au chargement ET quand une donnée arrive de l'autre téléphone
+// « 3 réservations exportées… » devient faux dès que le séjour change (T42).
+function clearExportMessages() {
+    for (const id of ['calendar-export-status', 'budget-export-status', 'billet-export-status', 'billet-share-status']) {
+        const status = document.getElementById(id);
+        if (status?.textContent) status.textContent = '';
+    }
+}
+
 function refreshAllUI() {
+    hideStaleUndoToast();
+    clearExportMessages();
+    renderTripBeforeImport();
     applyAppearancePreferences();
     buildChecklistSelector();
     updateCountdown();
@@ -1261,8 +1583,11 @@ function refreshAllUI() {
     renderInfos();
     renderBillets();
     renderDashboardSummary();
+    renderNoTripState();
+    void refreshPieces();
 }
-window.refreshAllUI = refreshAllUI;
+// Appelé aussi quand une version arrive d'un autre appareil : la personne garde sa place (T18).
+window.refreshAllUI = () => { keepFocus(() => { refreshAllUI(); refreshOpenTripEntry(); }); };
 
 // Do not leave the previous account or trip visible while its cloud document
 // is being loaded. The sync layer restores a matching local draft when one exists.
@@ -1399,11 +1724,11 @@ function renderDashboardSummary() {
     if (budgetDetail) {
         budgetDetail.textContent = isLoading ? 'Mise à jour du budget'
             : !hasBudgetEntries ? 'Aucune dépense'
-                : budgetConversionUnavailable ? 'Taux de conversion manquant'
+                : budgetConversionUnavailable ? 'Taux indisponible'
                     : `${formatCurrency(paidBudget, baseCurrency)} payé · ${formatCurrency(Math.max(plannedBudget - paidBudget, 0), baseCurrency)} restant`;
     }
     const checklistElement = document.getElementById('dashboard-checklist');
-    if (checklistElement) checklistElement.textContent = isLoading ? 'Chargement…' : preparation.total ? `${preparation.remaining} à faire` : 'Aucune tâche';
+    if (checklistElement) checklistElement.textContent = isLoading ? 'Chargement…' : preparation.total ? `${preparation.remaining} à faire` : 'Aucun préparatif';
     const preparationProgress = document.getElementById('dashboard-prep-progress');
     if (preparationProgress) preparationProgress.textContent = isLoading ? 'Mise à jour du séjour' : preparation.total ? `${preparation.completed} sur ${preparation.total} terminée${preparation.total > 1 ? 's' : ''}` : 'Listes encore vides';
     const mainPreparationLabel = document.getElementById('dashboard-main-progress-label');
@@ -1457,11 +1782,14 @@ function renderDashboardBudgetCard(isLoading) {
     const totalsByCategory = {};
     let total = 0;
     let paid = 0;
-    let missingRate = false;
+    // Dépenses qu'on ne sait pas convertir (taux indisponible) : une devise par dépense, pour dire la même chose
+    // que la page Budget (« Total partiel : 3 dépenses en $CA ne sont pas comptées »).
+    const unconvertedCurrencies = [];
     (appData.budget || []).forEach(expense => {
-        const converted = convertCurrency(Number(expense.amount ?? expense.eur) || 0, expense.currency || 'EUR', baseCurrency);
+        const currency = expense.currency || 'EUR';
+        const converted = convertCurrency(Number(expense.amount ?? expense.eur) || 0, currency, baseCurrency);
         if (converted === null) {
-            missingRate = true;
+            unconvertedCurrencies.push(currency);
             return;
         }
         const category = budgetCategoryTiles[expense.categorie] ? expense.categorie : 'Autre';
@@ -1470,6 +1798,16 @@ function renderDashboardBudgetCard(isLoading) {
         if (expense.paid) paid += converted;
     });
     const rows = budgetBreakdownRows(totalsByCategory, total);
+    if (!total && unconvertedCurrencies.length) {
+        // Des dépenses existent, mais aucune n'est convertible : surtout pas « Aucune dépense » (T110).
+        body.innerHTML = `
+            <div class="dashboard-budget-empty">
+                <span class="dashboard-budget-empty-ring" aria-hidden="true"></span>
+                <div><strong>Total indisponible</strong><p class="dashboard-budget-empty-text">${esc(describeUnconvertedExpenses(unconvertedCurrencies, 'comptée'))}.</p>
+                <button type="button" class="ep-btn-tonal dashboard-budget-add" ${actionAttrs('switchDashboardTab', ['budget'])}>Voir les dépenses</button></div>
+            </div>`;
+        return;
+    }
     if (!(total > 0 && rows.length)) {
         body.innerHTML = `
             <div class="dashboard-budget-empty">
@@ -1501,7 +1839,7 @@ function renderDashboardBudgetCard(isLoading) {
         <div class="dashboard-budget-paid">
             <div class="dashboard-budget-paid-row"><span>Payé <strong>${esc(rounded(paid, baseCurrency))}</strong></span><span>Reste <strong>${esc(rounded(remaining, baseCurrency))}</strong></span></div>
             <span class="ep-progress dashboard-budget-progress" role="progressbar" aria-label="Part du budget déjà payée" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${paidPercent}" aria-valuetext="${paidPercent} % payé"><span style="width:${paidPercent}%"></span></span>
-            ${missingRate ? '<small class="dashboard-budget-note">Certaines devises ne sont pas encore converties.</small>' : ''}
+            ${unconvertedCurrencies.length ? `<div class="dashboard-budget-note">Total partiel : ${esc(describeUnconvertedExpenses(unconvertedCurrencies, 'comptée'))}.</div>` : ''}
         </div>`;
 }
 
@@ -1527,6 +1865,30 @@ function dashboardCalendarAnchor() {
     return new Date(base.getFullYear(), base.getMonth(), 1);
 }
 
+// Un seul jour du calendrier est un arrêt de Tab (35 avant, T18) ; les flèches passent d'un jour à l'autre.
+let calendarFocusValue = null;
+
+function moveCalendarFocus(event) {
+    const current = event.target.closest?.('#dashboard-mini-calendar [data-calendar-date]');
+    if (!current || event.altKey || event.ctrlKey || event.metaKey) return;
+    const date = parsePickerDate(current.dataset.calendarDate);
+    const weekday = (date.getDay() + 6) % 7;
+    const days = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -weekday, End: 6 - weekday }[event.key];
+    const months = { PageUp: -1, PageDown: 1 }[event.key];
+    if (days === undefined && months === undefined) return;
+    event.preventDefault();
+    let next;
+    if (months) {
+        // 31 janvier + un mois = 28 ou 29 février, pas le 3 mars.
+        const lastDay = new Date(date.getFullYear(), date.getMonth() + months + 1, 0).getDate();
+        next = new Date(date.getFullYear(), date.getMonth() + months, Math.min(date.getDate(), lastDay));
+    } else next = new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+    calendarFocusValue = dateToPickerValue(next);
+    dashboardCalendarMonth = new Date(next.getFullYear(), next.getMonth(), 1);
+    renderDashboardMiniCalendar();
+    document.querySelector(`#dashboard-mini-calendar [data-calendar-date="${calendarFocusValue}"]`)?.focus();
+}
+
 function shiftDashboardCalendar(months) {
     const anchor = dashboardCalendarAnchor();
     dashboardCalendarMonth = new Date(anchor.getFullYear(), anchor.getMonth() + (Number(months) || 0), 1);
@@ -1541,6 +1903,7 @@ function pickCalendarDate(value) {
     if (!requireEditor()) return;
     const picked = parsePickerDate(value);
     if (!picked) return;
+    calendarFocusValue = dateToPickerValue(picked);
     if (!calendarPendingStart) {
         calendarPendingStart = dateToPickerValue(picked);
         renderDashboardMiniCalendar();
@@ -1554,17 +1917,25 @@ function pickCalendarDate(value) {
     const refresh = () => {
         saveToLocalStorage();
         updateCountdown();
+        // Repères « hors des dates du séjour » de l'itinéraire (T6).
+        renderProgramme();
         renderDashboardSummary();
     };
     appData.tripStart = first;
     appData.tripEnd = last;
     refresh();
-    const label = first === last ? shortCalendarLabel(parsePickerDate(first)) : `${shortCalendarLabel(parsePickerDate(first))} – ${shortCalendarLabel(parsePickerDate(last))}`;
-    showUndoToast(`Nouvelles dates : ${label}`, () => {
+    // Dates courtes (« 10 – 12 févr. ») : sur téléphone, le bandeau est le seul avertissement du calendrier.
+    const label = shortItineraryRange(shortCalendarLabel(parsePickerDate(first)), shortCalendarLabel(parsePickerDate(last)));
+    // T6 : rien n'est déplacé ; le bandeau dit d'abord combien de journées tombent hors des nouvelles dates.
+    const outside = itineraryDaysOutsideTrip();
+    const message = outside.days
+        ? `${outside.days} journée${outside.days > 1 ? 's' : ''} hors du séjour · nouvelles dates : ${label}`
+        : `Nouvelles dates : ${label}`;
+    showUndoToast(message, () => {
         appData.tripStart = previous.tripStart;
         appData.tripEnd = previous.tripEnd;
         refresh();
-    });
+    }, ['tripStart', 'tripEnd']);
 }
 
 function cancelCalendarPick() {
@@ -1595,7 +1966,7 @@ function renderDashboardMiniCalendar() {
 
     monthLabel.textContent = monthStart.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
     if (start && end) {
-        rangeLabel.textContent = `${shortCalendarLabel(start)} – ${shortCalendarLabel(end)}`;
+        rangeLabel.textContent = sameDay(start, end) ? shortCalendarLabel(start) : `${shortCalendarLabel(start)} – ${shortCalendarLabel(end)}`;
     } else if (start) {
         rangeLabel.textContent = `À partir du ${shortCalendarLabel(start)}`;
     } else if (end) {
@@ -1608,6 +1979,11 @@ function renderDashboardMiniCalendar() {
     if (hint) hint.textContent = pending ? `Départ le ${shortCalendarLabel(pending)} · choisis le retour` : (start || end ? 'Touche deux jours pour changer les dates.' : 'Touche le départ puis le retour.');
     if (cancel) cancel.hidden = !pending;
     document.querySelector('.dashboard-calendar-panel')?.classList.toggle('is-picking', Boolean(pending));
+
+    // Le jour atteint par Tab : le dernier utilisé, sinon le départ, sinon aujourd'hui, sinon le 1er du mois affiché.
+    const inMonth = date => Boolean(date) && date.getFullYear() === monthStart.getFullYear() && date.getMonth() === monthStart.getMonth();
+    const remembered = calendarFocusValue ? parsePickerDate(calendarFocusValue) : null;
+    const tabStop = [remembered, start, today].find(inMonth) || monthStart;
 
     const cells = [];
     for (const cursor = new Date(gridStart); cursor <= gridEnd; cursor.setDate(cursor.getDate() + 1)) {
@@ -1622,7 +1998,7 @@ function renderDashboardMiniCalendar() {
         if (sameDay(date, pending)) classes.push('is-pending');
         const label = date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
         const value = dateToPickerValue(date);
-        cells.push(`<button type="button" class="${classes.join(' ')}" role="gridcell" data-action="pickCalendarDate" data-action-args='["${value}"]' aria-label="${label}${inTrip(date) ? ', dates du séjour' : ''}"${sameDay(date, today) ? ' aria-current="date"' : ''}>${date.getDate()}</button>`);
+        cells.push(`<button type="button" class="${classes.join(' ')}" data-action="pickCalendarDate" data-action-args='["${value}"]' data-calendar-date="${value}" tabindex="${sameDay(date, tabStop) ? 0 : -1}" aria-label="${label}${inTrip(date) ? ', dates du séjour' : ''}"${sameDay(date, today) ? ' aria-current="date"' : ''}>${date.getDate()}</button>`);
     }
     calendar.innerHTML = cells.join('');
 }
@@ -1632,13 +2008,14 @@ function renderDashboardTripShell() {
     const end = parsePickerDate(appData.tripEnd);
     const startLabel = start ? start.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '';
     const endLabel = end ? end.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-    const dateLabel = startLabel && endLabel ? `${startLabel} — ${endLabel}`
+    const dateLabel = startLabel && endLabel ? tripRangeLabel(startLabel, endLabel, appData.tripStart === appData.tripEnd)
         : startLabel ? `À partir du ${startLabel}`
             : endLabel ? `Jusqu’au ${endLabel}` : 'Dates à définir';
     const title = document.getElementById('app-topbar-trip-title');
     const date = document.getElementById('app-topbar-trip-date');
-    if (title) title.textContent = appData.tripTitle || 'Mon séjour';
+    if (title) title.textContent = hasNoTrip() ? 'Aucun séjour' : appData.tripTitle || 'Mon séjour';
     if (date) date.textContent = dateLabel;
+    updateTripButtonLabel();
     renderDashboardMiniCalendar();
 }
 
@@ -1748,7 +2125,10 @@ function renderDashboardUpcomingActivities() {
     // Avec la carte de la prochaine journée, la section porte son nom ; la
     // suite du programme reste dans l'Itinéraire (bouton « Tout l'itinéraire »).
     const upcomingTitle = document.getElementById('dashboard-upcoming-title');
-    if (upcomingTitle) upcomingTitle.textContent = todayCardDate ? 'Prochaine journée' : 'À venir';
+    if (upcomingTitle) {
+        const todayKey = dateToPickerValue(new Date());
+        upcomingTitle.textContent = !todayCardDate ? 'À venir' : todayCardDate === todayKey ? 'Aujourd’hui' : 'Prochaine journée';
+    }
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const currentMinutes = now.getHours() * 60 + now.getMinutes();
@@ -1804,26 +2184,38 @@ function renderDashboardUpcomingActivities() {
         const label = item.label || 'Activité du séjour';
         // Le nom du séjour est déjà en haut de l'écran : on ne le répète pas sur chaque ligne.
         const placeLine = place;
-        const context = [date, time, placeLine].filter(Boolean).join(' · ');
         const timeLabel = time ? ' · ' + esc(time) : '';
         return '<button type="button" class="dashboard-upcoming-item" ' +
             actionAttrs('openDashboardActivity', [item.programmeId, item.activityDate]) +
-            ' aria-label="' + esc('Ouvrir ' + label + ' dans l’itinéraire · ' + context) + '">' +
+            '>' +
             '<span class="dashboard-upcoming-icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>' +
             '<span class="dashboard-upcoming-copy"><small>' + esc(date) + timeLabel + '</small>' +
             '<strong>' + esc(label) + '</strong><span>' + esc(placeLine) + '</span></span>' +
+            '<span class="visually-hidden"> · ouvrir dans l’itinéraire</span>' +
             '<i class="fa-solid fa-arrow-right dashboard-upcoming-arrow" aria-hidden="true"></i></button>';
     }).join('');
 }
 
-function renderDashboardTrips({ trips = [], selected = null, complete = true, signedOut = false, loading = false } = {}) {
-    dashboardTripsSnapshot = { trips: Array.isArray(trips) ? trips : [], selected, complete, signedOut, loading };
+// Nom du bouton du séjour actif : il commence par le titre affiché (WCAG 2.5.3), puis dit ce que fait le bouton.
+function updateTripButtonLabel() {
+    const tripButton = document.getElementById('app-topbar-trip');
+    if (!tripButton) return;
+    const shownTitle = document.getElementById('app-topbar-trip-title')?.textContent?.trim() || 'Mon séjour';
+    const action = tripButton.dataset.switchable === 'true' ? 'changer de séjour actif' : hasNoTrip() ? 'créer un séjour' : 'modifier le séjour actif';
+    tripButton.setAttribute('aria-label', `${shownTitle} · ${action}`);
+}
+
+function renderDashboardTrips({ trips = [], selected = null, complete = true, signedOut = false, loading = false, missing = false } = {}) {
+    dashboardTripsSnapshot = { trips: Array.isArray(trips) ? trips : [], selected, complete, signedOut, loading, missing };
     const tripButton = document.querySelector('.app-topbar-trip');
     const canSwitchTrips = !DEMO_PREVIEW && dashboardTripsSnapshot.trips.length > 1;
+    // Téléphone et tablette : la barre du haut n'existe plus, on change de séjour depuis sa carte.
+    const switchButton = document.getElementById('hero-switch-trip');
+    if (switchButton) switchButton.hidden = !canSwitchTrips;
     if (tripButton) {
-        tripButton.setAttribute('aria-label', canSwitchTrips ? 'Changer de séjour actif' : 'Modifier le séjour actif');
-        tripButton.setAttribute('aria-expanded', 'false');
         tripButton.dataset.switchable = String(canSwitchTrips);
+        updateTripButtonLabel();
+        tripButton.setAttribute('aria-expanded', 'false');
         if (canSwitchTrips) {
             tripButton.setAttribute('aria-haspopup', 'dialog');
             tripButton.setAttribute('aria-controls', 'modal-trip-switcher');
@@ -1855,7 +2247,7 @@ function renderDashboardTrips({ trips = [], selected = null, complete = true, si
     }
     if (!trips.length) {
         grid.innerHTML = complete
-            ? `<div class="dashboard-trips-empty is-actionable"><p class="dashboard-trips-empty-copy">Aucun séjour enregistré pour ce compte. Commence par définir les dates et la destination.</p><button type="button" class="dashboard-trips-empty-action" ${actionAttrs('startNewTrip', [])}>Créer mon premier séjour</button></div>`
+            ? `<div class="dashboard-trips-empty is-actionable"><p class="dashboard-trips-empty-copy">Aucun séjour enregistré pour ce compte. Commence par lui donner un nom.</p><button type="button" class="dashboard-trips-empty-action" ${actionAttrs('startNewTrip', [])}>Créer mon premier séjour</button></div>`
             : `<div class="dashboard-trips-empty is-actionable" role="status"><p class="dashboard-trips-empty-copy">Impossible de récupérer la liste des séjours. Vérifie la connexion ou l’accès à ton compte.</p><button type="button" class="dashboard-trips-empty-action" ${actionAttrs('switchDashboardTab', ['settings'])}>Voir les réglages</button></div>`;
         status.textContent = complete ? 'Aucun séjour' : 'Chargement impossible';
         return;
@@ -1870,23 +2262,26 @@ function renderDashboardTrips({ trips = [], selected = null, complete = true, si
         };
         const startDate = formatTripDate(trip.tripStart, { day: 'numeric', month: 'short' });
         const endDate = formatTripDate(trip.tripEnd, { day: 'numeric', month: 'short', year: 'numeric' });
-        const dates = startDate && endDate ? `${startDate} — ${endDate}` : 'Dates à définir';
+        const dates = startDate && endDate ? tripRangeLabel(startDate, endDate, trip.tripStart === trip.tripEnd) : 'Dates à définir';
         const destination = trip.destination ? `<span><i class="fa-solid fa-location-dot" aria-hidden="true"></i>${esc(trip.destination)}</span>` : '';
-        const accessLabel = trip.demo ? 'DÉMONSTRATION LOCALE' : trip.isOwner ? 'CRÉÉ PAR TOI' : 'SÉJOUR PARTAGÉ';
+        const accessLabel = trip.demo ? 'Démonstration locale' : trip.isOwner ? 'Créé par toi' : 'Séjour partagé';
         const staticCard = trip.demo || isSelected;
         const tag = staticCard ? 'article' : 'button type="button" data-action="openDashboardTrip"';
         const actionArgs = staticCard ? '' : `data-action-args='${args}'`;
-        const openLabel = trip.demo ? 'Aperçu fictif · données sur cet appareil' : isSelected ? 'Séjour ouvert' : 'Ouvrir le séjour';
-        return `<${tag} class="dashboard-trip-card${isSelected ? ' is-current' : ''}${trip.demo ? ' is-demo' : ''}" ${actionArgs} aria-current="${isSelected ? 'true' : 'false'}"><span class="dashboard-trip-card-top"><i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i><b>${isSelected ? 'SÉJOUR PRINCIPAL' : accessLabel}</b></span><strong>${esc(trip.title || 'Mon séjour')}</strong><span class="dashboard-trip-card-meta"><span><i class="fa-regular fa-calendar" aria-hidden="true"></i>${esc(dates)}</span>${destination}</span><span class="dashboard-trip-card-open">${openLabel}${staticCard ? '' : ' <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>'}</span></${staticCard ? 'article' : 'button'}>`;
+        const openLabel = trip.demo ? 'Aperçu fictif · données sur cet appareil' : isSelected ? 'Ouvert' : 'Ouvrir le séjour';
+        return `<${tag} class="dashboard-trip-card${isSelected ? ' is-current' : ''}${trip.demo ? ' is-demo' : ''}" ${actionArgs} aria-current="${isSelected ? 'true' : 'false'}"><span class="dashboard-trip-card-top"><i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i><b>${accessLabel}</b></span><strong>${esc(trip.title || 'Mon séjour')}</strong><span class="dashboard-trip-card-meta"><span><i class="fa-regular fa-calendar" aria-hidden="true"></i>${esc(dates)}</span>${destination}</span><span class="dashboard-trip-card-open">${openLabel}${staticCard ? '' : ' <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>'}</span></${staticCard ? 'article' : 'button'}>`;
     }).join('');
     status.textContent = complete ? `${trips.length} séjour${trips.length === 1 ? '' : 's'} accessible${trips.length === 1 ? '' : 's'}` : `Liste partielle · ${trips.length} séjour${trips.length === 1 ? '' : 's'} chargé${trips.length === 1 ? '' : 's'}`;
 }
 
-function renderDashboardSyncNotice(state) {
+// Le texte est celui du statut de Réglages : une phrase par situation (T100).
+function renderDashboardSyncNotice(state, message = '') {
+    if (state === 'offline') state = 'pending';
     dashboardSyncState = ['loading', 'saving', 'pending', 'error'].includes(state) ? state : 'ready';
     const note = document.getElementById('dashboard-sync-note');
     if (!note || DEMO_PREVIEW) return;
-    if (state === 'loading') {
+    // « checking » : le séjour de l'appareil est déjà affiché, seule la vérification en ligne est en cours.
+    if (state === 'loading' || state === 'checking') {
         note.hidden = false;
         note.dataset.state = 'loading';
         note.setAttribute('aria-busy', 'true');
@@ -1898,7 +2293,7 @@ function renderDashboardSyncNotice(state) {
         note.hidden = false;
         note.dataset.state = 'saving';
         note.setAttribute('aria-busy', 'true');
-        note.textContent = 'Enregistrement des modifications dans le cloud…';
+        note.textContent = 'Enregistrement de tes modifications en ligne…';
         renderDashboardSummary();
         return;
     }
@@ -1906,14 +2301,15 @@ function renderDashboardSyncNotice(state) {
     if (state === 'pending') {
         note.hidden = false;
         note.dataset.state = 'pending';
-        note.innerHTML = `Une action dans les réglages est nécessaire pour terminer la synchronisation. Les données affichées restent conservées sur cet appareil. <button type="button" class="dashboard-sync-action" ${actionAttrs('switchDashboardTab', ['settings'])}>Voir les réglages</button>`;
+        const offline = message.startsWith('Hors connexion');
+        note.innerHTML = `${esc(message || 'Un choix t’attend dans Réglages.')} Rien n’est perdu : tes données restent sur cet appareil.${offline ? '' : ` <button type="button" class="dashboard-sync-action" ${actionAttrs('switchDashboardTab', ['settings'])}>Voir les réglages</button>`}`;
         renderDashboardSummary();
         return;
     }
     if (state === 'error') {
         note.hidden = false;
         note.dataset.state = 'error';
-        note.innerHTML = `La synchronisation est indisponible. Les données affichées peuvent être incomplètes ou ne pas être à jour. <button type="button" class="dashboard-sync-action" ${actionAttrs('switchDashboardTab', ['settings'])}>Voir les réglages</button>`;
+        note.innerHTML = `${esc(message || 'Le séjour n’est pas à jour avec la version en ligne.')} <button type="button" class="dashboard-sync-action" ${actionAttrs('switchDashboardTab', ['settings'])}>Voir les réglages</button>`;
         renderDashboardSummary();
         return;
     }
@@ -1923,11 +2319,12 @@ function renderDashboardSyncNotice(state) {
 }
 
 window.addEventListener('getready:trips', event => {
-    renderDashboardTrips(event.detail);
+    keepFocus(() => { renderDashboardTrips(event.detail); renderNoTripState(); });
     if (event.detail?.loading) renderDashboardSyncNotice('loading');
     if (event.detail?.signedOut) renderDashboardSyncNotice('');
 });
-window.addEventListener('getready:sync-status', event => renderDashboardSyncNotice(event.detail?.state || ''));
+// Ces affichages se refont tout seuls (synchronisation, liste des séjours) : la personne garde sa place (T18).
+window.addEventListener('getready:sync-status', event => { keepFocus(() => { renderDashboardSyncNotice(event.detail?.state || '', event.detail?.message || ''); renderNoTripState(); }); void refreshPieces({ onlyIfTripChanged: true }); });
 
 function openDashboardTrip(ownerUid, tripId) {
     const select = document.getElementById('cloud-trip-select');
@@ -1946,6 +2343,8 @@ function openDashboardTrip(ownerUid, tripId) {
     select.value = value;
     select.dispatchEvent(new Event('change', { bubbles: true }));
     if (document.getElementById('modal-trip-switcher')?.classList.contains('active')) closeModal('modal-trip-switcher');
+    // La carte touchée n'est plus un bouton (c'est le séjour ouvert) : le focus va sur le titre, pas sur un autre séjour.
+    else regionHeading()?.focus({ preventScroll: true });
 }
 
 function renderTripSwitcher() {
@@ -1964,14 +2363,14 @@ function renderTripSwitcher() {
         const isCurrent = Boolean(selected && trip.ownerUid === selected.ownerUid && tripId === selectedTripId);
         const start = formatDate(trip.tripStart, { day: 'numeric', month: 'short' });
         const end = formatDate(trip.tripEnd, { day: 'numeric', month: 'short', year: 'numeric' });
-        const dateLabel = start && end ? `${start} — ${end}` : start || end || 'Dates à définir';
-        const details = [dateLabel, trip.destination].filter(Boolean).join(' · ');
+        const dateLabel = start && end ? tripRangeLabel(start, end, trip.tripStart === trip.tripEnd) : start || end || 'Dates à définir';
+        const details = [trip.isOwner === false ? 'Séjour partagé' : '', dateLabel, trip.destination].filter(Boolean).join(' · ');
         const args = esc(JSON.stringify([trip.ownerUid, tripId]));
         const tag = isCurrent ? 'article' : `button type="button" data-action="openDashboardTrip" data-action-args='${args}'`;
         return `<${tag} class="trip-switcher-option${isCurrent ? ' is-current' : ''}"${isCurrent ? ' aria-current="true"' : ''}>
             <span class="trip-switcher-icon" aria-hidden="true"><i class="fa-solid fa-suitcase-rolling"></i></span>
             <span class="trip-switcher-main"><strong>${esc(trip.title || 'Mon séjour')}</strong><small>${esc(details)}</small></span>
-            <span class="trip-switcher-state">${isCurrent ? '<i class="fa-solid fa-check" aria-hidden="true"></i><span>ACTIF</span>' : '<i class="fa-solid fa-arrow-right" aria-hidden="true"></i>'}</span>
+            <span class="trip-switcher-state">${isCurrent ? '<i class="fa-solid fa-check" aria-hidden="true"></i><span>Ouvert</span>' : '<i class="fa-solid fa-arrow-right" aria-hidden="true"></i>'}</span>
         </${isCurrent ? 'article' : 'button'}>`;
     }).join('');
     status.textContent = dashboardTripsSnapshot.complete
@@ -1986,12 +2385,18 @@ function openTripSwitcherOrEdit() {
         openModal('modal-trip-switcher');
         return;
     }
+    if (hasNoTrip()) { void startNewTrip(); return; }
     openEditTripModal();
 }
 
-function resetDemoScenario() {
+async function resetDemoScenario() {
     if (!DEMO_PREVIEW) return;
-    const confirmed = window.confirm('Restaurer cette simulation à son état de départ ? Les modifications de cette démo seront remplacées. Tes séjours personnels ne seront pas touchés.');
+    const confirmed = await askConfirm({
+        title: 'Restaurer la démo ?',
+        message: 'La simulation revient à son état de départ : tes essais dans la démo seront effacés. Tes séjours personnels ne sont pas touchés.',
+        confirmLabel: 'Restaurer la démo',
+        danger: true
+    });
     if (!confirmed) return;
     const resetUrl = new URL(window.location.href);
     resetUrl.searchParams.set('reset', '1');
@@ -2075,6 +2480,11 @@ function switchTab(tabId, el) {
     const nextPage = document.getElementById('page-' + tabId);
     if (!nextPage) return;
     const wasActive = nextPage.classList.contains('active');
+    // La carte du Carnet liste les étapes et les activités : relues ici, sinon un lien ajouté dans l'itinéraire y manquait.
+    if (tabId === 'infos' && !wasActive) {
+        populateHotelMapSelect();
+        populateItineraryMapSelect();
+    }
 
     document.querySelectorAll('.page').forEach(page => {
         page.classList.remove('active');
@@ -2093,7 +2503,12 @@ function switchTab(tabId, el) {
     nextPage.classList.add('active');
     if (el) { el.classList.add('active'); el.setAttribute('aria-current', 'page'); }
     document.body.dataset.page = tabId;
-    if (tabId === 'accueil') applyAppearancePreferences();
+    if (tabId === 'accueil') {
+        applyAppearancePreferences();
+        // Une activité ajoutée ailleurs se voit tout de suite sur l'accueil (T108).
+        renderTodayCard();
+        renderDashboardSummary();
+    }
     if (!wasActive) {
         window.scrollTo({ top:0, behavior:'auto' });
         animatePageEntrance(nextPage);
@@ -2120,11 +2535,15 @@ window.addEventListener('getready:user', event => {
     renderDashboardGreeting();
 });
 
-function startNewTrip() {
+async function startNewTrip() {
     if (DEMO_PREVIEW) {
-        if (window.confirm('La démonstration ne crée pas de vrai séjour.\nTe connecter pour créer ton propre séjour ?')) {
-            window.location.href = window.location.pathname;
-        }
+        const confirmed = await askConfirm({
+            title: 'Créer ton propre séjour ?',
+            message: 'La démonstration ne crée pas de vrai séjour. Connecte-toi pour créer le tien.',
+            confirmLabel: 'Me connecter',
+            cancelLabel: 'Rester dans la démo'
+        });
+        if (confirmed) window.location.href = window.location.pathname;
         return;
     }
     const createButton = document.getElementById('cloud-create-trip');
@@ -2136,6 +2555,11 @@ function startNewTrip() {
 }
 
 // --- GESTION DES DATES & COMPTE À REBOURS ---
+// Séjour d'un seul jour : « 12 janv. 2027 », pas « 12 janv. — 12 janv. 2027 » (T65).
+function tripRangeLabel(start, end, oneDay) {
+    return oneDay ? end : `${start} — ${end}`;
+}
+
 function updateCountdown() {
     const dateDepart = parsePickerDate(appData.tripStart);
     const dateFin = parsePickerDate(appData.tripEnd);
@@ -2193,7 +2617,7 @@ function updateCountdown() {
     const endOpt = { day: 'numeric', month: 'short', year: 'numeric' };
     const startDate = dateDepart ? dateDepart.toLocaleDateString('fr-FR', startOpt) : '';
     const endDate = dateFin ? dateFin.toLocaleDateString('fr-FR', endOpt) : '';
-    const tripDatesLabel = startDate && endDate ? `${startDate} — ${endDate}`
+    const tripDatesLabel = startDate && endDate ? tripRangeLabel(startDate, endDate, appData.tripStart === appData.tripEnd)
         : startDate ? `À partir du ${startDate}`
             : endDate ? `Jusqu’au ${endDate}` : 'Dates à définir';
 
@@ -2213,7 +2637,7 @@ function updateCountdown() {
     // Une puce par information (type, groupe, participants), comme sur la carte de référence.
     document.getElementById('trip-context-label').innerHTML = tripContextParts.map(part => `<span>${esc(part)}</span>`).join('');
     const primaryDestination = (appData.programme || []).find(destination => String(destination?.ville || '').trim())?.ville || '';
-    const destinationLabel = primaryDestination || 'Destination à ajouter';
+    const destinationLabel = primaryDestination || 'Étape à ajouter';
     const destinationElement = document.getElementById('dashboard-main-destination');
     if (destinationElement) destinationElement.textContent = destinationLabel;
     const heroLocation = document.getElementById('dashboard-hero-location');
@@ -2227,7 +2651,7 @@ function updateCountdown() {
     renderDashboardGreeting();
     let introCopy = 'Voici où en est ton prochain voyage.';
     if (!dateDepart && !dateFin) {
-        introCopy = 'Commence par choisir les dates et une première destination.';
+        introCopy = 'Commence par choisir les dates et une première étape.';
     } else if (!dateDepart || !dateFin) {
         introCopy = 'Complète les dates de ton séjour pour en suivre l’avancement.';
     } else if (joursAvantDepart === 0) {
@@ -2255,7 +2679,7 @@ function updateCountdown() {
         } else if (!destinations.length) {
             action = 'openItineraryEditor';
             args = [];
-            label = 'Ajouter une destination';
+            label = 'Ajouter une étape';
         } else if (!hasActivities) {
             action = 'openItineraryEditor';
             args = [];
@@ -2282,6 +2706,10 @@ function getFirstTripSetupState(data) {
 }
 
 function openEditTripModal() {
+    // Sans séjour, « modifier » le séjour vide de l'écran ne l'enregistrerait pas en ligne : on en crée un vrai.
+    if (hasNoTrip()) { void startNewTrip(); return; }
+    pendingTravelBackground = null;
+    markTravelBackground(appData.preferences?.background || 'auto');
     document.getElementById('edit-trip-title').value = appData.tripTitle;
     document.getElementById('edit-trip-type').value = appData.tripType || 'Vacances';
     document.getElementById('edit-trip-group').value = appData.tripGroup || 'Amis';
@@ -2292,23 +2720,89 @@ function openEditTripModal() {
 
 function saveTripDates() {
     if (!requireEditor()) return;
-    const title = document.getElementById('edit-trip-title').value;
-    const start = document.getElementById('edit-trip-start').value;
-    const end = document.getElementById('edit-trip-end').value;
+    const titleInput = document.getElementById('edit-trip-title');
+    const startInput = document.getElementById('edit-trip-start');
+    const endInput = document.getElementById('edit-trip-end');
+    const title = titleInput.value.trim();
+    const start = startInput.value;
+    const end = endInput.value;
     const tripType = document.getElementById('edit-trip-type').value;
     const tripGroup = document.getElementById('edit-trip-group').value;
 
-    if (title && ((!start && !end) || (start && end && start <= end))) {
-        appData.tripTitle = title;
-        appData.tripStart = start;
-        appData.tripEnd = end;
-        appData.tripType = tripType;
-        appData.tripGroup = tripGroup;
-        saveToLocalStorage();
-        updateCountdown();
-        renderDashboardSummary();
-        closeModal('modal-edit-trip');
+    // Une date commencée puis laissée incomplète a une valeur vide (badInput) : sans message, elle effacerait les dates.
+    let startError = '', endError = '';
+    if (startInput.validity?.badInput) startError = 'Complète cette date, ou efface-la.';
+    else if (!start && end) startError = 'Indique aussi la date de départ.';
+    if (endInput.validity?.badInput) endError = 'Complète cette date, ou efface-la.';
+    else if (start && !end) endError = 'Indique aussi la date de retour.';
+    else if (start && end && start > end) endError = 'Le retour est avant le départ.';
+    if (reportFieldErrors([
+        [titleInput, title ? '' : 'Indique le nom du séjour.'],
+        [startInput, startError],
+        [endInput, endError]
+    ])) return;
+
+    const datesChanged = start !== (appData.tripStart || '') || end !== (appData.tripEnd || '');
+    appData.tripTitle = title;
+    appData.tripStart = start;
+    appData.tripEnd = end;
+    appData.tripType = tripType;
+    appData.tripGroup = tripGroup;
+    const photoChanged = savePendingTravelBackground();
+    saveToLocalStorage();
+    if (photoChanged) {
+        applyAppearancePreferences();
+        animateTravelBackgroundChange();
     }
+    updateCountdown();
+    // Les dates du séjour changent la lecture des journées (année, repères « hors des dates ») : on redessine.
+    if (datesChanged) renderProgramme();
+    renderDashboardSummary();
+    closeModal('modal-edit-trip');
+    // T6 : rien n'est déplacé ; on dit quelles journées tombent hors des nouvelles dates.
+    const outside = datesChanged ? itineraryDaysOutsideTrip() : null;
+    if (outside?.days) showMessageAfterModal(itineraryTripOutsideMessage(outside));
+}
+
+// Fenêtre ouverte : la page derrière n'est plus atteignable, ni au clavier ni par un lecteur d'écran (T74). Dès que la
+// fenêtre commence à se fermer, la page redevient libre : le focus peut y retourner.
+function lockPageBehindModal() {
+    const open = Boolean(document.querySelector('.modal.active:not(.is-closing)'));
+    for (const area of [document.getElementById('main-content'), document.querySelector('.nav-bar')]) {
+        if (area) area.inert = open;
+    }
+}
+
+// iPhone : le clavier passe par-dessus la page sans la réduire, et cachait « Annuler / Enregistrer ». On mesure la place
+// qu'il prend (--ep-keyboard) et le décalage de l'écran (--ep-view-top) : les fenêtres tiennent dans la partie visible.
+const KEYBOARD_MIN_HEIGHT = 120;
+function followKeyboard() {
+    const view = window.visualViewport;
+    const root = document.documentElement;
+    if (!view) return;
+    const top = Math.max(0, Math.round(view.offsetTop));
+    const keyboard = Math.round(window.innerHeight - view.height - view.offsetTop);
+    // Page agrandie avec deux doigts, ou simple barre du navigateur : ce n'est pas un clavier.
+    const open = view.scale < 1.05 && window.innerHeight - view.height > KEYBOARD_MIN_HEIGHT;
+    if (!open) {
+        root.removeAttribute('data-keyboard');
+        root.style.removeProperty('--ep-keyboard');
+        root.style.removeProperty('--ep-view-top');
+        return;
+    }
+    const justOpened = !root.hasAttribute('data-keyboard');
+    // « serre » : téléphone couché, trop peu de place pour garder les boutons collés en bas.
+    const tight = view.height < 280;
+    root.setAttribute('data-keyboard', tight ? 'serre' : 'ouvert');
+    root.style.setProperty('--ep-keyboard', `${Math.max(0, keyboard)}px`);
+    root.style.setProperty('--ep-view-top', `${top}px`);
+    const field = document.activeElement;
+    if (justOpened && field?.closest?.('.modal, .app-dialog')) field.scrollIntoView({ block: tight ? 'start' : 'nearest' });
+}
+
+function watchKeyboard() {
+    window.visualViewport?.addEventListener('resize', followKeyboard);
+    window.visualViewport?.addEventListener('scroll', followKeyboard);
 }
 
 function closeModal(modalId) {
@@ -2320,13 +2814,19 @@ function closeModal(modalId) {
         window.clearTimeout(modal.closeTimer);
         modal.closeTimer = null;
         modal.classList.remove('active', 'is-closing');
-        modal.returnFocusElement?.focus?.();
+        lockPageBehindModal();
+        if (!modal.returnFocusElement) return;
+        // Le bouton d'ouverture a pu être redessiné ou supprimé par « Enregistrer » : on prend son équivalent (T18).
+        const target = isReachable(modal.returnFocusElement) ? modal.returnFocusElement : findFocus(modal.returnFocusPlace);
+        if (undoToastHasFocus()) pendingUndo.returnFocus = describeFocus(target);
+        else target?.focus({ preventScroll: true });
     };
     if (shouldReduceMotion()) {
         finishClose();
         return;
     }
     modal.classList.add('is-closing');
+    lockPageBehindModal();
     modal.closeTimer = window.setTimeout(finishClose, 220);
 }
 
@@ -2334,16 +2834,16 @@ function populateChecklistScopeSelector() {
     const scopeSelect = document.getElementById('check-scope');
     const catGroup = document.getElementById('check-cat-group');
     if (!scopeSelect) return;
-    let html = `<option value="voyage">🧳 Checklist du voyage</option>`;
+    let html = `<option value="voyage">Tout le séjour</option>`;
     appData.programme.forEach(prog => {
-        html += `<option value="${prog.id}">📅 ${esc(prog.ville)}</option>`;
+        html += `<option value="${prog.id}">${esc(prog.ville)}</option>`;
     });
     scopeSelect.innerHTML = html;
     const categorySelect = document.getElementById('check-cat');
     if (categorySelect) {
         const defaults = ['PAPIERS & RÉSERVATIONS', 'BAGAGES & VÊTEMENTS', 'SANTÉ & BIEN-ÊTRE', 'TRANSPORTS', 'ÉLECTRONIQUE', 'PETITS PLAISIRS', 'AUTRE'];
-        const categories = [...new Set([...defaults, ...appData.checklist.map(item => item.categorie).filter(Boolean)])];
-        categorySelect.innerHTML = categories.map(category => `<option value="${esc(category)}">${esc(category)}</option>`).join('');
+        const categories = [...new Set([...defaults, ...appData.checklist.map(item => checklistCategoryGroup(item.categorie))])];
+        categorySelect.innerHTML = categories.map(category => `<option value="${esc(category)}">${esc(checklistCategoryLabel(category))}</option>`).join('');
     }
     updateChecklistScopeVisibility();
 }
@@ -2358,17 +2858,20 @@ function saveChecklist() {
     if (!requireEditor()) return;
     const scope = document.getElementById('check-scope').value;
     const texte = document.getElementById('check-text').value.trim();
-    if (!texte) return;
+    if (!texte) {
+        reportFieldErrors([[document.getElementById('check-text'), 'Indique le nom du préparatif.']]);
+        return;
+    }
     if (scope === 'voyage') {
         const cat = document.getElementById('check-cat').value;
-        appData.checklist.push({ id: Date.now(), categorie: cat, texte: texte, checked: false });
+        appData.checklist.push({ id: newItemId(), categorie: cat, texte: texte, checked: false });
         saveToLocalStorage();
         renderChecklist();
     } else {
         const progId = parseInt(scope);
         if (!appData.checklistsJour) appData.checklistsJour = {};
         if (!appData.checklistsJour[progId]) appData.checklistsJour[progId] = [];
-        appData.checklistsJour[progId].push({ id: Date.now(), texte: texte, checked: false });
+        appData.checklistsJour[progId].push({ id: newItemId(), texte: texte, checked: false });
         saveToLocalStorage();
         if (currentChecklistScope === progId) renderChecklist();
         else updateChecklistSelectorState();
@@ -2388,13 +2891,20 @@ function openModal(modalId) {
     }
     const modal = document.getElementById(modalId);
     if (!modal) return;
+    // Fenêtre fermée avec un message puis rouverte : on repart sans erreur.
+    modal.querySelectorAll('[aria-invalid="true"]').forEach(clearFieldError);
+    preparePieceEditor(modal);
     window.clearTimeout(modal.closeTimer);
     modal.closeTimer = null;
     modal.returnFocusElement = document.activeElement;
+    modal.returnFocusPlace = describeFocus(document.activeElement);
     modal.classList.remove('is-closing');
     modal.classList.add('active');
+    lockPageBehindModal();
     requestAnimationFrame(() => {
         syncPickerControls(modal);
+        // Un champ précis a déjà reçu le focus (« Ajouter une activité ce jour ») : sur un appareil lent, on le lui laisse.
+        if (modal.contains(document.activeElement)) return;
         const preferredControl = modalId === 'modal-checklist' ? modal.querySelector('#check-text') : null;
         (preferredControl || modal.querySelector('input:not([type="hidden"]), select, textarea, button'))?.focus();
     });
@@ -2411,25 +2921,113 @@ let pendingUndo = null;
 function hideUndoToast() {
     if (!pendingUndo) return;
     window.clearTimeout(pendingUndo.timer);
+    const returnFocus = pendingUndo.returnFocus && undoToastHasFocus() ? pendingUndo.returnFocus : null;
     pendingUndo = null;
     const toast = document.getElementById('undo-toast');
     if (toast) toast.hidden = true;
+    if (returnFocus) findFocus(returnFocus)?.focus({ preventScroll: true });
 }
 
-function showUndoToast(message, undo) {
+function undoToastHasFocus() {
+    return Boolean(pendingUndo) && Boolean(document.activeElement?.closest?.('#undo-toast'));
+}
+
+// Suppression faite au clavier (T18) : « Annuler » était le dernier arrêt de Tab, hors d'atteinte en 7 s. Il reçoit le
+// focus, et le bandeau attend tant qu'il l'a. Tab ou Échap ramènent là où on était.
+function focusUndoToast() {
+    const button = document.querySelector('#undo-toast .undo-toast-button');
+    if (!button || !pendingUndo) return;
+    pendingUndo.returnFocus = describeFocus(document.activeElement);
+    window.clearTimeout(pendingUndo.timer);
+    button.focus({ preventScroll: true });
+}
+
+// Quitter « Annuler » relance les 7 s.
+function restartUndoTimer(event) {
+    if (!pendingUndo || !event.target.closest?.('#undo-toast')) return;
+    window.clearTimeout(pendingUndo.timer);
+    pendingUndo.timer = window.setTimeout(hideUndoToast, UNDO_DELAY_MS);
+}
+
+// Rend true si la touche a été traitée.
+function handleUndoToastKey(event) {
+    if (!undoToastHasFocus()) return false;
+    if (event.key === 'Enter' && event.repeat) {
+        // Entrée gardée enfoncée sur « Supprimer » : ne pas annuler aussitôt.
+        event.preventDefault();
+        return true;
+    }
+    if (event.key === 'Escape') {
+        event.preventDefault();
+        hideUndoToast();
+        return true;
+    }
+    if (event.key !== 'Tab') return false;
+    const target = findFocus(pendingUndo.returnFocus);
+    if (!target) return false;
+    event.preventDefault();
+    target.focus();
+    return true;
+}
+
+// Texte JSON aux clés triées : deux copies du même contenu donnent le même texte, même si les champs
+// arrivent dans un autre ordre (Firestore renvoie les champs dans son propre ordre).
+function sortedJson(value) {
+    return JSON.stringify(value, (key, item) => (item && typeof item === 'object' && !Array.isArray(item)
+        ? Object.fromEntries(Object.keys(item).sort().map(name => [name, item[name]]))
+        : item));
+}
+
+// Repère du séjour ouvert dans cet onglet : la valeur du sélecteur « Séjour ouvert » (Réglages). Elle change dès
+// qu'on choisit un autre séjour (aussi depuis l'accueil), avant même l'arrivée de ses données. null sans compte (démo).
+function currentTripMark() {
+    return document.getElementById('cloud-trip-select')?.value || null;
+}
+
+// keys : les parties du séjour que « Annuler » remet (['budget'], ['tripStart', 'tripEnd']…).
+function showUndoToast(message, undo, keys = []) {
     const toast = document.getElementById('undo-toast');
     if (!toast) return;
     hideUndoToast();
-    pendingUndo = { undo, timer: window.setTimeout(hideUndoToast, UNDO_DELAY_MS) };
+    // Le séjour affiché au moment du changement (objet, repère, nom) et l'état des parties touchées juste après :
+    // « Annuler » ne vaut que pour ce séjour, et seulement si personne d'autre n'a touché à ces parties.
+    pendingUndo = {
+        undo,
+        tripData: appData,
+        tripMark: currentTripMark(),
+        title: appData?.tripTitle,
+        keys,
+        after: Object.fromEntries(keys.map(key => [key, sortedJson(appData?.[key])])),
+        timer: window.setTimeout(hideUndoToast, UNDO_DELAY_MS)
+    };
     const text = toast.querySelector('.undo-toast-message');
     if (text) text.textContent = message;
     toast.hidden = false;
+}
+
+// Une version reçue d'un autre appareil (ou d'un autre onglet) remplace appData par un nouvel objet, même pour le
+// même séjour. « Annuler » reste possible si c'est le même séjour (même repère, même nom) et si les parties à remettre
+// n'ont pas changé : la modification de l'autre, faite ailleurs dans le séjour, est gardée. Autre séjour ouvert,
+// import, ou parties modifiées par quelqu'un d'autre : « Annuler » ne remet rien (on n'écrase rien, on n'écrit
+// jamais dans un autre séjour).
+function undoStillApplies(pending) {
+    if (pending.tripData === appData) return true;
+    if (!pending.tripMark || pending.tripMark !== currentTripMark()) return false;
+    if (!appData || pending.title !== appData.tripTitle || !pending.keys.length) return false;
+    return pending.keys.every(key => sortedJson(appData[key]) === pending.after[key]);
+}
+
+// Appelé à chaque nouvel affichage complet (autre séjour, version reçue, import) : on retire le bandeau
+// quand « Annuler » ne vaut plus.
+function hideStaleUndoToast() {
+    if (pendingUndo && !undoStillApplies(pendingUndo)) hideUndoToast();
 }
 
 function undoLastDelete() {
     const current = pendingUndo;
     if (!current) return;
     hideUndoToast();
+    if (!undoStillApplies(current)) return;
     current.undo();
 }
 
@@ -2445,7 +3043,7 @@ function deleteWithUndo(message, keys, remove, refresh) {
         });
         saveToLocalStorage();
         refresh();
-    });
+    }, keys);
 }
 
 function deletedLabel(item, fallback) {
@@ -2463,6 +3061,13 @@ function refreshItineraryViews() {
 let expandedVols = {};
 const FLIGHT_STATUS_LABELS = { Expected: 'Programmé', EnRoute: 'En vol', CheckIn: 'Enregistrement ouvert', Boarding: 'Embarquement', GateClosed: 'Porte fermée', Departed: 'Parti', Delayed: 'Retardé', Approaching: 'En approche', Arrived: 'Arrivé', Canceled: 'Annulé', Diverted: 'Dérouté', Unknown: 'État inconnu' };
 
+// Titre d'une carte de vol ou de trajet : un vrai bouton (T21), pour ouvrir le détail au clavier et dire s'il est
+// ouvert. Toucher le reste de la carte fait la même chose. Le trajet complète le nom lu par le lecteur d'écran.
+function travelCardToggleHtml(action, index, detailsId, isExpanded, title, from, to) {
+    const route = [from, to].filter(Boolean).join(' vers ');
+    return `<button type="button" class="card-title travel-card-toggle" ${actionAttrs(action, [index])} aria-expanded="${isExpanded}" aria-controls="${detailsId}" aria-label="${esc([title, route].filter(Boolean).join(', '))}">${esc(title)}</button>`;
+}
+
 function toggleVolExpand(index) {
     expandedVols[index] = !expandedVols[index];
     const card = document.querySelector(`#vols-list [data-vol-index="${index}"]`);
@@ -2472,15 +3077,22 @@ function toggleVolExpand(index) {
     details.innerHTML = expandedVols[index] ? buildVolDetailHtml(appData.vols[index], index) : '';
     details.classList.toggle('is-expanded', expandedVols[index]);
     card.classList.toggle('is-expanded', expandedVols[index]);
+    card.querySelector('.travel-card-toggle')?.setAttribute('aria-expanded', String(expandedVols[index]));
     const chevron = card.querySelector('.travel-card-chevron');
     if (chevron) chevron.className = 'fa-solid fa-chevron-down travel-card-chevron';
 }
 
+// « Terminal 2E » enregistré par une ancienne analyse d'e-mail s'affichait « Terminal Terminal 2E » (T93).
+function terminalLabel(value) {
+    const name = String(value || '').replace(/^\s*terminal\s*/i, '').trim();
+    return name ? `Terminal ${name}` : '';
+}
+
 function buildVolDetailHtml(vol, index) {
     const pnrHtml = vol.pnr ? `<div class="flight-meta-pill"><span>Réservation (PNR)</span><span>${esc(vol.pnr)}</span></div>` : '';
-    const seatsHtml = vol.seats ? `<div class="flight-meta-pill"><span>Siège(s)</span><span>${esc(vol.seats)}</span></div>` : '';
+    const seatsHtml = vol.seats ? `<div class="flight-meta-pill"><span>Sièges</span><span>${esc(vol.seats)}</span></div>` : '';
     const ticketUrl = safeUrl(vol.ticketLink);
-    const ticketHtml = ticketUrl ? `<div class="flight-meta-pill"><span>Billet Électronique</span><span><a href="${ticketUrl}" target="_blank" rel="noopener" style="color: var(--accent-primary); text-decoration: underline;">Ouvrir</a></span></div>` : '';
+    const ticketHtml = ticketUrl ? `<div class="flight-meta-pill"><span>Billet électronique</span><span><a href="${ticketUrl}" target="_blank" rel="noopener" style="color: var(--ep-accent-text); text-decoration: underline;">Ouvrir</a></span></div>` : '';
 
     const flightStatusHtml = vol.flightStatus
         ? `<div class="flight-meta-pill"><span>État du vol</span><span>${esc(FLIGHT_STATUS_LABELS[vol.flightStatus] || vol.flightStatus)}${vol.flightLastUpdated ? ` · actualisé ${esc(vol.flightLastUpdated)}` : ''}</span></div>`
@@ -2488,13 +3100,13 @@ function buildVolDetailHtml(vol, index) {
     const flightQualityHtml = vol.flightQuality ? `<div class="flight-meta-pill"><span>Source des horaires</span><span>${esc(vol.flightQuality)}</span></div>` : '';
     const departureInfo = [
         vol.depAirportName,
-        vol.depTerminal && `Terminal ${vol.depTerminal}`,
+        terminalLabel(vol.depTerminal),
         vol.depGate && `Porte ${vol.depGate}`,
         vol.depCheckInDesk && `Enregistrement ${vol.depCheckInDesk}`
     ].filter(Boolean).join(' · ');
     const arrivalInfo = [
         vol.arrAirportName,
-        vol.arrTerminal && `Terminal ${vol.arrTerminal}`,
+        terminalLabel(vol.arrTerminal),
         vol.arrGate && `Porte ${vol.arrGate}`,
         vol.arrBaggageBelt && `Bagages ${vol.arrBaggageBelt}`
     ].filter(Boolean).join(' · ');
@@ -2502,25 +3114,25 @@ function buildVolDetailHtml(vol, index) {
     let html = `
         <div class="flight-detail-segment">
             <div class="segment-dot"></div>
-            <div style="font-weight: 800; font-size: 1rem; display: flex; justify-content: space-between;">
+            <div class="segment-head">
                 <span>${esc(vol.depCity)} (${esc(vol.dep)})</span>
-                <span style="color: var(--accent-primary);">${esc(vol.depTime || '')}</span>
+                <span style="color: var(--ep-accent-text);">${esc(vol.depTime || '')}</span>
             </div>
-            <div style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600; margin-top: 2px;">
-                ${esc(departureInfo || vol.depTerminal || '')} • Vol ${esc(vol.num1 || '')}
+            <div class="segment-info">
+                ${esc([departureInfo, vol.num1 && `Vol ${vol.num1}`].filter(Boolean).join(' · '))}
             </div>
         </div>
     `;
 
     if (vol.layoverCode) {
         const layoverTimesHtml = (vol.layoverArrTime || vol.layoverDepTime)
-            ? `<div style="font-weight: 600; font-size: 0.78rem; opacity: 0.85; margin-top: 2px;">Arrivée ${esc(vol.layoverArrTime || '—')} · Départ ${esc(vol.layoverDepTime || '—')}</div>`
+            ? `<div class="segment-info">Arrivée ${esc(vol.layoverArrTime || '—')} · Départ ${esc(vol.layoverDepTime || '—')}</div>`
             : '';
         html += `
             <div class="layover-card">
                 <i class="fa-solid fa-clock"></i>
                 <div>
-                    <span>Escale à ${esc(vol.layoverCode)} (${esc(vol.layoverDuration || '')})</span>
+                    <span>Escale à ${esc(vol.layoverCode)}${vol.layoverDuration ? ` (${esc(vol.layoverDuration)})` : ''}</span>
                     ${layoverTimesHtml}
                 </div>
             </div>
@@ -2530,12 +3142,12 @@ function buildVolDetailHtml(vol, index) {
     html += `
         <div class="flight-detail-segment">
             <div class="segment-dot"></div>
-            <div style="font-weight: 800; font-size: 1rem; display: flex; justify-content: space-between;">
+            <div class="segment-head">
                 <span>${esc(vol.arrCity)} (${esc(vol.arr)})</span>
-                <span style="color: var(--accent-primary);">${esc(vol.arrTime || '')}</span>
+                <span style="color: var(--ep-accent-text);">${esc(vol.arrTime || '')}</span>
             </div>
-            <div style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600; margin-top: 2px;">
-                ${esc(arrivalInfo || vol.arrTerminal || '')} • Vol ${esc(vol.num2 || '')}
+            <div class="segment-info">
+                ${esc([arrivalInfo, vol.num2 && `Vol ${vol.num2}`].filter(Boolean).join(' · '))}
             </div>
         </div>
     `;
@@ -2555,6 +3167,7 @@ function buildVolDetailHtml(vol, index) {
         ${pnrHtml}
         ${seatsHtml}
         ${ticketHtml}
+        ${piecesHtml('vols', vol.id)}
         <div style="text-align:right; margin-top: 10px;">
             <button ${actionAttrs('openEditVolModal', [index])} class="edit-action" aria-label="Modifier ce vol" title="Modifier ce vol">
                 <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
@@ -2567,6 +3180,7 @@ function buildVolDetailHtml(vol, index) {
 function openAddVolModal() {
     document.getElementById('vol-modal-title').innerText = "Ajouter un vol";
     document.getElementById('vol-edit-index').value = "";
+    setEditModalDeleteVisible('vols', false);
     ['vol-type', 'vol-compagnie', 'vol-date', 'vol-dep', 'vol-dep-city', 'vol-dep-airport', 'vol-dep-terminal', 'vol-dep-gate', 'vol-dep-checkin', 'vol-dep-time',
      'vol-num-1', 'vol-layover-code', 'vol-layover-duration', 'vol-layover-arr-time', 'vol-layover-dep-time',
      'vol-arr', 'vol-arr-city', 'vol-arr-airport', 'vol-arr-terminal', 'vol-arr-gate', 'vol-arr-baggage',
@@ -2588,6 +3202,7 @@ function openEditVolModal(index) {
         document.getElementById('vol-paste-feedback').textContent = '';
         document.getElementById('vol-modal-title').innerText = "Modifier le vol";
         document.getElementById('vol-edit-index').value = index;
+        setEditModalDeleteVisible('vols', true, vol);
         document.getElementById('vol-type').value = vol.type || '';
         document.getElementById('vol-compagnie').value = vol.compagnie || '';
         document.getElementById('vol-date').value = vol.date || '';
@@ -2685,6 +3300,37 @@ function renderFlightLookupResults() {
     }).join('');
 }
 
+// Démo publique (décision 0002, accord de Mohamed du 17/12/2026) : « Rechercher le vol » n'appelle pas le relais
+// de vols (pas de quota RapidAPI consommé, aucun vrai vol présenté dans la démo). On fabrique ici, sans réseau,
+// un exemple FICTIF avec exactement les mêmes champs qu'une réponse du relais (mapFlight dans flight-api/src/index.js).
+// Il passe donc par le même affichage (renderFlightLookupResults) et le même « Choisir » (selectFlightLookupResult).
+// Tout y est marqué comme inventé : la compagnie, les villes et les aéroports.
+const DEMO_FLIGHT_LOOKUP_LABEL = 'Exemple fictif (démo)';
+
+function buildDemoFlightLookupResult(flightNumber) {
+    // Un côté du trajet (départ ou arrivée), avec les mêmes champs que le relais ; les champs vides ne remplissent rien.
+    const side = (code, city, name, terminal, time) => ({
+        code, city, name, terminal, gate: '', checkInDesk: '', baggageBelt: '',
+        time, scheduledTime: time, revisedTime: '', runwayTime: '', quality: []
+    });
+    return {
+        number: flightNumber, // le numéro tapé, déjà nettoyé (majuscules, sans espace ni tiret)
+        airline: 'Compagnie fictive (démo)',
+        airlineCode: '',
+        status: '', // aucun état inventé (« Programmé », « En vol »…)
+        lastUpdatedUtc: '', // aucune fausse date de mise à jour
+        callSign: '',
+        codeshareStatus: '',
+        aircraft: '',
+        aircraftRegistration: '',
+        departure: side('ZZA', 'Valombre (fictif)', 'Aéroport de Valombre (fictif)', '1', '09:40'),
+        arrival: side('ZZB', 'Port-Lumière (fictif)', 'Aéroport de Port-Lumière (fictif)', '2', '13:15'),
+        // Affiché dans le résultat, puis copié dans « Source des horaires » par « Choisir » :
+        // la mention suit le vol jusque dans sa fiche, une fois enregistré.
+        quality: [DEMO_FLIGHT_LOOKUP_LABEL]
+    };
+}
+
 async function searchFlightByNumber() {
     const rawNumber = document.getElementById('vol-lookup-number')?.value || '';
     const flightNumber = rawNumber.toUpperCase().replace(/[\s-]+/g, '');
@@ -2700,6 +3346,15 @@ async function searchFlightByNumber() {
     }
     if (!date) {
         setFlightLookupFeedback('Choisis d’abord la date de départ du vol.', 'error');
+        return;
+    }
+    if (DEMO_PREVIEW) {
+        // Démo : aucun appel réseau (ni fetch, ni relais). L'exemple fictif est affiché comme un vrai résultat,
+        // avec une mention visible (le message est écrit avec textContent, le résultat avec esc()).
+        flightLookupResults = [buildDemoFlightLookupResult(flightNumber)];
+        renderFlightLookupResults();
+        const dateLabel = date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+        setFlightLookupFeedback(`${DEMO_FLIGHT_LOOKUP_LABEL} — aucun vol réel n’est recherché. Trajet inventé pour le vol ${flightNumber} du ${dateLabel} : choisis-le pour voir comment le formulaire se remplit.`, 'demo');
         return;
     }
     if (!endpoint) {
@@ -2761,6 +3416,7 @@ function selectFlightLookupResult(index) {
     put('vol-status-updated', flight.lastUpdatedUtc ? new Date(flight.lastUpdatedUtc).toLocaleString('fr-FR') : '');
     put('vol-data-quality', (flight.quality || []).map(value => ({ Basic: 'Horaires programmés', Live: 'Informations en direct', Approximate: 'Estimations' }[value] || value)).join(' · '));
     syncPickerControls(document.getElementById('modal-vol'));
+    clearFilledFieldErrors(document.getElementById('modal-vol'));
     setFlightLookupFeedback('Vol ajouté au formulaire. Vérifie les horaires et les aéroports avant de l’enregistrer.', 'success');
 }
 
@@ -2802,11 +3458,21 @@ function saveVol() {
         flightQuality: document.getElementById('vol-data-quality').value,
         seats: document.getElementById('vol-seats').value,
         pnr: document.getElementById('vol-pnr').value,
-        ticketLink: document.getElementById('vol-ticket-link').value
+        ticketLink: completeLink(document.getElementById('vol-ticket-link').value)
     };
 
-    if (!volData.date || !volData.dep || !volData.arr) return;
+    if (!volData.date || !volData.dep.trim() || !volData.arr.trim() || volData.ticketLink === null) {
+        reportFieldErrors([
+            [document.getElementById('vol-date'), volData.date ? '' : 'Indique la date du vol.'],
+            [document.getElementById('vol-dep'), volData.dep.trim() ? '' : 'Indique le code de l’aéroport de départ, par exemple CDG.'],
+            [document.getElementById('vol-arr'), volData.arr.trim() ? '' : 'Indique le code de l’aéroport d’arrivée, par exemple LIS.'],
+            [document.getElementById('vol-ticket-link'), volData.ticketLink === null ? 'Lien non valide. Ex. : https://exemple.fr/billet' : '']
+        ]);
+        return;
+    }
 
+    // Identifiant du vol : il relie la photo ou le PDF du billet, gardés sur l'appareil.
+    volData.id = (index !== "" && appData.vols[parseInt(index)]?.id) || newItemId();
     if (index !== "") {
         appData.vols[parseInt(index)] = volData;
     } else {
@@ -2816,6 +3482,7 @@ function saveVol() {
     saveToLocalStorage();
     renderVols();
     applyAppearancePreferences();
+    void savePieceDraft('vols', volData.id);
     closeModal('modal-vol');
 }
 
@@ -2938,7 +3605,7 @@ function parseVolPasteText() {
 
     // Terminaux (pas de dédoublonnage : "Terminal 1" peut désigner deux
     // terminaux différents selon l'aéroport, dédoublonner fausserait l'ordre)
-    const terminals = [...text.matchAll(/Terminal\s*([A-Za-z0-9]{1,3})/gi)].map(m => `Terminal ${m[1]}`);
+    const terminals = [...text.matchAll(/Terminal\s*([A-Za-z0-9]{1,3})/gi)].map(m => m[1].toUpperCase());
     if (terminals.length) {
         setIfFound('vol-dep-terminal', terminals[0]);
         if (terminals.length >= 2) setIfFound('vol-arr-terminal', terminals[terminals.length - 1]);
@@ -2955,7 +3622,7 @@ function parseVolPasteText() {
 
     // Durée d'escale (proche du mot "escale"/"layover"/"connection")
     const layoverDurationMatch = text.match(/(?:escale|layover|connect(?:ing|ion))[^\d]{0,20}(\d{1,2}\s?h(?:\s?\d{1,2}\s?m?)?)/i);
-    if (hasLayover && layoverDurationMatch) { setIfFound('vol-layover-duration', layoverDurationMatch[1].replace(/\s+/g, ' ')); found.push('durée escale'); } else if (hasLayover) { missing.push('durée escale'); }
+    if (hasLayover && layoverDurationMatch) { setIfFound('vol-layover-duration', layoverDurationMatch[1].replace(/\s+/g, ' ').trim()); found.push('durée escale'); } else if (hasLayover) { missing.push('durée escale'); }
 
     // PNR / référence de réservation
     const pnrMatch = text.match(/(?:PNR|Booking reference|R[ée]f[ée]rence(?:\s+de\s+r[ée]servation)?|Confirmation number|Record locator)[^A-Za-z0-9]{0,5}([A-Z0-9]{5,8})\b/i);
@@ -2983,15 +3650,33 @@ function parseVolPasteText() {
         missing.push('date');
     }
 
-    feedback.innerHTML = `✅ Trouvé automatiquement : ${found.length ? esc(found.join(', ')) : 'rien'}.` +
-        (missing.length ? `<br>⚠️ À vérifier/compléter à la main : ${esc(missing.join(', '))}.` : '<br>Relis quand même les champs avant d\'enregistrer.');
+    clearFilledFieldErrors(document.getElementById('modal-vol'));
+    feedback.innerHTML = `Trouvé automatiquement : ${found.length ? esc(found.join(', ')) : 'rien'}.` +
+        (missing.length ? `<br>À vérifier ou compléter à la main : ${esc(missing.join(', '))}.` : '<br>Relis quand même les champs avant d\'enregistrer.');
+}
+
+// Les cartes ouvertes sont rangées par position : sans ce calcul, supprimer un vol ouvrait la carte suivante. « Annuler »
+// remet aussi les cartes comme avant.
+function openCardsAfterDelete(expanded, index, count) {
+    const before = { ...expanded };
+    const after = {};
+    Object.entries(before).forEach(([key, open]) => {
+        const position = Number(key);
+        if (position !== index) after[position > index ? position - 1 : position] = open;
+    });
+    return length => {
+        Object.keys(expanded).forEach(key => delete expanded[key]);
+        Object.assign(expanded, length < count ? after : before);
+    };
 }
 
 function deleteVol(index) {
     if (!requireEditor()) return;
     const vol = appData.vols?.[index];
     if (!vol) return;
-    deleteWithUndo(vol.numero ? `Vol ${vol.numero} supprimé` : 'Vol supprimé', ['vols'], () => appData.vols.splice(index, 1), () => {
+    const syncOpenCards = openCardsAfterDelete(expandedVols, index, appData.vols.length);
+    deleteWithUndo(`Supprimé : vol ${vol.num1 || [vol.dep, vol.arr].filter(Boolean).join(' → ')}`.trim(), ['vols'], () => appData.vols.splice(index, 1), () => {
+        syncOpenCards(appData.vols.length);
         renderVols();
         applyAppearancePreferences();
     });
@@ -3004,17 +3689,17 @@ function renderVols() {
         list.innerHTML = `<p>Aucun vol enregistré. Ajoute les trajets réservés pour les retrouver facilement.</p>`;
         return;
     }
+    let html = '';
     appData.vols.forEach((vol, index) => {
         const isExpanded = !!expandedVols[index];
-        list.innerHTML += `
+        html += `
                 <div class="card clickable flight-card${isExpanded ? ' is-expanded' : ''}" data-vol-index="${index}" ${actionAttrs('toggleVolExpand', [index])}>
-                    <button class="delete-btn-round" ${actionAttrs('deleteVol', [index])} aria-label="Supprimer ce vol"><i class="fa-solid fa-trash-can"></i></button>
                 <div class="card-header-row">
                     <div class="card-title-group">
                         <div class="card-icon"><i class="fa-solid fa-plane"></i></div>
                         <div>
-                            <div class="card-title">${esc(vol.type)} — ${esc(vol.compagnie)}</div>
-                            <div class="card-subtitle" style="font-weight: 700; color: var(--accent-primary);">${esc(vol.num1)} ${vol.num2 ? ' & ' + esc(vol.num2) : ''}</div>
+                            ${travelCardToggleHtml('toggleVolExpand', index, `vol-details-${index}`, isExpanded, [vol.type, vol.compagnie].map(part => String(part || '').trim()).filter(Boolean).join(' — ') || 'Vol', vol.depCity || vol.dep, vol.arrCity || vol.arr)}
+                            <div class="card-subtitle">${esc([vol.num1, vol.num2].filter(Boolean).join(' & '))} ${pieceMarkHtml('vols', vol.id)}</div>
                         </div>
                     </div>
                     ${dateBadgeHtml(vol.date)}
@@ -3033,7 +3718,7 @@ function renderVols() {
                         <div class="airport-city">${esc(vol.arrCity)}</div>
                     </div>
                 </div>
-                <div class="travel-card-details" style="display: ${isExpanded ? 'block' : 'none'}; margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed #ddd;">
+                <div class="travel-card-details" id="vol-details-${index}" style="display: ${isExpanded ? 'block' : 'none'}; margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed var(--ep-line-strong);">
                     ${isExpanded ? buildVolDetailHtml(vol, index) : ''}
                 </div>
                 <div style="text-align: center; margin-top: 8px; color: #ccc;">
@@ -3042,6 +3727,7 @@ function renderVols() {
             </div>
         `;
     });
+    list.innerHTML = html;
 }
 
 // --- TRANSPORTS ---
@@ -3068,6 +3754,7 @@ function toggleTransportExpand(index) {
     details.innerHTML = expandedTransports[index] ? buildTransportDetailHtml(appData.transports[index], index) : '';
     details.classList.toggle('is-expanded', expandedTransports[index]);
     card.classList.toggle('is-expanded', expandedTransports[index]);
+    card.querySelector('.travel-card-toggle')?.setAttribute('aria-expanded', String(expandedTransports[index]));
     const chevron = card.querySelector('.travel-card-chevron');
     if (chevron) chevron.className = 'fa-solid fa-chevron-down travel-card-chevron';
 }
@@ -3081,22 +3768,23 @@ function buildTransportDetailHtml(t, index) {
     return `
         <div class="flight-detail-segment">
             <div class="segment-dot"></div>
-            <div style="font-weight: 800; font-size: 1rem; display: flex; justify-content: space-between;">
+            <div class="segment-head">
                 <span>${esc(t.depStation)}</span>
-                <span style="color: var(--accent-primary);">${esc(t.depTime || '')}</span>
+                <span style="color: var(--ep-accent-text);">${esc(t.depTime || '')}</span>
             </div>
         </div>
         <div class="flight-detail-segment">
             <div class="segment-dot"></div>
-            <div style="font-weight: 800; font-size: 1rem; display: flex; justify-content: space-between;">
+            <div class="segment-head">
                 <span>${esc(t.arrStation)}</span>
-                <span style="color: var(--accent-primary);">${esc(t.arrTime || '')}</span>
+                <span style="color: var(--ep-accent-text);">${esc(t.arrTime || '')}</span>
             </div>
         </div>
         ${depVoieHtml}
         ${arrVoieHtml}
         ${seatHtml}
         ${notesHtml}
+        ${piecesHtml('transports', t.id)}
         <div style="text-align:right; margin-top: 10px;">
             <button ${actionAttrs('openEditTransportModal', [index])} class="edit-action" aria-label="Modifier ce transport" title="Modifier ce transport">
                 <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
@@ -3111,29 +3799,29 @@ function renderTransports() {
     list.innerHTML = '';
 
     if (!appData.transports || appData.transports.length === 0) {
-        list.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem; padding: 4px 5px 10px;">Aucun trajet ajouté pour l'instant.</p>`;
+        list.innerHTML = `<p>Aucun trajet pour le moment.</p>`;
         return;
     }
 
+    let html = '';
     appData.transports.forEach((t, index) => {
         const icon = transportIcons[t.type] || 'fa-train';
         const isExpanded = !!expandedTransports[index];
-        list.innerHTML += `
+        html += `
                 <div class="card clickable transport-card${isExpanded ? ' is-expanded' : ''}" data-transport-index="${index}" ${actionAttrs('toggleTransportExpand', [index])}>
-                    <button class="delete-btn-round" ${actionAttrs('deleteTransport', [index])} aria-label="Supprimer ce transport"><i class="fa-solid fa-trash-can"></i></button>
                 <div class="card-header-row">
                     <div class="card-title-group">
                         <div class="card-icon"><i class="fa-solid ${icon}"></i></div>
                         <div>
-                            <div class="card-title">${esc(t.train || t.type)}</div>
-                            <div class="card-subtitle" style="font-weight: 700; color: var(--accent-primary);">${esc(t.type || '')}</div>
+                            ${travelCardToggleHtml('toggleTransportExpand', index, `transport-details-${index}`, isExpanded, t.train || t.type || '', t.depStation, t.arrStation)}
+                            <div class="card-subtitle">${t.train && t.type ? esc(t.type) : ''} ${pieceMarkHtml('transports', t.id)}</div>
                         </div>
                     </div>
                     ${dateBadgeHtml(t.date)}
                 </div>
                 <div class="flight-route">
                     <div class="flight-airport">
-                        <div class="airport-code" style="font-size: 1.2rem;">${esc(t.depStation)}</div>
+                        <div class="airport-code is-name">${esc(t.depStation)}</div>
                         <div class="airport-city">${esc(t.depTime || '')}</div>
                     </div>
                     <div class="flight-line-container">
@@ -3141,11 +3829,11 @@ function renderTransports() {
                         <i class="fa-solid ${icon} flight-icon-center"></i>
                     </div>
                     <div class="flight-airport right">
-                        <div class="airport-code" style="font-size: 1.2rem;">${esc(t.arrStation)}</div>
+                        <div class="airport-code is-name">${esc(t.arrStation)}</div>
                         <div class="airport-city">${esc(t.arrTime || '')}</div>
                     </div>
                 </div>
-                <div class="travel-card-details" style="display: ${isExpanded ? 'block' : 'none'}; margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed #ddd;">
+                <div class="travel-card-details" id="transport-details-${index}" style="display: ${isExpanded ? 'block' : 'none'}; margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed var(--ep-line-strong);">
                     ${isExpanded ? buildTransportDetailHtml(t, index) : ''}
                 </div>
                 <div style="text-align: center; margin-top: 8px; color: #ccc;">
@@ -3154,11 +3842,13 @@ function renderTransports() {
             </div>
         `;
     });
+    list.innerHTML = html;
 }
 
 function openAddTransportModal() {
     document.getElementById('transport-modal-title').innerText = "Ajouter un trajet";
     document.getElementById('transport-edit-id').value = "";
+    setEditModalDeleteVisible('transports', false);
     document.getElementById('transport-type').value = "Train";
     document.getElementById('transport-nom').value = "";
     document.getElementById('transport-date').value = "";
@@ -3178,6 +3868,7 @@ function openEditTransportModal(index) {
     if (!t) return;
     document.getElementById('transport-modal-title').innerText = "Modifier le trajet";
     document.getElementById('transport-edit-id').value = index;
+    setEditModalDeleteVisible('transports', true, t);
     document.getElementById('transport-type').value = t.type || "Train";
     document.getElementById('transport-nom').value = t.train || "";
     document.getElementById('transport-date').value = t.date || "";
@@ -3207,31 +3898,45 @@ function saveTransport() {
     const seat = document.getElementById('transport-siege').value.trim();
     const notes = document.getElementById('transport-notes').value.trim();
 
-    if (!date || !depStation || !arrStation) return;
+    if (!date || !depStation || !arrStation) {
+        reportFieldErrors([
+            [document.getElementById('transport-date'), date ? '' : 'Indique la date du trajet.'],
+            [document.getElementById('transport-dep-gare'), depStation ? '' : 'Indique le lieu de départ.'],
+            [document.getElementById('transport-arr-gare'), arrStation ? '' : 'Indique le lieu d’arrivée.']
+        ]);
+        return;
+    }
 
     if (!appData.transports) appData.transports = [];
 
+    const id = (editIndex !== "" && appData.transports[parseInt(editIndex)]?.id) || newItemId();
     if (editIndex !== "") {
         const i = parseInt(editIndex);
-        appData.transports[i] = { ...appData.transports[i], type, train, date, depStation, depTime, depPlatform, arrStation, arrTime, arrPlatform, seat, notes };
+        appData.transports[i] = { ...appData.transports[i], id, type, train, date, depStation, depTime, depPlatform, arrStation, arrTime, arrPlatform, seat, notes };
     } else {
-        appData.transports.push({ id: Date.now(), type, train, date, depStation, depTime, depPlatform, arrStation, arrTime, arrPlatform, seat, notes });
+        appData.transports.push({ id, type, train, date, depStation, depTime, depPlatform, arrStation, arrTime, arrPlatform, seat, notes });
     }
 
     saveToLocalStorage();
     renderTransports();
+    void savePieceDraft('transports', id);
     closeModal('modal-transport');
 }
 
 function deleteTransport(index) {
     if (!requireEditor()) return;
-    if (!appData.transports?.[index]) return;
-    deleteWithUndo('Trajet supprimé', ['transports'], () => appData.transports.splice(index, 1), () => renderTransports());
+    const transport = appData.transports?.[index];
+    if (!transport) return;
+    const syncOpenCards = openCardsAfterDelete(expandedTransports, index, appData.transports.length);
+    deleteWithUndo(`Supprimé : trajet ${[transport.depStation, transport.arrStation].filter(Boolean).join(' → ')}`.trim(), ['transports'], () => appData.transports.splice(index, 1), () => {
+        syncOpenCards(appData.transports.length);
+        renderTransports();
+    });
 }
 
 // --- PROGRAMME ---
 function openAddProgrammeModal() {
-    document.getElementById('prog-modal-title').innerText = "Ajouter une destination";
+    document.getElementById('prog-modal-title').innerText = "Ajouter une étape";
     document.getElementById('prog-edit-id').value = "";
     document.getElementById('prog-ville').value = "";
     document.getElementById('prog-hotel').value = "";
@@ -3245,7 +3950,7 @@ function openAddProgrammeModal() {
 function openEditProgrammeModal(id) {
     const item = appData.programme.find(p => p.id === id);
     if (item) {
-        document.getElementById('prog-modal-title').innerText = "Modifier la destination";
+        document.getElementById('prog-modal-title').innerText = "Modifier l’étape";
         document.getElementById('prog-edit-id').value = item.id;
         document.getElementById('prog-ville').value = item.ville;
         document.getElementById('prog-hotel').value = item.hotel;
@@ -3338,6 +4043,8 @@ function selectItineraryDestination(progId) {
 }
 
 function selectItineraryDay(progId, date) {
+    // Jour déjà affiché : rien à redessiner, la carte n'est pas rechargée (T73).
+    if (selectedItineraryProgrammeId === progId && selectedItineraryDayByProgramme[progId] === date && !editingDay) return;
     selectedItineraryProgrammeId = progId;
     selectedItineraryDayByProgramme[progId] = date;
     renderDestinationDayBar(progId);
@@ -3351,6 +4058,7 @@ function focusItineraryMap(progId, activityId) {
 
     selectedItineraryMapActivityByProgramme[progId] = activity.id;
     map.src = buildMapEmbedUrl(buildItineraryMapQuery(programme, [activity]));
+    map.title = `Carte : ${activity.texte || programme.ville || 'lieu sélectionné'}`;
     const label = document.getElementById(`itinerary-day-map-label-${safeId(progId)}`);
     if (label) label.textContent = activity.texte || programme.ville || 'Lieu sélectionné';
     document.querySelectorAll('[data-itinerary-map-activity]').forEach(button => {
@@ -3365,7 +4073,7 @@ function changeItineraryRouteMode(progId, mode) {
     const date = selectedItineraryDayByProgramme[progId];
     if (!programme || !date) return;
     const activities = (programme.activites || []).filter(activity => activity.date === date)
-        .sort((a, b) => String(a.heure || '').localeCompare(String(b.heure || '')));
+        .sort((a, b) => timeSortKey(a.heure).localeCompare(timeSortKey(b.heure)));
     const supportedModes = ['walking', 'driving', 'bicycling', 'transit'];
     const modeKey = `${progId}|${date}`;
     selectedItineraryRouteModeByDay[modeKey] = supportedModes.includes(mode) ? mode : 'walking';
@@ -3404,14 +4112,14 @@ function renderItineraryEditor() {
     const programmes = appData.programme || [];
     const selectedProgramme = programmes.find(item => item.id === selectedItineraryProgrammeId) || programmes[0];
     if (!selectedProgramme) {
-        content.innerHTML = `<div class="itinerary-editor-empty"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><strong>Aucune destination pour le moment</strong><p>Ajoute une étape pour commencer à préparer tes journées.</p><button class="cloud-action-button is-primary" ${actionAttrs('openAddProgrammeFromEditor')}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter une destination</button></div>`;
+        content.innerHTML = `<div class="itinerary-editor-empty"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><strong>Aucune étape pour le moment</strong><p>Ajoute une étape pour commencer à préparer tes journées.</p><button class="cloud-action-button is-primary" ${actionAttrs('openAddProgrammeFromEditor')}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter une étape</button></div>`;
         return;
     }
     selectedItineraryProgrammeId = selectedProgramme.id;
     if (!(selectedProgramme.id in selectedItineraryDayByProgramme)) selectedItineraryDayByProgramme[selectedProgramme.id] = bestItineraryDay(selectedProgramme);
     const selectedDate = selectedItineraryDayByProgramme[selectedProgramme.id] || '';
     const days = sortedItineraryDays(selectedProgramme);
-    const activities = (selectedProgramme.activites || []).filter(item => item.date === selectedDate).slice().sort((a, b) => String(a.heure || '').localeCompare(String(b.heure || '')));
+    const activities = (selectedProgramme.activites || []).filter(item => item.date === selectedDate).slice().sort((a, b) => timeSortKey(a.heure).localeCompare(timeSortKey(b.heure)));
     const destinationsHtml = programmes.map((item, index) => `
         <article class="itinerary-editor-destination${item.id === selectedProgramme.id ? ' is-current' : ''}">
             <button type="button" class="itinerary-editor-destination-select" ${actionAttrs('selectManagedDestination', [item.id])} aria-pressed="${item.id === selectedProgramme.id}">
@@ -3423,9 +4131,14 @@ function renderItineraryEditor() {
             </div>
         </article>
     `).join('');
+    // Journée hors des dates du séjour ou de l'étape (T6) : signalée sous le nombre d'activités.
+    const outsideTag = date => {
+        const outside = itineraryDayOutside(selectedProgramme, date);
+        return outside ? `<span class="itinerary-outside-tag">${esc(ITINERARY_OUTSIDE_LABELS[outside])}</span>` : '';
+    };
     const daysHtml = days.length ? days.map(date => `
         <div class="itinerary-editor-day${date === selectedDate ? ' is-current' : ''}">
-            <button type="button" class="itinerary-editor-day-select" ${actionAttrs('selectManagedDay', [selectedProgramme.id, date])} aria-pressed="${date === selectedDate}"><i class="fa-regular fa-calendar" aria-hidden="true"></i><span>${esc(date)}</span><small>${pluralActivities((selectedProgramme.activites || []).filter(item => item.date === date).length)}</small></button>
+            <button type="button" class="itinerary-editor-day-select" ${actionAttrs('selectManagedDay', [selectedProgramme.id, date])} aria-pressed="${date === selectedDate}"><i class="fa-regular fa-calendar" aria-hidden="true"></i><span>${esc(date)}</span><small>${pluralActivities((selectedProgramme.activites || []).filter(item => item.date === date).length)}${outsideTag(date)}</small></button>
             <button type="button" ${actionAttrs('editManagedDay', [selectedProgramme.id, date])} aria-label="Modifier la journée du ${esc(date)}" title="Modifier cette date"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button>
             <button type="button" ${actionAttrs('deleteManagedDay', [selectedProgramme.id, date])} aria-label="Supprimer la journée du ${esc(date)}" title="Supprimer cette journée"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
         </div>
@@ -3437,7 +4150,7 @@ function renderItineraryEditor() {
     content.innerHTML = `
         <section class="itinerary-editor-section"><div class="itinerary-editor-section-heading"><h4>Étapes du voyage</h4><button type="button" class="itinerary-editor-add" ${actionAttrs('openAddProgrammeFromEditor')}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter une étape</button></div><div class="itinerary-editor-destination-list">${destinationsHtml}</div></section>
         <section class="itinerary-editor-section"><div class="itinerary-editor-section-heading"><h4>Journées à ${esc(selectedProgramme.ville)}</h4></div><div class="itinerary-editor-day-list">${daysHtml}</div><div class="itinerary-editor-add-row">${datePickerPairHtml(`managed-new-day-${selectedProgramme.id}`, '', 'Ajouter une date')}<button type="button" ${actionAttrs('addManagedDay', [selectedProgramme.id])}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter</button></div></section>
-        <section class="itinerary-editor-section"><div class="itinerary-editor-section-heading"><h4>${selectedDate ? `Activités du ${esc(selectedDate)}` : 'Activités'}</h4></div><div class="itinerary-editor-activity-list">${activitiesHtml}</div>${selectedDate ? `<div class="itinerary-editor-add-activity">${timePickerPairHtml(`managed-activity-time-${activitySuffix}`, '', 'Heure')}<input type="text" id="managed-activity-name-${activitySuffix}" placeholder="Nom de l’activité" aria-label="Nom de l’activité"><input type="text" id="managed-activity-link-${activitySuffix}" placeholder="Lien Maps (facultatif)" aria-label="Lien Maps facultatif"><button type="button" ${actionAttrs('addManagedActivity', [selectedProgramme.id, selectedDate])}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter l’activité</button></div>` : ''}</section>
+        <section class="itinerary-editor-section"><div class="itinerary-editor-section-heading"><h4>${selectedDate ? `Activités du ${esc(selectedDate)}` : 'Activités'}</h4></div><div class="itinerary-editor-activity-list">${activitiesHtml}</div>${selectedDate ? `<div class="field-required-note">Heure et nom obligatoires</div><div class="itinerary-editor-add-activity">${timePickerPairHtml(`managed-activity-time-${activitySuffix}`, '', 'Heure', true)}<input type="text" id="managed-activity-name-${activitySuffix}" placeholder="Nom de l’activité" aria-label="Nom de l’activité" aria-required="true"><input type="text" id="managed-activity-link-${activitySuffix}" placeholder="Lien Maps (facultatif)" aria-label="Lien Maps facultatif"><button type="button" ${actionAttrs('addManagedActivity', [selectedProgramme.id, selectedDate])}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter l’activité</button></div>` : ''}</section>
     `;
     syncPickerControls(content);
 }
@@ -3465,7 +4178,7 @@ function editManagedDestination(progId) {
 function deleteManagedDestination(progId) {
     const destination = (appData.programme || []).find(item => item.id === progId);
     if (!destination) return;
-    deleteWithUndo(`Étape « ${destination.ville} » supprimée`, ['programme'], () => {
+    deleteWithUndo(deletedLabel(destination, 'Supprimé : étape'), ['programme'], () => {
         appData.programme = appData.programme.filter(item => item.id !== progId);
         if (selectedItineraryProgrammeId === progId) selectedItineraryProgrammeId = appData.programme[0]?.id || null;
         delete selectedItineraryDayByProgramme[progId];
@@ -3479,6 +4192,7 @@ function deleteManagedDestination(progId) {
 function addManagedDay(progId) {
     if (!requireEditor()) return;
     const input = document.getElementById(`managed-new-day-${progId}`);
+    if (reportFieldErrors([[input, itineraryFieldError(input, 'date', 'Indique une date, par exemple 24/01.')]])) return;
     const date = dateToStoredValue(input?.value || '');
     const destination = (appData.programme || []).find(item => item.id === progId);
     if (!destination || !date) return;
@@ -3492,6 +4206,9 @@ function addManagedDay(progId) {
 }
 
 function editManagedDay(progId, date) {
+    // La fenêtre se ferme sans rendre le focus à son bouton d'ouverture : il va dans le champ de date (startEditDay).
+    const editor = document.getElementById('modal-itinerary-editor');
+    if (editor) editor.returnFocusElement = null;
     closeModal('modal-itinerary-editor');
     selectedItineraryProgrammeId = progId;
     selectedItineraryDayByProgramme[progId] = date;
@@ -3507,13 +4224,16 @@ function deleteManagedDay(progId, date) {
 function addManagedActivity(progId, date) {
     if (!requireEditor()) return;
     const suffix = `${progId}_${safeId(date)}`;
-    const heure = document.getElementById(`managed-activity-time-${suffix}`)?.value.trim();
-    const texte = document.getElementById(`managed-activity-name-${suffix}`)?.value.trim();
+    const timeInput = document.getElementById(`managed-activity-time-${suffix}`);
+    const nameInput = document.getElementById(`managed-activity-name-${suffix}`);
+    if (reportActivityErrors(timeInput, nameInput)) return;
+    const heure = timeInput?.value.trim();
+    const texte = nameInput?.value.trim();
     const lien = document.getElementById(`managed-activity-link-${suffix}`)?.value.trim() || '';
     const destination = (appData.programme || []).find(item => item.id === progId);
     if (!destination || !heure || !texte) return;
     if (!destination.activites) destination.activites = [];
-    destination.activites.push({ id: Date.now() + Math.floor(Math.random() * 1000), date, heure, texte, lien });
+    destination.activites.push({ id: newItemId(), date, heure, texte, lien });
     selectedItineraryProgrammeId = progId;
     selectedItineraryDayByProgramme[progId] = date;
     saveToLocalStorage();
@@ -3524,12 +4244,14 @@ function addManagedActivity(progId, date) {
 function editManagedActivity(progId, activityId) {
     const activity = (appData.programme || []).find(item => item.id === progId)?.activites?.find(item => item.id === activityId);
     if (!activity) return;
+    // Comme editManagedDay : le focus va dans le formulaire ouvert sur la page, pas sur le bouton d'ouverture.
+    const editor = document.getElementById('modal-itinerary-editor');
+    if (editor) editor.returnFocusElement = null;
     closeModal('modal-itinerary-editor');
     selectedItineraryProgrammeId = progId;
     selectedItineraryDayByProgramme[progId] = activity.date;
     renderProgramme();
-    editingActivite = activityId;
-    renderDestinationDayBar(progId);
+    startEditActivite(progId, activityId);
     document.getElementById('itinerary-selected-stage')?.scrollIntoView({ behavior: shouldReduceMotion() ? 'auto' : 'smooth', block: 'center' });
 }
 
@@ -3539,7 +4261,7 @@ function deleteManagedActivity(progId, date, activityId) {
     if (!destination || !activity) return;
     selectedItineraryProgrammeId = progId;
     selectedItineraryDayByProgramme[progId] = date;
-    deleteWithUndo(deletedLabel(activity, 'Activité supprimée'), ['programme'], () => {
+    deleteWithUndo(deletedLabel(activity, 'Supprimé : activité'), ['programme'], () => {
         const target = (appData.programme || []).find(item => item.id === progId);
         if (target) target.activites = (target.activites || []).filter(item => item.id !== activityId);
     }, refreshItineraryViews);
@@ -3553,6 +4275,7 @@ function addDayToDestination(progId) {
     if (!requireEditor()) return;
     const input = document.getElementById('new-day-date-' + progId);
     if (!input) return;
+    if (reportFieldErrors([[input, itineraryFieldError(input, 'date', 'Indique une date, par exemple 24/01.')]])) return;
     const date = dateToStoredValue(input.value);
     if (!date) return;
     const prog = appData.programme.find(p => p.id === progId);
@@ -3571,27 +4294,42 @@ function addDayToDestination(progId) {
 function deleteDay(progId, date) {
     if (!requireEditor()) return;
     if (!appData.programme.some(p => p.id === progId)) return;
-    deleteWithUndo(`Journée du ${date} supprimée`, ['programme'], () => {
+    deleteWithUndo(`Supprimé : journée du ${date}`, ['programme'], () => {
         const prog = appData.programme.find(p => p.id === progId);
         prog.jours = (prog.jours || []).filter(d => d !== date);
         prog.activites = (prog.activites || []).filter(a => a.date !== date);
         selectedItineraryDayByProgramme[progId] = prog.jours.includes(selectedItineraryDayByProgramme[progId])
             ? selectedItineraryDayByProgramme[progId]
             : bestItineraryDay(prog);
-    }, refreshItineraryViews);
+    }, () => {
+        refreshItineraryViews();
+        focusSelectedItineraryDay(progId);
+    });
 }
 
 let editingDay = null; // "progId|date" de la journée en cours de modification, ou null
+
+// La barre des journées vient d'être redessinée : le bouton qui avait le focus a disparu. Le focus va sur la
+// pastille de la journée choisie au lieu de retomber sur la page (T18). Pas quand « Gérer l'itinéraire » est
+// ouverte : le focus doit rester dans la fenêtre, pas sur la page derrière.
+function focusSelectedItineraryDay(progId) {
+    if (document.getElementById('modal-itinerary-editor')?.classList.contains('active')) return;
+    const date = selectedItineraryDayByProgramme[progId];
+    if (date) document.getElementById(`itinerary-day-${progId}-${safeId(date)}`)?.focus({ preventScroll: true });
+}
 
 function startEditDay(progId, date) {
     if (!requireEditor()) return;
     editingDay = progId + '|' + date;
     renderDestinationDayBar(progId);
+    // Le champ de date remplace le bouton « Changer la date » ou « Modifier la journée » : on y va directement.
+    document.getElementById(`edit-day-date-${progId}_${safeId(date)}`)?.focus();
 }
 
 function cancelEditDay(progId) {
     editingDay = null;
     renderDestinationDayBar(progId);
+    focusSelectedItineraryDay(progId);
 }
 
 function saveEditDay(progId, oldDate) {
@@ -3599,6 +4337,7 @@ function saveEditDay(progId, oldDate) {
     const idSuffix = progId + '_' + safeId(oldDate);
     const input = document.getElementById('edit-day-date-' + idSuffix);
     if (!input) return;
+    if (reportFieldErrors([[input, itineraryFieldError(input, 'date', 'Indique une date, par exemple 24/01.', oldDate)]])) return;
     const newDate = dateToStoredValue(input.value);
     if (!newDate) return;
     const prog = appData.programme.find(p => p.id === progId);
@@ -3606,7 +4345,7 @@ function saveEditDay(progId, oldDate) {
 
     if (newDate !== oldDate) {
         if ((prog.jours || []).includes(newDate)) {
-            alert("Cette date existe déjà pour cette destination.");
+            showMessage({ title: 'Date déjà utilisée', message: 'Cette date existe déjà pour cette étape. Choisis-en une autre.' });
             return;
         }
         prog.jours = (prog.jours || []).map(d => d === oldDate ? newDate : d);
@@ -3616,19 +4355,23 @@ function saveEditDay(progId, oldDate) {
     saveToLocalStorage();
     editingDay = null;
     renderDestinationDayBar(progId);
+    focusSelectedItineraryDay(progId);
 }
 
 function addInlineDayActivite(progId, date) {
     if (!requireEditor()) return;
     const idSuffix = progId + '_' + safeId(date);
-    const heure = document.getElementById('inline-act-heure-' + idSuffix).value.trim();
-    const texte = document.getElementById('inline-act-texte-' + idSuffix).value.trim();
+    const timeInput = document.getElementById('inline-act-heure-' + idSuffix);
+    const nameInput = document.getElementById('inline-act-texte-' + idSuffix);
+    if (reportActivityErrors(timeInput, nameInput)) return;
+    const heure = timeInput.value.trim();
+    const texte = nameInput.value.trim();
     const lien = document.getElementById('inline-act-lien-' + idSuffix).value.trim();
     if (!heure || !texte) return;
     const prog = appData.programme.find(p => p.id === progId);
     if (!prog) return;
     if (!prog.activites) prog.activites = [];
-    prog.activites.push({ id: Date.now() + Math.floor(Math.random() * 1000), date: date, heure: heure, texte: texte, lien: lien });
+    prog.activites.push({ id: newItemId(), date: date, heure: heure, texte: texte, lien: lien });
     saveToLocalStorage();
     renderProgramme();
     renderDashboardSummary();
@@ -3639,7 +4382,7 @@ function deleteDayActivite(progId, date, activiteId) {
     const prog = appData.programme.find(p => p.id === progId);
     const activity = prog?.activites?.find(a => a.id === activiteId);
     if (!activity) return;
-    deleteWithUndo(deletedLabel(activity, 'Activité supprimée'), ['programme'], () => {
+    deleteWithUndo(deletedLabel(activity, 'Supprimé : activité'), ['programme'], () => {
         const target = appData.programme.find(p => p.id === progId);
         target.activites = (target.activites || []).filter(a => a.id !== activiteId);
     }, refreshItineraryViews);
@@ -3650,36 +4393,48 @@ let editingActivite = null; // id de l'activité en cours de modification, ou nu
 function startEditActivite(progId, activiteId) {
     editingActivite = activiteId;
     renderDestinationDayBar(progId);
+    document.getElementById(`edit-act-heure-${activiteId}`)?.focus();
 }
 
 function cancelEditActivite(progId) {
+    const activiteId = editingActivite;
     editingActivite = null;
     renderDestinationDayBar(progId);
+    focusItineraryActivity(activiteId);
 }
 
 function saveEditActivite(progId, activiteId) {
     if (!requireEditor()) return;
-    const heure = document.getElementById('edit-act-heure-' + activiteId).value.trim();
-    const texte = document.getElementById('edit-act-texte-' + activiteId).value.trim();
+    const prog = appData.programme.find(p => p.id === progId);
+    const act = (prog?.activites || []).find(a => a.id === activiteId);
+    const timeInput = document.getElementById('edit-act-heure-' + activiteId);
+    const nameInput = document.getElementById('edit-act-texte-' + activiteId);
+    if (reportActivityErrors(timeInput, nameInput, act?.heure)) return;
+    const heure = timeInput.value.trim();
+    const texte = nameInput.value.trim();
     const lien = document.getElementById('edit-act-lien-' + activiteId).value.trim();
     if (!heure || !texte) return;
-    const prog = appData.programme.find(p => p.id === progId);
-    if (!prog) return;
-    const act = (prog.activites || []).find(a => a.id === activiteId);
-    if (!act) return;
+    if (!prog || !act) return;
     act.heure = heure;
     act.texte = texte;
     act.lien = lien;
     saveToLocalStorage();
     editingActivite = null;
     renderDestinationDayBar(progId);
+    focusItineraryActivity(activiteId);
+}
+
+// Après « Enregistrer » ou « Annuler », le focus va sur l'activité (T18).
+function focusItineraryActivity(activiteId) {
+    [...document.querySelectorAll('[data-itinerary-map-activity]')]
+        .find(button => button.dataset.itineraryMapActivity === String(activiteId))?.focus({ preventScroll: true });
 }
 
 // « 25 déc. » → « Jeudi 25 décembre » (titre de la journée affichée).
 function itineraryFullDate(value) {
     const parsed = resolveTripDate(value);
     if (!parsed) return String(value || '');
-    const label = parsed.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    const label = parsed.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/ 1 /, ' 1er ');
     return label.charAt(0).toLocaleUpperCase('fr-FR') + label.slice(1);
 }
 
@@ -3690,7 +4445,8 @@ function renderDestinationDayBar(progId) {
     const prog = appData.programme.find(p => p.id === progId);
     if (!prog) return;
 
-    if (!(prog.jours || []).length && prog.dateStart && prog.dateEnd) {
+    // Seulement pour une ancienne étape qui n'a jamais eu de liste : une journée supprimée ne doit pas revenir (T69).
+    if (!Array.isArray(prog.jours) && prog.dateStart && prog.dateEnd) {
         const generatedDays = itineraryDatesBetween(prog.dateStart, prog.dateEnd);
         if (generatedDays.length) {
             prog.jours = generatedDays;
@@ -3712,19 +4468,23 @@ function renderDestinationDayBar(progId) {
         const month = parsed ? parsed.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '') : date;
         const activityCount = (prog.activites || []).filter(activity => activity.date === date).length;
         const chosen = date === selectedDate;
+        // Journée hors des dates du séjour ou de l'étape (T6) : icône visible ; le texte rejoint le nombre d'activités,
+        // déjà lu par les lecteurs d'écran et caché à l'écran sur la page Itinéraire.
+        const outside = itineraryDayOutside(prog, date);
         return `
-            <button type="button" id="itinerary-day-${progId}-${safeId(date)}" class="itinerary-date-card${chosen ? ' is-selected' : ''}" ${actionAttrs('selectItineraryDay', [progId, date])} aria-pressed="${chosen}">
+            <button type="button" id="itinerary-day-${progId}-${safeId(date)}" class="itinerary-date-card${chosen ? ' is-selected' : ''}${outside ? ' is-outside' : ''}" ${actionAttrs('selectItineraryDay', [progId, date])} aria-pressed="${chosen}">
                 <span class="itinerary-date-weekday">${esc(weekday)}</span>
                 <span class="itinerary-date-main"><strong>${esc(dayNumber)}</strong><span>${esc(month)}</span></span>
-                <span class="itinerary-date-activity-count">${activityCount} activité${activityCount === 1 ? '' : 's'}</span>
+                <span class="itinerary-date-activity-count">${activityCount} activité${activityCount === 1 ? '' : 's'}${outside ? `, ${esc(ITINERARY_OUTSIDE_LABELS[outside])}` : ''}</span>
+                ${outside ? '<i class="fa-solid fa-triangle-exclamation itinerary-date-outside-icon" aria-hidden="true"></i>' : ''}
             </button>
         `;
-    }).join('') : `<div class="itinerary-no-dates"><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i><span>Ajoute les dates de cette étape pour créer ton planning.</span></div>`;
+    }).join('') : '';
 
     let activitiesHtml = '';
     let selectedDayActivities = [];
     if (selectedDate) {
-        selectedDayActivities = (prog.activites || []).filter(activity => activity.date === selectedDate).sort((a, b) => String(a.heure || '').localeCompare(String(b.heure || '')));
+        selectedDayActivities = (prog.activites || []).filter(activity => activity.date === selectedDate).sort((a, b) => timeSortKey(a.heure).localeCompare(timeSortKey(b.heure)));
         const rememberedMapActivity = selectedItineraryMapActivityByProgramme[progId];
         const initialMapActivity = selectedDayActivities.find(activity => String(activity.id) === String(rememberedMapActivity))
             || selectedDayActivities.find(activity => extractLatLng(activity.lien))
@@ -3734,9 +4494,10 @@ function renderDestinationDayBar(progId) {
             if (editingActivite === activity.id) {
                 activitiesHtml += `
                     <div class="itinerary-activity-edit">
-                        ${timePickerPairHtml(`edit-act-heure-${activity.id}`, activity.heure, 'Heure')}
-                        <input type="text" id="edit-act-texte-${activity.id}" value="${esc(activity.texte)}" placeholder="Activité">
-                        <input type="text" id="edit-act-lien-${activity.id}" value="${esc(activity.lien || '')}" placeholder="Lien Maps ou coordonnées">
+                        <div class="field-required-note">Heure et nom obligatoires</div>
+                        ${timePickerPairHtml(`edit-act-heure-${activity.id}`, activity.heure, 'Heure', true)}
+                        <input type="text" id="edit-act-texte-${activity.id}" value="${esc(activity.texte)}" placeholder="Nom de l’activité" aria-label="Nom de l’activité" aria-required="true">
+                        <input type="text" id="edit-act-lien-${activity.id}" value="${esc(activity.lien || '')}" placeholder="Lien Maps ou coordonnées" aria-label="Lien Maps ou coordonnées, facultatif">
                         <div class="itinerary-edit-actions">
                             <button ${actionAttrs('saveEditActivite', [progId, activity.id])}>Enregistrer</button>
                             <button ${actionAttrs('cancelEditActivite', [progId])}>Annuler</button>
@@ -3762,9 +4523,24 @@ function renderDestinationDayBar(progId) {
         });
         if (!activitiesHtml) activitiesHtml = `<p class="itinerary-empty-activity">Aucune activité prévue. Ajoute une idée à ton planning.</p>`;
     } else {
-        activitiesHtml = `<div class="itinerary-plan-empty"><span class="itinerary-empty-icon"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span><strong>Ton planning prend forme ici</strong><p>Choisis une date ou ajoute une journée à cette étape.</p></div>`;
+        activitiesHtml = `<div class="itinerary-plan-empty"><span class="itinerary-empty-icon"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span><strong>Aucune journée pour cette étape</strong><p>Ajoute une journée pour y noter tes activités.</p><button type="button" class="ep-btn-tonal" ${actionAttrs('openItineraryEditor')}>Ajouter une journée</button></div>`;
     }
 
+    // Journée choisie hors des dates (T6) : on le dit sous son titre, avec de quoi la déplacer ou la supprimer.
+    // Une <div> et pas un <p> : en mode sombre, l'ancien CSS force la couleur des <p> de la page.
+    const selectedOutside = selectedDate ? itineraryDayOutside(prog, selectedDate) : '';
+    const outsideRange = selectedOutside === 'trip'
+        ? shortItineraryRange(dateToStoredValue(appData.tripStart), dateToStoredValue(appData.tripEnd))
+        : shortItineraryRange(prog.dateStart, prog.dateEnd);
+    const outsideNote = selectedOutside ? `
+        <div class="itinerary-outside-note">
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            <span class="itinerary-outside-text">Cette journée est ${esc(ITINERARY_OUTSIDE_LABELS[selectedOutside])} (${esc(outsideRange)}).</span>
+            <span class="itinerary-outside-actions">
+                <button type="button" ${actionAttrs('startEditDay', [progId, selectedDate])} aria-label="${esc(`Changer la date du ${selectedDate}`)}">Changer la date</button>
+                <button type="button" ${actionAttrs('deleteDay', [progId, selectedDate])} aria-label="${esc(`Supprimer la journée du ${selectedDate}`)}">Supprimer</button>
+            </span>
+        </div>` : '';
     const routeModeKey = `${progId}|${selectedDate}`;
     const selectedRouteMode = selectedItineraryRouteModeByDay[routeModeKey] || 'walking';
     const dayTools = selectedDate ? (editingDay === `${progId}|${selectedDate}` ? `
@@ -3778,17 +4554,19 @@ function renderDestinationDayBar(progId) {
             <div><h3>${esc(itineraryFullDate(selectedDate))}</h3><p class="itinerary-plan-stay"><i class="fa-solid fa-bed" aria-hidden="true"></i>${esc(prog.hotel || 'Hébergement à choisir')}</p></div>
             ${buildDayDirectionsUrl(selectedDayActivities, prog.ville, selectedRouteMode) ? `<div class="itinerary-route-controls"><label class="itinerary-route-mode-label" for="itinerary-route-mode-${safeId(progId)}"><span>Mode</span><select id="itinerary-route-mode-${safeId(progId)}" class="itinerary-route-mode" ${actionAttrs('changeItineraryRouteMode', [progId], { event: 'change', value: true })}><option value="walking" ${selectedRouteMode === 'walking' ? 'selected' : ''}>À pied</option><option value="driving" ${selectedRouteMode === 'driving' ? 'selected' : ''}>Voiture</option><option value="bicycling" ${selectedRouteMode === 'bicycling' ? 'selected' : ''}>Vélo</option><option value="transit" ${selectedRouteMode === 'transit' ? 'selected' : ''}>Transports</option></select></label><a id="itinerary-day-route-link-${safeId(progId)}" class="itinerary-day-map-link" href="${esc(buildDayDirectionsUrl(selectedDayActivities, prog.ville, selectedRouteMode))}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-route" aria-hidden="true"></i><span>Voir ${selectedDayActivities.length} lieu${selectedDayActivities.length > 1 ? 'x' : ''} sur la carte</span></a></div>` : ''}
         </div>
+        ${outsideNote}
     `) : '';
 
-    const itineraryMapQuery = buildItineraryMapQuery(prog, selectedDayActivities);
     const focusActivity = selectedDayActivities.find(activity => String(activity.id) === String(selectedItineraryMapActivityByProgramme[progId]))
         || selectedDayActivities.find(activity => extractLatLng(activity.lien))
         || selectedDayActivities[0];
     const itineraryMapLabel = focusActivity?.texte || prog.ville || 'cette étape';
+    // La carte montre l'activité annoncée dans son titre, pas la première du jour.
+    const itineraryMapQuery = buildItineraryMapQuery(prog, focusActivity ? [focusActivity] : []);
     container.innerHTML = `
         <section class="itinerary-day-picker-section" id="itinerary-day-choice">
-            <div class="itinerary-section-title"><div><h3>Choisis ta journée</h3></div><span class="itinerary-day-total">${jours.length} jour${jours.length === 1 ? '' : 's'}${progMapsUrl ? ` · <a class="itinerary-stage-map-link" href="${progMapsUrl}" target="_blank" rel="noopener" aria-label="${esc(`Ouvrir l’étape ${prog.ville || ''} dans Google Maps`)}">Carte de l’étape</a>` : ''}</span></div>
-            <div class="itinerary-date-rail" aria-label="Dates de cette étape">${daysHtml}</div>
+            <div class="itinerary-section-title"><div><h3>Choisis ta journée</h3></div><span class="itinerary-day-total">${jours.length} jour${jours.length > 1 ? 's' : ''}${progMapsUrl ? ` · <a class="itinerary-stage-map-link" href="${progMapsUrl}" target="_blank" rel="noopener" aria-label="${esc(`Carte de l’étape ${prog.ville || ''} · Google Maps`)}">Carte de l’étape</a>` : ''}</span></div>
+            <div class="itinerary-date-rail" role="group" aria-label="Dates de cette étape">${daysHtml}</div>
         </section>
         <section class="itinerary-day-plan">
             ${dayTools}
@@ -3799,18 +4577,6 @@ function renderDestinationDayBar(progId) {
         </section>
     `;
     syncPickerControls(container);
-    requestAnimationFrame(() => {
-        const rail = container.querySelector('.itinerary-date-rail');
-        const selected = rail?.querySelector('.itinerary-date-card.is-selected');
-        if (!rail || !selected) return;
-        const railRect = rail.getBoundingClientRect();
-        const selectedRect = selected.getBoundingClientRect();
-        const nextLeft = rail.scrollLeft + selectedRect.left + selectedRect.width / 2 - railRect.left - rail.clientWidth / 2;
-        rail.scrollTo({
-            left: nextLeft,
-            behavior: shouldReduceMotion() ? 'auto' : 'smooth'
-        });
-    });
 }
 
 // « 23 déc. » + « 25 déc. » → « 23 – 25 déc. » ; mois différents : « 30 déc. – 2 janv. ».
@@ -3829,7 +4595,7 @@ function renderProgramme() {
     focusInitialItineraryDay();
     const programmes = appData.programme || [];
     if (!programmes.length) {
-        list.innerHTML = `<div class="empty-state"><span class="empty-state-icon"><i class="fa-solid fa-map-location-dot"></i></span><h3>Le séjour commence ici</h3><p>Ajoute ta première ville, choisis tes dates, puis construis le planning journée par journée.</p><button ${actionAttrs('openAddProgrammeModal')}>Ajouter ma première ville</button></div>`;
+        list.innerHTML = `<div class="empty-state"><span class="empty-state-icon"><i class="fa-solid fa-map-location-dot"></i></span><h3>Le séjour commence ici</h3><p>Ajoute ta première étape, choisis tes dates, puis construis le planning journée par journée.</p><button ${actionAttrs('openAddProgrammeModal')}>Ajouter ma première étape</button></div>`;
         renderDashboardSummary();
         return;
     }
@@ -3862,10 +4628,6 @@ function renderProgramme() {
     `;
     renderDestinationDayBar(selectedProgramme.id);
     renderDashboardSummary();
-    requestAnimationFrame(() => {
-        const behavior = shouldReduceMotion() ? 'auto' : 'smooth';
-        list.querySelector('.itinerary-city-slide.is-active')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior });
-    });
 }
 
 // --- CHECKLIST ---
@@ -3913,16 +4675,15 @@ function updateChecklistProgress() {
     const bar = document.getElementById('checklist-progress-bar');
     const track = document.getElementById('checklist-progress-track');
     const caption = document.getElementById('checklist-progress-caption');
-    const checkedText = currentChecklistScope === 'voyage'
-        ? `${completed} sur ${items.length} préparatifs terminés`
-        : `${completed} sur ${items.length} éléments terminés`;
+    const plural = items.length > 1 ? 's' : '';
+    const checkedText = `${completed} sur ${items.length} préparatif${plural} terminé${plural}`;
 
     if (progress) progress.textContent = checkedText;
     if (percent) percent.textContent = `${percentage} %`;
     if (bar) bar.style.width = `${percentage}%`;
     if (track) track.setAttribute('aria-valuenow', String(percentage));
     if (caption) {
-        caption.textContent = !items.length ? 'Ajoute quelques éléments à ta liste.' : remaining === 0 ? 'Tout est prêt pour le départ ! 🎉' : `Encore ${remaining} préparatif${remaining > 1 ? 's' : ''} à cocher`;
+        caption.textContent = !items.length ? 'Ajoute un premier préparatif.' : remaining === 0 ? 'Tout est prêt pour le départ ! 🎉' : `Encore ${remaining} préparatif${remaining > 1 ? 's' : ''} à cocher`;
     }
 
     const counts = {
@@ -3954,6 +4715,17 @@ function checklistCategoryIcon(category) {
     return 'fa-list-check';
 }
 
+// Anciennes catégories proches d'une nouvelle : une seule carte à l'écran ; la valeur enregistrée ne change pas (T78).
+const CHECKLIST_CATEGORY_GROUPS = {
+    ADMINISTRATIF: 'PAPIERS & RÉSERVATIONS', PAPIERS: 'PAPIERS & RÉSERVATIONS',
+    VÊTEMENTS: 'BAGAGES & VÊTEMENTS', BAGAGES: 'BAGAGES & VÊTEMENTS', SANTÉ: 'SANTÉ & BIEN-ÊTRE', TRANSPORT: 'TRANSPORTS'
+};
+function checklistCategoryGroup(category) {
+    const name = String(category || 'AUTRE').trim();
+    const key = name.toLocaleUpperCase('fr-FR');
+    return CHECKLIST_CATEGORY_GROUPS[key] || (['AUTRE', 'PAPIERS & RÉSERVATIONS', 'BAGAGES & VÊTEMENTS', 'SANTÉ & BIEN-ÊTRE', 'TRANSPORTS', 'ÉLECTRONIQUE', 'PETITS PLAISIRS'].includes(key) ? key : name);
+}
+
 function checklistCategoryLabel(category) {
     const label = String(category || 'Autre').trim().toLocaleLowerCase('fr-FR');
     return label ? label[0].toLocaleUpperCase('fr-FR') + label.slice(1) : 'Autre';
@@ -3971,13 +4743,13 @@ function checklistTaskHtml(item, dayScope = false, programmeId = null) {
 }
 
 function checklistEmptyState(container, message, description = 'Essaie un autre mot-clé ou affiche toute ta liste.', action = 'resetChecklistFilters', actionArgs = []) {
-    container.innerHTML = `<div class="prep-empty-state"><span class="prep-empty-icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span><h2>${esc(message)}</h2><p>${esc(description)}</p><button type="button" data-action="${esc(action)}" data-action-args="${esc(JSON.stringify(actionArgs))}">${action === 'openModal' ? 'Ajouter un préparatif' : 'Tout afficher'}</button></div>`;
+    container.innerHTML = `<div class="prep-empty-state"><span class="prep-empty-icon"><i class="fa-solid ${action === 'openModal' ? 'fa-list-check' : 'fa-magnifying-glass'}" aria-hidden="true"></i></span><h2>${esc(message)}</h2><p>${esc(description)}</p><button type="button" data-action="${esc(action)}" data-action-args="${esc(JSON.stringify(actionArgs))}">${action === 'openModal' ? 'Ajouter un préparatif' : 'Tout afficher'}</button></div>`;
 }
 
 function renderGeneralChecklist(container) {
     const categories = new Map();
     (appData.checklist || []).forEach(item => {
-        const category = item.categorie || 'AUTRE';
+        const category = checklistCategoryGroup(item.categorie);
         if (!categories.has(category)) categories.set(category, []);
         categories.get(category).push(item);
     });
@@ -3989,7 +4761,7 @@ function renderGeneralChecklist(container) {
 
     if (!visibleGroups.length) {
         if (appData.checklist.length) checklistEmptyState(container, 'Aucun résultat dans cette liste');
-        else checklistEmptyState(container, 'Ta liste est encore vide', 'Ajoute les premiers éléments à ne pas oublier avant le départ.', 'openModal', ['modal-checklist']);
+        else checklistEmptyState(container, 'Ta liste est encore vide', 'Ajoute les premiers préparatifs à ne pas oublier avant le départ.', 'openModal', ['modal-checklist']);
         return;
     }
 
@@ -4020,11 +4792,11 @@ function renderDayChecklist(container, progId) {
     const visibleItems = items.filter(checklistItemMatches);
     if (items.length && !visibleItems.length) checklistEmptyState(container, 'Aucun résultat dans cette liste');
     else if (!items.length) container.innerHTML = `<div class="prep-empty-state"><span class="prep-empty-icon"><i class="fa-solid fa-suitcase" aria-hidden="true"></i></span><h2>Rien à préparer ici, pour l’instant</h2><p>Ajoute les petits essentiels à ne pas oublier pour ${esc(prog?.ville || 'cette étape')}.</p></div>`;
-    else container.innerHTML = `<section class="prep-category prep-day-category"><div class="prep-day-heading"><span class="prep-category-icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span><span><strong>${esc(prog?.ville || 'Cette étape')}</strong><small>Les essentiels de cette destination</small></span></div><div class="prep-category-items">${visibleItems.map(item => checklistTaskHtml(item, true, progId)).join('')}</div></section>`;
+    else container.innerHTML = `<section class="prep-category prep-day-category"><div class="prep-day-heading"><span class="prep-category-icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span><span><strong>${esc(prog?.ville || 'Cette étape')}</strong><small>Les essentiels de cette étape</small></span></div><div class="prep-category-items">${visibleItems.map(item => checklistTaskHtml(item, true, progId)).join('')}</div></section>`;
 
     const addRow = document.createElement('div');
     addRow.className = 'prep-day-add-row';
-    addRow.innerHTML = `<input type="text" id="jour-checklist-add-input" placeholder="Ajouter un préparatif…" aria-label="Nouveau préparatif pour ${esc(prog?.ville || 'cette étape')}" data-action="handleChecklistEnter" data-action-event="keydown" data-action-event-object><button type="button" ${actionAttrs('addJourCheckItemGlobal', [progId])} aria-label="Ajouter une tâche"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter</button>`;
+    addRow.innerHTML = `<input type="text" id="jour-checklist-add-input" placeholder="Ajouter un préparatif…" aria-label="Nouveau préparatif pour ${esc(prog?.ville || 'cette étape')}" data-action="handleChecklistEnter" data-action-event="keydown" data-action-event-object><button type="button" ${actionAttrs('addJourCheckItemGlobal', [progId])} aria-label="Ajouter le préparatif" title="Ajouter le préparatif"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>`;
     container.appendChild(addRow);
 }
 
@@ -4035,7 +4807,7 @@ function addChecklistInline(input) {
     const texte = String(input?.value || '').trim();
     const category = input?.dataset.category;
     if (!texte || !category) return;
-    appData.checklist.push({ id: Date.now(), categorie: category, texte, checked: false });
+    appData.checklist.push({ id: newItemId(), categorie: category, texte, checked: false });
     input.value = '';
     saveToLocalStorage();
     renderChecklist();
@@ -4048,10 +4820,10 @@ function addJourCheckItemGlobal(progId) {
     const input = document.getElementById('jour-checklist-add-input');
     if (!input) return;
     const texte = input.value.trim();
-    if (!texte) return;
+    if (reportFieldErrors([[input, texte ? '' : 'Écris un préparatif.']])) return;
     if (!appData.checklistsJour[progId]) appData.checklistsJour[progId] = [];
     appData.checklistsJour[progId].push({
-        id: Date.now(),
+        id: newItemId(),
         texte: texte,
         checked: false
     });
@@ -4193,7 +4965,7 @@ function deleteItemJour(progId, itemId) {
     if (!appData.checklistsJour[progId]) return;
     const item = appData.checklistsJour[progId].find(i => i.id === itemId);
     if (!item) return;
-    deleteWithUndo(deletedLabel(item, 'Préparatif supprimé'), ['checklistsJour'], () => {
+    deleteWithUndo(deletedLabel(item, 'Supprimé : préparatif'), ['checklistsJour'], () => {
         appData.checklistsJour[progId] = appData.checklistsJour[progId].filter(i => i.id !== itemId);
     }, () => {
         if (currentChecklistScope === progId) renderChecklist();
@@ -4214,7 +4986,12 @@ function updateBudgetUI() {
     const minorUnits = currencyMinorUnits(baseCurrency);
     let visibleExpenseCount = 0;
     const totalsByCategory = {};
+    // Dépenses qu'on ne sait pas convertir (taux indisponible) : on les compte pour le dire, au lieu
+    // d'afficher un total ou un remboursement faux comme s'il était sûr (T3).
+    const unconvertedCurrencies = [];
+    const unconvertedSplit = { advances: new Map(), currencies: [] };
 
+    let html = '';
     appData.budget.forEach(exp => {
         const amount = Number(exp.amount ?? exp.eur) || 0;
         const currency = exp.currency || 'EUR';
@@ -4224,6 +5001,9 @@ function updateBudgetUI() {
             total += converted;
             const categoryKey = budgetCategoryTiles[exp.categorie] ? exp.categorie : 'Autre';
             totalsByCategory[categoryKey] = (totalsByCategory[categoryKey] || 0) + converted;
+        } else {
+            unconvertedCurrencies.push(currency);
+            if (exp.paid) addUnconvertedAdvance(exp, amount, currency, unconvertedSplit);
         }
         if (exp.paid && converted !== null) {
             paid += converted;
@@ -4250,17 +5030,19 @@ function updateBudgetUI() {
             ? 'conversion indisponible'
             : currency !== baseCurrency ? `≈ ${formatCurrency(converted, baseCurrency)}` : '';
         const amountLabel = formatCurrency(amount, currency);
-        list.innerHTML += `
+        html += `
             <div class="expense-row${exp.paid ? ' is-paid' : ''}">
-                <button type="button" class="expense-row-main" ${actionAttrs('openEditBudgetModal', [exp.id])} aria-label="${esc(`Modifier ${exp.nom || 'la dépense'} · ${amountLabel}`)}">
+                <button type="button" class="expense-row-main" ${actionAttrs('openEditBudgetModal', [exp.id])}>
                     <span class="expense-row-icon is-${tile}" aria-hidden="true"><i class="fa-solid ${icon}"></i></span>
                     <span class="expense-row-copy"><strong>${esc(exp.nom)}</strong><small>${esc(details)}</small></span>
                     <span class="expense-row-amount"><strong>${esc(amountLabel)}</strong>${convertedNote ? `<small>${esc(convertedNote)}</small>` : ''}</span>
+                    <span class="visually-hidden"> · modifier la dépense</span>
                 </button>
                 <button type="button" class="expense-paid-pill ${exp.paid ? 'paid' : ''}" ${actionAttrs('toggleBudgetPaid', [exp.id])} aria-pressed="${exp.paid ? 'true' : 'false'}" aria-label="${esc(`${exp.nom || 'Dépense'} : ${exp.paid ? 'payée' : 'à payer'}. Changer le statut`)}"><i class="${exp.paid ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'}" aria-hidden="true"></i><span>${exp.paid ? 'Payé' : 'À payer'}</span></button>
             </div>
         `;
     });
+    list.innerHTML = html;
 
     if (appData.budget.length === 0) {
         list.innerHTML = `<div class="empty-state"><span class="empty-state-icon"><i class="fa-solid fa-coins"></i></span><h3>Ton budget, à ton rythme</h3><p>Ajoute une dépense dès qu'un prix se précise. Les montants de plusieurs devises seront réunis dans la devise choisie.</p></div>`;
@@ -4274,8 +5056,13 @@ function updateBudgetUI() {
     if (plannedElement) plannedElement.innerText = formatCurrency(total, baseCurrency);
     document.getElementById('budget-total-paid').innerText = formatCurrency(paid, baseCurrency);
     document.getElementById('budget-total-remaining').innerText = formatCurrency(total - paid, baseCurrency);
+    const rateNote = document.getElementById('budget-rate-note');
+    if (rateNote) {
+        rateNote.hidden = unconvertedCurrencies.length === 0;
+        rateNote.innerHTML = rateNote.hidden ? '' : `<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>Total partiel : ${esc(describeUnconvertedExpenses(unconvertedCurrencies, 'comptée'))}.</span>`;
+    }
     populateCurrencySelectors();
-    renderBudgetSplit(paidByPerson, calculateBudgetSettlements(paidByPerson, sharedByPerson, appData.budgetPeople, baseCurrency));
+    renderBudgetSplit(paidByPerson, calculateBudgetSettlements(paidByPerson, sharedByPerson, appData.budgetPeople, baseCurrency), unconvertedSplit);
     renderBudgetPeopleManageList();
     renderBudgetPeoplePicker();
     renderDashboardSummary();
@@ -4381,7 +5168,7 @@ function renderBudgetPeopleManageList() {
     container.innerHTML = appData.budgetPeople.map((name, i) => `
         <span class="people-chip">
             ${esc(name)}
-            <button type="button" ${actionAttrs('removeBudgetPersonAt', [i])} aria-label="Retirer ce participant">✕</button>
+            <button type="button" ${actionAttrs('removeBudgetPersonAt', [i])} aria-label="Retirer ${esc(name)}">✕</button>
         </span>
     `).join('');
 }
@@ -4390,7 +5177,10 @@ function addBudgetPerson() {
     if (!requireEditor()) return;
     const input = document.getElementById('budget-people-input');
     const name = input.value.trim();
-    if (!name || appData.budgetPeople.includes(name)) { input.value = ''; return; }
+    // Même prénom à une majuscule ou un accent près : c'est la même personne (T82).
+    const same = text => stripAccents(text).toLocaleLowerCase('fr-FR');
+    const known = appData.budgetPeople.find(person => same(person) === same(name));
+    if (reportFieldErrors([[input, !name ? 'Écris un prénom.' : known ? `${known} participe déjà.` : '']])) return;
     appData.budgetPeople.push(name);
     input.value = '';
     saveToLocalStorage();
@@ -4398,24 +5188,37 @@ function addBudgetPerson() {
     updateCountdown();
 }
 
+// Retirer quelqu'un est immédiat, avec le bandeau « Annuler » (règle « supprimer = immédiat »).
+// Ses paiements et ses parts partent avec lui : le bandeau dit combien de dépenses changent,
+// et « Annuler » remet le prénom et toutes les dépenses comme avant.
 function removeBudgetPersonAt(index) {
     if (!requireEditor()) return;
     const name = appData.budgetPeople[index];
-    appData.budgetPeople.splice(index, 1);
-    appData.budget.forEach(exp => {
-        if (exp.payeurs) exp.payeurs = exp.payeurs.filter(n => n !== name);
-        if (Array.isArray(exp.beneficiaires)) {
-            exp.beneficiaires = exp.beneficiaires.filter(n => n !== name);
-            if (exp.beneficiaires.length === 0) exp.beneficiaires = appData.budgetPeople.slice();
-        }
-        if (exp.parts) delete exp.parts[name];
+    if (name === undefined) return;
+    const touched = appData.budget.filter(exp => (Array.isArray(exp.payeurs) && exp.payeurs.includes(name))
+        || (Array.isArray(exp.beneficiaires) && exp.beneficiaires.includes(name))
+        || (exp.parts && Object.prototype.hasOwnProperty.call(exp.parts, name))).length;
+    const plural = touched > 1 ? 's' : '';
+    const message = touched ? `Retiré : ${name} · ${touched} dépense${plural} modifiée${plural}` : `Retiré : ${name}`;
+    deleteWithUndo(message, ['budgetPeople', 'budget'], () => {
+        appData.budgetPeople.splice(index, 1);
+        appData.budget.forEach(exp => {
+            if (exp.payeurs) exp.payeurs = exp.payeurs.filter(n => n !== name);
+            if (Array.isArray(exp.beneficiaires)) {
+                exp.beneficiaires = exp.beneficiaires.filter(n => n !== name);
+                if (exp.beneficiaires.length === 0) exp.beneficiaires = appData.budgetPeople.slice();
+            }
+            if (exp.parts) delete exp.parts[name];
+        });
+        selectedPayeurs = selectedPayeurs.filter(n => n !== name);
+        selectedBeneficiaires = selectedBeneficiaires.filter(n => n !== name);
+        delete selectedShareParts[name];
+    }, () => {
+        updateBudgetUI();
+        updateCountdown();
+        // La puce qui avait le focus vient d'être redessinée : le focus reste dans « Qui participe ? ».
+        document.getElementById('budget-people-list')?.focus({ preventScroll: true });
     });
-    selectedPayeurs = selectedPayeurs.filter(n => n !== name);
-    selectedBeneficiaires = selectedBeneficiaires.filter(n => n !== name);
-    delete selectedShareParts[name];
-    saveToLocalStorage();
-    updateBudgetUI();
-    updateCountdown();
 }
 
 // --- SÉLECTEUR MULTIPLE "PAYÉ PAR" DANS LE FORMULAIRE DE DÉPENSE ---
@@ -4430,15 +5233,18 @@ function renderBudgetPeoplePicker() {
     const beneficiariesHint = document.getElementById('bud-beneficiaires-hint');
     if (!picker) return;
     hint.style.display = appData.budgetPeople.length === 0 ? 'block' : 'none';
+    const splitHint = document.getElementById('bud-split-hint');
+    if (splitHint) splitHint.hidden = selectedBeneficiaires.length < 2;
+    // aria-pressed et un nom complet (T22) : le lecteur d'écran dit qui est choisi, et pour quoi.
     picker.innerHTML = appData.budgetPeople.map((name, i) => `
-            <button type="button" class="payeur-toggle-chip ${selectedPayeurs.includes(name) ? 'selected' : ''}" ${actionAttrs('toggleBudPayeurAt', [i])}>${esc(name)}</button>
+            <button type="button" class="payeur-toggle-chip ${selectedPayeurs.includes(name) ? 'selected' : ''}" ${actionAttrs('toggleBudPayeurAt', [i])} aria-pressed="${selectedPayeurs.includes(name)}" aria-label="Payé par ${esc(name)}">${esc(name)}</button>
     `).join('');
     if (beneficiariesPicker) {
         if (beneficiariesHint) beneficiariesHint.style.display = appData.budgetPeople.length === 0 ? 'block' : 'none';
         beneficiariesPicker.innerHTML = appData.budgetPeople.map((name, i) => `
             <div class="budget-beneficiary-option">
-                <button type="button" class="payeur-toggle-chip ${selectedBeneficiaires.includes(name) ? 'selected' : ''}" ${actionAttrs('toggleBudBeneficiaryAt', [i])}>${esc(name)}</button>
-                ${selectedBeneficiaires.includes(name) && selectedBeneficiaires.length > 1 ? `<label><span>Parts</span><input type="number" min="0.01" step="0.01" value="${esc(getValidBudgetShare(selectedShareParts[name]))}" aria-label="Nombre de parts pour ${esc(name)}" ${actionAttrs('updateBudgetShare', [name], { event: 'input', target: true })}></label>` : ''}
+                <button type="button" class="payeur-toggle-chip ${selectedBeneficiaires.includes(name) ? 'selected' : ''}" ${actionAttrs('toggleBudBeneficiaryAt', [i])} aria-pressed="${selectedBeneficiaires.includes(name)}" aria-label="Partagé avec ${esc(name)}">${esc(name)}</button>
+                ${selectedBeneficiaires.includes(name) && selectedBeneficiaires.length > 1 ? `<label><span>Parts</span><input type="number" inputmode="decimal" id="bud-share-${i}" min="0.01" step="0.01" value="${esc(getValidBudgetShare(selectedShareParts[name]))}" aria-label="Nombre de parts pour ${esc(name)}" ${actionAttrs('updateBudgetShare', [name], { event: 'input', target: true })}></label>` : ''}
             </div>
         `).join('');
     }
@@ -4464,7 +5270,9 @@ function toggleBudBeneficiaryAt(index) {
 
 function updateBudgetShare(name, input) {
     const share = Number(input.value);
-    if (Number.isFinite(share) && share > 0) selectedShareParts[name] = share;
+    if (!Number.isFinite(share) || share <= 0) return; // refusé avec un message à l'enregistrement (T83)
+    selectedShareParts[name] = share;
+    clearFieldError(input);
 }
 
 function currencyMinorUnits(currency) {
@@ -4530,33 +5338,89 @@ function calculateBudgetSettlements(paidByPerson, sharedByPerson, people, curren
 
 // Répartit les dépenses réglées entre tous les participants et simplifie
 // les remboursements en un nombre réduit de virements.
-function renderBudgetSplit(paidByPerson, settlements) {
+// Avances qu'on ne sait pas convertir (unconverted, voir addUnconvertedAdvance) : elles restent
+// affichées dans leur devise d'origine, et les remboursements sont « à recalculer » au lieu
+// d'un faux virement (T3).
+function renderBudgetSplit(paidByPerson, settlements, unconverted = { advances: new Map(), currencies: [] }) {
     const card = document.getElementById('budget-split-card');
-    const names = Object.keys(paidByPerson);
+    const names = [...new Set([...Object.keys(paidByPerson), ...unconverted.advances.keys()])];
     const currency = appData.budgetCurrency || 'EUR';
     if (names.length === 0) {
         card.innerHTML = '';
         return;
     }
 
-    const rowsHtml = names.map(name =>
-        `<div class="budget-advance-row">
+    const rowsHtml = names.map(name => {
+        const amounts = Object.prototype.hasOwnProperty.call(paidByPerson, name) ? [formatCurrency(paidByPerson[name], currency)] : [];
+        unconverted.advances.get(name)?.forEach((amount, code) => amounts.push(formatCurrency(amount, code)));
+        return `<div class="budget-advance-row">
             <span>${esc(name)}</span>
-            <strong>${formatCurrency(paidByPerson[name], currency)}</strong>
-        </div>`
-    ).join('');
+            <strong>${esc(amounts.join(' + '))}</strong>
+        </div>`;
+    }).join('');
 
     const transferHtml = settlements.length
         ? settlements.map(settlement => `<div class="budget-settlement-row"><span>${esc(settlement.from)} rembourse ${esc(settlement.to)}</span><strong>${formatCurrency(settlement.amount, currency)}</strong></div>`).join('')
         : `<div class="budget-settlement-balanced">Comptes équilibrés 👌</div>`;
+    const settlementHtml = unconverted.currencies.length
+        ? `<div class="budget-rate-note"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>Remboursements à recalculer : ${esc(describeUnconvertedExpenses(unconverted.currencies, 'convertie', 'payée'))}.</span></div>`
+        : `<div class="budget-settlement-list" role="group" aria-label="Remboursements entre participants">${transferHtml}</div>`;
 
     card.innerHTML = `
         <div class="card budget-split">
             <div class="section-title">Avances payées</div>
             ${rowsHtml}
-            <div class="budget-settlement-list" aria-label="Remboursements entre participants">${transferHtml}</div>
+            ${settlementHtml}
         </div>
     `;
+}
+
+// Dépense payée dans une devise qu'on ne sait pas convertir : si elle compte dans les remboursements
+// (payeurs et bénéficiaires connus), on note sa devise et la part avancée par chaque payeur, dans la
+// devise d'origine. Map plutôt qu'objet : un prénom ne peut pas toucher au prototype.
+function addUnconvertedAdvance(expense, amount, currency, split) {
+    const people = appData.budgetPeople;
+    const payers = [...new Set((expense.payeurs || []).filter(name => people.includes(name)))];
+    if (!payers.length || !getBudgetBeneficiaries(expense, people).length) return;
+    split.currencies.push(currency);
+    const units = currencyMinorUnits(currency);
+    Object.entries(allocateBudgetMinorUnits(Math.round(amount * units), payers)).forEach(([name, part]) => {
+        if (!split.advances.has(name)) split.advances.set(name, new Map());
+        const byCurrency = split.advances.get(name);
+        byCurrency.set(currency, (byCurrency.get(currency) || 0) + part / units);
+    });
+}
+
+// « 3 dépenses en $CA ne sont pas comptées (taux indisponible) », « 2 dépenses payées en $CA… ».
+// currencies : une devise par dépense ; qualifier : mot accordé ajouté après « dépense » (facultatif).
+function describeUnconvertedExpenses(currencies, participle, qualifier = '') {
+    const count = currencies.length;
+    const plural = count > 1 ? 's' : '';
+    const symbols = [...new Set([...new Set(currencies)].map(budgetCurrencySymbol))];
+    const list = symbols.length > 1 ? `${symbols.slice(0, -1).join(', ')} et ${symbols[symbols.length - 1]}` : symbols[0];
+    const verb = count > 1 ? `ne sont pas ${participle}s` : `n’est pas ${participle}`;
+    return `${count} dépense${plural}${qualifier ? ` ${qualifier}${plural}` : ''} en ${list} ${verb} (taux indisponible${symbols.length > 1 ? 's' : ''})`;
+}
+
+// Symbole d'une devise comme on l'écrit en français ($CA, £GB, €) ; le code tel quel si la devise est inconnue.
+function budgetCurrencySymbol(code) {
+    try {
+        return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: code }).formatToParts(0).find(part => part.type === 'currency')?.value || String(code);
+    } catch {
+        return String(code);
+    }
+}
+
+// Valeur « eur » enregistrée avec une dépense. L'affichage ne s'en sert pas : il reconvertit « amount »
+// avec les taux du moment, donc tout redevient juste dès que les taux reviennent. Seules des données
+// très anciennes, sans « amount », la lisent (version en ligne : « exp.amount ?? exp.eur »).
+// Sans taux : la conversion déjà enregistrée est gardée si le montant et la devise n'ont pas changé ;
+// sinon null (inconnu), plus jamais un faux 0 (T3).
+function budgetExpenseEur(amount, currency, previous) {
+    const converted = convertCurrency(amount, currency, 'EUR');
+    if (converted !== null) return converted;
+    const unchanged = Boolean(previous) && previous.amount === amount && previous.currency === currency;
+    return unchanged && Number.isFinite(previous.eur) && (previous.eur !== 0 || amount === 0) ? previous.eur : null;
 }
 
 const budgetCategoryTiles = {
@@ -4634,15 +5498,25 @@ function saveBudget() {
     const parts = getBudgetShareWeights({ parts: selectedShareParts }, beneficiaires);
     const methode = document.getElementById('bud-methode').value;
     const paid = document.getElementById('bud-paid').checked;
-    if (!nom || isNaN(amount) || amount < 0) return;
+    if (!nom || isNaN(amount) || amount < 0) {
+        reportFieldErrors([
+            [document.getElementById('bud-name'), nom ? '' : 'Indique le nom de la dépense.'],
+            [document.getElementById('bud-amount'), isNaN(amount) ? 'Indique un montant.' : amount < 0 ? 'Le montant ne peut pas être négatif.' : '']
+        ]);
+        return;
+    }
+    // Une part vide ou à 0 était enregistrée à 1 sans le dire (T83).
+    const shareInputs = [...(document.getElementById('bud-beneficiaires-picker')?.querySelectorAll?.('input') || [])];
+    if (shareInputs.length && reportFieldErrors(shareInputs.map(input => [input, Number(input.value) > 0 ? '' : 'Indique une part au-dessus de 0, ou retire cette personne du partage.']))) return;
 
     if (editId) {
         const exp = appData.budget.find(e => e.id === parseInt(editId));
         if (exp) {
+            const eur = budgetExpenseEur(amount, currency, exp);
             exp.nom = nom;
             exp.amount = amount;
             exp.currency = currency;
-            exp.eur = convertCurrency(amount, currency, 'EUR') ?? (currency === 'EUR' ? amount : 0);
+            exp.eur = eur;
             exp.categorie = categorie;
             exp.payeurs = payeurs;
             exp.beneficiaires = beneficiaires;
@@ -4651,7 +5525,7 @@ function saveBudget() {
             exp.paid = paid;
         }
     } else {
-        appData.budget.push({ id: Date.now(), nom, amount, currency, eur: convertCurrency(amount, currency, 'EUR') ?? (currency === 'EUR' ? amount : 0), categorie, payeurs, beneficiaires, parts, methode, paid });
+        appData.budget.push({ id: newItemId(), nom, amount, currency, eur: budgetExpenseEur(amount, currency), categorie, payeurs, beneficiaires, parts, methode, paid });
     }
     saveToLocalStorage();
     updateBudgetUI();
@@ -4674,9 +5548,11 @@ function renderInfos() {
         "wifi": '<i class="fa-solid fa-wifi"></i>'
     };
 
+    let html = '';
     appData.infos.forEach(info => {
         let currentIcon = '<i class="fa-solid fa-circle-info"></i>';
         const lowerTitle = info.titre.toLowerCase();
+        const link = safeUrl(info.lien);
         const sourcesHtml = (Array.isArray(info.sources) ? info.sources : []).map(source => {
             const href = safeUrl(source?.url);
             if (!href) return '';
@@ -4691,23 +5567,27 @@ function renderInfos() {
             }
         }
 
-        list.innerHTML += `
+        html += `
             <details class="notebook-row info-row">
                 <summary>
                     <span class="notebook-row-icon is-blue" aria-hidden="true">${currentIcon}</span>
                     <span class="notebook-row-copy"><strong>${esc(info.titre)}</strong>${info.desc ? `<small>${esc(info.desc)}</small>` : ''}</span>
+                    ${pieceMarkHtml('infos', info.id)}
                     <i class="fa-solid fa-chevron-down notebook-row-chevron" aria-hidden="true"></i>
                 </summary>
                 <div class="notebook-row-body">
                     ${info.desc ? `<p class="notebook-text">${esc(info.desc)}</p>` : ''}
-                    ${sourcesHtml ? `<div class="info-source-list" aria-label="Sources officielles">${sourcesHtml}</div>` : ''}
+                    ${sourcesHtml ? `<div class="info-source-list" role="group" aria-label="Sources officielles">${sourcesHtml}</div>` : ''}
+                    ${piecesHtml('infos', info.id)}
                     <div class="notebook-row-actions">
+                        ${link ? `<a href="${link}" target="_blank" rel="noopener noreferrer" class="billet-link">Ouvrir le lien</a>` : ''}
                         <button type="button" class="notebook-row-edit" ${actionAttrs('openEditInfoModal', [info.id])}><i class="fa-solid fa-pen" aria-hidden="true"></i> Modifier</button>
                     </div>
                 </div>
             </details>
         `;
     });
+    list.innerHTML = html || '<p>Aucune info pour le moment. Garde ici une adresse, un code ou un numéro utile.</p>';
 
     populateHotelMapSelect();
     populateItineraryMapSelect();
@@ -4719,6 +5599,7 @@ function openAddInfoModal() {
     document.getElementById('info-edit-id').value = '';
     document.getElementById('info-title').value = '';
     document.getElementById('info-desc').value = '';
+    document.getElementById('info-lien').value = '';
     openModal('modal-infos');
 }
 
@@ -4730,6 +5611,7 @@ function openEditInfoModal(id) {
     document.getElementById('info-edit-id').value = info.id;
     document.getElementById('info-title').value = info.titre || '';
     document.getElementById('info-desc').value = info.desc || '';
+    document.getElementById('info-lien').value = info.lien || '';
     openModal('modal-infos');
 }
 
@@ -4769,14 +5651,13 @@ function buildDirectionsUrl(destination, origin) {
 // coordonnées collées telles quelles (ex: copiées via "Copier les
 // coordonnées" dans l'appli Maps), pour pointer sur le lieu exact plutôt
 // que de re-chercher par son nom. Les liens raccourcis (maps.app.goo.gl)
-// ne contiennent aucune coordonnée exploitable côté client : impossible
-// à éviter sans passer par un serveur qui suit la redirection.
+// ne contiennent aucune coordonnée : voir resolveShortLink.
 function extractLatLng(mapsUrl) {
     if (!mapsUrl) return null;
     const trimmed = String(mapsUrl).trim();
     const patterns = [
+        /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/, // le lieu ; « @ » n'est que le centre de l'écran au moment du partage
         /@(-?\d+\.\d+),(-?\d+\.\d+)/,
-        /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,
         /[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/,
         /^(-?\d{1,3}\.\d+),\s*(-?\d{1,3}\.\d+)$/
     ];
@@ -4828,37 +5709,31 @@ function isShortMapsLink(url) {
     return /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)\//i.test(String(url || '').trim());
 }
 
-// Déplie un lien Google Maps raccourci (maps.app.goo.gl) via un proxy
-// public pour en extraire les coordonnées exactes : le site n'a pas de
-// serveur pour suivre lui-même la redirection (choix volontaire, pas de
-// clé API/facturation Google). Best-effort — si le proxy est indisponible
-// ou trop lent, on reste sur la recherche par nom déjà utilisée.
+// Lieu exact d'un lien Google Maps court, demandé au relais de GetReady (flight-api/src/map-link.js) : des coordonnées, ou
+// l'adresse écrite si Google ne donne qu'elle. Relais absent ou en panne : la carte garde la recherche par nom.
 const resolvedLinkCache = {};
 async function resolveShortLink(url) {
     const key = String(url || '').trim();
-    if (!key) return null;
+    const endpoint = String(window.CAP_COMMUN_FLIGHT_API_URL || '').trim().replace(/\/$/, '');
+    if (!key || !endpoint || DEMO_PREVIEW) return null;
     if (key in resolvedLinkCache) return resolvedLinkCache[key];
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6000);
     try {
-        const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(key)}`;
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 6000);
-        const res = await fetch(proxyUrl, { signal: controller.signal });
-        clearTimeout(timeout);
-        if (!res.ok) throw new Error('proxy error');
-        const data = await res.json();
-        // maps.app.goo.gl est un Firebase Dynamic Link : la redirection finale
-        // n'est pas toujours un simple 3xx HTTP (souvent une page intermédiaire
-        // qui redirige en JS). On essaie donc d'abord l'URL finale suivie par le
-        // proxy, puis en repli on cherche des coordonnées directement dans le
-        // HTML de cette page (souvent présentes dans un lien de secours ou une
-        // balise meta destinée aux robots/navigateurs sans JS).
-        const finalUrl = data && data.status && data.status.url;
-        const coords = extractLatLng(finalUrl) || extractLatLng(data && data.contents);
-        resolvedLinkCache[key] = coords;
-        return coords;
-    } catch (e) {
-        resolvedLinkCache[key] = null;
+        const response = await fetch(`${endpoint}/api/map-link`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ link: key }),
+            signal: controller.signal
+        });
+        if (!response.ok) return null; // pas retenu : un nouvel essai reste possible
+        const { place } = await response.json();
+        resolvedLinkCache[key] = typeof place === 'string' && place.trim() ? place.trim().slice(0, 300) : null;
+        return resolvedLinkCache[key];
+    } catch {
         return null;
+    } finally {
+        clearTimeout(timeout);
     }
 }
 
@@ -4871,6 +5746,8 @@ function refreshMapEmbed() {
     const iframe = document.getElementById('map-embed-iframe');
     const link = document.getElementById('map-directions-link');
     if (!iframe) return;
+    iframe.hidden = !mapOrigin && !mapDestination;
+    if (link) link.hidden = iframe.hidden;
 
     if (mapOrigin && mapDestination) {
         iframe.src = buildRouteEmbedUrl(mapOrigin, mapDestination);
@@ -4882,8 +5759,9 @@ function refreshMapEmbed() {
         iframe.src = buildMapEmbedUrl(mapOrigin);
         if (link) link.href = mapOriginLink || buildDirectionsUrl(mapOrigin);
     } else {
-        iframe.src = buildMapEmbedUrl('');
-        if (link) link.href = '#';
+        // Aucun lieu choisi : ni carte vide, ni lien qui rouvrirait GetReady (T96).
+        iframe.removeAttribute('src');
+        link?.removeAttribute('href');
     }
 }
 
@@ -4930,7 +5808,7 @@ function populateHotelMapSelect() {
     if (!select) return;
     const previousProgId = select.selectedIndex >= 0 ? select.options[select.selectedIndex].dataset.progId : '';
 
-    let html = '<option value="">-- Choisir une destination --</option>';
+    let html = '<option value="">Choisir une destination</option>';
     (appData.programme || []).forEach(prog => {
         const nameQuery = `${prog.hotel}, ${prog.ville}`;
         const query = extractLatLng(prog.maps) || nameQuery;
@@ -5109,7 +5987,7 @@ function renderBillets() {
 
     if (billets.length === 0) {
         if (count) count.textContent = '0 réservation';
-        list.innerHTML = `<p class="notebook-empty">Aucun billet enregistré pour l'instant.</p>`;
+        list.innerHTML = `<p class="notebook-empty">Aucune réservation pour le moment.</p>`;
         return;
     }
 
@@ -5123,6 +6001,7 @@ function renderBillets() {
         return;
     }
 
+    let html = '';
     visibleBillets.forEach(billet => {
         const lienUrl = safeUrl(billet.lien);
         const lienHtml = lienUrl ? `<a href="${lienUrl}" target="_blank" rel="noopener" class="billet-link">Ouvrir le billet</a>` : '';
@@ -5131,17 +6010,19 @@ function renderBillets() {
         // Une ligne par réservation : nom, date et lieu, statut. Le détail
         // (référence, notes, lien, partage, modification) s'ouvre en touchant.
         const meta = [billetDateTime, billet.lieu].filter(Boolean).join(' · ');
-        list.innerHTML += `
+        html += `
             <details class="notebook-row billet-row">
                 <summary>
                     <span class="notebook-row-icon is-lavender" aria-hidden="true"><i class="fa-solid fa-ticket"></i></span>
                     <span class="notebook-row-copy"><strong>${esc(billet.nom)}</strong>${meta ? `<small>${esc(meta)}</small>` : ''}</span>
+                    ${pieceMarkHtml('billets', billet.id)}
                     <span class="billet-status-badge is-${status}">${esc(getBilletStatusLabel(status))}</span>
                     <i class="fa-solid fa-chevron-down notebook-row-chevron" aria-hidden="true"></i>
                 </summary>
                 <div class="notebook-row-body">
                     ${billet.reference ? `<p class="notebook-row-ref">Réf. ${esc(billet.reference)}</p>` : ''}
                     ${billet.notes ? `<p class="notebook-text">${esc(billet.notes)}</p>` : ''}
+                    ${piecesHtml('billets', billet.id)}
                     <div class="notebook-row-actions">
                         ${lienHtml}
                         <button type="button" class="billet-share-button" ${actionAttrs('shareBillet', [billet.id])}><i class="fa-solid fa-share-nodes" aria-hidden="true"></i><span>Partager</span></button>
@@ -5151,10 +6032,11 @@ function renderBillets() {
             </details>
         `;
     });
+    list.innerHTML = html;
 }
 
 function openAddBilletModal() {
-    document.getElementById('billet-modal-title').innerText = "Ajouter un billet";
+    document.getElementById('billet-modal-title').innerText = "Ajouter une réservation";
     setEditModalDeleteVisible('billets', false);
     document.getElementById('billet-edit-id').value = '';
     document.getElementById('billet-nom').value = '';
@@ -5171,7 +6053,7 @@ function openAddBilletModal() {
 function openEditBilletModal(id) {
     const billet = appData.billets.find(b => b.id === id);
     if (!billet) return;
-    document.getElementById('billet-modal-title').innerText = "Modifier le billet";
+    document.getElementById('billet-modal-title').innerText = "Modifier la réservation";
     setEditModalDeleteVisible('billets', true);
     document.getElementById('billet-edit-id').value = billet.id;
     document.getElementById('billet-nom').value = billet.nom || '';
@@ -5194,11 +6076,18 @@ function saveBillet() {
     const heure = timeToPickerValue(document.getElementById('billet-heure').value);
     const statut = getBilletStatus({ statut: document.getElementById('billet-statut').value });
     const reference = document.getElementById('billet-reference').value.trim();
-    const lien = document.getElementById('billet-lien').value.trim();
+    const lien = completeLink(document.getElementById('billet-lien').value);
     const notes = document.getElementById('billet-notes').value.trim();
-    if (!nom) return;
+    if (!nom || lien === null) {
+        reportFieldErrors([
+            [document.getElementById('billet-nom'), nom ? '' : 'Indique le lieu ou l’activité.'],
+            [document.getElementById('billet-lien'), lien === null ? 'Lien non valide. Ex. : https://exemple.fr/billet' : '']
+        ]);
+        return;
+    }
     if (!appData.billets) appData.billets = [];
 
+    const id = editId ? parseInt(editId) : newItemId();
     if (editId) {
         const billet = appData.billets.find(b => b.id === parseInt(editId));
         if (billet) {
@@ -5212,12 +6101,13 @@ function saveBillet() {
             billet.notes = notes;
         }
     } else {
-        appData.billets.push({ id: Date.now(), nom: nom, lieu, date, heure, statut, reference, lien, notes });
+        appData.billets.push({ id, nom: nom, lieu, date, heure, statut, reference, lien, notes });
     }
 
     saveToLocalStorage();
     renderBillets();
     renderDashboardSummary();
+    void savePieceDraft('billets', id);
     closeModal('modal-billet');
 }
 
@@ -5226,23 +6116,29 @@ function saveInfo() {
     const editId = document.getElementById('info-edit-id').value;
     const titre = document.getElementById('info-title').value.trim();
     const desc = document.getElementById('info-desc').value.trim();
-    if (!titre) return;
+    const lien = completeLink(document.getElementById('info-lien').value);
+    if (!titre || lien === null) {
+        reportFieldErrors([
+            [document.getElementById('info-title'), titre ? '' : 'Indique un titre.'],
+            [document.getElementById('info-lien'), lien === null ? 'Lien non valide. Ex. : https://exemple.fr' : '']
+        ]);
+        return;
+    }
 
+    const id = editId ? parseInt(editId) : newItemId();
     if (editId) {
         const info = appData.infos.find(i => i.id === parseInt(editId));
         if (info) {
             info.titre = titre;
             info.desc = desc;
+            info.lien = lien;
         }
     } else {
-        appData.infos.push({ id: Date.now(), titre: titre, desc: desc });
+        appData.infos.push({ id, titre: titre, desc: desc, lien });
     }
     saveToLocalStorage();
     renderInfos();
-
-    document.getElementById('info-edit-id').value = '';
-    document.getElementById('info-title').value = '';
-    document.getElementById('info-desc').value = '';
+    void savePieceDraft('infos', id);
     closeModal('modal-infos');
 }
 
@@ -5266,7 +6162,7 @@ function deleteItem(category, id) {
     const item = (appData[category] || []).find(entry => entry.id === id);
     if (!item) return;
     const keys = category === 'programme' ? ['programme', 'checklistsJour'] : [category];
-    deleteWithUndo(deletedLabel(item, 'Élément supprimé'), keys, () => {
+    deleteWithUndo(deletedLabel(item, 'Supprimé : élément'), keys, () => {
         appData[category] = appData[category].filter(entry => entry.id !== id);
         if (category === 'programme') {
             // La liste de préparatifs propre à cette étape part avec elle.
@@ -5289,7 +6185,12 @@ function itineraryDatesBetween(startValue, endValue) {
 
     const first = new Date(start.getFullYear(), start.getMonth(), start.getDate());
     let last = new Date(end.getFullYear(), end.getMonth(), end.getDate());
-    if (last < first && last.getMonth() < first.getMonth()) last.setFullYear(last.getFullYear() + 1);
+    // Fin avant le début : soit l'étape passe le Nouvel An (« 30 déc. – 2 janv. »),
+    // soit les deux dates sans année sont tombées dans deux années différentes
+    // (« 15 nov. – 20 nov. » de part et d'autre de la limite des 30 jours). La fin
+    // passe l'année suivante ; une vraie erreur (« 25 – 20 janv. ») dépasse alors
+    // 60 jours et reste refusée.
+    if (last < first) last.setFullYear(last.getFullYear() + 1);
     if (last < first || (last - first) / 86400000 > 60) return [];
 
     const dates = [];
@@ -5299,14 +6200,208 @@ function itineraryDatesBetween(startValue, endValue) {
     return dates;
 }
 
-function saveProgramme() {
+// Fin avant le début d'une étape (T5) : « 25 – 20 janv. ». Comme itineraryDatesBetween, on
+// essaie d'abord la fin un an plus tard : « 30 déc. – 2 janv. » passe le Nouvel An et reste
+// acceptée ; une vraie erreur dépasse alors 60 jours.
+function itineraryEndBeforeStart(startValue, endValue) {
+    const start = parsePickerDate(startValue);
+    const end = parsePickerDate(endValue);
+    if (!start || !end || end >= start) return false;
+    const nextYear = new Date(end.getFullYear() + 1, end.getMonth(), end.getDate());
+    return nextYear < start || (nextYear - start) / 86400000 > 60;
+}
+
+// --- Nouvelles dates d'une étape ou du séjour (T6) ---
+// Changer des dates ne supprime jamais une journée ni une activité.
+// Étape qui a déjà des journées : même durée → on propose de tout décaler du même nombre de jours ; sinon (ou si la
+// personne garde ses journées) on garde les journées, on ajoute celles des nouvelles dates, et on signale celles
+// qui tombent dehors. Séjour : on signale les journées hors des nouvelles dates, sans rien déplacer.
+// Les dates restent enregistrées au même format, sans année (« 22 janv. »).
+
+// Nombre de jours de « from » (une Date) jusqu'à « value » (« 22 janv. »). Une date sans année est prise dans l'année
+// qui la rapproche le plus de « from » : une étape à cheval sur deux années se décale d'un seul bloc.
+function itineraryDayOffset(value, from) {
+    const date = parsePickerDate(value);
+    if (!date || !from) return null;
+    const origin = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+    const nearest = [-1, 0, 1]
+        .map(years => buildCalendarDate(date.getFullYear() + years, date.getMonth(), date.getDate()))
+        .filter(Boolean)
+        .reduce((best, candidate) => Math.abs(candidate - origin) < Math.abs(best - origin) ? candidate : best);
+    return Math.round((nearest - origin) / 86400000);
+}
+
+// Ce que deviennent les journées d'une étape si ses dates deviennent newStart – newEnd. Ne modifie rien.
+function itineraryStepDayPlan(prog, newStart, newEnd) {
+    const days = Array.isArray(prog?.jours) ? prog.jours : [];
+    const activities = Array.isArray(prog?.activites) ? prog.activites : [];
+    const oldPeriod = itineraryDatesBetween(prog?.dateStart, prog?.dateEnd);
+    const newPeriod = itineraryDatesBetween(newStart, newEnd);
+    const readableDays = days.filter(day => parsePickerDate(day));
+    const outsideDays = newPeriod.length ? readableDays.filter(day => !newPeriod.includes(dateToStoredValue(day))) : [];
+    const activitiesOn = list => activities.filter(activity => list.includes(activity.date)).length;
+    const oldStart = parsePickerDate(prog?.dateStart);
+    const shift = oldPeriod.length ? itineraryDayOffset(newStart, oldStart) : null;
+    // Chaque journée lisible et sa nouvelle date si on décale (« 22 janv. » → « 28 janv. »).
+    const moves = new Map();
+    if (shift) {
+        readableDays.forEach(day => {
+            const offset = itineraryDayOffset(day, oldStart);
+            if (offset === null) return;
+            const moved = new Date(oldStart.getFullYear(), oldStart.getMonth(), oldStart.getDate() + offset + shift);
+            moves.set(day, dateToStoredValue(dateToPickerValue(moved)));
+        });
+    }
+    return {
+        oldPeriod, newPeriod, outsideDays, moves, shift,
+        outsideActivities: activitiesOn(outsideDays),
+        movedDays: moves.size,
+        movedActivities: activitiesOn([...moves.keys()]),
+        // Même durée : tout peut glisser d'un bloc. Inutile de demander si aucune journée ne sort des nouvelles dates.
+        canShift: Boolean(shift) && oldPeriod.length === newPeriod.length && outsideDays.length > 0 && moves.size > 0
+    };
+}
+
+// « Décaler » : chaque journée et les activités de cette journée prennent leur nouvelle date.
+function applyItineraryDayMoves(prog, moves) {
+    prog.jours = [...new Set((prog.jours || []).map(day => moves.get(day) ?? day))];
+    (prog.activites || []).forEach(activity => {
+        if (moves.has(activity.date)) activity.date = moves.get(activity.date);
+    });
+}
+
+// Sans décalage : on garde toutes les journées et on ajoute celles des nouvelles dates. Une journée de l'ancienne
+// période que la personne avait supprimée ne revient pas (comme pour T69).
+function addNewItineraryDays(prog, plan) {
+    const present = new Set((prog.jours || []).map(day => dateToStoredValue(day)));
+    const added = plan.newPeriod.filter(day => !plan.oldPeriod.includes(day) && !present.has(day));
+    prog.jours = [...(prog.jours || []), ...added];
+}
+
+// « 1 journée et 2 activités » ; plural : faut-il accorder au pluriel (« sont », « elles ») ?
+function itineraryCountPhrase(days, activities) {
+    const dayText = `${days} journée${days > 1 ? 's' : ''}`;
+    return {
+        text: activities ? `${dayText} et ${activities} activité${activities > 1 ? 's' : ''}` : dayText,
+        plural: days > 1 || activities > 0
+    };
+}
+
+function itineraryShiftQuestion(prog, plan, newStart, newEnd) {
+    const days = plan.movedDays;
+    const activities = plan.movedActivities;
+    const what = days === 1 ? 'la journée' : `les ${days} journées`;
+    const their = activities ? ` et ${days === 1 ? 'ses' : 'leurs'} ${activities} activité${activities > 1 ? 's' : ''}` : '';
+    const amount = Math.abs(plan.shift);
+    const when = `${amount} jour${amount > 1 ? 's' : ''} plus ${plan.shift > 0 ? 'tard' : 'tôt'}`;
+    // « 28 – 29 janv. » finit déjà par un point : pas de second point.
+    const range = shortItineraryRange(newStart, newEnd);
+    return {
+        title: `Décaler aussi ${what}${their} ?`,
+        message: `${prog.ville || 'L’étape'} passe au ${range}${range.endsWith('.') ? '' : '.'} Décaler : tout passe ${when}. Garder les journées : elles restent à leur date, et les journées qui manquent sont ajoutées. Rien n’est supprimé.`,
+        confirmLabel: 'Décaler',
+        cancelLabel: 'Garder les journées'
+    };
+}
+
+function itineraryStepOutsideMessage(plan) {
+    const { text, plural } = itineraryCountPhrase(plan.outsideDays.length, plan.outsideActivities);
+    return {
+        title: 'Journées hors des nouvelles dates',
+        message: plural
+            ? `${text} sont hors des nouvelles dates : elles sont gardées, tu peux les déplacer ou les supprimer. Elles sont signalées dans l’itinéraire.`
+            : `${text} est hors des nouvelles dates : elle est gardée, tu peux la déplacer ou la supprimer. Elle est signalée dans l’itinéraire.`
+    };
+}
+
+// Une journée hors des dates : 'trip' (hors des dates du séjour), 'step' (dans le séjour mais hors des dates de son
+// étape) ou '' (dans les dates, ou date illisible : on ne peut pas savoir).
+const ITINERARY_OUTSIDE_LABELS = { trip: 'hors des dates du séjour', step: 'hors des dates de l’étape' };
+
+function itineraryDayOutside(prog, day, data = appData) {
+    const date = resolveTripDate(day, data);
+    if (!date) return '';
+    const start = parseExactDate(data?.tripStart);
+    const end = parseExactDate(data?.tripEnd);
+    if ((start && date < start) || (end && date > end)) return 'trip';
+    const period = itineraryDatesBetween(prog?.dateStart, prog?.dateEnd);
+    return period.length && !period.includes(dateToStoredValue(day)) ? 'step' : '';
+}
+
+// Journées et activités de l'itinéraire hors des dates du séjour, et les étapes concernées.
+function itineraryDaysOutsideTrip(data = appData) {
+    const result = { days: 0, activities: 0, steps: [] };
+    (data?.programme || []).forEach(prog => {
+        const outside = (prog.jours || []).filter(day => itineraryDayOutside(prog, day, data) === 'trip');
+        if (!outside.length) return;
+        result.days += outside.length;
+        result.activities += (prog.activites || []).filter(activity => outside.includes(activity.date)).length;
+        result.steps.push(prog.ville || 'Étape sans nom');
+    });
+    return result;
+}
+
+function itineraryTripOutsideMessage(outside) {
+    const { text, plural } = itineraryCountPhrase(outside.days, outside.activities);
+    return {
+        title: 'Journées hors des dates du séjour',
+        message: `${text} de l’itinéraire (${outside.steps.join(', ')}) ${plural ? 'sont' : 'est'} hors des nouvelles dates du séjour. Rien n’a été déplacé : tu peux ${plural ? 'les' : 'la'} déplacer ou ${plural ? 'les' : 'la'} supprimer dans l’itinéraire, où ${plural ? 'elles sont signalées' : 'elle est signalée'}.`
+    };
+}
+
+// Message montré une fois la fenêtre refermée (fin de son animation) : le focus revient ensuite au bon endroit.
+function showMessageAfterModal(options) {
+    window.setTimeout(() => showMessage(options), shouldReduceMotion() ? 0 : 230);
+}
+
+async function saveProgramme() {
     if (!requireEditor()) return;
     const editId = document.getElementById('prog-edit-id').value;
-    const ville = document.getElementById('prog-ville').value;
-    const hotel = document.getElementById('prog-hotel').value;
-    const dateStart = dateToStoredValue(document.getElementById('prog-date-start').value);
-    const dateEnd = dateToStoredValue(document.getElementById('prog-date-end').value);
+    const villeInput = document.getElementById('prog-ville');
+    const hotelInput = document.getElementById('prog-hotel');
+    const ville = villeInput.value.trim();
+    const hotel = hotelInput.value.trim();
+    const startInput = document.getElementById('prog-date-start');
+    const endInput = document.getElementById('prog-date-end');
+    // Champ vide (T4), dates illisibles ou fin avant le début (T5) : message sous le champ, rien n'est enregistré.
+    // En modification, une date déjà enregistrée et non modifiée est gardée telle quelle.
+    const saved = editId ? appData.programme.find(p => p.id === parseInt(editId)) : null;
+    if (reportFieldErrors([
+        [villeInput, ville ? '' : 'Indique la ville ou le lieu.'],
+        [hotelInput, hotel ? '' : 'Indique l’hébergement ou une adresse.'],
+        [startInput, itineraryFieldError(startInput, 'date', 'Indique la date de début.', saved?.dateStart)],
+        [endInput, itineraryFieldError(endInput, 'date', 'Indique la date de fin.', saved?.dateEnd)]
+    ])) return;
+    const datesChanged = !saved || startInput.value.trim() !== String(saved.dateStart ?? '').trim() || endInput.value.trim() !== String(saved.dateEnd ?? '').trim();
+    if (datesChanged && itineraryEndBeforeStart(startInput.value, endInput.value)) {
+        showFieldError(endInput, ITINERARY_RANGE_ERROR);
+        endInput.focus();
+        return;
+    }
+    const dateStart = dateToStoredValue(startInput.value);
+    const dateEnd = dateToStoredValue(endInput.value);
     const maps = document.getElementById('prog-maps').value;
+
+    // Nouvelles dates d'une étape qui a déjà des journées (T6) : rien n'est supprimé. Même durée : on propose de tout
+    // décaler ; sinon on garde les journées, on ajoute les nouvelles, et on signale celles qui tombent dehors.
+    let dayPlan = null;
+    let shiftDays = false;
+    if (ville && hotel && dateStart && dateEnd && saved && (saved.jours || []).length && (dateStart !== saved.dateStart || dateEnd !== saved.dateEnd)) {
+        dayPlan = itineraryStepDayPlan(saved, dateStart, dateEnd);
+        if (dayPlan.canShift) {
+            const shownData = appData;
+            // Échap ou un toucher sur le fond : retour à la fenêtre de l'étape, avec la saisie, sans rien enregistrer
+            // (« Garder les journées » est un vrai choix, pas une façon de fermer la question).
+            shiftDays = await askConfirm({ ...itineraryShiftQuestion(saved, dayPlan, dateStart, dateEnd), dismissValue: null });
+            if (shiftDays === null) return;
+            // Pendant la question, une mise à jour peut arriver ou un autre séjour s'ouvrir : on n'enregistre rien,
+            // et la fenêtre reste ouverte avec la saisie.
+            if (appData !== shownData || !appData.programme.includes(saved)) {
+                showMessage({ title: 'Rien n’a été enregistré', message: 'Le séjour affiché a changé pendant la question (mise à jour reçue ou autre séjour). Vérifie l’étape, puis enregistre de nouveau.' });
+                return;
+            }
+        }
+    }
 
     if (ville && hotel && dateStart && dateEnd) {
         if (editId) {
@@ -5318,11 +6413,16 @@ function saveProgramme() {
                 item.dateEnd = dateEnd;
                 item.maps = maps;
                 if (!(item.jours || []).length) item.jours = itineraryDatesBetween(dateStart, dateEnd);
+                else if (dayPlan && shiftDays) {
+                    applyItineraryDayMoves(item, dayPlan.moves);
+                    const selectedDay = selectedItineraryDayByProgramme[item.id];
+                    if (dayPlan.moves.has(selectedDay)) selectedItineraryDayByProgramme[item.id] = dayPlan.moves.get(selectedDay);
+                } else if (dayPlan) addNewItineraryDays(item, dayPlan);
             }
         } else {
             const jours = itineraryDatesBetween(dateStart, dateEnd);
             appData.programme.push({
-                id: Date.now(),
+                id: newItemId(),
                 ville: ville,
                 hotel: hotel,
                 dateStart: dateStart,
@@ -5345,6 +6445,7 @@ function saveProgramme() {
         renderProgramme();
         renderDashboardSummary();
         closeModal('modal-programme');
+        if (dayPlan && !dayPlan.canShift && dayPlan.outsideDays.length) showMessageAfterModal(itineraryStepOutsideMessage(dayPlan));
     }
 }
 
@@ -5353,21 +6454,19 @@ function initializeApp() {
     document.body.classList.add('is-editor');
     applyAppearancePreferences();
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
-        const preference = appData?.preferences?.colorMode;
-        if (!['light', 'dark'].includes(preference)) applyAppearancePreferences();
+        if (readDeviceAppearance().colorMode === 'auto') applyAppearancePreferences();
     });
     window.matchMedia('(min-width: 601px)').addEventListener('change', () => {
         if (document.body.dataset.page === 'accueil') applyAppearancePreferences();
     });
     if (DEMO_PREVIEW) {
+        // Vols inventés : ne pas les attribuer à un vrai fournisseur.
+        document.querySelectorAll('.flight-source').forEach(line => { line.hidden = true; });
         document.body.classList.add('demo-preview');
         document.getElementById('demo-banner')?.removeAttribute('hidden');
-        if (DEMO_SCENARIO === 'newyork') {
-            const bannerTitle = document.querySelector('#demo-banner strong');
-            const bannerCopy = document.querySelector('#demo-banner span:not(.demo-banner-icon)');
-            if (bannerTitle) bannerTitle.textContent = 'Démo · Noël à New York';
-            if (bannerCopy) bannerCopy.textContent = 'Données fictives, rien n’est réservé.';
-        }
+        // La démo n'est jamais enregistrée en ligne : on ne le laisse pas croire (Réglages → Copie de secours).
+        const backupSummary = document.querySelector('.trip-backup-summary');
+        if (backupSummary) backupSummary.textContent = 'Démo : rien n’est enregistré en ligne, tes essais restent dans ce navigateur.';
         renderDashboardTrips({
             trips: [{ ownerUid: 'demo-local', tripId: 'demo', title: appData.tripTitle, tripStart: appData.tripStart, tripEnd: appData.tripEnd, destination: appData.programme?.[0]?.ville || '', isOwner: true, demo: true }],
             selected: { ownerUid: 'demo-local', tripId: 'demo' },
@@ -5389,6 +6488,25 @@ function initializeApp() {
     animatePageEntrance(document.getElementById('page-accueil'));
 }
 
+// Ordre du clavier et de lecture (T19) : menu à gauche sur ordinateur, donc avant le contenu ; barre du bas sur
+// téléphone et tablette, donc après. Sa position à l'écran vient du CSS (position: fixed), elle ne change pas.
+function placeNavigation(isWide) {
+    const nav = document.querySelector('.nav-bar');
+    const main = document.getElementById('main-content');
+    if (!nav || !main) return;
+    const focused = nav.contains(document.activeElement) ? document.activeElement : null;
+    if (isWide) main.before(nav); else main.after(nav);
+    focused?.focus({ preventScroll: true });
+}
+
+function watchNavigationPlace() {
+    const wide = window.matchMedia('(min-width: 1080px)');
+    placeNavigation(wide.matches);
+    wide.addEventListener('change', event => placeNavigation(event.matches));
+}
+
+document.addEventListener('DOMContentLoaded', watchNavigationPlace, { once: true });
+document.addEventListener('DOMContentLoaded', watchKeyboard, { once: true });
 document.addEventListener('DOMContentLoaded', initializeApp, { once: true });
 
 function actionAttrs(action, args = [], options = {}) {
@@ -5412,10 +6530,10 @@ function datePickerPairHtml(id, value = '', placeholder = 'Ex. : 16 avr.') {
     </div>`;
 }
 
-function timePickerPairHtml(id, value = '', placeholder = '09:15') {
+function timePickerPairHtml(id, value = '', placeholder = '09:15', required = false) {
     const pickerId = `${id}-picker`;
     return `<div class="picker-pair time-picker-pair compact">
-        <input type="text" id="${esc(id)}" value="${esc(value)}" placeholder="${esc(placeholder)}" aria-label="Saisir une heure" data-action="syncTimeText" data-action-event="input" data-action-target data-time-picker="${esc(pickerId)}">
+        <input type="text" id="${esc(id)}" value="${esc(value)}" placeholder="${esc(placeholder)}" aria-label="Saisir une heure"${required ? ' aria-required="true"' : ''} data-action="syncTimeText" data-action-event="input" data-action-target data-time-picker="${esc(pickerId)}">
         <label class="picker-companion"><span>Choisir</span><input type="time" id="${esc(pickerId)}" data-action="syncTimePicker" data-action-event="change" data-action-target data-time-text="${esc(id)}" aria-label="Choisir une heure"></label>
     </div>`;
 }
@@ -5424,11 +6542,14 @@ function handleBudgetPersonEnter(event) {
     if (event.key === 'Enter') {
         event.preventDefault();
         addBudgetPerson();
-    }
+    } else clearFieldError(event.target);
 }
 
 function handleGlobalKeydown(event) {
     if (event.key !== 'Escape') return;
+    // Une fenêtre de l'appli (question, message de js/dialogs.js) est ouverte par-dessus : Échap ne ferme qu'elle.
+    // Elle est encore ouverte pendant ce keydown ; son événement « cancel » vient juste après.
+    if (document.getElementById('app-dialog')?.open) return;
     const modal = document.querySelector('.modal.active');
     if (modal) closeModal(modal.id);
 }
@@ -5487,21 +6608,47 @@ function quickAdd(kind) {
 const EDIT_MODAL_DELETE = {
     budget: { modal: 'modal-budget', input: 'bud-edit-id', button: 'bud-delete' },
     billets: { modal: 'modal-billet', input: 'billet-edit-id', button: 'billet-delete' },
-    infos: { modal: 'modal-infos', input: 'info-edit-id', button: 'info-delete' }
+    infos: { modal: 'modal-infos', input: 'info-edit-id', button: 'info-delete' },
+    // Vols et trajets (choix de Mohamed, 19/12/2026) : rangés par position, sans identifiant pour les vols.
+    vols: { modal: 'modal-vol', input: 'vol-edit-index', button: 'vol-delete', removeAt: deleteVol },
+    transports: { modal: 'modal-transport', input: 'transport-edit-id', button: 'transport-delete', removeAt: deleteTransport }
 };
+let openedTravel = '';
 
-function setEditModalDeleteVisible(category, visible) {
+function setEditModalDeleteVisible(category, visible, travel = null) {
     const button = document.getElementById(EDIT_MODAL_DELETE[category]?.button || '');
     if (button) button.hidden = !visible;
+    openedTravel = travel ? JSON.stringify(travel) : '';
+}
+
+// Position du vol ou du trajet ouvert. La liste a pu changer pendant ce temps (séjour partagé) : on compare son contenu,
+// pour ne jamais supprimer celui d'à côté.
+function openedTravelIndex(category, value) {
+    const list = appData[category] || [];
+    const isOpened = entry => JSON.stringify(entry) === openedTravel;
+    const index = value === '' ? -1 : Number(value);
+    return isOpened(list[index]) ? index : list.findIndex(isOpened);
+}
+
+function reportTravelChanged(modalId) {
+    closeModal(modalId);
+    showMessageAfterModal({ title: 'Rien n’a été supprimé', message: 'Le séjour a changé pendant que cette fenêtre était ouverte. Rouvre la carte, puis réessaie.' });
 }
 
 function deleteFromEditModal(category) {
     const config = EDIT_MODAL_DELETE[category];
     if (!config) return;
     const value = document.getElementById(config.input)?.value;
-    const item = (appData[category] || []).find(entry => String(entry.id) === String(value));
-    if (!item) return;
-    replaceModal(config.modal, () => deleteItem(category, item.id));
+    const index = config.removeAt ? openedTravelIndex(category, value) : -1;
+    const item = config.removeAt ? appData[category]?.[index] : (appData[category] || []).find(entry => String(entry.id) === String(value));
+    if (!item) {
+        if (config.removeAt) reportTravelChanged(config.modal);
+        return;
+    }
+    replaceModal(config.modal, () => {
+        const place = keepFocus(() => (config.removeAt ? config.removeAt(index) : deleteItem(category, item.id)));
+        if (pendingUndo) pendingUndo.origin = place;
+    });
 }
 
 // Filtres repliés derrière un bouton ; le bouton indique combien sont actifs.
@@ -5592,12 +6739,10 @@ const ACTIONS = {
     openAddVolModal,
     openEditVolModal,
     saveVol,
-    deleteVol,
     toggleTransportExpand,
     openAddTransportModal,
     openEditTransportModal,
     saveTransport,
-    deleteTransport,
     // Itinerary and checklists
     openDashboardTrip,
     openDashboardChecklist,
@@ -5667,7 +6812,18 @@ const ACTIONS = {
     exportItineraryCalendar,
     exportBudgetCsv,
     importTripBackup,
+    restoreTripBeforeImport,
     deleteItem,
+    // Photos et fichiers joints (js/pieces.js)
+    pickPiece,
+    addPieces,
+    removePiece,
+    openPiece,
+    sharePiece,
+    // Photo de l'écran de connexion (js/photo-connexion.js)
+    pickLoginPhoto,
+    setLoginPhoto,
+    resetLoginPhoto,
 };
 
 function dispatchAction(event, control) {
@@ -5681,7 +6837,35 @@ function dispatchAction(event, control) {
     if (control.hasAttribute('data-action-value')) args.push(control.value);
     if (control.hasAttribute('data-action-event-object')) args.push(event);
     if (control.hasAttribute('data-action-prevent-default')) event.preventDefault();
-    handler(...args);
+    // Pendant la frappe, le champ reste en place : rien à retrouver.
+    if (event.type === 'input') { handler(...args); return; }
+    const before = describeFocus(document.activeElement);
+    const undoBefore = pendingUndo;
+    const keyboard = event.type === 'keydown' || (event.type === 'click' && event.detail === 0);
+    const settle = () => settleFocus(before, undoBefore, keyboard);
+    const result = handler(...args);
+    settle();
+    if (typeof result?.finally === 'function') void result.finally(settle);
+}
+
+// Après une action : le focus reste là où la personne travaille (T18).
+function settleFocus(before, undoBefore, keyboard) {
+    const undone = undoBefore && !pendingUndo && before?.element?.closest('#undo-toast');
+    if (undone) {
+        // « Annuler » : on revient sur l'élément remis, celui qui avait servi à supprimer.
+        findFocus(undoBefore.origin)?.focus({ preventScroll: true });
+        return;
+    }
+    // Une fenêtre qui se ferme rend elle-même le focus à la fin de son animation (closeModal).
+    if (before && isFocusLost() && !document.querySelector('.modal.is-closing')) findFocus(before)?.focus({ preventScroll: !keyboard });
+    if (pendingUndo && pendingUndo !== undoBefore) {
+        if (!pendingUndo.origin) pendingUndo.origin = before;
+        if (keyboard && !undoToastHasFocus()) focusUndoToast();
+    }
+}
+
+for (const eventType of ['input', 'change']) {
+    document.addEventListener(eventType, event => clearFieldErrorOnEdit(event.target));
 }
 
 for (const eventType of ['click', 'change', 'input', 'keydown']) {
@@ -5690,7 +6874,9 @@ for (const eventType of ['click', 'change', 'input', 'keydown']) {
         const control = origin?.closest('[data-action]');
         if (!control) return;
         if (event.type === 'keydown' && control.hasAttribute('data-action-keyboard')) {
-            if (event.key === 'Enter' || event.key === ' ') dispatchAction(event, control);
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault(); // Espace ferait aussi défiler la page (T58)
+            dispatchAction(event, control);
             return;
         }
         if ((control.dataset.actionEvent || 'click') !== event.type) return;
@@ -5702,16 +6888,63 @@ for (const eventType of ['click', 'change', 'input', 'keydown']) {
     });
 }
 
+// Les taux de change sont redemandés dès que la connexion revient (T111).
+window.addEventListener('online', () => { fetchExchangeRate(); });
+
+// Bouton calendrier ou horloge (T28) : le champ natif est transparent, sans sa petite icône ; on ouvre son sélecteur au
+// clic, et avec Entrée ou Espace. Au doigt, le téléphone l'ouvre déjà tout seul.
+function openNativePicker(input) {
+    try { input.showPicker(); } catch { /* ancien navigateur : le champ texte reste utilisable */ }
+}
+
+document.addEventListener('click', event => {
+    const input = event.target?.closest?.('.picker-companion > input');
+    if (input && !window.matchMedia('(pointer: coarse)').matches) openNativePicker(input);
+});
+
 document.addEventListener('keydown', event => {
+    const input = event.target?.closest?.('.picker-companion > input');
+    if (!input || !['Enter', ' '].includes(event.key)) return;
+    event.preventDefault();
+    openNativePicker(input);
+});
+
+// Entrée valide le formulaire où l'on écrit, comme dans les fenêtres de l'appli (T41). Le champ « Numéro de vol » lance
+// la recherche ; dans une zone de texte, Entrée passe à la ligne.
+function enterButtonFor(input) {
+    if (input.id === 'vol-lookup-number') return document.getElementById('vol-flight-search');
+    if (input.id === 'cloud-invite-email') return document.getElementById('cloud-create-invite');
+    const row = input.closest('.itinerary-editor-add-row, .itinerary-editor-add-activity, .itinerary-day-edit, .itinerary-activity-edit');
+    if (row) return row.querySelector('button');
+    return input.closest('.modal.active')?.querySelector('.btn-modal.save') || null;
+}
+
+document.addEventListener('keydown', event => {
+    const input = event.target;
+    if (event.key !== 'Enter' || event.isComposing || event.defaultPrevented || input?.tagName !== 'INPUT') return;
+    if (['checkbox', 'radio', 'search', 'file', 'button'].includes(input.type) || input.form || input.dataset.actionEvent === 'keydown' || input.closest('.picker-companion')) return;
+    const button = enterButtonFor(input);
+    if (!button || button.disabled) return;
+    event.preventDefault();
+    button.click();
+});
+
+document.addEventListener('focusout', restartUndoTimer);
+document.addEventListener('keydown', event => {
+    if (handleUndoToastKey(event)) return;
     handleGlobalKeydown(event);
+    moveCalendarFocus(event);
     if (event.key !== 'Tab') return;
     const modal = document.querySelector('.modal.active');
-    if (!modal) return;
+    // Une question de js/dialogs.js ouverte par-dessus garde elle-même le focus.
+    if (!modal || document.getElementById('app-dialog')?.open) return;
     const focusable = [...modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
         .filter(element => element.getClientRects().length > 0);
     if (!focusable.length) { event.preventDefault(); modal.focus(); return; }
     const first = focusable[0], last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    // Focus sorti de la fenêtre (élément supprimé) : Tab l'y ramène au lieu de parcourir la page derrière.
+    if (!modal.contains(document.activeElement)) { event.preventDefault(); (event.shiftKey ? last : first).focus(); }
+    else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
 });
 document.addEventListener('click', event => {

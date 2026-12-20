@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-const styles = await readFile(new URL('../css/styles.css', import.meta.url), 'utf8');
+const styles = await readFile(new URL('../css/base.css', import.meta.url), 'utf8');
 
 test('la connexion propose une découverte du séjour fictif sans compte', () => {
     const gateStart = html.indexOf('<section class="auth-gate"');
@@ -11,13 +11,14 @@ test('la connexion propose une découverte du séjour fictif sans compte', () =>
     assert.ok(gateStart >= 0 && gateEnd > gateStart, 'expected the authentication gate to be present');
     const gate = html.slice(gateStart, gateEnd);
 
-    assert.match(gate, /<a class="auth-demo-link" href="\?demo=newyork">/);
+    assert.match(gate, /<a class="auth-demo-link" href="\?demo=japon">/);
     assert.match(gate, /Découvrir GetReady sans créer de compte/);
-    assert.match(gate, /simulation de Noël à New York/);
+    assert.match(gate, /simulation d’un printemps au Japon/);
     assert.match(gate, /aucune réservation effectuée/);
 });
 
 test('le lien de découverte reste accessible et respecte la réduction des animations', () => {
-    assert.match(styles, /\.auth-demo-link:focus-visible\s*\{/);
-    assert.ok(styles.includes('@media (prefers-reduced-motion:reduce) { .auth-gate-card { animation:none; } .auth-demo-link { transition:none; } .auth-demo-link:hover { transform:none; } }'));
+    const reduced = styles.split('@media (prefers-reduced-motion: reduce) {').slice(1).join('\n');
+    assert.match(reduced, /\.auth-demo-link \{[^}]*transition-property: none;/);
+    assert.match(reduced, /\.auth-demo-link:hover \{ transform: none; \}/);
 });

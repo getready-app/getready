@@ -1,3 +1,16 @@
+import { readShortLink, resolveShortLink } from "./map-link.js";
+import { FlightQuota, personFromIp } from "./quota.js";
+
+export { FlightQuota };
+
+const MAX_BODY = 1000; // caractères : une vraie demande en fait moins de 100
+const DAY_MS = 24 * 60 * 60 * 1000;
+const REFUSALS = {
+  person: "Tu as fait beaucoup de recherches de vol aujourd’hui. Réessaie demain, ou remplis le vol à la main.",
+  day: "La recherche de vol a atteint sa limite du jour. Réessaie demain, ou remplis le vol à la main.",
+  month: "La recherche de vol a atteint sa limite du mois. Remplis le vol à la main."
+};
+
 const jsonHeaders = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
 
 export default {
@@ -18,16 +31,42 @@ export default {
     }
     if (!allowed.includes(origin)) return respond({ error: "Origine non autorisée." }, 403);
     const url = new URL(request.url);
-    if (request.method !== "POST" || url.pathname !== "/api/flight-search") return respond({ error: "Adresse introuvable." }, 404);
-    if (!env.RAPIDAPI_KEY) return respond({ error: "Le service de recherche n’est pas encore configuré." }, 503);
+    const isMapLink = url.pathname === "/api/map-link";
+    if (request.method !== "POST" || (!isMapLink && url.pathname !== "/api/flight-search")) return respond({ error: "Adresse introuvable." }, 404);
+    if (!isMapLink && !env.RAPIDAPI_KEY) return respond({ error: "Le service de recherche n’est pas encore configuré." }, 503);
+
+    if (!env.FLIGHT_QUOTA) return respond({ error: "Le service de recherche n’est pas encore configuré." }, 503);
 
     let input;
-    try { input = await request.json(); } catch { return respond({ error: "Requête invalide." }, 400); }
+    try {
+      const body = await request.text();
+      if (body.length > MAX_BODY) return respond({ error: "Requête trop grosse." }, 413);
+      input = JSON.parse(body);
+      if (!input || typeof input !== "object") throw new Error("objet attendu");
+    } catch { return respond({ error: "Requête invalide." }, 400); }
+    if (isMapLink) return answerMapLink(input, request, env, respond);
     const flightNumber = String(input.flightNumber || "").toUpperCase().replace(/[\s-]+/g, "");
     const date = String(input.date || "");
-    if (!/^[A-Z0-9]{3,10}$/.test(flightNumber) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    if (!/^[A-Z0-9]{3,10}$/.test(flightNumber) || !isSearchableDate(date)) {
       return respond({ error: "Indique un numéro de vol et une date valides." }, 400);
     }
+
+    // Compté avant d'appeler le fournisseur. Compteur injoignable : on refuse, plutôt que de chercher sans limite.
+    const key = `${flightNumber}:${date}`;
+    let quota;
+    try {
+      quota = await callQuota(env, "tous", { action: "ask", person: personFromIp(request.headers.get("CF-Connecting-IP")), key });
+    } catch (error) {
+      console.error("Flight quota unavailable:", error instanceof Error ? error.message : String(error));
+      return respond({ error: "La recherche de vol n’est pas disponible pour le moment. Remplis le vol à la main." }, 503);
+    }
+    if (quota.answer) return respond(quota.answer);
+    if (!quota.allowed) return respond({ error: REFUSALS[quota.refused] || REFUSALS.day }, 429);
+    // Une bonne réponse resservie quelques minutes : refaire la même recherche ne consomme rien.
+    const answerAndKeep = async answer => {
+      await callQuota(env, "tous", { action: "keep", key, answer }).catch(() => {});
+      return respond(answer);
+    };
 
     try {
       const providerUrl = `https://aerodatabox.p.rapidapi.com/flights/number/${encodeURIComponent(flightNumber)}/${date}?dateLocalRole=Departure`;
@@ -58,7 +97,7 @@ export default {
         return respond({ error, detail }, upstream.status === 429 ? 429 : 502);
       }
       if (upstream.status === 204) {
-        return respond({
+        return answerAndKeep({
           results: [],
           message: "Aucune donnée de vol trouvée pour ce numéro à cette date. Vérifie le numéro et la date ; la disponibilité dépend aussi de la couverture et de l’offre AeroDataBox."
         });
@@ -85,7 +124,7 @@ export default {
       }
       const flights = Array.isArray(payload) ? payload : Array.isArray(payload.flights) ? payload.flights : Array.isArray(payload.data) ? payload.data : [];
       const results = flights.map(flight => mapFlight(flight, flightNumber)).filter(Boolean);
-      return respond({ results, message: results.length ? undefined : "Aucun vol trouvé pour cette date." });
+      return answerAndKeep({ results, message: results.length ? undefined : "Aucun vol trouvé pour cette date." });
     } catch (error) {
       // Keep the provider key out of logs and responses; the error message is
       // useful for diagnosing network or response parsing failures.
@@ -97,6 +136,37 @@ export default {
     }
   }
 };
+
+// Une vraie date, à un an au plus (limite de l'offre gratuite) : le reste ne peut pas donner de vol et consommerait une recherche.
+function isSearchableDate(date) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  const time = Date.parse(`${date}T00:00:00Z`);
+  return Number.isFinite(time) && new Date(time).toISOString().startsWith(date) && Math.abs(time - Date.now()) <= 365 * DAY_MS;
+}
+
+// Lieu d'un lien court. Compté à part : ces demandes ne prennent rien sur les recherches de vols.
+async function answerMapLink(input, request, env, respond) {
+  const key = readShortLink(input.link);
+  if (!key) return respond({ error: "Ce n’est pas un lien court de Google Maps." }, 400);
+  try {
+    const quota = await callQuota(env, "liens", { action: "ask", kind: "link", person: personFromIp(request.headers.get("CF-Connecting-IP")), key });
+    if (quota.answer) return respond(quota.answer);
+    if (!quota.allowed) return respond({ error: "Trop de liens pour aujourd’hui." }, 429);
+    const answer = { place: await resolveShortLink(key) };
+    await callQuota(env, "liens", { action: "keep", key, answer }).catch(() => {});
+    return respond(answer);
+  } catch (error) {
+    console.error("Map link lookup failed:", error instanceof Error ? error.message : String(error));
+    return respond({ error: "Ce lien ne peut pas être lu pour le moment." }, 502);
+  }
+}
+
+async function callQuota(env, counter, message) {
+  const stub = env.FLIGHT_QUOTA.get(env.FLIGHT_QUOTA.idFromName(counter));
+  const response = await stub.fetch("https://quota/", { method: "POST", body: JSON.stringify(message) });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
 
 function mapFlight(flight, requestedNumber) {
   const departure = flight.departure || {};

@@ -13,14 +13,14 @@ test('la page charge un seul point d’entrée CSS qui range l’ancien style so
     assert.match(html, /<link rel="stylesheet" href="css\/app\.css\?v=\d+">/);
     assert.doesNotMatch(html, /<link rel="stylesheet" href="css\/(styles|getready-shell)\.css/);
     assert.match(entry, /@layer epure-force, legacy, epure;/);
-    assert.match(entry, /@import url\("styles\.css"\) layer\(legacy\);/);
-    assert.match(entry, /@import url\("getready-shell\.css"\) layer\(legacy\);/);
-    assert.match(entry, /@import url\("epure\.css"\) layer\(epure\);/);
-    assert.match(entry, /@import url\("epure-force\.css"\) layer\(epure-force\);/);
+    assert.match(entry, /@import url\("base\.css\?v=\d+"\) layer\(legacy\);/);
+    assert.doesNotMatch(entry, /@import url\("(styles|getready-shell)\.css"\)/);
+    assert.match(entry, /@import url\("epure\.css\?v=\d+"\) layer\(epure\);/);
+    assert.match(entry, /@import url\("epure-force\.css\?v=\d+"\) layer\(epure-force\);/);
 });
 
 test('le service worker met en cache toutes les feuilles du design épuré', () => {
-    for (const file of ['app.css', 'styles.css', 'getready-shell.css', 'epure.css', 'epure-force.css']) {
+    for (const file of ['app.css', 'base.css', 'epure.css', 'epure-force.css']) {
         assert.match(sw, new RegExp(`'\\./css/${file.replace('.', '\\.')}(\\?v=\\d+)?'`));
     }
 });
@@ -45,7 +45,7 @@ test('le violet est l’identité fixe : plus de choix de palette, logo avion en
 });
 
 test('le focus clavier reste visible et les animations respectent la réduction des mouvements', () => {
-    assert.match(epure, /:focus-visible \{\s*outline: 3px solid/);
+    assert.match(epure, /:focus-visible \{\s*outline: 2px solid var\(--ep-focus\)/);
     assert.match(epure, /@media \(prefers-reduced-motion: no-preference\)/);
     assert.match(epure, /body\.reduce-motion \* \{ transition: none; animation: none; \}/);
     assert.match(force, /body:not\(\.reduce-motion\) \.page\.active \{ animation: ep-page-in/);
@@ -60,14 +60,12 @@ test('le mode d’affichage automatique suit le système et reste le choix par d
     const start = appSource.indexOf('function setColorMode(mode) {');
     const end = appSource.indexOf('\nfunction toggleSidebar(', start);
     let renders = 0;
-    const result = vm.runInNewContext(`let appData = { preferences: {} };\n${appSource.slice(start, end)}\nsetColorMode('auto'); const auto = appData.preferences.colorMode; setColorMode('violet'); ({ auto, after: appData.preferences.colorMode })`, {
-        saveToLocalStorage() {},
-        applyAppearancePreferences() { renders += 1; }
+    const chosen = [];
+    vm.runInNewContext(`${appSource.slice(start, end)}\nsetColorMode('auto'); setColorMode('violet');`, {
+        changeDeviceAppearance(values) { renders += 1; chosen.push(values.colorMode); }
     });
-    assert.equal(result.auto, 'auto');
-    assert.equal(result.after, 'auto');
+    assert.deepEqual(chosen, ['auto'], 'une valeur inconnue est ignorée');
     assert.equal(renders, 1);
-    assert.match(appSource, /const colorPreference = \['light', 'dark', 'auto'\]\.includes\(preferences\.colorMode\) \? preferences\.colorMode : 'auto';/);
     assert.match(appSource, /window\.matchMedia\('\(prefers-color-scheme: dark\)'\)\.addEventListener\?\.\('change'/);
 });
 
@@ -92,9 +90,9 @@ test('sur téléphone : 5 onglets en bas, Réglages en haut, et un bouton « Ajo
 });
 
 test('un nouveau séjour voit le guide de démarrage avant la carte du séjour sur téléphone', () => {
-    assert.match(epure, /#page-accueil \.dashboard-intro \{ order: 1;/);
-    assert.match(epure, /#page-accueil \.first-trip-guide \{ order: 2; \}/);
-    assert.match(epure, /#page-accueil \.hero-main \{ order: 3; \}/);
+    assert.match(epure, /#page-accueil \.dashboard-intro \{ order: -2;/);
+    assert.match(epure, /#page-accueil \.first-trip-guide \{ order: -1; \}/);
+    assert.doesNotMatch(epure, /#page-accueil \.hero-main \{ order:/);
     assert.match(appSource, /classList\.toggle\('is-first-setup', Boolean\(setupGuide && !setupGuide\.hidden\)\)/);
 });
 
@@ -134,7 +132,7 @@ test('carnet : réservations et infos en lignes dépliables, filtres repliés', 
         document: { getElementById: id => id === 'billets-list' ? list : null },
         billetMatchesFilters: () => true, sortBillets: items => items,
         getBilletStatus: () => 'a-reserver', getBilletStatusLabel: () => 'À réserver',
-        safeUrl: () => '', esc: value => String(value ?? ''), actionAttrs: () => '', timeToPickerValue: () => ''
+        piecesHtml: () => '', pieceMarkHtml: () => '', safeUrl: () => '', esc: value => String(value ?? ''), actionAttrs: () => '', timeToPickerValue: () => ''
     });
     assert.match(list.innerHTML, /<details class="notebook-row billet-row">/);
     assert.match(list.innerHTML, /<small>26 déc\. · Battery Park<\/small>/);
@@ -189,7 +187,7 @@ test('préparatifs : on ajoute directement en bas d’une liste, dans la bonne c
     const field = { value: '  Passeport  ', dataset: { category: 'Papiers' }, focus() { focused.push('ok'); } };
     vm.runInNewContext(`${appSource.slice(start, end)}\naddChecklistInline(field);`, {
         appData, field, requireEditor: () => true, saveToLocalStorage() {}, renderChecklist() {},
-        document: { querySelectorAll: () => [field] }, Date
+        document: { querySelectorAll: () => [field] }, newItemId: () => 1
     });
     assert.equal(appData.checklist.length, 1);
     assert.equal(appData.checklist[0].texte, 'Passeport');
@@ -334,7 +332,7 @@ test('réglages : interrupteur iOS « Animations » branché sur la préférence
 
 test('connexion : carte photo + formulaire, titre « Bon voyage avec GetReady », carte jamais coupée en haut', () => {
     const syncSource = readFileSync(new URL('../js/firebase-sync.js', import.meta.url), 'utf8');
-    assert.match(html, /<div class="auth-gate-visual" aria-hidden="true"><\/div>\s*<div class="auth-gate-content">/);
+    assert.match(html, /<div class="auth-gate-visual">\s*<div class="login-photo-actions">[\s\S]*?<\/div>\s*<\/div>\s*<div class="auth-gate-content">/);
     assert.match(html, /<h1 id="auth-gate-title">Bon voyage avec GetReady<\/h1>/);
     assert.equal((syncSource.match(/'Bon voyage avec GetReady'/g) || []).length, 2);
     assert.doesNotMatch(syncSource, /Connecte-toi à GetReady/);
@@ -369,7 +367,7 @@ test('fenêtres : une croix « Fermer » par fenêtre, placée après les champs
 
 test('réglages réorganisés : Compte, Partager le séjour, Affichage, Copie de secours ; la photo dans « Modifier le séjour »', () => {
     const syncSource = readFileSync(new URL('../js/firebase-sync.js', import.meta.url), 'utf8');
-    assert.match(syncSource, /<h2 id="firebase-account-title">Compte<\/h2>/);
+    assert.match(syncSource, /<h2 id="firebase-account-title" tabindex="-1">Compte<\/h2>/);
     assert.doesNotMatch(syncSource, /Retrouve ton séjour partout|Connecte-toi pour retrouver ton séjour sur tes appareils/);
     assert.match(syncSource, /sharePanel\.id = 'firebase-share-panel';[\s\S]*?if \(shareTools\) sharePanel\.append\(shareTools\);\s*panel\.after\(sharePanel\);/);
     assert.doesNotMatch(html, /settings-background-title/);
@@ -378,5 +376,7 @@ test('réglages réorganisés : Compte, Partager le séjour, Affichage, Copie de
     assert.equal((editTrip.match(/data-action="setTravelBackground"/g) || []).length, 5);
     assert.match(html, /<details class="settings-backup-details">[\s\S]*?<h2 id="trip-backup-title">Copie de secours<\/h2>/);
     assert.doesNotMatch(html, /Sans compte connecté, ton séjour reste sur cet appareil/);
-    assert.match(epure, /#page-settings \.settings-account-panel \{ order: 1; \}\s*#page-settings \.settings-share-panel \{ order: 2; \}/);
+    // Compte et Partager arrivent dans la colonne placée avant Affichage (T19).
+    assert.ok(html.indexOf('class="settings-side-column"') < html.indexOf('id="settings-theme-title"'));
+    assert.ok(html.indexOf('id="settings-theme-title"') < html.indexOf('id="settings-backups"'));
 });

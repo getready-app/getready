@@ -106,6 +106,11 @@ export function formatCurrency(amount, currency) {
 
 export function updateCurrencyConverter() {
     const amount = Number.parseFloat(document.getElementById('currency-amount')?.value) || 0;
+    if (amount < 0) {
+        const negative = document.getElementById('currency-result');
+        if (negative) negative.textContent = 'Indique un montant positif';
+        return;
+    }
     const from = document.getElementById('currency-from')?.value || 'EUR';
     const to = document.getElementById('currency-to')?.value || 'USD';
     const converted = convertCurrency(amount, from, to);
@@ -149,7 +154,7 @@ export async function fetchExchangeRate() {
     const cacheAge = fetchedAt ? Date.now() - new Date(fetchedAt).getTime() : Infinity;
     if (updatedAt && cacheAge < CACHE_MAX_AGE) {
         if (text) text.textContent = `Taux indicatifs · ${displayUpdatedTime(updatedAt)}`;
-        if (dot) { dot.classList.remove('updating'); dot.style.backgroundColor = '#72aa51'; }
+        if (dot) { dot.classList.remove('updating'); dot.dataset.state = 'ok'; }
         refreshBudget();
         refreshDashboard();
         return;
@@ -171,7 +176,7 @@ export async function fetchExchangeRate() {
         catch { /* Keep the current session usable when storage is full or blocked. */ }
 
         if (text) text.textContent = `Taux indicatifs · ${displayUpdatedTime(updatedAt)}`;
-        if (dot) { dot.classList.remove('updating'); dot.style.backgroundColor = '#72aa51'; }
+        if (dot) { dot.classList.remove('updating'); dot.dataset.state = 'ok'; }
         populateCurrencySelectors();
         refreshBudget();
         refreshDashboard();
@@ -181,7 +186,8 @@ export async function fetchExchangeRate() {
             : 'Taux indisponibles · connexion requise';
         if (dot) {
             dot.classList.remove('updating');
-            dot.style.backgroundColor = updatedAt ? '#d6a13b' : '#e60012';
+            // Couleur donnée par css/epure-force.css : orange (taux en cache) ou rouge (indisponibles), F3.
+            dot.dataset.state = updatedAt ? 'cache' : 'error';
         }
     }
 }

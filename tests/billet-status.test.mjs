@@ -54,7 +54,7 @@ test('le carnet affiche un badge explicite pour chaque statut', () => {
         safeUrl() { return ''; }, esc(value) { return String(value ?? ''); },
         actionAttrs() { return ''; }, timeToPickerValue() { return '' }
     };
-    vm.runInNewContext(`${statusHelpers}\n${renderBilletsSource}\nrenderBillets();`, context);
+    vm.runInNewContext(`${statusHelpers}\n${renderBilletsSource}\nrenderBillets();`, Object.assign(context, { piecesHtml: () => '', pieceMarkHtml: () => '' }));
 
     assert.match(list.innerHTML, /billet-status-badge is-a-reserver/);
     assert.match(list.innerHTML, />À réserver</);

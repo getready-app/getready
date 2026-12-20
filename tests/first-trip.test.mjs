@@ -13,12 +13,12 @@ const dataHelpers = appSource.slice(dataStart, dataEnd);
 
 function getDataHelpers() {
     return vm.runInNewContext(`${dataHelpers}\n({ createEmptyTripData, createInitialTripData })`, {
-        defaultData: { tripTitle: 'Lisbonne fictive', programme: [{ ville: 'Lisbonne' }] },
+        japanDemoData: { tripTitle: 'Japon fictif', programme: [{ ville: 'Kyoto' }] },
         JSON
     });
 }
 
-test('un nouveau séjour commence vide et ne copie pas le scénario Lisbonne', () => {
+test('un nouveau séjour commence vide et ne copie pas le scénario de démonstration', () => {
     const { createEmptyTripData } = getDataHelpers();
     const data = createEmptyTripData();
 
@@ -29,7 +29,7 @@ test('un nouveau séjour commence vide et ne copie pas le scénario Lisbonne', (
         assert.deepEqual(JSON.parse(JSON.stringify(data[key])), []);
     }
     assert.equal(data.budgetPeople.length, 0);
-    assert.doesNotMatch(JSON.stringify(data), /Lisbonne|Léa|Sintra/);
+    assert.doesNotMatch(JSON.stringify(data), /Japon|Osaka|Kyoto|Tokyo|Léa|Yanis/);
 });
 
 test('le scénario reste réservé à la démo et les données enregistrées restent prioritaires', () => {
@@ -39,7 +39,7 @@ test('le scénario reste réservé à la démo et les données enregistrées res
     const restored = createInitialTripData(false, JSON.stringify(saved));
     const invalidStoredValue = createInitialTripData(false, 'null');
 
-    assert.equal(demo.tripTitle, 'Lisbonne fictive');
+    assert.equal(demo.tripTitle, 'Japon fictif');
     assert.notEqual(demo.programme, undefined);
     assert.deepEqual(JSON.parse(JSON.stringify(restored)), saved);
     assert.equal(invalidStoredValue.tripTitle, 'Mon séjour');
@@ -48,7 +48,7 @@ test('le scénario reste réservé à la démo et les données enregistrées res
 test('les deux étapes proposées ouvrent bien les formulaires existants', () => {
     assert.match(htmlSource, /id="first-trip-guide"[^>]*hidden/);
     assert.match(htmlSource, /data-action="openEditTripModal">Définir le séjour/);
-    assert.match(htmlSource, /data-action="openItineraryEditor">Ajouter une destination/);
+    assert.match(htmlSource, /data-action="openItineraryEditor">Ajouter une étape/);
     assert.match(appSource, /const setupGuide = document\.getElementById\('first-trip-guide'\);[\s\S]*?setupGuide\.hidden = dashboardSyncState === 'loading' \|\| setupState\.complete/);
 });
 

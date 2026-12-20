@@ -5,7 +5,9 @@ import vm from 'node:vm';
 
 const appSource = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
 const htmlSource = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-const cssSource = await readFile(new URL('../css/styles.css', import.meta.url), 'utf8');
+const cssSource = await readFile(new URL('../css/base.css', import.meta.url), 'utf8');
+const epureCssSource = await readFile(new URL('../css/epure.css', import.meta.url), 'utf8');
+const forceCssSource = await readFile(new URL('../css/epure-force.css', import.meta.url), 'utf8');
 const start = appSource.indexOf('function renderDashboardSummary() {');
 const end = appSource.indexOf('\nfunction renderDashboardTrips(', start);
 assert.ok(start >= 0 && end > start, 'expected dashboard summary function to be present');
@@ -100,7 +102,8 @@ test('la carte Budget ne calcule pas de payé ni de restant sans taux de convers
         { amount: 20, currency: 'JPY' }
     ], 'EUR', { EUR: 1 });
 
-    assert.equal(values.get('dashboard-budget-detail').textContent, 'Taux de conversion manquant');
+    // Même mot que la page Budget et la carte Budget de l'accueil : « taux indisponible » (reprise interface-R6).
+    assert.equal(values.get('dashboard-budget-detail').textContent, 'Taux indisponible');
     assert.doesNotMatch(values.get('dashboard-budget-detail').textContent, /restant/);
 });
 
@@ -289,7 +292,7 @@ test('la progression des préparatifs agrège les listes générales et celles d
 
 test('le tableau de bord distingue une liste de préparatifs encore vide de tâches terminées', () => {
     const values = renderSummary([], 'EUR', { EUR: 1 }, [], [], [{ id: 'paris' }], { paris: [] });
-    assert.equal(values.get('dashboard-checklist').textContent, 'Aucune tâche');
+    assert.equal(values.get('dashboard-checklist').textContent, 'Aucun préparatif');
     assert.equal(values.get('dashboard-prep-progress').textContent, 'Listes encore vides');
 });
 
@@ -308,7 +311,7 @@ test('les cartes Mes séjours indiquent le séjour principal et un état partiel
         esc(value) { return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;'); }
     });
 
-    assert.match(values.get('dashboard-trips-grid').innerHTML, /SÉJOUR PRINCIPAL/);
+    assert.match(values.get('dashboard-trips-grid').innerHTML, /Créé par toi<\/b>[\s\S]*Ouvert/);
     assert.match(values.get('dashboard-trips-grid').innerHTML, /&lt;Voyage&gt;/);
     assert.match(values.get('dashboard-trips-status').textContent, /Liste partielle/);
 });
@@ -322,6 +325,7 @@ test('les cartes Mes séjours ouvrent le contexte via le sélecteur Firebase exi
     const select = { options, value: '', dispatchEvent(event) { if (event.type === 'change') changeEvents += 1; } };
     vm.runInNewContext(`${appSource.slice(start, end)}\nopenDashboardTrip('owner', 'trip-2');`, {
         document: { getElementById(id) { return id === 'cloud-trip-select' ? select : null; } },
+        regionHeading: () => null,
         Event: class { constructor(type) { this.type = type; } }
     });
     assert.equal(select.value, '["owner","trip-2"]');
@@ -352,91 +356,65 @@ test('la météo du tableau de bord utilise les coordonnées de la destination e
 
 test('les réglages proposent un mode sombre persistant et la navigation desktop redevient une barre mobile', () => {
     assert.match(htmlSource, /data-color-mode-choice="dark"[\s\S]*?data-action="setColorMode"/);
-    assert.match(appSource, /appData\.preferences\.colorMode = mode/);
+    assert.match(appSource, /changeDeviceAppearance\(\{ colorMode: mode \}\)/);
     assert.match(appSource, /document\.documentElement\.dataset\.colorMode = colorMode/);
     assert.match(cssSource, /min-width: 1080px/);
     assert.match(cssSource, /max-width: 680px/);
     assert.match(cssSource, /data-color-mode="dark"/);
 });
 
-test('le choix sombre puis clair est mémorisé et réappliqué aux préférences d’apparence', () => {
-    const start = appSource.indexOf('function setColorMode(mode) {');
-    const end = appSource.indexOf('\nfunction toggleSidebar(', start);
-    assert.ok(start >= 0 && end > start);
-    const counters = { saves: 0, renders: 0 };
-    const result = vm.runInNewContext(`let appData = { preferences: {} };\n${appSource.slice(start, end)}\nsetColorMode('dark'); const darkMode = appData.preferences.colorMode; setColorMode('light'); ({ appData, darkMode });`, {
-        saveToLocalStorage() { counters.saves += 1; },
-        applyAppearancePreferences() { counters.renders += 1; }
-    });
-    assert.equal(result.darkMode, 'dark');
-    assert.equal(result.appData.preferences.colorMode, 'light');
-    assert.equal(counters.saves, 2);
-    assert.equal(counters.renders, 2);
-});
+// Le choix sombre ou clair, gardé sur l'appareil : tests/affichage-appareil.test.mjs (T9).
 
 test('les espacements du dashboard gardent le hero, la bannière et l’introduction dans le flux', () => {
-    assert.match(cssSource, /body\[data-page="accueil"\] \.dashboard-content\s*\{[^}]*margin:0 auto/);
-    assert.match(cssSource, /body\[data-page="accueil"\] \.home-header\s*\{[^}]*min-height:clamp\(400px,52svh,490px\)/);
-    assert.match(cssSource, /@media \(max-width: 600px\)[\s\S]*?body\[data-page="accueil"\] \.home-header\s*\{[^}]*min-height:0/);
-    assert.match(cssSource, /\.demo-banner\s*\{[^}]*margin-bottom:0/);
+    // L'introduction et la bannière sont dans la grille de l'accueil, jamais posées par-dessus la photo du séjour.
+    assert.match(epureCssSource, /#page-accueil \.dashboard-intro \{ margin: 4px 0 18px; padding: 0; \}/);
+    assert.match(epureCssSource, /#page-accueil \.demo-banner \{ grid-area: demo; \}/);
+    assert.doesNotMatch(`${cssSource}\n${epureCssSource}`, /\.(dashboard-intro|demo-banner) \{[^}]*position: (absolute|fixed)/);
 });
 
 test('la navigation mobile réserve une zone de défilement après son menu fixe', () => {
-    assert.match(cssSource, /body \{ padding-bottom:calc\(112px \+ env\(safe-area-inset-bottom\)\)/);
-    assert.match(cssSource, /\.nav-item \{ width:auto; min-width:0; flex:1 1 0/);
-    assert.match(cssSource, /\.nav-bar\s*\{\s*bottom:max\(8px,env\(safe-area-inset-bottom\)\)/);
+    // Une seule réserve, dans le socle : la hauteur de la barre du bas et la zone de l'iPhone.
+    assert.match(cssSource, /body \{ padding-bottom: calc\(91px \+ env\(safe-area-inset-bottom\)\) !important; \}/);
 });
 
 test('l’ajout de déplacement reste accessible en haut de l’accueil mobile sans bouton flottant', () => {
     assert.match(htmlSource, /class="hero-add-trip-mobile" data-action="openModal" data-action-args='\["modal-choose-type"\]' aria-label="Ajouter un déplacement"/);
-    assert.match(cssSource, /@media \(max-width:600px\)[\s\S]*?\.hero-add-trip-mobile\s*\{\s*display:grid/);
-    assert.match(cssSource, /\.hero-add-trip-mobile\s*\{[^}]*width:42px;[^}]*min-width:42px;[^}]*height:42px;[^}]*min-height:42px;/);
-    assert.match(cssSource, /#page-accueil > \.btn-add-float \{ display:none!important; \}/);
+    assert.match(forceCssSource, /\.btn-add-float \{ display: none !important; \}/);
 });
 
 test('le bouton d’ajout Budget reste dans l’en-tête au lieu de flotter devant les champs', () => {
     assert.match(htmlSource, /class="budget-header-add" data-action="openAddBudgetModal"/);
     assert.match(htmlSource, /id="budget-people-add-row"/);
-    assert.match(cssSource, /#page-budget > \.btn-add-float \{ display:none!important; \}/);
-    assert.match(cssSource, /\.budget-header-actions \{ display:flex/);
-    assert.match(cssSource, /@media \(max-width: 380px\)[\s\S]*?#page-budget #budget-people-add-row input \{ width:0; min-width:0; flex:1 1 0/);
-    assert.match(cssSource, /#page-budget \.currency-pair \{ grid-template-columns:minmax\(0,1fr\) 30px minmax\(0,1fr\)/);
+    assert.match(forceCssSource, /\.btn-add-float \{ display: none !important; \}/);
+    assert.match(epureCssSource, /\.budget-header-actions \{ display: flex;/);
+    assert.match(epureCssSource, /\.currency-pair \{ grid-template-columns: minmax\(0, 1fr\) 44px; \}/);
 });
 
 test('le mode sombre cible les fonds et surfaces des six pages, et le mode clair reste sélectionnable', () => {
-    for (const page of ['accueil', 'programme', 'checklist', 'budget', 'infos', 'settings']) {
-        assert.match(cssSource, new RegExp(`#page-${page}`));
-    }
-    assert.match(cssSource, /html\[data-color-mode="dark"\] \.content-container/);
-    assert.match(cssSource, /html\[data-color-mode="dark"\] \.nav-bar/);
-    assert.match(cssSource, /html\[data-color-mode="dark"\] \.dashboard-stat/);
-    assert.match(cssSource, /html\[data-color-mode="dark"\] \.itinerary-city-card/);
-    assert.match(cssSource, /html\[data-color-mode="dark"\] \.prep-category-heading/);
-    assert.match(cssSource, /:root\[data-theme\]\[data-color-mode="dark"\]\s*\{[^}]*--theme-bg:#111923/);
-    assert.match(cssSource, /html\[data-color-mode="dark"\] #page-infos \.card\s*\{[^}]*background:var\(--theme-surface\)/);
-    assert.match(cssSource, /html\[data-color-mode="dark"\] select,[\s\S]*?background-color:#17222d!important/);
-    assert.match(cssSource, /html\[data-color-mode="dark"\] \.demo-banner\s*\{[^}]*background:linear-gradient/);
-    assert.match(cssSource, /html\[data-color-mode="dark"\] \.first-trip-guide\s*\{[^}]*background:linear-gradient/);
-    assert.match(cssSource, /html\[data-color-mode="dark"\] :is\(input,select,textarea\):disabled\s*\{[^}]*opacity:1/);
+    // Un seul fond sombre sur toutes les pages, puis cartes et champs au gris du thème (T66, T27).
+    assert.match(forceCssSource, /html\[data-color-mode="dark"\] :is\(body, #main-content, \.page:not\(#page-accueil\)\) \{ background: var\(--ep-bg\) !important; \}/);
+    assert.match(forceCssSource, /:where\(html\[data-color-mode="dark"\]\) :where\(\.card,[^{]*\{[^}]*background-color: var\(--ep-surface\) !important;/);
+    assert.match(forceCssSource, /:where\(html\[data-color-mode="dark"\]\) :where\(input[^{]*select, textarea\) \{[^}]*background-color: var\(--ep-surface-2\) !important;/);
     assert.match(htmlSource, /data-color-mode-choice="light"/);
     assert.match(htmlSource, /data-color-mode-choice="dark"/);
 });
 
 test('le menu latéral se replie et mémorise son état accessible', () => {
-    const start = appSource.indexOf('function toggleSidebar(event) {');
+    const start = appSource.indexOf('function labelSidebarButton() {');
     const end = appSource.indexOf('\nfunction setMotionPreference(', start);
     assert.ok(start >= 0 && end > start);
     const classes = new Set();
     const button = { attributes: {}, setAttribute(name, value) { this.attributes[name] = value; } };
     const storage = new Map();
     const classList = {
+        contains: name => classes.has(name),
         toggle(name, force) {
             const enabled = force === undefined ? !classes.has(name) : Boolean(force);
             if (enabled) classes.add(name); else classes.delete(name);
             return enabled;
         }
     };
-    vm.runInNewContext(`${appSource.slice(start, end)}\ntoggleSidebar({ target: { closest() { return button; } } });`, {
+    vm.runInNewContext(`${appSource.slice(start, end)}\ntoggleSidebar();`, {
         button,
         document: { body: { classList }, querySelector() { return button; } },
         localStorage: { setItem(key, value) { storage.set(key, value); } }
@@ -485,7 +463,7 @@ test('l’ajout et la suppression d’une réservation actualisent les priorité
 
 const greetingStart = appSource.indexOf('function getDashboardGreeting(');
 const greetingEnd = appSource.indexOf('\nfunction renderDashboardGreeting(', greetingStart);
-const startTripStart = appSource.indexOf('function startNewTrip() {');
+const startTripStart = appSource.indexOf('async function startNewTrip() {');
 const startTripEnd = appSource.indexOf('\n// --- GESTION DES DATES', startTripStart);
 
 test('la salutation s’adapte au moment de la journée et au prénom quand il est connu', () => {
@@ -496,28 +474,34 @@ test('la salutation s’adapte au moment de la journée et au prénom quand il e
     assert.equal(greet(new Date(2026, 0, 1, 9), '  Mohamed Aiteur '), 'Bonjour Mohamed !');
 });
 
-test('Nouveau séjour ouvre la vraie création de séjour et jamais l’ajout de transport', () => {
+test('Nouveau séjour ouvre la vraie création de séjour et jamais l’ajout de transport', async () => {
     assert.ok(startTripStart >= 0 && startTripEnd > startTripStart);
     const helper = appSource.slice(startTripStart, startTripEnd);
     const calls = [];
-    vm.runInNewContext(`${helper}\nstartNewTrip();`, {
+    // Fenêtres du navigateur interdites : la question passe par la fenêtre de l’appli (askConfirm, M9).
+    const noNativeDialog = { confirm() { throw new Error('fenêtre du navigateur'); }, prompt() { throw new Error('fenêtre du navigateur'); }, alert() { throw new Error('fenêtre du navigateur'); } };
+    await vm.runInNewContext(`${helper}\nstartNewTrip();`, {
         DEMO_PREVIEW: false,
+        askConfirm() { throw new Error('aucune question hors de la démo'); },
         document: { getElementById(id) { return id === 'cloud-create-trip' ? { disabled: false, click() { calls.push('create'); } } : null; } },
         switchDashboardTab(tab) { calls.push(['switch', tab]); },
-        window: { confirm() { throw new Error('no confirm outside demo'); } }
+        window: { ...noNativeDialog }
     });
     assert.deepEqual(calls, ['create']);
 
-    const demoCalls = [];
-    const location = { pathname: '/', href: '/?demo=newyork' };
-    vm.runInNewContext(`${helper}\nstartNewTrip();`, {
-        DEMO_PREVIEW: true,
-        document: { getElementById() { demoCalls.push('lookup'); return null; } },
-        switchDashboardTab() { demoCalls.push('switch'); },
-        window: { confirm() { demoCalls.push('confirm'); return true; }, location }
-    });
-    assert.deepEqual(demoCalls, ['confirm']);
-    assert.equal(location.href, '/');
+    for (const answer of [false, true]) {
+        const demoCalls = [];
+        const location = { pathname: '/', href: '/?demo=japon' };
+        await vm.runInNewContext(`${helper}\nstartNewTrip();`, {
+            DEMO_PREVIEW: true,
+            async askConfirm(options) { demoCalls.push(['question', options.title, options.confirmLabel, options.cancelLabel]); return answer; },
+            document: { getElementById() { demoCalls.push('lookup'); return null; } },
+            switchDashboardTab() { demoCalls.push('switch'); },
+            window: { ...noNativeDialog, location }
+        });
+        assert.deepEqual(demoCalls, [['question', 'Créer ton propre séjour ?', 'Me connecter', 'Rester dans la démo']]);
+        assert.equal(location.href, answer ? '/' : '/?demo=japon', answer ? 'connexion' : 'on reste dans la démo');
+    }
 
     assert.doesNotMatch(htmlSource, /class="nav-new-trip" data-action="openModal"/);
     assert.match(htmlSource, /class="nav-new-trip" data-action="startNewTrip"/);
@@ -541,7 +525,9 @@ test('le mini-calendrier s’arrête au dimanche de la dernière semaine, sans l
             dateToPickerValue: pickerValue,
             document: { getElementById: id => elements[id], querySelector: () => null }
         });
-        const cells = (elements['dashboard-mini-calendar'].innerHTML.match(/role="gridcell"/g) || []).length;
+        // Une case = un bouton de jour (groupe de boutons nommés, sans rôle grid incomplet : E4).
+        const cells = (elements['dashboard-mini-calendar'].innerHTML.match(/class="dashboard-calendar-day[ "]/g) || []).length;
+        assert.doesNotMatch(elements['dashboard-mini-calendar'].innerHTML, /role="gridcell"/);
         assert.equal(cells % 7, 0, `mois ${month}: ${cells} cases`);
         assert.ok(cells <= 42 && cells >= 28, `mois ${month}: ${cells} cases`);
         const lastMonthDay = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
@@ -568,10 +554,16 @@ test('calendrier de l’accueil : flèches mois/année et deux touchers pour cha
         saveToLocalStorage: () => calls.push('save'),
         updateCountdown: () => calls.push('countdown'),
         renderDashboardSummary: () => calls.push('summary'),
+        // T6 : l'itinéraire est redessiné (repères) et le bandeau compte les journées hors du séjour (aucune ici).
+        renderProgramme: () => {},
+        itineraryDaysOutsideTrip: () => ({ days: 0, activities: 0, steps: [] }),
         showUndoToast: (message, restore) => { calls.push(message); undo = restore; },
         document: { getElementById: id => elements[id], querySelector: () => null }
     };
-    vm.runInNewContext(`${appSource.slice(start, end)}
+    // Dates courtes dans le bandeau (« 5 – 12 janv. ») : la vraie fonction de l'itinéraire.
+    const rangeStart = appSource.indexOf('function shortItineraryRange(');
+    const shortRange = appSource.slice(rangeStart, appSource.indexOf('\n}\n', rangeStart) + 3);
+    vm.runInNewContext(`${shortRange}\n${appSource.slice(start, end)}
         renderDashboardMiniCalendar();
         globalThis.firstTitle = document.getElementById('dashboard-mini-calendar-title').textContent;
         shiftDashboardCalendar(1);
@@ -591,7 +583,7 @@ test('calendrier de l’accueil : flèches mois/année et deux touchers pour cha
     assert.equal(context.appData.tripStart, '2027-01-05');
     assert.equal(context.appData.tripEnd, '2027-01-12');
     assert.deepEqual(calls.slice(0, 3), ['save', 'countdown', 'summary']);
-    assert.match(calls[3], /^Nouvelles dates : 5 janv\. – 12 janv\.$/);
+    assert.equal(calls[3], 'Nouvelles dates : 5 – 12 janv.');
     undo();
     assert.equal(context.appData.tripStart, '2026-12-20');
     assert.equal(context.appData.tripEnd, '2026-12-27');

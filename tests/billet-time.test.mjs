@@ -7,15 +7,15 @@ const appSource = await readFile(new URL('../js/app.js', import.meta.url), 'utf8
 const start = appSource.indexOf('function saveBillet() {');
 const end = appSource.indexOf('\nfunction saveInfo()', start);
 assert.ok(start >= 0 && end > start, 'expected billet save action to be present');
-const saveBilletSource = appSource.slice(start, end);
+const saveBilletSource = appSource.slice(appSource.indexOf('function completeLink('), appSource.indexOf('\nfunction safeUrl(')) + appSource.slice(start, end);
 
 function saveBillet(values, existing = []) {
     const fields = new Map(Object.entries(values).map(([id, value]) => [id, { value }]));
     const appData = { billets: structuredClone(existing) };
     vm.runInNewContext(`${saveBilletSource}\nsaveBillet();`, {
-        appData,
+        appData, newItemId: () => 1,
         document: { getElementById(id) { return fields.get(id); } },
-        requireEditor() { return true; },
+        requireEditor() { return true; }, savePieceDraft() {},
         dateToStoredValue(value) { return value.trim(); },
         timeToPickerValue(value) { return String(value || '').match(/^(\d{1,2}:\d{2})/)?.[1] || ''; },
         getBilletStatus(billet) { return ['a-reserver', 'confirme', 'annule'].includes(billet.statut) ? billet.statut : 'confirme'; },
