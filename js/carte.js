@@ -39,18 +39,19 @@ export function tripPlaces(programmes, { locate, sortKey = () => '' }) {
 const WALK_DETOUR = 1.23;      // le chemin réel par rapport à la ligne droite
 const WALK_METERS_PER_MINUTE = 75; // 4,5 km/h
 
-export function walkLabel(from, to) {
-    if (!from || !to) return '';
+// null : une position manque. minutes : arrondies comme dans le texte, pour que les deux ne se contredisent jamais.
+export function walkEstimate(from, to) {
+    if (!from || !to) return null;
     const rad = Math.PI / 180;
     const half = Math.sin((to.lat - from.lat) * rad / 2) ** 2 + Math.cos(from.lat * rad) * Math.cos(to.lat * rad) * Math.sin((to.lng - from.lng) * rad / 2) ** 2;
     const straight = 2 * 6371000 * Math.asin(Math.min(1, Math.sqrt(half)));
-    if (straight < 50) return 'au même endroit';
     const meters = straight * WALK_DETOUR;
-    const minutes = meters / WALK_METERS_PER_MINUTE;
-    if (minutes < 5) return 'moins de 5 min à pied';
-    if (minutes <= 62) return `environ ${minutes < 10 ? Math.round(minutes) : Math.round(minutes / 5) * 5} min à pied`;
-    const km = meters / 1000;
-    return `environ ${km < 10 ? Math.round(km) : Math.round(km / 5) * 5} km, loin à pied`;
+    const exact = meters / WALK_METERS_PER_MINUTE;
+    const rounded = (value, limit) => (value < limit ? Math.round(value) : Math.round(value / 5) * 5);
+    const estimate = { minutes: rounded(exact, 10), km: rounded(meters / 1000, 10), isFar: exact > 62 };
+    if (straight < 50) return { ...estimate, minutes: 0, label: 'au même endroit' };
+    if (exact < 5) return { ...estimate, label: 'moins de 5 min à pied' };
+    return { ...estimate, label: estimate.isFar ? `environ ${estimate.km} km, loin à pied` : `environ ${estimate.minutes} min à pied` };
 }
 
 export function mapView(places, stageId = '') {

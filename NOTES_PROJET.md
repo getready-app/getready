@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Version 202 en ligne).
+> Dernière mise à jour : 20/12/2026 (Alertes du planning).
 
 ---
 
@@ -146,6 +146,7 @@
 - **Réunir deux versions** (20/12) : une activité ne peut pas se retrouver dans deux étapes après une fusion : sinon, choix demandé (`mergeTripVersions`, test « C1 — activité déplacée par deux personnes »).
 - **Durée à pied** (20/12) : `walkLabel` (`js/carte.js`), réglages mesurés sur 12 trajets en ville. En ligne depuis le 20/12.
 - **Démo et positions** (20/12) : les 20 activités de la démo publique ne sont pas placées : la carte n'y montre que les étapes, et aucune durée à pied.
+- **Alertes du planning** (20/12) : `js/alertes.js`, tests `tests/alertes.test.mjs`. Sur la branche, pas en ligne.
 
 ### En cours
 
@@ -189,7 +190,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (792 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (797 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -399,6 +400,7 @@
 - **20/12/2026 (Temps de trajet : recherche)** — temps de trajet, solutions gratuites comparées, rien de construit ; 791 tests.
 - **20/12/2026 (Durée à pied)** — durée à pied entre deux activités, construite avec des données fictives, à valider par Mohamed ; 792 tests.
 - **20/12/2026 (Version 202 en ligne)** — durée à pied mise en ligne ; 792 tests.
+- **20/12/2026 (Alertes du planning)** — alertes du planning construites avec des données fictives, à valider par Mohamed ; 797 tests.
 
 ## 9. En attente de Mohamed
 
