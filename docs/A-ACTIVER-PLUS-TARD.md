@@ -17,6 +17,7 @@
   L'appli gratuite GitHub Desktop fait la même chose avec des boutons.
 - **Déconseillé : l'envoi manuel de fichiers par le site GitHub** (*Add file → Upload files*). L'historique est perdu, les fichiers cachés sont facilement oubliés (`.gitignore`, puis `.github/workflows/` à partir du lot 1a) et les fichiers supprimés en local restent en ligne.
 - **Ne jamais envoyer :** `node_modules/`, `.env`, `dist/` (à partir du lot 1a), le dossier `.claude/`.
+- **Avant toute mise en ligne :** `npm run avant-publication` doit répondre « Page de confidentialité complète. »
 - **Avant le transfert d'un lot qui change le site :** Codex incrémente les versions de cache (`CACHE_VERSION`, `?v=`) ; à partir du lot 1a, suivre aussi le point 1 ci-dessous.
 
 ### 0. URGENT — Réparer la liste des séjours en ligne (audit E5) — étapes 1, 2 et 4 faites le 06/12/2026

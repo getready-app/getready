@@ -5,6 +5,27 @@
 
 ---
 
+## 20/12/2026 (RGPD, page) — page de confidentialité et mentions légales
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Page** `confidentialite.html`, sans script, lisible sans compte et sans réseau. Liens sur l'écran de connexion et dans Réglages, dans un nouvel onglet : le formulaire commencé et le lien d'invitation restent ouverts.
+- **Contenu** tiré du code : données gardées, raisons, accès, services contactés et ce que chacun reçoit, durées, droits, éditeur, hébergeur. Sources lues le 20/12 : CNIL (informations obligatoires, traceurs nécessaires), GitHub, Firebase, Open-Meteo, ExchangeRate-API.
+- **Décisions de Mohamed** (20/12) : nom affiché « Mohamed Aiteur » ; contact : une adresse e-mail dédiée, qu'il créera.
+- **Reste à compléter** : cette adresse, et le lieu de la base (console Firebase ; Chrome n'était pas joignable). `npm run avant-publication` refuse tant qu'il en manque.
+- **Test** : une nouvelle adresse dans la règle du navigateur (CSP) oblige à expliquer le service sur la page ; les boutons cités doivent exister dans l'appli.
+- **Vérifié** : 746 tests ; Chrome en 320, 390, 820 et 1280 px, contrastes d'au moins 4,5, page ouverte serveur coupé. Émulateur pas relancé : ni la synchronisation ni les règles n'ont changé.
+- **Limites** : texte pas relu par un juriste ; Légifrance n'a pas pu être lu ; le numéro de téléphone de l'hébergeur n'a pas été trouvé. Supprimer son compte demande la 2e publication des règles : ne pas mettre la page en ligne sans elle.
+- **Tests** : `npm test` 746 sur 746. **Versions** : `app.js?v=174`, `app.css?v=78`, service worker `v234`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** Worker de vols (M4 : limiter le débit, M5 : remplacer AllOrigins). Mohamed : adresse de contact, lieu de la base, première publication des règles (`docs/PUBLIER-LES-REGLES.md`).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (RGPD) — supprimer ou quitter un séjour, supprimer son compte
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

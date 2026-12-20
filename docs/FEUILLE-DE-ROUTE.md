@@ -46,7 +46,8 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] M3 (20/12) : contenu contrôlé, dans `docs/firebase/regles-publication-2.rules`, **pas publié**
 - [x] CSP (F2, 20/12) : protection dans le navigateur, `index.html`
 - [x] Supprimer ou quitter un séjour, supprimer son compte (RGPD, 20/12) ; droits ajoutés à `docs/firebase/regles-publication-2.rules`, **pas publiés**
-- [ ] Lot 2 côté sécurité : page de confidentialité et mentions légales (RGPD) ; Worker de vols (M4, M5) ; clé Firebase restreinte ; SDK par npm
+- [x] Page de confidentialité et mentions légales (RGPD, 20/12) ; contact et lieu de la base à compléter
+- [ ] Lot 2 côté sécurité : Worker de vols (M4, M5) ; clé Firebase restreinte ; SDK par npm
 - [ ] Avant publication : versionner les `@import` de `css/app.css` et les imports de modules (sinon l'ancien service worker sert l'ancien CSS à la première visite) ; ~~message « Invitation laissée de côté » effacé aussitôt~~ (T34, 20/12)
 - [ ] Envoi sur GitHub et publication (Mohamed) ; proposer d'effacer ou non le vrai voyage de l'historique public (décision de Mohamed)
 
@@ -165,7 +166,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Modèles de séjour (week-end, famille, road trip, pro, événement, scolaire) qui pré-remplissent budget, préparatifs, carnet
 - [ ] « Mes séjours » complet (photo, progression, prochaine échéance, statut, archivage)
 - [ ] Page d'accueil publique qui donne envie, création de compte sans friction
-- [ ] RGPD : mentions légales, confidentialité, liste des services tiers (suppression d'un séjour et du compte : faite le 20/12)
+- [x] RGPD (20/12) : mentions légales, confidentialité, liste des services tiers, suppression d'un séjour et du compte
 
 ## Lot 3 — Cœur de l'expérience · à faire
 

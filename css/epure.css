@@ -4381,6 +4381,8 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 .auth-gate-or::before,
 .auth-gate-or::after { content: ""; flex: 1; height: 1px; background: var(--ep-line); }
 .auth-gate .auth-demo-link { margin-top: 12px; }
+.auth-gate-legal, .settings-legal { margin: 8px 0 0; text-align: center; }
+:is(.auth-gate-legal, .settings-legal) a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ep-ink-2); font-size: 13px; text-underline-offset: 3px; }
 .auth-gate .auth-demo-icon { color: var(--ep-tile-fg); background: var(--ep-tile-bg); }
 @media (min-width: 861px) {
     .auth-gate-card { grid-template-columns: minmax(0, .92fr) minmax(0, 1fr); width: min(960px, 100%); }
@@ -5228,7 +5230,7 @@ body.has-no-trip[data-page="accueil"] #main-content.is-trip-waiting::after { dis
    dès que le formulaire est nécessaire ; un message (hors connexion, erreur) reste toujours visible. */
 .is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) .auth-gate-card { display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 100%; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) .auth-gate-content { position: fixed; top: calc(50vh + 110px); right: 0; left: 0; padding: 0 24px; text-align: center; }
-.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) :is(.auth-gate-visual, .auth-gate-eyebrow, .auth-gate-description, .auth-gate-benefits, .auth-gate-or, .auth-demo-link) { display: none; }
+.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) :is(.auth-gate-visual, .auth-gate-eyebrow, .auth-gate-description, .auth-gate-benefits, .auth-gate-or, .auth-gate-legal, .auth-demo-link) { display: none; }
 .is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) #auth-gate-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) .auth-gate-brand { position: fixed; top: calc(50vh - 76px); left: 50%; display: flex; flex-direction: column; align-items: center; gap: 14px; transform: translateX(-50%); }
 .is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) .auth-gate-brand .brand-mark { width: 104px; height: 104px; border-radius: 24px; font-size: 44px; }

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <!-- Page sans aucun script : la protection du navigateur interdit tout le reste. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Confidentialité et mentions légales — GetReady</title>
+    <meta name="description" content="Quelles données GetReady garde, où, pourquoi, et comment les effacer.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="icon" type="image/svg+xml" href="images/cap-commun.svg?v=3">
+    <link rel="stylesheet" href="css/confidentialite.css">
+</head>
+<body>
+    <!-- « data-a-completer » : à remplir avant la mise en ligne. « npm run avant-publication » refuse tant qu'il en reste. -->
+    <header>
+        <a class="retour" href="./">Ouvrir GetReady</a>
+        <h1>Confidentialité et mentions légales</h1>
+        <p class="date">Mise à jour : 20 décembre 2026</p>
+    </header>
+    <main>
+        <section class="essentiel" aria-labelledby="essentiel">
+            <h2 id="essentiel">L’essentiel</h2>
+            <ul>
+                <li>GetReady garde ton adresse e-mail et les séjours que tu écris, pour te les rendre et les partager avec les personnes que tu invites.</li>
+                <li>Pas de publicité, pas de mesure d’audience, aucune donnée vendue.</li>
+                <li>Les photos et PDF que tu joins restent sur ton appareil.</li>
+                <li>Tu peux tout effacer toi-même, dans Réglages.</li>
+            </ul>
+        </section>
+
+        <section aria-labelledby="responsable">
+            <h2 id="responsable">Qui est responsable ?</h2>
+            <p>Mohamed Aiteur, pour un projet étudiant sans but commercial.</p>
+            <p>Pour toute question ou demande sur tes données : <strong data-a-completer="contact">adresse e-mail à compléter avant la mise en ligne</strong>.</p>
+        </section>
+
+        <section aria-labelledby="donnees">
+            <h2 id="donnees">Quelles données, et pourquoi ?</h2>
+            <h3>Ton compte</h3>
+            <p>Ton adresse e-mail et ton mot de passe. Ils servent à te connecter, à confirmer ton adresse et à retrouver tes séjours. Le mot de passe est géré par Google : GetReady ne peut pas le lire.</p>
+            <h3>Tes séjours</h3>
+            <p>Ce que tu y écris : dates, étapes, activités, réservations, vols, trajets, dépenses, préparatifs, infos utiles, et les prénoms des participants. Rien n’est obligatoire à part un nom de séjour.</p>
+            <p class="attention">N’y écris pas de mot de passe, de numéro de carte bancaire ni de numéro de passeport. Demande leur accord aux personnes dont tu notes le nom.</p>
+            <h3>Le partage</h3>
+            <p>L’adresse e-mail des personnes invitées et des membres d’un séjour. Elle sert à n’ouvrir le séjour qu’à la bonne personne. L’organisateur voit les adresses des membres.</p>
+            <h3>Sur ton appareil</h3>
+            <p>Une copie de tes séjours pour les lire sans réseau, les modifications en attente, tes réglages d’affichage, et les photos et PDF joints. Ces données sont nécessaires au service : elles ne servent pas à te suivre. C’est pourquoi GetReady n’affiche pas de bandeau de cookies.</p>
+            <h3>Sur quelle base ?</h3>
+            <p>Le compte, les séjours et le partage sont traités pour te fournir le service que tu demandes (article 6.1.b du RGPD). Les traces techniques de sécurité le sont au titre de l’intérêt légitime : protéger le service (article 6.1.f).</p>
+            <p>Tu as moins de 15 ans ? Demande à un parent avant de créer un compte.</p>
+        </section>
+
+        <section aria-labelledby="acces">
+            <h2 id="acces">Qui peut les voir ?</h2>
+            <p>Toi et les membres de chaque séjour. Un membre peut lire et modifier tout le séjour. Le responsable de GetReady a un accès technique à la base de données ; il ne l’utilise que pour faire fonctionner le service, le réparer ou répondre à ta demande.</p>
+        </section>
+
+        <section aria-labelledby="services">
+            <h2 id="services">Les services utilisés</h2>
+            <p>Comme pour tout site, chaque service contacté reçoit l’adresse IP de ton appareil. Voici ce qu’il reçoit en plus.</p>
+            <dl>
+                <div><dt>GitHub Pages — le site</dt><dd>Héberge les pages. GitHub enregistre l’adresse IP des visiteurs pour la sécurité. <a href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">Confidentialité de GitHub</a></dd></div>
+                <div><dt>Google Firebase — le compte et les séjours</dt><dd>Garde ton compte (aux États-Unis) et tes séjours (<strong data-a-completer="lieu de la base">lieu de la base à compléter</strong>), et envoie les e-mails de confirmation. Les adresses IP des connexions sont gardées quelques semaines. <a href="https://firebase.google.com/support/privacy?hl=fr" rel="noopener">Confidentialité de Firebase</a></dd></div>
+                <div><dt>Google Maps — les cartes</dt><dd>Quand une carte s’affiche : le lieu ou le trajet montré. Google peut utiliser ses propres cookies dans la carte. <a href="https://policies.google.com/privacy?hl=fr" rel="noopener">Confidentialité de Google</a></dd></div>
+                <div><dt>Open-Meteo — la météo</dt><dd>La position de l’étape, jamais celle de ton appareil. Les traces sont effacées après 90 jours. <a href="https://open-meteo.com/en/terms" rel="noopener">Conditions d’Open-Meteo</a></dd></div>
+                <div><dt>ExchangeRate-API — les taux de change</dt><dd>Rien d’autre : ni tes dépenses, ni ta devise. <a href="https://www.exchangerate-api.com/terms" rel="noopener">Conditions d’ExchangeRate-API</a></dd></div>
+                <div><dt>Cloudflare et AeroDataBox — la recherche de vol</dt><dd>Seulement si tu cherches un vol : son numéro et sa date. La demande passe par un relais chez Cloudflare, qui ne transmet pas ton adresse IP à AeroDataBox. <a href="https://www.cloudflare.com/fr-fr/privacypolicy/" rel="noopener">Confidentialité de Cloudflare</a></dd></div>
+                <div><dt>AllOrigins — les liens Google Maps courts</dt><dd>Seulement si tu utilises un lien court de Google Maps pour un trajet : ce lien. <a href="https://allorigins.win/" rel="noopener">Site d’AllOrigins</a></dd></div>
+            </dl>
+            <p>Certains services traitent donc des données hors de l’Union européenne, surtout aux États-Unis. Google déclare respecter le cadre de protection des données entre l’Union européenne et les États-Unis.</p>
+        </section>
+
+        <section aria-labelledby="duree">
+            <h2 id="duree">Combien de temps ?</h2>
+            <ul>
+                <li><strong>Séjour :</strong> jusqu’à sa suppression.</li>
+                <li><strong>Compte :</strong> jusqu’à sa suppression. Google peut mettre jusqu’à 180 jours à l’effacer de ses sauvegardes.</li>
+                <li><strong>Invitation :</strong> le lien marche 7 jours. L’adresse invitée est effacée avec le séjour, ou quand l’organisateur retire la personne.</li>
+                <li><strong>Sur ton appareil :</strong> jusqu’à la suppression du séjour ou du compte, une déconnexion en cochant « Effacer aussi mes séjours de cet appareil », ou l’effacement des données du site. Pour les photos et PDF joints, une déconnexion ne suffit pas.</li>
+            </ul>
+        </section>
+
+        <section aria-labelledby="droits">
+            <h2 id="droits">Tes droits</h2>
+            <ul>
+                <li><strong>Voir et corriger :</strong> directement dans l’appli.</li>
+                <li><strong>Récupérer :</strong> Réglages, « Copie de secours », « Télécharger une copie », pour chaque séjour.</li>
+                <li><strong>Effacer :</strong> Réglages, « Compte », « Supprimer ce séjour » ou « Supprimer mon compte ».</li>
+                <li><strong>Limiter ou t’opposer</strong>, ou si l’appli ne suffit pas : écris à l’adresse ci-dessus. La réponse arrive en un mois au plus.</li>
+            </ul>
+            <p>Si la réponse ne te convient pas, tu peux <a href="https://www.cnil.fr/fr/plaintes" rel="noopener">adresser une plainte à la CNIL</a>.</p>
+        </section>
+
+        <section aria-labelledby="mentions">
+            <h2 id="mentions">Mentions légales</h2>
+            <p><strong>Éditeur et directeur de la publication :</strong> Mohamed Aiteur. Contact : <strong data-a-completer="contact">à compléter avant la mise en ligne</strong>.</p>
+            <p><strong>Hébergeur du site :</strong> GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. <a href="https://support.github.com/" rel="noopener">Contacter GitHub</a></p>
+            <p><strong>Éléments réutilisés :</strong> icônes Font Awesome Free (CC BY 4.0), Firebase (Apache 2.0), taux fournis par <a href="https://www.exchangerate-api.com" rel="noopener">Exchange Rate API</a>, météo fournie par <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> (CC BY 4.0).</p>
+        </section>
+    </main>
+</body>
+</html>
