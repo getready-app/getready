@@ -34,7 +34,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=216">
+    <link rel="stylesheet" href="css/app.css?v=218">
 </head>
 <body>
 
@@ -365,6 +365,7 @@
             </div>
             <div class="budget-rate-note" id="budget-rate-note" hidden></div>
             <section class="budget-breakdown" id="budget-breakdown" aria-labelledby="budget-breakdown-title" hidden></section>
+            <section class="budget-limits" id="budget-limits" aria-labelledby="budget-limits-title"></section>
 
             <div class="budget-filter-toolbar" role="group" aria-label="Rechercher et filtrer les dépenses">
                 <label class="budget-search-field"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="budget-search" placeholder="Rechercher une dépense…" aria-label="Rechercher par dépense ou participant" data-budget-filter="query" data-action="updateBudgetFilter" data-action-event="input" data-action-target></label>
@@ -1316,6 +1317,18 @@
             </div>
         </div>
     </div>
+    <div class="modal" id="modal-limits" role="dialog" aria-modal="true" aria-labelledby="limits-title">
+        <div class="modal-content">
+            <h3 id="limits-title">Plafonds du budget</h3>
+            <p class="place-privacy">Tout est facultatif. Les dépenses prévues comptent, même pas encore payées. Rien n’est bloqué : on te prévient à partir de 80 %.</p>
+            <div class="limits-fields" id="limits-fields"></div>
+            <p class="place-status" id="limits-note" role="status" aria-live="polite"></p>
+            <div class="modal-buttons">
+                <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-limits"]'>Annuler</button>
+                <button type="button" class="btn-modal save" data-action="saveBudgetLimits">Enregistrer</button>
+            </div>
+        </div>
+    </div>
     <div class="modal" id="modal-move" role="dialog" aria-modal="true" aria-labelledby="move-activity-title">
         <div class="modal-content">
             <h3 id="move-activity-title">Déplacer l’activité</h3>
@@ -1368,10 +1381,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=216"></script>
-    <script type="module" src="js/app.js?v=216"></script>
+    <script src="js/flight-api-config.js?v=218"></script>
+    <script type="module" src="js/app.js?v=218"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=216"></script>
+    <script src="js/pwa.js?v=218"></script>
 </body>
 </html>
