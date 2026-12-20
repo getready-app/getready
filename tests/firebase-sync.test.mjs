@@ -2759,6 +2759,16 @@ test('C1 — activité déplacée par deux personnes : jamais perdue, jamais en 
     }
 });
 
+test('C1 — plafonds du budget : gardés avec la dépense de l’autre ; changés par les deux, la personne choisit', async () => {
+    const limits = total => trip => { trip.budgetLimits = { currency: 'EUR', total }; };
+    const spend = trip => { trip.budget.push({ id: 7, nom: 'Train', amount: 20, payeurs: ['Léa'] }); };
+    for (const result of [await merge(limits(500), spend), await merge(spend, limits(500))]) {
+        assert.deepEqual(result.budgetLimits, { currency: 'EUR', total: 500 });
+        assert.deepEqual(result.budget.map(item => item.id).sort(), [1, 7]);
+    }
+    assert.equal(await merge(limits(500), limits(600)), null);
+});
+
 test('C1 — réunir : chacun a touché à une chose différente, tout est gardé', async () => {
     const mine = trip => {
         trip.checklist[0].checked = true;

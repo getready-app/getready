@@ -165,7 +165,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Vérification de l'adresse e-mail exigée pour accepter une invitation (M2, 20/12) : appli et règles en ligne le 20/12
 - [ ] Premiers écrans en Vue 3 (îlots) selon 0001
 - [ ] Profil : prénom, devise et langue par défaut, ville de départ
-- [x] Assistant de création de séjour en 3 étapes (où et quand → avec qui → type), aussi au premier lancement (20/12, sur la branche, pas en ligne)
+- [x] Assistant de création de séjour en 3 étapes (où et quand → avec qui → type), aussi au premier lancement (20/12, en ligne)
 - [ ] Modèles de séjour (week-end, famille, road trip, pro, événement, scolaire) qui pré-remplissent budget, préparatifs, carnet
 - [ ] « Mes séjours » complet (photo, progression, prochaine échéance, statut, archivage)
 - [ ] Page d'accueil publique qui donne envie, création de compte sans friction
@@ -181,7 +181,8 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Fuseaux horaires visibles
 - [x] Mode « Aujourd'hui » (en ligne le 20/12) : prochain rendez-vous, trajet, billet à présenter, météo, adresse à montrer au taxi, boutons Itinéraire et Appeler, dépense en un geste
 - [ ] Hors ligne complet : IndexedDB (cache local de Firestore et/ou Dexie, choix documenté), file de synchronisation, gestion des conflits, indicateur
-- [ ] Budget avancé : plafonds et alertes, taux datés avec source, remboursements minimisés, bilan CSV/PDF
+- [x] Budget : plafonds et alertes, pour le séjour et par catégorie (20/12, sur la branche, pas en ligne)
+- [ ] Budget avancé : taux datés avec source, remboursements minimisés, bilan CSV/PDF
 - [ ] Préparatifs intelligents (destination, saison, durée, type, météo) et documents de voyage avec dates d'expiration
 - [x] Remplacer le proxy tiers `allorigins` par une route du Worker (M5) et limiter le débit (M4) : en service le 20/12, avec l'accord de Mohamed
 
