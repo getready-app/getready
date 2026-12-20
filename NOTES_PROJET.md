@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Compte de Mohamed supprimé, séjour en ligne absent).
+> Dernière mise à jour : 20/12/2026 (Suppression du compte voulue par Mohamed).
 
 ---
 
@@ -172,6 +172,7 @@
 - **Modèles de séjour** (20/12) : `js/modeles-sejour.js`, `chooseTripModel` et `renderTripWizardExtras` dans `js/app.js`, tests `tests/modeles-sejour.test.mjs`, parcours `modeles`. Sur la branche, pas en ligne.
 - **Version 242 en ligne** (20/12) : modèles de séjour mis en ligne ; 868 tests. Mohamed déconnecté dans Chrome, cause non trouvée : séjour en ligne à relire après sa reconnexion.
 - **Compte de Mohamed supprimé** (20/12) : séjour en ligne absent ; copie complète seulement dans Chrome sur le Mac, à mettre à l'abri si Mohamed le veut.
+- **Plus de vrai séjour à contrôler** (20/12) : compte supprimé volontairement par Mohamed ; les mises en ligne se contrôlent avec la démo et les données fictives. Copies locales : ne pas effacer sans sa demande.
 
 ### En cours
 
@@ -451,6 +452,7 @@
 - **20/12/2026 (Modèles de séjour)** — six modèles dans « Nouveau séjour », construits avec des données fictives, à valider par Mohamed ; 868 tests.
 - **20/12/2026 (Version 242 en ligne)** — modèles de séjour mis en ligne avec l'accord de Mohamed ; 868 tests.
 - **20/12/2026 (Compte de Mohamed supprimé, séjour en ligne absent)** — constat en lecture seule, rien de modifié ; 868 tests.
+- **20/12/2026 (Suppression du compte voulue par Mohamed)** — décision notée, rien de recréé ni d'effacé ; 868 tests.
 
 ## 9. En attente de Mohamed
 
