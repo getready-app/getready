@@ -949,8 +949,10 @@ a { color: var(--ep-accent-text); }
 .place-results strong { font-size: 15px; font-weight: 600; }
 .place-results small { color: var(--ep-ink-2); font-size: 13px; }
 
-/* Trajet à pied estimé entre deux activités (walkLabel, js/carte.js) : aligné sur leurs textes, la frise continue. */
+/* Trajet à pied estimé entre deux activités (walkEstimate, js/carte.js) ou alerte (js/alertes.js) : aligné sur leurs textes, la frise continue. */
 .itinerary-walk { position: relative; display: flex; align-items: center; gap: 8px; margin: 0; padding: 4px 8px 4px 140px; color: var(--ep-ink-2); font-size: 13px; line-height: 1.3; }
+.itinerary-walk.is-alert { color: var(--ep-warning-ink); font-weight: 600; }
+.itinerary-walk > i { flex: none; }
 .itinerary-walk::before { content: ""; position: absolute; top: 0; bottom: 0; left: 72px; width: 2px; background: color-mix(in srgb, var(--ep-accent) 22%, transparent); }
 @media (max-width: 480px) {
     .itinerary-walk { padding-left: 84px; }
