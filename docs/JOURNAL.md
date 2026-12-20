@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (Version 251 en ligne) — « Bilan des dépenses en CSV » mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Accord** : « Oui, mets en ligne » (20/12). Pull Request n° 49, `main` = `6e0c1de`.
+- **Avant** : base simulée 162 sur 162 dans les deux modes, démo essayée sur l'ordinateur.
+- **En ligne** : fichiers identiques à Git (9 sur 9) ; démo publique contrôlée (14 parcours), dont le fichier CSV créé dans la page.
+- **Pas vérifié** : un vrai tableur, un vrai téléphone, Android.
+- **Tests** : `npm test` 881 sur 881. **Versions** : `app.js?v=251`, `app.css?v=251`, service worker `v311`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Propositions : le bilan du budget en PDF, ou les rappels avant le départ.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Bilan des dépenses en CSV) — L'export CSV du budget devient un vrai bilan : montants convertis, totaux, catégories, soldes, qui doit quoi
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

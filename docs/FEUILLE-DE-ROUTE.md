@@ -182,7 +182,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Mode « Aujourd'hui » (en ligne le 20/12) : prochain rendez-vous, trajet, billet à présenter, météo, adresse à montrer au taxi, boutons Itinéraire et Appeler, dépense en un geste
 - [ ] Hors ligne complet : IndexedDB (cache local de Firestore et/ou Dexie, choix documenté), file de synchronisation, gestion des conflits, indicateur
 - [x] Budget : plafonds et alertes, pour le séjour et par catégorie (20/12, en ligne)
-- [x] Bilan des dépenses en CSV : montants convertis, totaux, catégories, soldes, qui doit quoi (20/12, sur la branche, pas en ligne)
+- [x] Bilan des dépenses en CSV : montants convertis, totaux, catégories, soldes, qui doit quoi (20/12, en ligne)
 - [ ] Budget avancé : taux datés avec source, remboursements minimisés, bilan en PDF
 - [x] Documents de voyage avec dates d'expiration (20/12, en ligne)
 - [x] Préparatifs intelligents (destination, saison, durée, type, météo estimée) (20/12, en ligne)
