@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Étape 5, site en ligne).
+> Dernière mise à jour : 20/12/2026 (Étape 6, compte de test).
 
 ---
 
@@ -130,6 +130,7 @@
 - **Prêt à publier** (20/12) : Étapes 1 à 4 de `docs/AVANT-LA-MISE-EN-LIGNE.md` terminées, contrôles verts. Relancer `npm test` et l'émulateur si le code change avant l'envoi.
 - **Envoi sur GitHub** (20/12) : L'agent envoie les branches et ouvre les Pull Requests lui-même. Fusion dans `main` : un « oui » de Mohamed à chaque fois, car le site change pour tout le monde.
 - **Site en ligne** (20/12) : Nouvelle version depuis le 20/12/2026 (`main` = `f388e8f`, `?v=180`). Retour en arrière : bouton *Revert* de la Pull Request n° 25, règles n° 1 en place.
+- **Compte de test** (20/12) : Connecté dans le navigateur intégré de Claude, à garder pour l'invitation de l'étape 7, puis à supprimer. Adresse et mot de passe connus de Mohamed seul.
 
 ### En cours
 
@@ -362,6 +363,7 @@
 - **20/12/2026 (Étape 4, terminée)** — photo essayée sur le vrai téléphone de Mohamed, contrôles avant publication verts ; 771 tests.
 - **20/12/2026 (Étape 5, branche envoyée)** — branche envoyée sur GitHub et Pull Request n° 25 ouverte ; 771 tests.
 - **20/12/2026 (Étape 5, site en ligne)** — nouveau site en ligne, vérifié avec le vrai compte ; 771 tests.
+- **20/12/2026 (Étape 6, compte de test)** — compte de test créé, séjour créé puis supprimé sur le site en ligne ; 771 tests.
 
 ## 9. En attente de Mohamed
 
