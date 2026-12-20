@@ -73,10 +73,10 @@ Sur grand écran (1200 px et plus), le calendrier et la chronologie passent dans
   - on choisit une étape, puis une journée.
 - **Le planning de la journée** :
   - chaque activité affiche son heure et son nom ;
-  - toucher l'activité la montre sur la carte (Google Maps intégré, sans clé API) ;
+  - toucher l'activité la montre sur la carte du séjour (MapLibre, OpenFreeMap) ;
   - une icône ouvre le lieu dans Google Maps.
 - **Autour du planning** :
-  - un mode de trajet (à pied, voiture, vélo, transports) et un lien « Voir N lieux sur la carte » ;
+  - un mode de trajet (à pied, voiture, vélo, transports) et un lien « Trajet du jour » (Google Maps) ;
   - un bouton « + Ajouter une activité ce jour » ;
   - un export du programme vers un calendrier `.ics`.
 - **La fenêtre « Gérer l'itinéraire »** permet d'ajouter, modifier ou supprimer des étapes, des journées et des activités.
