@@ -11,7 +11,7 @@
 //    laissé au réseau normal.
 // CACHE_VERSION doit être incrémenté à chaque modification de ce fichier pour
 // forcer le nettoyage de l'ancien cache.
-const CACHE_VERSION = 'v281';
+const CACHE_VERSION = 'v287';
 const CACHE_NAME = `cap-commun-cache-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
@@ -20,10 +20,10 @@ const PRECACHE_URLS = [
     './manifest.json',
     './confidentialite.html',
     './css/confidentialite.css',
-    './css/app.css?v=221',
-    './css/base.css?v=221',
-    './css/epure.css?v=221',
-    './css/epure-force.css?v=221',
+    './css/app.css?v=227',
+    './css/base.css?v=227',
+    './css/epure.css?v=227',
+    './css/epure-force.css?v=227',
     // Icônes (E1) : la feuille de Font Awesome et toutes ses polices woff2 (solid et regular sont utilisées ;
     // brands et v4compatibility, légères, sont gardées pour qu'une icône ajoutée plus tard marche aussi hors ligne).
     './vendor/fontawesome-free-6.4.0/css/all.min.css',
@@ -36,23 +36,24 @@ const PRECACHE_URLS = [
     './vendor/firebase-10.12.2/firebase-auth.js',
     './vendor/firebase-10.12.2/firebase-firestore.js',
     // Même adresse que dans index.html : sans le ?v=, le cache ne la retrouvait pas (M6).
-    './js/app.js?v=221',
-    './js/aujourdhui.js?v=221',
-    './js/carte.js?v=221',
-    './js/alertes.js?v=221',
-    './js/carnet-pdf.js?v=221',
-    './js/mes-sejours.js?v=221',
-    './js/plafonds.js?v=221',
-    './js/nouveau-sejour.js?v=221',
-    './js/deplacement.js?v=221',
-    './js/dialogs.js?v=221',
-    './js/firebase-sync.js?v=221',
-    './js/focus.js?v=221',
-    './js/pieces.js?v=221',
-    './js/photo-connexion.js?v=221',
-    './js/flight-api-config.js?v=221',
-    './js/currency.js?v=221',
-    './js/pwa.js?v=221',
+    './js/app.js?v=227',
+    './js/aujourdhui.js?v=227',
+    './js/carte.js?v=227',
+    './js/alertes.js?v=227',
+    './js/carnet-pdf.js?v=227',
+    './js/mes-sejours.js?v=227',
+    './js/documents-voyage.js?v=227',
+    './js/plafonds.js?v=227',
+    './js/nouveau-sejour.js?v=227',
+    './js/deplacement.js?v=227',
+    './js/dialogs.js?v=227',
+    './js/firebase-sync.js?v=227',
+    './js/focus.js?v=227',
+    './js/pieces.js?v=227',
+    './js/photo-connexion.js?v=227',
+    './js/flight-api-config.js?v=227',
+    './js/currency.js?v=227',
+    './js/pwa.js?v=227',
     './images/cap-commun.svg?v=3',
     './images/getready-maskable.svg?v=3',
     './images/icon-192.png?v=3',

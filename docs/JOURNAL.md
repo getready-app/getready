@@ -5,6 +5,28 @@
 
 ---
 
+## 20/12/2026 (Documents de voyage) — dates de fin de validité et alertes, construits avec des données fictives, à valider par Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Choisi par Mohamed** (« Oui, commence »).
+- **Fait** : Carnet, rubrique « Infos utiles », en premier : type, personne (facultatif), date de fin. États : expiré, expire avant le départ, pendant le séjour, valable jusqu'au retour. Passeport : signalé s'il expire moins de 6 mois après le retour (certains pays le demandent). Voyage terminé : aucune alerte.
+- **Accueil** : un document à vérifier passe en premier dans « À faire », et y mène.
+- **Vie privée** : jamais le numéro ; un texte qui y ressemble est refusé. La fenêtre dit que les personnes du séjour voient la liste. Page de confidentialité complétée.
+- **Données** : `travelDocuments` dans le séjour, absent tant qu'il n'y en a pas. Deux personnes peuvent en ajouter en même temps. Pas repris en dupliquant, pas dans le carnet PDF. Règles Firebase inchangées.
+- **Défaut déjà en ligne, trouvé et corrigé** : un double appui sur « Enregistrer » ajoutait deux fois une info, une réservation ou une étape. Une fenêtre qui se ferme n'accepte plus de clic (toutes les fenêtres). Les doublons déjà créés ne sont pas touchés.
+- **Contrôlé** : nouveau parcours à 4 tailles (104 sur 104), double appui (8 sur 8 ; la version en ligne en rate 3), les autres parcours du site, base simulée 162 sur 162 dans les deux modes, et Safari sur l'iPhone simulé (case de date vide : « Choisir » y est écrit).
+- **Pas en ligne. Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 842 sur 842. **Versions** : `app.js?v=227`, `app.css?v=227`, service worker `v287`.
+
+### PROCHAINE ÉTAPE
+
+Montrer à Mohamed. Avec son « oui » : base simulée une dernière fois, Pull Request, fusion dans `main`, contrôle de la démo publique et de son séjour. Ne rien ajouter dans son vrai séjour sans son accord.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 221 en ligne) — « Mes séjours » mis en ligne avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

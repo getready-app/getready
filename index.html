@@ -34,7 +34,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=221">
+    <link rel="stylesheet" href="css/app.css?v=227">
 </head>
 <body>
 
@@ -501,6 +501,11 @@
                 <span id="billet-export-status" role="status" aria-live="polite"></span>
                 <span id="billet-share-status" role="status" aria-live="polite"></span>
             </div>
+
+            <h2 class="section-title notebook-section-title notebook-documents-title" data-notebook-panel="infos">Documents de voyage</h2>
+            <div id="documents-list" data-notebook-panel="infos"></div>
+            <div class="documents-margin" id="documents-margin" data-notebook-panel="infos" hidden>Certains pays demandent un passeport encore valable 6 mois après le voyage. Vérifie les règles de ta destination.</div>
+            <button type="button" class="ep-btn-tonal notebook-travel-add" data-notebook-panel="infos" data-action="openAddDocument"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter un document</button>
 
             <h2 class="section-title notebook-section-title notebook-infos-title" data-notebook-panel="infos">Infos utiles</h2>
             <div id="infos-list" data-notebook-panel="infos"></div>
@@ -1312,6 +1317,36 @@
         </div>
     </div>
 
+    <div class="modal" id="modal-document" role="dialog" aria-modal="true" aria-labelledby="document-modal-title">
+        <div class="modal-content">
+            <h3 id="document-modal-title">Ajouter un document</h3>
+            <input type="hidden" id="document-edit-id" value="">
+            <div class="input-group">
+                <label for="document-type">Type</label>
+                <select id="document-type" data-action="updateDocumentForm" data-action-event="change"></select>
+            </div>
+            <div class="input-group" id="document-name-group" hidden>
+                <label for="document-name">Nom du document <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <input type="text" id="document-name" aria-required="true" maxlength="60" autocomplete="off" placeholder="Ex. : permis international">
+            </div>
+            <div class="input-group">
+                <label for="document-expiry">Valable jusqu’au <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <input type="date" id="document-expiry" aria-required="true" min="2000-01-01" max="2100-12-31" data-action="updateDocumentForm" data-action-event="change">
+            </div>
+            <div class="input-group">
+                <label for="document-who">À qui ? (facultatif)</label>
+                <input type="text" id="document-who" maxlength="40" autocomplete="off" list="document-people" placeholder="Ex. : un prénom">
+                <datalist id="document-people"></datalist>
+            </div>
+            <div class="place-privacy">N’écris jamais le numéro du document. Les personnes qui partagent ce séjour voient cette liste.</div>
+            <button type="button" class="modal-delete-button" id="document-delete" data-action="deleteFromEditModal" data-action-args='["travelDocuments"]' hidden><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Supprimer ce document</button>
+            <div class="modal-buttons">
+                <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-document"]'>Annuler</button>
+                <button type="button" class="btn-modal save" data-action="saveTravelDocument">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Photo ou fichier joint, en grand -->
     <div class="modal" id="modal-book" role="dialog" aria-modal="true" aria-labelledby="book-title">
         <div class="modal-content">
@@ -1423,10 +1458,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=221"></script>
-    <script type="module" src="js/app.js?v=221"></script>
+    <script src="js/flight-api-config.js?v=227"></script>
+    <script type="module" src="js/app.js?v=227"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=221"></script>
+    <script src="js/pwa.js?v=227"></script>
 </body>
 </html>
