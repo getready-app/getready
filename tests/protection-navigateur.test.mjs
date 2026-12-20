@@ -28,12 +28,13 @@ test('scripts : ceux du site et le petit script de la page, reconnu à son empre
 test('appels : chaque adresse appelée par le code est dans la liste, et la liste ne contient rien d’autre', () => {
     const appelees = [
         ...code.matchAll(/CAP_COMMUN_FLIGHT_API_URL = '(https:\/\/[^/']+)/g), ...code.matchAll(/RATES_URL = '(https:\/\/[^/']+)/g),
-        ...code.matchAll(/(https:\/\/api\.[\w.-]+)\//g)
+        ...code.matchAll(/(https:\/\/api\.[\w.-]+)\//g),
+        ...code.matchAll(/'(https:\/\/(?:tiles\.openfreemap\.org|photon\.komoot\.io))\//g)
     ].map(trouvee => trouvee[1]);
-    assert.equal(new Set(appelees).size, 3, 'relais (vols et liens courts), taux, météo');
+    assert.equal(new Set(appelees).size, 5, 'relais (vols et liens courts), taux, météo, fond de carte, recherche de lieux');
     const firebase = ['firestore', 'identitytoolkit', 'securetoken'].map(nom => `https://${nom}.googleapis.com`);
     assert.deepEqual([...regle.get('connect-src')].sort(), ["'self'", ...new Set(appelees), ...firebase].sort());
-    assert.equal((code.match(/\bfetch\(/g) || []).length, 4, 'nouvel appel : vérifier que son adresse est dans connect-src, puis changer ce nombre');
+    assert.equal((code.match(/\bfetch\(/g) || []).length, 5, 'nouvel appel : vérifier que son adresse est dans connect-src, puis changer ce nombre');
 });
 
 test('cartes, images et le reste : le strict nécessaire', async () => {

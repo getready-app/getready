@@ -7,14 +7,15 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=187';
+} from './currency.js?v=193';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=187';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=187';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=187';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=187';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=187';
-import './firebase-sync.js?v=187';
+import { askConfirm, showMessage } from './dialogs.js?v=193';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=193';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=193';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=193';
+import { createTripMap, formatPosition, mapView, searchPlaces, suggestedQuery, tripPlaces } from './carte.js?v=193';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=193';
+import './firebase-sync.js?v=193';
 
 /**
  * Cap Commun — client application module.
@@ -341,7 +342,7 @@ function collectScheduleItems() {
     (appData.programme || []).forEach(prog => {
         (prog.activites || []).forEach(act => {
             const d = resolveTripDate(act.date);
-            if (d) items.push({ date: d, time: act.heure || '', sortKey: timeSortKey(act.heure), icon: 'fa-location-dot', label: act.texte || '', sub: prog.ville || '', type: 'activity', programmeId: prog.id, activityDate: act.date, id: act.id, mapsLink: act.lien || '' });
+            if (d) items.push({ date: d, time: act.heure || '', sortKey: timeSortKey(act.heure), icon: 'fa-location-dot', label: act.texte || '', sub: prog.ville || '', type: 'activity', programmeId: prog.id, activityDate: act.date, id: act.id, mapsLink: act.position || act.lien || '' });
         });
     });
     (appData.billets || []).forEach(billet => {
@@ -582,7 +583,7 @@ async function fetchAndShowWeather() {
     const dest = getCurrentDestination();
     if (!dest) return;
     const city = String(dest?.ville || '').trim();
-    const exactCoordinates = extractLatLng(dest?.maps || dest?.mapUrl || dest?.lienMaps || '');
+    const exactCoordinates = extractLatLng(dest?.position || dest?.maps || dest?.mapUrl || dest?.lienMaps || '');
     const coords = exactCoordinates
         ? exactCoordinates.split(',').map(Number)
         : (city ? findCityCoords(city) : null);
@@ -854,6 +855,7 @@ function pieceItemId(category) {
 void restoreLoginPhoto();
 
 setInterval(refreshTodayMode, 60000);
+document.getElementById('place-query').addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); void searchPlace(); } });
 document.addEventListener('visibilitychange', refreshTodayMode);
 
 configurePieces({
@@ -1644,6 +1646,7 @@ function refreshAllUI() {
     renderInfos();
     renderBillets();
     renderDashboardSummary();
+    renderTripMap();
     renderNoTripState();
     void refreshPieces();
 }
@@ -2490,6 +2493,7 @@ function openDashboardActivity(programmeId, date) {
     selectedItineraryProgrammeId = destination.id;
     selectedItineraryDayByProgramme[destination.id] = date;
     renderProgramme();
+    setItineraryView('list'); // la journée est dans le planning, pas sur la carte
     switchDashboardTab('programme', 'day');
 }
 
@@ -4477,6 +4481,7 @@ function saveEditActivite(progId, activiteId) {
     const lien = document.getElementById('edit-act-lien-' + activiteId).value.trim();
     if (!heure || !texte) return;
     if (!prog || !act) return;
+    if (act.lien !== lien) delete act.position; // autre lien, autre lieu
     act.heure = heure;
     act.texte = texte;
     act.lien = lien;
@@ -4690,6 +4695,196 @@ function renderProgramme() {
     `;
     renderDestinationDayBar(selectedProgramme.id);
     renderDashboardSummary();
+}
+
+// --- CARTE DU SÉJOUR (js/carte.js) : toutes les étapes et activités dont la position est connue ---
+// position (« lat,lng ») est ajoutée à une étape ou une activité par « Placer sur la carte ». Sinon, la position du lien.
+let itineraryView = 'list';
+let tripMap = null;         // carte affichée, ou null
+let tripMapOpening = null;  // ouverture en cours
+let tripMapDark = false;
+let tripMapStage = '';      // étape choisie, vide : tout le séjour
+let tripMapSelected = '';
+let tripMapDrawn = '';      // lieux et étape déjà dessinés : la carte ne bouge que s'ils changent
+let placeTarget = null;     // lieu que la fenêtre « Placer sur la carte » modifie
+let stopPlacePicking = null;
+
+function tripMapPlaces() {
+    return tripPlaces(appData.programme, {
+        locate: (item, type) => item.position || extractLatLng(type === 'stage' ? item.maps : item.lien) || (type === 'stage' ? findCityCoords(item.ville)?.join(',') : ''),
+        sortKey: activity => timeSortKey(activity.heure)
+    });
+}
+
+const isAppDark = () => document.documentElement.dataset.colorMode === 'dark' || (!document.documentElement.dataset.colorMode && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+function setItineraryView(view) {
+    itineraryView = view === 'map' ? 'map' : 'list';
+    renderTripMap();
+}
+
+function renderTripMap() {
+    const panel = document.getElementById('trip-map-panel');
+    const list = document.getElementById('programme-list');
+    const hasStages = (appData.programme || []).length > 0;
+    document.getElementById('itinerary-view-switch').hidden = !hasStages;
+    const isMap = hasStages && itineraryView === 'map';
+    document.querySelectorAll('#itinerary-view-switch button').forEach(button => button.setAttribute('aria-pressed', String((button.id === 'itinerary-view-map') === isMap)));
+    panel.hidden = !isMap;
+    list.hidden = isMap;
+    if (!isMap) { stopPlacePicking?.(); return; }
+
+    const places = tripMapPlaces();
+    const stages = places.filter(place => place.type === 'stage');
+    if (!stages.some(stage => String(stage.id) === tripMapStage)) tripMapStage = '';
+    document.getElementById('trip-map-filter').innerHTML = `<option value="">Tout le séjour</option>${stages.map(stage => `<option value="${esc(stage.id)}"${String(stage.id) === tripMapStage ? ' selected' : ''}>${stage.number} · ${esc(stage.name)}</option>`).join('')}`;
+    const view = mapView(places, tripMapStage);
+    renderTripMapSelected(view.shown);
+    const missing = document.getElementById('trip-map-missing');
+    missing.hidden = !view.missing.length;
+    document.getElementById('trip-map-missing-count').textContent = `À placer sur la carte (${view.missing.length})`;
+    document.getElementById('trip-map-missing-list').innerHTML = view.missing.map(place => `
+        <li><span class="trip-map-missing-copy"><strong>${esc(place.name)}</strong><small>${esc([place.city, place.date, place.time].filter(Boolean).join(' · '))}</small></span>
+        <button type="button" class="ep-btn-tonal trip-map-button" ${actionAttrs('openPlaceModal', [place.key])} aria-label="${esc(`Placer sur la carte : ${place.name}`)}">Placer</button></li>`).join('');
+    void drawTripMap(view);
+}
+
+async function drawTripMap(view) {
+    const message = document.getElementById('trip-map-message');
+    const retry = document.getElementById('trip-map-retry');
+    const dark = isAppDark();
+    if (tripMap && dark !== tripMapDark) { tripMap.destroy(); tripMap = null; tripMapDrawn = ''; }
+    if (!tripMap) {
+        if (tripMapOpening) return;
+        message.textContent = 'Ouverture de la carte…';
+        message.hidden = false;
+        retry.hidden = true;
+        try {
+            tripMapOpening = createTripMap(document.getElementById('trip-map'), { dark, still: shouldReduceMotion(), onSelect: selectTripMapPlace });
+            tripMap = await tripMapOpening;
+            tripMapDark = dark;
+        } catch (error) {
+            console.warn('Carte indisponible :', error);
+            message.textContent = navigator.onLine === false ? 'La carte a besoin d’Internet. Ton planning reste disponible.' : 'La carte ne s’affiche pas pour le moment. Ton planning reste disponible.';
+            retry.hidden = false;
+            return;
+        } finally {
+            tripMapOpening = null;
+        }
+        if (itineraryView === 'map') renderTripMap(); // le séjour a pu changer pendant l'ouverture
+        return;
+    }
+    message.hidden = true;
+    retry.hidden = true;
+    const drawn = JSON.stringify([tripMapStage, view.shown, view.line]);
+    if (drawn !== tripMapDrawn) {
+        const [stage] = JSON.parse(tripMapDrawn || '[null]');
+        const isOnePlaceMoved = stage === tripMapStage && Boolean(tripMapSelected);
+        tripMapDrawn = drawn;
+        tripMap.show(view, { recenter: !isOnePlaceMoved });
+    }
+    tripMap.select(tripMapSelected);
+}
+
+function renderTripMapSelected(shown) {
+    const card = document.getElementById('trip-map-selected');
+    const place = shown.find(item => item.key === tripMapSelected);
+    card.hidden = !place;
+    if (!place) { tripMapSelected = ''; card.innerHTML = ''; return; }
+    const details = [place.city, place.date, place.time].filter(Boolean).join(' · ');
+    const day = place.type === 'activity' && place.date ? `<button type="button" class="ep-btn-tonal trip-map-button" ${actionAttrs('openDashboardActivity', [place.stageId, place.date])}>Voir la journée</button>` : '';
+    card.innerHTML = `<h2>${esc(place.name)}</h2>${details ? `<p>${esc(details)}</p>` : ''}<div class="trip-map-actions">
+        <a class="ep-btn-primary trip-map-button" href="${esc(directionsUrl(formatPosition(place.position)))}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-route" aria-hidden="true"></i> Itinéraire</a>${day}
+        <button type="button" class="ep-btn-tonal trip-map-button" ${actionAttrs('openPlaceModal', [place.key])}>Changer la position</button></div>`;
+}
+
+function selectTripMapPlace(key) {
+    tripMapSelected = key;
+    renderTripMapSelected(mapView(tripMapPlaces(), tripMapStage).shown);
+    tripMap?.select(key);
+}
+
+function filterTripMap(stageId) {
+    tripMapStage = String(stageId || '');
+    tripMapSelected = '';
+    renderTripMap();
+}
+
+// --- Placer un lieu : par son nom (recherche demandée par la personne), ou en touchant la carte ---
+function openPlaceModal(key) {
+    if (!requireEditor()) return;
+    const place = tripMapPlaces().find(item => item.key === key);
+    if (!place) return;
+    stopPlacePicking?.();
+    placeTarget = place;
+    document.getElementById('place-modal-name').textContent = place.name;
+    const stage = appData.programme.find(entry => entry.id === place.stageId);
+    const link = place.type === 'stage' ? stage?.maps : stage?.activites?.find(entry => entry.id === place.id)?.lien;
+    document.getElementById('place-query').value = suggestedQuery(place, placeInMapsLink(link));
+    document.getElementById('place-status').textContent = '';
+    document.getElementById('place-results').innerHTML = '';
+    openModal('modal-place');
+}
+
+let placeSearchTurn = 0;
+let placeFound = [];
+
+async function searchPlace() {
+    const query = document.getElementById('place-query').value.trim();
+    const status = document.getElementById('place-status');
+    const results = document.getElementById('place-results');
+    const turn = ++placeSearchTurn;
+    results.innerHTML = '';
+    if (query.length < 2) { status.textContent = 'Écris le nom du lieu.'; return; }
+    status.textContent = 'Recherche…';
+    const stage = tripMapPlaces().find(item => item.type === 'stage' && item.stageId === placeTarget?.stageId);
+    try {
+        placeFound = await searchPlaces(query, stage?.position);
+    } catch (error) {
+        console.warn('Recherche de lieu impossible :', error);
+        if (turn === placeSearchTurn) status.textContent = 'Recherche impossible pour le moment. Tu peux placer le lieu à la main.';
+        return;
+    }
+    if (turn !== placeSearchTurn) return;
+    status.textContent = placeFound.length ? 'Touche le bon lieu :' : 'Aucun lieu trouvé. Essaie un nom plus court, ou place-le à la main.';
+    results.innerHTML = placeFound.map((place, index) => `<li><button type="button" ${actionAttrs('choosePlace', [index])}><strong>${esc(place.name)}</strong>${place.detail ? `<small>${esc(place.detail)}</small>` : ''}</button></li>`).join('');
+}
+
+function choosePlace(index) {
+    const place = placeFound[index];
+    if (!place || !placeTarget) return;
+    savePlacePosition(placeTarget.key, place.position);
+    closeModal('modal-place');
+}
+
+function placeByHand() {
+    const target = placeTarget;
+    if (!target || !tripMap) return;
+    closeModal('modal-place');
+    document.getElementById('trip-map-picking-name').textContent = target.name;
+    const banner = document.getElementById('trip-map-picking');
+    banner.hidden = false;
+    const stop = tripMap.pickPoint(position => { finish(); savePlacePosition(target.key, position); });
+    const finish = () => { banner.hidden = true; stopPlacePicking = null; };
+    stopPlacePicking = () => { stop(); finish(); };
+    document.getElementById('trip-map').scrollIntoView({ block: 'center', behavior: shouldReduceMotion() ? 'auto' : 'smooth' });
+}
+
+function cancelPlaceByHand() {
+    stopPlacePicking?.();
+}
+
+function savePlacePosition(key, position) {
+    const [type, id] = key.split(':');
+    const items = (appData.programme || []).flatMap(stage => (type === 'stage' ? [stage] : stage.activites || []));
+    const item = items.find(entry => String(entry.id) === id);
+    if (!item) return;
+    item.position = formatPosition(position);
+    tripMapSelected = key;
+    saveToLocalStorage();
+    renderProgramme();
+    renderTripMap();
+    renderTodayCard();
 }
 
 // --- CHECKLIST ---
@@ -6469,6 +6664,7 @@ async function saveProgramme() {
         if (editId) {
             const item = appData.programme.find(p => p.id === parseInt(editId));
             if (item) {
+                if (item.ville !== ville || (item.maps || '') !== maps) delete item.position; // autre ville, autre lieu
                 item.ville = ville;
                 item.hotel = hotel;
                 item.dateStart = dateStart;
@@ -6749,6 +6945,13 @@ function editTripFromSwitcher() {
 // All UI actions are routed through one delegated listener. No HTML expression
 // is evaluated; each action is looked up in this explicit allowlist.
 const ACTIONS = {
+    setItineraryView,
+    filterTripMap,
+    openPlaceModal,
+    searchPlace,
+    choosePlace,
+    placeByHand,
+    cancelPlaceByHand,
     showStayAddress,
     updateCurrencyConverter,
     swapCurrencies,
