@@ -34,7 +34,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=254">
+    <link rel="stylesheet" href="css/app.css?v=258">
 </head>
 <body>
 
@@ -497,6 +497,7 @@
                 <button type="button" data-notebook-choice="reservations" data-action="switchNotebookTab" data-action-args='["reservations"]' aria-pressed="true">Réservations</button>
                 <button type="button" data-notebook-choice="vols" data-action="switchNotebookTab" data-action-args='["vols"]' aria-pressed="false">Vols</button>
                 <button type="button" data-notebook-choice="infos" data-action="switchNotebookTab" data-action-args='["infos"]' aria-pressed="false">Infos utiles</button>
+                <button type="button" data-notebook-choice="votes" data-action="switchNotebookTab" data-action-args='["votes"]' aria-pressed="false">Votes</button>
             </div>
             <section class="notebook-travel" data-notebook-panel="vols" aria-labelledby="notebook-flights-title">
                 <h2 class="section-title notebook-section-title" id="notebook-flights-title">Vols</h2>
@@ -533,6 +534,11 @@
                 <span id="billet-export-status" role="status" aria-live="polite"></span>
                 <span id="billet-share-status" role="status" aria-live="polite"></span>
             </div>
+
+            <h2 class="section-title notebook-section-title" data-notebook-panel="votes">Votes du groupe</h2>
+            <p class="votes-intro" data-notebook-panel="votes">Un restaurant, une activité, une date : chacun choisit, le site affiche seulement les totaux.</p>
+            <div id="votes-list" data-notebook-panel="votes"></div>
+            <button type="button" class="ep-btn-tonal notebook-travel-add" data-notebook-panel="votes" data-action="openAddVoteModal"><i class="fa-solid fa-plus" aria-hidden="true"></i> Nouveau vote</button>
 
             <h2 class="section-title notebook-section-title notebook-documents-title" data-notebook-panel="infos">Documents de voyage</h2>
             <div id="documents-list" data-notebook-panel="infos"></div>
@@ -1351,6 +1357,25 @@
     </div>
 
     <!-- Modal Infos -->
+    <div class="modal" id="modal-vote" role="dialog" aria-modal="true" aria-labelledby="vote-modal-title">
+        <div class="modal-content">
+            <h3 id="vote-modal-title">Nouveau vote</h3>
+            <p class="place-privacy">Chaque personne du séjour choisit une réponse. Le site affiche seulement les totaux.</p>
+            <div class="input-group">
+                <label for="vote-question">Question <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <input type="text" id="vote-question" aria-required="true" maxlength="120" placeholder="Ex. : où dîner samedi soir ?">
+            </div>
+            <fieldset class="vote-options-fields">
+                <legend>Choix (2 à 6)</legend>
+                <div id="vote-options-fields"></div>
+                <button type="button" class="ep-btn-tonal vote-option-add" id="vote-option-add" data-action="addVoteOptionField"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter un choix</button>
+            </fieldset>
+            <div class="modal-buttons">
+                <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-vote"]'>Annuler</button>
+                <button type="button" class="btn-modal save" data-action="saveVote">Créer le vote</button>
+            </div>
+        </div>
+    </div>
     <div class="modal" id="modal-infos" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
         <div class="modal-content">
             <h3 id="info-modal-title">Ajouter une info utile</h3>
@@ -1571,10 +1596,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=254"></script>
-    <script type="module" src="js/app.js?v=254"></script>
+    <script src="js/flight-api-config.js?v=258"></script>
+    <script type="module" src="js/app.js?v=258"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=254"></script>
+    <script src="js/pwa.js?v=258"></script>
 </body>
 </html>
