@@ -48,6 +48,19 @@ test('Entrée choisit le bon bouton : recherche de vol, ligne d’ajout, fenêtr
 test('carte du carnet : ni lien vide ni carte vide sans lieu choisi (T96) ; boutons collés en bas des fenêtres (T91)', () => {
     assert.match(html, /<a id="map-directions-link" hidden target/);
     assert.doesNotMatch(body('refreshMapEmbed'), /href = '#'/);
+    // Cachée, elle n'envoie rien à Google ; déjà affichée, elle n'est pas rechargée.
+    const charger = (visible, src = null) => {
+        const ecrits = [];
+        const iframe = { getClientRects: () => (visible ? [{}] : []), getAttribute: () => src, removeAttribute() {}, set src(value) { ecrits.push(value); } };
+        vm.runInNewContext(`${body('refreshMapEmbed')}refreshMapEmbed()`, {
+            mapOrigin: '', mapDestination: 'Lyon', mapDestinationLink: '', mapOriginLink: '', document: { getElementById: id => (id === 'map-embed-iframe' ? iframe : null) },
+            buildMapEmbedUrl: lieu => `carte:${lieu}`, buildDirectionsUrl: String, buildRouteEmbedUrl: String
+        });
+        return ecrits;
+    };
+    assert.deepEqual(charger(false), []);
+    assert.deepEqual(charger(true), ['carte:Lyon']);
+    assert.deepEqual(charger(true, 'carte:Lyon'), []);
     assert.match(css, /> \.modal-content > \.modal-buttons:last-of-type \{\s*position: sticky; bottom: -20px;/);
 });
 
