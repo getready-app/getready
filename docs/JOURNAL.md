@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (Version 258 en ligne) — « Votes du groupe » mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Accord** : « Oui, mets en ligne » (20/12). Pull Request n° 53, `main` = `04d5da6`.
+- **Avant** : base simulée 163 sur 163 dans les deux modes, démo essayée sur l'ordinateur.
+- **En ligne** : fichiers identiques à Git (13 sur 13) ; démo publique contrôlée (17 parcours, dont les votes) ; vraie page de connexion sans erreur ; page de confidentialité avec la rubrique « Les votes du groupe ».
+- **Pas vérifié** : un vrai vote à plusieurs comptes en ligne, un vrai téléphone, Android.
+- **Tests** : `npm test` 902 sur 902. **Versions** : `app.js?v=258`, `app.css?v=258`, service worker `v318`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Propositions : liste d'envies à glisser dans l'itinéraire, ou essai sur son vrai téléphone (mode avion, votes).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Votes en groupe) — Carnet : votes du groupe (question, 2 à 6 choix, un bulletin par compte, totaux seulement)
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
