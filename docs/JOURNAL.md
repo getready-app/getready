@@ -5,6 +5,25 @@
 
 ---
 
+## 20/12/2026 (Étape 6, écran d'accueil) — compte de test supprimé, site en ligne ajouté à l'écran d'accueil de l'iPhone simulé
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Compte de test supprimé** par Mohamed (mot de passe tapé par lui) : plus personne de connecté dans ce navigateur, aucune trace de séjour sur l'appareil.
+- **Écran d'accueil** (iPhone 18 Pro Max simulé, site en ligne) : ajout réussi, image d'ouverture affichée, appli en plein écran sans la barre de Safari.
+- **Icône** : un « G » gris à la place de l'avion, deux fois sur deux avec le site en ligne. Cherché avant de corriger : la même liste d'icônes (SVG compris) et le vrai site servi par le Mac, service worker compris, affichent bien l'avion.
+- **Cause trouvée dans le journal du simulateur** : son service d'ajout refuse ses connexions sécurisées (`MissingIntermediate`, -9807), pour `icon-192.png` et pour d'autres adresses. GitHub envoie pourtant la chaîne complète (3 certificats, vérifiée par `openssl` et `curl`). Rien de changé dans le site.
+- **Pas vérifié** : l'icône sur un vrai iPhone, et le vrai voyage en mode avion.
+- **Tests** : `npm test` 772 sur 772. **Versions** : `app.js?v=181`, `app.css?v=181`, service worker `v241`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, fin :** sur le téléphone de Mohamed, ajouter le site à l'écran d'accueil (avion violet attendu), l'ouvrir, puis l'ouvrir en mode avion.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Étape 7, invitation) — vraie invitation essayée de bout en bout avec les règles n° 2
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

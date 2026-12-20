@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Étape 7, invitation).
+> Dernière mise à jour : 20/12/2026 (Étape 6, écran d'accueil).
 
 ---
 
@@ -134,6 +134,7 @@
 - **Version en ligne** (20/12) : `main` = `ae9787b`, `?v=181` (20/12/2026). Les règles en ligne sont encore les n° 1.
 - **Règles n° 2 en ligne** (20/12) : Depuis le 20/12/2026, 13 h 31 : `firestore.rules`. Retour en arrière : `docs/firebase/regles-publiees-2026-12-20.rules`. Publier : accord de Mohamed à chaque fois.
 - **Invitations vérifiées en vrai** (20/12) : Le 20/12/2026, avec les règles n° 2 : accepter, modifier à deux, quitter. Un invité ne voit que le séjour de son invitation.
+- **Icône « G » gris dans le simulateur** (20/12) : Vient du simulateur (certificats refusés par `SafariViewService`), pas du site. Pour tester l'icône : servir le site depuis le Mac (`npm run fictif -- --avec-sw`).
 
 ### En cours
 
@@ -371,6 +372,7 @@
 - **20/12/2026 (Étape 7, préparée)** — texte de l'e-mail corrigé en ligne, séjour de Mohamed compatible avec les règles n° 2 ; 772 tests.
 - **20/12/2026 (Étape 7, règles n° 2 publiées)** — règles n° 2 en ligne, vérifiées avec le vrai compte et le compte de test ; 772 tests.
 - **20/12/2026 (Étape 7, invitation)** — vraie invitation essayée de bout en bout avec les règles n° 2 ; 772 tests.
+- **20/12/2026 (Étape 6, écran d'accueil)** — compte de test supprimé, site en ligne ajouté à l'écran d'accueil de l'iPhone simulé ; 772 tests.
 
 ## 9. En attente de Mohamed
 

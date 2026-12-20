@@ -61,7 +61,7 @@ git push -u origin phase-2-securite
 - [x] Modifie un préparatif, recharge : la modification est gardée (20/12).
 - [x] **Compte de test** créé avec une autre adresse : l'e-mail de confirmation arrive et son lien marche, avec « Terminer la validation » (20/12).
 - [ ] Mode avion : l'appli s'ouvre avec ton séjour. (La démo du site en ligne s'ouvre sans réseau, 20/12.)
-- [ ] Sur l'iPhone, ajoute le site à l'écran d'accueil et ouvre-le.
+- [ ] Sur ton vrai iPhone, ajoute le site à l'écran d'accueil et ouvre-le : l'icône est l'avion violet. (iPhone simulé, 20/12 : l'appli s'ouvre bien ; icône grise à cause du simulateur.)
 - [x] Avec le compte de test : crée un séjour, puis supprime-le (20/12).
 
 ## Étape 7 — Publier les règles n° 2 (15 min)
@@ -70,7 +70,7 @@ Seulement quand l'e-mail de confirmation de l'étape 6 a marché.
 
 - [x] **L'agent :** ton séjour passe les nouveaux contrôles, vérifié sans rien modifier (20/12).
 - [x] Règles n° 2 publiées par l'agent, avec le « oui » de Mohamed ; ton séjour s'ouvre et s'enregistre (20/12).
-- [ ] Le compte de test accepte une invitation, quitte le séjour, puis supprime son compte.
+- [x] Le compte de test accepte une invitation, quitte le séjour, puis supprime son compte (20/12).
 
 ## Si quelque chose ne va pas
 
