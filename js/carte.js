@@ -33,6 +33,26 @@ export function tripPlaces(programmes, { locate, sortKey = () => '' }) {
 }
 
 // stageId vide : tout le séjour. La ligne relie les étapes entre elles, ou les activités d'une étape.
+// Trajet à pied entre deux positions, estimé sur l'appareil : rien n'est envoyé, et cela marche sans réseau.
+// Réglages mesurés le 20/12/2026 sur 12 vrais trajets en ville (docs/JOURNAL.md) : écart médian 7 %, pire 15 %.
+// Une rivière ou une voie ferrée à contourner ne se voit pas, d'où « environ ».
+const WALK_DETOUR = 1.23;      // le chemin réel par rapport à la ligne droite
+const WALK_METERS_PER_MINUTE = 75; // 4,5 km/h
+
+export function walkLabel(from, to) {
+    if (!from || !to) return '';
+    const rad = Math.PI / 180;
+    const half = Math.sin((to.lat - from.lat) * rad / 2) ** 2 + Math.cos(from.lat * rad) * Math.cos(to.lat * rad) * Math.sin((to.lng - from.lng) * rad / 2) ** 2;
+    const straight = 2 * 6371000 * Math.asin(Math.min(1, Math.sqrt(half)));
+    if (straight < 50) return 'au même endroit';
+    const meters = straight * WALK_DETOUR;
+    const minutes = meters / WALK_METERS_PER_MINUTE;
+    if (minutes < 5) return 'moins de 5 min à pied';
+    if (minutes <= 62) return `environ ${minutes < 10 ? Math.round(minutes) : Math.round(minutes / 5) * 5} min à pied`;
+    const km = meters / 1000;
+    return `environ ${km < 10 ? Math.round(km) : Math.round(km / 5) * 5} km, loin à pied`;
+}
+
 export function mapView(places, stageId = '') {
     const inView = places.filter(place => !stageId || String(place.stageId) === String(stageId));
     const shown = inView.filter(place => place.position);

@@ -949,6 +949,14 @@ a { color: var(--ep-accent-text); }
 .place-results strong { font-size: 15px; font-weight: 600; }
 .place-results small { color: var(--ep-ink-2); font-size: 13px; }
 
+/* Trajet à pied estimé entre deux activités (walkLabel, js/carte.js) : aligné sur leurs textes, la frise continue. */
+.itinerary-walk { position: relative; display: flex; align-items: center; gap: 8px; margin: 0; padding: 4px 8px 4px 140px; color: var(--ep-ink-2); font-size: 13px; line-height: 1.3; }
+.itinerary-walk::before { content: ""; position: absolute; top: 0; bottom: 0; left: 72px; width: 2px; background: color-mix(in srgb, var(--ep-accent) 22%, transparent); }
+@media (max-width: 480px) {
+    .itinerary-walk { padding-left: 84px; }
+    .itinerary-walk::before { left: 66px; }
+}
+
 /* Déplacer une activité (js/deplacement.js) : poignée, étiquette qui suit le doigt, fenêtre des journées. */
 .itinerary-activity-move { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; color: var(--ep-ink-2); background: none; font-size: 16px; cursor: grab; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .itinerary-activity-move:hover { color: var(--ep-accent-text); background: var(--ep-accent-soft); }
@@ -4244,6 +4252,7 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 @media (max-width: 480px) {
     #page-programme .itinerary-activity-main { grid-template-columns: 44px 14px minmax(0, 1fr); gap: 0 10px; }
     #page-programme .itinerary-activity-tile { display: none; }
+    #page-programme .itinerary-activity::before { left: 66px; } /* sous le point, plus à gauche que sur ordinateur */
 }
 
 /* ==========================================================================
