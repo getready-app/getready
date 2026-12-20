@@ -1,4 +1,5 @@
-// Règles Firestore (firestore.rules) testées dans l'émulateur, sans toucher au vrai projet.
+// Règles Firestore testées dans l'émulateur, sans toucher au vrai projet : ici les règles n° 1 (retour en arrière possible) ;
+// firestore-rules-2.test.mjs relance ces tests sur firestore.rules.
 // Lancer : npm run test:emulator (Java 21 et firebase-tools sont nécessaires, voir AGENTS.md).
 //
 // Un défaut connu et pas encore corrigé se note avec « expectFailure » et le message prévu : le test compte alors comme
@@ -34,8 +35,8 @@ setLogLevel(process.env.FIRESTORE_DEBUG ? 'debug' : 'error');
 // Un identifiant par fichier : l'émulateur charge les règles par projet, et l'autre fichier de tests
 // tourne en même temps avec ses propres règles.
 // firestore-rules-2.test.mjs relance ces mêmes tests avec les règles de la 2e publication (M2).
-const RULES_FILE = globalThis.getreadyRulesFile ?? 'firestore.rules';
-const PROJECT_ID = RULES_FILE === 'firestore.rules' ? 'demo-getready-rules' : 'demo-getready-rules-2';
+const RULES_FILE = globalThis.getreadyRulesFile ?? 'docs/firebase/regles-publiees-2026-12-20.rules';
+const PROJECT_ID = RULES_FILE === 'firestore.rules' ? 'demo-getready-rules-2' : 'demo-getready-rules';
 const rules = await readFile(new URL(`../../${RULES_FILE}`, import.meta.url), 'utf8');
 
 const OWNER = { uid: 'owner-a', email: 'a@example.test' };

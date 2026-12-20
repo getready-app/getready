@@ -5,6 +5,26 @@
 
 ---
 
+## 20/12/2026 (Étape 7, règles n° 2 publiées) — règles n° 2 en ligne, vérifiées avec le vrai compte et le compte de test
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Publiées** le 20/12/2026 à 13 h 31 par l'agent (`firebase deploy --only firestore:rules`), après le « Oui, publie » de Mohamed. Avant : règles en ligne relues, identiques aux n° 1.
+- **Relues dans la console** : 209 lignes, empreinte identique au fichier publié.
+- **Elles agissent** : le compte de test a pu effacer sa fiche de membre laissée par le séjour d'essai, ce que les règles n° 1 refusaient. Son jeton de connexion porte bien l'adresse confirmée.
+- **Vrai séjour de Mohamed** : ouvert, modification acceptée par Firebase, remise comme avant, contenu identique au départ.
+- **Projet rangé** : `firestore.rules` est maintenant le fichier en ligne ; `docs/firebase/regles-publication-2.rules` n'existe plus. Les règles n° 1 restent dans `docs/firebase/regles-publiees-2026-12-20.rules`, toujours testées, pour un retour en arrière. Émulateur : 160 sur 160 dans les deux modes.
+- **Reste à corriger** : deux commentaires de `js/firebase-sync.js` citent l'ancien nom du fichier, à changer avec la prochaine mise en ligne.
+- **Tests** : `npm test` 772 sur 772. **Versions** : `app.js?v=181`, `app.css?v=181`, service worker `v241`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 7, fin :** essayer une invitation (compte de test), quitter le séjour, supprimer le compte de test. Puis les deux essais sur téléphone (mode avion, écran d'accueil).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Étape 7, préparée) — texte de l'e-mail corrigé en ligne, séjour de Mohamed compatible avec les règles n° 2
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

@@ -69,14 +69,14 @@ git push -u origin phase-2-securite
 Seulement quand l'e-mail de confirmation de l'étape 6 a marché.
 
 - [x] **L'agent :** ton séjour passe les nouveaux contrôles, vérifié sans rien modifier (20/12).
-- [ ] **Toi :** même méthode qu'à l'étape 2, avec `docs/firebase/regles-publication-2.rules`.
+- [x] Règles n° 2 publiées par l'agent, avec le « oui » de Mohamed ; ton séjour s'ouvre et s'enregistre (20/12).
 - [ ] Le compte de test accepte une invitation, quitte le séjour, puis supprime son compte.
 
 ## Si quelque chose ne va pas
 
 | Étape | Revenir en arrière |
 |---|---|
-| 2 ou 7 (règles) | remettre les règles d'avant, gardées dans un fichier à l'étape 1 du guide |
+| 2 ou 7 (règles) | remettre les règles n° 1 : `docs/firebase/regles-publiees-2026-12-20.rules` |
 | 3 (relais) | impossible de revenir ; augmenter les plafonds, ou couper avec `MAX_PER_DAY = "0"` |
 | 5 (site) | sur GitHub, bouton *Revert* de la Pull Request, puis attendre 10 minutes. Si les règles n° 2 sont publiées, remettre d'abord les règles n° 1 |
 

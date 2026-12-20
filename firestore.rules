@@ -6,6 +6,12 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // Adresse e-mail prouvée par le lien reçu (M2). Sans cela, un compte créé avec l'adresse de quelqu'un d'autre
+    // pouvait utiliser son invitation.
+    function hasVerifiedEmail() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
     function isTripMember(ownerUid) {
       return signedIn()
         && (request.auth.uid == ownerUid
@@ -17,7 +23,7 @@ service cloud.firestore {
     // tripId écrit par la personne dans sa propre fiche.
     function hasValidInvite(ownerUid, inviteId) {
       let invitePath = /databases/$(database)/documents/tripInvites/$(inviteId);
-      return signedIn()
+      return hasVerifiedEmail()
         && inviteId is string
         && exists(invitePath)
         && get(invitePath).data.ownerUid == ownerUid
@@ -29,7 +35,7 @@ service cloud.firestore {
 
     function hasValidTripInvite(ownerUid, tripId, inviteId) {
       let invitePath = /databases/$(database)/documents/tripInvites/$(inviteId);
-      return signedIn()
+      return hasVerifiedEmail()
         && inviteId is string
         && exists(invitePath)
         && get(invitePath).data.ownerUid == ownerUid
@@ -39,13 +45,70 @@ service cloud.firestore {
         && get(invitePath).data.expiresAt > request.time;
     }
 
+    // --- Contenu accepté (M3) ---
+    // Sans ces contrôles, quelqu'un qui contourne l'appli pouvait enregistrer n'importe quoi dans un séjour, et le rendre
+    // illisible pour tout le monde. Les limites sont larges : un vrai séjour en est très loin. Les mêmes limites sont
+    // vérifiées par l'appli avant l'envoi (ONLINE_LIMITS, js/firebase-sync.js).
+    function isText(map, key, max) {
+      return map.get(key, null) == null || (map[key] is string && map[key].size() <= max);
+    }
+    function isList(map, key) {
+      return map.get(key, []) is list && map.get(key, []).size() <= 2000;
+    }
+    function isMap(map, key) {
+      return map.get(key, {}) is map && map.get(key, {}).size() <= 2000;
+    }
+
+    // Un champ inconnu est accepté (40 au plus) : une nouvelle version de l'appli peut en ajouter sans bloquer personne.
+    function isValidTripData(data) {
+      return data is map && data.size() <= 40
+        && isText(data, 'tripTitle', 500) && isText(data, 'tripStart', 40) && isText(data, 'tripEnd', 40)
+        && isText(data, 'tripType', 100) && isText(data, 'tripGroup', 100) && isText(data, 'budgetCurrency', 10)
+        && isList(data, 'budgetPeople') && isList(data, 'vols') && isList(data, 'programme') && isList(data, 'checklist')
+        && isList(data, 'budget') && isList(data, 'infos') && isList(data, 'transports') && isList(data, 'billets')
+        && isMap(data, 'checklistsJour') && isMap(data, 'preferences');
+    }
+
+    function isValidTrip(trip, tripId) {
+      return trip.keys().hasOnly(['ownerUid', 'tripId', 'tripTitle', 'data', 'createdAt', 'updatedAt'])
+        && trip.get('tripId', 'legacy') == tripId
+        && isText(trip, 'tripTitle', 500)
+        && trip.get('createdAt', request.time) is timestamp
+        && trip.updatedAt == request.time
+        && isValidTripData(trip.data);
+    }
+
+    // L'adresse affichée dans « Personnes qui partagent ce séjour » est celle du compte, jamais une autre.
+    function isValidNewMember(member, tripId) {
+      return member.keys().hasOnly(['uid', 'ownerUid', 'tripId', 'role', 'email', 'inviteId', 'joinedAt'])
+        && member.get('tripId', 'legacy') == tripId
+        && isText(member, 'inviteId', 200)
+        && member.get('joinedAt', request.time) is timestamp
+        && member.get('email', '') is string
+        && (member.get('email', '') == '' || member.email.lower() == request.auth.token.get('email', '').lower());
+    }
+
+    function isValidInvite(invite) {
+      return invite.keys().hasOnly(['ownerUid', 'tripId', 'createdBy', 'inviteeEmail', 'tripTitle', 'createdAt', 'expiresAt'])
+        && invite.inviteeEmail.size() <= 320
+        && invite.inviteeEmail.matches('[^@ ]+@[^@ ]+')
+        && invite.inviteeEmail == invite.inviteeEmail.lower()
+        && isText(invite, 'tripTitle', 500)
+        && isText(invite, 'tripId', 200)
+        && invite.createdAt == request.time
+        && invite.expiresAt < request.time + duration.value(8, 'd');
+    }
+    // --- fin M3 ---
+
     match /userTrips/{ownerUid} {
       allow get: if isTripMember(ownerUid);
       allow list: if false;
       allow create: if signedIn()
                     && request.auth.uid == ownerUid
+                    && isValidTrip(request.resource.data, 'legacy') // M3
                     && request.resource.data.ownerUid == ownerUid;
       allow update: if isTripMember(ownerUid)
+                    && isValidTrip(request.resource.data, 'legacy') // M3
                     && request.resource.data.ownerUid == resource.data.ownerUid;
       allow delete: if signedIn() && request.auth.uid == ownerUid;
 
@@ -55,6 +118,7 @@ service cloud.firestore {
         allow list: if signedIn() && request.auth.uid == ownerUid;
         allow create: if signedIn()
                       && request.auth.uid == memberUid
+                      && isValidNewMember(request.resource.data, 'legacy') // M3
                       && request.resource.data.uid == memberUid
                       && request.resource.data.ownerUid == ownerUid
                       && ((request.resource.data.role == 'owner' && ownerUid == memberUid)
@@ -63,9 +127,11 @@ service cloud.firestore {
         allow update: if signedIn()
                       && request.auth.uid == ownerUid
                       && memberUid != ownerUid
+                      && request.resource.data.diff(resource.data).affectedKeys().size() == 0 // M3
                       && request.resource.data.uid == resource.data.uid
                       && request.resource.data.ownerUid == ownerUid;
         allow delete: if signedIn() && request.auth.uid == ownerUid && memberUid != ownerUid;
+        allow delete: if signedIn() && request.auth.uid == memberUid; // RGPD
       }
 
       match /trips/{tripId} {
@@ -75,11 +141,13 @@ service cloud.firestore {
         allow list: if signedIn() && request.auth.uid == ownerUid;
         allow create: if signedIn()
                       && request.auth.uid == ownerUid
+                      && isValidTrip(request.resource.data, tripId) // M3
                       && request.resource.data.ownerUid == ownerUid
                       && request.resource.data.tripId == tripId;
         allow update: if signedIn()
                       && (request.auth.uid == ownerUid
                         || exists(/databases/$(database)/documents/userTrips/$(ownerUid)/trips/$(tripId)/members/$(request.auth.uid)))
+                      && isValidTrip(request.resource.data, tripId) // M3
                       && request.resource.data.ownerUid == resource.data.ownerUid
                       && request.resource.data.tripId == resource.data.tripId;
         allow delete: if signedIn() && request.auth.uid == ownerUid;
@@ -90,6 +158,7 @@ service cloud.firestore {
           allow list: if signedIn() && request.auth.uid == ownerUid;
           allow create: if signedIn()
                         && request.auth.uid == memberUid
+                        && isValidNewMember(request.resource.data, tripId) // M3
                         && request.resource.data.uid == memberUid
                         && request.resource.data.ownerUid == ownerUid
                         && request.resource.data.tripId == tripId
@@ -99,10 +168,12 @@ service cloud.firestore {
           allow update: if signedIn()
                         && request.auth.uid == ownerUid
                         && memberUid != ownerUid
+                        && request.resource.data.diff(resource.data).affectedKeys().size() == 0 // M3
                         && request.resource.data.uid == resource.data.uid
                         && request.resource.data.ownerUid == ownerUid
                         && request.resource.data.tripId == tripId;
           allow delete: if signedIn() && request.auth.uid == ownerUid && memberUid != ownerUid;
+          allow delete: if signedIn() && request.auth.uid == memberUid; // RGPD
         }
       }
     }
@@ -114,16 +185,18 @@ service cloud.firestore {
     }
 
     match /tripInvites/{inviteId} {
-      allow get: if signedIn()
+      allow get: if hasVerifiedEmail()
                  && resource.data.inviteeEmail == request.auth.token.email
                  && resource.data.expiresAt is timestamp
                  && resource.data.expiresAt > request.time;
       allow list: if false;
+      allow list: if signedIn() && resource.data.ownerUid == request.auth.uid; // RGPD
       allow create: if signedIn()
                     && request.resource.data.ownerUid == request.auth.uid
                     && request.resource.data.createdBy == request.auth.uid
                     && isTripMember(request.auth.uid)
                     && request.resource.data.inviteeEmail is string
+                    && isValidInvite(request.resource.data) // M3
                     && request.resource.data.tripTitle is string
                     && (!('tripId' in request.resource.data) || request.resource.data.tripId is string)
                     && request.resource.data.expiresAt is timestamp

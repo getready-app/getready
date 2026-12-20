@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Étape 7, préparée).
+> Dernière mise à jour : 20/12/2026 (Étape 7, règles n° 2 publiées).
 
 ---
 
@@ -22,7 +22,7 @@
 - **Aucune perte de données.** Aucune fonctionnalité supprimée sans un remplacement meilleur ; les démos marchent toujours ; une donnée de démo n'est jamais présentée comme réelle.
 - Commits **locaux** seulement. **Pas d'envoi sur GitHub pour l'instant** (décision de Mohamed du 06/12/2026) ; c'est lui qui transfère.
 - Pas de connexion aux comptes de Mohamed à sa place. Console Firebase : rien sans son « oui », à chaque action.
-- Faille E6 corrigée et testée le 19/12 : `firestore.rules` peut être publié, mais **seulement par Mohamed**. Ne jamais lancer `npm audit fix --force`.
+- Faille E6 corrigée : `firestore.rules` est en ligne depuis le 20/12. Toute publication demande un « oui » de Mohamed. Ne jamais lancer `npm audit fix --force`.
 - **`~/Documents/GetReady 2.0` est un autre projet : ne pas s'en servir.**
 
 ## 2. Organisation en deux phases
@@ -104,14 +104,14 @@
 - **Photo de l'écran de connexion** (19/12) : le Fuji par défaut, une photo personnelle au choix (`js/photo-connexion.js`, IndexedDB `getready-apparence`), dans l'appareil seulement et commune à tous les comptes. Les images passent par `preparePhoto` de `js/pieces.js`.
 - **Créer son séjour, séjour partagé supprimé (T1, T35)** (19/12) : branche `phase-2-securite`. `missingSharedTrip` dans `js/firebase-sync.js`, champ `missing` de l'événement `getready:trips`, écran d'attente `gone` (seul l'accueil reste utilisable). Émulateur 85 sur 85.
 - **Rien ne défile sur les côtés** (19/12) : demande de Mohamed. Jamais de `overflow-x: auto` ni `scroll` : ce qui ne tient pas passe à la ligne (`tests/rangee-des-jours.test.mjs`). Un conteneur en `overflow-y: auto` a toujours `overflow-x: hidden`. Vérifier dans Safari : Chrome ne montre pas la largeur propre des champs date.
-- **Règles d'accès (E6, M12)** (19/12) : corrigées dans `firestore.rules` et testées, **pas encore publiées**. `tripInvites` : absence de `tripId` = séjour principal. Émulateur 86 sur 86.
+- **Règles d'accès (E6, M12)** (19/12) : corrigées dans `firestore.rules` et testées, en ligne depuis le 20/12. `tripInvites` : absence de `tripId` = séjour principal. Émulateur 86 sur 86.
 - **Guide de publication des règles** (19/12) : `docs/PUBLIER-LES-REGLES.md`, **en attente de Mohamed**. Nouvelles règles compatibles avec le code du site en ligne. Émulateur 89 sur 89.
 - **Modifications à plusieurs et hors connexion (C1, T36 à T38)** (19/12) : transaction et fusion dans `js/firebase-sync.js`, sans champ ajouté. **Toute nouvelle liste du séjour s'ajoute à `TRIP_LISTS`**, avec un `id` par élément ; sinon elle compte pour un seul bloc et la question revient plus souvent (jamais de perte). Émulateur 94 sur 94.
 - **Invitations, membres et déconnexion (T34, T101 à T106)** (20/12) : `inviteNotice` et `signOutFromSettings` dans `js/firebase-sync.js` ; option `checkbox` de `askConfirm`. Toute nouvelle clé `localStorage` liée à un séjour et à un compte s'ajoute à `SIGN_OUT_KEYS`. **Tous les défauts du tour complet sont réglés.**
 - **Protection des données (E7, F5, E2)** (20/12) : `keepReplacedTrip` (une copie par séjour, clé `voyage_data_before_import:…`), `newItemId()` pour tout nouvel élément (jamais `Date.now()`), `openFromDevice` quand le service ne répond pas. Émulateur 94 sur 94.
 - **SDK Firebase hébergé avec le site** (20/12) : `vendor/firebase-10.12.2/` (ne jamais modifier à la main ; changement de version : voir son `LISEZMOI.md`). Précaché par `sw.js`, jamais servi en mode fictif.
-- **Adresse e-mail confirmée (M2)** (20/12) : `isEmailConfirmed` et `recheckEmail` dans `js/firebase-sync.js`. Deux fichiers de règles : `firestore.rules` (1re publication) et `docs/firebase/regles-publication-2.rules` (après la mise en ligne du nouveau site). Toute correction de l'un se reporte dans l'autre.
-- **Contenu contrôlé par les règles (M3)** (20/12) : Contrôles marqués `// M3` dans `docs/firebase/regles-publication-2.rules`. Nouveau champ dans un **document** Firestore (pas dans `data`) : l'ajouter aux listes `hasOnly`. Limites à garder égales à `ONLINE_LIMITS` (`js/firebase-sync.js`).
+- **Adresse e-mail confirmée (M2)** (20/12) : `isEmailConfirmed` et `recheckEmail` dans `js/firebase-sync.js`. Règles : `firestore.rules` (en ligne).
+- **Contenu contrôlé par les règles (M3)** (20/12) : Contrôles marqués `// M3` dans `firestore.rules`. Nouveau champ dans un **document** Firestore (pas dans `data`) : l'ajouter aux listes `hasOnly`. Limites à garder égales à `ONLINE_LIMITS` (`js/firebase-sync.js`).
 - **Protection dans le navigateur (F2)** (20/12) : Balise CSP dans `index.html`. Nouvelle adresse appelée par le code : l'ajouter à la liste. Petit script de la page modifié : mettre à jour son empreinte `sha256-…` (le test donne la bonne). Connexion : `initializeAuth`, jamais `getAuth`.
 - **Suppression d'un séjour et d'un compte (RGPD)** (20/12) : `deleteOpenTrip`, `deleteAccount` et `eraseDocs` (toujours une transaction, jamais un lot) dans `js/firebase-sync.js` ; `forgetPieces` dans `js/pieces.js`. Nouvelle donnée liée à un séjour ou à un compte, en ligne ou sur l'appareil : l'effacer aussi ici.
 - **Page de confidentialité (RGPD)** (20/12) : `confidentialite.html` et `css/confidentialite.css`. Nouveau service ou nouvelle donnée : mettre la page à jour. Avant la mise en ligne : `npm run avant-publication`.
@@ -123,7 +123,6 @@
 - **Offre de vols** (20/12) : AeroDataBox Basic : 400 unités par mois, source obligatoire (`.flight-source`), usage non commercial seulement. `MAX_PER_MONTH = "180"`.
 - **Coût d'une recherche de vol** (20/12) : 2 unités sur 400 par mois (30 demandes, 58 unités en novembre). Le mois de RapidAPI commence le 4.
 - **Contact** (20/12) : Adresse publique sur `confidentialite.html`. Répondre à une demande sur des données en un mois au plus.
-- **Règles en ligne** (20/12) : Celles du 20/12/2026 (`firestore.rules`, copie dans `docs/firebase/regles-publiees-2026-12-20.rules`). Règles n° 2 : seulement après la mise en ligne du nouveau site.
 - **Vérifications** (20/12) : Depuis le 20/12, l'agent les fait lui-même (Chrome de Mohamed en lecture, console, simulateur). Une vraie donnée n'est modifiée qu'avec son accord, puis remise comme avant.
 - **Relais en service** (20/12) : Depuis le 20/12/2026, avec plafonds et liens courts. L'ancien site l'utilise pour les vols ; les liens courts serviront avec le nouveau site.
 - **Carte de l'itinéraire** (20/12) : Titre et carte suivent la même activité (`focusActivity`, `js/app.js`). Simulateur : le clavier met quelques secondes à sortir la première fois, ce n'est pas un défaut du site.
@@ -133,6 +132,7 @@
 - **Compte de test** (20/12) : Connecté dans le navigateur intégré de Claude, à garder pour l'invitation de l'étape 7, puis à supprimer. Adresse et mot de passe connus de Mohamed seul.
 - **E-mail de confirmation** (20/12) : Page Firebase en deux temps : lien, puis « Terminer la validation » (libellé de Firebase en français, relu le 20/12). S'il change, corriger `js/firebase-sync.js`.
 - **Version en ligne** (20/12) : `main` = `ae9787b`, `?v=181` (20/12/2026). Les règles en ligne sont encore les n° 1.
+- **Règles n° 2 en ligne** (20/12) : Depuis le 20/12/2026, 13 h 31 : `firestore.rules`. Retour en arrière : `docs/firebase/regles-publiees-2026-12-20.rules`. Publier : accord de Mohamed à chaque fois.
 
 ### En cours
 
@@ -220,7 +220,7 @@
 | `vendor/firebase-10.12.2/` | SDK Firebase, hébergé avec le site (ne jamais modifier ces fichiers à la main) |
 | `vendor/fontawesome-free-6.4.0/` | Icônes, hébergées dans le projet (ne jamais modifier ces fichiers) |
 | `images/` | Photos de destination, icônes de l'appli |
-| `docs/firebase/regles-publication-2.rules` | Règles de la 2e publication (adresse confirmée M2, contenu contrôlé M3, droit d'effacer ses données) : à publier seulement après la mise en ligne du nouveau site. Reste identique à `firestore.rules` à part ces ajouts (`tests/email-confirme.test.mjs`) |
+| `docs/firebase/regles-publiees-2026-12-20.rules` | Règles n° 1, gardées et testées pour un retour en arrière. `firestore.rules` = ces règles, plus M2, M3 et le droit d'effacer ses données (`tests/email-confirme.test.mjs`) |
 | `confidentialite.html`, `css/confidentialite.css` | Page de confidentialité et mentions légales, sans script. À mettre à jour avec chaque nouveau service ou nouvelle donnée ; `npm run avant-publication` vérifie qu'elle est complète |
 | `firestore.rules`, `firebase.json`, `.firebaserc` | Règles d'accès à la base (phase 2) |
 | `tests/*.test.mjs` | 272 tests automatiques sans réseau (`npm test`) |
@@ -368,6 +368,7 @@
 - **20/12/2026 (Étape 6, compte de test)** — compte de test créé, séjour créé puis supprimé sur le site en ligne ; 771 tests.
 - **20/12/2026 (Étape 6, e-mail confirmé)** — e-mail de confirmation essayé en vrai, texte du site corrigé ; 772 tests.
 - **20/12/2026 (Étape 7, préparée)** — texte de l'e-mail corrigé en ligne, séjour de Mohamed compatible avec les règles n° 2 ; 772 tests.
+- **20/12/2026 (Étape 7, règles n° 2 publiées)** — règles n° 2 en ligne, vérifiées avec le vrai compte et le compte de test ; 772 tests.
 
 ## 9. En attente de Mohamed
 
