@@ -34,7 +34,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=231">
+    <link rel="stylesheet" href="css/app.css?v=235">
 </head>
 <body>
 
@@ -207,6 +207,10 @@
                 <p class="no-trip-invite">Tu as reçu une invitation ? Ouvre le lien envoyé par la personne qui organise le séjour.</p>
             </section>
             <p class="dashboard-sync-note" id="dashboard-sync-note" role="status" aria-live="polite" hidden></p>
+            <section class="trip-review-card" id="trip-review-card" aria-labelledby="trip-review-title" hidden>
+                <div><h2 id="trip-review-title">Ton voyage est terminé</h2><div id="trip-review-copy"></div></div>
+                <button type="button" class="ep-btn-primary" id="trip-review-open" data-action="openTripReview">Voir le bilan</button>
+            </section>
             <section class="first-trip-guide" id="first-trip-guide" aria-labelledby="first-trip-guide-title" hidden>
                 <div class="first-trip-guide-heading">
                     <span class="first-trip-guide-icon" aria-hidden="true"><i class="fa-solid fa-compass"></i></span>
@@ -451,6 +455,28 @@
             <div class="trips-status" id="trips-status" role="status" aria-live="polite"></div>
             <div class="trips-status" id="trips-note"></div>
             <div id="trips-groups"></div>
+        </div>
+    </div>
+
+    <!-- ================= BILAN ================= -->
+    <div id="page-bilan" class="page">
+        <div class="page-header">
+            <h1>Bilan du voyage</h1>
+            <p id="review-intro"></p>
+        </div>
+        <div class="content-container">
+            <ul class="review-facts" id="review-facts"></ul>
+            <div class="review-grid">
+                <section class="review-panel" id="review-money" aria-label="Dépenses"></section>
+                <section class="review-panel" id="review-split" aria-label="Qui doit quoi" hidden></section>
+            </div>
+            <div class="trips-status" id="review-status" role="status" aria-live="polite"></div>
+            <section class="review-memories" aria-labelledby="review-memories-title">
+                <h2 id="review-memories-title">Souvenirs</h2>
+                <div class="review-note">Les personnes qui partagent ce séjour les voient. Les photos restent sur cet appareil.</div>
+                <ol class="review-days" id="review-days"></ol>
+            </section>
+            <button type="button" class="ep-btn-tonal review-book" data-action="openTripBook"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Carnet en PDF</button>
         </div>
     </div>
 
@@ -1318,6 +1344,25 @@
         </div>
     </div>
 
+    <div class="modal" id="modal-memory" role="dialog" aria-modal="true" aria-labelledby="memory-title">
+        <div class="modal-content">
+            <h3 id="memory-title">Un souvenir</h3>
+            <div class="memory-day" id="memory-day"></div>
+            <input type="hidden" id="memory-date" value="">
+            <input type="hidden" id="memory-edit-id" value="">
+            <div class="input-group">
+                <label for="memory-text">Ce que tu veux retenir <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <textarea id="memory-text" rows="5" maxlength="1500" aria-required="true" placeholder="Ex. : le meilleur repas, une rencontre, un fou rire…"></textarea>
+            </div>
+            <div class="piece-editor" data-piece-editor="souvenirs"></div>
+            <button type="button" class="modal-delete-button" id="memory-delete" data-action="deleteFromEditModal" data-action-args='["souvenirs"]' hidden><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Supprimer ce souvenir</button>
+            <div class="modal-buttons">
+                <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-memory"]'>Annuler</button>
+                <button type="button" class="btn-modal save" data-action="saveMemory">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
     <div class="modal" id="modal-ideas" role="dialog" aria-modal="true" aria-labelledby="ideas-heading">
         <div class="modal-content">
             <h3 id="ideas-heading">Des idées pour ta liste</h3>
@@ -1380,6 +1425,7 @@
                 <label class="book-option"><input type="checkbox" id="book-infos" checked><span>Infos utiles</span></label>
                 <label class="book-option"><input type="checkbox" id="book-checklist"><span>Préparatifs</span></label>
                 <label class="book-option"><input type="checkbox" id="book-budget"><span>Budget</span></label>
+                <label class="book-option" hidden><input type="checkbox" id="book-memories"><span>Souvenirs</span></label>
             </fieldset>
             <fieldset class="book-options">
                 <legend>Avant de le partager</legend>
@@ -1418,7 +1464,7 @@
                 <label class="book-option"><input type="checkbox" id="copy-people"><span>Les prénoms des participants</span></label>
                 <label class="book-option"><input type="checkbox" id="copy-limits"><span>Les plafonds du budget</span></label>
             </fieldset>
-            <p class="place-privacy">Jamais repris : dates, activités, vols, réservations, dépenses, infos utiles et pièces jointes. L’ancien séjour ne change pas.</p>
+            <p class="place-privacy">Jamais repris : dates, activités, vols, réservations, dépenses, infos utiles, souvenirs et pièces jointes. L’ancien séjour ne change pas.</p>
             <p class="place-status" id="copy-status" role="status" aria-live="polite"></p>
             <div class="modal-buttons">
                 <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-copy-trip"]'>Annuler</button>
@@ -1478,10 +1524,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=231"></script>
-    <script type="module" src="js/app.js?v=231"></script>
+    <script src="js/flight-api-config.js?v=235"></script>
+    <script type="module" src="js/app.js?v=235"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=231"></script>
+    <script src="js/pwa.js?v=235"></script>
 </body>
 </html>

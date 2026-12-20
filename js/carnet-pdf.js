@@ -10,7 +10,7 @@ function money(amount, currency) {
     catch { return `${amount} ${currency || ''}`.trim(); }
 }
 
-// show : { travel, bookings, infos, checklist, budget }. isPrivate : sans références, places, notes ni infos utiles.
+// show : { travel, bookings, infos, checklist, budget, memories }. isPrivate : sans références, places, notes, souvenirs ni infos utiles.
 // helpers (js/app.js) : esc, safeUrl, toDate, sameDay, fullDate, clock, sortKey, days(étape), step(avant, après), category, total.
 export function tripBookHtml(trip, { show, isPrivate = false, isExample = false, today = new Date() }, helpers) {
     const { esc, safeUrl, toDate, sameDay, fullDate, clock, sortKey, days, step, category, total } = helpers;
@@ -40,6 +40,7 @@ export function tripBookHtml(trip, { show, isPrivate = false, isExample = false,
         ...bookings.map(item => ({ date: item.date, time: item.heure, tag: 'Réservation', text: join(item.nom, item.lieu, bookingState(item)) }))
     ];
     const placed = new Set();
+    const memories = show.memories && !isPrivate ? trip.souvenirs || [] : [];
     const line = item => {
         const href = item.activity && safeUrl(item.activity.lien);
         const text = esc(item.text);
@@ -57,7 +58,9 @@ export function tripBookHtml(trip, { show, isPrivate = false, isExample = false,
             const walk = index && item.activity && items[index - 1].activity ? step(items[index - 1].activity, item.activity) : '';
             return `${walk ? `<li class="book-walk">${esc(walk)}</li>` : ''}${line(item)}`;
         }).join('');
-        return `<div class="book-day"><h4>${esc(dateLabel(date))}</h4>${rows ? `<ul>${rows}</ul>` : '<p class="book-empty">Rien de prévu pour l’instant.</p>'}</div>`;
+        const notes = memories.filter(memory => !placed.has(memory) && day && toDate(memory.date) && sameDay(toDate(memory.date), day));
+        notes.forEach(memory => placed.add(memory));
+        return `<div class="book-day"><h4>${esc(dateLabel(date))}</h4>${rows ? `<ul>${rows}</ul>` : notes.length ? '' : '<p class="book-empty">Rien de prévu pour l’instant.</p>'}${notes.map(memory => `<p class="book-memory">${esc(memory.texte)}</p>`).join('')}</div>`;
     };
     const stageHtml = (stage, index) => {
         const list = days(stage);
@@ -68,6 +71,8 @@ export function tripBookHtml(trip, { show, isPrivate = false, isExample = false,
             lost.length ? `<div class="book-day"><h4>Sans journée</h4><ul>${lost.map(activity => line({ activity, time: activity.heure, text: join(activity.texte, activity.date) })).join('')}</ul></div>` : ''}</div>`;
     };
     const planning = stages.map(stageHtml).join('');
+    // Journées sans étape : leurs souvenirs sont gardés aussi.
+    const otherMemories = memories.filter(memory => !placed.has(memory)).sort(byDate).map(memory => card(dateLabel(memory.date), memory.texte));
 
     const flightCard = item => card(join(item.type, `${flightPlace(item, 'dep')} → ${flightPlace(item, 'arr')}`),
         join(dateLabel(item.date), item.compagnie, item.num1),
@@ -104,6 +109,6 @@ export function tripBookHtml(trip, { show, isPrivate = false, isExample = false,
         isExample ? '<p class="book-example">Voyage d’exemple : toutes les informations sont inventées.</p>' : ''}${
         stages.length ? `<ol class="book-stages">${stages.map(stage => `<li><b>${esc(stage.ville || 'Étape')}</b> ${esc(join([stage.dateStart, stage.dateEnd].filter(Boolean).join(' – '), plural(days(stage).length, 'jour')))}</li>`).join('')}</ol>` : ''}</header>${
         planning ? `<section class="book-section">${planning}</section>` : section('Planning jour par jour', ['<p class="book-empty">Pas encore d’étape dans ce voyage.</p>'])}${
-        section('Vols et trajets', travel)}${section('Réservations', bookingCards)}${section('Infos utiles', infos)}${section('Préparatifs', checklist)}${section('Budget', budget)}<footer class="book-footer">${
+        section(planning ? 'Autres souvenirs' : 'Souvenirs', otherMemories)}${section('Vols et trajets', travel)}${section('Réservations', bookingCards)}${section('Infos utiles', infos)}${section('Préparatifs', checklist)}${section('Budget', budget)}<footer class="book-footer">${
         esc(`Créé le ${today.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })} avec GetReady. Vérifie les horaires avant de partir : ce document ne se met pas à jour.`)}</footer>`;
 }
