@@ -5,6 +5,28 @@
 
 ---
 
+## 20/12/2026 (Création guidée) — création d'un séjour en trois écrans, construite avec des données fictives, à valider par Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Choisi par Mohamed** (« Création guidée »).
+- **Fait** : « Nouveau séjour » ouvre trois écrans. Où et quand : nom, dates, villes avec leur jour d'arrivée. Avec qui : groupe et prénoms. Quel type : préparatifs proposés, à décocher si besoin. Aussi au premier lancement.
+- **Journées** : chaque ville dure jusqu'à l'arrivée dans la suivante. Chaque journée appartient à une seule étape, aucune n'est oubliée.
+- **Sûreté** : toujours un nouvel identifiant dans l'espace de la personne (`writeNewTrip`, `js/firebase-sync.js`) : aucun séjour existant ne peut être remplacé. Double clic : un seul séjour. Échec ou réseau coupé : la fenêtre reste ouverte avec la saisie. Fenêtre fermée puis rouverte : saisie gardée, jamais pour un autre compte.
+- **Code** : calculs dans `js/nouveau-sejour.js`, écrans dans `js/app.js` (« NOUVEAU SÉJOUR EN TROIS ÉCRANS »). Aucun champ nouveau, règles Firebase inchangées.
+- **Trouvé sur l'iPhone simulé et corrigé** : Safari ne montre rien dans une date vide, « Choisir » y est écrit.
+- **Contrôlé** : nouveau parcours à 4 tailles (124 sur 124), anciens parcours de création (compte sans séjour, séjour supprimé, séjour partagé, sans connexion), autres pages, base simulée 160 sur 160 dans les deux modes (avant deux derniers réglages de texte et de style : à refaire avant la mise en ligne).
+- **Pas en ligne. Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 817 sur 817. **Versions** : `app.js?v=216`, `app.css?v=216`, service worker `v276`.
+
+### PROCHAINE ÉTAPE
+
+Montrer à Mohamed. Avec son « oui » : base simulée une dernière fois, Pull Request, fusion dans `main`, contrôle de la démo publique et de son séjour. Ne pas créer de séjour dans son vrai compte sans son accord.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 212 en ligne) — heure de fin facultative mise en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

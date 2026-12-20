@@ -2031,6 +2031,19 @@ async function createPersonalTrip() {
     // de la personne connectée (T1).
     if (!activeUser) return;
     const user = activeUser;
+    // Les trois écrans de js/app.js. Ils restent ouverts avec la saisie si la création échoue.
+    if (window.openTripWizard) {
+        window.openTripWizard({
+            owner: user.uid,
+            firstName: String(user.displayName || '').trim().split(/\s+/)[0] || '',
+            create: draft => {
+                if (activeUser !== user) return 'Le compte a changé. Ferme cette fenêtre, puis recommence.';
+                if (navigator.onLine === false) return 'Il faut une connexion pour créer un séjour. Réessaie quand le réseau est revenu : ta saisie est gardée.';
+                return writeNewTrip(user, draft);
+            }
+        });
+        return;
+    }
     const title = await askTextDialog({
         title: 'Nouveau séjour',
         label: 'Nom du séjour',
@@ -2040,8 +2053,16 @@ async function createPersonalTrip() {
     });
     // Pendant la question, on a pu se déconnecter ou changer de compte.
     if (!title || activeUser !== user) return;
+    await writeNewTrip(user, { tripTitle: title });
+}
+
+// Toujours un nouvel identifiant, dans l'espace de la personne : aucun séjour existant ne peut être remplacé.
+// Rend '' si le séjour existe en ligne, sinon le message à montrer.
+async function writeNewTrip(user, draft) {
     const tripId = crypto.randomUUID();
-    const trip = { ...(window.createEmptyTripData?.() || { tripTitle: title }), tripTitle: title };
+    const title = draft.tripTitle;
+    const trip = { ...(window.createEmptyTripData?.() || {}), ...draft };
+    let isCreated = false;
     const ref = tripDocumentRef(user.uid, tripId);
     const button = document.getElementById('cloud-create-trip');
     if (button) button.disabled = true;
@@ -2064,22 +2085,27 @@ async function createPersonalTrip() {
             joinedAt: firestoreSdk.serverTimestamp()
         });
         await batch.commit();
+        isCreated = true;
         const membershipState = await loadMemberships(user);
         // Déconnexion ou autre compte pendant l'enregistrement : le séjour existe, il s'ouvrira à la prochaine connexion.
         localStorage.setItem(`getready_active_trip_${user.uid}`, tripSelectionValue({ ownerUid: user.uid, tripId }));
-        if (activeUser !== user) return;
+        if (activeUser !== user) return '';
         const trips = membershipState.trips;
         renderTripSelect(trips, user.uid, tripId);
         publishDashboardTrips(trips, user.uid, tripId, membershipState.complete);
         forceCloudLoadForOwner = null;
         await startTripSync(user, user.uid, tripId);
         setStatus(`Le séjour « ${title} » est prêt.`, 'success');
+        return '';
     } catch (error) {
-        if (activeUser !== user) return;
-        setStatus(error?.code === 'permission-denied'
+        if (activeUser !== user) return '';
+        const message = error?.code === 'permission-denied'
             ? 'Tu n’as pas l’autorisation de créer un séjour avec ce compte.'
-            : 'Impossible de créer ce séjour. Vérifie la connexion puis réessaie.', 'error');
+            : 'Impossible de créer ce séjour. Vérifie la connexion puis réessaie.';
+        setStatus(message, 'error');
         console.error('Création du séjour impossible :', error);
+        // Créé, mais pas ouvert : recommencer en ferait un deuxième.
+        return isCreated ? '' : message;
     } finally {
         if (button) button.disabled = false;
     }
