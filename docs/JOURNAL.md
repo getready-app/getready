@@ -5,6 +5,28 @@
 
 ---
 
+## 20/12/2026 (Bilan en PDF) — Bilan du budget en PDF : bouton direct, et la rubrique Budget du carnet devient le même bilan
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Bilan en PDF » (20/12). Pas en ligne.
+- **Constat** : la case « Budget » du carnet en PDF n'imprimait qu'une liste avec un total, qui disparaissait dès qu'un seul taux manquait ; ni catégories, ni parts, ni qui doit quoi.
+- **Nouveau** : boutons « Exporter le bilan en PDF » (page Budget) et « Bilan en PDF » (bilan du voyage, à côté de « Bilan en CSV »). Le document contient le résumé (prévu, payé, reste), les catégories, pour chaque personne ce qu'elle a payé, sa part et son solde, qui doit quoi, puis le détail des dépenses avec le montant converti.
+- **Carnet** : la rubrique Budget affiche ce même bilan.
+- **Mêmes chiffres que la page** : `budgetExportSummary` sert au CSV et au PDF. Taux manquant : « Total partiel » et « Remboursements à recalculer » en orange, aucune dette affirmée.
+- **Pratique** : nom du fichier « Bilan - <séjour> », document retiré après l'impression, ligne d'état qui dit comment l'enregistrer (iPhone : Partager puis « Enregistrer dans Fichiers »). Noir sur blanc même en mode sombre.
+- **Essais** : nouveau parcours (88 contrôles à 320, 390, 820 et 1 280 px, clair et sombre : sans taux, avec un taux inventé, bilan du voyage, carnet, démo), vrais PDF faits par Chrome et relus, les 23 autres parcours (celui du carnet mis à jour : il attendait l'ancien « Total non calculé »), la démo (14 contrôles), aperçu d'impression de Safari sur l'iPhone simulé ; base simulée 162 sur 162 dans les deux modes.
+- **Pas vérifié** : un PDF enregistré sur un vrai téléphone, une vraie imprimante, Android.
+- **Tests** : `npm test` 883 sur 883. **Versions** : `app.js?v=252`, `app.css?v=252`, service worker `v312`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut mettre en ligne le bilan en PDF.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 251 en ligne) — « Bilan des dépenses en CSV » mis en ligne avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
