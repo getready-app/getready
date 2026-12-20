@@ -949,6 +949,30 @@ a { color: var(--ep-accent-text); }
 .place-results strong { font-size: 15px; font-weight: 600; }
 .place-results small { color: var(--ep-ink-2); font-size: 13px; }
 
+/* Déplacer une activité (js/deplacement.js) : poignée, étiquette qui suit le doigt, fenêtre des journées. */
+.itinerary-activity-move { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; color: var(--ep-ink-2); background: none; font-size: 16px; cursor: grab; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.itinerary-activity-move:hover { color: var(--ep-accent-text); background: var(--ep-accent-soft); }
+.itinerary-activity.is-moving { opacity: .45; }
+.is-dragging-activity, .is-dragging-activity * { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+.activity-ghost { position: fixed; z-index: 1300; top: 0; left: 0; max-width: 240px; padding: 10px 14px; overflow: hidden; border-radius: 14px; color: #FFFFFF; background: var(--ep-gradient); box-shadow: 0 10px 28px rgba(20, 16, 50, .32); font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+#page-programme .itinerary-date-card.is-drop-target { outline: 3px solid var(--ep-accent); outline-offset: 2px; background: var(--ep-accent-soft); }
+.move-stage + .move-stage { margin-top: 16px; }
+.move-stage h4 { margin: 0 0 8px; color: var(--ep-ink); font-size: 15px; font-weight: 600; }
+.move-days { display: flex; flex-wrap: wrap; gap: 8px; }
+.move-day { min-height: 44px; padding: 0 14px; border: 1px solid var(--ep-line-strong); border-radius: 999px; color: var(--ep-ink); background: var(--ep-surface); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.move-day:hover:not(:disabled) { border-color: var(--ep-accent); background: var(--ep-accent-soft); }
+.move-day:disabled { border-style: dashed; color: var(--ep-ink-2); background: none; cursor: default; }
+#move-activity-days { margin: 14px 0 18px; }
+@media (max-width: 480px) {
+    #page-programme .itinerary-activity { gap: 0; }
+}
+/* Très petit écran : les deux icônes l'une sous l'autre, le texte garde sa largeur. */
+@media (max-width: 360px) {
+    #page-programme .itinerary-activity { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; }
+    #page-programme .itinerary-activity-main { grid-column: 1; grid-row: 1 / span 2; }
+    #page-programme .itinerary-activity:not(:has(.activity-link-btn)) .itinerary-activity-move { grid-row: 1 / span 2; }
+}
+
 /* Mode « Aujourd'hui » (js/aujourdhui.js) : pendant le séjour, la journée avant tout le reste. */
 .today-mode { margin: 0 0 18px; padding: 18px; border-radius: var(--ep-radius); color: var(--ep-ink); background: var(--ep-surface); box-shadow: var(--ep-shadow); }
 .today-mode[hidden] { display: none; }
