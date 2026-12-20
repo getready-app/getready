@@ -5676,3 +5676,16 @@ input::-webkit-date-and-time-value { margin: 0; text-align: left; }
 .review-export { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: auto; }
 .review-export > button { min-height: 44px; padding: 0 18px; }
 .review-export:empty { display: none; }
+
+/* ==========================================================================
+   Accueil : « À ne pas oublier » (js/rappels.js)
+   ========================================================================== */
+#page-accueil .dashboard-reminders { margin: 14px 0 0; padding: 16px; border-radius: var(--ep-radius); color: var(--ep-ink); background: var(--ep-surface); box-shadow: var(--ep-shadow); }
+#page-accueil .dashboard-reminders .dashboard-section-heading { margin: 0 0 12px; }
+.dashboard-reminders-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.reminder-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 10px 12px; border: 0; border-radius: 12px; color: var(--ep-ink); background: var(--ep-surface-2); font: inherit; font-size: 15px; line-height: 1.4; text-align: left; cursor: pointer; }
+.reminder-row:hover { background: var(--ep-fill); }
+.reminder-icon { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: var(--ep-warning-ink); background: var(--ep-warning-soft); }
+.reminder-row.is-alert .reminder-icon { color: var(--ep-danger); background: var(--ep-danger-soft); }
+.reminder-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.reminder-arrow { flex: none; color: var(--ep-ink-2); font-size: 13px; }
