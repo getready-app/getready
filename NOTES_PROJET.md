@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Étape 2).
+> Dernière mise à jour : 20/12/2026 (Étape 2, vérifiée).
 
 ---
 
@@ -124,6 +124,7 @@
 - **Coût d'une recherche de vol** (20/12) : 2 unités sur 400 par mois (30 demandes, 58 unités en novembre). Le mois de RapidAPI commence le 4.
 - **Contact** (20/12) : Adresse publique sur `confidentialite.html`. Répondre à une demande sur des données en un mois au plus.
 - **Règles en ligne** (20/12) : Celles du 20/12/2026 (`firestore.rules`, copie dans `docs/firebase/regles-publiees-2026-12-20.rules`). Règles n° 2 : seulement après la mise en ligne du nouveau site.
+- **Vérifications** (20/12) : Depuis le 20/12, l'agent les fait lui-même (Chrome de Mohamed en lecture, console, simulateur). Une vraie donnée n'est modifiée qu'avec son accord, puis remise comme avant.
 
 ### En cours
 
@@ -350,13 +351,13 @@
 - **20/12/2026 (Étape 1, offre)** — offre de vols confirmée et coût réel d'une recherche ; 770 tests.
 - **20/12/2026 (Étape 1, contact)** — page de confidentialité complète ; 770 tests.
 - **20/12/2026 (Étape 2)** — règles n° 1 publiées par Mohamed ; 770 tests.
+- **20/12/2026 (Étape 2, vérifiée)** — site en ligne vérifié avec les règles n° 1 et un vrai compte ; 770 tests.
 
 ## 9. En attente de Mohamed
 
 **Tout est dans l'ordre dans `docs/AVANT-LA-MISE-EN-LIGNE.md`.**
 
 - **Mettre en service le relais** (limite de recherches de vols, liens Google Maps courts) : `docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`. Offre RapidAPI confirmée le 20/12 (« BASIC »).
-- **Vérifier son séjour sur le site en ligne**, avec les règles n° 1 publiées le 20/12.
 - Téléchargement d'axe, Lighthouse et Playwright.
 - Copie du dossier GetReady sur une clé USB ou un disque externe ; retrouver l'ancienne sauvegarde `GetReady-SAUVEGARDE`.
 - Fiche de suivi BTS : décocher ce qu'il ne sait pas encore expliquer.
