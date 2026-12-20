@@ -24,8 +24,8 @@ Les règles n° 1 et le relais marchent avec l'ancien site **et** avec le nouvea
 
 ## Étape 3 — Mettre le relais en service (15 min)
 
-- [ ] **Toi :** suis `docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`. Attention : pas de retour à l'ancien relais ensuite.
-- [ ] Une recherche de vol marche sur le site en ligne.
+- [x] Relais en service depuis le 20/12, avec l'accord de Mohamed.
+- [x] Une recherche de vol marche sur le site en ligne (vérifié le 20/12).
 
 ## Étape 4 — Essayer sur un vrai téléphone, avant de publier (20 min)
 

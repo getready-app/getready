@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Étape 2, vérifiée).
+> Dernière mise à jour : 20/12/2026 (Étape 3).
 
 ---
 
@@ -115,9 +115,9 @@
 - **Protection dans le navigateur (F2)** (20/12) : Balise CSP dans `index.html`. Nouvelle adresse appelée par le code : l'ajouter à la liste. Petit script de la page modifié : mettre à jour son empreinte `sha256-…` (le test donne la bonne). Connexion : `initializeAuth`, jamais `getAuth`.
 - **Suppression d'un séjour et d'un compte (RGPD)** (20/12) : `deleteOpenTrip`, `deleteAccount` et `eraseDocs` (toujours une transaction, jamais un lot) dans `js/firebase-sync.js` ; `forgetPieces` dans `js/pieces.js`. Nouvelle donnée liée à un séjour ou à un compte, en ligne ou sur l'appareil : l'effacer aussi ici.
 - **Page de confidentialité (RGPD)** (20/12) : `confidentialite.html` et `css/confidentialite.css`. Nouveau service ou nouvelle donnée : mettre la page à jour. Avant la mise en ligne : `npm run avant-publication`.
-- **Plafond de recherches de vols (M4)** (20/12) : `flight-api/src/quota.js`, réglages dans `flight-api/wrangler.toml`, tests dans `tests/relais-vols.test.mjs`. Pas déployé. Message visible en mode fictif avec le vol ZZ4290.
+- **Plafond de recherches de vols (M4)** (20/12) : `flight-api/src/quota.js`, réglages dans `flight-api/wrangler.toml`, tests dans `tests/relais-vols.test.mjs`. En service le 20/12. Message visible en mode fictif avec le vol ZZ4290.
 - **Relais de vols essayé sur le moteur de Cloudflare** (20/12) : 16 sur 16 le 20/12 avec `wrangler` 4.176.0, installé hors du projet. Le relais peut être mis en service.
-- **Liens Google Maps courts (M5)** (20/12) : `flight-api/src/map-link.js` et `resolveShortLink` (`js/app.js`), tests dans `tests/relais-liens.test.mjs`. Mode fictif : `https://maps.app.goo.gl/fictif-point` et `…/fictif-adresse`. Pas déployé.
+- **Liens Google Maps courts (M5)** (20/12) : `flight-api/src/map-link.js` et `resolveShortLink` (`js/app.js`), tests dans `tests/relais-liens.test.mjs`. Mode fictif : `https://maps.app.goo.gl/fictif-point` et `…/fictif-adresse`. En service le 20/12.
 - **Mise en ligne** (20/12) : Ordre et vérifications dans `docs/AVANT-LA-MISE-EN-LIGNE.md`. Après tout changement du site : `npm run versions` (un seul numéro partout, testé par `tests/versions.test.mjs`).
 - **Lieu de la base** (20/12) : `nam5` (États-Unis). Écrit sur la page de confidentialité.
 - **Offre de vols** (20/12) : AeroDataBox Basic : 400 unités par mois, source obligatoire (`.flight-source`), usage non commercial seulement. `MAX_PER_MONTH = "180"`.
@@ -125,6 +125,7 @@
 - **Contact** (20/12) : Adresse publique sur `confidentialite.html`. Répondre à une demande sur des données en un mois au plus.
 - **Règles en ligne** (20/12) : Celles du 20/12/2026 (`firestore.rules`, copie dans `docs/firebase/regles-publiees-2026-12-20.rules`). Règles n° 2 : seulement après la mise en ligne du nouveau site.
 - **Vérifications** (20/12) : Depuis le 20/12, l'agent les fait lui-même (Chrome de Mohamed en lecture, console, simulateur). Une vraie donnée n'est modifiée qu'avec son accord, puis remise comme avant.
+- **Relais en service** (20/12) : Depuis le 20/12/2026, avec plafonds et liens courts. L'ancien site l'utilise pour les vols ; les liens courts serviront avec le nouveau site.
 
 ### En cours
 
@@ -152,7 +153,7 @@
 3. ~~E2 (appli utilisable si Firebase ne répond pas)~~ (fait le 20/12). SDK hébergé avec le site : fait le 20/12. Reste du lot 1f : indicateur de synchronisation, écran « état du service ».
 4. ~~E7 pour un séjour partagé~~ (fait le 20/12 : la version qui n'est pas choisie est gardée).
 5. Dates fiables : dates ISO et fuseaux, migration (lot 1c ; principe accepté le 06/12, accord de Mohamed à demander avant de toucher aux vraies données) ; reconnaître l'ancienne démo « Lisbonne » restée dans d'autres navigateurs (M14).
-6. Sécurité du lot 2 : ~~validation des données (M3), e-mail vérifié (M2)~~ (appli et règles prêtes le 20/12), **2e publication des règles** seulement quand la version qui envoie l'e-mail de vérification est en ligne ; ~~RGPD~~ (suppression et page de confidentialité faites le 20/12) ; ~~Worker de vols (M4, M5)~~ (prêt le 20/12, pas déployé) ; clé Firebase restreinte ; SDK Firebase par npm ; ~~CSP~~ (faite le 20/12).
+6. Sécurité du lot 2 : ~~validation des données (M3), e-mail vérifié (M2)~~ (appli et règles prêtes le 20/12), **2e publication des règles** seulement quand la version qui envoie l'e-mail de vérification est en ligne ; ~~RGPD~~ (suppression et page de confidentialité faites le 20/12) ; ~~Worker de vols (M4, M5)~~ (en service le 20/12) ; clé Firebase restreinte ; SDK Firebase par npm ; ~~CSP~~ (faite le 20/12).
 7. Envoi sur GitHub et publication (Mohamed). Proposer à Mohamed d'effacer ou non son vrai voyage de l'historique public (c'est lui qui agit sur GitHub).
 
 ### À faire — BTS (en dehors des deux phases)
@@ -352,12 +353,12 @@
 - **20/12/2026 (Étape 1, contact)** — page de confidentialité complète ; 770 tests.
 - **20/12/2026 (Étape 2)** — règles n° 1 publiées par Mohamed ; 770 tests.
 - **20/12/2026 (Étape 2, vérifiée)** — site en ligne vérifié avec les règles n° 1 et un vrai compte ; 770 tests.
+- **20/12/2026 (Étape 3)** — relais en service : plafonds de recherches et liens Google Maps courts (M4, M5) ; 770 tests.
 
 ## 9. En attente de Mohamed
 
 **Tout est dans l'ordre dans `docs/AVANT-LA-MISE-EN-LIGNE.md`.**
 
-- **Mettre en service le relais** (limite de recherches de vols, liens Google Maps courts) : `docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`. Offre RapidAPI confirmée le 20/12 (« BASIC »).
 - Téléchargement d'axe, Lighthouse et Playwright.
 - Copie du dossier GetReady sur une clé USB ou un disque externe ; retrouver l'ancienne sauvegarde `GetReady-SAUVEGARDE`.
 - Fiche de suivi BTS : décocher ce qu'il ne sait pas encore expliquer.

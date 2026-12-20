@@ -1,5 +1,6 @@
 # Mettre en service le relais (vols et liens Google Maps courts) — guide pas à pas
 
+> **En service depuis le 20/12/2026.** Ce guide resservira pour changer les plafonds.
 > Préparé le 20/12/2026. **C'est Mohamed qui met en service**, depuis son Mac. Durée : environ 15 minutes. Coût : 0 €.
 > Le site n'a pas besoin de changer : l'ancien et le nouveau marchent avec ce relais. Les liens courts passeront par lui quand le nouveau site sera en ligne.
 > Essayé le 20/12/2026 sur le moteur de Cloudflare, sur le Mac, avec une fausse clé et un fournisseur simulé.
