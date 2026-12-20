@@ -5,6 +5,27 @@
 
 ---
 
+## 20/12/2026 (M3) — contenu contrôlé par les règles d'accès
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Problème** : un membre qui contourne l'appli pouvait enregistrer n'importe quoi dans un séjour, et le rendre illisible pour tous.
+- **Séjours** : types des champs, 2000 éléments par liste, 500 caractères pour le nom, aucun champ en trop dans le document, date d'enregistrement posée par le serveur. Un champ inconnu dans les données reste accepté (40 champs au plus) : une future version ne bloquera personne.
+- **Membres** : l'adresse affichée est celle du compte, et la fiche ne change plus après sa création. **Invitations** : vraie forme d'adresse, 8 jours au plus.
+- **Appli** : mêmes limites vérifiées avant l'envoi (`ONLINE_LIMITS`), avec un message clair si un séjour est trop gros ; l'enregistrement reprend dès qu'il est allégé. Nom du séjour : 80 caractères au plus dans « Modifier le séjour ».
+- **Règles** : ajoutées seulement à `docs/firebase/regles-publication-2.rules`. `firestore.rules` n'est **pas modifié**, rien n'est publié.
+- **Vérifié** : 726 tests ; émulateur 156 sur 156 dans les deux modes ; l'appli joue les mêmes scénarios avec les deux fichiers de règles ; chacun des 31 contrôles, enlevé, fait échouer un test ; vrai SDK avec ces règles ; Chrome en 320, 390 et 1280 px.
+- **Limites** : les règles ne regardent pas l'intérieur de chaque activité ou dépense (le langage des règles n'a pas de boucle). Pas vérifié : les vrais séjours déjà en ligne, à contrôler avant la 2e publication.
+- **Tests** : `npm test` 726 sur 726. **Versions** : `app.js?v=171`, `app.css?v=76`, service worker `v230`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** règle de sécurité du navigateur (CSP) sur le vrai site, puis RGPD (supprimer un séjour et son compte). Première publication des règles par Mohamed : `docs/PUBLIER-LES-REGLES.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (M2) — adresse e-mail confirmée pour accepter une invitation
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
