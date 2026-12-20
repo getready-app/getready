@@ -5,6 +5,25 @@
 
 ---
 
+## 20/12/2026 (Version 231 en ligne) — « Des idées pour ma liste » mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Accord** : « Oui, mets en ligne » (20/12). Pull Request n° 42, `main` = `4e03aa6`.
+- **Avant** : base simulée 162 sur 162 dans les deux modes, démo essayée sur l'ordinateur.
+- **En ligne** : 9 fichiers identiques à Git ; démo publique contrôlée (idées, documents, « Mes séjours », plafonds, création, heure de fin, carnet, carte).
+- **Séjour de Mohamed** : regardé sans rien modifier. Contenu identique à avant ; le bouton est caché, car le voyage est terminé.
+- **Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 849 sur 849. **Versions** : `app.js?v=231`, `app.css?v=231`, service worker `v291`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Proposition : « Après le voyage » (bilan « qui doit quoi », souvenirs par journée).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Préparatifs intelligents) — idées tirées du séjour, construites avec des données fictives, à valider par Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
