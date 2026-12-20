@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Version 200 en ligne).
+> Dernière mise à jour : 20/12/2026 (Temps de trajet : recherche).
 
 ---
 
@@ -144,6 +144,7 @@
 - **Contrôles après mise en ligne** (20/12) : démo publique avec et sans animations, puis séjour de Mohamed en lecture seule (empreinte, centre de la carte).
 - **Déplacer une activité** (20/12) : `js/deplacement.js` (calcul et geste) et la section « DÉPLACER UNE ACTIVITÉ » de `js/app.js`, tests `tests/deplacement.test.mjs`. En ligne depuis le 20/12.
 - **Réunir deux versions** (20/12) : une activité ne peut pas se retrouver dans deux étapes après une fusion : sinon, choix demandé (`mergeTripVersions`, test « C1 — activité déplacée par deux personnes »).
+- **Temps de trajet** (20/12) : recherche du 20/12 dans `docs/JOURNAL.md`. Décision de Mohamed attendue.
 
 ### En cours
 
@@ -394,6 +395,7 @@
 - **20/12/2026 (Version 197 en ligne)** — ouverture rapide de la carte en ligne ; 786 tests.
 - **20/12/2026 (Déplacer une activité)** — déplacer une activité d'un jour à l'autre, construit avec des données fictives, à valider par Mohamed ; 790 tests.
 - **20/12/2026 (Version 200 en ligne)** — déplacement des activités mis en ligne ; 791 tests.
+- **20/12/2026 (Temps de trajet : recherche)** — temps de trajet, solutions gratuites comparées, rien de construit ; 791 tests.
 
 ## 9. En attente de Mohamed
 
