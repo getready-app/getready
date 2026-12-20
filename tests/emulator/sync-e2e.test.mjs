@@ -54,8 +54,8 @@ const HOTEL = { id: 17802, nom: 'Hôtel à Alfama', amount: 320, currency: 'EUR'
 const FROM_LAPTOP = nameVersion({ ...clone(INITIAL), budget: [...INITIAL.budget, HOTEL] }, 'version de l’ordinateur (+ hôtel)');
 
 let testEnv;
-// firestore.rules (1re publication) et celles de la 2e : l'appli doit marcher avec les deux.
-const RULES_FILES = ['firestore.rules', 'docs/firebase/regles-publication-2.rules'];
+// Règles n° 1 (retour en arrière possible) et règles en ligne (firestore.rules) : l'appli doit marcher avec les deux.
+const RULES_FILES = ['docs/firebase/regles-publiees-2026-12-20.rules', 'firestore.rules'];
 const realRulesEnvs = {};
 const devices = [];
 
@@ -625,7 +625,7 @@ for (const rulesFile of RULES_FILES) {
             assert.equal(await readServerDoc(realEnv(), 'userTrips', user.uid, 'members', 'ami'), null);
             assert.equal(await readServerDoc(realEnv(), 'tripInvites', 'rgpd-invitation'), null);
             // Règles de la 1re publication : la fiche de l'organisateur ne peut pas être effacée, mais elle n'ouvre plus rien.
-            assert.equal(await readServerDoc(realEnv(), 'userTrips', user.uid, 'members', user.uid) === null, rulesFile !== 'firestore.rules');
+            assert.equal(await readServerDoc(realEnv(), 'userTrips', user.uid, 'members', user.uid) === null, rulesFile === 'firestore.rules');
             assert.deepEqual(phone.consoleErrors, []);
         });
     });

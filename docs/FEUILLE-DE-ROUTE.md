@@ -43,9 +43,9 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] E7 pour un séjour partagé (20/12) : la version qui n'est pas choisie est gardée
 - [ ] Lot 1c (dates ISO et migration ; à valider : tout en phase 2, ou partie locale en phase 1) ; M14 dans les autres navigateurs
 - [x] M2 (20/12), sans la publication : **2e publication des règles** quand la version qui envoie l'e-mail de vérification est en ligne
-- [x] M3 (20/12) : contenu contrôlé, dans `docs/firebase/regles-publication-2.rules`, **pas publié**
+- [x] M3 (20/12) : contenu contrôlé, en ligne le 20/12
 - [x] CSP (F2, 20/12) : protection dans le navigateur, `index.html`
-- [x] Supprimer ou quitter un séjour, supprimer son compte (RGPD, 20/12) ; droits ajoutés à `docs/firebase/regles-publication-2.rules`, **pas publiés**
+- [x] Supprimer ou quitter un séjour, supprimer son compte (RGPD, 20/12) ; droits en ligne le 20/12
 - [x] Page de confidentialité et mentions légales (RGPD, 20/12) ; contact et lieu de la base à compléter
 - [x] Plafond de recherches de vols (M4) : en service le 20/12
 - [x] Liens Google Maps courts par le relais, AllOrigins retiré (M5) : relais en service le 20/12, utilisé dès la mise en ligne du nouveau site
@@ -161,7 +161,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 
 - [x] (19/12, fusion contrôlée sans changer la structure) **Fin des écrasements entre collaborateurs** (C1, suite de l'atténuation du lot 0.5) : fiche `0002`, écritures par élément ou fusion contrôlée, tests à l'émulateur — accord de Mohamed (structure Firestore)
 - [x] Règles Firestore testées à l'émulateur, validation des types et tailles, moindre privilège (M3, 20/12)
-- [x] Vérification de l'adresse e-mail exigée pour accepter une invitation (M2, 20/12) : appli prête, règles prêtes dans `docs/firebase/regles-publication-2.rules`, **pas publiées**
+- [x] Vérification de l'adresse e-mail exigée pour accepter une invitation (M2, 20/12) : appli et règles en ligne le 20/12
 - [ ] Premiers écrans en Vue 3 (îlots) selon 0001
 - [ ] Profil : prénom, devise et langue par défaut, ville de départ
 - [ ] Assistant de création de séjour en 3 étapes (où et quand → avec qui → type), aussi au premier lancement
