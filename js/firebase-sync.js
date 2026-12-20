@@ -1383,6 +1383,8 @@ function mergeTripVersions(base, mine, theirs) {
             if (TRIP_LISTS.includes(key)) return mergeList(before, ours, others, itemKey);
             if (key === 'checklistsJour') return mergeObject(before, ours, others, (a, b, c) => mergeList(a, b, c, itemKey));
             if (key === 'preferences') return mergeObject(before, ours, others, mergeValue);
+            // Une marque par personne : deux membres peuvent archiver en même temps.
+            if (key === 'archivedBy') return mergeObject(before || {}, ours || {}, others || {}, mergeValue);
             return mergeValue(before, ours, others);
         });
         // Même activité déplacée par les deux vers deux étapes différentes : elle apparaîtrait deux fois.
@@ -1856,6 +1858,72 @@ async function deleteAccount(button = null) {
     }
 }
 
+// Marque d'archivage : une empreinte du compte, pas son identifiant. Dans un séjour partagé, chacun range pour soi.
+const archiveKey = user => textFingerprint(user.uid);
+
+// Page « Mes séjours » de js/app.js. Chaque action rend '' si c'est fait, sinon le message à montrer.
+const OFFLINE_TRIP_ACTION = 'Il faut une connexion. Réessaie quand le réseau est revenu : rien n’a changé.';
+// Un archivage fini pendant une relecture de la liste : cette lecture est déjà périmée, elle ne s'affiche pas.
+let tripListChanges = 0;
+window.getReadyTrips = {
+    noteChange() { tripListChanges += 1; },
+    archiveKey: () => (activeUser ? archiveKey(activeUser) : ''),
+
+    async refresh() {
+        const user = activeUser;
+        if (!user || !firestoreSdk || navigator.onLine === false) return;
+        const changesBefore = tripListChanges;
+        const { trips, complete } = await loadMemberships(user);
+        // Compte changé, lecture périmée ou ratée : la liste déjà affichée vaut mieux.
+        if (activeUser !== user || tripListChanges !== changesBefore || (!complete && dashboardMembershipsComplete)) return;
+        renderTripSelect(trips, activeOwnerUid, activeTripId);
+        publishDashboardTrips(trips, activeOwnerUid, activeTripId, complete);
+    },
+
+    // Séjour qui n'est pas ouvert : relu puis réécrit en une seule opération, pour ne rien perdre de ce que d'autres écrivent.
+    async setArchived(ownerUid, tripId, isArchived) {
+        const user = activeUser;
+        if (!user || !firestoreSdk || navigator.onLine === false) return OFFLINE_TRIP_ACTION;
+        const ref = tripDocumentRef(ownerUid, tripId);
+        tripListChanges += 1;
+        try {
+            const isDone = await firestoreSdk.runTransaction(db, async transaction => {
+                const snapshot = await transaction.get(ref);
+                const saved = snapshot.exists() ? snapshot.data() : null;
+                if (!saved?.data) return false;
+                const { archivedBy = {}, ...data } = saved.data;
+                const marks = { ...archivedBy };
+                if (isArchived) marks[archiveKey(user)] = true;
+                else delete marks[archiveKey(user)];
+                transaction.set(ref, {
+                    ownerUid, tripId, tripTitle: saved.tripTitle || data.tripTitle || 'Séjour GetReady',
+                    data: Object.keys(marks).length ? { ...data, archivedBy: marks } : data,
+                    updatedAt: firestoreSdk.serverTimestamp()
+                });
+                return true;
+            });
+            tripListChanges += 1;
+            return isDone ? '' : 'Ce séjour n’existe plus. Rouvre cette page pour actualiser la liste.';
+        } catch (error) {
+            logSyncProblem('Archivage du séjour impossible :', error);
+            return 'Impossible pour le moment. Rien n’a changé.';
+        }
+    },
+
+    // opened : le séjour affiché, s'il s'agit de lui. Sinon il est relu en ligne. L'original n'est jamais écrit.
+    async duplicate(ownerUid, tripId, build, opened) {
+        const user = activeUser;
+        if (!user || !firestoreSdk || navigator.onLine === false) return OFFLINE_TRIP_ACTION;
+        let data = opened;
+        try {
+            if (!data) data = (await firestoreSdk.getDoc(tripDocumentRef(ownerUid, tripId))).data()?.data;
+        } catch (error) { logSyncProblem('Lecture du séjour à copier impossible :', error); }
+        if (!data) return 'Impossible de lire ce séjour. Réessaie dans un instant.';
+        if (activeUser !== user) return 'Le compte a changé. Ferme cette fenêtre, puis recommence.';
+        return writeNewTrip(user, build(data));
+    }
+};
+
 async function loadMemberships(user) {
     const tripsByKey = new Map();
     let complete = true;
@@ -1926,7 +1994,9 @@ async function loadMemberships(user) {
                 isOwner: ownerUid === user.uid,
                 tripStart: tripData.tripStart || '',
                 tripEnd: tripData.tripEnd || '',
-                destination: Array.isArray(tripData.programme) ? (tripData.programme.find(item => item?.ville)?.ville || '') : ''
+                destination: Array.isArray(tripData.programme) ? (tripData.programme.find(item => item?.ville)?.ville || '') : '',
+                // Page « Mes séjours » (js/app.js) : avancement, photo, et rangé ou non par cette personne.
+                ...(window.summarizeTrip ? { summary: window.summarizeTrip(tripData), isArchived: tripData.archivedBy?.[archiveKey(user)] === true } : {})
             });
         } catch {
             complete = false;

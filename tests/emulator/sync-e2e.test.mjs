@@ -493,6 +493,48 @@ describe('règles de test : une version précise est refusée par le serveur', {
 for (const rulesFile of RULES_FILES) {
     const realEnv = () => realRulesEnvs[rulesFile];
 
+    test(`« Mes séjours » — archiver et dupliquer un séjour fermé (${rulesFile})`, async () => {
+        const [owner, guest, stranger] = ['archive-organise', 'archive-invitee', 'archive-inconnue'].map(account);
+        const path = ['userTrips', owner.uid, 'trips', 'partage'];
+        for (const user of [owner, guest, stranger]) await seedOwnTrip(realEnv(), user, INITIAL);
+        await realEnv().withSecurityRulesDisabled(async context => {
+            const db = context.firestore();
+            await firestore.setDoc(firestore.doc(db, ...path), { ownerUid: owner.uid, tripId: 'partage', tripTitle: INITIAL.tripTitle, data: INITIAL, updatedAt: firestore.serverTimestamp() });
+            for (const [user, role] of [[owner, 'owner'], [guest, 'editor']]) {
+                await firestore.setDoc(firestore.doc(db, ...path, 'members', user.uid), { uid: user.uid, ownerUid: owner.uid, tripId: 'partage', role, email: user.email, joinedAt: firestore.serverTimestamp() });
+            }
+        });
+        const trips = {};
+        for (const user of [owner, guest, stranger]) {
+            const device = await newDevice(realEnv(), user.uid, user, INITIAL, Date.now());
+            await signInAndSync(device);
+            trips[user.uid] = device.window.getReadyTrips;
+        }
+        const saved = async () => { const { archivedBy = {}, ...data } = (await readServerDoc(realEnv(), ...path)).data; return { marks: Object.keys(archivedBy).sort(), data }; };
+        const keys = [owner, guest].map(user => trips[user.uid].archiveKey());
+
+        // Les deux en même temps : chacun sa marque, et rien d'autre ne bouge.
+        assert.deepEqual(await Promise.all([owner, guest].map(user => trips[user.uid].setArchived(owner.uid, 'partage', true))), ['', '']);
+        assert.deepEqual(await saved(), { marks: [...keys].sort(), data: INITIAL });
+        assert.ok(keys.every(key => !key.includes('archive-')), 'empreinte, pas l’identifiant du compte');
+        assert.equal(await trips[guest.uid].setArchived(owner.uid, 'partage', false), '');
+        assert.deepEqual((await saved()).marks, [keys[0]]);
+        // Une personne qui n'est pas membre : refus du serveur, rien n'est écrit.
+        assert.match(await trips[stranger.uid].setArchived(owner.uid, 'partage', true), /Rien n’a changé/);
+        assert.match(await trips[stranger.uid].duplicate(owner.uid, 'partage', data => data, null), /Impossible de lire/);
+        assert.match(await trips[owner.uid].setArchived(owner.uid, 'disparu', true), /n’existe plus/);
+        assert.equal(await readServerDoc(realEnv(), 'userTrips', owner.uid, 'trips', 'disparu'), null, 'un séjour supprimé ne réapparaît pas');
+
+        // La copie va dans l'espace de la personne invitée ; l'original ne change pas.
+        const before = await readServerDoc(realEnv(), ...path);
+        assert.equal(await trips[guest.uid].duplicate(owner.uid, 'partage', data => ({ ...createEmptyTripData(), tripTitle: `Copie de ${data.tripTitle}` }), null), '');
+        assert.deepEqual(await readServerDoc(realEnv(), ...path), before);
+        await realEnv().withSecurityRulesDisabled(async context => {
+            const copies = await firestore.getDocs(firestore.collection(context.firestore(), 'userTrips', guest.uid, 'trips'));
+            assert.deepEqual(copies.docs.map(copy => [copy.data().ownerUid, copy.data().data.tripTitle]), [[guest.uid, `Copie de ${INITIAL.tripTitle}`]]);
+        });
+    });
+
     // M13 avec les vraies règles du dépôt (firestore.rules, lues sans être modifiées) : elles refusent de réécrire une
     // fiche owner existante. « Enregistrer ce séjour en ligne » (uploadLocalData) ne doit la créer que si elle manque.
     describe(`vraies règles (${rulesFile}) : « Enregistrer ce séjour en ligne » (M13)`, { concurrency: true }, () => {
