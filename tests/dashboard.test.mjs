@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
+import { documentRows, rowsToCheck } from '../js/documents-voyage.js';
 
 const appSource = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
 const htmlSource = await readFile(new URL('../index.html', import.meta.url), 'utf8');
@@ -60,6 +61,8 @@ function renderSummary(budget, budgetCurrency = 'EUR', rates = { EUR: 1 }, bille
         esc(value) { return String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;'); },
         parsePickerDate() { return null; },
         sortBillets(items) { return items; },
+        rowsToCheck,
+        travelDocumentRows: () => documentRows(tripDetails.travelDocuments, { start: tripDetails.tripStart, end: tripDetails.tripEnd }, '2026-12-20'),
         document: { getElementById(id) { return values.get(id); } }
     };
     vm.runInNewContext(`${setupStateSource}\n${checklistProgressSource}\n${reservationSummarySource}\n${renderDashboardSummarySource}\ndashboardSyncState = ${JSON.stringify(syncState)};\nrenderDashboardSummary();`, sandbox);
@@ -137,6 +140,13 @@ test('le tableau de bord signale les réservations à effectuer et ignore les au
     assert.match(priorities, /2 réservations à effectuer/);
     assert.doesNotMatch(priorities, /Musée|Hôtel|Ancienne réservation/);
     assert.equal(values.get('dashboard-priority-count').textContent, '1 priorité affichée');
+});
+
+test('un document qui expire passe avant les réservations ; un document valable ne dit rien', () => {
+    const trip = expire => ({ tripTitle: 'Rome', tripStart: '2027-06-10', tripEnd: '2027-06-15', travelDocuments: [{ id: 1, type: 'visa', qui: '<Léa>', expire }, { id: 2, type: 'assurance', expire: '2030-01-01' }] });
+    const html = expire => renderSummary([], 'EUR', { EUR: 1 }, [{ nom: 'Visite', statut: 'a-reserver' }], [], [], {}, 'ready', trip(expire)).get('dashboard-priority-list').innerHTML;
+    assert.match(html('2027-06-12'), /Visa · &lt;Léa&gt;<\/strong><small>Expire pendant le séjour<\/small>[\s\S]*Visite/);
+    assert.doesNotMatch(html('2028-01-01'), /Visa|Assurance/);
 });
 
 test('le tableau de bord indique qu’il est à jour quand aucune action ne reste à faire', () => {

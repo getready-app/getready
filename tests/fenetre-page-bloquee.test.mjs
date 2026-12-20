@@ -32,3 +32,20 @@ test('le verrou suit l’ouverture, le début et la fin de la fermeture, avant d
     assert.ok(close.indexOf('lockPageBehindModal()') < close.indexOf('returnFocusElement'), 'page libre avant le retour du focus');
     assert.match(body('lockPageBehindModal'), /\.modal\.active:not\(\.is-closing\)/);
 });
+
+test('double appui : une fenêtre fermée ou en train de se fermer n’enregistre pas une seconde fois', () => {
+    const start = app.indexOf("for (const eventType of ['click', 'change', 'input', 'keydown'])");
+    const listeners = {};
+    const done = [];
+    class Element {
+        constructor(classes) { this.dataset = { action: 'save' }; this.modal = classes && { classList: { contains: name => classes.includes(name) } }; }
+        closest(selector) { return selector === '.modal' ? this.modal : this; }
+        contains() { return true; }
+        hasAttribute() { return true; }
+    }
+    vm.runInNewContext(app.slice(start, app.indexOf('\n}\n', start) + 2), {
+        Element, document: { addEventListener(type, listener) { listeners[type] = listener; } }, dispatchAction(event) { done.push(event.name); }
+    });
+    for (const [name, classes] of [['page', null], ['ouverte', ['active']], ['se ferme', ['active', 'is-closing']], ['fermée', []]]) listeners.click({ type: 'click', name, target: new Element(classes) });
+    assert.deepEqual(done, ['page', 'ouverte']);
+});

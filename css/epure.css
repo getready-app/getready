@@ -1045,7 +1045,7 @@ a { color: var(--ep-accent-text); }
 .new-trip-arrival > input { flex: 1 1 120px; width: auto; }
 .new-trip-arrival > [role="alert"] { flex: 1 0 100%; }
 @supports (-webkit-touch-callout: none) {
-    :is(.new-trip-dates, .new-trip-arrival) input.is-empty::before { content: "Choisir"; color: var(--ep-ink-2); }
+    :is(.new-trip-dates, .new-trip-arrival, #modal-document) input.is-empty::before { content: "Choisir"; color: var(--ep-ink-2); }
 }
 .new-trip-add { min-height: 44px; padding: 0 18px; }
 @media (min-width: 601px) {
@@ -4476,10 +4476,9 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 @media (min-width: 861px) {
     #page-infos > .content-container > .notebook-tabs { align-self: flex-start; min-width: 420px; }
 }
-/* Sous les onglets, les titres « Réservations & billets » et « Infos utiles »
-   répéteraient l'onglet choisi : lus par les lecteurs d'écran, masqués à l'écran. */
-#page-infos .notebook-section-title[data-notebook-panel="reservations"],
-#page-infos .notebook-infos-title { position: absolute !important; width: 1px; height: 1px; margin: 0 !important; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Sous les onglets, le titre « Réservations & billets » répéterait l'onglet
+   choisi : lu par les lecteurs d'écran, masqué à l'écran. */
+#page-infos .notebook-section-title[data-notebook-panel="reservations"] { position: absolute !important; width: 1px; height: 1px; margin: 0 !important; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #page-infos #infos-list { margin-top: 0; }
 
 /* ==========================================================================
@@ -5552,3 +5551,22 @@ input::-webkit-date-and-time-value { margin: 0; text-align: left; }
     .budget-breakdown-list li > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
     .budget-breakdown-list li strong { font-size: 13px; }
 }
+
+/* ==========================================================================
+   Documents de voyage (js/documents-voyage.js), en haut des infos utiles.
+   L'état est toujours écrit, jamais seulement en couleur.
+   ========================================================================== */
+#documents-list { overflow: hidden; border-radius: var(--ep-radius); background: var(--ep-surface); box-shadow: var(--ep-shadow); }
+.documents-empty { padding: 16px; color: var(--ep-ink-2); font-size: 15px; line-height: 1.45; }
+.document-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; border: 0; color: var(--ep-ink); background: none; font: inherit; text-align: left; cursor: pointer; }
+.document-row:hover { background: var(--ep-surface-2); }
+.document-row:focus-visible { outline-offset: -3px; }
+.document-state { color: var(--ep-ink-2); font-size: 13px; font-weight: 600; line-height: 1.35; }
+.document-row.is-ok .document-state { color: var(--ep-success); }
+.document-row.is-warn .document-state { color: var(--ep-warning-ink); }
+.document-row.is-alert .document-state { color: var(--ep-danger); }
+.documents-margin { margin-top: 10px; color: var(--ep-ink-2); font-size: 13px; line-height: 1.45; }
+/* Le prénom est à la fin du titre : jamais coupé. */
+.document-row .notebook-row-copy strong { display: block; overflow: visible; }
+#page-infos .notebook-documents-title { margin-top: 4px; }
+#page-infos .notebook-infos-title { margin-top: 28px; }
