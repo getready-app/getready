@@ -173,7 +173,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 
 ## Lot 3 — Cœur de l'expérience · à faire
 
-- [x] Itinéraire interactif sur carte libre (MapLibre + OpenFreeMap / OpenStreetMap) : étapes, activités, « Placer sur la carte » (20/12, sur la branche, pas en ligne)
+- [x] Itinéraire interactif sur carte libre (MapLibre + OpenFreeMap / OpenStreetMap) : étapes, activités, « Placer sur la carte » (20/12, en ligne)
 - [ ] Déplacer une activité d'un jour à l'autre (glisser-déposer, et un bouton pour le clavier)
 - [ ] Temps de trajet estimés entre deux lieux
 - [ ] Alertes de conflits (chevauchements, journée surchargée), fuseaux horaires visibles

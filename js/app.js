@@ -7,15 +7,15 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=193';
+} from './currency.js?v=194';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=193';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=193';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=193';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=193';
-import { createTripMap, formatPosition, mapView, searchPlaces, suggestedQuery, tripPlaces } from './carte.js?v=193';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=193';
-import './firebase-sync.js?v=193';
+import { askConfirm, showMessage } from './dialogs.js?v=194';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=194';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=194';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=194';
+import { createTripMap, formatPosition, mapView, searchPlaces, suggestedQuery, tripPlaces } from './carte.js?v=194';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=194';
+import './firebase-sync.js?v=194';
 
 /**
  * Cap Commun — client application module.
@@ -1646,7 +1646,6 @@ function refreshAllUI() {
     renderInfos();
     renderBillets();
     renderDashboardSummary();
-    renderTripMap();
     renderNoTripState();
     void refreshPieces();
 }
@@ -4659,6 +4658,7 @@ function shortItineraryRange(start, end) {
 
 function renderProgramme() {
     const list = document.getElementById('programme-list');
+    renderTripMap(); // ici : le choix Planning / Carte suit aussi l'ouverture du site et la première étape ajoutée
     focusInitialItineraryDay();
     const programmes = appData.programme || [];
     if (!programmes.length) {
@@ -4883,7 +4883,6 @@ function savePlacePosition(key, position) {
     tripMapSelected = key;
     saveToLocalStorage();
     renderProgramme();
-    renderTripMap();
     renderTodayCard();
 }
 
