@@ -6,16 +6,15 @@ import vm from 'node:vm';
 
 const lire = chemin => readFile(new URL(`../${chemin}`, import.meta.url), 'utf8');
 
-test('règles de la 2e publication : celles de firestore.rules, plus l’adresse confirmée et le contrôle du contenu et le droit d’effacer ses données, rien d’autre', async () => {
-    const premiere = await lire('firestore.rules');
-    const deuxieme = await lire('docs/firebase/regles-publication-2.rules');
-    assert.match(deuxieme, /^\/\/ NE PAS PUBLIER MAINTENANT/);
-    assert.doesNotMatch(premiere, /email_verified/, 'la 1re publication doit marcher avec le site en ligne, qui n’envoie pas d’e-mail');
+test('règles en ligne : celles de la 1re publication, plus l’adresse confirmée et le contrôle du contenu et le droit d’effacer ses données, rien d’autre', async () => {
+    const premiere = await lire('docs/firebase/regles-publiees-2026-12-20.rules');
+    const deuxieme = await lire('firestore.rules');
+    assert.match(deuxieme, /^rules_version = '2';/);
+    assert.doesNotMatch(premiere, /email_verified/);
     const sansM2 = deuxieme
         .replace(/ {4}\/\/ --- Contenu accepté \(M3\)[\s\S]*?\/\/ --- fin M3 ---\n\n/, '')
         .replace(/^ +&& .* \/\/ M3\n/gm, '')
         .replace(/^ +allow (?:delete|list): .* \/\/ RGPD\n/gm, '')
-        .replace(/^\/\/ NE PAS PUBLIER[^\n]*\n/, '')
         .replace(/ {4}\/\/ Adresse e-mail prouvée[\s\S]*?\n {4}\}\n\n/, '')
         .replaceAll('hasVerifiedEmail()', 'signedIn()');
     assert.equal(sansM2, premiere);
@@ -24,14 +23,15 @@ test('règles de la 2e publication : celles de firestore.rules, plus l’adresse
     assert.equal(deuxieme.match(/ \/\/ RGPD$/gm).length, 3, 'effacer sa fiche de membre (deux endroits), lister ses invitations');
 });
 
-test('le guide ne fait publier que firestore.rules, et explique quand publier la suite', async () => {
+test('le guide publie firestore.rules, et dit quel fichier remettre en cas de problème', async () => {
     const guide = await lire('docs/PUBLIER-LES-REGLES.md');
-    for (const commande of guide.matchAll(/pbcopy < (\S+)/g)) assert.doesNotMatch(commande[1], /regles-publication-2/);
-    assert.match(guide, /regles-publication-2\.rules/);
+    assert.match(guide, /pbcopy < \S+\/firestore\.rules/);
+    assert.match(guide, /regles-publiees-2026-12-20\.rules/);
+    assert.doesNotMatch(guide, /regles-publication-2/);
 });
 
 test('M3 — l’appli et les règles ont les mêmes limites ; un séjour hors limites est expliqué avant l’envoi', async () => {
-    const regles = await lire('docs/firebase/regles-publication-2.rules');
+    const regles = await lire('firestore.rules');
     const sync = await lire('js/firebase-sync.js');
     const debut = sync.indexOf('function findOnlineLimit(');
     const limites = sync.match(/const ONLINE_LIMITS = [^\n]+/)[0];

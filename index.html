@@ -34,9 +34,16 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=181">
+    <link rel="stylesheet" href="css/app.css?v=184">
 </head>
 <body>
+
+    <!-- Ouverture animée de l'appli installée (css/epure.css) : en CSS seul, l'appli se charge derrière. -->
+    <div class="opening" aria-hidden="true">
+        <span class="opening-mark"><span class="opening-plane"><i class="fa-solid fa-plane"></i></span></span>
+        <span class="opening-name">GetReady</span>
+        <span class="opening-tagline">Prêt·e à partir ?</span>
+    </div>
 
     <section class="auth-gate" id="auth-gate" aria-labelledby="auth-gate-title">
         <div class="auth-gate-card">
@@ -1234,10 +1241,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=181"></script>
-    <script type="module" src="js/app.js?v=181"></script>
+    <script src="js/flight-api-config.js?v=184"></script>
+    <script type="module" src="js/app.js?v=184"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=181"></script>
+    <script src="js/pwa.js?v=184"></script>
 </body>
 </html>

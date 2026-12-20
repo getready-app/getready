@@ -5,6 +5,105 @@
 
 ---
 
+## 20/12/2026 (Ouverture animée) — ouverture animée d'au moins 2 secondes dans l'appli installée
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Confirmé par Mohamed sur son iPhone** : l'icône et le mode avion marchent.
+- **Demande de Mohamed** : l'ouverture durait moins d'une seconde, il veut une animation d'au moins 2 secondes.
+- **Fait** : dans l'appli installée seulement, l'avion décolle du logo puis revient s'y poser, « Prêt·e à partir ? » apparaît, et l'écran s'efface au bout de 2,2 s. L'appli se charge derrière. CSS dans `css/epure.css` (`.opening`), départ dans `js/pwa.js`. « Réduire les animations » : même durée, sans mouvement.
+- **Trois défauts trouvés par les mesures et corrigés** : l'ouverture était cachée pendant la connexion (règle `auth-required`) ; le logo d'attente était 50 à 62 px trop bas (flou et glissement de la carte) ; le temps comptait avant l'affichage, il n'en restait que 1,2 s à l'écran. Elle part maintenant au premier affichage, et s'efface seule après 6 s si ce signal manque.
+- **Mesuré** : 2,7 s dans Chrome (trois fois, voyage prêt en 1,3 s derrière) ; filmé dans l'appli installée sur l'iPhone simulé, logo visible 3,3 s, vol entier visible.
+- **Contrôle périmé** : le parcours `connexion` attend une ancienne photo ; mêmes 10 ratés sur la version en ligne.
+- **Pas vérifié** : la nouvelle ouverture sur le vrai iPhone. **Pas encore en ligne**.
+- **Tests** : `npm test` 773 sur 773. **Versions** : `app.js?v=184`, `app.css?v=184`, service worker `v244`.
+
+### PROCHAINE ÉTAPE
+
+**Avec le « oui » de Mohamed :** fusionner la version 184, vérifier les fichiers servis, puis il regarde l'ouverture sur son iPhone.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Étape 6, écran d'accueil) — compte de test supprimé, site en ligne ajouté à l'écran d'accueil de l'iPhone simulé
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Compte de test supprimé** par Mohamed (mot de passe tapé par lui) : plus personne de connecté dans ce navigateur, aucune trace de séjour sur l'appareil.
+- **Écran d'accueil** (iPhone 18 Pro Max simulé, site en ligne) : ajout réussi, image d'ouverture affichée, appli en plein écran sans la barre de Safari.
+- **Icône** : un « G » gris à la place de l'avion, deux fois sur deux avec le site en ligne. Cherché avant de corriger : la même liste d'icônes (SVG compris) et le vrai site servi par le Mac, service worker compris, affichent bien l'avion.
+- **Cause trouvée dans le journal du simulateur** : son service d'ajout refuse ses connexions sécurisées (`MissingIntermediate`, -9807), pour `icon-192.png` et pour d'autres adresses. GitHub envoie pourtant la chaîne complète (3 certificats, vérifiée par `openssl` et `curl`). Rien de changé dans le site.
+- **Pas vérifié** : l'icône sur un vrai iPhone, et le vrai voyage en mode avion.
+- **Tests** : `npm test` 772 sur 772. **Versions** : `app.js?v=181`, `app.css?v=181`, service worker `v241`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, fin :** sur le téléphone de Mohamed, ajouter le site à l'écran d'accueil (avion violet attendu), l'ouvrir, puis l'ouvrir en mode avion.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Étape 7, invitation) — vraie invitation essayée de bout en bout avec les règles n° 2
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Accord de Mohamed** (« Oui, vas-y ») : séjour vide « Essai invitation » créé dans son vrai compte, compte de test invité à ce séjour seulement.
+- **Acceptée** par le compte de test (adresse confirmée) : question « Rejoindre ce séjour ? », rôle `editor`, lien retiré de l'adresse.
+- **Accès limité** : le compte invité ne peut lire ni le voyage principal de l'organisateur, ni la liste de ses séjours, ni celle de ses membres (`permission-denied`).
+- **À deux** : l'organisateur voit 2 personnes, et l'ajout de l'invité arrive sans recharger.
+- **Quitter** : marche, et le séjour n'est plus lisible ensuite.
+- **Nettoyé** : séjour d'essai supprimé, aucune invitation restante, voyage de Mohamed identique au départ (empreinte).
+- **Reste** : suppression du compte de test, ouverte jusqu'au mot de passe, que Mohamed tape lui-même.
+- **Tests** : `npm test` 772 sur 772. **Versions** : `app.js?v=181`, `app.css?v=181`, service worker `v241`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, fin :** vérifier la suppression du compte de test, puis mode avion et écran d'accueil de l'iPhone.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Étape 7, règles n° 2 publiées) — règles n° 2 en ligne, vérifiées avec le vrai compte et le compte de test
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Publiées** le 20/12/2026 à 13 h 31 par l'agent (`firebase deploy --only firestore:rules`), après le « Oui, publie » de Mohamed. Avant : règles en ligne relues, identiques aux n° 1.
+- **Relues dans la console** : 209 lignes, empreinte identique au fichier publié.
+- **Elles agissent** : le compte de test a pu effacer sa fiche de membre laissée par le séjour d'essai, ce que les règles n° 1 refusaient. Son jeton de connexion porte bien l'adresse confirmée.
+- **Vrai séjour de Mohamed** : ouvert, modification acceptée par Firebase, remise comme avant, contenu identique au départ.
+- **Projet rangé** : `firestore.rules` est maintenant le fichier en ligne ; `docs/firebase/regles-publication-2.rules` n'existe plus. Les règles n° 1 restent dans `docs/firebase/regles-publiees-2026-12-20.rules`, toujours testées, pour un retour en arrière. Émulateur : 160 sur 160 dans les deux modes.
+- **Reste à corriger** : deux commentaires de `js/firebase-sync.js` citent l'ancien nom du fichier, à changer avec la prochaine mise en ligne.
+- **Tests** : `npm test` 772 sur 772. **Versions** : `app.js?v=181`, `app.css?v=181`, service worker `v241`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 7, fin :** essayer une invitation (compte de test), quitter le séjour, supprimer le compte de test. Puis les deux essais sur téléphone (mode avion, écran d'accueil).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Étape 7, préparée) — texte de l'e-mail corrigé en ligne, séjour de Mohamed compatible avec les règles n° 2
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **En ligne** : Pull Request n° 26 fusionnée après le « Oui, mets en ligne » de Mohamed. `main` = `ae9787b`, version `?v=181`, 18 fichiers servis comparés, tous identiques.
+- **Vrai compte** : séjour ouvert avec la version 181, « Séjour à jour ».
+- **Règles n° 2 face à ses vraies données**, en lecture seule : son seul séjour (le principal) passe tous les contrôles M3 ; une seule fiche de membre, la sienne.
+- **Limite** : contrôle refait en JavaScript dans la page, pas par Firebase. Les séjours d'autres comptes éventuels n'ont pas été lus.
+- **Tests** : `npm test` 772 sur 772. **Versions** : `app.js?v=181`, `app.css?v=181`, service worker `v241`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 7 :** publier `docs/firebase/regles-publication-2.rules` après le « oui » de Mohamed, relire les règles en ligne, vérifier son séjour, puis essayer une invitation avec le compte de test.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Étape 6, e-mail confirmé) — e-mail de confirmation essayé en vrai, texte du site corrigé
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

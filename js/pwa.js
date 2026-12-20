@@ -4,6 +4,18 @@ if ('serviceWorker' in navigator) {
     });
 }
 
+// Ouverture animée de l'appli installée (css/epure.css) : elle commence quand le logo est vraiment affiché. Sinon le temps
+// comptait déjà pendant l'écran blanc du démarrage, et on n'en voyait que la fin. Sans ce signal, le CSS l'efface seul.
+(() => {
+    const start = () => requestAnimationFrame(() => document.documentElement.classList.add('opening-started'));
+    if (!window.PerformanceObserver?.supportedEntryTypes?.includes('paint')) return start();
+    new PerformanceObserver((list, observer) => {
+        if (!list.getEntriesByName('first-contentful-paint').length) return;
+        observer.disconnect();
+        start();
+    }).observe({ type: 'paint', buffered: true });
+})();
+
 // Site ajouté à l'écran d'accueil d'un iPhone ou d'un iPad : sans image d'ouverture, iOS montre un écran noir au
 // lancement. Il en faut une à la taille exacte de l'appareil, une par sens et par mode : on les dessine ici (fond de
 // l'appli et logo) au lieu de garder des dizaines de fichiers. iOS les lit au moment de l'ajout à l'écran d'accueil.
