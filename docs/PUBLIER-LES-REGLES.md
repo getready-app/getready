@@ -1,5 +1,6 @@
 # Publier les nouvelles règles d'accès — guide pas à pas
 
+> **Règles n° 1 publiées le 20/12/2026.** Ce guide resservira pour les règles n° 2.
 > Préparé le 19/12/2026. **C'est Mohamed qui publie**, dans sa console Firebase. Durée : environ 15 minutes. Coût : 0 €.
 > Les règles décident qui peut lire et modifier les séjours. Les publier ne change ni les séjours, ni les comptes, ni le site.
 
@@ -25,7 +26,7 @@
 ## 1. Garder une copie des règles actuelles
 
 1. Ouvre https://console.firebase.google.com et choisis le projet **getready-77e40**.
-2. Dans le menu : **Firestore** (selon l'affichage, sous « Bases de données et stockage »), puis l'onglet **Règles** (*Rules*).
+2. Dans le menu : **Firestore** (selon l'affichage, sous « Bases de données et stockage »), puis l'onglet **Règles** (*Rules*). Lien direct : https://console.firebase.google.com/project/getready-77e40/firestore/databases/-default-/security/rules
 3. Clique dans le texte des règles, puis `Cmd + A` et `Cmd + C`.
 4. Dans le Terminal, enregistre cette copie :
 

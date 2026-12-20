@@ -5,6 +5,25 @@
 
 ---
 
+## 20/12/2026 (Étape 2) — règles n° 1 publiées par Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Publiées** le 20/12/2026 à 4 h 23. Mohamed a cliqué lui-même sur « Publier ». Avec son accord (« oui »), l'agent avait collé le texte dans la console, sans publier.
+- **Avant** : les règles en ligne étaient identiques à celles attendues (14/11). Copie de retour : `regles-firebase-avant.txt`, à côté du dossier GetReady, et `docs/firebase/regles-publiees-2026-11-14.rules`.
+- **Après** : page rechargée, texte en ligne identique à `firestore.rules` (136 lignes, même empreinte). Copie datée : `docs/firebase/regles-publiees-2026-12-20.rules`.
+- **Effet** : faille E6 fermée en ligne, séjours multiples permis, M12 corrigé.
+- **Pas encore vérifié** : le site en ligne avec le vrai compte (séjour ouvert, modification gardée, liste des membres).
+- **Tests** : `npm test` 770 sur 770. **Versions** : `app.js?v=179`, `app.css?v=179`, service worker `v239`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, fin de l'étape 2 :** Mohamed vérifie son séjour sur le site en ligne. Puis étape 3 : relais (`docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Étape 1, contact) — page de confidentialité complète
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
