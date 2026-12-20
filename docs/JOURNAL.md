@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (Version 194 en ligne) — choix Planning / Carte corrigé en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **En ligne** : Pull Request n° 30 fusionnée après le « Oui, mets en ligne » de Mohamed. `main` = `159d108`, version `?v=194`, 5 fichiers servis comparés, tous identiques.
+- **Démo publique en ligne** : choix « Planning / Carte » visible, vraie carte avec 3 étapes, téléphone et ordinateur (10 sur 10).
+- **Vrai compte** de Mohamed, sans rien modifier : contenu identique (empreinte), carte ouverte, 3 étapes placées.
+- **Pas essayé en ligne** : l'ajout d'une première étape (il faudrait créer un séjour) ; vérifié avec les données fictives. **Pas vérifié** : un vrai téléphone, Android, une connexion lente.
+- **Tests** : `npm test` 789 sur 789. **Versions** : `app.js?v=194`, `app.css?v=194`, service worker `v254`.
+
+### PROCHAINE ÉTAPE
+
+Décision de Mohamed sur la petite carte Google du planning (conseil : la remplacer par un bouton « Voir sur la carte »). Ensuite : déplacer une activité d'un jour à l'autre, temps de trajet.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 193 en ligne) — carte du séjour mise en ligne, petite correction prête sur la branche
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
