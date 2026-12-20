@@ -34,8 +34,8 @@ test('séjour d’un jour : une seule date (T65)', () => {
 test('suppressions : une seule forme, « Supprimé : … » (T43)', () => {
     const messages = [...app.matchAll(/deleteWithUndo\((?!message,|message, )([^\n]*?), (?:\[|keys)/g)].map(match => match[1]).filter(text => !text.startsWith('message'));
     assert.ok(messages.length >= 8, String(messages.length));
-    // « Déplacé au … » annule un déplacement, pas une suppression.
-    for (const message of messages.filter(text => !text.startsWith('`Déplacé au '))) assert.match(message, /Supprimé : /, message);
+    // « Déplacé au … » et « Placée au … » (une envie mise dans une journée) annulent un déplacement, pas une suppression.
+    for (const message of messages.filter(text => !text.startsWith('`Déplacé au ') && !text.startsWith('`Placée au '))) assert.match(message, /Supprimé : /, message);
 });
 
 test('messages d’export vidés dès que le séjour change ou est modifié (T42)', () => {
