@@ -52,15 +52,15 @@ git push -u origin phase-2-securite
 ```
 
 - [x] *Pull Request* n° 25 de `phase-2-securite` vers `main` ouverte (20/12).
-- [ ] Fusionner la *Pull Request* (*Merge pull request*), après le « oui » de Mohamed.
-- [ ] Attends environ 10 minutes : GitHub garde l'ancienne page pendant ce temps.
+- [x] *Pull Request* fusionnée, avec le « oui » de Mohamed (20/12).
+- [x] Nouveau site servi, les 50 fichiers comparés (20/12).
 
 ## Étape 6 — Vérifier le nouveau site (20 min)
 
-- [ ] Sur un appareil **déjà utilisé** : ton séjour s'ouvre sans te reconnecter, avec le nouvel aspect.
-- [ ] Modifie un préparatif, recharge : la modification est gardée.
+- [x] Sur un appareil **déjà utilisé** : ton séjour s'ouvre sans te reconnecter, avec le nouvel aspect (20/12).
+- [x] Modifie un préparatif, recharge : la modification est gardée (20/12).
 - [ ] Crée un **compte de test** avec une autre adresse à toi : l'e-mail de confirmation arrive (regarde les indésirables), en français, et son lien marche.
-- [ ] Mode avion : l'appli s'ouvre avec ton séjour.
+- [ ] Mode avion : l'appli s'ouvre avec ton séjour. (La démo du site en ligne s'ouvre sans réseau, 20/12.)
 - [ ] Sur l'iPhone, ajoute le site à l'écran d'accueil et ouvre-le.
 - [ ] Avec le compte de test : crée un séjour, puis supprime-le.
 
@@ -84,8 +84,7 @@ Les séjours en ligne ne sont effacés par aucun de ces retours.
 
 ## Ce qui reste incertain
 
-- Le vrai téléphone, le vrai compte et l'e-mail de confirmation n'ont jamais été essayés : c'est le rôle des étapes 4 et 6.
-- La réponse de Google aux liens courts depuis les serveurs de Cloudflare. Si elle échoue, la carte cherche le lieu par son nom.
+- L'e-mail de confirmation n'a jamais été essayé en vrai : c'est le rôle de l'étape 6.
 - Les textes légaux n'ont pas été relus par un juriste.
 
 ## Après, sans urgence

@@ -5,6 +5,27 @@
 
 ---
 
+## 20/12/2026 (Étape 5, site en ligne) — nouveau site en ligne, vérifié avec le vrai compte
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **En ligne** depuis le 20/12/2026, 11 h 50 (UTC) : Pull Request n° 25 fusionnée après le « Oui, mets en ligne » de Mohamed. `main` = `f388e8f`, contenu identique à la version testée, version `?v=180`.
+- **Fichiers servis** : les 50 fichiers du site comparés à Git, tous identiques.
+- **Vrai compte**, dans le Chrome de Mohamed qui connaissait l'ancien site : séjour ouvert sans se reconnecter, nouvel aspect, bonnes dates, aucune question sur deux versions, aucun message d'erreur. Mêmes quantités qu'avant la mise en ligne.
+- **Enregistrement** : un préparatif coché, gardé après rechargement, remis comme avant ; empreinte du séjour identique au départ.
+- **Sans réseau** : la démo du site en ligne se rouvre dans un Chrome coupé de tout réseau.
+- **Vu dans ses données** (pas causé par la mise en ligne) : les étapes 2 et 3 de son voyage n'ont aucune journée enregistrée. C'était déjà le cas en ligne avant.
+- **Pas vérifié** : e-mail de confirmation, séjour réel en mode avion, écran d'accueil de l'iPhone avec le site en ligne, invitation.
+- **Tests** : `npm test` 771 sur 771. **Versions** : `app.js?v=180`, `app.css?v=180`, service worker `v240`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 6, fin :** compte de test avec une autre adresse de Mohamed (e-mail de confirmation, créer puis supprimer un séjour), écran d'accueil de l'iPhone. Puis étape 7 : règles n° 2.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Étape 5, branche envoyée) — branche envoyée sur GitHub et Pull Request n° 25 ouverte
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

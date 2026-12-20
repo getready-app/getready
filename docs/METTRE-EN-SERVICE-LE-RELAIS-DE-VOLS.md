@@ -2,7 +2,7 @@
 
 > **En service depuis le 20/12/2026.** Ce guide resservira pour changer les plafonds.
 > Préparé le 20/12/2026. **C'est Mohamed qui met en service**, depuis son Mac. Durée : environ 15 minutes. Coût : 0 €.
-> Le site n'a pas besoin de changer : l'ancien et le nouveau marchent avec ce relais. Les liens courts passeront par lui quand le nouveau site sera en ligne.
+> Le site n'a pas besoin de changer : l'ancien et le nouveau marchent avec ce relais. Les liens courts passent par lui depuis la mise en ligne du nouveau site (20/12/2026).
 > Essayé le 20/12/2026 sur le moteur de Cloudflare, sur le Mac, avec une fausse clé et un fournisseur simulé.
 
 ## Ce que ça change

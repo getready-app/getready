@@ -7,7 +7,7 @@
 ## Actions gratuites de Mohamed (prévues)
 
 ### Transférer le travail sur GitHub — à la fin de chaque lot validé
-- **⏸ En pause (décision de Mohamed du 06/12/2026) : pas de transfert sur GitHub pour l'instant.** Le site en ligne garde la version du 26/11 ; les correctifs du lot 0.5 n'y arriveront qu'après un transfert. La méthode ci-dessous reste valable le jour où tu le décides.
+- **Fait le 20/12/2026 :** nouveau site en ligne (Pull Request n° 25). L'agent envoie les branches ; la fusion attend ton « oui ».
 - **Pourquoi :** le site en ligne ne change que quand `main` change sur GitHub. Les correctifs du lot 0.5 ne protégeront les vrais utilisateurs qu'une fois transférés : n'attends pas la fin de tous les lots.
 - **Coût :** 0 €.
 - **Méthode conseillée (garde l'historique et les branches) :** dans le Terminal, dans le dossier GetReady :
