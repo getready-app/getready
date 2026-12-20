@@ -903,6 +903,47 @@ a { color: var(--ep-accent-text); }
 #page-accueil .today-item-sub,
 #page-accueil .today-item-time { color: var(--ep-ink-2); font-size: 13px; }
 
+/* Mode « Aujourd'hui » (js/aujourdhui.js) : pendant le séjour, la journée avant tout le reste. */
+.today-mode { margin: 0 0 18px; padding: 18px; border-radius: var(--ep-radius); color: var(--ep-ink); background: var(--ep-surface); box-shadow: var(--ep-shadow); }
+.today-mode[hidden] { display: none; }
+.today-mode-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; }
+.today-mode-heading h2 { margin: 0; color: var(--ep-ink); font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.today-mode-heading p { margin: 2px 0 0; color: var(--ep-ink-2); font-size: 14px; }
+.today-mode-next { margin-top: 14px; padding: 16px; border-radius: 16px; background: var(--ep-accent-soft); }
+.today-mode-next h3 { margin: 4px 0 0; color: var(--ep-ink); font-size: 17px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.today-mode-next.is-free { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.today-mode-next.is-free h3 { margin: 0; font-size: 16px; }
+.today-mode-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; }
+.today-mode-when strong { color: var(--ep-ink); font-size: 34px; font-weight: 700; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.today-mode-when span { color: var(--ep-accent-text); font-size: 15px; font-weight: 600; }
+.today-mode-detail { margin: 4px 0 0; color: var(--ep-ink-2); font-size: 14px; overflow-wrap: anywhere; }
+.today-mode-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.today-mode-actions:empty { display: none; }
+.today-mode-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; font-family: inherit; font-size: 15px; text-decoration: none; cursor: pointer; }
+#today-mode .today-mode-next .ep-btn-tonal { background: var(--ep-surface); }
+.today-mode-next .piece-list { margin-top: 10px; }
+.today-mode-subtitle { margin: 18px 0 2px; color: var(--ep-ink-2); font-size: 13px; font-weight: 600; }
+.today-mode-list { margin: 0; padding: 0; list-style: none; }
+.today-mode-list li + li { border-top: 1px solid var(--ep-line); }
+#page-accueil .today-mode .today-item { display: flex; align-items: center; width: 100%; min-height: 52px; border: 0; font: inherit; text-align: left; }
+.today-mode .today-item-body { display: flex; flex: 1; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.today-mode .today-item.is-past :is(.today-item-label, .today-item-time) { color: var(--ep-ink-2); font-weight: 400; }
+.today-mode-past { margin-top: 12px; }
+.today-mode-past summary i { font-size: 12px; transition: transform .15s ease; }
+.today-mode-past[open] summary i { transform: rotate(180deg); }
+.today-mode-past summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--ep-ink-2); font-size: 14px; font-weight: 600; cursor: pointer; }
+.today-mode-stay { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--ep-line); }
+.today-mode-stay p { display: flex; flex: 1 1 200px; flex-direction: column; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.today-mode-stay p small { color: var(--ep-ink-2); font-size: 13px; font-weight: 600; }
+.today-mode-stay p strong { color: var(--ep-ink); font-size: 15px; font-weight: 600; }
+.today-mode-stay p span { color: var(--ep-ink-2); font-size: 13px; }
+.today-mode-stay .today-mode-actions { margin-top: 6px; }
+.today-mode-expense { width: 100%; margin-top: 14px; }
+.address-view { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 18px; color: var(--ep-ink); overflow-wrap: anywhere; }
+.address-view strong { font-size: clamp(28px, 8vw, 44px); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+.address-view span { font-size: clamp(22px, 6vw, 32px); line-height: 1.2; }
+@media (max-width: 1199px) { .today-mode { margin: 0; } }
+
 /* Mes séjours */
 #page-accueil .dashboard-trips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 #page-accueil .dashboard-trip-card {

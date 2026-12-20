@@ -5,6 +5,45 @@
 
 ---
 
+## 20/12/2026 (Mode Aujourd'hui) — mode « Aujourd'hui » construit avec des données fictives, à valider par Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Choisi par Mohamed** (20/12) parmi deux nouveautés du lot 3.
+- **Fait** : pendant le séjour seulement, l'accueil commence par la journée. Prochain rendez-vous en grand (heure, « Dans 45 min », lieu), boutons Itinéraire et Appeler, référence, lien et fichiers du billet, suite de la journée, ce qui est passé, hébergement du soir avec l'adresse en très grand pour un taxi, dépense en un geste, météo.
+- **Aucune donnée nouvelle** : tout vient du séjour. Un bouton n'apparaît que s'il peut servir. Le téléphone est lu dans les notes de la réservation (« + » et l'indicatif, ou numéro français).
+- **Code** : calcul et HTML dans `js/aujourdhui.js` (sans lire la page), branché par `renderTodayMode` dans `js/app.js`. Chaque minute, seul le temps restant change : le focus et les détails ouverts sont gardés. La colonne « Prochaine journée » montre alors le lendemain.
+- **Défaut corrigé avant d'exister en ligne** : `google.com.pirate.test` était pris pour Google Maps dans les liens.
+- **Contrôlé** : 8 nouveaux tests ; écran à 5 tailles avec une heure simulée de 12 h 50 à 22 h 30 (115 sur 115) ; fenêtres, largeurs, appli installée, budget et accueil (1 031 sur 1 031) ; Safari sur l'iPhone simulé, vraie heure et vraie météo. Le contrôle `accueil` cherchait « Aujourd'hui » à son ancienne place : mis à jour.
+- **Feuille de route** remise à jour : cases déjà faites cochées (règles, envoi sur GitHub, fenêtres, E6).
+- **Pas en ligne. Pas vérifié** : un vrai séjour en cours (celui de Mohamed est terminé), un appel depuis un vrai téléphone, un voyage où le téléphone n'est pas à l'heure du lieu.
+- **Tests** : `npm test` 781 sur 781. **Versions** : `app.js?v=187`, `app.css?v=187`, service worker `v247`.
+
+### PROCHAINE ÉTAPE
+
+**Mohamed** regarde le mode « Aujourd'hui » et dit ce qu'il veut changer. Puis, avec son « oui », mise en ligne.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Version 184 en ligne) — ouverture animée mise en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **En ligne** : Pull Request n° 27 fusionnée après le « Oui, mets en ligne » de Mohamed. `main` = `3729e0d`, version `?v=184`, 18 fichiers servis comparés, tous identiques.
+- **Vrai compte**, dans le Chrome de Mohamed et sans rien modifier : séjour ouvert avec la version 184, contenu identique (empreinte), ouverture animée absente dans le navigateur, comme prévu.
+- **Validé par Mohamed** (20/12) : l'ouverture animée lui plaît sur son iPhone.
+- **Tests** : `npm test` 773 sur 773. **Versions** : `app.js?v=184`, `app.css?v=184`, service worker `v244`.
+
+### PROCHAINE ÉTAPE
+
+**Mohamed** met la copie de secours ailleurs que sur le Mac. Ensuite : choisir le prochain travail dans `docs/FEUILLE-DE-ROUTE.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Ouverture animée) — ouverture animée d'au moins 2 secondes dans l'appli installée
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

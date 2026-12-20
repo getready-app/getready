@@ -25,7 +25,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] (19/12) Copie de sauvegarde automatique avant l'import d'un fichier, avec retour à la version d'avant (partie locale de E7 ; reprend l'idée « sauvegarde horodatée » ci-dessous)
 - [ ] Nouvelle mesure axe et Lighthouse (E3, E4), ~~meta description (F4)~~ (faite le 19/12) ; téléchargement à faire accepter par Mohamed
 - [x] Site ajouté à l'écran d'accueil essayé sur l'iPhone simulé (19/12) : plus de barre en haut sur téléphone, écran d'ouverture, clavier corrigé
-- [ ] Essai sur de vrais téléphones (iPhone, Android), appli installée
+- [ ] Essai sur de vrais téléphones, appli installée : iPhone fait le 20/12 ; reste Android
 - [x] **Validation de la phase 1 par Mohamed** (19/12). Reportés, pas faits : mesures axe et Lighthouse, parcours Playwright (téléchargements à faire accepter par Mohamed), essai sur de vrais téléphones, icônes Font Awesome réduites à celles utilisées
 - [x] Choix de la suite (19/12) : **phase 2 d'abord**, puis les nouvelles fonctionnalités (lots 2 à 7)
 
@@ -33,7 +33,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] T1 et T35 (19/12) : créer son séjour depuis celui de quelqu'un d'autre ; séjour partagé supprimé signalé, jamais recréé
 - [x] Règles : E6 et M12 corrigés et testés à l'émulateur (19/12), pas encore publiés
 - [x] Essai avec un visiteur sans compte, et avec le code du site en ligne (19/12) ; guide `docs/PUBLIER-LES-REGLES.md`
-- [ ] Règles : **1re publication par Mohamed** (répare E5) ; `firestore.indexes.json`
+- [x] Règles publiées le 20/12 (n° 1, puis n° 2). `firestore.indexes.json` : voir « Urgent ».
 - [x] C1, T36, T37, T38 (19/12) : transaction, fusion des changements, reprise hors connexion ; sans champ `revision`
 - [x] T34, T101 à T106 (20/12) : invitations, membres, appareil partagé, déconnexion
 - [x] Identifiants en double (F5, 20/12) : `newItemId()`
@@ -50,8 +50,9 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Plafond de recherches de vols (M4) : en service le 20/12
 - [x] Liens Google Maps courts par le relais, AllOrigins retiré (M5) : relais en service le 20/12, utilisé dès la mise en ligne du nouveau site
 - [ ] Lot 2 côté sécurité : clé Firebase restreinte ; SDK par npm
-- [ ] Avant publication : versionner les `@import` de `css/app.css` et les imports de modules (sinon l'ancien service worker sert l'ancien CSS à la première visite) ; ~~message « Invitation laissée de côté » effacé aussitôt~~ (T34, 20/12)
-- [ ] Envoi sur GitHub et publication (Mohamed) ; proposer d'effacer ou non le vrai voyage de l'historique public (décision de Mohamed)
+- [x] Avant publication : versionner les `@import` de `css/app.css` et les imports de modules (sinon l'ancien service worker sert l'ancien CSS à la première visite) ; ~~message « Invitation laissée de côté » effacé aussitôt~~ (T34, 20/12)
+- [x] Envoi sur GitHub et publication (20/12 ; l'agent envoie, fusion après le « oui » de Mohamed)
+- [ ] Décision de Mohamed : effacer ou non son vrai voyage de l'historique public
 
 ### Pas encore placé (à décider avec Mohamed à la fin de la phase 1)
 - Lot 1a sauf les tests Playwright (Vite, TypeScript, intégration continue, publication par GitHub Actions), lot 1b (découpage), Vue 3, et les nouvelles fonctionnalités des lots 2 à 7. L'architecture option A reste acceptée depuis le 06/12 : seul le moment est à choisir.
@@ -74,11 +75,11 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 
 - [x] **Liste des séjours cassée en ligne** (E5), partie index : exemption `members.uid` (groupe de collections) créée et construite le 06/12/2026 ; l'erreur d'index a disparu en ligne
 - [x] Règles publiées comparées le 06/12/2026 : version du 14/11 (= commit `2ad28e8`), sans le bloc des séjours multiples (`db7765b`, 17/11)
-- [ ] Publier les règles corrigées et testées (après l'étape 4 du lot 0.5) — action de Mohamed ; fera disparaître l'erreur de permission (E5)
+- [x] Publier les règles corrigées et testées (après l'étape 4 du lot 0.5) — action de Mohamed ; fera disparaître l'erreur de permission (E5)
 - [ ] Ajouter `firestore.indexes.json` et le déclarer dans `firebase.json` pour versionner l'index — avec accord (configuration Firebase)
 - [x] M14 chez Mohamed : l'ancienne démo « Lisbonne entre copines 🌞 » retirée de son navigateur et son voyage au Japon remis en ligne (06/12/2026, avec son accord ; copie `notre-voyage-au-japon-cap-commun.json` à côté du dossier GetReady)
 - [ ] M14 ailleurs : reconnaître cette ancienne démo dans les autres navigateurs (titre, « EXEMPLES FICTIFS ») et proposer de l'effacer, sans jamais l'envoyer en ligne (lot 1c)
-- [ ] Transfert sur GitHub : **en pause** (décision de Mohamed du 06/12/2026)
+- [x] Transfert sur GitHub : fait le 20/12
 - [x] **Démo unique au Japon** (demande de Mohamed du 06/12/2026, fait le 06/12, `4e106dd`) : supprimer les démos Lisbonne et New York, les remplacer par une démo **fictive** inspirée de son voyage (Osaka, Kyoto, Tokyo ; dates à venir ; vols et hôtels fictifs ; « données fictives » affiché) ; les anciens liens `?demo=lisbonne` et `?demo=newyork` mènent à la nouvelle démo ; mettre à jour tests, `AGENTS.md`, README et procédures de vérification
 
 ## Design et UX — demande de Mohamed (06/12/2026)
@@ -87,7 +88,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Écran d'attente pendant le chargement d'un séjour (pages inertes, message) ; l'écran vide n'est plus jamais pris pour un séjour
 - [x] Itinéraire sur téléphone : nom de l'activité sur 3 lignes au lieu de 6 ; en démo, Réglages ne prétend plus que le séjour est en ligne
 - [x] Icônes hors connexion (E1), choisi par Mohamed le 06/12/2026 : voir lot 0.5
-- [ ] **En cours** (choisi par Mohamed le 06/12/2026) : fenêtres de l'appli à la place des 9 fenêtres natives (M9) — **fait le 17/12** (émulateur 70/70, navigateur, relecture, corrections ; commits `5cff253`, `5ef013e`)
+- [x] **En cours** (choisi par Mohamed le 06/12/2026) : fenêtres de l'appli à la place des 9 fenêtres natives (M9) — **fait le 17/12** (émulateur 70/70, navigateur, relecture, corrections ; commits `5cff253`, `5ef013e`)
 - [x] Choix de Mohamed (19/12) : (2) « Accueil » partout ; (4) photos plus légères, en WebP (E3) ; le CSS avait déjà été réduit à l'étape 8
 
 ## Lot 0 — Mémoire et audit · `lot-0-memoire-audit` · fait
@@ -108,12 +109,12 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] M13 (trouvé par la relecture, corrigé le 06/12/2026) : « Sauvegarder ce séjour sur Firebase » ne crée la fiche owner que si elle est absente (aujourd'hui, faux message « Firebase refuse l'accès » alors que le séjour est enregistré)
 - [x] Contre-relecture de la correction (06/12/2026) : D1 (choix non tranché réglé tout seul), D2 (saisie sur l'écran vide d'un séjour en chargement), D3 (faux choix au retour sur un séjour modifié par un autre membre) et 5 constats (ordre des clés, saisie sur place d'`app.js`, envoi confirmé sur un autre séjour, hors connexion) corrigés ; scénarios dans `tests/emulator/sync-scenarios.test.mjs` ; cache « eager » testé (`npm run test:emulator:eager`)
 - [x] (19/12, sans champ `revision`) C1 (atténuation) : transaction + champ `revision`, pas d'écrasement silencieux — accord de Mohamed (champ ajouté dans Firestore) ; avant : test de contrat `runTransaction` (pas d'écho local, échec hors ligne) et `runTransaction` dans la simulation
-- [ ] E6 : une invitation n'ouvre que le séjour visé, en s'appuyant sur le chemin (séjour historique = invitation `legacy` ou sans `tripId`), jamais sur le `tripId` écrit dans la fiche ; M12 (trouvé par la relecture) : supprimer une invitation absente doit réussir (règle `resource == null || …`), sinon « Retirer » échoue — accord de Mohamed (règles). **Fini quand** `npm run test:emulator` donne `fail 0` sans `EXPECTED FAILURE` restant ; ensuite repérer dans la console les fiches `members` déjà créées grâce à E6 ; règles publiées par Mohamed
+- [x] E6 : une invitation n'ouvre que le séjour visé, en s'appuyant sur le chemin (séjour historique = invitation `legacy` ou sans `tripId`), jamais sur le `tripId` écrit dans la fiche ; M12 (trouvé par la relecture) : supprimer une invitation absente doit réussir (règle `resource == null || …`), sinon « Retirer » échoue — accord de Mohamed (règles). **Fini quand** `npm run test:emulator` donne `fail 0` sans `EXPECTED FAILURE` restant ; ensuite repérer dans la console les fiches `members` déjà créées grâce à E6 ; règles publiées par Mohamed
 - [x] E7, partie locale (**phase 1**, 19/12) : sauvegarde automatique avant import JSON
 - [x] E7, séjour partagé (**phase 2**, 20/12) : message clair et sauvegarde avant de remplacer la version en ligne
 - [x] E1 (06/12/2026) : Font Awesome Free 6.4.0 hébergé dans `vendor/` (fichiers vérifiés identiques au paquet officiel) et précaché ; testé serveur coupé : page, script et icônes servis par le service worker. Au passage : `js/app.js?v=…` précaché sous sa vraie adresse (M6), et plus aucune feuille ni script d'une autre origine dans `index.html` (F2 pour Font Awesome)
 - [x] E2 (20/12) : appli ouverte avec les données du navigateur si Firebase ne charge pas
-- [ ] Aucune régression : `npm test` (248 tests au 06/12) et `npm run test:emulator` + `:eager` (70 tests chacun) sans échec ni « échec attendu » restant + vérification navigateur
+- [x] Aucune régression : `npm test` (248 tests au 06/12) et `npm run test:emulator` + `:eager` (70 tests chacun) sans échec ni « échec attendu » restant + vérification navigateur
 
 ## Lot 1 — Fondations · 1d et 1e en phase 1 (1e en cours), voir chaque sous-lot
 
@@ -148,7 +149,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 
 ### 1e — Fenêtres `<dialog>` et fin des boîtes natives · `lot-1e-dialogues` · **phase 1**
 - [ ] Composant fenêtre `<dialog>` pour les 13 fenêtres (F1)
-- [ ] `askConfirm()` / `askText()` à la place des 9 `prompt` / `confirm` / `alert` ; création de séjour par formulaire (M9)
+- [x] `askConfirm()` / `askText()` à la place des 9 `prompt` / `confirm` / `alert` ; création de séjour par formulaire (M9)
 - [x] Corrections axe faites en avance le 06/12/2026 (`98c5867`) : 55 champs reliés à leur étiquette, calendrier en groupe de boutons, noms accessibles, zones nommées (E4) — à recontrôler avec axe au lot 1a (Playwright)
 
 ### 1f — Résilience et finitions · `lot-1f-resilience` · **phase 2, sauf la vitesse et la meta description : phase 1**
@@ -174,7 +175,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 
 - [ ] Itinéraire interactif sur carte libre (MapLibre + OpenFreeMap / OpenStreetMap), glisser-déposer entre les jours, temps de trajet estimés
 - [ ] Alertes de conflits (chevauchements, journée surchargée), fuseaux horaires visibles
-- [ ] Mode « Aujourd'hui » : prochain rendez-vous, trajet, billet à présenter, météo, adresse à montrer au taxi, boutons Itinéraire et Appeler, dépense en un geste
+- [ ] Mode « Aujourd'hui » (**prêt en local le 20/12, à valider par Mohamed**) : prochain rendez-vous, trajet, billet à présenter, météo, adresse à montrer au taxi, boutons Itinéraire et Appeler, dépense en un geste
 - [ ] Hors ligne complet : IndexedDB (cache local de Firestore et/ou Dexie, choix documenté), file de synchronisation, gestion des conflits, indicateur
 - [ ] Budget avancé : plafonds et alertes, taux datés avec source, remboursements minimisés, bilan CSV/PDF
 - [ ] Préparatifs intelligents (destination, saison, durée, type, météo) et documents de voyage avec dates d'expiration
