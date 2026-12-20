@@ -5,6 +5,27 @@
 
 ---
 
+## 20/12/2026 (Rappels avant le départ) — Accueil : bloc « À ne pas oublier » (documents, réservations, préparatifs, enregistrement en ligne, dépenses à payer)
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « oui commence » (20/12), après un retour en arrière dans la conversation ; état vérifié d'abord : rien n'avait été laissé. Pas en ligne.
+- **Bloc « À ne pas oublier »** sur l'accueil, avant les compteurs, avant et pendant le séjour. Chaque ligne ouvre la bonne page et disparaît toute seule quand la cause est réglée.
+- **Rappels** : document à refaire (toujours) ou à vérifier (avant le départ) ; réservation encore « à réserver » à 30 jours du départ ou à 14 jours de sa date ; préparatifs restants la dernière semaine ; vol dans les 2 jours (« vérifie l'enregistrement en ligne auprès de la compagnie », sans heure inventée) ; pendant le séjour, dépenses encore « à payer ». Urgent en rouge (dit aussi aux lecteurs d'écran).
+- **Comment** : `js/rappels.js`, calcul pur sur l'appareil, réutilise les calculs existants (documents, préparatifs, statut des réservations). Rien d'enregistré ni d'envoyé.
+- **Pas fait** : les notifications quand l'appli est fermée (il faut un accord de la personne et un service d'envoi) : ligne gardée dans la feuille de route.
+- **Essais** : nouveau parcours (72 contrôles à 320, 390, 820 et 1 280 px, clair et sombre : Bretagne, passeport, vol, dernière semaine, Montréal en cours, chaque ligne touchée), les 24 autres parcours, la démo (10 contrôles), Safari sur l'iPhone simulé ; base simulée 162 sur 162 dans les deux modes.
+- **Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 890 sur 890. **Versions** : `app.js?v=253`, `app.css?v=253`, service worker `v313`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut mettre en ligne les rappels.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 252 en ligne) — « Bilan du budget en PDF » mis en ligne avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
