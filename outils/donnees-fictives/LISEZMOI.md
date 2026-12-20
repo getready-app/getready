@@ -49,7 +49,7 @@ Mot de passe de test, le même pour tous les comptes : **`voyage-fictif-26`**
 | `yanis@exemple.test` | Propriétaire du séjour à Marseille, membre de la Bretagne |
 | `sami@exemple.test` | Aucun séjour (« Créer mon premier séjour », statut « Compte prêt · séjour encore local. ») ; une invitation valide et une expirée |
 | `jules@exemple.test` | Membre d'un séjour supprimé : l'accueil dit « Ce séjour n'existe plus » et propose d'en créer un |
-| `nora@exemple.test` | **Pas de compte** : crée-le, puis accepte son invitation |
+| `nora@exemple.test` | **Pas de compte** : crée-le, confirme son adresse (`/?fictif-confirmer=nora` dans un autre onglet), puis accepte son invitation |
 
 Sami et Jules voient leur vrai accueil même après un autre compte dans le même navigateur (T102). Pour repartir de zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 
@@ -72,7 +72,7 @@ Adresses pour voir les messages d'erreur :
 |---|---|---|---|
 | http://127.0.0.1:8010/?invite=invitation-fictive-valide | Sami | fenêtre « Rejoindre ce séjour ? » (Rejoindre ou « Pas maintenant ») | pareil |
 | http://127.0.0.1:8010/?invite=invitation-fictive-expiree | Sami | fenêtre « Ce lien ne marche pas ici » | pareil |
-| http://127.0.0.1:8010/?invite=invitation-fictive-nora | Sami, puis Nora | avec Sami : « Ce lien ne marche pas ici » ; « Changer de compte », puis création du compte Nora : acceptation | pareil |
+| http://127.0.0.1:8010/?invite=invitation-fictive-nora | Sami, puis Nora | avec Sami : « Ce lien ne marche pas ici » ; « Changer de compte », puis création du compte Nora, adresse confirmée, acceptation | pareil |
 | http://127.0.0.1:8010/?invite=invitation-inconnue | n'importe qui | fenêtre « Ce lien ne marche pas ici » | pareil |
 
 En ligne, `firestore.rules` refuse de lire une invitation expirée, destinée à une autre adresse ou qui n'existe pas : l'appli ne sait pas laquelle des trois. Elle donne donc la même réponse dans les trois cas (T34, corrigé le 20/12/2026). Pour passer par ce refus en mode fictif : ouvre le lien déconnecté, tape `getreadyFictif.refuser({ chemin: 'tripInvites/*', operation: 'getDoc' })` dans la console, puis connecte-toi avec Sami.
@@ -86,6 +86,7 @@ En ligne, `firestore.rules` refuse de lire une invitation expirée, destinée à
 | Paramètre | Effet |
 |---|---|
 | `?fictif-compte=yanis` | cet onglet a **sa propre session** (prénom ou uid, par exemple `fictif-yanis`) : Léa dans un onglet, Yanis dans un autre, pour voir les changements d'une autre personne |
+| `?fictif-confirmer=nora` | comme si Nora touchait le lien de l'e-mail de confirmation (aucun e-mail n'est envoyé) |
 | `?fictif-latence=3000` | chaque opération attend 3 secondes (écran « Préparation… », états de synchronisation) |
 | `?fictif-panne=sdk` | le SDK « ne se charge pas » : l'appli s'ouvre avec le dernier séjour de l'appareil si un compte était connecté, sinon écran « Connexion impossible pour le moment » |
 | `?fictif-reset=1` | remet la base fictive et les données de l'appli comme au premier lancement |
@@ -100,6 +101,7 @@ Sans `?fictif-compte`, la session est partagée entre les onglets, comme avec le
 
 ```js
 getreadyFictif.compteActif()        // qui est connecté ?
+getreadyFictif.confirmerEmail('nora') // adresse confirmée (avec false en plus : pas confirmée)
 getreadyFictif.etat()               // latence, hors connexion, refus en cours
 getreadyFictif.latence(2000)        // lenteur de 2 secondes
 getreadyFictif.horsLigne(true)      // hors connexion (false pour revenir), gardé même après un rechargement

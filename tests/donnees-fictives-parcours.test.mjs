@@ -58,6 +58,9 @@ return {
     seDeconnecter() { return authSdk?.signOut(auth); },
     seDeconnecterDepuisReglages() { return signOutFromSettings(); },
     creerSejour() { return createPersonalTrip(); },
+    verifierAdresse() { return recheckEmail(true); },
+    demanderEmail() { return askForVerificationEmail(); },
+    oublierDernierControle() { lastEmailCheckAt = 0; },
     creerInvitation() { return createInvite(); },
     retirerMembre(uid) { return removeTripMember(uid); },
     chargerMembres() { return loadTripMembers(); },
@@ -384,15 +387,77 @@ test('erreurs de connexion et de création de compte : chaque message de l’éc
     assert.equal(onglet.app.etat().utilisateur, null, 'personne n’est connecté');
 });
 
-test('Nora crée son compte avec le lien d’invitation qui lui est destiné, puis rejoint le séjour', async () => {
+const revenirDansLAppli = onglet => onglet.fenetre.dispatchEvent({ type: 'focus' });
+const TITRE_CONFIRMER = 'Confirme ton adresse e-mail';
+
+test('M2 — Nora crée son compte avec son lien d’invitation : e-mail envoyé, rien n’est ouvert avant la confirmation, puis elle rejoint le séjour', async () => {
     const onglet = await ouvrirOnglet(creerNavigateur(), { adresse: `http://127.0.0.1:8010/?invite=${INVITATIONS_FICTIVES.nora}` });
     await onglet.attendreMessage(MESSAGES.deconnecte);
     await onglet.connecter('nora@exemple.test', 'nouveau-mot', 'signup');
     assert.ok(onglet.messages.includes('Compte créé. Tu es connecté·e à GetReady.'));
+    await attendreQue('fenêtre', () => onglet.fenetres.length === 1, onglet);
+    assert.equal(onglet.fenetres[0].title, TITRE_CONFIRMER);
+    assert.match(onglet.fenetres[0].message, /Un e-mail est parti à nora@exemple\.test/);
+    const fiche = () => onglet.base().documents['userTrips/fictif-lea/members/fictif-nora'];
+    assert.equal(fiche(), undefined);
+    assert.ok(onglet.adresse.includes('invite='), 'le lien attend');
+    assert.equal(onglet.element('cloud-email-check').hidden, false);
+
+    await onglet.app.verifierAdresse();
+    assert.match(onglet.element('cloud-email-check-status').textContent, /Pas encore confirmée/);
+    assert.equal(fiche(), undefined);
+
+    onglet.fenetre.getreadyFictif.confirmerEmail('nora');
+    onglet.app.oublierDernierControle();
+    revenirDansLAppli(onglet);
     await onglet.attendreMessage(MESSAGES.partageCharge);
     assert.equal(onglet.app.etat().utilisateur, 'fictif-nora');
-    assert.equal(onglet.base().documents['userTrips/fictif-lea/members/fictif-nora'].inviteId, INVITATIONS_FICTIVES.nora);
+    assert.equal(fiche().inviteId, INVITATIONS_FICTIVES.nora);
     assert.equal(onglet.fenetre.appData.tripTitle, 'Road trip en Bretagne (fictif)');
+    assert.equal(onglet.element('cloud-email-check').hidden, true);
+    assert.equal((await onglet.magasin.moteurAuth.utilisateur.getIdTokenResult()).claims.email_verified, true, 'jeton renouvelé pour les règles');
+});
+
+test('M2 — compte ancien pas confirmé et invitation : l’e-mail n’est envoyé que si la personne le demande ; un refus est expliqué', async () => {
+    for (const cas of ['plus tard', 'recevoir', 'refus']) {
+        const navigateur = creerNavigateur();
+        const onglet = await ouvrirOnglet(navigateur, { adresse: `http://127.0.0.1:8010/?invite=${INVITATIONS_FICTIVES.valide}`, reponses: { confirmer: cas !== 'plus tard' } });
+        await onglet.attendreMessage(MESSAGES.deconnecte);
+        onglet.fenetre.getreadyFictif.confirmerEmail('sami', false);
+        if (cas === 'refus') onglet.fenetre.getreadyFictif.refuser({ operation: 'sendEmailVerification', code: 'auth/too-many-requests' });
+        await onglet.connecter('sami@exemple.test');
+        await attendreQue(cas, () => onglet.fenetres.length === (cas === 'plus tard' ? 1 : 2), onglet);
+        assert.equal(onglet.fenetres[0].confirmLabel, 'Recevoir l’e-mail');
+        if (cas === 'recevoir') assert.match(onglet.fenetres[1].message, /Un e-mail est parti à sami@exemple\.test/);
+        if (cas === 'refus') {
+            assert.equal(onglet.fenetres[1].title, 'E-mail pas envoyé');
+            assert.match(onglet.fenetres[1].message, /Trop de tentatives/);
+        }
+        assert.ok(onglet.adresse.includes('invite='));
+        assert.equal(onglet.questions.includes('Rejoindre ce séjour ?'), false);
+    }
+});
+
+test('M2 — sans invitation : rien ne bloque, le bloc de Réglages suit l’état, et un compte confirmé ne voit rien', async () => {
+    const onglet = await ouvrirOnglet(creerNavigateur());
+    await onglet.attendreMessage(MESSAGES.deconnecte);
+    onglet.fenetre.getreadyFictif.confirmerEmail('lea', false);
+    await onglet.connecter('lea@exemple.test');
+    await attendreQue('séjour ouvert', () => onglet.app.etat().syncReady, onglet);
+    assert.deepEqual([onglet.element('cloud-email-check').hidden, onglet.element('cloud-email-check-done').hidden, onglet.fenetres.length], [false, true, 0]);
+    await onglet.app.demanderEmail();
+    assert.equal(onglet.element('cloud-email-check-done').hidden, false);
+    assert.equal(onglet.element('cloud-email-check-send').textContent, 'Renvoyer l’e-mail');
+    onglet.fenetre.getreadyFictif.horsLigne(true);
+    await onglet.app.verifierAdresse();
+    assert.match(onglet.element('cloud-email-check-status').textContent, /Vérification impossible/);
+    onglet.fenetre.getreadyFictif.horsLigne(false);
+    onglet.fenetre.getreadyFictif.confirmerEmail('lea');
+    await onglet.app.verifierAdresse();
+    assert.equal(onglet.element('cloud-email-check').hidden, true);
+    assert.equal(onglet.fenetres.at(-1).title, 'Adresse confirmée');
+    const confirme = await connecterLea(creerNavigateur());
+    assert.equal(confirme.element('cloud-email-check').hidden, true);
 });
 
 // T34 : en ligne, firestore.rules refuse de lire une invitation expirée, destinée à une autre adresse ou absente ; le code
@@ -424,6 +489,9 @@ test('T34 — « Changer de compte » garde le lien : Nora se connecte ensuite e
     await attendreQue('Sami déconnecté', () => onglet.fenetres.length === 1 && onglet.app.etat().utilisateur === null, onglet);
     assert.ok(onglet.adresse.includes(`invite=${INVITATIONS_FICTIVES.nora}`));
     await onglet.connecter('nora@exemple.test', 'nouveau-mot', 'signup');
+    await attendreQue('adresse à confirmer', () => onglet.fenetres.at(-1).title === TITRE_CONFIRMER, onglet);
+    onglet.fenetre.getreadyFictif.confirmerEmail('nora');
+    await onglet.app.verifierAdresse();
     await attendreQue('séjour rejoint', () => onglet.fenetre.appData.tripTitle === 'Road trip en Bretagne (fictif)', onglet);
 });
 

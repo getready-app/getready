@@ -5,6 +5,28 @@
 
 ---
 
+## 20/12/2026 (M2) — adresse e-mail confirmée pour accepter une invitation
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Problème** : un compte pouvait être créé avec l'adresse de quelqu'un d'autre, puis utiliser son lien d'invitation.
+- **Appli** : e-mail de confirmation envoyé à la création du compte, demandé en français. Réglages, « Compte » : bloc pour le recevoir ou le renvoyer, visible seulement si l'adresse n'est pas confirmée.
+- **Invitation** : elle attend la confirmation ; au retour dans l'appli, elle s'ouvre toute seule. Le jeton de connexion est renouvelé, sinon les règles refuseraient encore pendant une heure au plus.
+- **Rien d'autre n'est bloqué** : ses propres séjours et les séjours déjà rejoints marchent sans confirmation.
+- **Règles** : `docs/firebase/regles-publication-2.rules` = `firestore.rules` plus l'adresse confirmée (un test le garantit). `firestore.rules` n'est **pas modifié** : publiée avant le nouveau site, cette règle empêcherait d'accepter toute invitation, car le site en ligne n'envoie pas l'e-mail.
+- **Mode fictif** : `?fictif-confirmer=nora` ou `getreadyFictif.confirmerEmail('nora')` remplace le lien de l'e-mail.
+- **Vérifié** : 724 tests ; émulateur 147 sur 147 dans les deux modes (tests des règles rejoués sur les deux fichiers) ; Chrome en 320, 390 et 1280 px ; vrai SDK avec les émulateurs de connexion et de base : lien touché, invitation acceptée, contournement refusé (403).
+- **Pas vérifié** : un vrai e-mail reçu dans une vraie boîte, un vrai téléphone. Rien n'est publié.
+- **Tests** : `npm test` 724 sur 724. **Versions** : `app.js?v=170`, `app.css?v=76`, service worker `v229`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** contrôle des données dans les règles (M3, à ajouter à `regles-publication-2.rules`), puis CSP. Première publication des règles par Mohamed : `docs/PUBLIER-LES-REGLES.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (SDK Firebase hébergé (lot 1f)) — Firebase rangé avec le site, ouverture sans réseau
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

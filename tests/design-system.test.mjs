@@ -367,7 +367,7 @@ test('fenêtres : une croix « Fermer » par fenêtre, placée après les champs
 
 test('réglages réorganisés : Compte, Partager le séjour, Affichage, Copie de secours ; la photo dans « Modifier le séjour »', () => {
     const syncSource = readFileSync(new URL('../js/firebase-sync.js', import.meta.url), 'utf8');
-    assert.match(syncSource, /<h2 id="firebase-account-title">Compte<\/h2>/);
+    assert.match(syncSource, /<h2 id="firebase-account-title" tabindex="-1">Compte<\/h2>/);
     assert.doesNotMatch(syncSource, /Retrouve ton séjour partout|Connecte-toi pour retrouver ton séjour sur tes appareils/);
     assert.match(syncSource, /sharePanel\.id = 'firebase-share-panel';[\s\S]*?if \(shareTools\) sharePanel\.append\(shareTools\);\s*panel\.after\(sharePanel\);/);
     assert.doesNotMatch(html, /settings-background-title/);

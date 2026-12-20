@@ -42,7 +42,8 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Indicateur de synchronisation, écran « état du service » (lot 1f)
 - [x] E7 pour un séjour partagé (20/12) : la version qui n'est pas choisie est gardée
 - [ ] Lot 1c (dates ISO et migration ; à valider : tout en phase 2, ou partie locale en phase 1) ; M14 dans les autres navigateurs
-- [ ] Lot 2 côté sécurité : M3, M2 (**2e publication des règles** quand la version qui envoie l'e-mail de vérification est en ligne), RGPD ; Worker de vols (M4, M5) ; clé Firebase restreinte ; SDK par npm ; CSP
+- [x] M2 (20/12), sans la publication : **2e publication des règles** quand la version qui envoie l'e-mail de vérification est en ligne
+- [ ] Lot 2 côté sécurité : M3, RGPD ; Worker de vols (M4, M5) ; clé Firebase restreinte ; SDK par npm ; CSP
 - [ ] Avant publication : versionner les `@import` de `css/app.css` et les imports de modules (sinon l'ancien service worker sert l'ancien CSS à la première visite) ; ~~message « Invitation laissée de côté » effacé aussitôt~~ (T34, 20/12)
 - [ ] Envoi sur GitHub et publication (Mohamed) ; proposer d'effacer ou non le vrai voyage de l'historique public (décision de Mohamed)
 
@@ -154,7 +155,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 
 - [x] (19/12, fusion contrôlée sans changer la structure) **Fin des écrasements entre collaborateurs** (C1, suite de l'atténuation du lot 0.5) : fiche `0002`, écritures par élément ou fusion contrôlée, tests à l'émulateur — accord de Mohamed (structure Firestore)
 - [ ] Règles Firestore testées à l'émulateur, validation des types et tailles, moindre privilège (M3)
-- [ ] Vérification de l'adresse e-mail exigée pour accepter une invitation (M2)
+- [x] Vérification de l'adresse e-mail exigée pour accepter une invitation (M2, 20/12) : appli prête, règles prêtes dans `docs/firebase/regles-publication-2.rules`, **pas publiées**
 - [ ] Premiers écrans en Vue 3 (îlots) selon 0001
 - [ ] Profil : prénom, devise et langue par défaut, ville de départ
 - [ ] Assistant de création de séjour en 3 étapes (où et quand → avec qui → type), aussi au premier lancement

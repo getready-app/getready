@@ -87,9 +87,21 @@ Dis à l'agent : « les règles sont publiées », avec ce que tu as vu à l'ét
 
 ## Ce que ces règles ne font pas encore
 
-- Vérifier que la personne possède vraiment son adresse e-mail (M2) : prévu ensuite, avec une 2e publication.
+- Vérifier que la personne possède vraiment son adresse e-mail (M2) : prêt, pour la 2e publication (ci-dessous).
 - Contrôler le contenu et la taille de ce qui est enregistré (M3) : prévu ensuite.
 - Empêcher deux personnes d'écraser leurs modifications (C1) : c'est dans le code de l'appli, pas dans les règles.
+
+## Plus tard : la 2e publication (adresse confirmée)
+
+Ces règles sont prêtes dans `docs/firebase/regles-publication-2.rules`. **Ne les publie pas maintenant** : le site en ligne n'envoie pas encore l'e-mail de confirmation, donc plus personne ne pourrait accepter une invitation.
+
+À publier seulement quand ces trois points sont vrais :
+
+1. la nouvelle version du site est en ligne ;
+2. un compte de test y a reçu l'e-mail de confirmation et touché son lien ;
+3. la 1re publication est faite et vérifiée.
+
+Les membres déjà entrés dans un séjour et les organisateurs ne voient aucune différence.
 
 ## Pour l'expliquer à l'oral
 

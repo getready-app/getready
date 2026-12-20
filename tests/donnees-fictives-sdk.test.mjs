@@ -225,7 +225,7 @@ test('création de compte : adresse @exemple.test seulement, mot de passe de 6 c
     const { user } = await authFictif.createUserWithEmailAndPassword(auth, 'Nora@exemple.test', '123456');
     assert.equal(user.uid, 'fictif-nora');
     assert.equal(user.email, 'nora@exemple.test');
-    assert.deepEqual(magasin.lireBase().comptes['fictif-nora'], { email: 'nora@exemple.test', motDePasse: '123456', displayName: null });
+    assert.deepEqual(magasin.lireBase().comptes['fictif-nora'], { email: 'nora@exemple.test', motDePasse: '123456', displayName: null, emailVerifie: false });
     await authFictif.signOut(auth);
     const { user: autre } = await authFictif.createUserWithEmailAndPassword(auth, 'nora.bis@exemple.test', '123456');
     assert.equal(autre.uid, 'fictif-nora-bis');

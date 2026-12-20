@@ -44,7 +44,8 @@
 ### 3. Vérification de l'adresse e-mail — lot 2
 - **Pourquoi :** empêcher qu'un compte créé avec l'adresse d'une autre personne accepte son invitation (audit M2).
 - **Coût :** 0 € (e-mails de Firebase Authentication).
-- **Étapes :** console Firebase → *Authentication* → *Templates* → personnaliser l'e-mail « Vérification de l'adresse » en français.
+- **Prêt depuis le 20/12/2026** dans l'appli, qui demande déjà l'e-mail en français. Règles : 2e publication, à la fin de `docs/PUBLIER-LES-REGLES.md`.
+- **Facultatif :** console Firebase → *Authentication* → *Templates* → changer le nom de l'expéditeur ou le texte de l'e-mail.
 
 ### 4. Restreindre la clé web Firebase — lot 2 ou 6
 - **Pourquoi :** la clé `apiKey` du site est publique par nature, mais on peut limiter les sites autorisés à l'utiliser.

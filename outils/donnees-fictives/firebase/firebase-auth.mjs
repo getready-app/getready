@@ -1,7 +1,7 @@
 // Faux module « firebase-auth » (mode données fictives). Voir magasin.mjs pour le principe.
 //
 // Fonctions utilisées par js/firebase-sync.js : getAuth, onAuthStateChanged, signInWithEmailAndPassword,
-// createUserWithEmailAndPassword, sendPasswordResetEmail, signOut.
+// createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut.
 // Les comptes sont ceux de la base fictive (outils/donnees-fictives/donnees.mjs). Les erreurs ont les mêmes codes
 // que le SDK 10 : l'appli affiche donc ses vrais messages (friendlyAuthError dans js/firebase-sync.js).
 // Aucun e-mail n'est jamais envoyé. Aucune vraie adresse n'est acceptée : seulement @exemple.test.
@@ -15,22 +15,41 @@ function erreurAuth(code) {
     return new FirebaseError(code, `Firebase: Error (${code}).`);
 }
 
-// Objet « utilisateur », avec les champs que lit l'appli (uid, email, displayName).
-function creerUtilisateur(uid, compte) {
-    return {
+// Objet « utilisateur », avec les champs que lit l'appli (uid, email, displayName, emailVerified). Comme avec le vrai SDK,
+// emailVerified ne change qu'après reload(), et le jeton garde l'ancienne valeur jusqu'à getIdToken(true).
+const moteurs = new WeakMap();
+const estConfirmee = compte => compte?.emailVerifie !== false; // comptes de départ, et bases créées avant M2
+
+function creerUtilisateur(uid, compte, moteur) {
+    let jetonConfirme = estConfirmee(compte);
+    const utilisateur = {
         uid,
         email: compte.email,
         // null comme pour un vrai compte créé avec une adresse e-mail (lu par l'événement getready:user).
         displayName: compte.displayName ?? null,
-        emailVerified: false,
+        emailVerified: estConfirmee(compte),
         isAnonymous: false,
         photoURL: null,
         phoneNumber: null,
         providerId: 'firebase',
         tenantId: null,
         providerData: [{ providerId: 'password', uid: compte.email, email: compte.email, displayName: null, photoURL: null, phoneNumber: null }],
+        async reload() {
+            await moteur.verifier('reload', compte.email);
+            utilisateur.emailVerified = estConfirmee(moteur.magasin.lireBase().comptes[uid]);
+        },
+        async getIdTokenResult() { return { claims: { email: compte.email, email_verified: jetonConfirme } }; },
+        async getIdToken(renouveler = false) {
+            if (renouveler) {
+                await moteur.verifier('getIdToken', compte.email);
+                jetonConfirme = estConfirmee(moteur.magasin.lireBase().comptes[uid]);
+            }
+            return `jeton-fictif-${uid}`;
+        },
         toJSON() { return { uid, email: compte.email, displayName: compte.displayName ?? null }; }
     };
+    moteurs.set(utilisateur, moteur);
+    return utilisateur;
 }
 
 // Un « moteur » d'authentification par magasin (donc par onglet).
@@ -48,7 +67,7 @@ class MoteurAuth {
 
     lireUtilisateur() {
         const uid = this.magasin.lireSession();
-        return uid ? creerUtilisateur(uid, this.magasin.lireBase().comptes[uid]) : null;
+        return uid ? creerUtilisateur(uid, this.magasin.lireBase().comptes[uid], this) : null;
     }
 
     relireSession() {
@@ -175,7 +194,7 @@ export async function createUserWithEmailAndPassword(auth, email, motDePasse) {
     if (moteur.trouverUid(adresse)) throw erreurAuth('auth/email-already-in-use');
     const uid = moteur.nouvelUid(adresse);
     moteur.magasin.modifierBase(base => {
-        base.comptes[uid] = { email: adresse, motDePasse: String(motDePasse), displayName: null };
+        base.comptes[uid] = { email: adresse, motDePasse: String(motDePasse), displayName: null, emailVerifie: false };
     });
     const user = moteur.connecterCompte(uid);
     return { user, providerId: null, operationType: 'signIn' };
@@ -188,6 +207,15 @@ export async function sendPasswordResetEmail(auth, email) {
     const adresse = normaliserEmail(email);
     await moteur.verifier('sendPasswordResetEmail', adresse);
     moteur.magasin.console.info(`[Données fictives] Mot de passe oublié pour ${adresse} : aucun e-mail n’est envoyé, rien n’est changé.`);
+}
+
+// Aucun e-mail n'est envoyé : la console donne l'adresse à ouvrir pour faire comme si on touchait le lien reçu.
+export async function sendEmailVerification(utilisateur) {
+    const moteur = moteurs.get(utilisateur);
+    if (!moteur) throw erreurAuth('auth/argument-error');
+    await moteur.verifier('sendEmailVerification', utilisateur.email);
+    const nom = encodeURIComponent(utilisateur.email.split('@')[0]);
+    moteur.magasin.console.info(`[Données fictives] Confirmation de ${utilisateur.email} : aucun e-mail n’est envoyé. Pour faire comme si : ouvre /?fictif-confirmer=${nom} dans un autre onglet, ou tape getreadyFictif.confirmerEmail('${nom}').`);
 }
 
 export async function signOut(auth) {
