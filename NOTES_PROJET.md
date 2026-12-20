@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Étape 5, branche envoyée).
+> Dernière mise à jour : 20/12/2026 (Étape 5, site en ligne).
 
 ---
 
@@ -129,6 +129,7 @@
 - **Carte de l'itinéraire** (20/12) : Titre et carte suivent la même activité (`focusActivity`, `js/app.js`). Simulateur : le clavier met quelques secondes à sortir la première fois, ce n'est pas un défaut du site.
 - **Prêt à publier** (20/12) : Étapes 1 à 4 de `docs/AVANT-LA-MISE-EN-LIGNE.md` terminées, contrôles verts. Relancer `npm test` et l'émulateur si le code change avant l'envoi.
 - **Envoi sur GitHub** (20/12) : L'agent envoie les branches et ouvre les Pull Requests lui-même. Fusion dans `main` : un « oui » de Mohamed à chaque fois, car le site change pour tout le monde.
+- **Site en ligne** (20/12) : Nouvelle version depuis le 20/12/2026 (`main` = `f388e8f`, `?v=180`). Retour en arrière : bouton *Revert* de la Pull Request n° 25, règles n° 1 en place.
 
 ### En cours
 
@@ -168,7 +169,7 @@
 ## 4. Pour reprendre une session
 
 - Dossier : `~/Documents/Moi/ProjetBTS/GetReady` (déplacé en décembre 2026 ; avant : `~/Documents/YnovCampus/ProjetBTS/`, chemin encore cité dans d'anciennes entrées du journal).
-- Branche actuelle : `phase-2-securite` (créée le 19/12 à partir de la fin de `phase-1-design`, qui ne reçoit plus de commits). `main` = `8b1c543` = version en ligne (26/11/2026).
+- Branche actuelle : `phase-2-securite` (créée le 19/12 à partir de la fin de `phase-1-design`, qui ne reçoit plus de commits). `main` = `f388e8f` = version en ligne (20/12/2026).
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
@@ -187,7 +188,7 @@
 | Font Awesome gardé, hébergé dans le projet (puis réduit aux icônes utilisées) | Même rendu ; les icônes marchent sans réseau | 06/12 |
 | Une seule démo, **fictive, inspirée du voyage au Japon** | Une donnée de démo n'est jamais présentée comme réelle ; pas de prénoms réels | 06/12, choix de Mohamed |
 | Fenêtres de l'appli à la place de celles du navigateur | Même style partout, lisibles au clavier et par les lecteurs d'écran | 06/12, choix de Mohamed |
-| Pas d'envoi sur GitHub pour l'instant | Décision de Mohamed ; le site en ligne garde la version du 26/11 | 06/12 |
+| Pas d'envoi sur GitHub pour l'instant (levé le 20/12 : l'agent envoie, fusion après un « oui ») | Décisions de Mohamed | 06/12, 20/12 |
 | Principe des deux phases : design et fonctionnalités d'abord, Firebase ensuite | Finir et valider ce qui se voit avant la partie sécurité | 17/12, décision de Mohamed (le classement des tâches reste à valider) |
 | Codex comme outil principal ; règles dans `AGENTS.md`, que `CLAUDE.md` importe (Claude Code s'en sert aussi) ; jamais deux outils en même temps sur la même branche | Mêmes règles pour tous les outils, pas de modifications qui se marchent dessus | 06/12, choix de Mohamed |
 | Style : épuré façon Apple, identité violette, téléphone d'abord, tutoiement, casse de phrase, couleur réservée aux icônes et à l'accent | Simple et accessible à tous | novembre 2026 |
@@ -360,6 +361,7 @@
 - **20/12/2026 (Étape 4, iPhone simulé)** — nouveau site essayé au doigt sur l'iPhone simulé, carte de l'itinéraire corrigée ; 771 tests.
 - **20/12/2026 (Étape 4, terminée)** — photo essayée sur le vrai téléphone de Mohamed, contrôles avant publication verts ; 771 tests.
 - **20/12/2026 (Étape 5, branche envoyée)** — branche envoyée sur GitHub et Pull Request n° 25 ouverte ; 771 tests.
+- **20/12/2026 (Étape 5, site en ligne)** — nouveau site en ligne, vérifié avec le vrai compte ; 771 tests.
 
 ## 9. En attente de Mohamed
 
