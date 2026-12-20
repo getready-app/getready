@@ -959,6 +959,42 @@ a { color: var(--ep-accent-text); }
     .itinerary-walk::before { left: 66px; }
 }
 
+/* Nouveau voyage en trois écrans (js/nouveau-sejour.js). */
+.new-trip-progress { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; color: var(--ep-ink-2); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.new-trip-track { flex: 1; height: 6px; overflow: hidden; border-radius: 999px; background: var(--ep-fill); }
+.new-trip-track > span { display: block; height: 100%; border-radius: inherit; background: var(--ep-gradient); transition: width .25s ease; }
+[data-new-trip-step] > h4 { margin: 0 0 12px; color: var(--ep-ink); font-size: 20px; font-weight: 700; outline: none; }
+.new-trip-optional { color: var(--ep-ink-2); font-weight: 400; }
+.new-trip-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+:is(.new-trip-cities, .choice-pills) { min-width: 0; margin: 0 0 16px; padding: 0; border: 0; }
+:is(.new-trip-cities, .choice-pills) > legend { margin: 0 0 8px; padding: 0; color: var(--ep-ink); font-size: 14px; font-weight: 600; }
+.new-trip-stop { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 8px; margin-bottom: 8px; }
+.new-trip-stop:first-child { grid-template-columns: minmax(0, 1fr); }
+.new-trip-stop input { width: 100%; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--ep-line-strong); border-radius: 12px; color: var(--ep-ink); background: var(--ep-surface); font-family: inherit; font-size: 16px; }
+.new-trip-arrival { display: flex; flex-wrap: wrap; grid-column: 1; align-items: center; gap: 4px 8px; min-width: 0; color: var(--ep-ink-2); font-size: 13px; font-weight: 600; }
+.new-trip-remove { display: inline-grid; grid-column: 2; grid-row: 1; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; color: var(--ep-ink-2); background: none; font-size: 16px; cursor: pointer; }
+.new-trip-remove:hover { color: var(--ep-ink); background: var(--ep-fill); }
+.new-trip-stop > [role="alert"] { grid-column: 1 / -1; }
+.new-trip-arrival > span { flex: none; }
+.new-trip-arrival > input { flex: 1 1 120px; width: auto; }
+.new-trip-arrival > [role="alert"] { flex: 1 0 100%; }
+@supports (-webkit-touch-callout: none) {
+    :is(.new-trip-dates, .new-trip-arrival) input.is-empty::before { content: "Choisir"; color: var(--ep-ink-2); }
+}
+.new-trip-add { min-height: 44px; padding: 0 18px; }
+@media (min-width: 601px) {
+    .new-trip-stop.has-arrival { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; }
+    .new-trip-stop.has-arrival .new-trip-arrival { grid-column: 2; }
+    .new-trip-stop.has-arrival .new-trip-remove { grid-column: 3; }
+}
+.choice-pill { position: relative; display: inline-flex; margin: 0 4px 8px 0; cursor: pointer; }
+.choice-pill input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice-pill span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--ep-line-strong); border-radius: 999px; color: var(--ep-ink); background: var(--ep-surface); font-size: 15px; font-weight: 600; }
+.choice-pill input:checked + span { border-color: var(--ep-accent); color: var(--ep-accent-ink); background: var(--ep-accent); }
+.choice-pill input:focus-visible + span { box-shadow: var(--ep-ring); }
+.new-trip-tasks { position: relative; }
+.new-trip-tasks-all { min-height: 44px; padding: 0; border: 0; color: var(--ep-accent-text); background: none; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+
 /* Carnet en PDF : la fenêtre des choix. Le document lui-même est dans css/epure-force.css (impression). */
 .itinerary-calendar-export { flex-wrap: wrap; }
 .book-options { margin: 14px 0 0; padding: 0; border: 0; min-width: 0; }

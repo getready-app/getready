@@ -7,18 +7,19 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=212';
+} from './currency.js?v=216';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=212';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=212';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=212';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=212';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=212';
-import { dayAlerts } from './alertes.js?v=212';
-import { tripBookHtml } from './carnet-pdf.js?v=212';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=212';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=212';
-import './firebase-sync.js?v=212';
+import { askConfirm, showMessage } from './dialogs.js?v=216';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=216';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=216';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=216';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=216';
+import { dayAlerts } from './alertes.js?v=216';
+import { tripBookHtml } from './carnet-pdf.js?v=216';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=216';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=216';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=216';
+import './firebase-sync.js?v=216';
 
 /**
  * Cap Commun — client application module.
@@ -999,7 +1000,7 @@ function renderNoTripState() {
         document.getElementById('no-trip-title').textContent = missing ? 'Ce séjour n’existe plus' : 'Prépare ton premier voyage';
         document.getElementById('no-trip-copy').textContent = missing
             ? 'Le séjour partagé avec toi a été supprimé. Tu peux créer le tien.'
-            : 'Donne-lui un nom. Tu ajouteras ensuite les dates, les étapes et le budget.';
+            : 'Indique où et quand : les journées et une liste de préparatifs se créent toutes seules.';
         document.getElementById('no-trip-create-label').textContent = missing ? 'Créer un séjour' : 'Créer mon premier séjour';
         document.getElementById('no-trip-switch').hidden = !missing || trips.length < 2;
     }
@@ -2640,6 +2641,165 @@ async function startNewTrip() {
         return;
     }
     switchDashboardTab('settings');
+}
+
+// --- NOUVEAU SÉJOUR EN TROIS ÉCRANS (js/nouveau-sejour.js) ---
+// Ouvert par js/firebase-sync.js, qui donne create(séjour) : '' si c'est créé, sinon le message à montrer.
+let tripWizard = null; // { owner, create, step, stops, removedTasks, isBusy }
+
+const wizardField = name => document.getElementById(`new-trip-${name}`);
+const wizardChoice = name => document.querySelector(`input[name="new-trip-${name}"]:checked`)?.value || '';
+
+window.openTripWizard = ({ owner, firstName = '', create }) => {
+    // Fenêtre fermée puis rouverte : la saisie est gardée, mais jamais pour un autre compte.
+    if (tripWizard?.owner !== owner) resetTripWizard(owner, firstName);
+    tripWizard.create = create;
+    showTripWizardStep(1);
+    openModal('modal-new-trip');
+};
+
+function resetTripWizard(owner, firstName = '') {
+    tripWizard = { owner, step: 1, stops: [{ city: '', arrival: '' }], removedTasks: new Set(), isBusy: false };
+    for (const name of ['title', 'start', 'end']) wizardField(name).value = '';
+    wizardField('people').value = firstName;
+    document.querySelector('input[name="new-trip-type"][value="Vacances"]').checked = true;
+    document.querySelector('input[name="new-trip-group"][value="Amis"]').checked = true;
+}
+
+function renderTripWizardStops() {
+    const { stops } = tripWizard;
+    const [start, end] = [wizardField('start').value, wizardField('end').value];
+    const hasDates = Boolean(start && end);
+    // Safari ne montre rien dans une date vide : css/epure.css y écrit « Choisir ».
+    for (const name of ['start', 'end']) wizardField(name).classList.toggle('is-empty', !wizardField(name).value);
+    wizardField('stops').innerHTML = stops.map((stop, index) => `
+        <div class="new-trip-stop${index && hasDates ? ' has-arrival' : ''}">
+            <input type="text" id="new-trip-city-${index}" value="${esc(stop.city)}" maxlength="80" placeholder="${index ? 'Ville suivante' : 'Ex. : Lisbonne'}" aria-label="Ville ${index + 1}" autocomplete="off" ${actionAttrs('setTripWizardStop', [index, 'city'], { event: 'input', value: true })}>
+            ${index && hasDates ? `<label class="new-trip-arrival"><span>Arrivée</span><input type="date"${stop.arrival ? '' : ' class="is-empty"'} id="new-trip-arrival-${index}" value="${esc(stop.arrival)}" min="${esc(addDays(start, 1))}" max="${esc(end)}" aria-label="Jour d’arrivée, ville ${index + 1}" ${actionAttrs('setTripWizardStop', [index, 'arrival'], { event: 'change', value: true })}></label>` : ''}
+            ${index ? `<button type="button" class="new-trip-remove" ${actionAttrs('removeTripWizardStop', [index])} aria-label="Retirer la ville ${index + 1}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>` : ''}
+        </div>`).join('');
+    wizardField('stops-hint').textContent = hasDates && stops.length > 1
+        ? 'Chaque ville dure jusqu’à l’arrivée dans la suivante. Les journées seront créées toutes seules.'
+        : hasDates ? 'Les journées seront créées toutes seules.' : 'Tu pourras ajouter les dates plus tard.';
+    wizardField('add-stop').hidden = stops.length >= MAX_STOPS;
+}
+
+function setTripWizardStop(index, name, value) {
+    if (tripWizard?.stops[index]) tripWizard.stops[index][name] = value;
+    const field = document.getElementById(`new-trip-${name}-${index}`);
+    if (name === 'arrival') field?.classList.toggle('is-empty', !value);
+    clearFieldError(field);
+}
+
+function addTripWizardStop() {
+    const { stops } = tripWizard;
+    if (stops.length >= MAX_STOPS) return;
+    stops.push({ city: '', arrival: nextArrival(stops.slice(1), wizardField('start').value, wizardField('end').value) });
+    renderTripWizardStops();
+    document.getElementById(`new-trip-city-${stops.length - 1}`)?.focus();
+}
+
+function removeTripWizardStop(index) {
+    tripWizard.stops.splice(index, 1);
+    renderTripWizardStops();
+    document.getElementById(`new-trip-city-${index - 1}`)?.focus();
+}
+
+// Dates changées : les arrivées qui ne tombent plus dans le voyage sont reproposées.
+function updateTripWizardDates() {
+    const [start, end] = [wizardField('start').value, wizardField('end').value];
+    tripWizard.stops.forEach((stop, index) => {
+        if (!index) return;
+        const before = tripWizard.stops.slice(1, index);
+        if (!stop.arrival || stop.arrival <= start || stop.arrival > end) stop.arrival = nextArrival(before, start, end);
+    });
+    for (const name of ['start', 'end']) clearFieldError(wizardField(name));
+    renderTripWizardStops();
+}
+
+function readTripWizard() {
+    return { title: wizardField('title').value, start: wizardField('start').value, end: wizardField('end').value, stops: tripWizard.stops };
+}
+
+function checkTripWizard() {
+    const errors = checkNewTrip(readTripWizard());
+    const broken = name => (wizardField(name).validity?.badInput ? 'Complète cette date, ou efface-la.' : errors[name]);
+    return !reportFieldErrors([
+        [wizardField('title'), errors.title], [wizardField('start'), broken('start')], [wizardField('end'), broken('end')],
+        ...errors.stops.flatMap((stop, index) => [[document.getElementById(`new-trip-city-${index}`), stop.city], [document.getElementById(`new-trip-arrival-${index}`), stop.arrival]])
+    ]);
+}
+
+function renderTripWizardTasks() {
+    wizardField('tasks').innerHTML = suggestedTasks(wizardChoice('type'), wizardChoice('group')).map((task, index) => `
+        <label class="book-option"><input type="checkbox" id="new-trip-task-${index}" value="${esc(task.texte)}"${tripWizard.removedTasks.has(task.texte) ? '' : ' checked'} ${actionAttrs('toggleTripWizardTask', [], { event: 'change', target: true })}><span>${esc(task.texte)}</span></label>`).join('');
+    updateTripWizardTasksButton();
+}
+
+const tripWizardTaskBoxes = () => [...wizardField('tasks').querySelectorAll('input')];
+
+function updateTripWizardTasksButton() {
+    wizardField('tasks-all').textContent = tripWizardTaskBoxes().some(box => box.checked) ? 'Tout décocher' : 'Tout cocher';
+}
+
+function toggleTripWizardTask(box) {
+    if (box.checked) tripWizard.removedTasks.delete(box.value);
+    else tripWizard.removedTasks.add(box.value);
+    updateTripWizardTasksButton();
+}
+
+function toggleAllTripWizardTasks() {
+    const isOn = !tripWizardTaskBoxes().some(box => box.checked);
+    tripWizardTaskBoxes().forEach(box => { box.checked = isOn; toggleTripWizardTask(box); });
+}
+
+function showTripWizardStep(step) {
+    tripWizard.step = step;
+    document.querySelectorAll('[data-new-trip-step]').forEach(part => { part.hidden = Number(part.dataset.newTripStep) !== step; });
+    wizardField('progress').textContent = `${step} sur 3`;
+    wizardField('bar').style.width = `${Math.round(step / 3 * 100)}%`;
+    wizardField('status').textContent = '';
+    wizardField('back').textContent = step === 1 ? 'Annuler' : 'Retour';
+    wizardField('next').textContent = step === 3 ? 'Créer' : 'Suivant';
+    if (step === 1) renderTripWizardStops();
+    if (step === 3) renderTripWizardTasks();
+    document.querySelector('#modal-new-trip .modal-content').scrollTop = 0;
+}
+
+function previousTripWizardStep() {
+    if (tripWizard.isBusy) return;
+    if (tripWizard.step === 1) { closeModal('modal-new-trip'); return; }
+    showTripWizardStep(tripWizard.step - 1);
+    document.querySelector(`[data-new-trip-step="${tripWizard.step}"] h4`).focus();
+}
+
+async function nextTripWizardStep() {
+    const wizard = tripWizard;
+    if (wizard.isBusy) return;
+    if (wizard.step === 1 && !checkTripWizard()) return;
+    if (wizard.step < 3) {
+        showTripWizardStep(wizard.step + 1);
+        document.querySelector(`[data-new-trip-step="${wizard.step}"] h4`).focus();
+        return;
+    }
+    const trip = buildNewTrip({
+        ...readTripWizard(), type: wizardChoice('type'), group: wizardChoice('group'), people: splitPeople(wizardField('people').value),
+        tasks: suggestedTasks(wizardChoice('type'), wizardChoice('group')).filter(task => !wizard.removedTasks.has(task.texte))
+    }, { newId: newItemId, storedDate: dateToStoredValue, datesBetween: itineraryDatesBetween });
+    wizard.isBusy = true;
+    wizardField('next').disabled = true;
+    wizardField('status').textContent = 'Création du séjour…';
+    let problem = 'Impossible de créer ce séjour. Réessaie : ta saisie est gardée.';
+    try { problem = await wizard.create(trip); }
+    finally {
+        wizard.isBusy = false;
+        wizardField('next').disabled = false;
+        wizardField('status').textContent = problem;
+    }
+    if (problem) return;
+    closeModal('modal-new-trip');
+    tripWizard = null;
+    switchDashboardTab('accueil');
 }
 
 // --- GESTION DES DATES & COMPTE À REBOURS ---
@@ -7152,6 +7312,15 @@ const ACTIONS = {
     selectItineraryDay,
     showStageOnMap,
     openTripBook,
+    renderTripWizardTasks,
+    setTripWizardStop,
+    addTripWizardStop,
+    removeTripWizardStop,
+    updateTripWizardDates,
+    toggleTripWizardTask,
+    toggleAllTripWizardTasks,
+    previousTripWizardStep,
+    nextTripWizardStep,
     updateTripBookChoices,
     createTripBook,
     openMoveActivity,

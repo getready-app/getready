@@ -34,7 +34,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=212">
+    <link rel="stylesheet" href="css/app.css?v=216">
 </head>
 <body>
 
@@ -197,7 +197,7 @@
             <section class="no-trip-card" id="no-trip-card" aria-labelledby="no-trip-title" hidden>
                 <span class="no-trip-icon" aria-hidden="true"><i class="fa-solid fa-suitcase-rolling"></i></span>
                 <h2 id="no-trip-title">Prépare ton premier voyage</h2>
-                <p id="no-trip-copy">Donne-lui un nom. Tu ajouteras ensuite les dates, les étapes et le budget.</p>
+                <p id="no-trip-copy">Indique où et quand : les journées et une liste de préparatifs se créent toutes seules.</p>
                 <button type="button" class="ep-btn-primary no-trip-action" data-action="startNewTrip"><i class="fa-solid fa-plus" aria-hidden="true"></i> <span id="no-trip-create-label">Créer mon premier séjour</span></button>
                 <button type="button" class="no-trip-switch" id="no-trip-switch" data-action="openTripSwitcherOrEdit" hidden>Ouvrir un autre séjour</button>
                 <p class="no-trip-invite">Tu as reçu une invitation ? Ouvre le lien envoyé par la personne qui organise le séjour.</p>
@@ -612,6 +612,52 @@
     </div>
 
     <!-- ================= MODAL DATES DU VOYAGE (MODIFICATION) ================= -->
+    <div class="modal" id="modal-new-trip" role="dialog" aria-modal="true" aria-labelledby="new-trip-heading">
+        <div class="modal-content">
+            <h3 id="new-trip-heading">Nouveau séjour</h3>
+            <div class="new-trip-progress"><span class="new-trip-track" aria-hidden="true"><span id="new-trip-bar"></span></span><span id="new-trip-progress"></span></div>
+            <div data-new-trip-step="1">
+                <h4 tabindex="-1">Où et quand ?</h4>
+                <div class="input-group">
+                    <label for="new-trip-title">Nom du séjour <span class="new-trip-optional">(facultatif si tu indiques une ville)</span></label>
+                    <input type="text" id="new-trip-title" maxlength="80" placeholder="Ex. : Printemps au Japon" autocomplete="off">
+                </div>
+                <div class="new-trip-dates">
+                    <div class="input-group"><label for="new-trip-start">Départ</label><input type="date" id="new-trip-start" data-action="updateTripWizardDates" data-action-event="change"></div>
+                    <div class="input-group"><label for="new-trip-end">Retour</label><input type="date" id="new-trip-end" data-action="updateTripWizardDates" data-action-event="change"></div>
+                </div>
+                <fieldset class="new-trip-cities">
+                    <legend>Villes ou lieux, dans l’ordre</legend>
+                    <div id="new-trip-stops"></div>
+                    <button type="button" class="ep-btn-tonal new-trip-add" id="new-trip-add-stop" data-action="addTripWizardStop"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter une ville</button>
+                    <p class="place-privacy" id="new-trip-stops-hint"></p>
+                </fieldset>
+            </div>
+            <div data-new-trip-step="2" hidden>
+                <h4 tabindex="-1">Avec qui ?</h4>
+                <fieldset class="choice-pills"><legend>Le groupe</legend><label class="choice-pill"><input type="radio" name="new-trip-group" value="Solo"><span>En solo</span></label><label class="choice-pill"><input type="radio" name="new-trip-group" value="Couple"><span>En couple</span></label><label class="choice-pill"><input type="radio" name="new-trip-group" value="Amis" checked><span>Entre amis</span></label><label class="choice-pill"><input type="radio" name="new-trip-group" value="Famille"><span>En famille</span></label><label class="choice-pill"><input type="radio" name="new-trip-group" value="Équipe"><span>En équipe</span></label><label class="choice-pill"><input type="radio" name="new-trip-group" value="Autre"><span>Autre groupe</span></label></fieldset>
+                <div class="input-group">
+                    <label for="new-trip-people">Prénoms des participants <span class="new-trip-optional">(facultatif)</span></label>
+                    <input type="text" id="new-trip-people" maxlength="400" placeholder="Ex. : Léa, Nora, Sami" autocomplete="off" aria-describedby="new-trip-people-hint">
+                    <p class="place-privacy" id="new-trip-people-hint">Sépare-les par des virgules. Ils servent à partager les dépenses : personne n’est prévenu. Tu pourras inviter les autres ensuite, dans Réglages.</p>
+                </div>
+            </div>
+            <div data-new-trip-step="3" hidden>
+                <h4 tabindex="-1">Quel type de séjour ?</h4>
+                <fieldset class="choice-pills" id="new-trip-types" data-action="renderTripWizardTasks" data-action-event="change"><legend>Le type</legend><label class="choice-pill"><input type="radio" name="new-trip-type" value="Vacances" checked><span>Vacances</span></label><label class="choice-pill"><input type="radio" name="new-trip-type" value="Week-end"><span>Week-end</span></label><label class="choice-pill"><input type="radio" name="new-trip-type" value="Road trip"><span>Road trip</span></label><label class="choice-pill"><input type="radio" name="new-trip-type" value="Voyage professionnel"><span>Voyage professionnel</span></label><label class="choice-pill"><input type="radio" name="new-trip-type" value="Événement"><span>Événement</span></label><label class="choice-pill"><input type="radio" name="new-trip-type" value="Autre"><span>Autre</span></label></fieldset>
+                <fieldset class="book-options new-trip-tasks">
+                    <legend>Préparatifs proposés</legend>
+                    <button type="button" class="new-trip-tasks-all" id="new-trip-tasks-all" data-action="toggleAllTripWizardTasks"></button>
+                    <div id="new-trip-tasks"></div>
+                </fieldset>
+            </div>
+            <p class="place-status" id="new-trip-status" role="status" aria-live="polite"></p>
+            <div class="modal-buttons">
+                <button type="button" class="btn-modal cancel" id="new-trip-back" data-action="previousTripWizardStep">Annuler</button>
+                <button type="button" class="btn-modal save" id="new-trip-next" data-action="nextTripWizardStep">Suivant</button>
+            </div>
+        </div>
+    </div>
     <div class="modal" id="modal-edit-trip" role="dialog" aria-modal="true" aria-labelledby="trip-modal-heading">
         <div class="modal-content">
             <h3 id="trip-modal-heading">Modifier le séjour</h3>
@@ -1322,10 +1368,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=212"></script>
-    <script type="module" src="js/app.js?v=212"></script>
+    <script src="js/flight-api-config.js?v=216"></script>
+    <script type="module" src="js/app.js?v=216"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=212"></script>
+    <script src="js/pwa.js?v=216"></script>
 </body>
 </html>
