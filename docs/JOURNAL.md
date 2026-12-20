@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (Étape 1) — mise en ligne, étape 1 : copie du projet et lieu de la base
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Copie** `GetReady-copie-2026-12-20.zip` (21 Mo, sans `node_modules`), à côté du dossier GetReady, rouverte et comparée : aucune différence, historique Git complet. À mettre sur une clé USB par Mohamed.
+- **Lieu de la base** : `nam5`, aux États-Unis. Lu avec l'outil Firebase déjà relié au compte sur le Mac (`firestore:databases:get`, lecture seule), car la connexion à la console échouait dans le navigateur intégré et Chrome n'était pas joignable.
+- **Page de confidentialité** : lieu écrit dans « L'essentiel » et dans les services. Il ne manque que l'adresse de contact.
+- **Vérifié** : 769 tests, page dans Chrome en 320, 390, 820 et 1280 px.
+- **Tests** : `npm test` 769 sur 769. **Versions** : `app.js?v=176`, `app.css?v=176`, service worker `v236`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 1 :** adresse de contact et quota AeroDataBox (Mohamed), copie sur une clé USB, puis relecture de la page. Suite dans `docs/AVANT-LA-MISE-EN-LIGNE.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Bilan) — liste avant la mise en ligne, et passage de l'ancien au nouveau site sans mélange
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

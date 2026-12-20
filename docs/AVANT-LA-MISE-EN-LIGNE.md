@@ -9,11 +9,11 @@ Les règles n° 1 et le relais marchent avec l'ancien site **et** avec le nouvea
 
 ## Étape 1 — Préparer (30 min)
 
-- [ ] **Toi :** copie le dossier `GetReady` sur une clé USB ou un disque externe.
+- [ ] **Toi :** glisse `GetReady-copie-2026-12-20.zip` (à côté du dossier GetReady) sur une clé USB ou un disque externe. Copie contrôlée le 20/12, mais encore sur le Mac.
 - [ ] **Toi :** crée une adresse e-mail gratuite réservée à GetReady.
-- [ ] **Toi :** dans la console Firebase, partie Firestore, note le **lieu de la base** (par exemple `eur3` ou `europe-west1`).
+- [x] Lieu de la base : `nam5`, aux États-Unis (lu le 20/12, écrit sur la page).
 - [ ] **Toi :** sur RapidAPI, note le **quota par mois** de ton offre AeroDataBox.
-- [ ] **L'agent :** avec ces trois informations, compléter `confidentialite.html` et le plafond de `flight-api/wrangler.toml`.
+- [ ] **L'agent :** avec les deux informations qui restent, compléter `confidentialite.html` et le plafond de `flight-api/wrangler.toml`.
 - [ ] **Toi :** relis la page de confidentialité, publiée à ton nom.
 - [ ] `npm run avant-publication` répond « Page de confidentialité complète. »
 
