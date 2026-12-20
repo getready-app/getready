@@ -5,6 +5,25 @@
 
 ---
 
+## 20/12/2026 (Version 218 en ligne) — plafonds du budget mis en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **En ligne** : Pull Request n° 39 fusionnée après le « Oui, mets en ligne » de Mohamed. `main` = `4d40962`, version `?v=218`, 8 fichiers servis comparés, tous identiques.
+- **Avant la mise en ligne** : plafond de 750,50 € saisi avec la virgule dans Safari, sur l'iPhone simulé, calcul juste ; base simulée 160 sur 160 dans les deux modes.
+- **Démo publique en ligne** : plafond dépassé, alerte sur l'accueil, puis vidé ; création, heure de fin, carnet en PDF et carte toujours bons (62 sur 62).
+- **Vrai compte** de Mohamed : fenêtre ouverte puis refermée, aucun plafond enregistré, contenu identique (empreinte).
+- **Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 824 sur 824. **Versions** : `app.js?v=218`, `app.css?v=218`, service worker `v278`.
+
+### PROCHAINE ÉTAPE
+
+Choisir la suite avec Mohamed dans `docs/FEUILLE-DE-ROUTE.md`. Avant d'ajouter encore : l'essai de toutes les nouveautés du 20/12 sur son vrai iPhone.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Plafonds du budget) — plafonds du budget construits avec des données fictives, à valider par Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

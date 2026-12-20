@@ -181,7 +181,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Fuseaux horaires visibles
 - [x] Mode « Aujourd'hui » (en ligne le 20/12) : prochain rendez-vous, trajet, billet à présenter, météo, adresse à montrer au taxi, boutons Itinéraire et Appeler, dépense en un geste
 - [ ] Hors ligne complet : IndexedDB (cache local de Firestore et/ou Dexie, choix documenté), file de synchronisation, gestion des conflits, indicateur
-- [x] Budget : plafonds et alertes, pour le séjour et par catégorie (20/12, sur la branche, pas en ligne)
+- [x] Budget : plafonds et alertes, pour le séjour et par catégorie (20/12, en ligne)
 - [ ] Budget avancé : taux datés avec source, remboursements minimisés, bilan CSV/PDF
 - [ ] Préparatifs intelligents (destination, saison, durée, type, météo) et documents de voyage avec dates d'expiration
 - [x] Remplacer le proxy tiers `allorigins` par une route du Worker (M5) et limiter le débit (M4) : en service le 20/12, avec l'accord de Mohamed
