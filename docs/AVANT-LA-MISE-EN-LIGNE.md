@@ -60,23 +60,23 @@ git push -u origin phase-2-securite
 - [x] Sur un appareil **déjà utilisé** : ton séjour s'ouvre sans te reconnecter, avec le nouvel aspect (20/12).
 - [x] Modifie un préparatif, recharge : la modification est gardée (20/12).
 - [x] **Compte de test** créé avec une autre adresse : l'e-mail de confirmation arrive et son lien marche, avec « Terminer la validation » (20/12).
-- [ ] Mode avion : l'appli s'ouvre avec ton séjour. (La démo du site en ligne s'ouvre sans réseau, 20/12.)
-- [ ] Sur l'iPhone, ajoute le site à l'écran d'accueil et ouvre-le.
+- [x] Mode avion : l'appli s'ouvre avec ton séjour (vrai iPhone de Mohamed, 20/12).
+- [x] Site ajouté à l'écran d'accueil du vrai iPhone de Mohamed, icône correcte (20/12).
 - [x] Avec le compte de test : crée un séjour, puis supprime-le (20/12).
 
 ## Étape 7 — Publier les règles n° 2 (15 min)
 
 Seulement quand l'e-mail de confirmation de l'étape 6 a marché.
 
-- [ ] **L'agent :** vérifier avec toi que tes vrais séjours passent les nouveaux contrôles, sans rien modifier.
-- [ ] **Toi :** même méthode qu'à l'étape 2, avec `docs/firebase/regles-publication-2.rules`.
-- [ ] Le compte de test accepte une invitation, quitte le séjour, puis supprime son compte.
+- [x] **L'agent :** ton séjour passe les nouveaux contrôles, vérifié sans rien modifier (20/12).
+- [x] Règles n° 2 publiées par l'agent, avec le « oui » de Mohamed ; ton séjour s'ouvre et s'enregistre (20/12).
+- [x] Le compte de test accepte une invitation, quitte le séjour, puis supprime son compte (20/12).
 
 ## Si quelque chose ne va pas
 
 | Étape | Revenir en arrière |
 |---|---|
-| 2 ou 7 (règles) | remettre les règles d'avant, gardées dans un fichier à l'étape 1 du guide |
+| 2 ou 7 (règles) | remettre les règles n° 1 : `docs/firebase/regles-publiees-2026-12-20.rules` |
 | 3 (relais) | impossible de revenir ; augmenter les plafonds, ou couper avec `MAX_PER_DAY = "0"` |
 | 5 (site) | sur GitHub, bouton *Revert* de la Pull Request, puis attendre 10 minutes. Si les règles n° 2 sont publiées, remettre d'abord les règles n° 1 |
 

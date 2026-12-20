@@ -1,7 +1,7 @@
 # Publier les nouvelles règles d'accès — guide pas à pas
 
-> **Règles n° 1 publiées le 20/12/2026.** Ce guide resservira pour les règles n° 2.
-> Préparé le 19/12/2026. **C'est Mohamed qui publie**, dans sa console Firebase. Durée : environ 15 minutes. Coût : 0 €.
+> **Règles n° 1, puis n° 2, publiées le 20/12/2026.** Ce guide resservira pour un changement de règles.
+> Préparé le 19/12/2026 pour les règles n° 1. Publier demande l'accord de Mohamed à chaque fois. Durée : environ 15 minutes. Coût : 0 €.
 > Les règles décident qui peut lire et modifier les séjours. Les publier ne change ni les séjours, ni les comptes, ni le site.
 
 ## Ce que ça change
@@ -54,7 +54,7 @@ LC_CTYPE=UTF-8 pbcopy < ~/Documents/Moi/ProjetBTS/GetReady/firestore.rules
 2. Dans la console, clique dans le texte des règles, puis `Cmd + A` et `Cmd + V` : l'ancien texte est remplacé en entier.
 3. Vérifie trois choses :
    - la première ligne est `rules_version = '2';` ;
-   - il y a **136 lignes** (une de plus, vide, ne gêne pas) ;
+   - il y a **209 lignes** (une de plus, vide, ne gêne pas) ;
    - aucune erreur n'est signalée en rouge.
 4. Clique sur **Publier** (*Publish*).
 
@@ -88,22 +88,15 @@ Dis à l'agent : « les règles sont publiées », avec ce que tu as vu à l'ét
 
 ## Ce que ces règles ne font pas encore
 
-- Vérifier que la personne possède vraiment son adresse e-mail (M2) : prêt, pour la 2e publication (ci-dessous).
-- Contrôler le contenu et la taille de ce qui est enregistré (M3) : prêt, pour la 2e publication.
+- Vérifier que la personne possède vraiment son adresse e-mail (M2) : en ligne avec la 2e publication (ci-dessous).
+- Contrôler le contenu et la taille de ce qui est enregistré (M3) : en ligne avec la 2e publication.
 - Empêcher deux personnes d'écraser leurs modifications (C1) : c'est dans le code de l'appli, pas dans les règles.
 
-## Plus tard : la 2e publication (adresse confirmée, contenu contrôlé, droit d'effacer ses données)
+## La 2e publication (adresse confirmée, contenu contrôlé, droit d'effacer ses données)
 
-Ces règles sont prêtes dans `docs/firebase/regles-publication-2.rules`. **Ne les publie pas maintenant** : le site en ligne n'envoie pas encore l'e-mail de confirmation, donc plus personne ne pourrait accepter une invitation.
+**En ligne depuis le 20/12/2026** : c'est le fichier `firestore.rules`. Publiée après la mise en ligne du nouveau site et un vrai e-mail de confirmation.
 
-À publier seulement quand ces trois points sont vrais :
-
-1. la nouvelle version du site est en ligne ;
-2. un compte de test y a reçu l'e-mail de confirmation et touché son lien ;
-3. la 1re publication est faite et vérifiée ;
-4. les séjours déjà en ligne passent les nouveaux contrôles : ouvre chacun des tiens et note s'il est très gros ou ancien. On le vérifiera ensemble, sans rien modifier.
-
-Les membres déjà entrés dans un séjour et les organisateurs ne voient aucune différence. Ces règles permettent aussi de quitter un séjour et de supprimer son compte : avant cette publication, le nouveau site répond « pas possible pour le moment », sans rien effacer.
+**En cas de problème :** remettre les règles n° 1, gardées dans `docs/firebase/regles-publiees-2026-12-20.rules`. Le site marche avec les deux. Avec les n° 1, une adresse non confirmée suffit de nouveau pour une invitation.
 
 ## Pour l'expliquer à l'oral
 

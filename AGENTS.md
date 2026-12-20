@@ -57,7 +57,7 @@ Site statique, HTML + CSS + JavaScript natif en modules ES, **sans build ni dép
 | `css/epure.css` | Design system actuel (jetons `--ep-*`) |
 | `css/epure-force.css` | Uniquement des `!important` pour battre l'ancien CSS |
 | `css/base.css` | Socle : ce qui reste utile de l'ancien CSS (couche `legacy`) ; ne rien y ajouter |
-| `docs/firebase/regles-publication-2.rules` | Règles de la 2e publication (adresse confirmée M2, contenu contrôlé M3, droit d'effacer ses données) : à publier seulement après la mise en ligne du nouveau site. Reste identique à `firestore.rules` à part ces ajouts (`tests/email-confirme.test.mjs`) |
+| `docs/firebase/regles-publiees-2026-12-20.rules` | Règles n° 1, gardées et testées pour un retour en arrière. `firestore.rules` = ces règles, plus M2, M3 et le droit d'effacer ses données (`tests/email-confirme.test.mjs`) |
 | `confidentialite.html`, `css/confidentialite.css` | Page de confidentialité et mentions légales, sans script. À mettre à jour avec chaque nouveau service ou nouvelle donnée ; `npm run avant-publication` vérifie qu'elle est complète |
 | `firestore.rules`, `firebase.json`, `.firebaserc` | Règles Firestore (projet `getready-77e40`) |
 | `package.json` | Outils de **test** seulement (depuis le lot 0.5) : `firebase`, `@firebase/rules-unit-testing`. Le site n'en charge rien |
@@ -110,7 +110,7 @@ Le port 8000 est une origine autorisée par le Worker de vols : garde-le.
 3. `main` reste publiable à tout moment ; pendant une migration, l'ancienne version marche jusqu'à ce que la nouvelle fasse au moins aussi bien.
 4. **Aucun secret** dans le code ni dans Git (secrets du Worker ou `.env` ignoré). Ne jamais afficher une clé. La clé OpenAI n'est jamais collée dans la conversation.
 5. **Budget 0 €** : services gratuits sans carte bancaire. Sinon : alternative gratuite ou interrupteur désactivé + `docs/A-ACTIVER-PLUS-TARD.md`.
-6. `firestore.rules`, la config Firebase et `flight-api/wrangler.toml` ne changent qu'avec des tests (émulateur) et l'accord de Mohamed. **Ne publie pas `firestore.rules` avant les tests du lot 0.5** (faille E6).
+6. `firestore.rules`, la config Firebase et `flight-api/wrangler.toml` ne changent qu'avec des tests (émulateur) et l'accord de Mohamed. `firestore.rules` = les règles en ligne depuis le 20/12/2026 ; publier demande un « oui » de Mohamed à chaque fois.
 7. Aucune fonctionnalité supprimée sans remplacement meilleur. Les démos marchent toujours ; une donnée de démo n'est jamais présentée comme réelle ; pas de faux zéro.
 8. Ne jamais toucher au dossier `GetReady-SAUVEGARDE` (introuvable sur le Mac le 14/12/2026 : ne pas compter dessus).
 9. Vie privée : rien de personnel dans les URL, pas de traceur publicitaire, mesure d'audience sans cookies ou avec consentement.

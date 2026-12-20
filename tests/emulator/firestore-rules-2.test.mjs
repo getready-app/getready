@@ -1,4 +1,4 @@
-// Règles de la 2e publication (docs/firebase/regles-publication-2.rules) : mêmes tests que firestore.rules, plus M2, M3 et le droit d'effacer ses données.
+// Règles en ligne (firestore.rules, 2e publication) : mêmes tests que les règles n° 1, plus M2, M3 et le droit d'effacer ses données.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, describe, test } from 'node:test';
@@ -6,7 +6,7 @@ import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebas
 import { collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where } from 'firebase/firestore';
 import { creerBaseFictive } from '../../outils/donnees-fictives/donnees.mjs';
 
-const FILE = 'docs/firebase/regles-publication-2.rules';
+const FILE = 'firestore.rules';
 globalThis.getreadyRulesFile = FILE;
 await import('./firestore-rules.test.mjs');
 
