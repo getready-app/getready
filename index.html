@@ -34,7 +34,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=252">
+    <link rel="stylesheet" href="css/app.css?v=253">
 </head>
 <body>
 
@@ -229,6 +229,10 @@
                         <button type="button" data-action="openItineraryEditor">Ajouter une étape</button>
                     </li>
                 </ol>
+            </section>
+            <section class="dashboard-reminders" id="dashboard-reminders" aria-labelledby="dashboard-reminders-title" hidden>
+                <div class="dashboard-section-heading"><h2 id="dashboard-reminders-title">À ne pas oublier</h2></div>
+                <ul class="dashboard-reminders-list" id="dashboard-reminders-list"></ul>
             </section>
             <div class="dashboard-stats">
                 <button type="button" class="dashboard-stat dashboard-stat-budget" data-action="switchDashboardTab" data-action-args='["budget"]'><span class="stat-icon stat-green"><i class="fa-solid fa-wallet" aria-hidden="true"></i></span><span class="stat-copy"><small>BUDGET PRÉVU</small><strong id="dashboard-budget">Chargement…</strong><small class="dashboard-stat-detail" id="dashboard-budget-detail"></small></span><i class="fa-solid fa-arrow-up-right-from-square stat-arrow" aria-hidden="true"></i></button>
@@ -1567,10 +1571,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=252"></script>
-    <script type="module" src="js/app.js?v=252"></script>
+    <script src="js/flight-api-config.js?v=253"></script>
+    <script type="module" src="js/app.js?v=253"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=252"></script>
+    <script src="js/pwa.js?v=253"></script>
 </body>
 </html>

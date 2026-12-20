@@ -8,28 +8,29 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=252';
+} from './currency.js?v=253';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=252';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=252';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=252';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=252';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=252';
-import { dayAlerts } from './alertes.js?v=252';
-import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=252';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=252';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=252';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=252';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=252';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=252';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=252';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=252';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=252';
-import { readProfile, writeProfile } from './profil.js?v=252';
-import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=252';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=252';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=252';
-import './firebase-sync.js?v=252';
+import { askConfirm, showMessage } from './dialogs.js?v=253';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=253';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=253';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=253';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=253';
+import { dayAlerts } from './alertes.js?v=253';
+import { tripReminders } from './rappels.js?v=253';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=253';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=253';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=253';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=253';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=253';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=253';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=253';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=253';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=253';
+import { readProfile, writeProfile } from './profil.js?v=253';
+import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=253';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=253';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=253';
+import './firebase-sync.js?v=253';
 
 /**
  * Cap Commun — client application module.
@@ -1834,8 +1835,33 @@ function getNamedTripDestinations(data) {
         .filter(destination => String(destination?.ville || '').trim());
 }
 
+// « À ne pas oublier » (js/rappels.js) : recalculé à chaque mise à jour de l'accueil, avec les mêmes calculs que les pages.
+function renderDashboardReminders() {
+    const section = document.getElementById('dashboard-reminders');
+    const list = document.getElementById('dashboard-reminders-list');
+    if (!section || !list) return;
+    const day = value => dateToPickerValue(parsePickerDate(value));
+    const now = new Date();
+    const reminders = dashboardSyncState === 'loading' || hasNoTrip() ? [] : tripReminders({
+        today: dateToPickerValue(now),
+        clock: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+        start: day(appData.tripStart),
+        end: day(appData.tripEnd),
+        documents: travelDocumentRows(),
+        bookings: (appData.billets || []).filter(item => getBilletStatus(item) === 'a-reserver').map(item => ({ name: item.nom || 'Réservation', day: day(item.date) })),
+        checklist: getDashboardChecklistProgress(appData),
+        flights: (appData.vols || []).map(item => ({ name: item.num1 ? `Vol ${item.num1}` : `Vol ${[item.depCity || item.dep, item.arrCity || item.arr].filter(Boolean).join(' → ')}`.trim(), day: day(item.date), time: timeToPickerValue(item.depTime) })),
+        unpaid: (appData.budget || []).filter(item => !item.paid && Number(item.amount ?? item.eur) > 0).length
+    }, shortDayLabel);
+    section.hidden = !reminders.length;
+    list.innerHTML = reminders.map(item => `<li><button type="button" class="reminder-row is-${item.level}" ${actionAttrs(item.action, item.args)}>
+        <span class="reminder-icon" aria-hidden="true"><i class="fa-solid ${item.icon}"></i></span><span class="reminder-text">${item.level === 'alert' ? '<span class="visually-hidden">Urgent : </span>' : ''}${esc(item.text)}</span>
+        <i class="fa-solid fa-chevron-right reminder-arrow" aria-hidden="true"></i></button></li>`).join('');
+}
+
 function renderDashboardSummary() {
     renderDashboardTripShell();
+    renderDashboardReminders();
     const destinations = getNamedTripDestinations(appData);
     const programmeEntries = Array.isArray(appData.programme) ? appData.programme : [];
     const destinationCount = destinations.length;
@@ -2766,6 +2792,7 @@ function switchDashboardTab(tabId, itineraryFocus = null) {
         return;
     }
     if (tabId === 'infos' && itineraryFocus === 'documents') switchNotebookTab('infos');
+    if (tabId === 'infos' && itineraryFocus === 'vols') switchNotebookTab('vols');
     const pageNavigationBehavior = window.matchMedia('(max-width: 1079px)').matches ? 'auto' : behavior;
     window.scrollTo({ top: 0, behavior: pageNavigationBehavior });
 }
