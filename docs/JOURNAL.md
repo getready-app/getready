@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (Version 252 en ligne) — « Bilan du budget en PDF » mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Accord** : « Oui, mets en ligne » (20/12). Pull Request n° 50, `main` = `370c964`.
+- **Avant** : base simulée 162 sur 162 dans les deux modes, démo essayée sur l'ordinateur.
+- **En ligne** : fichiers identiques à Git (10 sur 10) ; démo publique contrôlée (15 parcours), dont le bilan PDF préparé dans la page.
+- **Pas vérifié** : un vrai téléphone, une imprimante, Android.
+- **Tests** : `npm test` 883 sur 883. **Versions** : `app.js?v=252`, `app.css?v=252`, service worker `v312`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Proposition : les rappels avant le départ.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Bilan en PDF) — Bilan du budget en PDF : bouton direct, et la rubrique Budget du carnet devient le même bilan
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
