@@ -5,6 +5,25 @@
 
 ---
 
+## 20/12/2026 (Version 212 en ligne) — heure de fin facultative mise en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **En ligne** : Pull Request n° 37 fusionnée après le « Oui, mets en ligne » de Mohamed. `main` = `4317d21`, version `?v=212`, 9 fichiers servis comparés, tous identiques.
+- **Avant la mise en ligne** : base simulée 160 sur 160 dans les deux modes.
+- **Démo publique en ligne** : heure de fin saisie par le formulaire, chevauchement signalé, carnet en PDF et carte (40 sur 40).
+- **Vrai compte** de Mohamed : sans rien modifier, contenu identique (empreinte), champ « Fin » présent.
+- **Pas vérifié** : un vrai téléphone, Android, l'import dans un vrai calendrier.
+- **Tests** : `npm test` 811 sur 811. **Versions** : `app.js?v=212`, `app.css?v=212`, service worker `v272`.
+
+### PROCHAINE ÉTAPE
+
+Choisir la suite avec Mohamed dans `docs/FEUILLE-DE-ROUTE.md`. Utile avant d'aller plus loin : un essai sur son vrai iPhone.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Heure de fin) — heure de fin facultative d'une activité, construite avec des données fictives, à valider par Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

@@ -177,7 +177,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Déplacer une activité d'un jour à l'autre (glisser-déposer, et un bouton pour le clavier) (20/12, en ligne)
 - [x] Temps de trajet estimés entre deux lieux : à pied, calculés sur l'appareil (20/12, en ligne)
 - [x] Alertes du planning : même heure, trajet trop court, journée chargée (20/12, en ligne)
-- [x] Heure de fin facultative d'une activité, pour signaler les vrais chevauchements (20/12, sur la branche, pas en ligne)
+- [x] Heure de fin facultative d'une activité, pour signaler les vrais chevauchements (20/12, en ligne)
 - [ ] Fuseaux horaires visibles
 - [x] Mode « Aujourd'hui » (en ligne le 20/12) : prochain rendez-vous, trajet, billet à présenter, météo, adresse à montrer au taxi, boutons Itinéraire et Appeler, dépense en un geste
 - [ ] Hors ligne complet : IndexedDB (cache local de Firestore et/ou Dexie, choix documenté), file de synchronisation, gestion des conflits, indicateur
