@@ -5,6 +5,45 @@
 
 ---
 
+## 20/12/2026 (Alertes du planning) — alertes du planning construites avec des données fictives, à valider par Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Choisi par Mohamed** (« Alertes du planning »).
+- **Fait** : entre deux activités, « même heure que l'activité précédente » ou « environ 50 min à pied, mais seulement 30 min entre les deux ». Sous le titre du jour, « Journée chargée » à partir de 7 activités ou de 2 h de marche. Un triangle sur la date, lu « horaires à vérifier ».
+- **Choix** : les activités n'ont qu'une heure de début. On ne signale que ce qui est sûr ; les vrais chevauchements demanderaient une heure de fin (ajoutée à la feuille de route). Trop loin à pied : signalé seulement si même à 60 km/h de moyenne c'est trop court.
+- **Code** : `js/alertes.js` (`dayAlerts`), `walkEstimate` dans `js/carte.js`. Rien n'est bloqué ni modifié, rien n'est envoyé, aucun champ nouveau.
+- **Pas pris en compte** : vols, trains et réservations (ils doublent souvent une activité, d'où de fausses alertes).
+- **Contrôlé** : nouveau parcours à 4 tailles (48 sur 48, couleur en mode sombre comprise : les alertes y étaient grises, corrigé) ; autres pages (1 028 sur 1 028) ; base simulée 160 sur 160 dans les deux modes.
+- **Pas en ligne. Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 797 sur 797. **Versions** : `app.js?v=204`, `app.css?v=204`, service worker `v264`.
+
+### PROCHAINE ÉTAPE
+
+Montrer à Mohamed. Avec son « oui » : Pull Request, fusion dans `main`, contrôle de la démo publique et de son séjour. Ensuite : carnet en PDF, ou heure de fin facultative.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Version 202 en ligne) — durée à pied mise en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **En ligne** : Pull Request n° 34 fusionnée après le « Oui, mets en ligne » de Mohamed. `main` = `d069079`, version `?v=202`, 7 fichiers servis comparés, tous identiques.
+- **Démo publique en ligne** : durées affichées entre des activités placées pour l'essai, et carte, téléphone et ordinateur (24 sur 24). Dans la démo, les activités ne sont pas placées : aucune durée ne s'y voit au départ.
+- **Vrai compte** de Mohamed, sans rien modifier : contenu identique (empreinte).
+- **Pas vérifié** : un vrai téléphone, Android, la justesse hors des villes.
+- **Tests** : `npm test` 792 sur 792. **Versions** : `app.js?v=202`, `app.css?v=202`, service worker `v262`.
+
+### PROCHAINE ÉTAPE
+
+La carte du lot 3 est complète. Choisir la suite avec Mohamed dans `docs/FEUILLE-DE-ROUTE.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Durée à pied) — durée à pied entre deux activités, construite avec des données fictives, à valider par Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

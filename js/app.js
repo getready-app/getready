@@ -7,16 +7,17 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=202';
+} from './currency.js?v=204';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=202';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=202';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=202';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=202';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkLabel } from './carte.js?v=202';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=202';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=202';
-import './firebase-sync.js?v=202';
+import { askConfirm, showMessage } from './dialogs.js?v=204';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=204';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=204';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=204';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces } from './carte.js?v=204';
+import { dayAlerts } from './alertes.js?v=204';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=204';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=204';
+import './firebase-sync.js?v=204';
 
 /**
  * Cap Commun — client application module.
@@ -4584,13 +4585,18 @@ function renderDestinationDayBar(progId) {
     const selectedDate = selectedItineraryDayByProgramme[progId] || '';
     const selectedSuffix = selectedDate ? `${progId}_${safeId(selectedDate)}` : '';
     const progMapsUrl = mapsOpenLink(prog.maps);
+    const activitiesOf = date => (prog.activites || []).filter(activity => activity.date === date).sort((a, b) => timeSortKey(a.heure).localeCompare(timeSortKey(b.heure)));
+    const checksOf = activities => dayAlerts(activities.map(activity => ({ clock: timeToPickerValue(activity.heure), position: parsePosition(activity.position || extractLatLng(activity.lien)) })));
+    let dayChecks = checksOf([]);
 
     const daysHtml = jours.length ? jours.map((date, index) => {
         const parsed = resolveTripDate(date);
         const weekday = parsed ? parsed.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '') : 'jour';
         const dayNumber = parsed ? parsed.toLocaleDateString('fr-FR', { day: '2-digit' }) : String(index + 1).padStart(2, '0');
         const month = parsed ? parsed.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '') : date;
-        const activityCount = (prog.activites || []).filter(activity => activity.date === date).length;
+        const dayActivities = activitiesOf(date);
+        const activityCount = dayActivities.length;
+        const needsCheck = checksOf(dayActivities).hasAlert;
         const chosen = date === selectedDate;
         // Journée hors des dates du séjour ou de l'étape (T6) : icône visible ; le texte rejoint le nombre d'activités,
         // déjà lu par les lecteurs d'écran et caché à l'écran sur la page Itinéraire.
@@ -4599,8 +4605,8 @@ function renderDestinationDayBar(progId) {
             <button type="button" id="itinerary-day-${progId}-${safeId(date)}" class="itinerary-date-card${chosen ? ' is-selected' : ''}${outside ? ' is-outside' : ''}" ${actionAttrs('selectItineraryDay', [progId, date])} aria-pressed="${chosen}">
                 <span class="itinerary-date-weekday">${esc(weekday)}</span>
                 <span class="itinerary-date-main"><strong>${esc(dayNumber)}</strong><span>${esc(month)}</span></span>
-                <span class="itinerary-date-activity-count">${activityCount} activité${activityCount === 1 ? '' : 's'}${outside ? `, ${esc(ITINERARY_OUTSIDE_LABELS[outside])}` : ''}</span>
-                ${outside ? '<i class="fa-solid fa-triangle-exclamation itinerary-date-outside-icon" aria-hidden="true"></i>' : ''}
+                <span class="itinerary-date-activity-count">${activityCount} activité${activityCount === 1 ? '' : 's'}${outside ? `, ${esc(ITINERARY_OUTSIDE_LABELS[outside])}` : ''}${needsCheck ? ', horaires à vérifier' : ''}</span>
+                ${outside || needsCheck ? '<i class="fa-solid fa-triangle-exclamation itinerary-date-outside-icon" aria-hidden="true"></i>' : ''}
             </button>
         `;
     }).join('') : '';
@@ -4608,8 +4614,8 @@ function renderDestinationDayBar(progId) {
     let activitiesHtml = '';
     let selectedDayActivities = [];
     if (selectedDate) {
-        selectedDayActivities = (prog.activites || []).filter(activity => activity.date === selectedDate).sort((a, b) => timeSortKey(a.heure).localeCompare(timeSortKey(b.heure)));
-        const positionOf = activity => parsePosition(activity?.position || extractLatLng(activity?.lien));
+        selectedDayActivities = activitiesOf(selectedDate);
+        dayChecks = checksOf(selectedDayActivities);
         selectedDayActivities.forEach((activity, index) => {
             if (editingActivite === activity.id) {
                 activitiesHtml += `
@@ -4627,9 +4633,9 @@ function renderDestinationDayBar(progId) {
                 return;
             }
             const activityMapUrl = mapsOpenLink(activity.lien);
-            const walk = index ? walkLabel(positionOf(selectedDayActivities[index - 1]), positionOf(activity)) : '';
+            const step = dayChecks.between[index]; // <div> et pas <p> : en mode sombre, l'ancien CSS force la couleur des <p>
             // Toucher l'activité la montre sur la carte du séjour ; une seule icône ouvre Google Maps.
-            activitiesHtml += `${walk ? `<p class="itinerary-walk"><i class="fa-solid fa-person-walking" aria-hidden="true"></i>${esc(walk)}</p>` : ''}
+            activitiesHtml += `${step ? `<div class="itinerary-walk${step.isAlert ? ' is-alert' : ''}"><i class="fa-solid ${step.isAlert ? 'fa-triangle-exclamation' : 'fa-person-walking'}" aria-hidden="true"></i>${esc(step.text)}</div>` : ''}
                 <article class="itinerary-activity">
                     <button type="button" class="itinerary-activity-main" ${actionAttrs('showStageOnMap', [progId, activity.id])} data-itinerary-map-activity="${esc(activity.id)}" title="Voir sur la carte">
                         <time class="itinerary-activity-time">${esc(activity.heure || '—')}</time>
@@ -4676,6 +4682,7 @@ function renderDestinationDayBar(progId) {
             ${buildDayDirectionsUrl(selectedDayActivities, prog.ville, selectedRouteMode) ? `<div class="itinerary-route-controls"><label class="itinerary-route-mode-label" for="itinerary-route-mode-${safeId(progId)}"><span>Mode</span><select id="itinerary-route-mode-${safeId(progId)}" class="itinerary-route-mode" ${actionAttrs('changeItineraryRouteMode', [progId], { event: 'change', value: true })}><option value="walking" ${selectedRouteMode === 'walking' ? 'selected' : ''}>À pied</option><option value="driving" ${selectedRouteMode === 'driving' ? 'selected' : ''}>Voiture</option><option value="bicycling" ${selectedRouteMode === 'bicycling' ? 'selected' : ''}>Vélo</option><option value="transit" ${selectedRouteMode === 'transit' ? 'selected' : ''}>Transports</option></select></label><a id="itinerary-day-route-link-${safeId(progId)}" class="itinerary-day-map-link" title="Ouvrir le trajet dans Google Maps" href="${esc(buildDayDirectionsUrl(selectedDayActivities, prog.ville, selectedRouteMode))}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-route" aria-hidden="true"></i><span>Trajet du jour</span></a></div>` : ''}
         </div>
         ${outsideNote}
+        ${dayChecks.busy ? `<div class="itinerary-outside-note"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span class="itinerary-outside-text">${esc(dayChecks.busy)}</span></div>` : ''}
     `) : '';
 
     container.innerHTML = `
