@@ -28,7 +28,7 @@ Architecture cible : `docs/decisions/0001-architecture.md`.
 - **Commandes** : tu les lances toi-même dans ton terminal intégré. N'utilise pas l'utilisation de l'ordinateur pour piloter le Terminal ou VS Code.
 - **Vérifier le site** : navigateur intégré de Codex sur `http://localhost:8000`, ou Playwright (serveur MCP s'il est configuré, puis tests Playwright du dépôt à partir du lot 1a).
 - **Console Firebase** (ouverte dans le navigateur de Mohamed) : voir le garde-fou n° 2.
-- **GitHub** : Mohamed transfère lui-même le travail sur GitHub. Tu n'y touches jamais. Transfert en pause depuis le 06/12/2026 (sa décision).
+- **GitHub** : tu envoies les branches et ouvres les Pull Requests toi-même (décision de Mohamed du 20/12/2026). Fusion dans `main` : seulement après son « oui », à chaque fois.
 - **Mémoire** : elle est dans le dépôt : **`NOTES_PROJET.md` (le résumé, à relire en premier)**, ce fichier, `docs/JOURNAL.md`, `docs/FEUILLE-DE-ROUTE.md`. Ne jamais travailler en même temps avec deux outils sur la même branche.
 
 ## Rituel de session
