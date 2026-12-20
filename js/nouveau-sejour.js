@@ -57,6 +57,9 @@ const TASKS = {
 };
 export const suggestedTasks = (type, group) => [...TASKS.all, ...(TASKS[type] || []), ...(group === 'Famille' ? TASKS.Famille : [])].map(([categorie, texte]) => ({ categorie, texte }));
 
+// Seulement ce qui est propre au type et au groupe (js/idees-preparatifs.js). « Vacances » y est traité au cas par cas.
+export const typeTasks = (type, group) => [...(type === 'Vacances' ? [] : TASKS[type] || []), ...(group === 'Famille' ? TASKS.Famille : [])].map(([categorie, texte]) => ({ categorie, texte }));
+
 // Le contenu du nouveau séjour. newId, storedDate et datesBetween viennent de js/app.js : mêmes formats que partout ailleurs.
 export function buildNewTrip({ title, start, end, stops, type, group, people, tasks }, { newId, storedDate, datesBetween }) {
     const cities = named(stops);
