@@ -5,6 +5,28 @@
 
 ---
 
+## 20/12/2026 (Votes en groupe) — Carnet : votes du groupe (question, 2 à 6 choix, un bulletin par compte, totaux seulement)
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Votes en groupe » (20/12). Pas en ligne.
+- **Où** : nouvel onglet « Votes » du Carnet. « Nouveau vote » : une question, 2 à 6 choix. On touche un choix pour voter, on peut changer d'avis ou retirer son vote. « Terminer le vote » garde le choix en tête ; égalité ou aucun bulletin : refusé, on ne tranche jamais à la place du groupe. Rouvrir, supprimer (avec question).
+- **Accueil** : rappel « 1 vote du groupe attend ta réponse », qui ouvre les votes.
+- **Données** : `votes` et `voteBallots` dans le séjour (2 rubriques de plus, environ 23 sur les 40 permises par les règles, inchangées). Un bulletin par compte et par vote, à part du vote : deux personnes qui votent en même temps sont réunies sans question (ajoutées à la fusion `TRIP_LISTS`). Le votant est une empreinte du compte, jamais son nom ni son adresse ; le site affiche seulement les totaux (honnête : un membre très technique pourrait retrouver qui a voté quoi ; dit dans la page de confidentialité, nouvelle rubrique « Les votes du groupe »). Une copie de séjour ne reprend pas les votes.
+- **Comment** : `js/votes.js` (calculs purs), affichage et actions dans `js/app.js`.
+- **Essais** : 6 tests de calcul (dont la vraie fusion), 1 test sur le vrai code de synchronisation (Léa et Yanis votent au même moment : les deux bulletins arrivent en ligne, sans question), parcours de 100 contrôles à 320, 390, 820 et 1 280 px (créer, voter, changer d'avis, égalité refusée, terminer, rechargement, rouvrir, supprimer, rappel de l'accueil, démo), les 25 autres parcours, base simulée 163 sur 163 dans les deux modes, Safari sur l'iPhone simulé (onglets et fenêtre ; saisie impossible au clavier du simulateur).
+- **Corrigé en cours de route** : état vide sans mise en forme ; ancien message d'erreur resté à la réouverture de la fenêtre ; phrase « Personne ne voit qui a voté quoi » trop forte, remplacée.
+- **Pas vérifié** : un vrai vote à plusieurs comptes en ligne, un vrai téléphone, Android.
+- **Tests** : `npm test` 902 sur 902. **Versions** : `app.js?v=258`, `app.css?v=258`, service worker `v318`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut mettre en ligne les votes en groupe.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 254 en ligne) — « Hors ligne complet » mis en ligne avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
