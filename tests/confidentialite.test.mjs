@@ -49,6 +49,9 @@ test('avant la mise en ligne : ce qui manque est signalé, et bien visible sur l
     assert.deepEqual(informationsManquantes('<b data-a-completer="contact">x</b><i data-a-completer="contact">y</i>'), ['contact']);
     assert.deepEqual(informationsManquantes('<p>complet</p>'), []);
     for (const [, contenu] of page.matchAll(/data-a-completer="[^"]+">([^<]*)</g)) assert.match(contenu, /à compléter/);
+    assert.deepEqual(informationsManquantes(page), [], 'page complète depuis le 20/12/2026');
+    const contacts = [...page.matchAll(/<a href="mailto:([^"]+)">([^<]+)<\/a>/g)];
+    assert.ok(contacts.length === 2 && contacts.every(([, lien, visible]) => lien === visible && lien === contacts[0][1]), 'même adresse aux deux endroits');
     assert.equal((texte.match(/à compléter/g) || []).length, (page.match(/data-a-completer=/g) || []).length, 'rien à compléter sans être signalé');
 });
 
