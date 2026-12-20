@@ -5,6 +5,25 @@
 
 ---
 
+## 20/12/2026 (Version 240 en ligne) — « Pays du voyage » mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Accord** : « Oui, mets en ligne » (20/12), donné deux fois : la première commande avait été arrêtée pendant les tests, rien n'était fusionné ; tout a été refait depuis le début. Pull Request n° 45, `main` = `60a5820`.
+- **Avant** : base simulée 162 sur 162 dans les deux modes, démo essayée sur l'ordinateur.
+- **En ligne** : 10 fichiers identiques à Git ; démo publique contrôlée (10 parcours).
+- **Séjour de Mohamed** : regardé sans rien modifier dans son Chrome. Empreinte identique (`628b372cd5d2`), Japon reconnu tout seul, aucun choix enregistré, aucun numéro à toucher (voyage terminé).
+- **Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 864 sur 864. **Versions** : `app.js?v=240`, `app.css?v=240`, service worker `v300`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Proposition : « Modèles de séjour » (week-end, famille, road trip, pro…), sans compte ni coût. Les rappels demandent une décision (notifications).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Infos pratiques par destination) — fiches de 25 pays, sources officielles recoupées, à valider par Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
