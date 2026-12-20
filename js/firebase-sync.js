@@ -1580,6 +1580,7 @@ async function signOutFromSettings() {
     if (!answer || activeUser !== user) return;
     await authSdk?.signOut(auth);
     if (!answer.checked) return;
+    try { localStorage.removeItem(`getready_profile_${encodeURIComponent(user.uid)}`); } catch { /* stockage refusé : rien n'y était */ }
     // Plus rien ne doit réécrire ces copies. L'état est relu : une modification a pu être faite pendant la question.
     if (activeUser === user) invalidateActiveSyncContext();
     forgetTripsOnDevice(user, tripCopiesOnDevice(user).filter(copy => copy.isSafe).map(copy => copy.suffix));
@@ -2026,7 +2027,7 @@ async function handleUserState(user) {
         else localStorage.removeItem(SIGNED_IN_KEY);
     } catch { /* stockage refusé : pas d'ouverture sans connexion */ }
     renderAccount(user);
-    window.dispatchEvent(new CustomEvent('getready:user', { detail: { displayName: user?.displayName || '' } }));
+    window.dispatchEvent(new CustomEvent('getready:user', { detail: { displayName: user?.displayName || '', uid: user?.uid || '' } }));
     if (userChanged && user) setAuthGate('loading', user);
     if (!user) {
         invalidateActiveSyncContext();

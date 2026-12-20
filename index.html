@@ -34,7 +34,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=242">
+    <link rel="stylesheet" href="css/app.css?v=245">
 </head>
 <body>
 
@@ -592,6 +592,16 @@
                 <aside class="settings-side-column">
                 </aside>
                 <div class="settings-primary-column">
+                    <section class="settings-panel" id="profile-panel" aria-labelledby="profile-title" hidden>
+                        <div class="settings-panel-heading"><span class="settings-panel-icon"><i class="fa-solid fa-id-card" aria-hidden="true"></i></span><div><h2 id="profile-title">Profil</h2><p>Pour remplir d’avance tes nouveaux séjours.</p></div></div>
+                        <div class="profile-fields">
+                            <div class="input-group"><label for="profile-prenom">Prénom</label><input type="text" id="profile-prenom" maxlength="40" autocomplete="given-name" placeholder="Ex. : Léa" data-action="saveProfile" data-action-event="change"></div>
+                            <div class="input-group"><label for="profile-ville">Ville de départ</label><input type="text" id="profile-ville" maxlength="80" autocomplete="off" placeholder="Ex. : Lyon" data-action="saveProfile" data-action-event="change"></div>
+                            <div class="input-group"><label for="profile-devise">Devise</label><select id="profile-devise" data-action="saveProfile" data-action-event="change"></select></div>
+                        </div>
+                        <div class="place-privacy">Gardé sur cet appareil. Le prénom et la devise sont recopiés dans tes nouveaux séjours, la ville dans ton premier trajet. Tes séjours existants ne changent pas.</div>
+                        <div class="place-status" id="profile-status" role="status" aria-live="polite"></div>
+                    </section>
                     <button type="button" class="settings-trips-link" data-action="showTripsPage"><i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i><span><strong>Mes séjours</strong><small>Ouvrir, dupliquer ou archiver un séjour</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
                     <section class="settings-panel" aria-labelledby="settings-theme-title">
                         <div class="settings-panel-heading"><span class="settings-panel-icon"><i class="fa-solid fa-palette" aria-hidden="true"></i></span><div><span class="settings-kicker">APPARENCE</span><h2 id="settings-theme-title">Affichage</h2><p>Clair, sombre ou automatique, et les animations. Sur cet appareil seulement.</p></div></div>
@@ -1556,10 +1566,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=242"></script>
-    <script type="module" src="js/app.js?v=242"></script>
+    <script src="js/flight-api-config.js?v=245"></script>
+    <script type="module" src="js/app.js?v=245"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=242"></script>
+    <script src="js/pwa.js?v=245"></script>
 </body>
 </html>

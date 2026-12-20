@@ -45,7 +45,7 @@ function currencyLabel(code) {
     }
 }
 
-function currencyOptionsHTML() {
+export function currencyOptionsHTML() {
     const codes = Object.keys(rates).filter(code => /^[A-Z]{3}$/.test(code));
     for (const code of FALLBACK_CURRENCIES) {
         if (!codes.includes(code)) codes.push(code);

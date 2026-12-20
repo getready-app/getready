@@ -5,6 +5,28 @@
 
 ---
 
+## 20/12/2026 (Profil) — prénom, devise et ville de départ, construits avec des données fictives, à valider par Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Choisi par Mohamed** (« Oui, commence »).
+- **Fait** : bloc « Profil » dans Réglages, enregistré tout seul. Prénom : salut de l'accueil et premier participant d'un nouveau séjour. Devise : nouveaux séjours, dépenses d'un modèle comprises. Ville : départ du premier vol ou trajet d'un séjour.
+- **Sur l'appareil seulement** : clé `getready_profile_<compte>` (`js/profil.js`), un profil par compte. Pas de nouveau champ en ligne, règles Firebase inchangées. Effacé avec le compte, ou à la déconnexion si la case est cochée. Page de confidentialité complétée.
+- **Limite** : le profil ne suit pas d'un appareil à l'autre. Le mettre en ligne demanderait de changer les règles Firebase.
+- **Langue** : pas faite, le site n'existe qu'en français (lot 6).
+- **Corrigé en regardant les écrans** : champs sans le style du site, et une phrase qui disait « jamais envoyé » alors que le prénom est recopié dans les nouveaux séjours.
+- **Contrôlé** : nouveau parcours à 4 largeurs (100 sur 100 : enregistrement, accueil, nouveau séjour, premier vol, autre compte, déconnexion, démo) ; onze autres parcours du site ; base simulée 162 sur 162 dans les deux modes ; Safari sur l'iPhone simulé (prénom tapé au clavier, enregistré, repris sur l'accueil).
+- **Pas en ligne. Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 872 sur 872. **Versions** : `app.js?v=245`, `app.css?v=245`, service worker `v305`.
+
+### PROCHAINE ÉTAPE
+
+Montrer à Mohamed. Avec son « oui » : mise en ligne habituelle, contrôle avec la démo et les données fictives.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Copies du vrai voyage effacées) — à la demande de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
