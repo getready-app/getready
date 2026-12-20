@@ -121,5 +121,5 @@ test('le mécanisme est branché : actions, fenêtres, mises à jour reçues, ba
     assert.match(appSource, /window\.refreshAllUI = \(\) => \{ keepFocus\(\(\) => \{ refreshAllUI\(\);/);
     assert.match(body('renderDashboardMiniCalendar'), /tabindex="\$\{sameDay\(date, tabStop\) \? 0 : -1\}"/);
     assert.match(htmlSource, /data-action="undoLastDelete" aria-describedby="undo-toast-message"/);
-    assert.match(swSource, /'\.\/js\/focus\.js'/, 'disponible hors connexion');
+    assert.match(swSource, /'\.\/js\/focus\.js\?v=\d+'/, 'disponible hors connexion');
 });

@@ -1,0 +1,92 @@
+# Avant la mise en ligne — la liste, dans l'ordre
+
+> Préparée le 20/12/2026. Le site en ligne est encore celui du 26/11. **C'est Mohamed qui fait chaque étape marquée « Toi ».**
+> Coût : 0 €. Compte environ deux heures, en plusieurs fois si tu veux : entre deux étapes, le site en ligne continue de marcher.
+
+## Pourquoi cet ordre
+
+Les règles n° 1 et le relais marchent avec l'ancien site **et** avec le nouveau : on les met en service d'abord. Les règles n° 2 demandent l'adresse e-mail confirmée, que seul le nouveau site sait envoyer : on les met **après** lui. Dans l'autre sens, plus personne ne pourrait accepter une invitation.
+
+## Étape 1 — Préparer (30 min)
+
+- [ ] **Toi :** copie le dossier `GetReady` sur une clé USB ou un disque externe.
+- [ ] **Toi :** crée une adresse e-mail gratuite réservée à GetReady.
+- [ ] **Toi :** dans la console Firebase, partie Firestore, note le **lieu de la base** (par exemple `eur3` ou `europe-west1`).
+- [ ] **Toi :** sur RapidAPI, note le **quota par mois** de ton offre AeroDataBox.
+- [ ] **L'agent :** avec ces trois informations, compléter `confidentialite.html` et le plafond de `flight-api/wrangler.toml`.
+- [ ] **Toi :** relis la page de confidentialité, publiée à ton nom.
+- [ ] `npm run avant-publication` répond « Page de confidentialité complète. »
+
+## Étape 2 — Publier les règles n° 1 (15 min)
+
+- [ ] **Toi :** suis `docs/PUBLIER-LES-REGLES.md`, sections 1 à 3.
+- [ ] Ton séjour principal s'ouvre toujours sur le site en ligne.
+
+## Étape 3 — Mettre le relais en service (15 min)
+
+- [ ] **Toi :** suis `docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`. Attention : pas de retour à l'ancien relais ensuite.
+- [ ] Une recherche de vol marche sur le site en ligne.
+
+## Étape 4 — Essayer sur un vrai téléphone, avant de publier (20 min)
+
+`npm run telephone` affiche un lien pour ton téléphone, sur ton Wi-Fi, avec des données fictives.
+
+- [ ] Ouvrir un séjour, ajouter une activité, une dépense, un préparatif.
+- [ ] Joindre une photo prise avec l'appareil, puis un PDF ; les rouvrir.
+- [ ] Le clavier ne cache pas le champ ; rien ne défile sur le côté.
+
+## Étape 5 — Mettre le nouveau site en ligne (10 min)
+
+Le dépôt est public : ces travaux, les notes et le journal le deviennent aussi. Contrôle du 20/12 : aucun mot de passe, aucune clé secrète, aucune adresse e-mail nouvelle.
+
+- [ ] **L'agent :** `npm test` et l'émulateur sont verts, `git status` est vide.
+- [ ] **Toi :** envoie la branche.
+
+```bash
+cd ~/Documents/Moi/ProjetBTS/GetReady
+```
+
+```bash
+git push -u origin phase-2-securite
+```
+
+- [ ] **Toi :** sur GitHub, ouvre une *Pull Request* de `phase-2-securite` vers `main`, puis *Merge pull request*.
+- [ ] Attends environ 10 minutes : GitHub garde l'ancienne page pendant ce temps.
+
+## Étape 6 — Vérifier le nouveau site (20 min)
+
+- [ ] Sur un appareil **déjà utilisé** : ton séjour s'ouvre sans te reconnecter, avec le nouvel aspect.
+- [ ] Modifie un préparatif, recharge : la modification est gardée.
+- [ ] Crée un **compte de test** avec une autre adresse à toi : l'e-mail de confirmation arrive (regarde les indésirables), en français, et son lien marche.
+- [ ] Mode avion : l'appli s'ouvre avec ton séjour.
+- [ ] Sur l'iPhone, ajoute le site à l'écran d'accueil et ouvre-le.
+- [ ] Avec le compte de test : crée un séjour, puis supprime-le.
+
+## Étape 7 — Publier les règles n° 2 (15 min)
+
+Seulement quand l'e-mail de confirmation de l'étape 6 a marché.
+
+- [ ] **L'agent :** vérifier avec toi que tes vrais séjours passent les nouveaux contrôles, sans rien modifier.
+- [ ] **Toi :** même méthode qu'à l'étape 2, avec `docs/firebase/regles-publication-2.rules`.
+- [ ] Le compte de test accepte une invitation, quitte le séjour, puis supprime son compte.
+
+## Si quelque chose ne va pas
+
+| Étape | Revenir en arrière |
+|---|---|
+| 2 ou 7 (règles) | remettre les règles d'avant, gardées dans un fichier à l'étape 1 du guide |
+| 3 (relais) | impossible de revenir ; augmenter les plafonds, ou couper avec `MAX_PER_DAY = "0"` |
+| 5 (site) | sur GitHub, bouton *Revert* de la Pull Request, puis attendre 10 minutes. Si les règles n° 2 sont publiées, remettre d'abord les règles n° 1 |
+
+Les séjours en ligne ne sont effacés par aucun de ces retours.
+
+## Ce qui reste incertain
+
+- Le vrai téléphone, le vrai compte et l'e-mail de confirmation n'ont jamais été essayés : c'est le rôle des étapes 4 et 6.
+- La réponse de Google aux liens courts depuis les serveurs de Cloudflare. Si elle échoue, la carte cherche le lieu par son nom.
+- Les textes légaux n'ont pas été relus par un juriste.
+
+## Après, sans urgence
+
+- Restreindre la clé web Firebase au site (`docs/A-ACTIVER-PLUS-TARD.md`, point 4).
+- Décider si ton vrai voyage doit être retiré de l'historique public de GitHub.

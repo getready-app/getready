@@ -86,7 +86,7 @@ Tests à l'émulateur, prérequis : Node ≥ 24.14 ; `npm ci` une fois (installe
 
 Vérifier : parcours réels, 375 / 768 / 1366 px, clair et sombre, les deux démos, aucune erreur console, aucun débordement horizontal de 320 à 1920 px ; axe et Lighthouse mobile quand c'est pertinent.
 Astuce : naviguer avec `document.querySelector('.nav-item[data-tab="budget"]').click()` ; ouvrir une fenêtre via un bouton `data-action="openModal"`.
-Piège : en local, le service worker sert les fichiers JS depuis son cache (`js/firebase-sync.js` est importé sans `?v=`) ; après une modification, tester sur une origine neuve (autre port, ex. 8001) ou désinscrire le service worker et vider les caches, puis vérifier que la page exécute bien le nouveau code. Même raison en ligne : incrémenter `CACHE_VERSION` avant tout transfert.
+Piège : en local, le service worker sert les fichiers depuis son cache ; après une modification, lancer `npm run versions`, ou tester sur une origine neuve (autre port, ex. 8001).
 Le port 8000 est une origine autorisée par le Worker de vols : garde-le.
 
 ## Conventions du code actuel
@@ -94,7 +94,7 @@ Le port 8000 est une origine autorisée par le Worker de vols : garde-le.
 - **Aucun JavaScript dans le HTML.** Boutons : `data-action="nomDeFonction"`, arguments JSON dans `data-action-args`, options `data-action-target`, `data-action-event`… Un écouteur délégué n'appelle que les fonctions de la liste blanche `const ACTIONS = { … }` (fin de `app.js`). **Toute nouvelle action doit y être ajoutée.**
 - Toute donnée affichée en HTML passe par `esc()` ; tout lien par `safeUrl()` (http/https seulement).
 - CSS : le nouveau style va dans `epure.css` (couche `epure`) ; `epure-force.css` seulement pour battre un `!important` ancien.
-- **Avant chaque transfert sur GitHub** : incrémenter `CACHE_VERSION` dans `sw.js`, le `?v=` de `css/app.css` et de `js/app.js` dans `index.html` (et la liste de précache de `sw.js`).
+- **Après chaque changement du site** : `npm run versions`. Un seul numéro `?v=` sur tous les scripts et styles, même ceux appelés entre eux, et un nouveau `CACHE_VERSION`. Sinon, un appareil déjà utilisé mélange ses anciens fichiers et les nouveaux (`tests/versions.test.mjs`).
 - Textes : tutoiement, casse de phrase, langage courant. Couleur réservée aux icônes et à l'accent.
 - Supprimer = bandeau « Supprimé : … · Annuler » 7 s, pas de fenêtre de confirmation.
 - Tests : ils découpent une fonction par son texte. Renommer ou déplacer une fonction peut casser un test sans bug : adapter le test sans le vider de son sens.
@@ -145,7 +145,7 @@ Demande l'accord de Mohamed pour : le plan d'architecture, un changement d'hébe
 - **Organisation en deux phases** (lire `NOTES_PROJET.md`, sections 2 et 3) :
   - **Décidé par Mohamed le 17/12/2026 :** phase 1, en cours = design et fonctionnalités, avec des **données fictives en local à la place de Firebase** ; phase 2, après validation de la phase 1 = sécurité, Firebase et tout ce qui va avec.
   - **Validé par Mohamed le 17/12 :** phase 1 = l'appli existante ; lot 1c en phase 2 ; une seule branche `phase-1-design`. Données fictives : nouvelle façon proposée (faux SDK Firebase, `docs/decisions/0002-donnees-fictives.md`), à valider.
-  - **Piège du cache en local :** `css/app.css` importe les autres CSS sans `?v=` ; après une modification du CSS, vérifier sur http://127.0.0.1:8000 (autre origine, cache vide) ou un autre port.
+  - **Piège du cache en local :** après une modification, `npm run versions` (tous les fichiers portent le même `?v=`).
   - **Pendant la phase 1 :** ne modifie pas ce qui lit ou écrit dans Firebase (dans `js/firebase-sync.js` : connexion, synchronisation, séjours, invitations, membres ; `firestore.rules`, `firebase.json`, `.firebaserc` ; la console), ni `flight-api/`, ni GitHub. Tu peux changer les **textes, le HTML et le style** des écrans écrits dans `js/firebase-sync.js` (panneau Compte, Partager, connexion, fenêtres), sans toucher à leur logique ; vérifie alors avec `npm run test:emulator` et `:eager`. Les parcours réels avec compte doivent marcher comme avant.
 - Lot 0 terminé ; **0001 acceptée le 06/12/2026** (option A ; bascule GitHub Actions à décider par Mohamed à la fin du lot 1a ; Font Awesome gardé ; présence de séjours d'autres personnes dans Firestore inconnue).
 - Lot **0.5 — correctifs urgents** sur `lot-0-5-correctifs`. Étapes 1 et 2 faites (émulateur ; C2, M11, M13 corrigés, puis les constats D1–D3 de la contre-relecture) ; **Travail en cours : phase 1**, sur la branche `phase-1-design` (créée le 17/12 ; `lot-0-5-correctifs` ne reçoit plus de commits). Le lot 0.5 est **en pause** jusqu'à la phase 2 (C1, E6, M12, E2, et E7 pour un séjour partagé ; la partie locale de E7 est en phase 1). **M9 terminé le 17/12** (émulateur 70/70, navigateur, relecture, corrections ; 280 tests). Mode données fictives fait le 17/12 (`npm run fictif`, décision 0002). Tour complet fait le 18/12 : **défauts à corriger, liste à cocher dans `docs/phase-1/tour-complet.md`** (chaque correction avec son test) ; T2 à T33, T40 à T46, T48 à T100, T107 à T114 faits le 19/12, suite : copie automatique avant l'import ; T47 attend une photo choisie par Mohamed ; le reste de la liste est en phase 2.

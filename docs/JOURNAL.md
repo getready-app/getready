@@ -5,6 +5,26 @@
 
 ---
 
+## 20/12/2026 (Bilan) — liste avant la mise en ligne, et passage de l'ancien au nouveau site sans mélange
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Liste** : `docs/AVANT-LA-MISE-EN-LIGNE.md`, sept étapes dans l'ordre (règles n° 1, relais, téléphone, site, vérification, règles n° 2), avec les retours en arrière.
+- **Défaut trouvé** : les scripts et styles appelés entre eux n'avaient pas de `?v=`. Un appareil déjà utilisé, revenu plus de 10 minutes après la mise en ligne, recevait la nouvelle page avec l'ancien `firebase-sync.js` et l'ancien style.
+- **Corrigé** : un seul numéro sur tous les scripts et styles (`npm run versions` les change tous) ; le service worker redemande toujours la page au site.
+- **Vérifié** : passage du vrai site du 26/11 au nouveau, avec le vrai SDK, l'émulateur et la durée de cache de GitHub, juste après et plus tard : séjour affiché sans se reconnecter, puis ouvert sans réseau. Le défaut était reproduit avant la correction. 769 tests, quatre parcours Chrome. Émulateur pas relancé : la synchronisation et les règles n'ont pas changé.
+- **Contrôle du dépôt public** : aucun secret ni adresse d'auteur nouvelle dans les 92 commits à envoyer.
+- **Site en ligne** : identique à `main` (26/11), vérifié le 20/12.
+- **Tests** : `npm test` 769 sur 769. **Versions** : `app.js?v=176`, `app.css?v=176`, service worker `v236`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne :** suivre `docs/AVANT-LA-MISE-EN-LIGNE.md`. Étape 1 à Mohamed : copie du dossier, adresse de contact, lieu de la base, quota AeroDataBox.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (M5) — liens Google Maps courts lus par le relais de GetReady, AllOrigins retiré
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
