@@ -959,6 +959,16 @@ a { color: var(--ep-accent-text); }
     .itinerary-walk::before { left: 66px; }
 }
 
+/* Carnet en PDF : la fenêtre des choix. Le document lui-même est dans css/epure-force.css (impression). */
+.itinerary-calendar-export { flex-wrap: wrap; }
+.book-options { margin: 14px 0 0; padding: 0; border: 0; min-width: 0; }
+.book-options legend { margin: 0 0 4px; padding: 0; color: var(--ep-ink-2); font-size: 13px; font-weight: 600; }
+.book-option { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 0; color: var(--ep-ink); font-size: 16px; cursor: pointer; }
+.book-option input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--ep-accent); }
+.book-option small { display: block; margin-top: 2px; color: var(--ep-ink-2); font-size: 13px; line-height: 1.35; }
+.book-option:has(input:disabled) { opacity: .5; cursor: default; }
+#trip-book { display: none; }
+
 /* Déplacer une activité (js/deplacement.js) : poignée, étiquette qui suit le doigt, fenêtre des journées. */
 .itinerary-activity-move { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; color: var(--ep-ink-2); background: none; font-size: 16px; cursor: grab; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .itinerary-activity-move:hover { color: var(--ep-accent-text); background: var(--ep-accent-soft); }

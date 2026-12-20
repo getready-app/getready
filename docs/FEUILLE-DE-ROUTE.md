@@ -197,7 +197,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Import d'une réservation en collant l'e-mail de confirmation (extraction locale, validation avant enregistrement)
 - [x] Documents hors ligne : photo, image ou PDF joint à une réservation, un vol, un trajet ou une info (demande de Mohamed, 19/12 ; `js/pieces.js`), stocké dans l'appareil ; stockage en ligne et partage : voir `A-ACTIVER-PLUS-TARD.md`
 - [ ] Rappels et notifications avec consentement (enregistrement en ligne, passeport, réservation à faire, dépense à régler)
-- [ ] Carnet de voyage imprimable / PDF
+- [x] Carnet de voyage imprimable / PDF (20/12, sur la branche, pas en ligne)
 - [ ] Abonnement calendrier (flux ICS mis à jour)
 - [ ] Infos pratiques par destination (urgences, prises, monnaie, pourboires, décalage) avec sources datées
 - [ ] Après le voyage : bilan « qui doit quoi », souvenirs par journée, dupliquer un séjour comme modèle

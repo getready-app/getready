@@ -1,5 +1,5 @@
 // Alertes d'une journée du planning. Les activités n'ont qu'une heure de début : on ne signale que ce qui est sûr.
-import { walkEstimate } from './carte.js?v=204';
+import { walkEstimate } from './carte.js?v=209';
 
 const BUSY_ACTIVITIES = 7;
 const BUSY_WALK = 120;     // minutes de marche dans la journée

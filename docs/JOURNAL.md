@@ -5,6 +5,27 @@
 
 ---
 
+## 20/12/2026 (Carnet en PDF) — carnet de voyage en PDF construit avec des données fictives, à valider par Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demandé par Mohamed** (« Oui, construis le carnet en PDF »).
+- **Fait** : bouton « Carnet en PDF » dans Itinéraire et dans Carnet. Couverture, planning jour par jour (activités, vols, trajets, réservations, durées à pied), puis vols et trajets, réservations, infos utiles. Préparatifs et budget en option.
+- **Comment** : le document est construit dans la page (`js/carnet-pdf.js`), puis la fenêtre d'impression de l'appareil l'enregistre en PDF. Aucun outil ajouté, rien d'envoyé, marche hors connexion.
+- **Vie privée** : « Masquer les informations privées » retire références, places, notes, noms des trajets (ils peuvent contenir une référence) et infos utiles. Hébergements, dates, participants et textes des activités restent. Le lien d'un billet n'est jamais écrit. Réservations annulées absentes. Pièces jointes pas reprises.
+- **Trouvé sur l'iPhone simulé et corrigé** : titres seuls en bas de page (Safari), nom du fichier, voile flou sur le titre dans l'appli installée, « quai — ».
+- **Contrôlé** : contenu (8 tests), vrais PDF de Chrome à 4 tailles (72 sur 72, dont 120 activités sur plusieurs pages), démo publique, aperçu d'impression de Safari et de l'appli installée sur l'iPhone simulé, autres pages, base simulée 160 sur 160 dans les deux modes.
+- **Pas en ligne. Pas vérifié** : un vrai téléphone, Android, une vraie imprimante, Firefox.
+- **Tests** : `npm test` 805 sur 805. **Versions** : `app.js?v=209`, `app.css?v=209`, service worker `v269`.
+
+### PROCHAINE ÉTAPE
+
+Montrer le PDF à Mohamed. Avec son « oui » : Pull Request, fusion dans `main`, contrôle de la démo publique et de son séjour. Ensuite : heure de fin facultative d'une activité.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 204 en ligne) — alertes du planning mises en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
