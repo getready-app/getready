@@ -124,10 +124,12 @@ export async function createTripMap(container, { dark = false, still = false, on
 
     let pins = new Map();
     let stopPicking = null;
+    let isPlaced = false; // première fois : directement au bon endroit, sans traverser le monde depuis l'Europe
     const move = positions => {
         if (!positions.length) return;
         const bounds = positions.reduce((box, { lng, lat }) => box.extend([lng, lat]), new maplibre.LngLatBounds());
-        map.fitBounds(bounds, { padding: { top: 56, right: 56, bottom: 48, left: 44 }, maxZoom: 13, animate: !still });
+        map.fitBounds(bounds, { padding: { top: 56, right: 56, bottom: 48, left: 44 }, maxZoom: 13, animate: isPlaced && !still });
+        isPlaced = true;
     };
     return {
         show({ shown, line }, { recenter = true } = {}) {
