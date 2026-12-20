@@ -5,6 +5,26 @@
 
 ---
 
+## 20/12/2026 (Version 200 en ligne) — déplacement des activités mis en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **En ligne** : Pull Request n° 33 fusionnée après le « Oui, mets en ligne » de Mohamed. `main` = `06c8a89`, version `?v=200`, 8 fichiers servis comparés, tous identiques.
+- **Trouvé et corrigé juste avant** : deux personnes qui envoient la même activité vers deux étapes différentes la retrouvaient en double. `mergeTripVersions` (`js/firebase-sync.js`) renvoie maintenant au choix entre deux versions. Huit cas essayés sur le vrai code : aucune activité perdue, aucune en double.
+- **Avant la mise en ligne** : base simulée 160 sur 160 dans les deux modes.
+- **Démo publique en ligne** : déplacer puis annuler, et carte, téléphone et ordinateur (28 sur 28).
+- **Vrai compte** de Mohamed, sans rien modifier : contenu identique (empreinte). Son séjour n'a pas encore d'activité, donc pas de poignée à y voir.
+- **Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 791 sur 791. **Versions** : `app.js?v=200`, `app.css?v=200`, service worker `v260`.
+
+### PROCHAINE ÉTAPE
+
+Avec l'accord de Mohamed : temps de trajet estimés entre deux lieux (budget 0 € : choisir d'abord comment les calculer, sans envoyer de données inutiles).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Déplacer une activité) — déplacer une activité d'un jour à l'autre, construit avec des données fictives, à valider par Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
