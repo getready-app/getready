@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (Suppression du compte voulue par Mohamed) — décision notée, rien de recréé ni d'effacé
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Décision de Mohamed** (20/12) : il ne veut pas garder son vrai voyage. La suppression du compte était voulue.
+- **Conséquence** : plus de « vrai séjour » à contrôler après une mise en ligne. Contrôler la démo publique et les données fictives.
+- **Pas effacé** : la copie encore présente dans Chrome sur son Mac et la copie du 6 décembre hors du dépôt. À effacer seulement s'il le demande.
+- **Toujours à décider par Mohamed** : retirer ou non son vrai voyage de l'historique public de GitHub (ligne déjà dans la feuille de route).
+- **Tests** : `npm test` 868 sur 868. **Versions** : `app.js?v=242`, `app.css?v=242`, service worker `v302`.
+
+### PROCHAINE ÉTAPE
+
+Attendre son choix : effacer les copies restantes, ou continuer avec « Profil ».
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Compte de Mohamed supprimé, séjour en ligne absent) — constat en lecture seule, rien de modifié
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
