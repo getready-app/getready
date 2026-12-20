@@ -959,6 +959,41 @@ a { color: var(--ep-accent-text); }
     .itinerary-walk::before { left: 66px; }
 }
 
+/* Page « Mes séjours » (js/mes-sejours.js). */
+.settings-trips-link { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 12px 18px; border: 0; border-radius: var(--ep-radius); color: var(--ep-ink); background: var(--ep-surface); box-shadow: var(--ep-shadow); font-family: inherit; text-align: left; cursor: pointer; }
+.settings-trips-link > i { flex: none; color: var(--ep-accent-text); }
+.settings-trips-link > span { flex: 1; min-width: 0; }
+.settings-trips-link strong { display: block; font-size: 16px; font-weight: 600; }
+.settings-trips-link small { display: block; margin-top: 2px; color: var(--ep-ink-2); font-size: 13px; }
+.trips-new { min-height: 44px; padding: 0 20px; }
+.trips-status { margin-top: 12px; color: var(--ep-ink-2); font-size: 14px; font-weight: 500; }
+.trips-status:empty { display: none; }
+.trips-group { margin-top: 24px; }
+.trips-group h2 { margin: 0 0 12px; color: var(--ep-ink); font-size: 20px; font-weight: 700; }
+.trips-group > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; cursor: pointer; list-style: none; }
+.trips-group > summary::-webkit-details-marker { display: none; }
+.trips-group > summary h2 { margin: 0; }
+.trips-group > summary > i { color: var(--ep-ink-2); transition: transform .2s ease; }
+.trips-group[open] > summary > i { transform: rotate(180deg); }
+.trips-group[open] > .trip-cards { margin-top: 12px; }
+.trip-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.trip-card { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--ep-radius); background: var(--ep-surface); box-shadow: var(--ep-shadow); }
+.trip-card.is-current { box-shadow: var(--ep-shadow), inset 0 0 0 2px var(--ep-accent); }
+.trip-card-photo { flex: none; height: 92px; margin: 2px 2px 0; border-radius: calc(var(--ep-radius) - 2px) calc(var(--ep-radius) - 2px) 0 0; background-position: center 60%; background-size: cover; }
+.trip-card-body { display: flex; flex: 1; flex-direction: column; gap: 8px; min-width: 0; padding: 14px 16px 16px; }
+.trip-card-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13px; font-weight: 600; }
+.trip-card-when { color: var(--ep-accent-text); }
+.trip-card-tag { padding: 2px 10px; border-radius: 999px; color: var(--ep-accent-ink); background: var(--ep-accent); font-size: 12px; }
+.trip-card-tag.is-shared { color: var(--ep-ink); background: var(--ep-fill); }
+.trip-card h3 { margin: 0; color: var(--ep-ink); font-size: 17px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.trip-card-details { color: var(--ep-ink-2); font-size: 14px; }
+.trip-card-progress { display: flex; justify-content: space-between; gap: 12px; color: var(--ep-ink-2); font-size: 13px; font-weight: 600; }
+.trip-card .trip-card-bar { display: block; margin-top: -2px; }
+.trip-card-next { display: flex; align-items: baseline; gap: 8px; color: var(--ep-ink); font-size: 14px; line-height: 1.35; }
+.trip-card-next > i { flex: none; color: var(--ep-accent-text); font-size: 12px; }
+.trip-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+.trip-card-button { min-height: 44px; padding: 0 16px; }
+
 /* Plafonds du budget (js/plafonds.js) : l'état est toujours écrit, jamais seulement en couleur. */
 .budget-limits { margin-top: 16px; padding: 16px; border-radius: var(--ep-radius); background: var(--ep-surface); box-shadow: var(--ep-shadow); }
 .budget-limits-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
@@ -3267,6 +3302,7 @@ body.reduce-motion * { transition: none; animation: none; }
 .app-topbar-settings { display: none; }
 @media (max-width: 1079px) {
     .nav-bar .nav-item[data-tab="settings"] { display: none; }
+    .nav-bar .nav-item[data-tab="sejours"] { display: none; }
     .app-topbar-edit { display: none; }
     .app-topbar-settings {
         display: inline-grid;
@@ -4850,6 +4886,7 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
     background: color-mix(in srgb, var(--ep-bg) 62%, transparent);
 }
 body[data-page="settings"] #main-content.is-trip-waiting::after { display: none; }
+body[data-page="sejours"] #main-content.is-trip-waiting::after { display: none; }
 #main-content.is-trip-waiting::before {
     content: attr(data-trip-screen);
     position: fixed; z-index: 45; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
@@ -5152,6 +5189,7 @@ body[data-page="settings"] #main-content.is-trip-waiting::after { display: none;
 .quick-add-option:hover small { color: var(--ep-ink); }
 /* Séjour en attente, dans Réglages : le panneau Compte le dit déjà, la pastille cachait « Affichage » (T52). */
 body[data-page="settings"] #main-content.is-trip-waiting::before { display: none; }
+body[data-page="sejours"] #main-content.is-trip-waiting::before { display: none; }
 /* Séjour partagé disparu : sur l'accueil, la carte le dit déjà (T1). */
 body.has-no-trip[data-page="accueil"] #main-content.is-trip-waiting::before,
 body.has-no-trip[data-page="accueil"] #main-content.is-trip-waiting::after { display: none; }

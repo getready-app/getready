@@ -7,20 +7,21 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=218';
+} from './currency.js?v=221';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=218';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=218';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=218';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=218';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=218';
-import { dayAlerts } from './alertes.js?v=218';
-import { tripBookHtml } from './carnet-pdf.js?v=218';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=218';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=218';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=218';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=218';
-import './firebase-sync.js?v=218';
+import { askConfirm, showMessage } from './dialogs.js?v=221';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=221';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=221';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=221';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=221';
+import { dayAlerts } from './alertes.js?v=221';
+import { tripBookHtml } from './carnet-pdf.js?v=221';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=221';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=221';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=221';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=221';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=221';
+import './firebase-sync.js?v=221';
 
 /**
  * Cap Commun — client application module.
@@ -1050,9 +1051,9 @@ const TRAVEL_BACKGROUNDS = {
     journey: { image: 'images/travel/journey.webp', mini: 'images/travel/journey-mini.webp', label: 'ta destination' }
 };
 
-function getAutomaticTravelBackground() {
-    const flights = Array.isArray(appData.vols) ? appData.vols : [];
-    const itineraryDestination = getNamedTripDestinations(appData)[0]?.ville;
+function getAutomaticTravelBackground(data = appData) {
+    const flights = Array.isArray(data.vols) ? data.vols : [];
+    const itineraryDestination = getNamedTripDestinations(data)[0]?.ville;
     const outboundFlight = flights.find(flight => !/retour|return/i.test(String(flight.type || '')) && (flight.arrCity || flight.arr)) || flights.find(flight => flight.arrCity || flight.arr);
     const destination = String(itineraryDestination || outboundFlight?.arrCity || outboundFlight?.arr || '').trim();
     const normalized = stripAccents(destination).toLowerCase();
@@ -2342,7 +2343,7 @@ function renderDashboardTrips({ trips = [], selected = null, complete = true, si
         status.textContent = complete ? 'Aucun séjour' : 'Chargement impossible';
         return;
     }
-    grid.innerHTML = trips.map(trip => {
+    grid.innerHTML = trips.filter(isListedTrip).map(trip => {
         const isSelected = selected && trip.ownerUid === selected.ownerUid && trip.tripId === selected.tripId;
         const args = esc(JSON.stringify([trip.ownerUid, trip.tripId]));
         const formatTripDate = (value, options) => {
@@ -2409,7 +2410,7 @@ function renderDashboardSyncNotice(state, message = '') {
 }
 
 window.addEventListener('getready:trips', event => {
-    keepFocus(() => { renderDashboardTrips(event.detail); renderNoTripState(); });
+    keepFocus(() => { renderDashboardTrips(event.detail); renderNoTripState(); renderTripsPage(); });
     if (event.detail?.loading) renderDashboardSyncNotice('loading');
     if (event.detail?.signedOut) renderDashboardSyncNotice('');
 });
@@ -2437,6 +2438,145 @@ function openDashboardTrip(ownerUid, tripId) {
     else regionHeading()?.focus({ preventScroll: true });
 }
 
+// --- PAGE « MES SÉJOURS » (js/mes-sejours.js) ---
+// Résumé d'un séjour, demandé par js/firebase-sync.js en lisant la liste : rien de plus n'est téléchargé.
+function summarizeTrip(data) {
+    try {
+        const progress = getDashboardChecklistProgress(data);
+        const chosen = data.preferences?.background;
+        return { done: progress.completed, total: progress.total, next: nextThing(data), background: TRAVEL_BACKGROUNDS[chosen] ? chosen : getAutomaticTravelBackground(data).key };
+    } catch { return null; } // séjour abîmé : il reste dans la liste, sans résumé
+}
+if (typeof window !== 'undefined') window.summarizeTrip = summarizeTrip;
+
+const isOpenTrip = trip => {
+    const { selected } = dashboardTripsSnapshot;
+    return Boolean(selected && trip.ownerUid === selected.ownerUid && (trip.tripId || 'legacy') === (selected.tripId || 'legacy'));
+};
+const isTripReady = () => !document.getElementById('main-content')?.classList.contains('is-trip-waiting');
+// Le séjour ouvert se range sans disparaître des autres écrans : il faut pouvoir continuer à le voir.
+const isListedTrip = trip => !trip.isArchived || isOpenTrip(trip);
+
+function tripsForPage() {
+    return dashboardTripsSnapshot.trips.map(trip => (isOpenTrip(trip) && isTripReady()
+        ? { ...trip, title: appData.tripTitle || trip.title, tripStart: appData.tripStart || '', tripEnd: appData.tripEnd || '', summary: summarizeTrip(appData) }
+        : trip));
+}
+
+function tripCardHtml({ trip, when, group }) {
+    const args = [trip.ownerUid, trip.tripId || 'legacy'];
+    const isOpen = isOpenTrip(trip);
+    const day = (value, options) => new Date(`${String(value).slice(0, 10)}T00:00:00`).toLocaleDateString('fr-FR', options);
+    const dates = when === 'Dates à définir' ? '' : tripRangeLabel(day(trip.tripStart, { day: 'numeric', month: 'short' }), day(trip.tripEnd, { day: 'numeric', month: 'short', year: 'numeric' }), trip.tripStart === trip.tripEnd);
+    const { done = 0, total = 0, next = '', background } = trip.summary || {};
+    const percent = total ? Math.round(done / total * 100) : 0;
+    const name = trip.title || 'Mon séjour';
+    const button = (action, label) => `<button type="button" class="ep-btn-tonal trip-card-button" ${actionAttrs(action, args)} aria-label="${esc(`${label} « ${name} »`)}">${esc(label)}</button>`;
+    return `
+        <li class="trip-card${isOpen ? ' is-current' : ''}">
+            <div class="trip-card-photo" style="background-image:url(${(TRAVEL_BACKGROUNDS[background] || TRAVEL_BACKGROUNDS.journey).mini})" aria-hidden="true"></div>
+            <div class="trip-card-body">
+                <div class="trip-card-tags"><span class="trip-card-when">${esc(when)}</span>${isOpen ? '<span class="trip-card-tag">Ouvert</span>' : ''}${trip.isOwner === false ? '<span class="trip-card-tag is-shared">Partagé avec toi</span>' : ''}</div>
+                <h3>${esc(name)}</h3>
+                ${dates || trip.destination ? `<div class="trip-card-details">${esc([dates, trip.destination].filter(Boolean).join(' · '))}</div>` : ''}
+                ${total ? `<div class="trip-card-progress"><span>Préparatifs</span><span>${done} sur ${total}</span></div><span class="ep-progress trip-card-bar" role="progressbar" aria-label="${esc(`Préparatifs de « ${name} »`)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><span style="width:${percent}%"></span></span>` : ''}
+                ${next && group !== 'past' ? `<div class="trip-card-next"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i><span>${esc(next)}</span></div>` : ''}
+                <div class="trip-card-actions">${button('openTripFromPage', isOpen ? 'Voir' : 'Ouvrir')}${DEMO_PREVIEW ? '' : `${button('openCopyTrip', 'Dupliquer')}${button('toggleTripArchive', trip.isArchived ? 'Ressortir' : 'Archiver')}`}</div>
+            </div>
+        </li>`;
+}
+
+function renderTripsPage() {
+    const list = document.getElementById('trips-groups');
+    if (!list) return;
+    const { trips, complete, signedOut, loading } = dashboardTripsSnapshot;
+    const note = document.getElementById('trips-note');
+    if (!trips.length) {
+        list.innerHTML = '';
+        note.textContent = loading ? 'Chargement de tes séjours…' : signedOut ? 'Connecte-toi pour retrouver tes séjours.' : complete ? 'Aucun séjour pour le moment.' : 'Impossible de lire la liste. Vérifie ta connexion, puis rouvre cette page.';
+        return;
+    }
+    note.textContent = complete ? '' : 'Liste partielle : certains séjours n’ont pas pu être lus. Vérifie ta connexion.';
+    const wasOpen = document.getElementById('trips-archived')?.open;
+    list.innerHTML = groupTrips(tripsForPage(), dateToPickerValue(new Date())).map(({ key, title, items }) => {
+        const cards = `<ul class="trip-cards">${items.map(item => tripCardHtml({ ...item, group: key === 'archived' ? 'past' : key })).join('')}</ul>`;
+        return key === 'archived'
+            ? `<details class="trips-group" id="trips-archived"${wasOpen ? ' open' : ''}><summary><h2>${title} (${items.length})</h2><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>${cards}</details>`
+            : `<section class="trips-group" aria-label="${title}"><h2>${title}</h2>${cards}</section>`;
+    }).join('');
+}
+
+function showTripsPage() {
+    if (document.querySelector('.modal.active')) replaceModal('modal-trip-switcher', () => switchDashboardTab('sejours'));
+    else switchDashboardTab('sejours');
+}
+
+function openTripFromPage(ownerUid, tripId) {
+    if (!isOpenTrip({ ownerUid, tripId })) openDashboardTrip(ownerUid, tripId);
+    switchDashboardTab('accueil');
+}
+
+const setTripsStatus = text => { document.getElementById('trips-status').textContent = text; };
+let isTripActionBusy = false;
+
+// Archiver : une marque personnelle dans le séjour. Rien n'est supprimé, et les autres membres le gardent dans leur liste.
+async function toggleTripArchive(ownerUid, tripId) {
+    const trip = dashboardTripsSnapshot.trips.find(item => item.ownerUid === ownerUid && (item.tripId || 'legacy') === tripId);
+    const cloud = window.getReadyTrips;
+    if (!trip || !cloud || isTripActionBusy) return;
+    const isArchived = !trip.isArchived;
+    if (isOpenTrip(trip)) {
+        if (!isTripReady()) { setTripsStatus('Le séjour se charge encore. Réessaie dans un instant.'); return; }
+        const marks = { ...appData.archivedBy, [cloud.archiveKey()]: true };
+        if (!isArchived) delete marks[cloud.archiveKey()];
+        if (Object.keys(marks).length) appData.archivedBy = marks;
+        else delete appData.archivedBy;
+        cloud.noteChange();
+        saveToLocalStorage();
+    } else {
+        isTripActionBusy = true;
+        setTripsStatus(isArchived ? 'Archivage…' : 'Un instant…');
+        let problem = 'Impossible pour le moment. Rien n’a changé.';
+        try { problem = await cloud.setArchived(ownerUid, tripId, isArchived); }
+        finally { isTripActionBusy = false; setTripsStatus(problem); }
+        if (problem) return;
+    }
+    trip.isArchived = isArchived;
+    keepFocus(() => { renderDashboardTrips(dashboardTripsSnapshot); renderTripsPage(); });
+    setTripsStatus(isArchived ? `« ${trip.title} » est archivé. Tu le retrouves tout en bas.` : `« ${trip.title} » est de retour dans ta liste.`);
+}
+
+let copySource = null; // { ownerUid, tripId }
+function openCopyTrip(ownerUid, tripId) {
+    const trip = tripsForPage().find(item => item.ownerUid === ownerUid && (item.tripId || 'legacy') === tripId);
+    if (!trip) return;
+    copySource = { ownerUid, tripId };
+    document.getElementById('copy-title').value = copyTitle(trip.title);
+    for (const [name, checked] of [['tasks', true], ['stages', true], ['people', false], ['limits', false]]) document.getElementById(`copy-${name}`).checked = checked;
+    document.getElementById('copy-status').textContent = '';
+    openModal('modal-copy-trip');
+}
+
+async function createTripCopy() {
+    const titleInput = document.getElementById('copy-title');
+    if (isTripActionBusy || !copySource || reportFieldErrors([[titleInput, titleInput.value.trim() ? '' : 'Indique le nom du nouveau séjour.']])) return;
+    const isChecked = name => document.getElementById(`copy-${name}`).checked;
+    const choices = { title: titleInput.value, withTasks: isChecked('tasks'), withStages: isChecked('stages'), withPeople: isChecked('people'), withLimits: isChecked('limits') };
+    const build = data => copyTrip(data, choices, newItemId);
+    // Le séjour ouvert : tel qu'il est à l'écran, même si un changement vient d'être fait.
+    const opened = isOpenTrip(copySource) && isTripReady() ? JSON.parse(JSON.stringify(appData)) : null;
+    const status = document.getElementById('copy-status');
+    const button = document.getElementById('copy-create');
+    isTripActionBusy = button.disabled = true;
+    status.textContent = 'Création de la copie…';
+    let problem = 'Impossible de créer la copie. L’ancien séjour n’a pas changé.';
+    try { problem = await window.getReadyTrips.duplicate(copySource.ownerUid, copySource.tripId, build, opened); }
+    finally { isTripActionBusy = button.disabled = false; status.textContent = problem; }
+    if (problem) return;
+    closeModal('modal-copy-trip');
+    switchDashboardTab('accueil');
+}
+
 function renderTripSwitcher() {
     const list = document.getElementById('trip-switcher-list');
     const status = document.getElementById('trip-switcher-status');
@@ -2447,7 +2587,7 @@ function renderTripSwitcher() {
         const date = new Date(`${String(value).slice(0, 10)}T00:00:00`);
         return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('fr-FR', options);
     };
-    list.innerHTML = trips.map(trip => {
+    list.innerHTML = trips.filter(isListedTrip).map(trip => {
         const selectedTripId = selected?.tripId || 'legacy';
         const tripId = trip.tripId || 'legacy';
         const isCurrent = Boolean(selected && trip.ownerUid === selected.ownerUid && tripId === selectedTripId);
@@ -2609,6 +2749,11 @@ function switchTab(tabId, el) {
         updateBudgetUI();
     }
     if (tabId === 'infos') refreshMapEmbed();
+    if (tabId === 'sejours') {
+        setTripsStatus('');
+        renderTripsPage();
+        if (!wasActive) void window.getReadyTrips?.refresh(); // les autres séjours ont pu changer ailleurs
+    }
 }
 
 function getDashboardGreeting(now = new Date(), name = '') {
@@ -7372,6 +7517,11 @@ const ACTIONS = {
     selectItineraryDay,
     showStageOnMap,
     openTripBook,
+    showTripsPage,
+    openTripFromPage,
+    toggleTripArchive,
+    openCopyTrip,
+    createTripCopy,
     openBudgetLimits,
     updateBudgetLimitsNote,
     saveBudgetLimits,

@@ -5,6 +5,27 @@
 
 ---
 
+## 20/12/2026 (Mes séjours) — page « Mes séjours », archiver et dupliquer, construits avec des données fictives, à valider par Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Choisi par Mohamed** (« Mes séjours »).
+- **Fait** : une page avec les séjours en cours, à venir, passés et archivés. Une carte par séjour : photo, dates, avancement, prochaine chose à faire. Accès : menu sur ordinateur, « Changer » puis « Voir tous mes séjours », et Réglages.
+- **Archiver** : une marque personnelle dans le séjour (`archivedBy`, une empreinte du compte, pas son identifiant). Rien n'est supprimé. Dans un séjour partagé, il n'est rangé que pour soi. Séjour fermé : relu puis réécrit en une seule opération (`setArchived`, `js/firebase-sync.js`). Séjour ouvert : enregistrement normal.
+- **Dupliquer** : toujours un nouveau séjour. Préparatifs (décochés) et villes, en option prénoms et plafonds. Jamais de dates, activités, vols, réservations, dépenses, infos utiles ni pièces jointes. L'original n'est jamais écrit.
+- **Défaut trouvé et corrigé** : une relecture de la liste finie juste après un archivage remettait l'ancienne liste à l'écran.
+- **Contrôlé** : nouveau parcours à 4 tailles (88 sur 88) avec contenu des séjours comparé avant et après ; archiver dans Safari sur l'iPhone simulé ; vraies règles de sécurité n° 1 et n° 2 avec le vrai outil Firebase (personne invitée, deux personnes en même temps, inconnue refusée, séjour supprimé) : base simulée 162 sur 162 dans les deux modes.
+- **Pas en ligne. Pas vérifié** : un vrai téléphone, Android, dupliquer dans Safari.
+- **Tests** : `npm test` 832 sur 832. **Versions** : `app.js?v=221`, `app.css?v=221`, service worker `v281`.
+
+### PROCHAINE ÉTAPE
+
+Montrer à Mohamed. Avec son « oui » : base simulée une dernière fois, Pull Request, fusion dans `main`, contrôle de la démo publique et de son séjour. Ne rien archiver ni dupliquer dans son vrai compte sans son accord.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 218 en ligne) — plafonds du budget mis en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

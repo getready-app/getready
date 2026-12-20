@@ -34,7 +34,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=218">
+    <link rel="stylesheet" href="css/app.css?v=221">
 </head>
 <body>
 
@@ -114,6 +114,10 @@
         <button type="button" class="nav-item" data-tab="infos" aria-label="Carnet" data-action="switchTab" data-action-args='["infos"]' data-action-target>
             <i class="fa-solid fa-book-open" aria-hidden="true"></i>
             <span class="nav-label-wide">Carnet</span><span class="nav-label-compact" aria-hidden="true">Carnet</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="sejours" aria-label="Mes séjours" data-action="switchTab" data-action-args='["sejours"]' data-action-target>
+            <i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i>
+            <span class="nav-label-wide">Mes séjours</span><span class="nav-label-compact" aria-hidden="true">Séjours</span>
         </button>
         <button type="button" class="nav-item" data-tab="settings" aria-label="Réglages" data-action="switchTab" data-action-args='["settings"]' data-action-target>
             <i class="fa-solid fa-sliders" aria-hidden="true"></i>
@@ -435,6 +439,20 @@
         <button type="button" class="btn-add-float" data-action="openAddBudgetModal" aria-label="Ajouter une dépense" title="Ajouter une dépense"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
     </div>
 
+    <!-- ================= MES SÉJOURS ================= -->
+    <div id="page-sejours" class="page">
+        <div class="page-header">
+            <h1>Mes séjours</h1>
+            <p>Tous tes voyages, les tiens et ceux partagés avec toi.</p>
+        </div>
+        <div class="content-container">
+            <button type="button" class="ep-btn-primary trips-new" data-action="startNewTrip"><i class="fa-solid fa-plus" aria-hidden="true"></i> Nouveau séjour</button>
+            <div class="trips-status" id="trips-status" role="status" aria-live="polite"></div>
+            <div class="trips-status" id="trips-note"></div>
+            <div id="trips-groups"></div>
+        </div>
+    </div>
+
     <!-- ================= INFOS ================= -->
     <div id="page-infos" class="page" data-notebook-tab="reservations">
         <div class="page-header">
@@ -538,6 +556,7 @@
                 <aside class="settings-side-column">
                 </aside>
                 <div class="settings-primary-column">
+                    <button type="button" class="settings-trips-link" data-action="showTripsPage"><i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i><span><strong>Mes séjours</strong><small>Ouvrir, dupliquer ou archiver un séjour</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
                     <section class="settings-panel" aria-labelledby="settings-theme-title">
                         <div class="settings-panel-heading"><span class="settings-panel-icon"><i class="fa-solid fa-palette" aria-hidden="true"></i></span><div><span class="settings-kicker">APPARENCE</span><h2 id="settings-theme-title">Affichage</h2><p>Clair, sombre ou automatique, et les animations. Sur cet appareil seulement.</p></div></div>
                         <div class="settings-rows">
@@ -605,6 +624,7 @@
             <p class="trip-switcher-copy" id="trip-switcher-copy">Choisis le voyage que tu veux ouvrir.</p>
             <div class="trip-switcher-list" id="trip-switcher-list"></div>
             <p class="trip-switcher-status" id="trip-switcher-status" role="status" aria-live="polite"></p>
+            <button type="button" class="trip-switcher-edit" data-action="showTripsPage"><i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i> Voir tous mes séjours</button>
             <button type="button" class="trip-switcher-edit" data-action="editTripFromSwitcher"><i class="fa-solid fa-pen" aria-hidden="true"></i> Modifier le séjour ouvert</button>
             <div class="modal-buttons">
                 <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-trip-switcher"]'>Fermer</button>
@@ -1329,6 +1349,28 @@
             </div>
         </div>
     </div>
+    <div class="modal" id="modal-copy-trip" role="dialog" aria-modal="true" aria-labelledby="copy-heading">
+        <div class="modal-content">
+            <h3 id="copy-heading">Dupliquer le séjour</h3>
+            <div class="input-group">
+                <label for="copy-title">Nom du nouveau séjour <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <input type="text" id="copy-title" aria-required="true" maxlength="80" autocomplete="off">
+            </div>
+            <fieldset class="book-options">
+                <legend>À reprendre</legend>
+                <label class="book-option"><input type="checkbox" id="copy-tasks"><span>Les préparatifs<small>Tous à refaire, plus aucun n’est coché.</small></span></label>
+                <label class="book-option"><input type="checkbox" id="copy-stages"><span>Les villes<small>Sans dates ni hébergement.</small></span></label>
+                <label class="book-option"><input type="checkbox" id="copy-people"><span>Les prénoms des participants</span></label>
+                <label class="book-option"><input type="checkbox" id="copy-limits"><span>Les plafonds du budget</span></label>
+            </fieldset>
+            <p class="place-privacy">Jamais repris : dates, activités, vols, réservations, dépenses, infos utiles et pièces jointes. L’ancien séjour ne change pas.</p>
+            <p class="place-status" id="copy-status" role="status" aria-live="polite"></p>
+            <div class="modal-buttons">
+                <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-copy-trip"]'>Annuler</button>
+                <button type="button" class="btn-modal save" id="copy-create" data-action="createTripCopy">Dupliquer</button>
+            </div>
+        </div>
+    </div>
     <div class="modal" id="modal-move" role="dialog" aria-modal="true" aria-labelledby="move-activity-title">
         <div class="modal-content">
             <h3 id="move-activity-title">Déplacer l’activité</h3>
@@ -1381,10 +1423,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=218"></script>
-    <script type="module" src="js/app.js?v=218"></script>
+    <script src="js/flight-api-config.js?v=221"></script>
+    <script type="module" src="js/app.js?v=221"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=218"></script>
+    <script src="js/pwa.js?v=221"></script>
 </body>
 </html>
