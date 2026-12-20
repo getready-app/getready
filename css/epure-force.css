@@ -497,7 +497,8 @@ select {
     #trip-book .book-walk, #trip-book .book-empty { color: #5F5D6B !important; font-size: 13px !important; }
     #trip-book .book-day .book-walk { padding-left: 60px !important; }
     #trip-book .book-card { margin-bottom: 8px !important; padding: 8px 12px !important; border: 1px solid #DDDBE6 !important; border-radius: 8px !important; break-inside: avoid; }
-    #trip-book .book-card p { white-space: pre-line; }
+    #trip-book .book-card p, #trip-book .book-memory { white-space: pre-line; }
+    #trip-book .book-memory { margin-top: 6px !important; padding: 6px 10px !important; border-radius: 8px !important; background: #F4F2FE !important; font-style: italic; }
     #trip-book .book-budget { width: 100% !important; border-collapse: collapse !important; }
     #trip-book .book-budget td { padding: 5px 8px 5px 0 !important; border-bottom: 1px solid #DDDBE6 !important; vertical-align: top; }
     #trip-book .book-budget td:last-child { padding-right: 0 !important; text-align: right !important; white-space: nowrap; }
