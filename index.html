@@ -34,7 +34,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=240">
+    <link rel="stylesheet" href="css/app.css?v=242">
 </head>
 <body>
 
@@ -676,6 +676,11 @@
             <div data-new-trip-step="1">
                 <h4 tabindex="-1">Où et quand ?</h4>
                 <div class="input-group">
+                    <label for="new-trip-model">Partir d’un modèle <span class="new-trip-optional">(facultatif)</span></label>
+                    <select id="new-trip-model" data-action="chooseTripModel" data-action-event="change" aria-describedby="new-trip-model-hint"></select>
+                    <div class="place-privacy" id="new-trip-model-hint"></div>
+                </div>
+                <div class="input-group">
                     <label for="new-trip-title">Nom du séjour <span class="new-trip-optional">(facultatif si tu indiques une ville)</span></label>
                     <input type="text" id="new-trip-title" maxlength="80" placeholder="Ex. : Printemps au Japon" autocomplete="off">
                 </div>
@@ -706,6 +711,14 @@
                     <legend>Préparatifs proposés</legend>
                     <button type="button" class="new-trip-tasks-all" id="new-trip-tasks-all" data-action="toggleAllTripWizardTasks"></button>
                     <div id="new-trip-tasks"></div>
+                </fieldset>
+                <fieldset class="book-options" id="new-trip-expenses-group" hidden>
+                    <legend>Dépenses à prévoir</legend>
+                    <div id="new-trip-expenses"></div>
+                </fieldset>
+                <fieldset class="book-options" id="new-trip-notes-group" hidden>
+                    <legend>Fiches à remplir dans le Carnet</legend>
+                    <div id="new-trip-notes"></div>
                 </fieldset>
             </div>
             <p class="place-status" id="new-trip-status" role="status" aria-live="polite"></p>
@@ -1543,10 +1556,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=240"></script>
-    <script type="module" src="js/app.js?v=240"></script>
+    <script src="js/flight-api-config.js?v=242"></script>
+    <script type="module" src="js/app.js?v=242"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=240"></script>
+    <script src="js/pwa.js?v=242"></script>
 </body>
 </html>
