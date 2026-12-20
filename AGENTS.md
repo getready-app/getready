@@ -57,6 +57,7 @@ Site statique, HTML + CSS + JavaScript natif en modules ES, **sans build ni dép
 | `css/epure.css` | Design system actuel (jetons `--ep-*`) |
 | `css/epure-force.css` | Uniquement des `!important` pour battre l'ancien CSS |
 | `css/base.css` | Socle : ce qui reste utile de l'ancien CSS (couche `legacy`) ; ne rien y ajouter |
+| `docs/firebase/regles-publication-2.rules` | Règles de la 2e publication (adresse confirmée, M2) : à publier seulement après la mise en ligne du nouveau site. Reste identique à `firestore.rules` à part M2 (`tests/email-confirme.test.mjs`) |
 | `firestore.rules`, `firebase.json`, `.firebaserc` | Règles Firestore (projet `getready-77e40`) |
 | `package.json` | Outils de **test** seulement (depuis le lot 0.5) : `firebase`, `@firebase/rules-unit-testing`. Le site n'en charge rien |
 | `tests/*.test.mjs` | 23 fichiers `node:test` (simulations sans réseau, découpent `app.js` par son texte) : 272 tests, aucun « échec attendu » |

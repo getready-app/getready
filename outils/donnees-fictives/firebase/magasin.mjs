@@ -333,9 +333,12 @@ export class Magasin {
             this.stockageSession.setItem(CLE_SESSION, JSON.stringify({ uid: uid || null }));
         }
 
+        // ?fictif-confirmer=nora : comme si Nora touchait le lien de l'e-mail de confirmation.
+        if (parametres.has('fictif-confirmer')) this.confirmerEmail(parametres.get('fictif-confirmer'));
+
         // Les paramètres fictif-* sont retirés de l'adresse : un lien d'invitation copié ne doit pas les contenir.
         let adresseModifiee = false;
-        for (const nom of ['fictif-compte', 'fictif-latence', 'fictif-reset']) {
+        for (const nom of ['fictif-compte', 'fictif-confirmer', 'fictif-latence', 'fictif-reset']) {
             if (parametres.has(nom)) { parametres.delete(nom); adresseModifiee = true; }
         }
         if (adresseModifiee) this.fenetre?.history?.replaceState?.(this.fenetre.history.state ?? null, '', url.toString());
@@ -401,6 +404,13 @@ export class Magasin {
         const simple = sansAccents(valeur).toLowerCase();
         if (comptes[`fictif-${simple}`]) return `fictif-${simple}`;
         return Object.keys(comptes).find(uid => comptes[uid].email.split('@')[0] === simple || comptes[uid].email === simple) || null;
+    }
+
+    confirmerEmail(texte, confirmee = true) {
+        const uid = this.trouverCompte(texte);
+        if (!uid) return `Compte « ${texte} » introuvable.`;
+        this.modifierBase(base => { base.comptes[uid].emailVerifie = confirmee; });
+        return `Adresse de ${this.lireBase().comptes[uid].email} ${confirmee ? 'confirmée' : 'pas confirmée'}.`;
     }
 
     // --- Session ---
@@ -535,6 +545,7 @@ export class Magasin {
             latence(millisecondes) { return magasin.latence(millisecondes); },
             refuser(regle) { return magasin.refuser(regle); },
             toutAccepter() { magasin.toutAccepter(); return 'Plus aucun refus forcé.'; },
+            confirmerEmail(compte, confirmee = true) { return magasin.confirmerEmail(compte, confirmee); },
             compteActif() {
                 const uid = magasin.lireSession();
                 return uid ? { uid, email: magasin.lireBase().comptes[uid].email } : null;

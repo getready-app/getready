@@ -33,8 +33,10 @@ setLogLevel(process.env.FIRESTORE_DEBUG ? 'debug' : 'error');
 // accepte n'importe quel identifiant.
 // Un identifiant par fichier : l'émulateur charge les règles par projet, et l'autre fichier de tests
 // tourne en même temps avec ses propres règles.
-const PROJECT_ID = 'demo-getready-rules';
-const rules = await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8');
+// firestore-rules-2.test.mjs relance ces mêmes tests avec les règles de la 2e publication (M2).
+const RULES_FILE = globalThis.getreadyRulesFile ?? 'firestore.rules';
+const PROJECT_ID = RULES_FILE === 'firestore.rules' ? 'demo-getready-rules' : 'demo-getready-rules-2';
+const rules = await readFile(new URL(`../../${RULES_FILE}`, import.meta.url), 'utf8');
 
 const OWNER = { uid: 'owner-a', email: 'a@example.test' };
 const INVITEE = { uid: 'invitee-b', email: 'b@example.test' };
@@ -45,7 +47,7 @@ const YESTERDAY = () => Timestamp.fromDate(new Date(Date.now() - 24 * 60 * 60 * 
 let testEnv;
 
 function dbFor(user) {
-    return testEnv.authenticatedContext(user.uid, { email: user.email }).firestore();
+    return testEnv.authenticatedContext(user.uid, { email: user.email, email_verified: user.verified ?? true }).firestore();
 }
 
 // Même contenu que l'invitation écrite par createInvite() dans js/firebase-sync.js :

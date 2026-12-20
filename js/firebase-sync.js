@@ -97,7 +97,7 @@ function createAccountPanel() {
     panel.innerHTML = `
         <div class="settings-panel-heading">
             <span class="settings-panel-icon"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
-            <div><h2 id="firebase-account-title">Compte</h2><p>Ton compte et tes séjours.</p></div>
+            <div><h2 id="firebase-account-title" tabindex="-1">Compte</h2><p>Ton compte et tes séjours.</p></div>
         </div>
         <p class="cloud-sync-status" id="cloud-sync-status" role="status" aria-live="polite">Connexion au service…</p>
         <form id="cloud-auth-form" class="cloud-auth-form">
@@ -115,6 +115,12 @@ function createAccountPanel() {
         </form>
         <div id="cloud-account-connected" hidden>
             <p class="cloud-account-email" id="cloud-account-email"></p>
+            <div class="cloud-sync-choice cloud-email-check" id="cloud-email-check" hidden>
+                <p id="cloud-email-check-copy" tabindex="-1"></p>
+                <button class="cloud-action-button is-primary" id="cloud-email-check-done" type="button" hidden>J’ai touché le lien</button>
+                <button class="cloud-action-button" id="cloud-email-check-send" type="button">Recevoir l’e-mail</button>
+                <p class="cloud-share-status" id="cloud-email-check-status" role="status"></p>
+            </div>
             <label class="cloud-trip-label" for="cloud-trip-select">Séjour ouvert</label>
             <select class="cloud-trip-select" id="cloud-trip-select"></select>
             <button class="cloud-text-button" id="cloud-create-trip" type="button">Créer un autre séjour</button>
@@ -126,7 +132,7 @@ function createAccountPanel() {
             <div class="cloud-share-tools" id="cloud-share-tools" hidden>
                 <label for="cloud-invite-email">Inviter une personne par e-mail</label>
                 <input id="cloud-invite-email" type="email" autocomplete="off" placeholder="ami@exemple.fr">
-                <p class="cloud-share-note">Elle devra créer ou utiliser son compte avec cette adresse. Le lien est valable 7 jours.</p>
+                <p class="cloud-share-note">Elle devra créer ou utiliser son compte avec cette adresse, et la confirmer. Le lien est valable 7 jours.</p>
                 <button class="cloud-action-button is-primary" id="cloud-create-invite" type="button">Créer un lien d’invitation</button>
                 <div class="cloud-invite-result" id="cloud-invite-result" hidden>
                     <input id="cloud-invite-link" type="url" readonly aria-label="Lien d’invitation">
@@ -177,6 +183,8 @@ function createAccountPanel() {
     document.getElementById('cloud-auth-password-toggle').addEventListener('click', togglePasswordVisibility);
     document.getElementById('auth-gate-signout')?.addEventListener('click', () => authSdk?.signOut(auth));
     panel.querySelector('#cloud-sign-out').addEventListener('click', () => { void signOutFromSettings(); });
+    panel.querySelector('#cloud-email-check-done').addEventListener('click', () => { void recheckEmail(true); });
+    panel.querySelector('#cloud-email-check-send').addEventListener('click', () => { void askForVerificationEmail(); });
     panel.querySelector('#cloud-upload-local').addEventListener('click', uploadLocalData);
     panel.querySelector('#cloud-load-remote').addEventListener('click', loadRemoteData);
     panel.querySelector('#cloud-trip-select').addEventListener('change', changeActiveTrip);
@@ -370,10 +378,108 @@ function renderAccount(user = activeUser) {
     connected.hidden = !user;
     const email = document.getElementById('cloud-account-email');
     if (email) email.textContent = user ? `Connecté·e avec ${user.email || 'ton compte GetReady'}` : '';
+    setEmailCheckStatus('');
+    renderEmailCheck(user);
     const tripSelect = document.getElementById('cloud-trip-select');
     if (tripSelect) tripSelect.disabled = !user;
     const shareTools = document.getElementById('cloud-share-tools');
     if (shareTools && !user) shareTools.hidden = true;
+}
+
+// ---------- Adresse e-mail confirmée (M2) ----------
+// Un compte peut être créé avec l'adresse de quelqu'un d'autre : accepter une invitation demande donc une adresse confirmée
+// par un lien reçu par e-mail. Les règles d'accès le vérifient aussi (docs/firebase/regles-publication-2.rules).
+const EMAIL_RECHECK_MS = 5000;
+let verificationSentTo = null; // compte à qui cette page a envoyé l'e-mail
+let signupEmailSending = null; // envoi en cours juste après une création de compte
+let lastEmailCheckAt = 0;
+
+function setEmailCheckStatus(message, state = '') {
+    const status = document.getElementById('cloud-email-check-status');
+    if (!status) return;
+    status.textContent = message;
+    status.dataset.state = state;
+}
+
+function renderEmailCheck(user = activeUser) {
+    const box = document.getElementById('cloud-email-check');
+    if (!box) return;
+    const isUnconfirmed = Boolean(user) && user.emailVerified === false;
+    const wasSent = verificationSentTo === user?.uid;
+    box.hidden = !isUnconfirmed;
+    if (!isUnconfirmed) return;
+    document.getElementById('cloud-email-check-copy').textContent = wasSent
+        ? `E-mail envoyé à ${user.email}. Touche le lien qu’il contient, puis reviens ici. Pense à regarder dans les indésirables.`
+        : 'Ton adresse e-mail n’est pas encore confirmée. Il faut la confirmer pour rejoindre le séjour de quelqu’un d’autre.';
+    document.getElementById('cloud-email-check-done').hidden = !wasSent;
+    document.getElementById('cloud-email-check-send').textContent = wasSent ? 'Renvoyer l’e-mail' : 'Recevoir l’e-mail';
+}
+
+// Rend l'erreur, ou null si l'e-mail est parti.
+async function sendVerificationEmail(user) {
+    try {
+        await authSdk.sendEmailVerification(user);
+        verificationSentTo = user.uid;
+        return null;
+    } catch (error) {
+        console.warn('Envoi de l’e-mail de confirmation impossible :', error?.code || error);
+        return error;
+    } finally {
+        if (activeUser?.uid === user.uid) renderEmailCheck(activeUser);
+    }
+}
+
+async function askForVerificationEmail() {
+    const user = activeUser;
+    if (!user) return;
+    if (!authSdk) return setEmailCheckStatus('Il faut une connexion pour recevoir l’e-mail.', 'error');
+    const button = document.getElementById('cloud-email-check-send');
+    if (button) button.disabled = true;
+    setEmailCheckStatus('Envoi…');
+    const error = await sendVerificationEmail(user);
+    if (button) button.disabled = false;
+    if (activeUser !== user) return;
+    setEmailCheckStatus(error ? friendlyAuthError(error) : 'E-mail envoyé.', error ? 'error' : 'success');
+}
+
+// Vrai si l'adresse est confirmée. Les règles lisent le jeton de connexion, gardé jusqu'à une heure : il est renouvelé
+// s'il date d'avant la confirmation, sinon l'invitation serait encore refusée.
+async function isEmailConfirmed(user) {
+    if (user.emailVerified === false) await user.reload();
+    if (user.emailVerified === false) return false;
+    if (user.emailVerified && user.getIdTokenResult) {
+        const { claims } = await user.getIdTokenResult();
+        if (!claims?.email_verified) await user.getIdToken(true);
+    }
+    return true;
+}
+
+// Au retour dans l'appli, ou avec le bouton (asked) : l'adresse vient peut-être d'être confirmée dans la boîte mail.
+async function recheckEmail(asked = false) {
+    const user = activeUser;
+    if (!authSdk || !user || user.emailVerified !== false) return;
+    if (!asked && Date.now() - lastEmailCheckAt < EMAIL_RECHECK_MS) return;
+    lastEmailCheckAt = Date.now();
+    if (asked) setEmailCheckStatus('Vérification…');
+    let isConfirmed = false;
+    try {
+        isConfirmed = await isEmailConfirmed(user);
+    } catch (error) {
+        logSyncProblem('Vérification de l’adresse impossible :', error);
+        if (asked && activeUser === user) setEmailCheckStatus('Vérification impossible. Réessaie quand le réseau est revenu.', 'error');
+        return;
+    }
+    if (activeUser !== user) return;
+    if (!isConfirmed) {
+        if (asked) setEmailCheckStatus('Pas encore confirmée. Touche le lien reçu par e-mail, puis réessaie.', 'error');
+        return;
+    }
+    const hadFocus = document.getElementById('cloud-email-check')?.contains?.(document.activeElement);
+    renderEmailCheck(user);
+    if (hadFocus) document.getElementById('firebase-account-title')?.focus?.();
+    // Le lien d'invitation attendait dans l'adresse de la page : on reprend là où la personne s'était arrêtée.
+    if (isInviteLink()) await handleUserState(user);
+    else await showMessageDialog({ title: 'Adresse confirmée', message: 'C’est bon : tu peux rejoindre les séjours auxquels on t’invite.' });
 }
 
 function tripSelectionValue(trip) {
@@ -647,9 +753,18 @@ async function handleAuthSubmit(event) {
     focusAppAfterLogin = true;
     try {
         if (mode === 'signup') {
-            await authSdk.createUserWithEmailAndPassword(auth, email, password);
-            setAuthMode('signin');
-            setStatus('Compte créé. Tu es connecté·e à GetReady.', 'success');
+            // L'invitation attend cet envoi pour dire si l'e-mail est parti (redeemPendingInvite).
+            let finishSending;
+            signupEmailSending = new Promise(resolve => { finishSending = resolve; });
+            try {
+                const { user } = await authSdk.createUserWithEmailAndPassword(auth, email, password);
+                setAuthMode('signin');
+                setStatus('Compte créé. Tu es connecté·e à GetReady.', 'success');
+                await sendVerificationEmail(user);
+            } finally {
+                signupEmailSending = null;
+                finishSending();
+            }
         } else {
             await authSdk.signInWithEmailAndPassword(auth, email, password);
             setStatus('Compte connecté. Préparation du séjour…', 'success');
@@ -1299,7 +1414,30 @@ function forgetInviteLink() {
     window.history.replaceState({}, '', url);
 }
 
+// Invitation reçue, mais adresse pas encore confirmée (M2).
+async function showConfirmEmailNotice() {
+    const user = activeUser;
+    const title = 'Confirme ton adresse e-mail';
+    if (verificationSentTo !== user.uid) {
+        const wantsEmail = await askConfirmDialog({
+            title,
+            message: `Pour rejoindre ce séjour, il faut montrer que ${user.email} est bien ton adresse. On t’envoie un e-mail avec un lien à toucher.`,
+            confirmLabel: 'Recevoir l’e-mail',
+            cancelLabel: 'Plus tard'
+        });
+        if (!wantsEmail || activeUser !== user) return;
+        const error = await sendVerificationEmail(user);
+        if (activeUser !== user) return;
+        if (error) {
+            await showMessageDialog({ title: 'E-mail pas envoyé', message: `${friendlyAuthError(error)} Tu peux aussi le demander dans Réglages, « Compte ».` });
+            return;
+        }
+    }
+    await showMessageDialog({ title, message: `Un e-mail est parti à ${user.email}. Touche le lien qu’il contient, puis reviens ici : l’invitation s’ouvrira. Pense à regarder dans les indésirables.` });
+}
+
 async function showInviteNotice(notice, hasTrips) {
+    if (notice.needsEmail) return showConfirmEmailNotice();
     const message = `${notice.message}${hasTrips && notice.canSwitchAccount ? ' Si tu as déjà rejoint ce séjour, il est dans ta liste de séjours.' : ''}`;
     if (!notice.canSwitchAccount) {
         await showMessageDialog({ title: notice.title, message });
@@ -1402,6 +1540,12 @@ async function redeemPendingInvite(user) {
         return null;
     }
     try {
+        await signupEmailSending;
+        if (!(await isEmailConfirmed(user))) {
+            // Le lien d'invitation reste dans l'adresse : recheckEmail le reprend dès que l'adresse est confirmée.
+            inviteNotice = { needsEmail: true };
+            return null;
+        }
         const inviteRef = firestoreSdk.doc(db, 'tripInvites', token);
         const inviteSnap = await firestoreSdk.getDoc(inviteRef);
         const invite = inviteSnap.exists() ? inviteSnap.data() : null;
@@ -2454,6 +2598,7 @@ async function initializeFirebase() {
         firestoreSdk = loadedFirestoreSdk;
         const app = appSdk.initializeApp(firebaseConfig);
         auth = authSdk.getAuth(app);
+        auth.languageCode = 'fr'; // e-mails de confirmation et de mot de passe en français
         db = firestoreSdk.getFirestore(app);
         const loading = document.getElementById('auth-gate-loading');
         if (loading) loading.hidden = true;
@@ -2474,6 +2619,9 @@ async function initializeFirebase() {
 }
 
 window.addEventListener('online', retryPendingSaveOnReconnect);
+// Retour de la boîte mail : « focus » sur ordinateur, « visibilitychange » sur téléphone.
+window.addEventListener('focus', () => { void recheckEmail(); });
+document.addEventListener?.('visibilitychange', () => { if (document.visibilityState === 'visible') void recheckEmail(); });
 // Coupure pendant qu'une modification attend : on le dit tout de suite, au lieu d'un « Enregistrement… » sans fin (T36).
 window.addEventListener('offline', () => {
     if (activeSyncContext && syncReady && pendingCloudSaves.has(activeSyncContext.key)) setSyncStatus(OFFLINE_SAVE_MESSAGE, 'offline');
