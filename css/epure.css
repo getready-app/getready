@@ -4199,7 +4199,7 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 #page-accueil .dashboard-stat .stat-copy > small:first-child { color: var(--ep-ink-2); font-size: 13px; font-weight: 500; }
 
 /* Prochaine journée : titre à gauche, météo en pastille à droite */
-#page-accueil .today-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+#page-accueil .today-card-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
 #page-accueil .today-card-weather {
     display: inline-flex;
     flex: none;
@@ -4212,6 +4212,8 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
     font-size: 14px;
     font-weight: 600;
 }
+/* « Météo indisponible à… » est long : il passe dessous au lieu de sortir de la carte. */
+#page-accueil .today-card-weather { max-width: 100%; white-space: normal; }
 #page-accueil .today-card-weather-temp { font-variant-numeric: tabular-nums; }
 
 /* ==========================================================================
@@ -5381,6 +5383,7 @@ body.has-no-trip[data-page="accueil"] #main-content.is-trip-waiting::after { dis
     }
     .app-topbar-context { display: none; }
     .app-topbar-actions { gap: 0; }
+    .app-topbar-add span { display: none; } /* rond : seulement le « + », le nom reste lu (aria-label) */
     /* 36 px à l'œil, 44 px au doigt : le bord transparent compte dans la zone à toucher. */
     .app-topbar :is(.app-topbar-add, .app-topbar-settings) {
         display: inline-grid;
@@ -5587,6 +5590,7 @@ input::-webkit-date-and-time-value { margin: 0; text-align: left; }
    ========================================================================== */
 .trip-review-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 0 0 18px; padding: 18px; border-radius: var(--ep-radius); color: var(--ep-ink-2); background: var(--ep-surface); box-shadow: var(--ep-shadow); font-size: 15px; line-height: 1.4; }
 .trip-review-card[hidden], #review-split[hidden], .book-option[hidden] { display: none; }
+@media (min-width: 1080px) { .trip-review-card { margin-top: 18px; } }
 .trip-review-card > div { flex: 1 1 220px; min-width: 0; }
 .trip-review-card h2 { margin: 0 0 2px; color: var(--ep-ink); font-size: 17px; font-weight: 700; }
 .trip-review-card button { min-height: 44px; padding: 0 20px; }

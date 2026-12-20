@@ -5,6 +5,27 @@
 
 ---
 
+## 20/12/2026 (Séjour de Mohamed regardé, quatre défauts corrigés) — contrôle de la version 235 dans le vrai compte, corrections sur la branche
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Chrome relié de nouveau** par Mohamed. **Séjour de Mohamed** : regardé sans rien modifier, version 235. Empreinte identique (`628b372cd5d2`), carte « Ton voyage est terminé » et bilan affichés, 15 journées, même total que Budget, ouvrir le bilan n'enregistre rien.
+- **Corrigé 1, ancien défaut** : de 601 à 1079 px de large (tablette, fenêtre moyenne), le texte du bouton « Ajouter » débordait du rond, sur toutes les pages. Les parcours mesuraient la page, pas le bouton : contrôle et test ajoutés.
+- **Corrigé 2** : sur grand écran, la carte du bilan touchait le bloc du dessus.
+- **Corrigé 3** : souvenir enregistré puis page changée aussitôt, le bilan rouvert glissait tout seul jusqu'à la journée. Le retour différé est annulé quand la page ou la fenêtre est rouverte.
+- **Corrigé 4, ancien défaut** : météo injoignable, « Météo indisponible à… » sortait de la carte du jour sur grand écran.
+- **Contrôlé** : parcours du bilan à 6 largeurs (258 sur 258), largeur, accueil, aujourd'hui, pièces jointes et « Mes séjours » ; sur la version juste avant la correction 4 ou 3 : iPhone, appli et visite guidée.
+- **Sur la branche, pas en ligne. Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 857 sur 857. **Versions** : `app.js?v=238`, `app.css?v=238`, service worker `v298`.
+
+### PROCHAINE ÉTAPE
+
+Avec le « oui » de Mohamed, mettre ces corrections en ligne. Puis « Infos pratiques par destination ».
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 235 en ligne) — « Après le voyage » mis en ligne avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
