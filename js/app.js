@@ -7,13 +7,14 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=184';
+} from './currency.js?v=187';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=184';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=184';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=184';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=184';
-import './firebase-sync.js?v=184';
+import { askConfirm, showMessage } from './dialogs.js?v=187';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=187';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=187';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=187';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=187';
+import './firebase-sync.js?v=187';
 
 /**
  * Cap Commun — client application module.
@@ -331,16 +332,16 @@ function collectScheduleItems() {
     const items = [];
     (appData.vols || []).forEach(v => {
         const d = resolveTripDate(v.date);
-        if (d) items.push({ date: d, time: v.depTime || '', sortKey: timeSortKey(v.depTime), icon: 'fa-plane', label: `${v.depCity || ''} → ${v.arrCity || ''}`, sub: `Vol ${v.num1 || ''}` });
+        if (d) items.push({ date: d, time: v.depTime || '', sortKey: timeSortKey(v.depTime), icon: 'fa-plane', label: `${v.depCity || ''} → ${v.arrCity || ''}`, sub: `Vol ${v.num1 || ''}`, id: v.id, piece: 'vols', place: v.depAirportName || v.depCity || '', reference: v.pnr || '', ticketLink: v.ticketLink || '' });
     });
     (appData.transports || []).forEach(t => {
         const d = resolveTripDate(t.date);
-        if (d) items.push({ date: d, time: t.depTime || '', sortKey: timeSortKey(t.depTime), icon: 'fa-train', label: `${t.depStation || ''} → ${t.arrStation || ''}`, sub: t.train || t.type || '' });
+        if (d) items.push({ date: d, time: t.depTime || '', sortKey: timeSortKey(t.depTime), icon: 'fa-train', label: `${t.depStation || ''} → ${t.arrStation || ''}`, sub: t.train || t.type || '', id: t.id, piece: 'transports', place: t.depStation || '' });
     });
     (appData.programme || []).forEach(prog => {
         (prog.activites || []).forEach(act => {
             const d = resolveTripDate(act.date);
-            if (d) items.push({ date: d, time: act.heure || '', sortKey: timeSortKey(act.heure), icon: 'fa-location-dot', label: act.texte || '', sub: prog.ville || '', type: 'activity', programmeId: prog.id, activityDate: act.date });
+            if (d) items.push({ date: d, time: act.heure || '', sortKey: timeSortKey(act.heure), icon: 'fa-location-dot', label: act.texte || '', sub: prog.ville || '', type: 'activity', programmeId: prog.id, activityDate: act.date, id: act.id, mapsLink: act.lien || '' });
         });
     });
     (appData.billets || []).forEach(billet => {
@@ -355,7 +356,8 @@ function collectScheduleItems() {
             sortKey: timeSortKey(billet.heure),
             icon: 'fa-ticket',
             label: billet.nom || 'Réservation',
-            sub: details.length ? `Billet · ${details.join(' · ')}` : 'Billet réservé'
+            sub: details.length ? `Billet · ${details.join(' · ')}` : 'Billet réservé',
+            id: billet.id, piece: 'billets', place: billet.lieu || '', reference: billet.reference || '', ticketLink: billet.lien || '', notes: billet.notes || ''
         });
     });
     return items;
@@ -382,13 +384,15 @@ function renderTodayCard() {
     const container = document.getElementById('today-card-container');
     if (!container) return;
     const items = collectScheduleItems();
+    const now = new Date();
+    // Pendant le séjour, la journée est en haut de l'accueil : cette carte montre alors la suivante.
+    const todayMode = renderTodayMode(items, now);
     if (items.length === 0) { container.innerHTML = ''; return; }
 
-    const now = new Date();
     const todayItems = items.filter(i => isSameDay(i.date, now)).sort((a, b) => a.sortKey.localeCompare(b.sortKey));
 
     let title, subtitle, showItems, displayedDate;
-    if (todayItems.length > 0) {
+    if (todayItems.length > 0 && !todayMode) {
         title = "Aujourd'hui";
         displayedDate = now;
         subtitle = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -429,13 +433,67 @@ function renderTodayCard() {
                     <div class="today-card-title">${esc(title)}</div>
                     <div class="today-card-subtitle">${esc(subtitle)}</div>
                 </div>
-                <div class="today-card-weather" id="today-card-weather" style="display:none;"></div>
+                ${todayMode ? '' : '<div class="today-card-weather" id="today-card-weather" style="display:none;"></div>'}
             </div>
             ${itemsHtml}
         </div>
     `;
 
-    fetchAndShowWeather();
+    if (!todayMode) fetchAndShowWeather();
+}
+
+// Mode « Aujourd'hui » (js/aujourdhui.js). Rend vrai s'il est affiché. Chaque minute, seul « Dans 45 min » change : le
+// reste n'est redessiné que s'il est différent, pour ne pas fermer un détail ouvert ni perdre le focus.
+let todayModeHtml = '';
+
+function renderTodayMode(items, now) {
+    const section = document.getElementById('today-mode');
+    const trip = section && appData.tripStart && tripDay(resolveTripDate(appData.tripStart), resolveTripDate(appData.tripEnd || appData.tripStart), now);
+    if (!trip) {
+        if (section) { section.hidden = true; section.innerHTML = todayModeHtml = ''; }
+        return false;
+    }
+    const plan = dayPlan(items.filter(item => isSameDay(item.date, now)).map(item => ({ ...item, clock: timeToPickerValue(item.time) })), now);
+    if (plan.next) {
+        const { mapsLink, place, notes } = plan.next;
+        const target = extractLatLng(mapsLink) || placeInMapsLink(mapsLink) || place;
+        plan.next.directions = target ? directionsUrl(target) : /^https?:/i.test(mapsLink || '') ? mapsLink : '';
+        plan.next.phone = findPhone(notes);
+    }
+    const stage = getCurrentDestination();
+    const stay = stage?.hotel ? { id: stage.id, name: stage.hotel, city: stage.ville || '', isLastDay: trip.day === trip.total } : null;
+    const html = todayHtml({ plan, now, trip, stay }, { esc, safeUrl, actionAttrs, piecesHtml });
+    section.hidden = false;
+    if (html !== todayModeHtml) {
+        section.innerHTML = todayModeHtml = html;
+        fetchAndShowWeather();
+    }
+    const when = section.querySelector('[data-today-when]');
+    const text = plan.next ? whenText(plan.next.clock, now) : '';
+    if (when && when.textContent !== text) when.textContent = text;
+    return true;
+}
+
+// L'heure avance pendant que l'accueil est ouvert, ou pendant que le téléphone est dans la poche.
+let todayShown = new Date().toDateString();
+
+function refreshTodayMode() {
+    if (document.hidden || document.body.dataset.page !== 'accueil') return;
+    const today = new Date().toDateString();
+    if (today === todayShown) return void renderTodayMode(collectScheduleItems(), new Date());
+    todayShown = today;
+    updateCountdown();
+    renderTodayCard();
+    renderDashboardSummary();
+}
+
+// L'adresse en très grand, à montrer à un taxi.
+function showStayAddress(progId) {
+    const stage = (appData.programme || []).find(item => String(item.id) === String(progId));
+    if (!stage) return;
+    document.getElementById('address-view-name').textContent = stage.hotel || '';
+    document.getElementById('address-view-city').textContent = stage.ville || '';
+    openModal('modal-address');
 }
 
 // --- MÉTÉO DU JOUR (sans clé API — Open-Meteo) ---
@@ -794,6 +852,9 @@ function pieceItemId(category) {
 }
 
 void restoreLoginPhoto();
+
+setInterval(refreshTodayMode, 60000);
+document.addEventListener('visibilitychange', refreshTodayMode);
 
 configurePieces({
     getScope: pieceScope,
@@ -2147,8 +2208,9 @@ function renderDashboardUpcomingActivities() {
         }
         return true;
     });
+    const isTodayShown = document.getElementById('today-mode')?.hidden === false;
     const visible = upcomingActivities
-        .filter(item => dateToPickerValue(item.date) !== todayCardDate)
+        .filter(item => dateToPickerValue(item.date) !== todayCardDate && !(isTodayShown && isSameDay(item.date, now)))
         .slice(0, 3);
     if (!visible.length) {
         if (upcomingActivities.length && todayCardDate) {
@@ -6687,6 +6749,7 @@ function editTripFromSwitcher() {
 // All UI actions are routed through one delegated listener. No HTML expression
 // is evaluated; each action is looked up in this explicit allowlist.
 const ACTIONS = {
+    showStayAddress,
     updateCurrencyConverter,
     swapCurrencies,
     setBudgetBaseCurrency,
