@@ -184,7 +184,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Budget : plafonds et alertes, pour le séjour et par catégorie (20/12, en ligne)
 - [ ] Budget avancé : taux datés avec source, remboursements minimisés, bilan CSV/PDF
 - [x] Documents de voyage avec dates d'expiration (20/12, en ligne)
-- [x] Préparatifs intelligents (destination, saison, durée, type, météo estimée) (20/12, sur la branche, pas en ligne)
+- [x] Préparatifs intelligents (destination, saison, durée, type, météo estimée) (20/12, en ligne)
 - [x] Remplacer le proxy tiers `allorigins` par une route du Worker (M5) et limiter le débit (M4) : en service le 20/12, avec l'accord de Mohamed
 
 ## Lot 4 — Groupe · à faire
@@ -203,7 +203,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Abonnement calendrier (flux ICS mis à jour)
 - [ ] Infos pratiques par destination (urgences, prises, monnaie, pourboires, décalage) avec sources datées
 - [x] Dupliquer un séjour comme modèle (20/12, en ligne)
-- [ ] Après le voyage : bilan « qui doit quoi », souvenirs par journée
+- [x] Après le voyage : bilan « qui doit quoi », souvenirs par journée (20/12, sur la branche, pas en ligne)
 
 ## Lot 6 — Lancement · à faire
 

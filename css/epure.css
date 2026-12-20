@@ -5324,7 +5324,7 @@ body.has-no-trip[data-page="accueil"] #main-content.is-trip-waiting::after { dis
     :root[data-keyboard] .modal-content { max-height: calc(100dvh - var(--ep-view-top, 0px) - var(--ep-keyboard, 0px) - 8px); }
 }
 /* Notes : deux à trois lignes visibles, texte décollé du bord (la règle des champs d'une ligne gagnait). */
-:is(#vol-paste-text, #billet-notes, #transport-notes, #info-desc) { min-height: 88px !important; padding: 10px 12px !important; line-height: 1.45; }
+:is(#vol-paste-text, #billet-notes, #transport-notes, #info-desc, #memory-text) { min-height: 88px !important; padding: 10px 12px !important; line-height: 1.45; }
 /* Safari agrandit toute la page quand on touche un champ de moins de 16 px. */
 @media (max-width: 1079px), (pointer: coarse) { #page-programme .itinerary-route-mode { font-size: 16px; } }
 
@@ -5581,3 +5581,43 @@ input::-webkit-date-and-time-value { margin: 0; text-align: left; }
 .ideas-choice { position: relative; }
 #ideas-all[hidden] { display: none; }
 #ideas-add:disabled { opacity: .5; cursor: default; }
+
+/* ==========================================================================
+   Bilan du voyage et souvenirs (js/bilan.js)
+   ========================================================================== */
+.trip-review-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 0 0 18px; padding: 18px; border-radius: var(--ep-radius); color: var(--ep-ink-2); background: var(--ep-surface); box-shadow: var(--ep-shadow); font-size: 15px; line-height: 1.4; }
+.trip-review-card[hidden], #review-split[hidden], .book-option[hidden] { display: none; }
+.trip-review-card > div { flex: 1 1 220px; min-width: 0; }
+.trip-review-card h2 { margin: 0 0 2px; color: var(--ep-ink); font-size: 17px; font-weight: 700; }
+.trip-review-card button { min-height: 44px; padding: 0 20px; }
+.review-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 14px; padding: 14px 0; border-radius: var(--ep-radius); background: var(--ep-surface); box-shadow: var(--ep-shadow); list-style: none; text-align: center; }
+.review-facts li { display: flex; flex-direction: column; min-width: 0; }
+.review-facts li + li { border-left: 1px solid var(--ep-line); }
+.review-facts strong { color: var(--ep-ink); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.review-facts span { color: var(--ep-ink-2); font-size: 13px; }
+.review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+.review-panel { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; padding: 18px; border-radius: var(--ep-radius); background: var(--ep-surface); box-shadow: var(--ep-shadow); }
+.review-panel h2, .review-memories h2 { margin: 0; color: var(--ep-ink); font-size: 20px; font-weight: 700; }
+.review-panel > button, .review-book { min-height: 44px; padding: 0 18px; }
+.review-panel > button { margin-top: auto; }
+.review-total { color: var(--ep-ink); font-size: 30px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.review-note { color: var(--ep-ink-2); font-size: 14px; line-height: 1.45; }
+.review-note.is-warning { color: var(--ep-warning-ink); }
+:is(.review-categories, .review-debts) { width: 100%; margin: 0; padding: 0; list-style: none; }
+:is(.review-categories, .review-debts) li { display: flex; align-items: center; gap: 10px; padding: 8px 0; color: var(--ep-ink); font-size: 15px; }
+:is(.review-categories, .review-debts) li + li { border-top: 1px solid var(--ep-line); }
+:is(.review-categories, .review-debts) li > span:not(.budget-breakdown-dot) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+:is(.review-categories, .review-debts) strong { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+.review-memories { margin-top: 24px; scroll-margin-top: 84px; }
+.review-days { display: grid; gap: 12px; margin: 12px 0 18px; padding: 0; list-style: none; }
+.review-day { min-width: 0; scroll-margin: 84px 0 110px; padding: 16px 18px; border-radius: var(--ep-radius); background: var(--ep-surface); box-shadow: var(--ep-shadow); }
+.review-day h3 { margin: 0; color: var(--ep-ink); font-size: 16px; font-weight: 700; line-height: 1.35; }
+.review-day h3 span { color: var(--ep-ink-2); font-weight: 500; }
+.review-day h3 span::before { content: "· "; }
+.review-activities { margin-top: 4px; color: var(--ep-ink-2); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.review-memory { position: relative; margin-top: 10px; padding: 12px 52px 12px 14px; border-radius: 14px; background: var(--ep-accent-soft); }
+.review-memory-text { color: var(--ep-ink); font-size: 15px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.review-memory-edit { position: absolute; top: 2px; right: 2px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 999px; color: var(--ep-accent-text); background: none; cursor: pointer; }
+.review-memory .piece-list { margin: 8px 0 0; }
+.review-add { min-height: 44px; margin-top: 10px; padding: 0 16px; font-size: 14px; }
+.memory-day { margin: -4px 0 14px; color: var(--ep-ink-2); font-size: 15px; font-weight: 600; }

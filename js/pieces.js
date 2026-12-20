@@ -251,7 +251,7 @@ export function preparePieceEditor(modal) {
         <input type="file" hidden multiple accept="image/*,application/pdf,.pdf" data-piece-input="file" data-action="addPieces" data-action-event="change" data-action-target>
         <p class="piece-editor-error" role="alert"></p>
         <p class="piece-editor-help">Image ou PDF. Reste seulement sur cet appareil, lisible sans réseau : garde aussi l’original.</p>`;
-    if (category === 'infos') editor.querySelector('.piece-editor-title').textContent = 'Photo ou fichier';
+    if (['infos', 'souvenirs'].includes(category)) editor.querySelector('.piece-editor-title').textContent = 'Photo ou fichier';
     drawDraft();
 }
 

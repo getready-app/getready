@@ -7,23 +7,24 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=231';
+} from './currency.js?v=235';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=231';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=231';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=231';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=231';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=231';
-import { dayAlerts } from './alertes.js?v=231';
-import { tripBookHtml } from './carnet-pdf.js?v=231';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=231';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=231';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=231';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=231';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=231';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=231';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=231';
-import './firebase-sync.js?v=231';
+import { askConfirm, showMessage } from './dialogs.js?v=235';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=235';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=235';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=235';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=235';
+import { dayAlerts } from './alertes.js?v=235';
+import { tripBookHtml } from './carnet-pdf.js?v=235';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=235';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=235';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=235';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=235';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=235';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=235';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=235';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=235';
+import './firebase-sync.js?v=235';
 
 /**
  * Cap Commun — client application module.
@@ -513,6 +514,7 @@ function refreshTodayMode() {
     todayShown = today;
     updateCountdown();
     renderTodayCard();
+    renderReviewCard();
     renderDashboardSummary();
 }
 
@@ -981,7 +983,7 @@ function saveToLocalStorage() {
 // Seulement si la liste a vraiment été lue en entier, en ligne, et si rien n'a été saisi sur cet appareil : des données
 // pas encore enregistrées en ligne restent toujours visibles.
 function isBlankTrip(data) {
-    const lists = ['vols', 'programme', 'checklist', 'budget', 'budgetPeople', 'infos', 'transports', 'billets', 'travelDocuments'];
+    const lists = ['vols', 'programme', 'checklist', 'budget', 'budgetPeople', 'infos', 'transports', 'billets', 'travelDocuments', 'souvenirs'];
     return ['', 'Mon séjour'].includes(String(data?.tripTitle || '').trim())
         && !data?.tripStart && !data?.tripEnd && !data?.preferences?.background && !data?.budgetLimits
         && lists.every(key => !(data?.[key] || []).length)
@@ -1672,6 +1674,8 @@ function refreshAllUI() {
     updateBudgetUI();
     renderInfos();
     renderTravelDocuments();
+    renderReviewCard();
+    if (document.body.dataset.page === 'bilan') renderTripReview();
     renderBillets();
     renderDashboardSummary();
     renderNoTripState();
@@ -2754,6 +2758,7 @@ function switchTab(tabId, el) {
     document.body.dataset.page = tabId;
     if (tabId === 'accueil') {
         applyAppearancePreferences();
+        renderReviewCard();
         // Une activité ajoutée ailleurs se voit tout de suite sur l'accueil (T108).
         renderTodayCard();
         renderDashboardSummary();
@@ -2767,6 +2772,11 @@ function switchTab(tabId, el) {
         updateBudgetUI();
     }
     if (tabId === 'infos') refreshMapEmbed();
+    if (tabId === 'bilan') {
+        setReviewStatus('');
+        updateBudgetUI();
+        renderTripReview();
+    }
     if (tabId === 'sejours') {
         setTripsStatus('');
         renderTripsPage();
@@ -4562,6 +4572,136 @@ function selectItineraryDay(progId, date) {
     renderDestinationDayBar(progId);
 }
 
+// --- BILAN DU VOYAGE ET SOUVENIRS (js/bilan.js) ---
+// Ouvert depuis l'accueil dès le premier jour. Les remboursements viennent de updateBudgetUI : mêmes chiffres que Budget.
+const reviewIso = value => dateToPickerValue(parsePickerDate(value));
+const reviewNow = () => reviewMoment(reviewIso(appData.tripStart), reviewIso(appData.tripEnd), dateToPickerValue(new Date()));
+
+function renderReviewCard() {
+    const card = document.getElementById('trip-review-card');
+    if (!card) return;
+    const moment = reviewNow();
+    card.hidden = !moment;
+    document.getElementById('trip-review-title').textContent = moment === 'after' ? 'Ton voyage est terminé' : 'Garde un souvenir';
+    document.getElementById('trip-review-copy').textContent = moment === 'after' ? 'Qui doit quoi, et un souvenir pour chaque journée.' : 'Écris un mot sur ta journée, pendant que c’est frais.';
+    document.getElementById('trip-review-open').textContent = moment === 'after' ? 'Voir le bilan' : 'Mes souvenirs';
+}
+
+function openTripReview() {
+    switchTab('bilan');
+    if (reviewNow() !== 'during') return;
+    // Pendant le voyage, « Mes souvenirs » mène aux souvenirs, pas aux dépenses. Après la mise en place de la page.
+    requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector('.review-memories')?.scrollIntoView({ block: 'start', behavior: 'auto' })));
+}
+
+function setReviewStatus(text) {
+    document.getElementById('review-status').textContent = text;
+}
+
+function reviewDaysOfTrip() {
+    return reviewDays(appData, reviewIso, timeSortKey);
+}
+
+function renderTripReview() {
+    const days = reviewDaysOfTrip();
+    const [start, end] = [reviewIso(appData.tripStart), reviewIso(appData.tripEnd)];
+    const isInside = iso => !start || !end || (iso >= start && iso <= end);
+    document.getElementById('review-intro').textContent = [appData.tripTitle || 'Mon séjour', reviewNow() === 'during' ? 'voyage en cours, le bilan change encore' : ''].filter(Boolean).join(' · ');
+    document.getElementById('review-facts').innerHTML = reviewFacts(appData, days, isInside).map(({ count, label }) => `<li><strong>${count}</strong><span>${esc(label)}</span></li>`).join('');
+    renderReviewMoney(days.filter(day => isInside(day.iso)).length);
+    document.getElementById('review-days').innerHTML = days.map(day => `
+        <li class="review-day" data-review-day="${esc(day.iso)}">
+            <h3>${esc(itineraryFullDate(day.iso))}${day.cities.length ? ` <span>${esc(day.cities.join(', '))}</span>` : ''}</h3>
+            ${day.activities.length ? `<div class="review-activities">${esc(activitiesLine(day.activities))}</div>` : ''}
+            ${day.memories.map(memory => `<div class="review-memory"><div class="review-memory-text">${esc(memory.texte)}</div>${piecesHtml('souvenirs', memory.id)}
+                <button type="button" class="review-memory-edit" ${actionAttrs('openMemory', [day.iso, memory.id])} aria-label="${esc(`Modifier le souvenir : ${memory.texte.slice(0, 40)}`)}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button></div>`).join('')}
+            <button type="button" class="ep-btn-tonal review-add" ${actionAttrs('openMemory', [day.iso])} aria-haspopup="dialog" aria-label="${esc(`Ajouter un souvenir, ${itineraryFullDate(day.iso)}`)}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Souvenir</button>
+        </li>`).join('') || '<li class="documents-empty">Ajoute les dates du séjour pour écrire un souvenir par journée.</li>';
+}
+
+function renderReviewMoney(dayCount) {
+    const card = document.getElementById('review-money');
+    const split = document.getElementById('review-split');
+    const expenses = appData.budget || [];
+    const toBudget = label => `<button type="button" class="ep-btn-tonal" ${actionAttrs('switchDashboardTab', ['budget'])}>${esc(label)}</button>`;
+    split.hidden = !expenses.length;
+    if (!expenses.length || !budgetResult) {
+        card.innerHTML = `<h2>Dépenses</h2><div class="review-note">Aucune dépense notée pour ce voyage.</div>${toBudget('Ajouter une dépense')}`;
+        return;
+    }
+    const { total, baseCurrency, totalsByCategory, settlements, unconvertedCurrencies, unconvertedSplit } = budgetResult;
+    const money = value => formatCurrency(value, baseCurrency);
+    const people = [...new Set(appData.budgetPeople || [])];
+    // Total partiel : une moyenne serait fausse.
+    const averages = unconvertedCurrencies.length ? '' : [dayCount > 1 && total > 0 && `${money(total / dayCount)} par jour`, people.length > 1 && total > 0 && `${money(total / people.length)} par personne en moyenne`].filter(Boolean).join(' · ');
+    card.innerHTML = `<h2>Dépenses</h2><div class="review-total">${esc(money(total))}</div>${averages ? `<div class="review-note">${esc(averages)}</div>` : ''}
+        <ul class="review-categories">${budgetBreakdownRows(totalsByCategory, total).slice(0, 4).map(row => `<li><span class="budget-breakdown-dot" style="background:${row.color}" aria-hidden="true"></span><span>${esc(row.category)}</span><strong>${esc(money(row.value))}</strong></li>`).join('')}</ul>
+        ${unconvertedCurrencies.length ? `<div class="review-note is-warning">Total partiel : ${esc(describeUnconvertedExpenses(unconvertedCurrencies, 'comptée'))}.</div>` : ''}${toBudget('Voir le budget')}`;
+
+    const unpaid = unpaidNote(expenses.filter(expense => !expense.paid).length);
+    const isPartial = unconvertedSplit.currencies.length > 0;
+    const isForeign = expenses.some(expense => (expense.currency || 'EUR') !== baseCurrency);
+    const result = people.length < 2 ? '<div class="review-note">Ajoute les participants dans Budget pour savoir qui doit quoi.</div>'
+        : isPartial ? `<div class="review-note is-warning">Remboursements à recalculer : ${esc(describeUnconvertedExpenses(unconvertedSplit.currencies, 'convertie', 'payée'))}.</div>`
+            : settlements.length ? `<ul class="review-debts">${settlements.map(({ from, to, amount }) => `<li><span><b>${esc(from)}</b> doit à <b>${esc(to)}</b></span><strong>${esc(money(amount))}</strong></li>`).join('')}</ul>`
+                : expenses.some(expense => expense.paid) ? '<div class="review-note">Les comptes sont équilibrés : personne ne doit rien.</div>' : '';
+    split.innerHTML = `<h2>Qui doit quoi</h2>${result}${unpaid ? `<div class="review-note">${esc(unpaid)}</div>` : ''}
+        ${isForeign && settlements.length && !isPartial ? '<div class="review-note">Calculé avec les taux de change du moment : les montants peuvent bouger un peu.</div>' : ''}
+        ${settlements.length && !isPartial ? `<button type="button" class="ep-btn-tonal" data-action="shareSettlements"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Envoyer aux autres</button>` : ''}`;
+}
+
+async function shareSettlements() {
+    if (!budgetResult?.settlements.length) return;
+    const { total, settlements, baseCurrency } = budgetResult;
+    const text = settlementText(appData.tripTitle, total, settlements, value => formatCurrency(value, baseCurrency));
+    try {
+        if (typeof navigator.share === 'function') {
+            await navigator.share({ title: appData.tripTitle || 'Bilan du voyage', text });
+            setReviewStatus('Le bilan a été partagé.');
+            return;
+        }
+        await navigator.clipboard.writeText(text);
+        setReviewStatus('Le bilan est copié : colle-le dans un message.');
+    } catch (error) {
+        if (error?.name !== 'AbortError') setReviewStatus('Le partage a échoué. Réessaie.');
+    }
+}
+
+function openMemory(iso, id = null) {
+    if (!requireEditor()) return;
+    const memory = id === null ? null : (appData.souvenirs || []).find(item => item.id === id);
+    if (id !== null && !memory) return;
+    document.getElementById('memory-title').textContent = memory ? 'Modifier le souvenir' : 'Un souvenir';
+    document.getElementById('memory-day').textContent = itineraryFullDate(iso);
+    document.getElementById('memory-date').value = iso;
+    document.getElementById('memory-edit-id').value = memory?.id ?? '';
+    const text = document.getElementById('memory-text');
+    text.value = memory?.texte || '';
+    clearFieldError(text);
+    setEditModalDeleteVisible('souvenirs', Boolean(memory));
+    openModal('modal-memory');
+}
+
+function saveMemory() {
+    if (!requireEditor()) return;
+    const input = document.getElementById('memory-text');
+    const texte = input.value.trim();
+    if (reportFieldErrors([[input, texte ? '' : 'Écris quelques mots.']])) return;
+    const editId = document.getElementById('memory-edit-id').value;
+    const memories = Array.isArray(appData.souvenirs) ? appData.souvenirs : (appData.souvenirs = []);
+    const index = editId ? memories.findIndex(item => String(item.id) === editId) : -1;
+    const memory = { id: editId ? Number(editId) : newItemId(), date: document.getElementById('memory-date').value, texte };
+    // Supprimé par quelqu'un d'autre pendant la modification : ce qui vient d'être écrit est gardé.
+    if (index < 0) memories.push(memory);
+    else memories[index] = memory;
+    saveToLocalStorage();
+    renderTripReview();
+    void savePieceDraft('souvenirs', memory.id);
+    closeModal('modal-memory');
+    // Sur iPhone, le clavier qui se ferme fait glisser la page : on revient à la journée, si elle n'est plus visible.
+    window.setTimeout(() => document.querySelector(`[data-review-day="${CSS.escape(memory.date)}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'auto' }), 450);
+}
+
 // --- CARNET EN PDF (js/carnet-pdf.js) : le document est construit ici, puis la fenêtre d'impression de l'appareil l'enregistre ---
 let titleBeforeBook = '';
 
@@ -4580,6 +4720,9 @@ function openTripBook() {
         ? 'Ensuite, touche le bouton Partager en haut, puis « Enregistrer dans Fichiers ».'
         : 'Ensuite, choisis « Enregistrer au format PDF » à la place de l’imprimante.';
     // Nom du fichier PDF. Dès maintenant : au moment d'imprimer, Safari a déjà lu l'ancien titre.
+    const hasMemories = Boolean(appData.souvenirs?.length);
+    document.getElementById('book-memories').checked = hasMemories;
+    document.getElementById('book-memories').closest('label').hidden = !hasMemories;
     titleBeforeBook = document.title;
     document.title = `Carnet - ${appData.tripTitle || 'Mon séjour'}`;
     updateTripBookChoices();
@@ -4588,7 +4731,7 @@ function openTripBook() {
 
 // Sans informations privées : les infos utiles (codes, adresses) ne sont pas reprises.
 function updateTripBookChoices() {
-    document.getElementById('book-infos').disabled = document.getElementById('book-private').checked;
+    for (const name of ['infos', 'memories']) document.getElementById(`book-${name}`).disabled = document.getElementById('book-private').checked;
 }
 
 function createTripBook() {
@@ -4598,7 +4741,7 @@ function createTripBook() {
     const book = document.createElement('div');
     book.id = 'trip-book';
     book.innerHTML = tripBookHtml(appData, {
-        show: Object.fromEntries(['travel', 'bookings', 'infos', 'checklist', 'budget'].map(name => [name, isChecked(name)])),
+        show: Object.fromEntries(['travel', 'bookings', 'infos', 'checklist', 'budget', 'memories'].map(name => [name, isChecked(name)])),
         isPrivate: isChecked('private'),
         isExample: DEMO_PREVIEW
     }, {
@@ -5795,6 +5938,8 @@ function deleteItemJour(progId, itemId) {
 // --- BUDGET ---
 let currentBudgetFilters = { query: '', category: 'all', status: 'all' };
 
+let budgetResult = null;
+
 function updateBudgetUI() {
     const list = document.getElementById('expenses-list');
     list.innerHTML = '';
@@ -5882,7 +6027,10 @@ function updateBudgetUI() {
         rateNote.innerHTML = rateNote.hidden ? '' : `<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>Total partiel : ${esc(describeUnconvertedExpenses(unconvertedCurrencies, 'comptée'))}.</span>`;
     }
     populateCurrencySelectors();
-    renderBudgetSplit(paidByPerson, calculateBudgetSettlements(paidByPerson, sharedByPerson, appData.budgetPeople, baseCurrency), unconvertedSplit);
+    const settlements = calculateBudgetSettlements(paidByPerson, sharedByPerson, appData.budgetPeople, baseCurrency);
+    renderBudgetSplit(paidByPerson, settlements, unconvertedSplit);
+    // Les mêmes chiffres servent au bilan du voyage : jamais deux calculs différents.
+    budgetResult = { total, baseCurrency, totalsByCategory, settlements, unconvertedCurrencies, unconvertedSplit };
     renderBudgetPeopleManageList();
     renderBudgetPeoplePicker();
     renderDashboardSummary();
@@ -7101,6 +7249,7 @@ function refreshAfterCategoryChange(category) {
     if (category === 'checklist') renderChecklist();
     if (category === 'budget') updateBudgetUI();
     if (category === 'infos') renderInfos();
+    if (category === 'souvenirs') renderTripReview();
     if (category === 'travelDocuments') {
         renderTravelDocuments();
         renderDashboardSummary();
@@ -7439,6 +7588,7 @@ function initializeApp() {
     renderDashboardSummary();
     renderInfos();
     renderTravelDocuments();
+    renderReviewCard();
     renderBillets();
     fetchExchangeRate();
     animatePageEntrance(document.getElementById('page-accueil'));
@@ -7566,6 +7716,7 @@ const EDIT_MODAL_DELETE = {
     billets: { modal: 'modal-billet', input: 'billet-edit-id', button: 'billet-delete' },
     infos: { modal: 'modal-infos', input: 'info-edit-id', button: 'info-delete' },
     travelDocuments: { modal: 'modal-document', input: 'document-edit-id', button: 'document-delete' },
+    souvenirs: { modal: 'modal-memory', input: 'memory-edit-id', button: 'memory-delete' },
     // Vols et trajets (choix de Mohamed, 19/12/2026) : rangés par position, sans identifiant pour les vols.
     vols: { modal: 'modal-vol', input: 'vol-edit-index', button: 'vol-delete', removeAt: deleteVol },
     transports: { modal: 'modal-transport', input: 'transport-edit-id', button: 'transport-delete', removeAt: deleteTransport }
@@ -7645,6 +7796,10 @@ function editTripFromSwitcher() {
 // All UI actions are routed through one delegated listener. No HTML expression
 // is evaluated; each action is looked up in this explicit allowlist.
 const ACTIONS = {
+    openTripReview,
+    openMemory,
+    saveMemory,
+    shareSettlements,
     openTripIdeas,
     renderTripIdeas,
     toggleTripIdea,
