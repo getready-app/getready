@@ -5647,3 +5647,18 @@ input::-webkit-date-and-time-value { margin: 0; text-align: left; }
 .country-sources b { color: var(--ep-warning-ink); }
 :is(.country-sources, #modal-countries .place-privacy) a { color: var(--ep-accent-text); text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 420px) { .country-row { grid-template-columns: minmax(0, 1fr); } }
+
+/* ==========================================================================
+   Profil, dans les Réglages (js/profil.js)
+   ========================================================================== */
+#profile-panel[hidden] { display: none; }
+#page-settings .settings-panel-icon:has(.fa-id-card) { background: var(--ep-tile-teal); }
+#page-settings #profile-panel .settings-panel-heading { margin-bottom: 14px; }
+.profile-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; }
+#page-settings .profile-fields .input-group { display: grid; gap: 6px; min-width: 0; margin: 0; }
+#page-settings .profile-fields label { margin: 0; color: var(--ep-ink-2); font-size: 13px; font-weight: 600; }
+#page-settings .profile-fields :is(input, select) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 0 12px; border: 1px solid var(--ep-line-strong); border-radius: 12px; color: var(--ep-ink); background-color: var(--ep-surface); font-size: 16px; text-overflow: ellipsis; }
+#page-settings .profile-fields select { padding-right: 34px; }
+#page-settings .profile-fields :is(input, select):focus-visible { border-color: var(--ep-accent); outline: none; box-shadow: var(--ep-ring); }
+#profile-panel .place-privacy { margin-top: 12px; }
+#profile-status:empty { display: none; }

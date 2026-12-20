@@ -1,32 +1,34 @@
 import {
     configureCurrency,
     convertCurrency,
+    currencyOptionsHTML,
     formatCurrency,
     updateCurrencyConverter,
     swapCurrencies,
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=242';
+} from './currency.js?v=245';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=242';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=242';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=242';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=242';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=242';
-import { dayAlerts } from './alertes.js?v=242';
-import { tripBookHtml } from './carnet-pdf.js?v=242';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=242';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=242';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=242';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=242';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=242';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=242';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=242';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=242';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=242';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=242';
-import './firebase-sync.js?v=242';
+import { askConfirm, showMessage } from './dialogs.js?v=245';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=245';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=245';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=245';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=245';
+import { dayAlerts } from './alertes.js?v=245';
+import { tripBookHtml } from './carnet-pdf.js?v=245';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=245';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=245';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=245';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=245';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=245';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=245';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=245';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=245';
+import { readProfile, writeProfile } from './profil.js?v=245';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=245';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=245';
+import './firebase-sync.js?v=245';
 
 /**
  * Cap Commun — client application module.
@@ -1740,6 +1742,7 @@ function getDashboardChecklistProgress(data) {
 let dashboardSyncState = 'ready';
 let dashboardTripsSnapshot = { trips: [], selected: null, complete: false, signedOut: false, loading: true };
 let dashboardUserName = '';
+let profileOwner = ''; // compte connecté : le profil (js/profil.js) est rangé par compte
 
 function renderDashboardReservationSummary() {
     const element = document.getElementById('dashboard-reservations');
@@ -2777,6 +2780,10 @@ function switchTab(tabId, el) {
     if (tabId === 'budget') {
         updateBudgetUI();
     }
+    if (tabId === 'settings' && !wasActive) {
+        document.getElementById('profile-status').textContent = '';
+        renderProfile();
+    }
     if (tabId === 'infos') refreshMapEmbed();
     if (tabId === 'bilan') {
         window.clearTimeout(memoryReturnTimer); // page quittée puis rouverte : elle reste où elle s'ouvre
@@ -2791,19 +2798,49 @@ function switchTab(tabId, el) {
     }
 }
 
-function getDashboardGreeting(now = new Date(), name = '') {
-    const firstName = String(name || '').trim().split(/\s+/)[0] || '';
+// Nom du compte : seulement le premier mot. Prénom du profil : en entier (« Marie Anne »).
+function getDashboardGreeting(now = new Date(), name = '', chosen = '') {
+    const firstName = chosen || String(name || '').trim().split(/\s+/)[0] || '';
     const salutation = now.getHours() >= 18 || now.getHours() < 5 ? 'Bonsoir' : 'Bonjour';
     return firstName ? `${salutation} ${firstName} !` : `${salutation} !`;
 }
 
 function renderDashboardGreeting() {
     const title = document.getElementById('dashboard-intro-title');
-    if (title) title.textContent = getDashboardGreeting(new Date(), dashboardUserName);
+    if (title) title.textContent = getDashboardGreeting(new Date(), dashboardUserName, readProfile(profileOwner).prenom);
 }
+
+// --- PROFIL (js/profil.js) : Réglages, enregistré tout seul sur cet appareil ---
+const profileField = name => document.getElementById(`profile-${name}`);
+
+function renderProfile() {
+    const panel = document.getElementById('profile-panel');
+    if (!panel) return;
+    panel.hidden = !profileOwner;
+    if (!profileOwner) return;
+    const profile = readProfile(profileOwner);
+    profileField('prenom').value = profile.prenom;
+    profileField('ville').value = profile.ville;
+    profileField('devise').innerHTML = currencyOptionsHTML();
+    profileField('devise').value = profile.devise;
+}
+
+function saveProfile() {
+    const isSaved = writeProfile(profileOwner, { prenom: profileField('prenom').value, devise: profileField('devise').value, ville: profileField('ville').value });
+    document.getElementById('profile-status').textContent = isSaved ? 'Enregistré sur cet appareil.' : 'Cet appareil refuse l’enregistrement. Vérifie l’espace libre ou la navigation privée.';
+    // Ce qui est gardé (espaces en trop retirés) est ce qu'on voit.
+    if (isSaved) renderProfile();
+    renderDashboardGreeting();
+}
+
+// Premier vol ou trajet du séjour : il part en général de chez soi.
+const usualDeparture = () => (appData.vols?.length || appData.transports?.length ? '' : readProfile(profileOwner).ville);
 
 window.addEventListener('getready:user', event => {
     dashboardUserName = String(event.detail?.displayName || '').trim();
+    profileOwner = event.detail?.uid || '';
+    document.getElementById('profile-status').textContent = '';
+    renderProfile();
     renderDashboardGreeting();
 });
 
@@ -2844,7 +2881,7 @@ window.openTripWizard = ({ owner, firstName = '', create }) => {
 function resetTripWizard(owner, firstName = '') {
     tripWizard = { owner, step: 1, stops: [{ city: '', arrival: '' }], removedTasks: new Set(), isBusy: false };
     for (const name of ['title', 'start', 'end']) wizardField(name).value = '';
-    wizardField('people').value = firstName;
+    wizardField('people').value = readProfile(owner).prenom || firstName;
     wizardField('model').innerHTML = `<option value="">Aucun modèle</option>${MODELS.map(({ id, name }) => `<option value="${id}">${esc(name)}</option>`).join('')}`;
     wizardField('model').value = '';
     wizardField('model-hint').textContent = modelHint(null);
@@ -3001,7 +3038,8 @@ async function nextTripWizardStep() {
         ...readTripWizard(), type: wizardChoice('type'), group: wizardChoice('group'), people: splitPeople(wizardField('people').value),
         tasks: wizardTasks().filter(task => !wizard.removedTasks.has(task.texte)),
         expenses: modelExpenses(wizardModel()).filter(({ nom }) => !wizard.removedTasks.has(`expense:${nom}`)),
-        notes: modelNotes(wizardModel()).filter(({ titre }) => !wizard.removedTasks.has(`note:${titre}`))
+        notes: modelNotes(wizardModel()).filter(({ titre }) => !wizard.removedTasks.has(`note:${titre}`)),
+        currency: readProfile(wizard.owner).devise
     }, { newId: newItemId, storedDate: dateToStoredValue, datesBetween: itineraryDatesBetween });
     wizard.isBusy = true;
     wizardField('next').disabled = true;
@@ -3750,6 +3788,7 @@ function openAddVolModal() {
      'vol-arr', 'vol-arr-city', 'vol-arr-airport', 'vol-arr-terminal', 'vol-arr-gate', 'vol-arr-baggage',
      'vol-arr-time', 'vol-num-2', 'vol-aircraft', 'vol-aircraft-registration', 'vol-status', 'vol-status-updated', 'vol-data-quality', 'vol-seats', 'vol-pnr', 'vol-ticket-link', 'vol-paste-text'
     ].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('vol-dep-city').value = usualDeparture();
     document.getElementById('vol-paste-feedback').textContent = '';
     document.getElementById('vol-lookup-number').value = '';
     flightLookupResults = [];
@@ -4416,7 +4455,7 @@ function openAddTransportModal() {
     document.getElementById('transport-type').value = "Train";
     document.getElementById('transport-nom').value = "";
     document.getElementById('transport-date').value = "";
-    document.getElementById('transport-dep-gare').value = "";
+    document.getElementById('transport-dep-gare').value = usualDeparture();
     document.getElementById('transport-dep-heure').value = "";
     document.getElementById('transport-dep-voie').value = "";
     document.getElementById('transport-arr-gare').value = "";
@@ -7903,6 +7942,7 @@ function editTripFromSwitcher() {
 // All UI actions are routed through one delegated listener. No HTML expression
 // is evaluated; each action is looked up in this explicit allowlist.
 const ACTIONS = {
+    saveProfile,
     chooseTripModel,
     openCountryChoice,
     saveCountryChoice,

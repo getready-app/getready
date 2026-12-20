@@ -62,13 +62,14 @@ export const typeTasks = (type, group) => [...(type === 'Vacances' ? [] : TASKS[
 
 // Le contenu du nouveau séjour. newId, storedDate et datesBetween viennent de js/app.js : mêmes formats que partout ailleurs.
 // expenses et notes viennent d'un modèle (js/modeles-sejour.js) : dépenses sans montant, fiches à compléter.
-export function buildNewTrip({ title, start, end, stops, type, group, people, tasks, expenses = [], notes = [] }, { newId, storedDate, datesBetween }) {
+export function buildNewTrip({ title, start, end, stops, type, group, people, tasks, expenses = [], notes = [], currency = 'EUR' }, { newId, storedDate, datesBetween }) {
     const cities = named(stops);
     const names = cities.map(stop => stop.city.trim());
     const hasDates = Boolean(start && end);
     return {
         tripTitle: (title.trim() || [names.slice(0, -1).join(', '), names.at(-1)].filter(Boolean).join(' et ')).slice(0, 80),
         tripStart: start, tripEnd: end, tripType: type, tripGroup: group, budgetPeople: people,
+        ...(currency === 'EUR' ? {} : { budgetCurrency: currency }),
         programme: cities.map((stop, index) => {
             const from = index ? stop.arrival : start;
             const until = index + 1 < cities.length ? hasDates && addDays(cities[index + 1].arrival, -1) : end;
@@ -78,7 +79,7 @@ export function buildNewTrip({ title, start, end, stops, type, group, people, ta
             };
         }),
         checklist: tasks.map(task => ({ id: newId(), ...task, checked: false })),
-        ...(expenses.length ? { budget: expenses.map(expense => ({ id: newId(), ...expense, amount: 0, currency: 'EUR', payeurs: [], methode: '', paid: false })) } : {}),
+        ...(expenses.length ? { budget: expenses.map(expense => ({ id: newId(), ...expense, amount: 0, currency, payeurs: [], methode: '', paid: false })) } : {}),
         ...(notes.length ? { infos: notes.map(note => ({ id: newId(), ...note, lien: '' })) } : {})
     };
 }

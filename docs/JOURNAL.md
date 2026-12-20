@@ -5,6 +5,102 @@
 
 ---
 
+## 20/12/2026 (Profil) — prénom, devise et ville de départ, construits avec des données fictives, à valider par Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Choisi par Mohamed** (« Oui, commence »).
+- **Fait** : bloc « Profil » dans Réglages, enregistré tout seul. Prénom : salut de l'accueil et premier participant d'un nouveau séjour. Devise : nouveaux séjours, dépenses d'un modèle comprises. Ville : départ du premier vol ou trajet d'un séjour.
+- **Sur l'appareil seulement** : clé `getready_profile_<compte>` (`js/profil.js`), un profil par compte. Pas de nouveau champ en ligne, règles Firebase inchangées. Effacé avec le compte, ou à la déconnexion si la case est cochée. Page de confidentialité complétée.
+- **Limite** : le profil ne suit pas d'un appareil à l'autre. Le mettre en ligne demanderait de changer les règles Firebase.
+- **Langue** : pas faite, le site n'existe qu'en français (lot 6).
+- **Corrigé en regardant les écrans** : champs sans le style du site, et une phrase qui disait « jamais envoyé » alors que le prénom est recopié dans les nouveaux séjours.
+- **Contrôlé** : nouveau parcours à 4 largeurs (100 sur 100 : enregistrement, accueil, nouveau séjour, premier vol, autre compte, déconnexion, démo) ; onze autres parcours du site ; base simulée 162 sur 162 dans les deux modes ; Safari sur l'iPhone simulé (prénom tapé au clavier, enregistré, repris sur l'accueil).
+- **Pas en ligne. Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 872 sur 872. **Versions** : `app.js?v=245`, `app.css?v=245`, service worker `v305`.
+
+### PROCHAINE ÉTAPE
+
+Montrer à Mohamed. Avec son « oui » : mise en ligne habituelle, contrôle avec la démo et les données fictives.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Copies du vrai voyage effacées) — à la demande de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui efface les » (20/12), après lui avoir dit que c'était définitif.
+- **Effacé** : dans Chrome sur son Mac, les huit éléments de ce compte et de ce voyage ; le fichier de secours du 6 décembre, hors du dépôt. Contenu vérifié avant, absence vérifiée après. Aucune photo jointe.
+- **Gardé** : réglages d'affichage et taux de change dans Chrome.
+- **Reste** : l'historique public de GitHub (décision à part). Les archives ZIP du code n'ont pas été touchées.
+- **Tests** : `npm test` 868 sur 868. **Versions** : `app.js?v=242`, `app.css?v=242`, service worker `v302`.
+
+### PROCHAINE ÉTAPE
+
+Commencer « Profil » (prénom, devise par défaut, ville de départ) avec l'accord de Mohamed.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Suppression du compte voulue par Mohamed) — décision notée, rien de recréé ni d'effacé
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Décision de Mohamed** (20/12) : il ne veut pas garder son vrai voyage. La suppression du compte était voulue.
+- **Conséquence** : plus de « vrai séjour » à contrôler après une mise en ligne. Contrôler la démo publique et les données fictives.
+- **Pas effacé** : la copie encore présente dans Chrome sur son Mac et la copie du 6 décembre hors du dépôt. À effacer seulement s'il le demande.
+- **Toujours à décider par Mohamed** : retirer ou non son vrai voyage de l'historique public de GitHub (ligne déjà dans la feuille de route).
+- **Tests** : `npm test` 868 sur 868. **Versions** : `app.js?v=242`, `app.css?v=242`, service worker `v302`.
+
+### PROCHAINE ÉTAPE
+
+Attendre son choix : effacer les copies restantes, ou continuer avec « Profil ».
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Compte de Mohamed supprimé, séjour en ligne absent) — constat en lecture seule, rien de modifié
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Mohamed** : « J'ai supprimé un compte » (20/12). Cela explique la déconnexion vue en version 242 : ce n'est pas la mise en ligne.
+- **Constat** (console Firebase, en lecture seule) : le compte qui contenait son vrai séjour n'existe plus, et la collection `userTrips` est vide. Il reste un seul compte, créé en novembre, sans séjour.
+- **Copie restante** : le séjour complet est encore dans le stockage de Chrome sur son Mac (`628b372cd5d2`). Une copie plus ancienne du 6 décembre, sans les journées, est hors du dépôt.
+- **ATTENTION** : ne pas effacer les données du site dans ce Chrome, et ne pas y ouvrir un autre compte, avant d'avoir mis cette copie à l'abri avec l'accord de Mohamed.
+- **Tests** : `npm test` 868 sur 868. **Versions** : `app.js?v=242`, `app.css?v=242`, service worker `v302`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut garder le voyage. Si oui : copie de secours dans un fichier hors de Git, nouveau compte créé par lui, puis import. Si c'était voulu : ne rien recréer.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Version 242 en ligne) — modèles de séjour mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Accord** : « Oui, mets en ligne » (20/12). Pull Request n° 46, `main` = `94dfe72`.
+- **Avant** : base simulée 162 sur 162 dans les deux modes, démo essayée sur l'ordinateur.
+- **En ligne** : 9 fichiers identiques à Git ; démo publique contrôlée (11 parcours).
+- **Séjour de Mohamed** : son Chrome affichait l'écran de connexion, alors qu'il était connecté vers 20 h 07 (version 240). Cause non trouvée. `js/firebase-sync.js` et le SDK sont identiques dans les deux versions. Une déconnexion faite par la personne ou un mot de passe changé donnent le même résultat. Copie locale sur le Mac intacte (`628b372cd5d2`).
+- **À FAIRE** : la version en ligne de son séjour n'a pas été relue depuis la version 240. La relire dès qu'il est reconnecté (jamais à sa place).
+- **Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 868 sur 868. **Versions** : `app.js?v=242`, `app.css?v=242`, service worker `v302`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed de se reconnecter dans Chrome, puis relire son séjour. Ensuite, proposition : « Profil » (prénom, devise par défaut, ville de départ).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Modèles de séjour) — six modèles dans « Nouveau séjour », construits avec des données fictives, à valider par Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
