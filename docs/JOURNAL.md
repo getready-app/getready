@@ -5,6 +5,26 @@
 
 ---
 
+## 20/12/2026 (Version 193 en ligne) — carte du séjour mise en ligne, petite correction prête sur la branche
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **En ligne** : Pull Request n° 29 fusionnée après le « oui, mets en ligne » de Mohamed. `main` = `ab847b4`, version `?v=193`, 13 fichiers servis comparés, tous identiques.
+- **Vrai compte** de Mohamed, sans rien modifier : contenu identique (empreinte), carte ouverte, les 3 étapes sont placées.
+- **Défaut trouvé en ligne, pas vu avant** : le choix « Planning / Carte » reste caché dans la démo publique et juste après l'ajout de la première étape d'un séjour. Cause : il n'était calculé que par `refreshAllUI`, pas par `renderProgramme`. Aucune donnée touchée.
+- **Corrigé sur la branche, pas en ligne** (attend un « oui ») : `renderProgramme` appelle `renderTripMap`. Contrôle comparé avant et après : 4 ratés sur la version 193, 0 sur la version corrigée.
+- **Question de Mohamed** : à quoi sert encore l'ancienne carte ? La petite carte Google du planning (« Repère sur la carte ») fait en partie double emploi. Les liens Google Maps (trajet du jour, lieu) et la carte du Carnet (hôtel vers activité) restent utiles. Conseil donné : remplacer la petite carte par un bouton vers la nouvelle. À décider par lui.
+- **Pas vérifié** : un vrai téléphone, Android, une connexion lente.
+- **Tests** : `npm test` 789 sur 789. **Versions** : `app.js?v=194`, `app.css?v=194`, service worker `v254`.
+
+### PROCHAINE ÉTAPE
+
+Avec le « oui » de Mohamed : mettre en ligne la correction du choix « Planning / Carte ». Puis sa décision sur la petite carte Google du planning. Ensuite : déplacer une activité d'un jour à l'autre, temps de trajet.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Carte du séjour) — carte interactive de l'itinéraire construite avec des données fictives, à valider par Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
