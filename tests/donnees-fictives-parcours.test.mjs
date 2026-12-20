@@ -598,6 +598,18 @@ test('constat (cache du faux SDK) : hors connexion, un séjour déjà lu à la c
     assert.equal(lea.messages.includes(MESSAGES.horsLigne), false);
 });
 
+test('M3 — séjour trop gros : rien n’est envoyé, le message l’explique, et l’enregistrement reprend dès qu’il a maigri', async () => {
+    const lea = await connecterLea(creerNavigateur());
+    const enLigne = () => lea.base().documents['userTrips/fictif-lea'].data;
+    lea.modifier({ infos: [{ id: 1, texte: 'x'.repeat(950000) }] });
+    await lea.attendreMessage(/^Ce séjour est trop gros pour être enregistré en ligne\./);
+    assert.notEqual(enLigne().infos.length, 1);
+    lea.modifier({ infos: [{ id: 1, texte: 'court' }] });
+    await attendreQue('enregistré', () => enLigne().infos[0]?.texte === 'court', lea);
+    // L'état, pas la phrase : « … synchronisées. » est aussitôt remplacée par « Séjour à jour. ».
+    await attendreQue('synchronisé', () => lea.element('cloud-sync-status').dataset.state === 'success', lea);
+});
+
 // --- E2 : le service en ligne ne répond pas ---
 
 const SANS_SERVICE = 'Hors connexion : tu vois la dernière version gardée sur cet appareil.';

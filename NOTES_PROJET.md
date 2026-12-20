@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (M2).
+> Dernière mise à jour : 20/12/2026 (M3).
 
 ---
 
@@ -111,6 +111,7 @@
 - **Protection des données (E7, F5, E2)** (20/12) : `keepReplacedTrip` (une copie par séjour, clé `voyage_data_before_import:…`), `newItemId()` pour tout nouvel élément (jamais `Date.now()`), `openFromDevice` quand le service ne répond pas. Émulateur 94 sur 94.
 - **SDK Firebase hébergé avec le site** (20/12) : `vendor/firebase-10.12.2/` (ne jamais modifier à la main ; changement de version : voir son `LISEZMOI.md`). Précaché par `sw.js`, jamais servi en mode fictif.
 - **Adresse e-mail confirmée (M2)** (20/12) : `isEmailConfirmed` et `recheckEmail` dans `js/firebase-sync.js`. Deux fichiers de règles : `firestore.rules` (1re publication) et `docs/firebase/regles-publication-2.rules` (après la mise en ligne du nouveau site). Toute correction de l'un se reporte dans l'autre.
+- **Contenu contrôlé par les règles (M3)** (20/12) : Contrôles marqués `// M3` dans `docs/firebase/regles-publication-2.rules`. Nouveau champ dans un **document** Firestore (pas dans `data`) : l'ajouter aux listes `hasOnly`. Limites à garder égales à `ONLINE_LIMITS` (`js/firebase-sync.js`).
 
 ### En cours
 
@@ -138,7 +139,7 @@
 3. ~~E2 (appli utilisable si Firebase ne répond pas)~~ (fait le 20/12). SDK hébergé avec le site : fait le 20/12. Reste du lot 1f : indicateur de synchronisation, écran « état du service ».
 4. ~~E7 pour un séjour partagé~~ (fait le 20/12 : la version qui n'est pas choisie est gardée).
 5. Dates fiables : dates ISO et fuseaux, migration (lot 1c ; principe accepté le 06/12, accord de Mohamed à demander avant de toucher aux vraies données) ; reconnaître l'ancienne démo « Lisbonne » restée dans d'autres navigateurs (M14).
-6. Sécurité du lot 2 : validation des données (M3), ~~e-mail vérifié (M2)~~ (appli et règles prêtes le 20/12), **2e publication des règles** seulement quand la version qui envoie l'e-mail de vérification est en ligne ; RGPD ; Worker de vols (M4, M5) ; clé Firebase restreinte ; SDK Firebase par npm ; CSP.
+6. Sécurité du lot 2 : ~~validation des données (M3), e-mail vérifié (M2)~~ (appli et règles prêtes le 20/12), **2e publication des règles** seulement quand la version qui envoie l'e-mail de vérification est en ligne ; RGPD ; Worker de vols (M4, M5) ; clé Firebase restreinte ; SDK Firebase par npm ; CSP.
 7. Envoi sur GitHub et publication (Mohamed). Proposer à Mohamed d'effacer ou non son vrai voyage de l'historique public (c'est lui qui agit sur GitHub).
 
 ### À faire — BTS (en dehors des deux phases)
@@ -154,7 +155,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** `css/app.css` importe les autres CSS sans `?v=`. Après une modification du CSS, le navigateur peut garder l'ancienne version, même après avoir vidé le service worker. Pour vérifier, ouvrir l'autre adresse (http://127.0.0.1:8000 au lieu de http://localhost:8000) ou un autre port.
-- Tests : `npm test` (724 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (726 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -198,10 +199,10 @@
 | `vendor/firebase-10.12.2/` | SDK Firebase, hébergé avec le site (ne jamais modifier ces fichiers à la main) |
 | `vendor/fontawesome-free-6.4.0/` | Icônes, hébergées dans le projet (ne jamais modifier ces fichiers) |
 | `images/` | Photos de destination, icônes de l'appli |
-| `docs/firebase/regles-publication-2.rules` | Règles de la 2e publication (adresse confirmée, M2) : à publier seulement après la mise en ligne du nouveau site. Reste identique à `firestore.rules` à part M2 (`tests/email-confirme.test.mjs`) |
+| `docs/firebase/regles-publication-2.rules` | Règles de la 2e publication (adresse confirmée M2, contenu contrôlé M3) : à publier seulement après la mise en ligne du nouveau site. Reste identique à `firestore.rules` à part M2 et M3 (`tests/email-confirme.test.mjs`) |
 | `firestore.rules`, `firebase.json`, `.firebaserc` | Règles d'accès à la base (phase 2) |
 | `tests/*.test.mjs` | 272 tests automatiques sans réseau (`npm test`) |
-| `tests/emulator/` | 147 tests avec l'émulateur Firebase ; `aides/harnais-sync.mjs` fait tourner le vrai `firebase-sync.js` avec le vrai SDK |
+| `tests/emulator/` | 156 tests avec l'émulateur Firebase ; `aides/harnais-sync.mjs` fait tourner le vrai `firebase-sync.js` avec le vrai SDK |
 | `package.json`, `package-lock.json` | Outils de test seulement (versions exactes) ; le site n'en charge rien |
 | `README.md` | Présentation publique du projet (portfolio) |
 | `AGENTS.md` | Règles de travail pour l'IA, garde-fous, état actuel |
@@ -323,6 +324,7 @@
 - **20/12/2026 (E7, F5, E2)** — protection des données : copie avant de remplacer, identifiants uniques, appli ouverte sans le service en ligne ; 716 tests.
 - **20/12/2026 (SDK Firebase hébergé (lot 1f))** — Firebase rangé avec le site, ouverture sans réseau ; 720 tests.
 - **20/12/2026 (M2)** — adresse e-mail confirmée pour accepter une invitation ; 724 tests.
+- **20/12/2026 (M3)** — contenu contrôlé par les règles d'accès ; 726 tests.
 
 ## 9. En attente de Mohamed
 

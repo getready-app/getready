@@ -49,6 +49,9 @@ let missingFromCache = false;
 let placeholderOnScreen = false;
 // Refus définitifs du serveur : réessayer la même version donnerait le même refus. « failed-precondition » n'en est pas un :
 // une transaction le renvoie quand trop d'écritures se croisent.
+// Mêmes limites que les règles d'accès (M3, docs/firebase/regles-publication-2.rules), et un peu moins que le million
+// d'octets accepté par document : l'appli explique le problème au lieu d'un refus du serveur.
+const ONLINE_LIMITS = { title: 500, list: 2000, bytes: 900000 };
 const PERMANENT_WRITE_ERRORS = new Set(['permission-denied', 'invalid-argument', 'out-of-range', 'unauthenticated']);
 // Compte connecté sur cet appareil (uid) : sans Firebase, l'appli ne s'ouvre que pour lui, jamais après une déconnexion (E2).
 const SIGNED_IN_KEY = 'getready_signed_in';
@@ -1085,6 +1088,7 @@ function schedulePendingSave(save) {
             }
             if (current && activeSyncContext?.key === save.context.key) {
                 setSyncStatus(unreachable ? OFFLINE_SAVE_MESSAGE
+                    : error?.onlineLimit ? error.onlineLimit
                     : error?.code === 'permission-denied'
                         ? 'Tes modifications ont été refusées en ligne. Elles sont gardées sur cet appareil.'
                         : 'La synchronisation a échoué. Tes modifications sont gardées sur cet appareil.', unreachable ? 'offline' : 'error');
@@ -1166,6 +1170,19 @@ function retryPendingSaveOnReconnect() {
     if (save) schedulePendingSave(save);
 }
 
+// Séjour trop gros pour être enregistré en ligne : la phrase à montrer, sinon null (M3).
+function findOnlineLimit(data) {
+    if (String(data?.tripTitle || '').length > ONLINE_LIMITS.title) {
+        return 'Le nom du séjour est trop long pour être enregistré en ligne. Raccourcis-le. En attendant, tout est gardé sur cet appareil.';
+    }
+    const json = JSON.stringify(data);
+    const bytes = json.length + 2 * (json.match(/[^\x00-\x7f]/g)?.length || 0); // un accent ou un emoji compte pour trois au plus
+    const isTooLong = Object.values(data || {}).some(value => (Array.isArray(value) ? value : Object.keys(Object(value))).length > ONLINE_LIMITS.list && typeof value === 'object');
+    return bytes > ONLINE_LIMITS.bytes || isTooLong
+        ? 'Ce séjour est trop gros pour être enregistré en ligne. Supprime ce qui ne sert plus. En attendant, tout est gardé sur cet appareil.'
+        : null;
+}
+
 // Enregistre le séjour en une seule opération indivisible : lire la version du serveur, puis écrire seulement si elle n'a
 // pas changé depuis le point de départ de cet appareil. Sinon, réunir les deux versions ; si c'est impossible, ne rien
 // écrire (C1). expected : versions que la personne a vues et accepte de remplacer (texte de stableJson, ou null pour
@@ -1201,6 +1218,8 @@ function enqueueCloudWrite(context, data, isStillValid = () => isCurrentSyncCont
                 const json = stableJson(result);
                 // Déjà enregistré (réponse perdue en route, ou quelqu'un a fait le même changement) : rien à écrire.
                 if (json !== serverJson) {
+                    const onlineLimit = findOnlineLimit(result);
+                    if (onlineLimit) throw Object.assign(new Error('Séjour hors limites'), { code: 'invalid-argument', onlineLimit });
                     cloudWritesInFlight.set(context.key, { json, sourceJson: sentJson });
                     transaction.set(context.tripRef, {
                         ownerUid: context.ownerUid,
@@ -2368,7 +2387,7 @@ async function uploadLocalData() {
         if (PERMANENT_WRITE_ERRORS.has(error?.code) && queued && sentJson && stableJson(queued.data) === sentJson) queued.refused = true;
         console.error('Erreur de sauvegarde Firebase :', error);
         if (!isCurrentSyncContext(context)) return;
-        setSyncStatus(error?.code === 'permission-denied'
+        setSyncStatus(error?.onlineLimit ? error.onlineLimit : error?.code === 'permission-denied'
             ? 'Tes modifications ont été refusées en ligne. Elles sont gardées sur cet appareil.'
             : 'La sauvegarde a échoué. Vérifie ta connexion et réessaie.', 'error');
     } finally {

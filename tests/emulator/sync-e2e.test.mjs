@@ -54,21 +54,25 @@ const HOTEL = { id: 17802, nom: 'Hôtel à Alfama', amount: 320, currency: 'EUR'
 const FROM_LAPTOP = nameVersion({ ...clone(INITIAL), budget: [...INITIAL.budget, HOTEL] }, 'version de l’ordinateur (+ hôtel)');
 
 let testEnv;
-let realRulesEnv;
+// firestore.rules (1re publication) et celles de la 2e : l'appli doit marcher avec les deux.
+const RULES_FILES = ['firestore.rules', 'docs/firebase/regles-publication-2.rules'];
+const realRulesEnvs = {};
 const devices = [];
 
 before(async () => {
     testEnv = await initializeTestEnvironment({ projectId: PROJECT_ID, firestore: { rules: TEST_RULES } });
-    const realRules = await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8');
-    realRulesEnv = await initializeTestEnvironment({ projectId: REAL_RULES_PROJECT_ID, firestore: { rules: realRules } });
+    for (const [index, file] of RULES_FILES.entries()) {
+        const rules = await readFile(new URL(`../../${file}`, import.meta.url), 'utf8');
+        realRulesEnvs[file] = await initializeTestEnvironment({ projectId: `${REAL_RULES_PROJECT_ID}-${index + 1}`, firestore: { rules } });
+        await realRulesEnvs[file].clearFirestore();
+    }
     await testEnv.clearFirestore();
-    await realRulesEnv.clearFirestore();
 });
 
 after(async () => {
     for (const device of devices) await device.signOut().catch(() => {});
     await testEnv?.cleanup();
-    await realRulesEnv?.cleanup();
+    for (const env of Object.values(realRulesEnvs)) await env.cleanup();
 });
 
 function account(uid) {
@@ -486,112 +490,116 @@ describe('règles de test : une version précise est refusée par le serveur', {
     });
 });
 
-// M13 avec les vraies règles du dépôt (firestore.rules, lues sans être modifiées) : elles refusent de réécrire une
-// fiche owner existante. « Enregistrer ce séjour en ligne » (uploadLocalData) ne doit la créer que si elle manque.
-describe('vraies règles (firestore.rules) : « Enregistrer ce séjour en ligne » (M13)', { concurrency: true }, () => {
-    const LOCAL_VERSION = nameVersion({ ...clone(INITIAL), tripTitle: 'Week-end à Lisbonne (version de cet appareil)' }, 'version de cet appareil');
+for (const rulesFile of RULES_FILES) {
+    const realEnv = () => realRulesEnvs[rulesFile];
 
-    test('M13 de bout en bout — garder la version de l’appareil face à celle du serveur : séjour enregistré, fiche owner existante intacte, aucun faux refus', async t => {
-        const user = account('e2e-m13-conflit');
-        await seedOwnTrip(realRulesEnv, user, INITIAL);
-        const memberBefore = await readServerDoc(realRulesEnv, 'userTrips', user.uid, 'members', user.uid);
-        const phone = await newDevice(realRulesEnv, 'téléphone', user, LOCAL_VERSION);
-        await phone.signIn();
-        await waitUntil('choix entre la version de l’appareil et celle du serveur', () => phone.lastState() === 'pending', { devices: [phone] });
-        assert.equal(phone.lastMessage(), 'Choisis la version à conserver.');
-        assert.deepEqual(phone.state().pendingCloudData?.data, INITIAL);
-        const mark = phone.mark();
+    // M13 avec les vraies règles du dépôt (firestore.rules, lues sans être modifiées) : elles refusent de réécrire une
+    // fiche owner existante. « Enregistrer ce séjour en ligne » (uploadLocalData) ne doit la créer que si elle manque.
+    describe(`vraies règles (${rulesFile}) : « Enregistrer ce séjour en ligne » (M13)`, { concurrency: true }, () => {
+        const LOCAL_VERSION = nameVersion({ ...clone(INITIAL), tripTitle: 'Week-end à Lisbonne (version de cet appareil)' }, 'version de cet appareil');
 
-        await phone.app.uploadLocalData();
-        await waitUntil('version de l’appareil confirmée par le serveur', () => phone.snapshotsSince(mark).some(s => isFromServer(s, LOCAL_VERSION)), { devices: [phone] });
-        await waitForQuiet([phone]);
-        report(t, [phone], [mark]);
+        test('M13 de bout en bout — garder la version de l’appareil face à celle du serveur : séjour enregistré, fiche owner existante intacte, aucun faux refus', async t => {
+            const user = account('e2e-m13-conflit');
+            await seedOwnTrip(realEnv(), user, INITIAL);
+            const memberBefore = await readServerDoc(realEnv(), 'userTrips', user.uid, 'members', user.uid);
+            const phone = await newDevice(realEnv(), 'téléphone', user, LOCAL_VERSION);
+            await phone.signIn();
+            await waitUntil('choix entre la version de l’appareil et celle du serveur', () => phone.lastState() === 'pending', { devices: [phone] });
+            assert.equal(phone.lastMessage(), 'Choisis la version à conserver.');
+            assert.deepEqual(phone.state().pendingCloudData?.data, INITIAL);
+            const mark = phone.mark();
 
-        assert.ok(phone.timeline.some(entry => entry.kind === 'confirm' && entry.text === 'La version enregistrée en ligne sera remplacée par celle de cet appareil, sur tous les appareils et pour toutes les personnes du séjour.'), 'l’appli demande confirmation avant de remplacer la version du serveur');
-        assert.deepEqual((await readServerDoc(realRulesEnv, 'userTrips', user.uid)).data, LOCAL_VERSION, 'le séjour est enregistré');
-        assert.deepEqual(await readServerDoc(realRulesEnv, 'userTrips', user.uid, 'members', user.uid), memberBefore, 'la fiche owner est intacte');
-        assert.deepEqual(phone.writes.map(write => [write.path, write.outcome]), [[`userTrips/${user.uid}`, 'acceptée']], 'seul le séjour est écrit');
-        const states = phone.statesSince(mark);
-        assert.equal(states.includes('error'), false, `aucun faux « Tu n’as pas accès » (états : ${states.join(', ')})`);
-        assert.ok(phone.states.some(s => s.message === 'Séjour sauvegardé. La synchronisation est active.'));
-        assert.equal(phone.lastState(), 'success');
-        assert.equal(phone.state().syncReady, true);
-        assert.equal(phone.state().pendingCloudData, null);
-        assert.equal(phone.choiceVisible(), false);
-        assert.deepEqual(phone.consoleErrors, []);
-    });
+            await phone.app.uploadLocalData();
+            await waitUntil('version de l’appareil confirmée par le serveur', () => phone.snapshotsSince(mark).some(s => isFromServer(s, LOCAL_VERSION)), { devices: [phone] });
+            await waitForQuiet([phone]);
+            report(t, [phone], [mark]);
 
-    test('M13 de bout en bout — premier envoi d’un séjour encore local : séjour et fiche owner créés', async t => {
-        const user = account('e2e-m13-local');
-        const phone = await newDevice(realRulesEnv, 'téléphone', user, LOCAL_VERSION);
-        await phone.signIn();
-        await waitUntil('séjour encore local', () => phone.lastMessage() === 'Compte prêt · séjour encore local.', { devices: [phone] });
-        const mark = phone.mark();
-
-        await phone.app.uploadLocalData();
-        await waitUntil('version de l’appareil confirmée par le serveur', () => phone.snapshotsSince(mark).some(s => isFromServer(s, LOCAL_VERSION)), { devices: [phone] });
-        await waitForQuiet([phone]);
-        report(t, [phone], [mark]);
-
-        assert.deepEqual((await readServerDoc(realRulesEnv, 'userTrips', user.uid)).data, LOCAL_VERSION, 'le séjour est enregistré');
-        const member = await readServerDoc(realRulesEnv, 'userTrips', user.uid, 'members', user.uid);
-        assert.deepEqual({ ...member, joinedAt: null }, { uid: user.uid, ownerUid: user.uid, tripId: 'legacy', role: 'owner', email: user.email, joinedAt: null }, 'la fiche owner est créée');
-        assert.deepEqual(phone.writes.map(write => [write.path, write.outcome]),
-            [[`userTrips/${user.uid}`, 'acceptée'], [`userTrips/${user.uid}/members/${user.uid}`, 'acceptée']]);
-        assert.equal(phone.timeline.some(entry => entry.kind === 'confirm'), false, 'rien à remplacer : aucune confirmation demandée');
-        assert.equal(phone.statesSince(mark).includes('error'), false);
-        assert.equal(phone.lastState(), 'success');
-        assert.deepEqual(phone.consoleErrors, []);
-    });
-});
-
-// T1 et T35 avec les vraies règles : le séjour partagé de Jules a été supprimé, il ne lui reste que sa fiche de membre.
-describe('vraies règles (firestore.rules) : créer son séjour depuis celui de quelqu’un d’autre (T1, T35)', { concurrency: true }, () => {
-    async function seedSharedTrip(owner, member, data) {
-        await realRulesEnv.withSecurityRulesDisabled(async context => {
-            const db = context.firestore();
-            const trip = ['userTrips', owner.uid, 'trips', 'partage'];
-            if (data) await firestore.setDoc(firestore.doc(db, ...trip), { ownerUid: owner.uid, tripId: 'partage', tripTitle: data.tripTitle, data });
-            await firestore.setDoc(firestore.doc(db, ...trip, 'members', member.uid), { uid: member.uid, ownerUid: owner.uid, tripId: 'partage', role: 'editor', email: member.email });
+            assert.ok(phone.timeline.some(entry => entry.kind === 'confirm' && entry.text === 'La version enregistrée en ligne sera remplacée par celle de cet appareil, sur tous les appareils et pour toutes les personnes du séjour.'), 'l’appli demande confirmation avant de remplacer la version du serveur');
+            assert.deepEqual((await readServerDoc(realEnv(), 'userTrips', user.uid)).data, LOCAL_VERSION, 'le séjour est enregistré');
+            assert.deepEqual(await readServerDoc(realEnv(), 'userTrips', user.uid, 'members', user.uid), memberBefore, 'la fiche owner est intacte');
+            assert.deepEqual(phone.writes.map(write => [write.path, write.outcome]), [[`userTrips/${user.uid}`, 'acceptée']], 'seul le séjour est écrit');
+            const states = phone.statesSince(mark);
+            assert.equal(states.includes('error'), false, `aucun faux « Tu n’as pas accès » (états : ${states.join(', ')})`);
+            assert.ok(phone.states.some(s => s.message === 'Séjour sauvegardé. La synchronisation est active.'));
+            assert.equal(phone.lastState(), 'success');
+            assert.equal(phone.state().syncReady, true);
+            assert.equal(phone.state().pendingCloudData, null);
+            assert.equal(phone.choiceVisible(), false);
+            assert.deepEqual(phone.consoleErrors, []);
         });
-    }
-    async function createOwnTrip(t, phone, user, owner) {
-        const mark = phone.mark();
-        await phone.app.createTrip();
-        await waitUntil('nouveau séjour ouvert', () => phone.state().syncReady && phone.window.appData.tripTitle === 'Mon séjour à moi', { devices: [phone] });
-        await waitForQuiet([phone]);
-        report(t, [phone], [mark]);
-        const { activeOwnerUid, activeTripId } = phone.state();
-        assert.equal(activeOwnerUid, user.uid);
-        assert.equal((await readServerDoc(realRulesEnv, 'userTrips', user.uid, 'trips', activeTripId)).data.tripTitle, 'Mon séjour à moi');
-        assert.equal((await readServerDoc(realRulesEnv, 'userTrips', user.uid, 'trips', activeTripId, 'members', user.uid)).role, 'owner');
-        assert.equal(phone.writes.some(write => write.path.startsWith(`userTrips/${owner.uid}`)), false, 'rien n’est écrit chez l’autre personne');
-        assert.deepEqual(phone.consoleErrors, []);
-    }
-    const newcomer = (name, user) => newDevice(realRulesEnv, name, user, createEmptyTripData(), undefined, [], 'Mon séjour à moi');
 
-    test('T35 puis T1 — séjour partagé supprimé : signalé, jamais recréé chez l’autre, puis création du sien', async t => {
-        const owner = account('e2e-t35-proprietaire');
-        const jules = account('e2e-t35-membre');
-        await seedSharedTrip(owner, jules, null);
-        const phone = await newcomer('téléphone de Jules', jules);
-        await phone.signIn();
-        await waitUntil('séjour disparu signalé', () => phone.lastMessage() === 'Ce séjour partagé n’existe plus.', { devices: [phone] });
-        await phone.app.uploadLocalData();
-        await waitForQuiet([phone]);
-        assert.deepEqual(phone.writes, []);
-        await createOwnTrip(t, phone, jules, owner);
-        assert.equal(await readServerDoc(realRulesEnv, 'userTrips', owner.uid, 'trips', 'partage'), null);
+        test('M13 de bout en bout — premier envoi d’un séjour encore local : séjour et fiche owner créés', async t => {
+            const user = account('e2e-m13-local');
+            const phone = await newDevice(realEnv(), 'téléphone', user, LOCAL_VERSION);
+            await phone.signIn();
+            await waitUntil('séjour encore local', () => phone.lastMessage() === 'Compte prêt · séjour encore local.', { devices: [phone] });
+            const mark = phone.mark();
+
+            await phone.app.uploadLocalData();
+            await waitUntil('version de l’appareil confirmée par le serveur', () => phone.snapshotsSince(mark).some(s => isFromServer(s, LOCAL_VERSION)), { devices: [phone] });
+            await waitForQuiet([phone]);
+            report(t, [phone], [mark]);
+
+            assert.deepEqual((await readServerDoc(realEnv(), 'userTrips', user.uid)).data, LOCAL_VERSION, 'le séjour est enregistré');
+            const member = await readServerDoc(realEnv(), 'userTrips', user.uid, 'members', user.uid);
+            assert.deepEqual({ ...member, joinedAt: null }, { uid: user.uid, ownerUid: user.uid, tripId: 'legacy', role: 'owner', email: user.email, joinedAt: null }, 'la fiche owner est créée');
+            assert.deepEqual(phone.writes.map(write => [write.path, write.outcome]),
+                [[`userTrips/${user.uid}`, 'acceptée'], [`userTrips/${user.uid}/members/${user.uid}`, 'acceptée']]);
+            assert.equal(phone.timeline.some(entry => entry.kind === 'confirm'), false, 'rien à remplacer : aucune confirmation demandée');
+            assert.equal(phone.statesSince(mark).includes('error'), false);
+            assert.equal(phone.lastState(), 'success');
+            assert.deepEqual(phone.consoleErrors, []);
+        });
     });
 
-    test('T1 — séjour partagé ouvert et bien présent : création du sien, le séjour partagé ne change pas', async t => {
-        const owner = account('e2e-t1-proprietaire');
-        const sami = account('e2e-t1-membre');
-        await seedSharedTrip(owner, sami, INITIAL);
-        const phone = await newcomer('téléphone de Sami', sami);
-        await phone.signIn();
-        await waitUntil('séjour partagé affiché', () => phone.state().syncReady && phone.window.appData.tripTitle === INITIAL.tripTitle, { devices: [phone] });
-        await createOwnTrip(t, phone, sami, owner);
-        assert.deepEqual((await readServerDoc(realRulesEnv, 'userTrips', owner.uid, 'trips', 'partage')).data, INITIAL);
+    // T1 et T35 avec les vraies règles : le séjour partagé de Jules a été supprimé, il ne lui reste que sa fiche de membre.
+    describe(`vraies règles (${rulesFile}) : créer son séjour depuis celui de quelqu’un d’autre (T1, T35)`, { concurrency: true }, () => {
+        async function seedSharedTrip(owner, member, data) {
+            await realEnv().withSecurityRulesDisabled(async context => {
+                const db = context.firestore();
+                const trip = ['userTrips', owner.uid, 'trips', 'partage'];
+                if (data) await firestore.setDoc(firestore.doc(db, ...trip), { ownerUid: owner.uid, tripId: 'partage', tripTitle: data.tripTitle, data });
+                await firestore.setDoc(firestore.doc(db, ...trip, 'members', member.uid), { uid: member.uid, ownerUid: owner.uid, tripId: 'partage', role: 'editor', email: member.email });
+            });
+        }
+        async function createOwnTrip(t, phone, user, owner) {
+            const mark = phone.mark();
+            await phone.app.createTrip();
+            await waitUntil('nouveau séjour ouvert', () => phone.state().syncReady && phone.window.appData.tripTitle === 'Mon séjour à moi', { devices: [phone] });
+            await waitForQuiet([phone]);
+            report(t, [phone], [mark]);
+            const { activeOwnerUid, activeTripId } = phone.state();
+            assert.equal(activeOwnerUid, user.uid);
+            assert.equal((await readServerDoc(realEnv(), 'userTrips', user.uid, 'trips', activeTripId)).data.tripTitle, 'Mon séjour à moi');
+            assert.equal((await readServerDoc(realEnv(), 'userTrips', user.uid, 'trips', activeTripId, 'members', user.uid)).role, 'owner');
+            assert.equal(phone.writes.some(write => write.path.startsWith(`userTrips/${owner.uid}`)), false, 'rien n’est écrit chez l’autre personne');
+            assert.deepEqual(phone.consoleErrors, []);
+        }
+        const newcomer = (name, user) => newDevice(realEnv(), name, user, createEmptyTripData(), undefined, [], 'Mon séjour à moi');
+
+        test('T35 puis T1 — séjour partagé supprimé : signalé, jamais recréé chez l’autre, puis création du sien', async t => {
+            const owner = account('e2e-t35-proprietaire');
+            const jules = account('e2e-t35-membre');
+            await seedSharedTrip(owner, jules, null);
+            const phone = await newcomer('téléphone de Jules', jules);
+            await phone.signIn();
+            await waitUntil('séjour disparu signalé', () => phone.lastMessage() === 'Ce séjour partagé n’existe plus.', { devices: [phone] });
+            await phone.app.uploadLocalData();
+            await waitForQuiet([phone]);
+            assert.deepEqual(phone.writes, []);
+            await createOwnTrip(t, phone, jules, owner);
+            assert.equal(await readServerDoc(realEnv(), 'userTrips', owner.uid, 'trips', 'partage'), null);
+        });
+
+        test('T1 — séjour partagé ouvert et bien présent : création du sien, le séjour partagé ne change pas', async t => {
+            const owner = account('e2e-t1-proprietaire');
+            const sami = account('e2e-t1-membre');
+            await seedSharedTrip(owner, sami, INITIAL);
+            const phone = await newcomer('téléphone de Sami', sami);
+            await phone.signIn();
+            await waitUntil('séjour partagé affiché', () => phone.state().syncReady && phone.window.appData.tripTitle === INITIAL.tripTitle, { devices: [phone] });
+            await createOwnTrip(t, phone, sami, owner);
+            assert.deepEqual((await readServerDoc(realEnv(), 'userTrips', owner.uid, 'trips', 'partage')).data, INITIAL);
+        });
     });
-});
+}

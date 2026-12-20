@@ -585,7 +585,7 @@
             <h3 id="trip-modal-heading">Modifier le séjour</h3>
             <div class="input-group">
                 <label for="edit-trip-title">Nom du voyage ou de l'événement <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
-                <input type="text" id="edit-trip-title" aria-required="true">
+                <input type="text" id="edit-trip-title" aria-required="true" maxlength="80">
             </div>
             <div class="input-group">
                 <label for="edit-trip-type">Type de séjour</label>
@@ -1226,7 +1226,7 @@
     </div>
 
     <script src="js/flight-api-config.js"></script>
-    <script type="module" src="js/app.js?v=170"></script>
+    <script type="module" src="js/app.js?v=171"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
     <script src="js/pwa.js"></script>

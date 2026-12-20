@@ -153,7 +153,7 @@ describe('séjour historique userTrips/{ownerUid}', () => {
         const db = dbFor(OWNER);
         await assertSucceeds(getDoc(doc(db, 'userTrips', OWNER.uid)));
         await assertSucceeds(setDoc(doc(db, 'userTrips', OWNER.uid), {
-            ownerUid: OWNER.uid, tripId: 'legacy', tripTitle: 'Modifié', data: { tripTitle: 'Modifié' }
+            ownerUid: OWNER.uid, tripId: 'legacy', tripTitle: 'Modifié', data: { tripTitle: 'Modifié' }, updatedAt: serverTimestamp()
         }));
     });
 
@@ -161,7 +161,7 @@ describe('séjour historique userTrips/{ownerUid}', () => {
         const db = dbFor(STRANGER);
         await assertFails(getDoc(doc(db, 'userTrips', OWNER.uid)));
         await assertFails(setDoc(doc(db, 'userTrips', OWNER.uid), {
-            ownerUid: OWNER.uid, tripId: 'legacy', data: { tripTitle: 'Piraté' }
+            ownerUid: OWNER.uid, tripId: 'legacy', data: { tripTitle: 'Piraté' }, updatedAt: serverTimestamp()
         }));
     });
 
@@ -172,7 +172,7 @@ describe('séjour historique userTrips/{ownerUid}', () => {
     test('le propriétaire lui-même ne peut pas changer le champ ownerUid de son séjour historique', async () => {
         const db = dbFor(OWNER);
         await assertFails(setDoc(doc(db, 'userTrips', OWNER.uid), {
-            ownerUid: STRANGER.uid, tripId: 'legacy', data: { tripTitle: 'Donné' }
+            ownerUid: STRANGER.uid, tripId: 'legacy', data: { tripTitle: 'Donné' }, updatedAt: serverTimestamp()
         }));
     });
 
@@ -186,10 +186,10 @@ describe('séjours multiples userTrips/{ownerUid}/trips/{tripId}', () => {
     test('le propriétaire crée un séjour dont le tripId correspond au chemin', async () => {
         const db = dbFor(OWNER);
         await assertSucceeds(setDoc(doc(db, 'userTrips', OWNER.uid, 'trips', 'trip-3'), {
-            ownerUid: OWNER.uid, tripId: 'trip-3', tripTitle: 'Nouveau', data: { tripTitle: 'Nouveau' }
+            ownerUid: OWNER.uid, tripId: 'trip-3', tripTitle: 'Nouveau', data: { tripTitle: 'Nouveau' }, updatedAt: serverTimestamp()
         }));
         await assertFails(setDoc(doc(db, 'userTrips', OWNER.uid, 'trips', 'trip-4'), {
-            ownerUid: OWNER.uid, tripId: 'autre-id', data: { tripTitle: 'Incohérent' }
+            ownerUid: OWNER.uid, tripId: 'autre-id', data: { tripTitle: 'Incohérent' }, updatedAt: serverTimestamp()
         }));
     });
 
@@ -197,7 +197,7 @@ describe('séjours multiples userTrips/{ownerUid}/trips/{tripId}', () => {
         const db = dbFor(STRANGER);
         await assertFails(getDoc(doc(db, 'userTrips', OWNER.uid, 'trips', 'trip-1')));
         await assertFails(setDoc(doc(db, 'userTrips', OWNER.uid, 'trips', 'trip-9'), {
-            ownerUid: OWNER.uid, tripId: 'trip-9', data: {}
+            ownerUid: OWNER.uid, tripId: 'trip-9', data: {}, updatedAt: serverTimestamp()
         }));
     });
 
