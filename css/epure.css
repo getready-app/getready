@@ -959,6 +959,37 @@ a { color: var(--ep-accent-text); }
     .itinerary-walk::before { left: 66px; }
 }
 
+/* Plafonds du budget (js/plafonds.js) : l'état est toujours écrit, jamais seulement en couleur. */
+.budget-limits { margin-top: 16px; padding: 16px; border-radius: var(--ep-radius); background: var(--ep-surface); box-shadow: var(--ep-shadow); }
+.budget-limits-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.budget-limits-heading h3 { margin: 0; color: var(--ep-ink); font-size: 16px; font-weight: 600; }
+.budget-limits-edit { min-height: 44px; padding: 0 16px; }
+.budget-limits-empty { margin-top: 8px; color: var(--ep-ink-2); font-size: 14px; line-height: 1.45; }
+.budget-limits-list { display: grid; gap: 16px; margin: 14px 0 0; padding: 0; list-style: none; }
+.budget-limit-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin-bottom: 6px; color: var(--ep-ink-2); font-size: 14px; font-variant-numeric: tabular-nums; }
+.budget-limit-name { color: var(--ep-ink); font-weight: 600; }
+/* #budget-limits : la règle commune des barres (.ep-progress) contient un identifiant, plus fort qu'une classe. */
+#budget-limits .budget-limit-bar { display: block; width: 100%; height: 8px; }
+.budget-limit-left { margin-top: 5px; color: var(--ep-ink-2); font-size: 13px; font-weight: 600; }
+.budget-limit.is-near .budget-limit-left { color: var(--ep-warning-ink); }
+.budget-limit.is-over .budget-limit-left { color: var(--ep-danger); }
+#budget-limits .budget-limit.is-near .budget-limit-bar > span { background: var(--ep-warning-ink); }
+#budget-limits .budget-limit.is-over .budget-limit-bar > span { background: var(--ep-danger); }
+.limits-fields { display: grid; gap: 0 12px; margin-top: 14px; }
+.limit-input { display: flex; align-items: center; gap: 10px; }
+.limit-input > input { flex: 1; min-width: 0; }
+.limit-input > span { flex: none; min-width: 24px; color: var(--ep-ink-2); font-size: 15px; font-weight: 600; }
+.limit-input:has(+ .field-error), .limit-input:has(.field-error) { flex-wrap: wrap; }
+.limit-input > [role="alert"] { order: 3; flex: 1 0 100%; }
+@media (min-width: 601px) {
+    .limits-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .limit-field.is-total { grid-column: 1 / -1; }
+}
+.dashboard-budget-alert { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin-top: 12px; padding: 10px 12px; border: 0; border-radius: 12px; color: var(--ep-warning-ink); background: var(--ep-warning-soft); font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1.35; text-align: left; cursor: pointer; }
+.dashboard-budget-alert.is-over { color: var(--ep-danger); background: color-mix(in srgb, var(--ep-danger) 12%, transparent); }
+.dashboard-budget-alert > i { flex: none; }
+.dashboard-budget-alert small { display: block; font-size: 13px; font-weight: 500; }
+
 /* Nouveau voyage en trois écrans (js/nouveau-sejour.js). */
 .new-trip-progress { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; color: var(--ep-ink-2); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .new-trip-track { flex: 1; height: 6px; overflow: hidden; border-radius: 999px; background: var(--ep-fill); }
