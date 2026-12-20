@@ -5,6 +5,26 @@
 
 ---
 
+## 20/12/2026 (Temps de trajet : recherche) — temps de trajet, solutions gratuites comparées, rien de construit
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demandé par Mohamed** (« Oui, commence »). Recherche seulement, avec des lieux publics (Montréal, Paris, Osaka, Kyoto, Saint-Malo).
+- **Calcul sur l'appareil, sans Internet** (distance à vol d'oiseau, détour moyen, vitesse moyenne), comparé à 12 vrais trajets. À pied : écart médian 7 %, pire 15 %. Vélo : 14 %, pire 64 %. Voiture (14 trajets) : 29 %, pire 140 %. Les moyennes sont réglées sur ces mêmes trajets : l'écart réel sera un peu plus grand.
+- **Service FOSSGIS** (`routing.openstreetmap.de`) : gratuit, sans clé, à pied, vélo et voiture, appelable depuis le site. Règles : 1 demande par seconde au plus, mention des sources, aucune garantie, arrêt possible sans préavis. Il reçoit les positions des lieux et l'adresse IP ; durée de conservation non trouvée.
+- **openrouteservice** : 2 000 trajets par jour annoncés gratuits, mais avec une clé, donc un passage par le relais. Chiffre lu dans un résumé de recherche, page officielle non lisible.
+- **Transports en commun** : aucune de ces solutions ne les donne. Google Maps reste la réponse (« Trajet du jour »).
+- **Conseil** : durée à pied calculée sur l'appareil, « environ 12 min à pied », et Google Maps pour le reste.
+- **Tests** : `npm test` 791 sur 791. **Versions** : `app.js?v=200`, `app.css?v=200`, service worker `v260`.
+
+### PROCHAINE ÉTAPE
+
+Décision de Mohamed : durée à pied calculée sur l'appareil (conseil), ou durées exactes demandées au service FOSSGIS au toucher.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 200 en ligne) — déplacement des activités mis en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
