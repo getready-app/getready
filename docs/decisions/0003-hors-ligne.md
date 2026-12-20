@@ -1,6 +1,6 @@
 # 0003 — Hors ligne complet : garder le système actuel de l'appareil, sans IndexedDB ni Dexie
 
-- **Statut :** réalisée le 20/12/2026, à la demande de Mohamed (« Hors ligne complet », puis « Oui, fais les deux »). Pas en ligne au moment de l'écriture.
+- **Statut :** réalisée le 20/12/2026, à la demande de Mohamed (« Hors ligne complet », puis « Oui, fais les deux »). En ligne le 20/12/2026 (Pull Request n° 52, version 254), avec son accord.
 - **Contexte :** la feuille de route demandait « IndexedDB (cache local de Firestore et/ou Dexie, choix documenté), file de synchronisation, gestion des conflits, indicateur ».
 
 ## Ce qui existait déjà (constaté par un essai, réseau vraiment coupé dans Chrome, vrai service worker)

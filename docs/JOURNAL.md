@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (Version 254 en ligne) — « Hors ligne complet » mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Accord** : « Oui, mets en ligne » (20/12). Pull Request n° 52, `main` = `a01192b`.
+- **Avant** : base simulée 163 sur 163 dans les deux modes, parcours hors ligne (vrai service worker, réseau coupé) 26 sur 26.
+- **En ligne** : fichiers identiques à Git (9 sur 9) ; démo publique contrôlée (16 parcours) ; vraie page de connexion : Firebase et la synchronisation se chargent sans erreur (sans se connecter).
+- **Pas vérifié** : un vrai compte en ligne, un vrai téléphone en mode avion, Android.
+- **Tests** : `npm test` 895 sur 895. **Versions** : `app.js?v=254`, `app.css?v=254`, service worker `v314`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Propositions : votes en groupe, ou essai sur son vrai téléphone en mode avion.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Hors ligne complet) — Sans réseau : tous les séjours gardés sur l'appareil, on passe de l'un à l'autre, et tout part au retour
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
