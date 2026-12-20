@@ -37,6 +37,15 @@ test('une journée : activités, vol et réservation dans l’ordre des heures, 
     assert.match(planning, /Musée \(jusqu’à 11:30\)/);
 });
 
+test('souvenirs : chacun une seule fois, dans sa journée ou à part ; jamais sans le demander, jamais avec les informations masquées', () => {
+    const withMemories = { ...trip, souvenirs: [{ id: 1, date: '2027-05-02', texte: 'SOUVENIR-A <i>' }, { id: 2, date: '2027-05-20', texte: 'SOUVENIR-B' }] };
+    const html = (show, options = {}) => tripBookHtml(withMemories, { show: { ...all, ...show }, today: new Date(2027, 3, 1), ...options }, helpers);
+    const shown = html({ memories: true });
+    assert.deepEqual(['SOUVENIR-A', 'SOUVENIR-B'].map(text => shown.split(text).length), [2, 2], 'journée partagée par deux étapes : une seule fois');
+    assert.ok(!shown.includes('<i>') && /Autres souvenirs[\s\S]*SOUVENIR-B/.test(shown));
+    assert.doesNotMatch(html({}) + html({ memories: true }, { isPrivate: true }), /SOUVENIR/);
+});
+
 test('informations privées masquées : aucune ne reste, nulle part', () => {
     assert.equal(new Set(book().match(/SECRET-\w+/g)).size, 7);
     assert.doesNotMatch(book(), /quai/, '« — » : quai inconnu, rien d’écrit');
@@ -76,9 +85,9 @@ test('texte échappé, liens sûrs, exemple annoncé', () => {
     assert.match(tripBookHtml({}, { show: all }, helpers), /Pas encore d’étape/);
 });
 
-test('branché : deux boutons, fenêtre, impression seule, hors connexion', async () => {
+test('branché : trois boutons, fenêtre, impression seule, hors connexion', async () => {
     const [app, page, worker, css] = await Promise.all(['js/app.js', 'index.html', 'sw.js', 'css/epure-force.css'].map(name => readFile(new URL(`../${name}`, import.meta.url), 'utf8')));
-    assert.equal(page.match(/data-action="openTripBook"/g).length, 2);
+    assert.equal(page.match(/data-action="openTripBook"/g).length, 3, 'Itinéraire, Carnet et Bilan');
     assert.match(app, /if \(modalId === 'modal-book'\) clearTripBook\(\);/);
     assert.match(worker, /'\.\/js\/carnet-pdf\.js\?v=\d+'/);
     assert.match(css, /\.has-trip-book::before, \.has-trip-book::after \{ content: none !important;/, 'appli installée : rien par-dessus le titre');

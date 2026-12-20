@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Version 231 en ligne).
+> Dernière mise à jour : 20/12/2026 (Après le voyage).
 
 ---
 
@@ -163,6 +163,7 @@
 - **Version 227 en ligne** (20/12) : documents de voyage et double appui corrigé, mis en ligne ; 842 tests.
 - **Préparatifs intelligents** (20/12) : `js/idees-preparatifs.js`, section « IDÉES POUR LA LISTE » de `js/app.js`, tests `tests/idees-preparatifs.test.mjs`, parcours `idees`. Sur la branche, pas en ligne.
 - **Version 231 en ligne** (20/12) : idées adaptées au séjour dans Préparatifs, mises en ligne ; 849 tests.
+- **Bilan du voyage et souvenirs** (20/12) : `js/bilan.js`, section « BILAN DU VOYAGE ET SOUVENIRS » de `js/app.js`, champ `souvenirs`, tests `tests/bilan.test.mjs`, parcours `bilan`. Sur la branche, pas en ligne.
 
 ### En cours
 
@@ -206,7 +207,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (849 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (856 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -433,6 +434,7 @@
 - **20/12/2026 (Version 227 en ligne)** — « Documents de voyage » mis en ligne avec l'accord de Mohamed ; 842 tests.
 - **20/12/2026 (Préparatifs intelligents)** — idées tirées du séjour, construites avec des données fictives, à valider par Mohamed ; 849 tests.
 - **20/12/2026 (Version 231 en ligne)** — « Des idées pour ma liste » mis en ligne avec l'accord de Mohamed ; 849 tests.
+- **20/12/2026 (Après le voyage)** — bilan et souvenirs, construits avec des données fictives, à valider par Mohamed ; 856 tests.
 
 ## 9. En attente de Mohamed
 

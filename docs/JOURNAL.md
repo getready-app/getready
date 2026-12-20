@@ -5,6 +5,28 @@
 
 ---
 
+## 20/12/2026 (Après le voyage) — bilan et souvenirs, construits avec des données fictives, à valider par Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Choisi par Mohamed** (« Oui, commence »).
+- **Fait** : page « Bilan du voyage », ouverte depuis une carte de l'accueil, dès le premier jour du séjour et après le retour. Jours, étapes, activités ; total, moyennes, catégories ; qui doit quoi ; souvenirs par journée.
+- **Qui doit quoi** : mêmes chiffres que la page Budget (`budgetResult`, rempli par `updateBudgetUI`), jamais un second calcul. Seules les dépenses marquées payées comptent, et c'est écrit. Taux manquant : aucun montant, aucune moyenne. « Envoyer aux autres » ouvre le partage de l'appareil : rien ne part sans la personne.
+- **Souvenirs** : `souvenirs` dans le séjour, `[{ id, date: « 2026-09-03 », texte }]`, absent tant qu'il n'y en a pas. Rangés par vraie date, à part des étapes : déplacer ou supprimer une étape n'en efface aucun. Deux personnes peuvent écrire en même temps. Photo ou PDF : sur l'appareil seulement.
+- **Carnet PDF** : souvenirs dans leur journée, en option ; jamais avec « Masquer les informations privées ». Pas repris en dupliquant. Page de confidentialité complétée.
+- **Pas fait** : marquer un remboursement comme réglé. Avec une autre devise, les taux bougent chaque jour et quelques centimes reviendraient.
+- **Contrôlé** : nouveau parcours à 4 tailles (156 sur 156), douze autres parcours du site, base simulée 162 sur 162 dans les deux modes, et Safari sur l'iPhone simulé avec le clavier (après l'enregistrement, la page revient sur la bonne journée). Deux contrôles corrigés, pas le site : case cachée du carnet, délai trop court du clavier simulé.
+- **Pas en ligne. Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 856 sur 856. **Versions** : `app.js?v=235`, `app.css?v=235`, service worker `v295`.
+
+### PROCHAINE ÉTAPE
+
+Montrer à Mohamed. Avec son « oui » : base simulée une dernière fois, Pull Request, fusion dans `main`, contrôle de la démo publique et de son séjour. Ne rien écrire dans son vrai séjour sans son accord.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 231 en ligne) — « Des idées pour ma liste » mis en ligne avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
