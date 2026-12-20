@@ -5,6 +5,29 @@
 
 ---
 
+## 20/12/2026 (Carte du séjour) — carte interactive de l'itinéraire construite avec des données fictives, à valider par Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Choisi par Mohamed** (« Oui, la carte »), puis téléchargement accepté (« Oui, télécharge ») : MapLibre GL JS 6.20.0, licence BSD-3, 6,3 Mo depuis npm, empreinte SHA-512 identique. Seuls les fichiers utiles sont gardés dans `vendor/maplibre-gl-6.20.0/` (source et empreintes dans `LISEZMOI.md`).
+- **Fait** : dans l'itinéraire, un choix « Planning / Carte ». La carte montre les étapes numérotées, reliées par un trait, et les activités. Filtre par étape. Toucher un repère ouvre une fiche avec le trajet et « Voir la journée ».
+- **« Placer sur la carte »** : les lieux sans position sont listés sous la carte. Recherche par nom (Photon, seulement quand on touche « Chercher ») ou repère posé à la main.
+- **Données** : un seul champ nouveau, `position` (« lat,lng »), sur une étape ou une activité. Il est effacé quand le lien, la ville ou la carte de l'étape change. Règles Firebase inchangées.
+- **Services nouveaux** : fond de carte OpenFreeMap, recherche Photon. Gratuits, sans clé, sans garantie de service. Ajoutés à la règle de sécurité de la page et à `confidentialite.html`. La carte n'est chargée que si on l'ouvre ; en cas de panne, un message et « Réessayer », le planning reste disponible.
+- **Défauts trouvés et corrigés pendant les essais** : carte haute de 0 px (style de MapLibre), « Voir la journée » qui restait sur la carte, liste des étapes sans style, texte de recherche proposé trop long.
+- **Contrôlé** : carte à 4 tailles avec des services simulés (96 sur 96) ; vraie carte sur ordinateur en sombre et dans Safari sur l'iPhone simulé ; une vraie recherche de lieu, placée sur la carte.
+- **Autres contrôles** : iPhone, largeurs, itinéraire et appli installée (976 sur 976), mode « Aujourd'hui » (115 sur 115) ; base simulée 160 sur 160 dans les deux modes. Le contrôle « journée vide » du mode « Aujourd'hui » a raté une fois : il vidait les activités sans enregistrer et la page reprenait, à raison, les données enregistrées. Contrôle corrigé, site inchangé.
+- **Pas en ligne. Pas vérifié** : un vrai téléphone, Android, une connexion lente, le geste à deux doigts pour déplacer la carte.
+- **Tests** : `npm test` 789 sur 789. **Versions** : `app.js?v=193`, `app.css?v=193`, service worker `v253`.
+
+### PROCHAINE ÉTAPE
+
+Montrer la carte à Mohamed. S'il dit « oui » : Pull Request, fusion dans `main`, contrôle du site en ligne. Ensuite : déplacer une activité d'un jour à l'autre, puis les temps de trajet.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 187 en ligne) — mode « Aujourd'hui » mis en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

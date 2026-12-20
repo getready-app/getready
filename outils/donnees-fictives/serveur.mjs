@@ -126,14 +126,14 @@ export function construireImportMap(versionFirebase) {
 // La règle de sécurité du navigateur (Content Security Policy). Elle s'ajoute à celle du site (index.html) : le
 // navigateur applique les deux, donc la plus sévère l'emporte. L'import map est placée avant les deux.
 // - script-src 'self' : seulement les scripts de ce site (le vrai SDK en fait partie : c'est servirFichier qui ne le donne jamais) ;
-// - connect-src : appels autorisés = ce site + météo (Open-Meteo) + taux de change (open.er-api.com).
+// - connect-src : appels autorisés = ce site + météo (Open-Meteo) + carte (OpenFreeMap, Photon) + taux de change (open.er-api.com).
 //   Firebase et le Worker (vols, liens courts) ne sont PAS dans la liste : ils sont bloqués ;
 // - frame-src : cartes Google intégrées (iframes construites par js/app.js).
 // Avec sansExterne : tout ce qui sort du site est bloqué (pour voir les messages « hors ligne »).
 export function construireCsp({ sansExterne = false } = {}) {
     return [
         "script-src 'self'",
-        sansExterne ? "connect-src 'self'" : "connect-src 'self' https://api.open-meteo.com https://open.er-api.com",
+        sansExterne ? "connect-src 'self'" : "connect-src 'self' https://api.open-meteo.com https://tiles.openfreemap.org https://photon.komoot.io https://open.er-api.com",
         sansExterne ? "frame-src 'self'" : 'frame-src https://www.google.com https://maps.google.com',
         "object-src 'none'",
         "base-uri 'self'"

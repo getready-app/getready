@@ -173,7 +173,9 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 
 ## Lot 3 — Cœur de l'expérience · à faire
 
-- [ ] Itinéraire interactif sur carte libre (MapLibre + OpenFreeMap / OpenStreetMap), glisser-déposer entre les jours, temps de trajet estimés
+- [x] Itinéraire interactif sur carte libre (MapLibre + OpenFreeMap / OpenStreetMap) : étapes, activités, « Placer sur la carte » (20/12, sur la branche, pas en ligne)
+- [ ] Déplacer une activité d'un jour à l'autre (glisser-déposer, et un bouton pour le clavier)
+- [ ] Temps de trajet estimés entre deux lieux
 - [ ] Alertes de conflits (chevauchements, journée surchargée), fuseaux horaires visibles
 - [x] Mode « Aujourd'hui » (en ligne le 20/12) : prochain rendez-vous, trajet, billet à présenter, météo, adresse à montrer au taxi, boutons Itinéraire et Appeler, dépense en un geste
 - [ ] Hors ligne complet : IndexedDB (cache local de Firestore et/ou Dexie, choix documenté), file de synchronisation, gestion des conflits, indicateur
