@@ -5,6 +5,25 @@
 
 ---
 
+## 20/12/2026 (Version 204 en ligne) — alertes du planning mises en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **En ligne** : Pull Request n° 35 fusionnée après le « Oui, mets en ligne » de Mohamed. `main` = `dad91e2`, version `?v=204`, 8 fichiers servis comparés, tous identiques (au premier essai, GitHub a répondu 503 pour `js/app.js` ; refait ensuite).
+- **Avant la mise en ligne** : base simulée 160 sur 160 dans les deux modes.
+- **Démo publique en ligne** : alertes à 4 tailles, clair et sombre (48 sur 48), et carte (14 sur 14). Aucune alerte dans la démo au départ.
+- **Vrai compte** de Mohamed, sans rien modifier : contenu identique (empreinte), aucune alerte.
+- **Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 797 sur 797. **Versions** : `app.js?v=204`, `app.css?v=204`, service worker `v264`.
+
+### PROCHAINE ÉTAPE
+
+Avec l'accord de Mohamed : carnet de voyage en PDF, ou heure de fin facultative d'une activité.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Alertes du planning) — alertes du planning construites avec des données fictives, à valider par Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
