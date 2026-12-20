@@ -46,7 +46,7 @@ const vraiSw = await lire('sw.js');
 // La version du SDK lue directement dans js/firebase-sync.js (rien n'est recopié à la main).
 const VERSION = sourceSync.match(/const FIREBASE_VERSION = '([^']+)'/)?.[1];
 assert.ok(VERSION, 'FIREBASE_VERSION introuvable dans js/firebase-sync.js');
-const BASE_GSTATIC = `https://www.gstatic.com/firebasejs/${VERSION}`;
+const BASE_SDK = `/vendor/firebase-${VERSION}`;
 const TEXTE_BANDEAU_ATTENDU = "Données fictives — rien n'est enregistré en ligne";
 
 // ---------- Petits outils de lecture du HTML ----------
@@ -98,18 +98,18 @@ test('preparerPage : la balise du mode fictif et l’import map arrivent avant l
     assert.ok(importMaps[0].index < premierModule.index, 'l’import map doit être lue avant le premier module');
 });
 
-test('preparerPage : les 3 adresses gstatic de js/firebase-sync.js mènent aux faux modules', () => {
+test('preparerPage : les 3 adresses du SDK dans js/firebase-sync.js mènent aux faux modules', () => {
     const carte = lireImportMap(pagePreparee());
     assert.deepEqual(carte, {
         imports: {
-            [`${BASE_GSTATIC}/firebase-app.js`]: '/outils/donnees-fictives/firebase/firebase-app.mjs',
-            [`${BASE_GSTATIC}/firebase-auth.js`]: '/outils/donnees-fictives/firebase/firebase-auth.mjs',
-            [`${BASE_GSTATIC}/firebase-firestore.js`]: '/outils/donnees-fictives/firebase/firebase-firestore.mjs'
+            [`${BASE_SDK}/firebase-app.js`]: '/outils/donnees-fictives/firebase/firebase-app.mjs',
+            [`${BASE_SDK}/firebase-auth.js`]: '/outils/donnees-fictives/firebase/firebase-auth.mjs',
+            [`${BASE_SDK}/firebase-firestore.js`]: '/outils/donnees-fictives/firebase/firebase-firestore.mjs'
         }
     });
     assert.deepEqual(Object.values(carte.imports), Object.values(FAUX_MODULES));
     // Chaque import() du vrai fichier tombe exactement sur une clé de l'import map.
-    const imports = [...sourceSync.matchAll(/import\(`\$\{FIREBASE_BASE\}(\/[^`]+)`\)/g)].map(m => BASE_GSTATIC + m[1]);
+    const imports = [...sourceSync.matchAll(/import\(`\$\{FIREBASE_BASE\}(\/[^`]+)`\)/g)].map(m => BASE_SDK + m[1]);
     assert.equal(imports.length, 3);
     assert.deepEqual(imports.sort(), Object.keys(carte.imports).sort());
 });
@@ -169,7 +169,7 @@ test('preparerPage : option sans import map, la page garde la CSP pour échouer 
     const page = preparerPage(indexHtml, { sansImportmap: true });
     assert.equal(scripts(page).filter(estImportMap).length, 0);
     assert.ok(page.includes('<meta name="getready-donnees-fictives" content="1">'));
-    assert.deepEqual(lireCsp(page).directives.get('script-src'), ["'self'"], 'sans import map, la CSP bloque le vrai SDK');
+    assert.deepEqual(lireCsp(page).directives.get('script-src'), ["'self'"], 'scripts du site seulement');
     assert.ok(page.includes(TEXTE_BANDEAU_ATTENDU));
 });
 
@@ -236,7 +236,7 @@ test('preparerPage : refuse une version absente, une import map déjà présente
 test('lireVersionFirebase : lit la version de js/firebase-sync.js et refuse un chargement qui aurait changé', () => {
     assert.equal(lireVersionFirebase(sourceSync), VERSION);
     assert.throws(() => lireVersionFirebase(sourceSync.replace(/const FIREBASE_VERSION = [^\n]+\n/, '')), /FIREBASE_VERSION/);
-    assert.throws(() => lireVersionFirebase(sourceSync.replace('https://www.gstatic.com/firebasejs/', 'https://cdn.exemple.invalid/')), /FIREBASE_BASE/);
+    assert.throws(() => lireVersionFirebase(sourceSync.replace('`../vendor/firebase-', '`https://cdn.exemple.invalid/')), /FIREBASE_BASE/);
     assert.throws(() => lireVersionFirebase(sourceSync.replace('/firebase-auth.js`', '/firebase-auth-compat.js`')), /firebase-auth\.js/);
 });
 
@@ -489,6 +489,20 @@ test('serveur : un lien qui sort du dépôt n’est jamais suivi', async t => {
         assert.ok(!reponse.texte.includes('ne-doit-pas-sortir'), chemin);
     }
     assert.equal((await requete(serveur, '/')).statut, 200, 'le faux dépôt fonctionne par ailleurs');
+});
+
+test('serveur : le vrai SDK Firebase (vendor/firebase-…) n’est jamais servi, quelle que soit l’adresse ou l’option', async () => {
+    for (const serveur of [await serveurNormal(), await demarrer({ sansImportmap: true }), await demarrer({ avecSw: true })]) {
+        for (const nom of ['app', 'auth', 'firestore']) {
+            for (const chemin of [`${BASE_SDK}/firebase-${nom}.js`, `${BASE_SDK}/firebase-${nom}.js?x=1`, `/VENDOR/Firebase-${VERSION}/FIREBASE-${nom}.JS`, `/vendor/%66irebase-${VERSION}/firebase-${nom}.js`]) {
+                const reponse = await requete(serveur, chemin);
+                assert.ok(reponse.texte.length < 400, `${chemin} : pas le vrai fichier`);
+                if (reponse.statut === 200) assert.match(reponse.texte, /^throw new Error\('Mode données fictives : le vrai SDK est refusé\.'\);$/m, chemin);
+            }
+            assert.equal((await requete(serveur, `${BASE_SDK}/firebase-${nom}.js`)).statut, 200, 'le vrai sw.js peut s’installer');
+        }
+    }
+    assert.equal((await requete(await serveurNormal(), '/vendor/fontawesome-free-6.4.0/css/all.min.css')).statut, 200, 'les icônes restent servies');
 });
 
 test('serveur : un autre chemin vers la configuration du Worker ou vers sw.js donne toujours le remplacement', async t => {

@@ -2,7 +2,7 @@
 //
 // Méthode (comme tests/emulator/aides/harnais-sync.mjs) : le script est évalué dans Node, enveloppé dans une fonction
 // qui reçoit un faux navigateur (window, document, localStorage). Chaque appel crée un « onglet » indépendant.
-// Une seule différence avec le navigateur : les trois import() du SDK (adresses gstatic calculées à partir de
+// Une seule différence avec le navigateur : les trois import() du SDK (adresses dans vendor/ calculées à partir de
 // FIREBASE_VERSION) passent par une fonction du test qui renvoie les faux modules, exactement comme l'import map
 // ajoutée par le serveur local. Le démarrage (initializeFirebase) est le vrai.
 // Plusieurs onglets d'un même navigateur partagent le même localStorage (base fictive et données de l'appli).
@@ -43,8 +43,8 @@ async function chargerScript() {
     let source = await readFile(CHEMIN_SYNC, 'utf8');
     const version = source.match(/const FIREBASE_VERSION = '([^']+)';/)?.[1];
     assert.ok(version, 'FIREBASE_VERSION introuvable dans js/firebase-sync.js');
-    // Mêmes clés que l'import map du serveur local : les adresses gstatic de cette version.
-    correspondances = new Map(['app', 'auth', 'firestore'].map(nom => [`https://www.gstatic.com/firebasejs/${version}/firebase-${nom}.js`, nom]));
+    // Mêmes clés que l'import map du serveur local : les adresses de cette version, vues depuis js/.
+    correspondances = new Map(['app', 'auth', 'firestore'].map(nom => [`../vendor/firebase-${version}/firebase-${nom}.js`, nom]));
     const motif = /import\((`\$\{FIREBASE_BASE\}\/firebase-(?:app|auth|firestore)\.js`)\)/g;
     assert.equal([...source.matchAll(motif)].length, 3, 'trois import() du SDK');
     source = source.replace(motif, '__importerFictif($1)');
@@ -584,8 +584,11 @@ test('E2 — ouverture hors connexion : le dernier séjour ouvert reste affiché
     await onglet.attendreMessage(MESSAGES.horsLigne);
     assert.equal(onglet.fenetre.appData.tripTitle, 'Hiver à Montréal (fictif)');
     assert.equal(onglet.app.etat().sejour, 'fictif-montreal');
+    onglet.modifier({ tripGroup: 'Ajout sans réseau' });
+    await onglet.attendreMessage('Hors connexion : tes modifications partiront au retour du réseau.');
     onglet.fenetre.getreadyFictif.horsLigne(false);
     onglet.fenetre.dispatchEvent({ type: 'online' });
+    await attendreQue('ajout enregistré', () => onglet.base().documents['userTrips/fictif-lea/trips/fictif-montreal'].data.tripGroup === 'Ajout sans réseau', onglet);
     await attendreQue('liste complète', () => onglet.sejoursPublies().trips.length === 4 && onglet.sejoursPublies().complete, onglet);
     await attendreQue('synchronisé', () => onglet.app.etat().syncReady, onglet);
 });

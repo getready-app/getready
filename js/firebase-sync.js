@@ -12,7 +12,8 @@ const firebaseConfig = {
 };
 
 const FIREBASE_VERSION = '10.12.2';
-const FIREBASE_BASE = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
+// Rangé avec le site (vendor/) et gardé sur l'appareil par sw.js : l'appli s'ouvre sans attendre le réseau.
+const FIREBASE_BASE = `../vendor/firebase-${FIREBASE_VERSION}`;
 let auth = null;
 let db = null;
 let authSdk = null;
@@ -277,7 +278,7 @@ function clearTripMembers(message) {
 
 // state « offline » : rien à choisir ni à corriger, la modification attend le réseau. Même couleur que « pending ».
 function setSyncStatus(message, state = '') {
-    setStatus(message, state === 'offline' ? 'pending' : state);
+    setStatus(message, state === 'offline' ? 'pending' : state === 'checking' ? 'loading' : state);
     if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
         window.dispatchEvent(new CustomEvent('getready:sync-status', { detail: { state, message } }));
     }
@@ -1749,6 +1750,9 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
         }
     }
     setTripScreenState(appDataContextKey === null ? 'loading' : null);
+    // Le séjour gardé sur l'appareil est déjà à l'écran : l'accueil montre ses chiffres pendant la vérification en ligne,
+    // au lieu de « Chargement… » (plusieurs secondes sans réseau).
+    if (savedDraft || restoredFromCache) setSyncStatus('Vérification du séjour en ligne…', 'checking');
 
     // Nombre d'instantanés reçus par cette écoute : la réponse d'une vérification auprès du serveur n'est utilisée
     // que si aucun instantané plus récent n'est arrivé entre-temps.
@@ -1763,6 +1767,7 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             if (firstSnapshot) setSyncStatus('Synchronisation des modifications…', 'saving');
             return;
         }
+        if (!snapshot.metadata?.fromCache) context.unreachable = false;
         if (!snapshot.exists() && snapshot.metadata?.fromCache) {
             // Absence lue dans le cache de cet appareil : elle peut être ancienne, ou venir d'une coupure réseau.
             // On ne conclut rien sans le serveur, et l'envoi n'est pas proposé : il écraserait la version en
@@ -1968,7 +1973,8 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             // Serveur injoignable : on attend le retour de la connexion (retryPendingSaveOnReconnect).
             if (appDataContextKey === null) setTripScreenState('offline');
             showSyncChoice('Hors connexion : impossible de vérifier ce séjour en ligne. Tes données restent sur cet appareil.', false);
-            setSyncStatus('Hors connexion · séjour affiché depuis cet appareil.', 'offline');
+            context.unreachable = true;
+            setSyncStatus(pendingCloudSaves.has(context.key) ? OFFLINE_SAVE_MESSAGE : 'Hors connexion · séjour affiché depuis cet appareil.', 'offline');
             console.warn('Vérification du séjour auprès de Firebase impossible :', error);
             return;
         }
@@ -2393,7 +2399,8 @@ window.saveToCloud = function (data) {
         console.warn('Impossible de conserver une copie locale associée au séjour :', error);
     }
     if (isCurrentSyncContext(context) && syncReady) schedulePendingSave(save);
-    else if (isDeviceOnly) setSyncStatus(OFFLINE_SAVE_MESSAGE, 'offline');
+    // Ouvert sans réseau : on dit tout de suite que cette modification attend.
+    else if (isDeviceOnly || (context === activeContext && context.unreachable)) setSyncStatus(OFFLINE_SAVE_MESSAGE, 'offline');
 };
 
 // Firebase ne répond pas (panne, réseau très lent, appli ouverte hors connexion) : le dernier séjour ouvert s'affiche avec

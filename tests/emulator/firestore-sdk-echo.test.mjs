@@ -4,7 +4,7 @@
 // Si ces tests changent, la simulation doit changer aussi.
 // Lancer : npm run test:emulator.
 //
-// Remarque : le site charge le SDK 10.12.2 depuis gstatic ; ces tests utilisent le paquet npm 13.4.0.
+// Remarque : le site charge le SDK 10.12.2 depuis vendor/ ; ces tests utilisent le paquet npm 13.4.0.
 // Le principe vérifié ici (écho local puis confirmation ou annulation) est le même depuis le SDK 9.
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';

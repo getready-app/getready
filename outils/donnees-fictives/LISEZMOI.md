@@ -148,7 +148,7 @@ npm run fictif -- --aide
 ```
 
 - **Par défaut**, la météo (Open-Meteo), les taux de change (open.er-api.com) et les cartes Google sont de **vrais** services gratuits, appelés avec des lieux fictifs. `--sans-externe` les bloque, pour voir les messages « Météo indisponible » et « taux indisponible ».
-- `--sans-importmap` sert à prouver que le mode échoue « fermé » : sans les faux modules, la règle de sécurité du navigateur bloque le vrai SDK. L'écran doit afficher « Connexion impossible pour le moment », et l'onglet Réseau ne doit montrer **aucune** requête vers gstatic, googleapis ou workers.dev.
+- `--sans-importmap` sert à prouver que le mode échoue « fermé » : sans les faux modules, le serveur refuse de donner le vrai SDK (un module qui s'arrête avec une erreur le remplace). L'écran doit afficher « Connexion impossible pour le moment », et l'onglet Réseau ne doit montrer **aucune** requête vers gstatic, googleapis ou workers.dev.
 - Par défaut, `sw.js` est remplacé par un service worker **neutre** : il vide les caches de cette adresse et se désinscrit. Chaque modification du design se voit donc tout de suite. Avec `--avec-sw`, le vrai `sw.js` est servi (et le piège du cache revient).
 
 ## Comment ça marche (pour l'oral)
@@ -156,7 +156,7 @@ npm run fictif -- --aide
 `npm run fictif` lance `serveur.mjs`, un petit serveur Node **sans dépendance**. Quand il sert la page d'accueil, il y ajoute :
 
 1. une balise `<meta name="getready-donnees-fictives">` : sans elle, les faux modules refusent de démarrer ;
-2. une **import map** : une table qui dit au navigateur « quand le code demande `https://www.gstatic.com/firebasejs/<version>/firebase-auth.js`, charge plutôt `/outils/donnees-fictives/firebase/firebase-auth.mjs` ». La version est lue dans `js/firebase-sync.js` ;
+2. une **import map** : une table qui dit au navigateur « quand le code demande `/vendor/firebase-<version>/firebase-auth.js`, charge plutôt `/outils/donnees-fictives/firebase/firebase-auth.mjs` ». La version est lue dans `js/firebase-sync.js` ;
 3. une **CSP** (règle de sécurité du navigateur) : seuls les scripts du site sont permis, et seuls la météo, les taux et les cartes peuvent être joints. Firebase, le Worker de vols et le relais allorigins sont bloqués. C'est le filet de sécurité si l'import map ne marchait plus ;
 4. le titre « [Données fictives] … » et le bandeau.
 
@@ -166,6 +166,7 @@ Le fichier `index.html` du dépôt ne change pas : le site publié ne sait rien 
 
 ### Verrous de sécurité du serveur
 
+- Il ne sert **jamais le vrai SDK Firebase** (`vendor/firebase-…`), quelle que soit l'adresse demandée.
 - Il écoute seulement sur **127.0.0.1** : il est invisible depuis le Wi-Fi.
 - Il refuse les ports du vrai mode (8000, 5500 et ceux autorisés par le Worker de vols, lus dans `flight-api/wrangler.toml`).
 - Il ne sert que les fichiers du dépôt : jamais `..` (même encodé), un fichier caché (`.git`, `.env`…), `node_modules`, un lien qui sort du dépôt, ni un fichier rangé à côté du dépôt.

@@ -38,7 +38,8 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] T34, T101 à T106 (20/12) : invitations, membres, appareil partagé, déconnexion
 - [x] Identifiants en double (F5, 20/12) : `newItemId()`
 - [x] E2 (20/12) : appli ouverte avec les données de l'appareil si le service ne répond pas
-- [ ] SDK Firebase hébergé avec le site, indicateur de synchronisation, écran « état du service » (lot 1f)
+- [x] SDK Firebase hébergé avec le site (20/12), ouverture sans réseau
+- [ ] Indicateur de synchronisation, écran « état du service » (lot 1f)
 - [x] E7 pour un séjour partagé (20/12) : la version qui n'est pas choisie est gardée
 - [ ] Lot 1c (dates ISO et migration ; à valider : tout en phase 2, ou partie locale en phase 1) ; M14 dans les autres navigateurs
 - [ ] Lot 2 côté sécurité : M3, M2 (**2e publication des règles** quand la version qui envoie l'e-mail de vérification est en ligne), RGPD ; Worker de vols (M4, M5) ; clé Firebase restreinte ; SDK par npm ; CSP

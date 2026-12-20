@@ -7,7 +7,7 @@
 //    et il exporte tout ce que js/firebase-sync.js utilise ;
 // 3. le VRAI js/firebase-sync.js démarre avec ces modules, chargés comme le ferait le navigateur (d'abord l'import
 //    map, puis la règle CSP de la page), et Léa se connecte ;
-// 4. sans import map, la CSP de la page bloque le vrai SDK : « Connexion impossible pour le moment », aucun appel extérieur ;
+// 4. sans import map, le serveur refuse le vrai SDK : « Connexion impossible pour le moment », aucun appel extérieur ;
 // 5. la recherche de vol suit l'adresse du fichier de remplacement et renvoie les vols du séjour à Montréal ;
 // 6. le mode d'emploi (LISEZMOI.md) dit la même chose que le code.
 //
@@ -51,7 +51,9 @@ for (const [, sdk, nom] of sourceSync.matchAll(/\b(appSdk|authSdk|firestoreSdk)\
 }
 const VERSION = sourceSync.match(/^const FIREBASE_VERSION = '([^']+)';/m)?.[1];
 assert.ok(VERSION, 'FIREBASE_VERSION introuvable dans js/firebase-sync.js');
-const ADRESSE_SDK = nom => `https://www.gstatic.com/firebasejs/${VERSION}/firebase-${nom}.js`;
+// Écrite depuis js/firebase-sync.js, puis telle que l'import map la connaît (adresse dans le site).
+const ADRESSE_SDK = nom => `../vendor/firebase-${VERSION}/firebase-${nom}.js`;
+const cheminDansLeSite = specificateur => new URL(specificateur, 'http://site.test/js/firebase-sync.js').pathname;
 
 // ---------- Lecture de la page servie ----------
 
@@ -215,7 +217,7 @@ function permisParCsp(valeurs, adresse, origineDeLaPage) {
 // Comme import() dans la page servie : l'import map de la page d'abord, puis la règle script-src de sa CSP.
 // Le module doit être servi par le serveur (200, text/javascript), et ce qu'il sert est le fichier du disque.
 async function importerCommeLeNavigateur(pageServie, origineDeLaPage, specificateur) {
-    const adresse = new URL(lireImportMap(pageServie)[specificateur] ?? specificateur, `${origineDeLaPage}/`);
+    const adresse = new URL(lireImportMap(pageServie)[cheminDansLeSite(specificateur)] ?? specificateur, `${origineDeLaPage}/js/firebase-sync.js`);
     const scriptSrc = lireCsp(pageServie)?.get('script-src');
     if (scriptSrc && !permisParCsp(scriptSrc, adresse, origineDeLaPage)) {
         throw new TypeError(`Chargement bloqué par la CSP (script-src) : ${adresse.href}`);
@@ -226,6 +228,8 @@ async function importerCommeLeNavigateur(pageServie, origineDeLaPage, specificat
         throw new Error(`Appel vers l’extérieur refusé par le test : ${adresse.href}`);
     }
     const reponse = await fetch(adresse);
+    const refuse = (await reponse.clone().text()).match(/^throw new Error\('([^']+)'\);$/m);
+    if (refuse) throw new Error(refuse[1]);
     assert.equal(reponse.status, 200, adresse.href);
     assert.match(reponse.headers.get('content-type'), /^text\/javascript/, adresse.href);
     const fichier = path.join(RACINE, decodeURIComponent(adresse.pathname));
@@ -256,7 +260,7 @@ const onglet = creerNavigateur(page, `${serveur.url}/?fictif-latence=0`);
 globalThis.window = onglet.window;
 globalThis.document = onglet.document;
 
-// Les modules déjà chargés par la carte de la page, par adresse gstatic.
+// Les modules déjà chargés par la carte de la page, par adresse du SDK.
 const modulesCharges = new Map();
 async function importerPourOnglet(specificateur) {
     if (!modulesCharges.has(specificateur)) {
@@ -277,7 +281,7 @@ async function importerPourOnglet(specificateur) {
 test('page servie : chaque adresse du SDK mène, par l’import map, à un faux module servi, complet et sans import extérieur', async () => {
     const carte = lireImportMap(page);
     for (const nom of ['app', 'auth', 'firestore']) {
-        const cible = carte[ADRESSE_SDK(nom)];
+        const cible = carte[cheminDansLeSite(ADRESSE_SDK(nom))];
         assert.ok(cible, `l’import map remplace ${ADRESSE_SDK(nom)}`);
 
         // Tout le graphe d'imports (import … from '…') est servi par le même serveur, dans outils/donnees-fictives/.
@@ -348,7 +352,7 @@ test('bout en bout : le vrai firebase-sync.js démarre avec les modules de la pa
     assert.deepEqual(onglet.erreursConsole, []);
 });
 
-test('bout en bout, sans import map : la CSP de la page bloque le vrai SDK, l’appli échoue « fermée »', async () => {
+test('bout en bout, sans import map : le serveur refuse le vrai SDK, l’appli échoue « fermée »', async () => {
     assert.deepEqual(lireImportMap(pageSansImportmap), {}, 'page servie sans import map');
     const navigateur = creerNavigateur(pageSansImportmap, `${serveurSansImportmap.url}/`);
     const tentatives = [];
@@ -357,9 +361,9 @@ test('bout en bout, sans import map : la CSP de la page bloque le vrai SDK, l’
         return importerCommeLeNavigateur(pageSansImportmap, serveurSansImportmap.url, specificateur);
     });
     await attendreQue('« Connexion impossible pour le moment »', () => navigateur.messages.includes(MESSAGES.indisponible), navigateur);
-    assert.deepEqual(tentatives.sort(), ['app', 'auth', 'firestore'].map(ADRESSE_SDK).sort(), 'les 3 adresses gstatic sont demandées');
-    assert.ok(navigateur.erreursConsole.some(ligne => ligne.includes('Initialisation Firebase impossible') && ligne.includes('CSP')), navigateur.erreursConsole.join(' | '));
-    assert.deepEqual(appelsVersLExterieur, [], 'la CSP arrête tout avant le réseau');
+    assert.deepEqual(tentatives.sort(), ['app', 'auth', 'firestore'].map(ADRESSE_SDK).sort(), 'les 3 adresses du SDK sont demandées');
+    assert.ok(navigateur.erreursConsole.some(ligne => ligne.includes('Initialisation Firebase impossible') && ligne.includes('le vrai SDK est refusé')), navigateur.erreursConsole.join(' | '));
+    assert.deepEqual(appelsVersLExterieur, [], 'rien ne part vers l’extérieur');
 });
 
 test('bout en bout, recherche de vol : l’adresse du fichier de remplacement renvoie les vols du séjour à Montréal', async () => {
