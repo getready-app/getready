@@ -7,13 +7,13 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=179';
+} from './currency.js?v=180';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=179';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=179';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=179';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=179';
-import './firebase-sync.js?v=179';
+import { askConfirm, showMessage } from './dialogs.js?v=180';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=180';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=180';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=180';
+import './firebase-sync.js?v=180';
 
 /**
  * Cap Commun — client application module.
@@ -4557,11 +4557,12 @@ function renderDestinationDayBar(progId) {
         ${outsideNote}
     `) : '';
 
-    const itineraryMapQuery = buildItineraryMapQuery(prog, selectedDayActivities);
     const focusActivity = selectedDayActivities.find(activity => String(activity.id) === String(selectedItineraryMapActivityByProgramme[progId]))
         || selectedDayActivities.find(activity => extractLatLng(activity.lien))
         || selectedDayActivities[0];
     const itineraryMapLabel = focusActivity?.texte || prog.ville || 'cette étape';
+    // La carte montre l'activité annoncée dans son titre, pas la première du jour.
+    const itineraryMapQuery = buildItineraryMapQuery(prog, focusActivity ? [focusActivity] : []);
     container.innerHTML = `
         <section class="itinerary-day-picker-section" id="itinerary-day-choice">
             <div class="itinerary-section-title"><div><h3>Choisis ta journée</h3></div><span class="itinerary-day-total">${jours.length} jour${jours.length > 1 ? 's' : ''}${progMapsUrl ? ` · <a class="itinerary-stage-map-link" href="${progMapsUrl}" target="_blank" rel="noopener" aria-label="${esc(`Carte de l’étape ${prog.ville || ''} · Google Maps`)}">Carte de l’étape</a>` : ''}</span></div>

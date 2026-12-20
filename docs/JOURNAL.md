@@ -5,6 +5,26 @@
 
 ---
 
+## 20/12/2026 (Étape 4, iPhone simulé) — nouveau site essayé au doigt sur l'iPhone simulé, carte de l'itinéraire corrigée
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Essayé dans Safari** (iPhone 18 Pro Max simulé par Xcode), données fictives, textes tapés sur le clavier de l'iPhone : une activité, une dépense de 45 €, un préparatif.
+- **PDF** : choisi dans l'app Fichiers, joint à une réservation, toujours là après un rechargement, rouvert et lisible.
+- **Clavier** : le champ et « Enregistrer » restent visibles au-dessus ; le montant ouvre un clavier de chiffres. La page Carnet ne glisse pas sur le côté.
+- **Défaut trouvé et corrigé** : après l'ajout d'une activité plus tôt dans la journée, le titre de la carte gardait l'activité choisie mais la carte montrait la première du jour. `renderDestinationDayBar` (`js/app.js`) calcule maintenant la carte avec la même activité que le titre. Nouveau test dans `tests/itinerary-route.test.mjs` ; il échoue quand l'ancienne erreur est remise.
+- **Contrôles Chrome sur la version corrigée** : 836 sur 836 (fenêtres et clavier, largeurs de 320 à 1280 px, fichiers joints, itinéraire).
+- **Pas vérifié** : la photo prise avec un vrai appareil (le simulateur n'en a pas), et un vrai téléphone.
+- **Tests** : `npm test` 771 sur 771. **Versions** : `app.js?v=180`, `app.css?v=180`, service worker `v240`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 4, fin :** Mohamed prend une photo avec son téléphone (`npm run telephone`), la joint et la rouvre. Puis étape 5.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Étape 3) — relais en service : plafonds de recherches et liens Google Maps courts (M4, M5)
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
