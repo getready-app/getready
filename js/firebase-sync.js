@@ -1379,7 +1379,7 @@ function mergeTripVersions(base, mine, theirs) {
         mergeValue(dates(base), dates(mine), dates(theirs));
         const merged = mergeObject(base, mine, theirs, (before, ours, others, key) => {
             if (key === 'programme') return mergeList(before, ours, others, itemKey, mergeStage);
-            if (key === 'budgetPeople') return mergeList(before, ours, others, textKey);
+            if (['budgetPeople', 'pays'].includes(key)) return mergeList(before, ours, others, textKey);
             if (TRIP_LISTS.includes(key)) return mergeList(before, ours, others, itemKey);
             if (key === 'checklistsJour') return mergeObject(before, ours, others, (a, b, c) => mergeList(a, b, c, itemKey));
             if (key === 'preferences') return mergeObject(before, ours, others, mergeValue);

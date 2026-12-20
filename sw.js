@@ -11,7 +11,7 @@
 //    laissé au réseau normal.
 // CACHE_VERSION doit être incrémenté à chaque modification de ce fichier pour
 // forcer le nettoyage de l'ancien cache.
-const CACHE_VERSION = 'v298';
+const CACHE_VERSION = 'v300';
 const CACHE_NAME = `cap-commun-cache-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
@@ -20,10 +20,10 @@ const PRECACHE_URLS = [
     './manifest.json',
     './confidentialite.html',
     './css/confidentialite.css',
-    './css/app.css?v=238',
-    './css/base.css?v=238',
-    './css/epure.css?v=238',
-    './css/epure-force.css?v=238',
+    './css/app.css?v=240',
+    './css/base.css?v=240',
+    './css/epure.css?v=240',
+    './css/epure-force.css?v=240',
     // Icônes (E1) : la feuille de Font Awesome et toutes ses polices woff2 (solid et regular sont utilisées ;
     // brands et v4compatibility, légères, sont gardées pour qu'une icône ajoutée plus tard marche aussi hors ligne).
     './vendor/fontawesome-free-6.4.0/css/all.min.css',
@@ -36,26 +36,27 @@ const PRECACHE_URLS = [
     './vendor/firebase-10.12.2/firebase-auth.js',
     './vendor/firebase-10.12.2/firebase-firestore.js',
     // Même adresse que dans index.html : sans le ?v=, le cache ne la retrouvait pas (M6).
-    './js/app.js?v=238',
-    './js/aujourdhui.js?v=238',
-    './js/carte.js?v=238',
-    './js/alertes.js?v=238',
-    './js/carnet-pdf.js?v=238',
-    './js/mes-sejours.js?v=238',
-    './js/documents-voyage.js?v=238',
-    './js/idees-preparatifs.js?v=238',
-    './js/bilan.js?v=238',
-    './js/plafonds.js?v=238',
-    './js/nouveau-sejour.js?v=238',
-    './js/deplacement.js?v=238',
-    './js/dialogs.js?v=238',
-    './js/firebase-sync.js?v=238',
-    './js/focus.js?v=238',
-    './js/pieces.js?v=238',
-    './js/photo-connexion.js?v=238',
-    './js/flight-api-config.js?v=238',
-    './js/currency.js?v=238',
-    './js/pwa.js?v=238',
+    './js/app.js?v=240',
+    './js/aujourdhui.js?v=240',
+    './js/carte.js?v=240',
+    './js/alertes.js?v=240',
+    './js/carnet-pdf.js?v=240',
+    './js/mes-sejours.js?v=240',
+    './js/documents-voyage.js?v=240',
+    './js/idees-preparatifs.js?v=240',
+    './js/bilan.js?v=240',
+    './js/pays.js?v=240',
+    './js/plafonds.js?v=240',
+    './js/nouveau-sejour.js?v=240',
+    './js/deplacement.js?v=240',
+    './js/dialogs.js?v=240',
+    './js/firebase-sync.js?v=240',
+    './js/focus.js?v=240',
+    './js/pieces.js?v=240',
+    './js/photo-connexion.js?v=240',
+    './js/flight-api-config.js?v=240',
+    './js/currency.js?v=240',
+    './js/pwa.js?v=240',
     './images/cap-commun.svg?v=3',
     './images/getready-maskable.svg?v=3',
     './images/icon-192.png?v=3',

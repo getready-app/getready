@@ -201,7 +201,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Rappels et notifications avec consentement (enregistrement en ligne, passeport, réservation à faire, dépense à régler)
 - [x] Carnet de voyage imprimable / PDF (20/12, en ligne)
 - [ ] Abonnement calendrier (flux ICS mis à jour)
-- [ ] Infos pratiques par destination (urgences, prises, monnaie, pourboires, décalage) avec sources datées
+- [x] Infos pratiques par destination (urgences, prises, monnaie, pourboires, décalage) avec sources datées, 25 pays (20/12, sur la branche, pas en ligne)
 - [x] Dupliquer un séjour comme modèle (20/12, en ligne)
 - [x] Après le voyage : bilan « qui doit quoi », souvenirs par journée (20/12, en ligne)
 

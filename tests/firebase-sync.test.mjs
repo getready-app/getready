@@ -2759,6 +2759,12 @@ test('C1 — activité déplacée par deux personnes : jamais perdue, jamais en 
     }
 });
 
+test('pays du voyage : deux personnes en choisissent un chacune, les deux sont gardés', async () => {
+    const choose = (...codes) => trip => { trip.pays = codes; };
+    assert.deepEqual((await merge(choose('JP'), choose('KR'))).pays.sort(), ['JP', 'KR']);
+    assert.deepEqual((await merge(choose('JP'), () => {})).pays, ['JP']);
+});
+
 test('documents de voyage : deux personnes ajoutent chacune le premier, les deux sont gardés ; même document changé : choix', async () => {
     const add = (id, expire = '2031-01-01') => trip => { trip.travelDocuments = [...(trip.travelDocuments || []).filter(doc => doc.id !== id), { id, type: 'passeport', expire }]; };
     assert.deepEqual((await merge(add(1), add(2))).travelDocuments.map(doc => doc.id).sort(), [1, 2]);
