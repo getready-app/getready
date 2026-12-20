@@ -5,6 +5,67 @@
 
 ---
 
+## 20/12/2026 (Durée à pied) — durée à pied entre deux activités, construite avec des données fictives, à valider par Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Choisi par Mohamed** (« Calcul sans Internet »).
+- **Fait** : dans le planning, entre deux activités placées sur la carte, une ligne « environ 10 min à pied ». Au-delà d'une heure, la distance : « environ 20 km, loin à pied ». Si un des deux lieux n'est pas placé, rien ne s'affiche.
+- **Calcul** : `walkLabel` (`js/carte.js`), ligne droite x 1,23 à 4,5 km/h, arrondi à 5 minutes. Rien n'est envoyé, cela marche sans réseau. Voiture, vélo et transports : toujours « Trajet du jour » (Google Maps).
+- **Données** : aucun champ nouveau. Règles Firebase et page de confidentialité inchangées.
+- **Petit défaut ancien corrigé** : sur téléphone, le trait de la frise passait 6 px à côté des points.
+- **Contrôlé** : nouveau parcours à 4 tailles (40 sur 40) ; autres pages et démo (1 002 sur 1 002) ; base simulée 160 sur 160 dans les deux modes.
+- **Pas en ligne. Pas vérifié** : un vrai téléphone, Android, la justesse en montagne ou à la campagne (mesures faites en ville).
+- **Tests** : `npm test` 792 sur 792. **Versions** : `app.js?v=202`, `app.css?v=202`, service worker `v262`.
+
+### PROCHAINE ÉTAPE
+
+Montrer à Mohamed. Avec son « oui » : Pull Request, fusion dans `main`, contrôle de la démo publique et de son séjour. Puis choisir la suite dans `docs/FEUILLE-DE-ROUTE.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Temps de trajet : recherche) — temps de trajet, solutions gratuites comparées, rien de construit
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demandé par Mohamed** (« Oui, commence »). Recherche seulement, avec des lieux publics (Montréal, Paris, Osaka, Kyoto, Saint-Malo).
+- **Calcul sur l'appareil, sans Internet** (distance à vol d'oiseau, détour moyen, vitesse moyenne), comparé à 12 vrais trajets. À pied : écart médian 7 %, pire 15 %. Vélo : 14 %, pire 64 %. Voiture (14 trajets) : 29 %, pire 140 %. Les moyennes sont réglées sur ces mêmes trajets : l'écart réel sera un peu plus grand.
+- **Service FOSSGIS** (`routing.openstreetmap.de`) : gratuit, sans clé, à pied, vélo et voiture, appelable depuis le site. Règles : 1 demande par seconde au plus, mention des sources, aucune garantie, arrêt possible sans préavis. Il reçoit les positions des lieux et l'adresse IP ; durée de conservation non trouvée.
+- **openrouteservice** : 2 000 trajets par jour annoncés gratuits, mais avec une clé, donc un passage par le relais. Chiffre lu dans un résumé de recherche, page officielle non lisible.
+- **Transports en commun** : aucune de ces solutions ne les donne. Google Maps reste la réponse (« Trajet du jour »).
+- **Conseil** : durée à pied calculée sur l'appareil, « environ 12 min à pied », et Google Maps pour le reste.
+- **Tests** : `npm test` 791 sur 791. **Versions** : `app.js?v=200`, `app.css?v=200`, service worker `v260`.
+
+### PROCHAINE ÉTAPE
+
+Décision de Mohamed : durée à pied calculée sur l'appareil (conseil), ou durées exactes demandées au service FOSSGIS au toucher.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Version 200 en ligne) — déplacement des activités mis en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **En ligne** : Pull Request n° 33 fusionnée après le « Oui, mets en ligne » de Mohamed. `main` = `06c8a89`, version `?v=200`, 8 fichiers servis comparés, tous identiques.
+- **Trouvé et corrigé juste avant** : deux personnes qui envoient la même activité vers deux étapes différentes la retrouvaient en double. `mergeTripVersions` (`js/firebase-sync.js`) renvoie maintenant au choix entre deux versions. Huit cas essayés sur le vrai code : aucune activité perdue, aucune en double.
+- **Avant la mise en ligne** : base simulée 160 sur 160 dans les deux modes.
+- **Démo publique en ligne** : déplacer puis annuler, et carte, téléphone et ordinateur (28 sur 28).
+- **Vrai compte** de Mohamed, sans rien modifier : contenu identique (empreinte). Son séjour n'a pas encore d'activité, donc pas de poignée à y voir.
+- **Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 791 sur 791. **Versions** : `app.js?v=200`, `app.css?v=200`, service worker `v260`.
+
+### PROCHAINE ÉTAPE
+
+Avec l'accord de Mohamed : temps de trajet estimés entre deux lieux (budget 0 € : choisir d'abord comment les calculer, sans envoyer de données inutiles).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Déplacer une activité) — déplacer une activité d'un jour à l'autre, construit avec des données fictives, à valider par Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
