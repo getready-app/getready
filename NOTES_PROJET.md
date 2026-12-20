@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Étape 4, terminée).
+> Dernière mise à jour : 20/12/2026 (Étape 5, branche envoyée).
 
 ---
 
@@ -128,6 +128,7 @@
 - **Relais en service** (20/12) : Depuis le 20/12/2026, avec plafonds et liens courts. L'ancien site l'utilise pour les vols ; les liens courts serviront avec le nouveau site.
 - **Carte de l'itinéraire** (20/12) : Titre et carte suivent la même activité (`focusActivity`, `js/app.js`). Simulateur : le clavier met quelques secondes à sortir la première fois, ce n'est pas un défaut du site.
 - **Prêt à publier** (20/12) : Étapes 1 à 4 de `docs/AVANT-LA-MISE-EN-LIGNE.md` terminées, contrôles verts. Relancer `npm test` et l'émulateur si le code change avant l'envoi.
+- **Envoi sur GitHub** (20/12) : L'agent envoie les branches et ouvre les Pull Requests lui-même. Fusion dans `main` : un « oui » de Mohamed à chaque fois, car le site change pour tout le monde.
 
 ### En cours
 
@@ -358,6 +359,7 @@
 - **20/12/2026 (Étape 3)** — relais en service : plafonds de recherches et liens Google Maps courts (M4, M5) ; 770 tests.
 - **20/12/2026 (Étape 4, iPhone simulé)** — nouveau site essayé au doigt sur l'iPhone simulé, carte de l'itinéraire corrigée ; 771 tests.
 - **20/12/2026 (Étape 4, terminée)** — photo essayée sur le vrai téléphone de Mohamed, contrôles avant publication verts ; 771 tests.
+- **20/12/2026 (Étape 5, branche envoyée)** — branche envoyée sur GitHub et Pull Request n° 25 ouverte ; 771 tests.
 
 ## 9. En attente de Mohamed
 

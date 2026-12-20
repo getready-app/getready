@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (Étape 5, branche envoyée) — branche envoyée sur GitHub et Pull Request n° 25 ouverte
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Décision de Mohamed** (20/12) : l'agent envoie lui-même sur GitHub (« j'aimerais que tu le fasse toi même […] je t'autorise à faire ce que tu veux »). Règle d'`AGENTS.md` mise à jour.
+- **Fait** : `phase-2-securite` envoyée avec l'accès GitHub déjà enregistré sur le Mac, reçue identique ; Pull Request n° 25 vers `main` ouverte.
+- **Contrôlé** : fusion sans conflit ; `main` est contenu dans la branche, donc le résultat sera la version testée ; rien qui bloque la publication GitHub Pages ; tous les fichiers gardés hors connexion sont dans Git.
+- **Pas fait** : la fusion. Le site en ligne est toujours la version du 26/11.
+- **Tests** : `npm test` 771 sur 771. **Versions** : `app.js?v=180`, `app.css?v=180`, service worker `v240`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 5, fin :** fusionner la Pull Request n° 25 après le « oui » de Mohamed, attendre la publication, puis étape 6.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Étape 4, terminée) — photo essayée sur le vrai téléphone de Mohamed, contrôles avant publication verts
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
