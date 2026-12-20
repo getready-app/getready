@@ -911,6 +911,7 @@ function markLocalCopySynced(context) {
     try {
         localStorage.setItem(syncedCopyStorageKey(context), textFingerprint(stableJson(window.appData)));
     } catch { /* simple repère : sans lui, la question est posée au prochain démarrage */ }
+    keepTripsReadOnDevice();
 }
 
 function isLocalCopySynced(context, data) {
@@ -1504,6 +1505,86 @@ async function showInviteNotice(notice, hasTrips) {
     else forgetInviteLink();
 }
 
+// ---------- Séjours gardés sur l'appareil (hors ligne complet, 20/12/2026) ----------
+// Les copies ont les mêmes clés que celles du séjour ouvert : la déconnexion avec « Effacer aussi mes séjours de cet
+// appareil » les efface de la même façon (SIGN_OUT_KEYS).
+const KEPT_COPIES_MAX_CHARS = 2000000; // le navigateur en garde environ 5 millions : de la place reste pour le séjour ouvert
+
+// Lus pour la liste des séjours, copiés seulement une fois le séjour affiché confirmé par le serveur
+// (markLocalCopySynced) : au démarrage, la liste est lue avant de savoir quel séjour s'ouvre, et sa copie à lui ne
+// doit jamais être remplacée ici (la question « quelle version garder ? » en dépend).
+const tripsReadForDevice = new Map();
+function keepTripsReadOnDevice() {
+    const read = [...tripsReadForDevice.values()];
+    tripsReadForDevice.clear();
+    if (!read.length || read[0].user !== activeUser) return;
+    sendWaitingDraftsOfListedTrips(activeUser, read.map(item => item.trip));
+    read.forEach(({ user, trip, data }) => keepTripOnDevice(user, trip, data));
+}
+
+// Modification faite sans réseau dans un séjour qui n'est pas affiché (ouvert depuis l'appareil, puis quitté) : elle part
+// dès que le réseau est revenu, sans attendre qu'on rouvre ce séjour. Même chemin que sendDraftsOfOtherTrips : réunie
+// avec les changements des autres si c'est possible, sinon gardée, et la question sera posée à l'ouverture du séjour.
+function sendWaitingDraftsOfListedTrips(user, trips) {
+    if (!firestoreSdk || window.navigator?.onLine === false) return;
+    for (const trip of trips) {
+        const keys = makeTripKeyContext(user, trip);
+        const key = keys.tripId === LEGACY_TRIP_ID ? `${user.uid}:${keys.ownerUid}` : `${user.uid}:${keys.ownerUid}:${keys.tripId}`;
+        const known = pendingCloudSaves.get(key);
+        if (key === activeSyncContext?.key || known?.context?.tripRef) continue;
+        const draft = known || readPendingSave(keys);
+        const baseJson = lastKnownServerJson.get(key) ?? draft?.baseJson;
+        if (!draft || draft.foreignContext || draft.refused || typeof baseJson !== 'string') continue;
+        const context = { userUid: user.uid, ownerUid: keys.ownerUid, tripId: keys.tripId, tripRef: tripDocumentRef(keys.ownerUid, keys.tripId), generation: -1, key };
+        lastKnownServerJson.set(key, baseJson);
+        pendingCloudSaves.set(key, { ...draft, context, timer: null, sending: false });
+    }
+    sendDraftsOfOtherTrips();
+}
+
+function deviceStorageChars() {
+    let total = 0;
+    for (let i = 0; i < localStorage.length; i += 1) {
+        const key = localStorage.key(i);
+        total += (key?.length || 0) + (localStorage.getItem(key)?.length || 0);
+    }
+    return total;
+}
+
+// Jamais à la place de ce qui pourrait ne pas être en ligne : séjour affiché, modification en attente, ou copie de
+// l'appareil qui n'est pas exactement une version enregistrée (la question « quelle version garder ? » reste posée).
+function keepTripOnDevice(user, trip, data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data) || activeUser !== user) return;
+    const keys = makeTripKeyContext(user, trip);
+    const contextKey = keys.tripId === LEGACY_TRIP_ID ? `${user.uid}:${keys.ownerUid}` : `${user.uid}:${keys.ownerUid}:${keys.tripId}`;
+    if (contextKey === activeSyncContext?.key || contextKey === appDataContextKey || pendingCloudSaves.has(contextKey) || readPendingSave(keys)) return;
+    try {
+        const previous = readLocalTripData(keys);
+        if (previous && !isLocalCopySynced(keys, previous)) return;
+        const text = JSON.stringify(data);
+        const key = localTripDataStorageKey(keys);
+        if (deviceStorageChars() - (localStorage.getItem(key)?.length || 0) + text.length > KEPT_COPIES_MAX_CHARS) return;
+        localStorage.setItem(key, text);
+        try { localStorage.setItem(syncedCopyStorageKey(keys), textFingerprint(stableJson(data))); }
+        catch { localStorage.removeItem(key); } // sans son repère, la copie ferait poser une question inutile
+    } catch { /* stockage plein ou refusé : ce séjour se lira en ligne */ }
+}
+
+// Séjours qu'on peut ouvrir sans réseau : une copie, ou une modification en attente, est sur l'appareil.
+function tripsOnDevice(user) {
+    return tripCopiesOnDevice(user).map(({ suffix }) => {
+        const [ownerUid, tripId = LEGACY_TRIP_ID] = suffix.split('_').map(decodeURIComponent);
+        const keys = makeTripKeyContext(user, { ownerUid, tripId });
+        const data = readPendingSave(keys)?.data || readLocalTripData(keys);
+        return data && {
+            ownerUid, tripId, title: data.tripTitle || 'Mon séjour', isOwner: ownerUid === user.uid,
+            tripStart: data.tripStart || '', tripEnd: data.tripEnd || '',
+            destination: Array.isArray(data.programme) ? (data.programme.find(item => item?.ville)?.ville || '') : '',
+            ...(window.summarizeTrip ? { summary: window.summarizeTrip(data), isArchived: data.archivedBy?.[archiveKey(user)] === true } : {})
+        };
+    }).filter(Boolean).sort((a, b) => a.title.localeCompare(b.title, 'fr'));
+}
+
 // ---------- Déconnexion et appareil partagé (T102) ----------
 const SIGN_OUT_KEYS = ['getready_local_trip_data_', 'getready_local_trip_synced_', 'getready_pending_cloud_save_', 'getready_cloud_save_archive_'];
 
@@ -1988,6 +2069,8 @@ async function loadMemberships(user) {
             const documentData = snapshot.exists() ? snapshot.data() || {} : {};
             const tripData = documentData.data || {};
             const title = documentData.tripTitle || tripData.tripTitle || fallbackTitle;
+            // Lu sur le serveur : gardé sur l'appareil pour l'ouvrir sans réseau (en avion), sans lecture en plus.
+            if (snapshot.exists() && snapshot.metadata?.fromCache !== true) tripsReadForDevice.set(`${ownerUid}:${tripId}`, { user, trip: { ownerUid, tripId }, data: documentData.data });
             trips.push({
                 ownerUid,
                 tripId,
@@ -2003,6 +2086,12 @@ async function loadMemberships(user) {
             complete = false;
             trips.push({ ownerUid, tripId, title: fallbackTitle, isOwner: ownerUid === user.uid, tripStart: '', tripEnd: '', destination: '' });
         }
+    }
+    // Serveur injoignable : les séjours gardés sur l'appareil restent proposés (hors ligne complet). La liste reste
+    // « incomplète » et sera relue au retour du réseau.
+    if (!complete) {
+        const listed = new Set(trips.map(trip => `${trip.ownerUid}:${trip.tripId}`));
+        tripsOnDevice(user).forEach(trip => { if (!listed.has(`${trip.ownerUid}:${trip.tripId}`)) trips.push(trip); });
     }
     return { trips, complete };
 }
@@ -2087,6 +2176,13 @@ async function changeActiveTrip(event) {
     if (!selected || (selected.ownerUid === activeOwnerUid && selected.tripId === activeTripId)) return;
     // La carte touchée sur l'accueil disparaît : si le focus est perdu, il ira sur le titre une fois le séjour affiché.
     focusAfterTripScreen = Boolean(document.activeElement && document.activeElement !== document.body);
+    // Ouvert sans réseau : seulement les séjours gardés sur l'appareil. Les modifications de chacun attendent le réseau.
+    if (isDeviceOnly) {
+        if (openFromDevice(selected)) return;
+        renderTripSelect(tripsOnDevice(user), activeOwnerUid, activeTripId);
+        await showMessageDialog({ title: 'Pas disponible sans réseau', message: 'Ce séjour n’est pas encore sur cet appareil. Il s’ouvrira quand le réseau sera revenu.' });
+        return;
+    }
     localStorage.setItem(`getready_active_trip_${user.uid}`, tripSelectionValue(selected));
     publishDashboardTrips(dashboardAccessibleTrips, selected.ownerUid, selected.tripId, dashboardMembershipsComplete);
     forceCloudLoadForOwner = null;
@@ -2911,8 +3007,11 @@ window.saveToCloud = function (data) {
 
 // Firebase ne répond pas (panne, réseau très lent, appli ouverte hors connexion) : le dernier séjour ouvert s'affiche avec
 // les données de l'appareil (E2). Les modifications sont gardées avec leur point de départ et partiront à la connexion.
-function openFromDevice() {
-    const [userUid, ownerUid, tripId = LEGACY_TRIP_ID] = (localStorage.getItem('getready_local_data_context') || '').split(':');
+// selection : un autre séjour gardé sur l'appareil, choisi sans réseau. Sans lui : le dernier séjour ouvert.
+function openFromDevice(selection = null) {
+    const [userUid, savedOwnerUid, savedTripId = LEGACY_TRIP_ID] = (localStorage.getItem('getready_local_data_context') || '').split(':');
+    const ownerUid = selection ? selection.ownerUid : savedOwnerUid;
+    const tripId = selection ? selection.tripId || LEGACY_TRIP_ID : savedTripId;
     if (!ownerUid || isInviteLink() || localStorage.getItem(SIGNED_IN_KEY) !== userUid || (activeUser && activeUser.uid !== userUid)) return false;
     const user = activeUser || { uid: userUid, email: '' };
     const keys = makeTripKeyContext(user, { ownerUid, tripId });
@@ -2934,7 +3033,15 @@ function openFromDevice() {
     if (isSynced) lastKnownServerJson.set(context.key, stableJson(window.appData));
     isDeviceOnly = true;
     syncReady = false;
-    const trips = [{ ownerUid, tripId, title: window.appData?.tripTitle || 'Mon séjour', isOwner: ownerUid === userUid, tripStart: window.appData?.tripStart || '', tripEnd: window.appData?.tripEnd || '', destination: '' }];
+    if (selection) {
+        try {
+            localStorage.setItem('getready_local_data_context', context.key);
+            localStorage.setItem(`getready_active_trip_${user.uid}`, tripSelectionValue({ ownerUid, tripId }));
+        } catch { /* simple repère pour la prochaine ouverture */ }
+    }
+    const shown = { ownerUid, tripId, title: window.appData?.tripTitle || 'Mon séjour', isOwner: ownerUid === userUid, tripStart: window.appData?.tripStart || '', tripEnd: window.appData?.tripEnd || '', destination: '' };
+    const onDevice = tripsOnDevice(user).filter(trip => trip.ownerUid !== ownerUid || trip.tripId !== tripId);
+    const trips = [shown, ...onDevice];
     renderAccount(user);
     renderTripSelect(trips, ownerUid, tripId);
     publishDashboardTrips(trips, ownerUid, tripId, true);

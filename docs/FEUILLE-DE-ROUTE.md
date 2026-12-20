@@ -180,7 +180,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Heure de fin facultative d'une activité, pour signaler les vrais chevauchements (20/12, en ligne)
 - [x] Fuseaux horaires visibles : heures locales, décalage, jour d'arrivée et durée réelle des vols et trajets (20/12, en ligne)
 - [x] Mode « Aujourd'hui » (en ligne le 20/12) : prochain rendez-vous, trajet, billet à présenter, météo, adresse à montrer au taxi, boutons Itinéraire et Appeler, dépense en un geste
-- [ ] Hors ligne complet : IndexedDB (cache local de Firestore et/ou Dexie, choix documenté), file de synchronisation, gestion des conflits, indicateur
+- [x] Hors ligne complet : tous les séjours gardés sur l'appareil et accessibles sans réseau, modifications envoyées au retour, conflits et indicateur existants ; choix documenté dans `docs/decisions/0003-hors-ligne.md` (20/12, sur la branche, pas en ligne)
 - [x] Budget : plafonds et alertes, pour le séjour et par catégorie (20/12, en ligne)
 - [x] Bilan des dépenses en CSV : montants convertis, totaux, catégories, soldes, qui doit quoi (20/12, en ligne)
 - [x] Bilan du budget en PDF : bouton direct et rubrique Budget du carnet (20/12, en ligne)
@@ -200,7 +200,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 
 - [ ] Import d'une réservation en collant l'e-mail de confirmation (extraction locale, validation avant enregistrement)
 - [x] Documents hors ligne : photo, image ou PDF joint à une réservation, un vol, un trajet ou une info (demande de Mohamed, 19/12 ; `js/pieces.js`), stocké dans l'appareil ; stockage en ligne et partage : voir `A-ACTIVER-PLUS-TARD.md`
-- [x] Rappels sur l'accueil (« À ne pas oublier ») : document, réservation à faire, préparatifs, enregistrement en ligne, dépense à régler (20/12, sur la branche, pas en ligne)
+- [x] Rappels sur l'accueil (« À ne pas oublier ») : document, réservation à faire, préparatifs, enregistrement en ligne, dépense à régler (20/12, en ligne)
 - [ ] Notifications avec consentement, même quand l'appli est fermée
 - [x] Carnet de voyage imprimable / PDF (20/12, en ligne)
 - [ ] Abonnement calendrier (flux ICS mis à jour)
