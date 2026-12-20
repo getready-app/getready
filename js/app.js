@@ -7,24 +7,24 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=235';
+} from './currency.js?v=238';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=235';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=235';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=235';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=235';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=235';
-import { dayAlerts } from './alertes.js?v=235';
-import { tripBookHtml } from './carnet-pdf.js?v=235';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=235';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=235';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=235';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=235';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=235';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=235';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=235';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=235';
-import './firebase-sync.js?v=235';
+import { askConfirm, showMessage } from './dialogs.js?v=238';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=238';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=238';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=238';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=238';
+import { dayAlerts } from './alertes.js?v=238';
+import { tripBookHtml } from './carnet-pdf.js?v=238';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=238';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=238';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=238';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=238';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=238';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=238';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=238';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=238';
+import './firebase-sync.js?v=238';
 
 /**
  * Cap Commun — client application module.
@@ -2773,6 +2773,7 @@ function switchTab(tabId, el) {
     }
     if (tabId === 'infos') refreshMapEmbed();
     if (tabId === 'bilan') {
+        window.clearTimeout(memoryReturnTimer); // page quittée puis rouverte : elle reste où elle s'ouvre
         setReviewStatus('');
         updateBudgetUI();
         renderTripReview();
@@ -4577,6 +4578,8 @@ function selectItineraryDay(progId, date) {
 const reviewIso = value => dateToPickerValue(parsePickerDate(value));
 const reviewNow = () => reviewMoment(reviewIso(appData.tripStart), reviewIso(appData.tripEnd), dateToPickerValue(new Date()));
 
+let memoryReturnTimer = null; // retour à la journée après l'enregistrement d'un souvenir
+
 function renderReviewCard() {
     const card = document.getElementById('trip-review-card');
     if (!card) return;
@@ -4671,6 +4674,7 @@ function openMemory(iso, id = null) {
     if (!requireEditor()) return;
     const memory = id === null ? null : (appData.souvenirs || []).find(item => item.id === id);
     if (id !== null && !memory) return;
+    window.clearTimeout(memoryReturnTimer);
     document.getElementById('memory-title').textContent = memory ? 'Modifier le souvenir' : 'Un souvenir';
     document.getElementById('memory-day').textContent = itineraryFullDate(iso);
     document.getElementById('memory-date').value = iso;
@@ -4699,7 +4703,8 @@ function saveMemory() {
     void savePieceDraft('souvenirs', memory.id);
     closeModal('modal-memory');
     // Sur iPhone, le clavier qui se ferme fait glisser la page : on revient à la journée, si elle n'est plus visible.
-    window.setTimeout(() => document.querySelector(`[data-review-day="${CSS.escape(memory.date)}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'auto' }), 450);
+    window.clearTimeout(memoryReturnTimer);
+    memoryReturnTimer = window.setTimeout(() => document.querySelector(`[data-review-day="${CSS.escape(memory.date)}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'auto' }), 450);
 }
 
 // --- CARNET EN PDF (js/carnet-pdf.js) : le document est construit ici, puis la fenêtre d'impression de l'appareil l'enregistre ---
