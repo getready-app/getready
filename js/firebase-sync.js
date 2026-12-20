@@ -49,7 +49,7 @@ let missingFromCache = false;
 let placeholderOnScreen = false;
 // Refus définitifs du serveur : réessayer la même version donnerait le même refus. « failed-precondition » n'en est pas un :
 // une transaction le renvoie quand trop d'écritures se croisent.
-// Mêmes limites que les règles d'accès (M3, docs/firebase/regles-publication-2.rules), et un peu moins que le million
+// Mêmes limites que les règles d'accès (M3, firestore.rules), et un peu moins que le million
 // d'octets accepté par document : l'appli explique le problème au lieu d'un refus du serveur.
 const ONLINE_LIMITS = { title: 500, list: 2000, bytes: 900000 };
 const PERMANENT_WRITE_ERRORS = new Set(['permission-denied', 'invalid-argument', 'out-of-range', 'unauthenticated']);
@@ -395,7 +395,7 @@ function renderAccount(user = activeUser) {
 
 // ---------- Adresse e-mail confirmée (M2) ----------
 // Un compte peut être créé avec l'adresse de quelqu'un d'autre : accepter une invitation demande donc une adresse confirmée
-// par un lien reçu par e-mail. Les règles d'accès le vérifient aussi (docs/firebase/regles-publication-2.rules).
+// par un lien reçu par e-mail. Les règles d'accès le vérifient aussi (firestore.rules).
 const EMAIL_RECHECK_MS = 5000;
 let verificationSentTo = null; // compte à qui cette page a envoyé l'e-mail
 let signupEmailSending = null; // envoi en cours juste après une création de compte

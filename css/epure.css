@@ -5229,9 +5229,10 @@ body.has-no-trip[data-page="accueil"] #main-content.is-trip-waiting::after { dis
     }
 }
 
-/* Déjà connecté sur cet appareil : le logo seul pendant l'ouverture, puis l'appli. La page de connexion complète revient
+/* Déjà connecté sur cet appareil : le logo seul pendant l'ouverture, puis l'appli. Ni flou ni glissement sur la carte :
+   ils décalaient le logo de 50 px et plus, au lieu de sa place sur l'image d'ouverture. La page de connexion complète revient
    dès que le formulaire est nécessaire ; un message (hors connexion, erreur) reste toujours visible. */
-.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) .auth-gate-card { display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 100%; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) .auth-gate-card { display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 100%; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; animation: none; }
 .is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) .auth-gate-content { position: fixed; top: calc(50vh + 110px); right: 0; left: 0; padding: 0 24px; text-align: center; }
 .is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) :is(.auth-gate-visual, .auth-gate-eyebrow, .auth-gate-description, .auth-gate-benefits, .auth-gate-or, .auth-gate-legal, .auth-demo-link) { display: none; }
 .is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) #auth-gate-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -5242,6 +5243,40 @@ body.has-no-trip[data-page="accueil"] #main-content.is-trip-waiting::after { dis
    erreur se voit tout de suite. */
 .is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) :is(.auth-gate-loading, .auth-gate-status:not([data-state="error"])) { animation: launch-message .3s ease 2.5s both; }
 @keyframes launch-message { from { opacity: 0; } to { opacity: 1; } }
+
+/* Appli installée : ouverture animée (demande de Mohamed, 20/12/2026 : « au moins 2 secondes »). Le logo part de la même
+   place que sur l'image d'ouverture ; quand il est vraiment affiché (opening-started, js/pwa.js), l'avion décolle puis
+   revient, et l'écran s'efface après 2,2 s. Sans ce signal, il s'efface seul au bout de 6 s. L'appli se charge derrière. Seulement transform et opacity, fluides même pendant le
+   chargement. Dans un navigateur, rien ne s'affiche. */
+.opening { display: none; }
+@media (display-mode: standalone) {
+    .opening { position: fixed; z-index: 20000; inset: 0; display: block; color: var(--ep-ink); background: var(--ep-bg); animation: opening-safety .4s ease 6s both; }
+    .opening > span { position: absolute; left: 50%; }
+    .opening-mark { top: calc(50vh - 76px); display: grid; place-items: center; width: 104px; height: 104px; margin-left: -52px; overflow: hidden; border-radius: 24px; color: #FFFFFF; background: var(--ep-gradient); font-size: 44px; }
+    .opening-plane { display: grid; }
+    .opening-plane i { transform: rotate(-45deg); }
+    .opening-name { top: calc(50vh + 42px); width: 240px; margin-left: -120px; font-size: 22px; font-weight: 700; line-height: 26px; letter-spacing: -.02em; text-align: center; }
+    .opening-tagline { top: calc(50vh + 76px); width: 280px; margin-left: -140px; color: var(--ep-ink-2); font-size: 15px; line-height: 20px; text-align: center; opacity: 0; }
+    .opening-started .opening { animation: opening-out .4s ease 2.2s both; }
+    .opening-started .opening-mark { animation: opening-mark 2.2s ease both; }
+    .opening-started .opening-plane { animation: opening-plane 2.2s linear both; }
+    .opening-started .opening-tagline { animation: opening-tagline .5s ease 1.1s both; }
+}
+@keyframes opening-out { to { opacity: 0; visibility: hidden; } }
+@keyframes opening-safety { to { opacity: 0; visibility: hidden; } }
+@keyframes opening-mark { 0%, 10% { transform: none; } 18% { transform: scale(.94); } 34%, 58% { transform: scale(1.04); } 72% { transform: scale(1.08); } 84%, 100% { transform: none; } }
+@keyframes opening-plane {
+    0%, 10% { transform: none; animation-timing-function: ease-in-out; }
+    18% { transform: translate(-9px, 9px); animation-timing-function: cubic-bezier(.5, 0, .9, .5); }
+    38% { transform: translate(96px, -96px); opacity: 1; animation-timing-function: step-end; }
+    39% { transform: translate(96px, -96px); opacity: 0; animation-timing-function: step-end; }
+    44% { transform: translate(-96px, 96px); opacity: 0; animation-timing-function: step-end; }
+    45% { transform: translate(-96px, 96px); opacity: 1; animation-timing-function: cubic-bezier(.16, .8, .3, 1); }
+    74%, 100% { transform: none; opacity: 1; }
+}
+@keyframes opening-tagline { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* « Réduire les animations » : le même écran, aussi longtemps, sans mouvement. */
+@media (prefers-reduced-motion: reduce) { .opening-started .opening :is(.opening-mark, .opening-plane, .opening-tagline) { opacity: 1; animation: none; } }
 
 /* ==========================================================================
    Photo de l'écran de connexion, au choix (js/photo-connexion.js)

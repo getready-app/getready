@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Étape 6, écran d'accueil).
+> Dernière mise à jour : 20/12/2026 (Ouverture animée).
 
 ---
 
@@ -135,6 +135,7 @@
 - **Règles n° 2 en ligne** (20/12) : Depuis le 20/12/2026, 13 h 31 : `firestore.rules`. Retour en arrière : `docs/firebase/regles-publiees-2026-12-20.rules`. Publier : accord de Mohamed à chaque fois.
 - **Invitations vérifiées en vrai** (20/12) : Le 20/12/2026, avec les règles n° 2 : accepter, modifier à deux, quitter. Un invité ne voit que le séjour de son invitation.
 - **Icône « G » gris dans le simulateur** (20/12) : Vient du simulateur (certificats refusés par `SafariViewService`), pas du site. Pour tester l'icône : servir le site depuis le Mac (`npm run fictif -- --avec-sw`).
+- **Ouverture animée** (20/12) : Appli installée seulement (`display-mode: standalone`). Durée : 2,2 s dans `css/epure.css` (`opening-out`), au moins 2 s demandé par Mohamed (`tests/appli-installee.test.mjs`).
 
 ### En cours
 
@@ -178,7 +179,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (772 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (773 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -373,6 +374,7 @@
 - **20/12/2026 (Étape 7, règles n° 2 publiées)** — règles n° 2 en ligne, vérifiées avec le vrai compte et le compte de test ; 772 tests.
 - **20/12/2026 (Étape 7, invitation)** — vraie invitation essayée de bout en bout avec les règles n° 2 ; 772 tests.
 - **20/12/2026 (Étape 6, écran d'accueil)** — compte de test supprimé, site en ligne ajouté à l'écran d'accueil de l'iPhone simulé ; 772 tests.
+- **20/12/2026 (Ouverture animée)** — ouverture animée d'au moins 2 secondes dans l'appli installée ; 773 tests.
 
 ## 9. En attente de Mohamed
 

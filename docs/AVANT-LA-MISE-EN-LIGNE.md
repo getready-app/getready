@@ -60,8 +60,8 @@ git push -u origin phase-2-securite
 - [x] Sur un appareil **déjà utilisé** : ton séjour s'ouvre sans te reconnecter, avec le nouvel aspect (20/12).
 - [x] Modifie un préparatif, recharge : la modification est gardée (20/12).
 - [x] **Compte de test** créé avec une autre adresse : l'e-mail de confirmation arrive et son lien marche, avec « Terminer la validation » (20/12).
-- [ ] Mode avion : l'appli s'ouvre avec ton séjour. (La démo du site en ligne s'ouvre sans réseau, 20/12.)
-- [ ] Sur ton vrai iPhone, ajoute le site à l'écran d'accueil et ouvre-le : l'icône est l'avion violet. (iPhone simulé, 20/12 : l'appli s'ouvre bien ; icône grise à cause du simulateur.)
+- [x] Mode avion : l'appli s'ouvre avec ton séjour (vrai iPhone de Mohamed, 20/12).
+- [x] Site ajouté à l'écran d'accueil du vrai iPhone de Mohamed, icône correcte (20/12).
 - [x] Avec le compte de test : crée un séjour, puis supprime-le (20/12).
 
 ## Étape 7 — Publier les règles n° 2 (15 min)

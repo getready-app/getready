@@ -5,6 +5,27 @@
 
 ---
 
+## 20/12/2026 (Ouverture animée) — ouverture animée d'au moins 2 secondes dans l'appli installée
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Confirmé par Mohamed sur son iPhone** : l'icône et le mode avion marchent.
+- **Demande de Mohamed** : l'ouverture durait moins d'une seconde, il veut une animation d'au moins 2 secondes.
+- **Fait** : dans l'appli installée seulement, l'avion décolle du logo puis revient s'y poser, « Prêt·e à partir ? » apparaît, et l'écran s'efface au bout de 2,2 s. L'appli se charge derrière. CSS dans `css/epure.css` (`.opening`), départ dans `js/pwa.js`. « Réduire les animations » : même durée, sans mouvement.
+- **Trois défauts trouvés par les mesures et corrigés** : l'ouverture était cachée pendant la connexion (règle `auth-required`) ; le logo d'attente était 50 à 62 px trop bas (flou et glissement de la carte) ; le temps comptait avant l'affichage, il n'en restait que 1,2 s à l'écran. Elle part maintenant au premier affichage, et s'efface seule après 6 s si ce signal manque.
+- **Mesuré** : 2,7 s dans Chrome (trois fois, voyage prêt en 1,3 s derrière) ; filmé dans l'appli installée sur l'iPhone simulé, logo visible 3,3 s, vol entier visible.
+- **Contrôle périmé** : le parcours `connexion` attend une ancienne photo ; mêmes 10 ratés sur la version en ligne.
+- **Pas vérifié** : la nouvelle ouverture sur le vrai iPhone. **Pas encore en ligne**.
+- **Tests** : `npm test` 773 sur 773. **Versions** : `app.js?v=184`, `app.css?v=184`, service worker `v244`.
+
+### PROCHAINE ÉTAPE
+
+**Avec le « oui » de Mohamed :** fusionner la version 184, vérifier les fichiers servis, puis il regarde l'ouverture sur son iPhone.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Étape 6, écran d'accueil) — compte de test supprimé, site en ligne ajouté à l'écran d'accueil de l'iPhone simulé
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
