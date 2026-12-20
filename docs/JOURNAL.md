@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (Version 249 en ligne) — « Fuseaux horaires visibles » mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Accord** : « Oui, mets en ligne » (20/12). Pull Request n° 48, `main` = `1e33ef6`.
+- **Avant** : base simulée 162 sur 162 dans les deux modes, démo essayée sur l'ordinateur.
+- **En ligne** : fichiers identiques à Git (11 sur 11) ; démo publique contrôlée (13 parcours), dont un vol inventé Paris–Tokyo posé dans la page seulement.
+- **Pas vérifié** : un vrai téléphone, Android, le fichier calendrier ouvert dans un vrai agenda.
+- **Tests** : `npm test` 877 sur 877. **Versions** : `app.js?v=249`, `app.css?v=249`, service worker `v309`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Proposition : le bilan des dépenses en CSV.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Fuseaux horaires visibles) — Vols et trajets entre deux pays : heures locales, décalage, jour d'arrivée et durée réelle
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
