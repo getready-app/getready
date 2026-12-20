@@ -115,3 +115,27 @@ test('au démarrage, « rien de neuf » ne coupe pas la lecture en cours : les f
         Object.assign(globalThis, before);
     }
 });
+
+test('séjour ou compte supprimé : ses fichiers quittent l’appareil, ceux des autres restent ; un échec est signalé', async () => {
+    const saved = ['lea:lea', 'lea:lea:t1', 'lea:yanis', 'leandre:leandre'].map((scope, index) => ({ id: `p${index}`, scope, item: 'billets:1' }));
+    const before = { indexedDB: globalThis.indexedDB, document: globalThis.document, warn: console.warn };
+    const { forgetPieces } = await import('../js/pieces.js?effacer');
+    const gone = [];
+    const later = (target, event, result) => setTimeout(() => { if (result !== undefined) target.result = result; target[event]?.(); }, 1);
+    const stores = { pieces: { getAll: () => ({ result: saved }), delete: id => gone.push(`fiche ${id}`) }, contents: { delete: id => gone.push(`contenu ${id}`) } };
+    const db = { transaction() { const current = { objectStore: name => stores[name] }; later(current, 'oncomplete'); return current; } };
+    globalThis.indexedDB = { open() { const request = {}; later(request, 'onsuccess', db); return request; } };
+    globalThis.document = { querySelectorAll: () => [] };
+    try {
+        assert.equal(await forgetPieces('lea:lea'), true);
+        assert.deepEqual(gone.splice(0), ['fiche p0', 'contenu p0'], 'le séjour principal, pas le séjour t1');
+        assert.equal(await forgetPieces('lea', { wholeAccount: true }), true);
+        assert.deepEqual(gone.filter(line => line.startsWith('fiche')), ['fiche p0', 'fiche p1', 'fiche p2'], 'tout le compte, pas « leandre »');
+        console.warn = () => {};
+        db.transaction = () => { throw new Error('refusé'); };
+        assert.equal(await forgetPieces('lea:lea'), false);
+    } finally {
+        console.warn = before.warn;
+        Object.assign(globalThis, { indexedDB: before.indexedDB, document: before.document });
+    }
+});

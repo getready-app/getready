@@ -5,6 +5,27 @@
 
 ---
 
+## 20/12/2026 (RGPD) — supprimer ou quitter un séjour, supprimer son compte
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Réglages, « Compte »** : « Supprimer ce séjour » (le sien), « Quitter ce séjour » (celui de quelqu'un d'autre), « Supprimer mon compte ».
+- **Séjour** : effacé en ligne avec les fiches de ses membres et ses invitations (elles contiennent des adresses e-mail), et sur l'appareil avec ses photos et PDF joints. La question dit combien de personnes perdent l'accès et propose de télécharger une copie.
+- **Compte** : liste de ce qui part et de ce qui reste, puis mot de passe. Les fiches de membre partent d'abord : si les règles refusent, rien n'est encore effacé. Coupée au milieu, la suppression peut être relancée.
+- **Trouvé en route et corrigé** : sans réseau, un lot d'écritures aurait attendu puis effacé plus tard sans prévenir (remplacé par une transaction, qui échoue tout de suite). Un séjour supprimé depuis un autre appareil est signalé ; avant, une modification en attente pouvait être annoncée « synchronisée ».
+- **Règles** (`// RGPD` dans `docs/firebase/regles-publication-2.rules`) : effacer sa propre fiche de membre, lister ses propres invitations. `firestore.rules` n'est **pas modifié**. Avec les règles de la 1re publication, supprimer son séjour marche ; quitter un séjour ou supprimer un compte qui a un séjour est refusé, sans rien effacer.
+- **Vérifié** : 740 tests ; émulateur 160 sur 160 dans les deux modes ; vrai SDK avec les deux fichiers de règles ; Chrome en 320, 390 et 1280 px.
+- **Limites** : les copies sur les autres appareils restent jusqu'à une déconnexion avec effacement ; une invitation envoyée par quelqu'un d'autre garde l'adresse invitée jusqu'à la suppression de ce séjour ; la photo de l'écran de connexion reste (elle est liée à l'appareil). Pas vérifié : vrai compte, vrai téléphone. Pas encore fait : mentions légales et page de confidentialité.
+- **Tests** : `npm test` 740 sur 740. **Versions** : `app.js?v=174`, `app.css?v=77`, service worker `v233`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** page de confidentialité et mentions légales (RGPD), puis Worker de vols (M4, M5). Première publication des règles par Mohamed : `docs/PUBLIER-LES-REGLES.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (F2) — protection du site dans le navigateur (CSP)
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

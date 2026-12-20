@@ -1,9 +1,9 @@
-// Règles de la 2e publication (docs/firebase/regles-publication-2.rules) : mêmes tests que firestore.rules, plus M2 et M3.
+// Règles de la 2e publication (docs/firebase/regles-publication-2.rules) : mêmes tests que firestore.rules, plus M2, M3 et le droit d'effacer ses données.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, describe, test } from 'node:test';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { collection, doc, getDoc, getDocs, serverTimestamp, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where } from 'firebase/firestore';
 import { creerBaseFictive } from '../../outils/donnees-fictives/donnees.mjs';
 
 const FILE = 'docs/firebase/regles-publication-2.rules';
@@ -146,5 +146,45 @@ describe('M3 — le contenu enregistré est contrôlé', () => {
             { ...invite, expiresAt: Timestamp.fromMillis(Date.now() + 365 * 86_400_000) }
         ];
         for (const [index, value] of refused.entries()) await assertFails(setDoc(doc(owner, `tripInvites/refusee-${index}`), value));
+    });
+});
+
+describe('RGPD — chacun peut effacer ce qui le concerne, et rien d’autre', () => {
+    let env;
+    const account = uid => env.authenticatedContext(uid, { email: `${uid}@example.test`, email_verified: true }).firestore();
+    const ROOTS = ['userTrips/orga', 'userTrips/orga/trips/t1'];
+    before(async () => {
+        env = await initializeTestEnvironment({ projectId: 'demo-getready-rgpd', firestore: { rules: await readFile(new URL(`../../${FILE}`, import.meta.url), 'utf8') } });
+        await env.withSecurityRulesDisabled(async context => {
+            const admin = context.firestore();
+            for (const root of ROOTS) {
+                await setDoc(doc(admin, root), { ownerUid: 'orga', data: {} });
+                for (const uid of ['orga', 'membre', 'autre']) await setDoc(doc(admin, `${root}/members/${uid}`), { uid, ownerUid: 'orga', role: uid === 'orga' ? 'owner' : 'editor' });
+            }
+            for (const [id, ownerUid] of [['a', 'orga'], ['b', 'orga'], ['c', 'membre']]) await setDoc(doc(admin, 'tripInvites', id), { ownerUid, inviteeEmail: 'x@example.test' });
+        });
+    });
+    after(() => env?.cleanup());
+
+    test('quitter : sa propre fiche seulement, puis le séjour n’est plus lisible', async () => {
+        for (const root of ROOTS) {
+            const member = account('membre');
+            for (const uid of ['autre', 'orga']) await assertFails(deleteDoc(doc(member, `${root}/members/${uid}`)));
+            await assertFails(deleteDoc(doc(account('inconnu'), `${root}/members/membre`)));
+            await assertFails(deleteDoc(doc(env.unauthenticatedContext().firestore(), `${root}/members/membre`)));
+            await assertFails(deleteDoc(doc(member, root)));
+            await assertSucceeds(getDoc(doc(member, root)));
+            await assertSucceeds(deleteDoc(doc(member, `${root}/members/membre`)));
+            await assertFails(getDoc(doc(member, root)));
+            await assertSucceeds(deleteDoc(doc(account('orga'), `${root}/members/orga`)));
+            await assertSucceeds(getDoc(doc(account('orga'), root)));
+        }
+    });
+
+    test('invitations : chacun liste les siennes, jamais celles des autres', async () => {
+        const invites = uid => query(collection(account(uid), 'tripInvites'), where('ownerUid', '==', 'orga'));
+        assert.equal((await assertSucceeds(getDocs(invites('orga')))).size, 2);
+        await assertFails(getDocs(invites('membre')));
+        await assertFails(getDocs(query(collection(account('x'), 'tripInvites'), where('inviteeEmail', '==', 'x@example.test'))));
     });
 });

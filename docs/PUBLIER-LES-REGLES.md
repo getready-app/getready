@@ -69,7 +69,7 @@ Attends une minute, puis **recharge** https://getready-app.github.io/getready/ e
 4. **Réglages → « Partager le séjour » → « Actualiser »** : tu reconnais toutes les personnes de la liste. Quelqu'un que tu ne reconnais pas : bouton « Retirer ».
 5. **Si quelqu'un partage ton séjour**, demande-lui de recharger et de vérifier qu'il le voit toujours.
 
-N'essaie pas de créer un séjour « pour voir » : l'appli ne sait pas encore supprimer un séjour.
+N'essaie pas de créer un séjour « pour voir » : le site en ligne ne sait pas encore supprimer un séjour (la version préparée sur le Mac, oui).
 
 ## 4. Revenir en arrière, si besoin
 
@@ -91,7 +91,7 @@ Dis à l'agent : « les règles sont publiées », avec ce que tu as vu à l'ét
 - Contrôler le contenu et la taille de ce qui est enregistré (M3) : prêt, pour la 2e publication.
 - Empêcher deux personnes d'écraser leurs modifications (C1) : c'est dans le code de l'appli, pas dans les règles.
 
-## Plus tard : la 2e publication (adresse confirmée, contenu contrôlé)
+## Plus tard : la 2e publication (adresse confirmée, contenu contrôlé, droit d'effacer ses données)
 
 Ces règles sont prêtes dans `docs/firebase/regles-publication-2.rules`. **Ne les publie pas maintenant** : le site en ligne n'envoie pas encore l'e-mail de confirmation, donc plus personne ne pourrait accepter une invitation.
 
@@ -102,7 +102,7 @@ Ces règles sont prêtes dans `docs/firebase/regles-publication-2.rules`. **Ne l
 3. la 1re publication est faite et vérifiée ;
 4. les séjours déjà en ligne passent les nouveaux contrôles : ouvre chacun des tiens et note s'il est très gros ou ancien. On le vérifiera ensemble, sans rien modifier.
 
-Les membres déjà entrés dans un séjour et les organisateurs ne voient aucune différence.
+Les membres déjà entrés dans un séjour et les organisateurs ne voient aucune différence. Ces règles permettent aussi de quitter un séjour et de supprimer son compte : avant cette publication, le nouveau site répond « pas possible pour le moment », sans rien effacer.
 
 ## Pour l'expliquer à l'oral
 

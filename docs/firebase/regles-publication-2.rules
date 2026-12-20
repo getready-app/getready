@@ -132,6 +132,7 @@ service cloud.firestore {
                       && request.resource.data.uid == resource.data.uid
                       && request.resource.data.ownerUid == ownerUid;
         allow delete: if signedIn() && request.auth.uid == ownerUid && memberUid != ownerUid;
+        allow delete: if signedIn() && request.auth.uid == memberUid; // RGPD
       }
 
       match /trips/{tripId} {
@@ -173,6 +174,7 @@ service cloud.firestore {
                         && request.resource.data.ownerUid == ownerUid
                         && request.resource.data.tripId == tripId;
           allow delete: if signedIn() && request.auth.uid == ownerUid && memberUid != ownerUid;
+          allow delete: if signedIn() && request.auth.uid == memberUid; // RGPD
         }
       }
     }
@@ -189,6 +191,7 @@ service cloud.firestore {
                  && resource.data.expiresAt is timestamp
                  && resource.data.expiresAt > request.time;
       allow list: if false;
+      allow list: if signedIn() && resource.data.ownerUid == request.auth.uid; // RGPD
       allow create: if signedIn()
                     && request.resource.data.ownerUid == request.auth.uid
                     && request.resource.data.createdBy == request.auth.uid

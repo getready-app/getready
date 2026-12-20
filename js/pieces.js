@@ -108,6 +108,28 @@ export async function refreshPieces({ onlyIfTripChanged = false } = {}) {
     }
 }
 
+// Séjour ou compte supprimé : ses fichiers quittent l'appareil tout de suite. scope : « compte:organisateur:séjour », ou le
+// compte seul avec wholeAccount. Rend false si l'appareil n'a pas pu les effacer.
+export async function forgetPieces(scope, { wholeAccount = false } = {}) {
+    const isGone = value => value === scope || (wholeAccount && String(value).startsWith(`${scope}:`));
+    try {
+        const pieces = (await transaction('readonly', store => store.getAll())).filter(piece => isGone(piece.scope));
+        if (pieces.length) {
+            await transaction('readwrite', (store, contents) => { pieces.forEach(({ id }) => { store.delete(id); contents.delete(id); }); });
+        }
+        if (loadedScope && isGone(loadedScope)) {
+            loadTurn += 1;
+            loadedScope = null;
+            piecesByItem = new Map();
+            fillPieces();
+        }
+        return true;
+    } catch (error) {
+        console.warn('Fichiers joints pas effacés :', error);
+        return false;
+    }
+}
+
 // ---------- Affichage dans les cartes ----------
 
 const pieceIcon = type => (type === 'application/pdf' ? 'fa-file-pdf' : 'fa-image');

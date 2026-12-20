@@ -11,14 +11,14 @@
 //    laissé au réseau normal.
 // CACHE_VERSION doit être incrémenté à chaque modification de ce fichier pour
 // forcer le nettoyage de l'ancien cache.
-const CACHE_VERSION = 'v231';
+const CACHE_VERSION = 'v233';
 const CACHE_NAME = `cap-commun-cache-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
     './',
     './index.html',
     './manifest.json',
-    './css/app.css?v=76',
+    './css/app.css?v=77',
     './css/base.css',
     './css/epure.css',
     './css/epure-force.css',
@@ -34,7 +34,7 @@ const PRECACHE_URLS = [
     './vendor/firebase-10.12.2/firebase-auth.js',
     './vendor/firebase-10.12.2/firebase-firestore.js',
     // Même adresse que dans index.html : sans le ?v=, le cache ne la retrouvait pas (M6).
-    './js/app.js?v=172',
+    './js/app.js?v=174',
     './js/dialogs.js',
     './js/firebase-sync.js',
     './js/focus.js',

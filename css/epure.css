@@ -4698,6 +4698,7 @@ body[data-page="settings"] #main-content.is-trip-waiting::after { display: none;
 .cloud-member-identity strong { color: var(--ep-ink); font-size: 15px; }
 .cloud-member-identity small { color: var(--ep-ink-2); font-size: 13px; }
 .cloud-text-button.is-danger { color: var(--ep-danger); }
+#cloud-create-trip { margin-right: 24px; } /* « Supprimer ce séjour » est à côté : pas d'erreur de bouton au doigt */
 /* Réponse près du bouton (T16). Toujours présente dans la page, même vide, pour que le lecteur d'écran l'annonce.
    Marges de défilement : barre du haut, et barre d'onglets du téléphone. */
 .cloud-share-status { color: var(--ep-ink-2); font-size: 14px; font-weight: 600; line-height: 1.4; scroll-margin-block: 130px 110px; }

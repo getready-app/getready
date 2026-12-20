@@ -390,6 +390,11 @@ class MoteurFirestore {
                     verifierDocument(ref, 'Transaction.set');
                     operations.push({ chemin: ref.path, type: 'set', donnees: encoderDocument(donnees, 'Transaction.set'), fusion: options?.merge === true });
                     return transaction;
+                },
+                delete(ref) {
+                    verifierDocument(ref, 'Transaction.delete');
+                    operations.push({ chemin: ref.path, type: 'delete' });
+                    return transaction;
                 }
             };
             const resultat = await action(transaction);
@@ -397,13 +402,15 @@ class MoteurFirestore {
             await surLeServeur();
             if ([...lus].some(([chemin, texte]) => this.magasin.documentServeur(chemin) !== texte)) continue;
             // Même nom que l'écriture simple : les recettes de refuser() du mode d'emploi restent valables.
-            const refus = operations.map(operation => this.magasin.refusPour(operation.chemin, 'setDoc', 'ecriture')).find(Boolean);
+            const refus = operations.map(operation => this.magasin.refusPour(operation.chemin, operation.type === 'delete' ? 'deleteDoc' : 'setDoc', 'ecriture')).find(Boolean);
             if (refus) throw erreurFirestore(refus.code);
             const heureDuServeur = encoder(Timestamp.now());
             this.magasin.modifierBase(base => {
                 for (const operation of operations) {
                     const avant = base.documents[operation.chemin] === undefined ? null : JSON.stringify(base.documents[operation.chemin]);
-                    base.documents[operation.chemin] = JSON.parse(appliquer(avant, operation, heureDuServeur));
+                    const apres = appliquer(avant, operation, heureDuServeur);
+                    if (apres === null) delete base.documents[operation.chemin];
+                    else base.documents[operation.chemin] = JSON.parse(apres);
                 }
             });
             for (const operation of operations) this.cache.set(operation.chemin, this.magasin.documentServeur(operation.chemin));
