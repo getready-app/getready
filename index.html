@@ -34,7 +34,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=227">
+    <link rel="stylesheet" href="css/app.css?v=231">
 </head>
 <body>
 
@@ -333,6 +333,7 @@
                     </div>
                 </div>
             </div>
+            <button type="button" class="ep-btn-tonal" id="trip-ideas-open" data-action="openTripIdeas" aria-haspopup="dialog" hidden><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> Des idées pour ma liste</button>
         </div>
         <div class="content-container prep-content" id="checklist-categories"></div>
         <button type="button" class="btn-add-float" data-action="openModal" data-action-args='["modal-checklist"]' aria-label="Ajouter un préparatif" title="Ajouter un préparatif"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
@@ -1317,6 +1318,25 @@
         </div>
     </div>
 
+    <div class="modal" id="modal-ideas" role="dialog" aria-modal="true" aria-labelledby="ideas-heading">
+        <div class="modal-content">
+            <h3 id="ideas-heading">Des idées pour ta liste</h3>
+            <fieldset class="choice-pills" id="ideas-weather" aria-describedby="ideas-weather-hint" data-action="renderTripIdeas" data-action-event="change"><legend>Quel temps attends-tu ?</legend><label class="choice-pill"><input type="checkbox" name="ideas-weather" value="froid"><span>Froid</span></label><label class="choice-pill"><input type="checkbox" name="ideas-weather" value="doux"><span>Doux</span></label><label class="choice-pill"><input type="checkbox" name="ideas-weather" value="chaud"><span>Chaud</span></label>
+                <div class="place-privacy" id="ideas-weather-hint"></div>
+            </fieldset>
+            <label class="book-option"><input type="checkbox" id="ideas-abroad" data-action="renderTripIdeas" data-action-event="change"><span>Je pars à l’étranger</span></label>
+            <fieldset class="book-options ideas-choice">
+                <legend>Ce que tu veux ajouter</legend>
+                <button type="button" class="new-trip-tasks-all" id="ideas-all" data-action="toggleAllTripIdeas"></button>
+                <div id="ideas-list"></div>
+            </fieldset>
+            <div class="modal-buttons">
+                <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-ideas"]'>Annuler</button>
+                <button type="button" class="btn-modal save" id="ideas-add" data-action="addTripIdeas">Ajouter</button>
+            </div>
+        </div>
+    </div>
+
     <div class="modal" id="modal-document" role="dialog" aria-modal="true" aria-labelledby="document-modal-title">
         <div class="modal-content">
             <h3 id="document-modal-title">Ajouter un document</h3>
@@ -1458,10 +1478,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=227"></script>
-    <script type="module" src="js/app.js?v=227"></script>
+    <script src="js/flight-api-config.js?v=231"></script>
+    <script type="module" src="js/app.js?v=231"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=227"></script>
+    <script src="js/pwa.js?v=231"></script>
 </body>
 </html>

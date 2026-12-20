@@ -5,6 +5,29 @@
 
 ---
 
+## 20/12/2026 (Préparatifs intelligents) — idées tirées du séjour, construites avec des données fictives, à valider par Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Choisi par Mohamed** (« Oui, commence »).
+- **Fait** : Préparatifs, bouton « Des idées pour ma liste » (liste « Tout le séjour », voyage non terminé). Idées selon le temps, l'étranger, la durée, les vols, l'hébergement, le planning, le type et le groupe ; chacune dit pourquoi. Rien n'est ajouté avant « Ajouter », et « Annuler » retire tout.
+- **Temps** : estimé sur l'appareil avec la latitude et le mois (`usualWeather`), sans Internet, seulement si la ville est connue ou placée sur la carte. Sinon, demandé. Toujours modifiable. Ni l'altitude ni la mer ne sont connues.
+- **Étranger** : coché seulement loin de la France ; près des frontières, pas deviné.
+- **Sans doublon** : un préparatif déjà noté, même écrit autrement, n'est pas proposé (mots clés, listes des villes comprises).
+- **Corrigé en regardant les écrans et les idées** : carte européenne proposée pour le Japon, tenue couvrante pour une cathédrale bretonne, grand vide sous le bouton, permis proposé alors qu'il était noté.
+- **Données** : les préparatifs ajoutés ont la même forme que les autres, aucun champ nouveau. Règles Firebase inchangées. La création guidée garde sa liste fixe.
+- **Contrôlé** : nouveau parcours à 4 tailles (108 sur 108), dix autres parcours du site, base simulée 162 sur 162 dans les deux modes, et Safari sur l'iPhone simulé (choix du temps, ajout, « Annuler »).
+- **Pas en ligne. Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 849 sur 849. **Versions** : `app.js?v=231`, `app.css?v=231`, service worker `v291`.
+
+### PROCHAINE ÉTAPE
+
+Montrer à Mohamed. Avec son « oui » : base simulée une dernière fois, Pull Request, fusion dans `main`, contrôle de la démo publique et de son séjour.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 227 en ligne) — « Documents de voyage » mis en ligne avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

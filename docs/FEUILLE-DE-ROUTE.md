@@ -184,7 +184,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Budget : plafonds et alertes, pour le séjour et par catégorie (20/12, en ligne)
 - [ ] Budget avancé : taux datés avec source, remboursements minimisés, bilan CSV/PDF
 - [x] Documents de voyage avec dates d'expiration (20/12, en ligne)
-- [ ] Préparatifs intelligents (destination, saison, durée, type, météo)
+- [x] Préparatifs intelligents (destination, saison, durée, type, météo estimée) (20/12, sur la branche, pas en ligne)
 - [x] Remplacer le proxy tiers `allorigins` par une route du Worker (M5) et limiter le débit (M4) : en service le 20/12, avec l'accord de Mohamed
 
 ## Lot 4 — Groupe · à faire

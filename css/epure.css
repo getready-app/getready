@@ -5570,3 +5570,14 @@ input::-webkit-date-and-time-value { margin: 0; text-align: left; }
 .document-row .notebook-row-copy strong { display: block; overflow: visible; }
 #page-infos .notebook-documents-title { margin-top: 4px; }
 #page-infos .notebook-infos-title { margin-top: 28px; }
+
+/* ==========================================================================
+   Idées pour la liste de préparatifs (js/idees-preparatifs.js)
+   ========================================================================== */
+#trip-ideas-open { align-self: flex-start; justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; font-size: 15px; }
+#trip-ideas-open[hidden] { display: none; }
+#ideas-weather { margin-bottom: 4px; }
+#ideas-list h4 { margin: 14px 0 2px; color: var(--ep-ink); font-size: 15px; font-weight: 600; }
+.ideas-choice { position: relative; }
+#ideas-all[hidden] { display: none; }
+#ideas-add:disabled { opacity: .5; cursor: default; }

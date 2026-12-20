@@ -7,22 +7,23 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=227';
+} from './currency.js?v=231';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=227';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=227';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=227';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=227';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=227';
-import { dayAlerts } from './alertes.js?v=227';
-import { tripBookHtml } from './carnet-pdf.js?v=227';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=227';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=227';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=227';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=227';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=227';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=227';
-import './firebase-sync.js?v=227';
+import { askConfirm, showMessage } from './dialogs.js?v=231';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=231';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=231';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=231';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=231';
+import { dayAlerts } from './alertes.js?v=231';
+import { tripBookHtml } from './carnet-pdf.js?v=231';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=231';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=231';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=231';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=231';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=231';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=231';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=231';
+import './firebase-sync.js?v=231';
 
 /**
  * Cap Commun — client application module.
@@ -3268,6 +3269,101 @@ function updateChecklistScopeVisibility() {
     if (scopeSelect && catGroup) catGroup.style.display = scopeSelect.value === 'voyage' ? '' : 'none';
 }
 
+// --- IDÉES POUR LA LISTE (js/idees-preparatifs.js) ---
+// Tirées du séjour, sur l'appareil. Rien n'est ajouté avant « Ajouter », et « Annuler » retire tout.
+let refusedIdeas = new Set();
+
+function updateTripIdeasButton() {
+    const button = document.getElementById('trip-ideas-open');
+    if (!button) return;
+    const end = dateToPickerValue(parsePickerDate(appData.tripEnd));
+    button.hidden = currentChecklistScope !== 'voyage' || Boolean(end && end < dateToPickerValue(new Date()));
+}
+
+function tripIdeasContext() {
+    const [start, end] = [parsePickerDate(appData.tripStart), parsePickerDate(appData.tripEnd)];
+    const stages = (appData.programme || []).map(stage => {
+        const dates = [parsePickerDate(stage.dateStart) || start, parsePickerDate(stage.dateEnd) || end].filter(Boolean);
+        return { position: parsePosition(stage.position || extractLatLng(stage.maps) || findCityCoords(stage.ville)?.join(',')), months: dates.map(date => date.getMonth() + 1) };
+    });
+    const lists = [appData.checklist, ...Object.values(appData.checklistsJour || {})];
+    return {
+        stages,
+        trip: {
+            type: appData.tripType, group: appData.tripGroup, days: start && end && end >= start ? Math.round((end - start) / 86400000) + 1 : 0,
+            activities: (appData.programme || []).flatMap(stage => (stage.activites || []).map(activity => activity.texte || '')),
+            isOutsideEurope: isOutsideEurope(stages), hasFlight: Boolean(appData.vols?.length), hasTransport: Boolean(appData.vols?.length || appData.transports?.length),
+            needsStay: (appData.programme || []).some(stage => !String(stage.hotel || '').trim()), hasDocuments: Boolean(appData.travelDocuments?.length),
+            existing: lists.flatMap(list => (Array.isArray(list) ? list : []).map(item => item?.texte || ''))
+        }
+    };
+}
+
+function openTripIdeas() {
+    if (!requireEditor()) return;
+    const { stages } = tripIdeasContext();
+    const weather = tripWeather(stages);
+    refusedIdeas = new Set();
+    document.querySelectorAll('[name="ideas-weather"]').forEach(box => { box.checked = weather.includes(box.value); });
+    document.getElementById('ideas-abroad').checked = isFarFromFrance(stages);
+    document.getElementById('ideas-weather').dataset.estimated = String(weather.length > 0);
+    renderTripIdeas();
+    openModal('modal-ideas');
+}
+
+function shownTripIdeas() {
+    const weather = [...document.querySelectorAll('[name="ideas-weather"]')].filter(box => box.checked).map(box => box.value);
+    return tripIdeas({ ...tripIdeasContext().trip, weather, isAbroad: document.getElementById('ideas-abroad').checked });
+}
+
+function renderTripIdeas() {
+    const ideas = shownTripIdeas();
+    const isEstimated = document.getElementById('ideas-weather').dataset.estimated === 'true';
+    const isChosen = [...document.querySelectorAll('[name="ideas-weather"]')].some(box => box.checked);
+    document.getElementById('ideas-weather-hint').textContent = !isChosen ? 'Choisis le temps attendu pour compléter les idées.' : isEstimated ? 'Estimé avec le lieu et le mois : corrige si besoin.' : 'Tu peux en choisir plusieurs.';
+    let category = '';
+    document.getElementById('ideas-list').innerHTML = ideas.map(({ categorie, texte, reason }, index) => {
+        const heading = categorie === category ? '' : `<h4>${esc(checklistCategoryLabel(checklistCategoryGroup(categorie)))}</h4>`;
+        category = categorie;
+        return `${heading}<label class="book-option"><input type="checkbox" id="idea-${index}" value="${esc(texte)}"${refusedIdeas.has(texte) ? '' : ' checked'} ${actionAttrs('toggleTripIdea', [], { event: 'change', target: true })}><span>${esc(texte)}<small>${esc(reason)}</small></span></label>`;
+    }).join('') || '<div class="documents-empty">Ta liste contient déjà l’essentiel pour ce voyage.</div>';
+    updateTripIdeasCount();
+}
+
+function updateTripIdeasCount() {
+    const boxes = [...document.querySelectorAll('#ideas-list input')];
+    const count = boxes.filter(box => box.checked).length;
+    const all = document.getElementById('ideas-all');
+    all.hidden = !boxes.length;
+    all.textContent = count ? 'Tout décocher' : 'Tout cocher';
+    const add = document.getElementById('ideas-add');
+    add.disabled = !count;
+    add.textContent = count ? `Ajouter (${count})` : 'Ajouter';
+}
+
+function toggleTripIdea(box) {
+    if (box.checked) refusedIdeas.delete(box.value);
+    else refusedIdeas.add(box.value);
+    updateTripIdeasCount();
+}
+
+function toggleAllTripIdeas() {
+    const boxes = [...document.querySelectorAll('#ideas-list input')];
+    const check = !boxes.some(box => box.checked);
+    boxes.forEach(box => { box.checked = check; toggleTripIdea(box); });
+}
+
+function addTripIdeas() {
+    if (!requireEditor()) return;
+    const ideas = shownTripIdeas().filter(idea => !refusedIdeas.has(idea.texte));
+    if (!ideas.length) return;
+    closeModal('modal-ideas');
+    const plural = ideas.length > 1 ? 's' : '';
+    addWithUndo(`${ideas.length} préparatif${plural} ajouté${plural}`, ['checklist'], () => {
+        appData.checklist = [...(appData.checklist || []), ...ideas.map(({ categorie, texte }) => ({ id: newItemId(), categorie, texte, checked: false }))];
+    }, renderChecklist);
+}
+
 function saveChecklist() {
     if (!requireEditor()) return;
     const scope = document.getElementById('check-scope').value;
@@ -3459,6 +3555,9 @@ function deleteWithUndo(message, keys, remove, refresh) {
         refresh();
     }, keys);
 }
+
+// Ajout de plusieurs éléments d'un coup : même bandeau « Annuler ».
+const addWithUndo = deleteWithUndo;
 
 function deletedLabel(item, fallback) {
     const name = String(item?.nom || item?.texte || item?.titre || item?.ville || '').trim();
@@ -5365,6 +5464,7 @@ function renderChecklist() {
     } else {
         renderDayChecklist(container, currentChecklistScope);
     }
+    updateTripIdeasButton();
     updateChecklistProgress();
     updateChecklistSelectorState();
     renderDashboardSummary();
@@ -7545,6 +7645,11 @@ function editTripFromSwitcher() {
 // All UI actions are routed through one delegated listener. No HTML expression
 // is evaluated; each action is looked up in this explicit allowlist.
 const ACTIONS = {
+    openTripIdeas,
+    renderTripIdeas,
+    toggleTripIdea,
+    toggleAllTripIdeas,
+    addTripIdeas,
     openAddDocument,
     openEditDocument,
     updateDocumentForm,
