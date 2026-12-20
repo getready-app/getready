@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
+import * as fuseaux from '../js/fuseaux.js';
 
 const appSource = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
+const travelHelpers = appSource.slice(appSource.indexOf('// --- FUSEAUX DES VOLS'), appSource.indexOf('function buildVolDetailHtml('));
 const statusStart = appSource.indexOf('const BILLET_STATUS_LABELS = Object.freeze({');
 const statusEnd = appSource.indexOf('\nfunction renderBillets()', statusStart);
 assert.ok(statusStart >= 0 && statusEnd > statusStart, 'expected reservation status helpers to be present');
@@ -74,7 +76,7 @@ test('la durée d’un trajet est calculée même lorsqu’il arrive le lendemai
     assert.equal(duration, 'PT2H');
 });
 
-test('l’action d’export ajoute les vols comme événements sans durée inventée', () => {
+test('l’action d’export ajoute les vols avec leur durée réelle, sans durée inventée si un lieu est inconnu', () => {
     let downloadedBlob;
     const status = { textContent: '' };
     const context = {
@@ -84,6 +86,7 @@ test('l’action d’export ajoute les vols comme événements sans durée inven
             tripTitle: 'Séjour Lisbonne', tripStart: '2027-04-16', programme: [], transports: [],
             vols: [{ id: 22, date: '16 avr.', type: 'Aller', compagnie: 'Air Test', num1: 'AT123', dep: 'CDG', depCity: 'Paris', depTime: '08:10', arr: 'LIS', arrCity: 'Lisbonne', arrTime: '10:00' }]
         },
+        ...fuseaux, dateToPickerValue: () => '2027-04-16',
         tripYear() { return 2027; },
         resolveTripDate() { return new Date(2027, 3, 16); },
         timeToPickerValue(value) { return String(value || '').match(/^(\d{1,2}:\d{2})/)?.[1] || ''; },
@@ -96,14 +99,17 @@ test('l’action d’export ajoute les vols comme événements sans durée inven
         },
         setTimeout() {}
     };
-    vm.runInNewContext(`${calendarHelpers}\n${calendarExportAction}\nexportItineraryCalendar();`, context);
+    vm.runInNewContext(`${calendarHelpers}\n${travelHelpers}\n${calendarExportAction}\nexportItineraryCalendar();`, context);
 
     const flightEvent = downloadedBlob.content.split('BEGIN:VEVENT\r\n')[1].split('END:VEVENT')[0];
     assert.match(flightEvent, /SUMMARY:Aller · Paris → Lisbonne/);
     assert.match(flightEvent, /DTSTART:20270416T081000/);
     assert.match(flightEvent, /LOCATION:Paris · CDG/);
     assert.match(flightEvent, /DESCRIPTION:Air Test\\nVol AT123\\nTrajet : Paris → Lisbonne/);
-    assert.doesNotMatch(flightEvent, /DURATION:/);
+    assert.match(flightEvent, /DURATION:PT2H50M/, 'Lisbonne a une heure de moins que Paris');
+    Object.assign(context.appData.vols[0], { arr: 'ZZZ', arrCity: 'Trifouilly' });
+    vm.runInNewContext(`${calendarHelpers}\n${travelHelpers}\n${calendarExportAction}\nexportItineraryCalendar();`, { ...context });
+    assert.doesNotMatch(downloadedBlob.content, /DURATION:/);
     assert.match(status.textContent, /1 élément exporté/);
 });
 

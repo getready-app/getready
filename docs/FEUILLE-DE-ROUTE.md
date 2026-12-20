@@ -164,7 +164,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Règles Firestore testées à l'émulateur, validation des types et tailles, moindre privilège (M3, 20/12)
 - [x] Vérification de l'adresse e-mail exigée pour accepter une invitation (M2, 20/12) : appli et règles en ligne le 20/12
 - [ ] Premiers écrans en Vue 3 (îlots) selon 0001
-- [x] Profil : prénom, devise par défaut, ville de départ (20/12, sur la branche, pas en ligne ; la langue viendra avec le lot « Langues »)
+- [x] Profil : prénom, devise par défaut, ville de départ (20/12, en ligne ; la langue viendra avec le lot « Langues »)
 - [x] Assistant de création de séjour en 3 étapes (où et quand → avec qui → type), aussi au premier lancement (20/12, en ligne)
 - [x] Modèles de séjour (week-end, famille, road trip, pro, événement, scolaire) qui pré-remplissent budget, préparatifs, carnet (20/12, en ligne)
 - [x] « Mes séjours » complet (photo, progression, prochaine échéance, statut, archivage) (20/12, en ligne)
@@ -178,7 +178,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Temps de trajet estimés entre deux lieux : à pied, calculés sur l'appareil (20/12, en ligne)
 - [x] Alertes du planning : même heure, trajet trop court, journée chargée (20/12, en ligne)
 - [x] Heure de fin facultative d'une activité, pour signaler les vrais chevauchements (20/12, en ligne)
-- [ ] Fuseaux horaires visibles
+- [x] Fuseaux horaires visibles : heures locales, décalage, jour d'arrivée et durée réelle des vols et trajets (20/12, sur la branche, pas en ligne)
 - [x] Mode « Aujourd'hui » (en ligne le 20/12) : prochain rendez-vous, trajet, billet à présenter, météo, adresse à montrer au taxi, boutons Itinéraire et Appeler, dépense en un geste
 - [ ] Hors ligne complet : IndexedDB (cache local de Firestore et/ou Dexie, choix documenté), file de synchronisation, gestion des conflits, indicateur
 - [x] Budget : plafonds et alertes, pour le séjour et par catégorie (20/12, en ligne)

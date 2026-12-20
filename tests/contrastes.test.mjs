@@ -106,6 +106,7 @@ test('textes des listes vides : encre secondaire du thème, lisible sur une cart
 
 test('détail d’un vol ou d’un trajet : les heures prennent le violet « texte » du thème', () => {
     assert.doesNotMatch(appSource, /<span style="color: var\(--accent-primary\)/);
-    assert.equal(appSource.match(/<span style="color: var\(--ep-accent-text\);">/g).length, 4);
+    assert.equal(appSource.match(/\$\{travelClockHtml\((vol|t)\.(dep|arr)Time, times/g).length, 4);
+    assert.match(block('.travel-clock {'), /color: var\(--ep-accent-text\)/);
     for (const values of [light, dark]) assert.ok(contrast(values, '--ep-accent-text', '--ep-surface') >= 4.5);
 });
