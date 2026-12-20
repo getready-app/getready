@@ -2,6 +2,7 @@
 
 > Préparé le 20/12/2026. **C'est Mohamed qui met en service**, depuis son Mac. Durée : environ 15 minutes. Coût : 0 €.
 > Le site n'a pas besoin de changer : l'ancien et le nouveau marchent avec ce relais.
+> Essayé le 20/12/2026 sur le moteur de Cloudflare, sur le Mac, avec une fausse clé et un fournisseur simulé.
 
 ## Ce que ça change
 
@@ -39,7 +40,7 @@ npx wrangler login
 npx wrangler deploy
 ```
 
-La première commande `npx` propose de télécharger `wrangler`, l'outil officiel de Cloudflare. La clé RapidAPI reste enregistrée chez Cloudflare : ne la recopie nulle part.
+La première commande `npx` propose de télécharger `wrangler`, l'outil officiel de Cloudflare (environ 280 Mo). Pour la version essayée, écris `wrangler@4.176.0` à la place de `wrangler`. La clé RapidAPI reste enregistrée chez Cloudflare : ne la recopie nulle part.
 
 À la fin, vérifie que la liste affichée contient `FLIGHT_QUOTA` et les trois `MAX_PER_…`. **Une erreur s'affiche : arrête-toi**, l'ancien relais continue de marcher.
 

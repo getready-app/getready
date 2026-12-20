@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (M4).
+> Dernière mise à jour : 20/12/2026 (M4, essai).
 
 ---
 
@@ -116,6 +116,7 @@
 - **Suppression d'un séjour et d'un compte (RGPD)** (20/12) : `deleteOpenTrip`, `deleteAccount` et `eraseDocs` (toujours une transaction, jamais un lot) dans `js/firebase-sync.js` ; `forgetPieces` dans `js/pieces.js`. Nouvelle donnée liée à un séjour ou à un compte, en ligne ou sur l'appareil : l'effacer aussi ici.
 - **Page de confidentialité (RGPD)** (20/12) : `confidentialite.html` et `css/confidentialite.css`. Nouveau service ou nouvelle donnée : mettre la page à jour. Avant la mise en ligne : `npm run avant-publication`.
 - **Plafond de recherches de vols (M4)** (20/12) : `flight-api/src/quota.js`, réglages dans `flight-api/wrangler.toml`, tests dans `tests/relais-vols.test.mjs`. Pas déployé. Message visible en mode fictif avec le vol ZZ4290.
+- **Relais de vols essayé sur le moteur de Cloudflare** (20/12) : 16 sur 16 le 20/12 avec `wrangler` 4.176.0, installé hors du projet. Le relais peut être mis en service.
 
 ### En cours
 
@@ -334,6 +335,7 @@
 - **20/12/2026 (RGPD)** — supprimer ou quitter un séjour, supprimer son compte ; 740 tests.
 - **20/12/2026 (RGPD, page)** — page de confidentialité et mentions légales ; 746 tests.
 - **20/12/2026 (M4)** — plafond de recherches sur le relais de vols ; 757 tests.
+- **20/12/2026 (M4, essai)** — relais de vols essayé sur le vrai moteur de Cloudflare ; 757 tests.
 
 ## 9. En attente de Mohamed
 

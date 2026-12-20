@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (M4, essai) — relais de vols essayé sur le vrai moteur de Cloudflare
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Accord de Mohamed** (20/12, « Oui, télécharge ») : `wrangler` 4.176.0 depuis le registre npm, installé dans un dossier temporaire hors du projet (279 Mo avec ses dépendances). Aucun compte, rien de mis en ligne.
+- **Configuration** : `wrangler deploy --dry-run` reconnaît le compteur `FLIGHT_QUOTA` et les trois plafonds.
+- **Essai** : le relais assemblé tourne sur `workerd`, avec une fausse clé et un fournisseur simulé. 16 vérifications sur 16 : plafonds par personne et par mois, 50 demandes simultanées pour 5 places, compteur gardé après un redémarrage, aucune adresse IP dans la mémoire sur le disque, refus sans coût, panne du fournisseur, compteur absent. Aucun changement du code.
+- **Pas vérifié** : le changement de jour sur le vrai moteur (vérifié seulement dans `tests/relais-vols.test.mjs`), la mise en service elle-même, le vrai fournisseur.
+- **Tests** : `npm test` 757 sur 757. **Versions** : `app.js?v=174`, `app.css?v=78`, service worker `v234`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** M5 (remplacer AllOrigins pour les liens Google Maps courts). Mohamed : mise en service du relais (`docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`), quota AeroDataBox, adresse de contact, lieu de la base, première publication des règles.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (M4) — plafond de recherches sur le relais de vols
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
