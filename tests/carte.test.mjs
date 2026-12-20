@@ -85,6 +85,7 @@ test('branchée : hors connexion le planning reste, recherche sur demande, confi
     assert.match(app, /La carte a besoin d’Internet\. Ton planning reste disponible\./);
     assert.equal((app.match(/searchPlaces\(/g) || []).length, 1, 'un seul appel, dans searchPlace');
     assert.match(app, /if \(act\.lien !== lien\) delete act\.position;/);
+    assert.match(await read('js/carte.js'), /animate: isPlaced && !still \}\);\s+isPlaced = true;/, 'première ouverture sans vol de 5 secondes');
     assert.match(app, /function renderProgramme\(\) \{\n[^\n]+\n    renderTripMap\(\);/, 'sinon le choix Planning / Carte manque dans la démo et après la première étape');
     assert.match(app, /if \(item\.ville !== ville [^\n]+\) delete item\.position;/);
     for (const name of ['OpenFreeMap', 'Photon', 'OpenStreetMap', 'MapLibre']) assert.ok(privacy.includes(name), name);

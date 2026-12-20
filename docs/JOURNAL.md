@@ -5,6 +5,26 @@
 
 ---
 
+## 20/12/2026 (Version 196 en ligne) — « Voir sur la carte » en ligne, ouverture plus rapide prête sur la branche
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **En ligne** : Pull Request n° 31 fusionnée après le « Oui, mets en ligne » de Mohamed. `main` = `51600e4`, version `?v=196`, 9 fichiers servis comparés, tous identiques.
+- **Démo publique en ligne** : planning sans carte Google, bouton vers la bonne étape, téléphone et ordinateur (14 sur 14).
+- **Vrai compte** de Mohamed, sans rien modifier : contenu identique (empreinte), bouton et carte sur Osaka, rien envoyé à Google avant d'ouvrir le Carnet.
+- **Trouvé en ligne** : à la première ouverture, la carte partait de l'Europe et volait jusqu'à l'étape en 4,6 s (ordinateur) à 6,3 s (taille téléphone). Pas vu avant : les parcours Chrome coupent les animations.
+- **Corrigé sur la branche, pas en ligne** (`js/carte.js`, version 197) : la première ouverture va directement au bon endroit ; changer d'étape reste animé. Comparé avec la version en ligne, animations actives.
+- **À refaire avant la prochaine mise en ligne** : base simulée, dans les deux modes. **Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 786 sur 786. **Versions** : `app.js?v=197`, `app.css?v=197`, service worker `v257`.
+
+### PROCHAINE ÉTAPE
+
+Mettre en ligne l'ouverture rapide de la carte avec le « oui » de Mohamed (seule, ou avec la prochaine nouveauté). Ensuite : déplacer une activité d'un jour à l'autre, temps de trajet.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Voir sur la carte) — petite carte Google du planning remplacée par un bouton, à mettre en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
