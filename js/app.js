@@ -7,25 +7,26 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=240';
+} from './currency.js?v=242';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=240';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=240';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=240';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=240';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=240';
-import { dayAlerts } from './alertes.js?v=240';
-import { tripBookHtml } from './carnet-pdf.js?v=240';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=240';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=240';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=240';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=240';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=240';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=240';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=240';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=240';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=240';
-import './firebase-sync.js?v=240';
+import { askConfirm, showMessage } from './dialogs.js?v=242';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=242';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=242';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=242';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=242';
+import { dayAlerts } from './alertes.js?v=242';
+import { tripBookHtml } from './carnet-pdf.js?v=242';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=242';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=242';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=242';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=242';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=242';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=242';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=242';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=242';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=242';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=242';
+import './firebase-sync.js?v=242';
 
 /**
  * Cap Commun — client application module.
@@ -2844,8 +2845,37 @@ function resetTripWizard(owner, firstName = '') {
     tripWizard = { owner, step: 1, stops: [{ city: '', arrival: '' }], removedTasks: new Set(), isBusy: false };
     for (const name of ['title', 'start', 'end']) wizardField(name).value = '';
     wizardField('people').value = firstName;
+    wizardField('model').innerHTML = `<option value="">Aucun modèle</option>${MODELS.map(({ id, name }) => `<option value="${id}">${esc(name)}</option>`).join('')}`;
+    wizardField('model').value = '';
+    wizardField('model-hint').textContent = modelHint(null);
     document.querySelector('input[name="new-trip-type"][value="Vacances"]').checked = true;
     document.querySelector('input[name="new-trip-group"][value="Amis"]').checked = true;
+}
+
+const wizardModel = () => findModel(wizardField('model').value);
+const wizardTasks = () => modelTasks(wizardModel(), suggestedTasks(wizardChoice('type'), wizardChoice('group')));
+
+// Le modèle règle le type et le groupe ; la personne peut encore les changer aux écrans suivants.
+function chooseTripModel() {
+    const model = wizardModel();
+    for (const name of model ? ['type', 'group'] : []) {
+        const choice = model[name] && document.querySelector(`input[name="new-trip-${name}"][value="${CSS.escape(model[name])}"]`);
+        if (choice) choice.checked = true;
+    }
+    wizardField('model-hint').textContent = modelHint(model);
+}
+
+// « expense: » et « note: » devant le nom : « Hébergement » peut être une dépense et un préparatif.
+function renderTripWizardExtras() {
+    const model = wizardModel();
+    const lists = [['expenses', 'expense', modelExpenses(model).map(({ nom, categorie }) => [nom, `${categorie}, montant à chiffrer`])], ['notes', 'note', modelNotes(model).map(({ titre, desc }) => [titre, desc])]];
+    for (const [field, kind, items] of lists) {
+        wizardField(`${field}-group`).hidden = !items.length;
+        wizardField(field).innerHTML = items.map(([name, detail]) => {
+            const key = `${kind}:${name}`;
+            return `<label class="book-option"><input type="checkbox" value="${esc(key)}"${tripWizard.removedTasks.has(key) ? '' : ' checked'} ${actionAttrs('toggleTripWizardTask', [], { event: 'change', target: true })}><span>${esc(name)}<small>${esc(detail)}</small></span></label>`;
+        }).join('');
+    }
 }
 
 function renderTripWizardStops() {
@@ -2913,7 +2943,7 @@ function checkTripWizard() {
 }
 
 function renderTripWizardTasks() {
-    wizardField('tasks').innerHTML = suggestedTasks(wizardChoice('type'), wizardChoice('group')).map((task, index) => `
+    wizardField('tasks').innerHTML = wizardTasks().map((task, index) => `
         <label class="book-option"><input type="checkbox" id="new-trip-task-${index}" value="${esc(task.texte)}"${tripWizard.removedTasks.has(task.texte) ? '' : ' checked'} ${actionAttrs('toggleTripWizardTask', [], { event: 'change', target: true })}><span>${esc(task.texte)}</span></label>`).join('');
     updateTripWizardTasksButton();
 }
@@ -2944,7 +2974,10 @@ function showTripWizardStep(step) {
     wizardField('back').textContent = step === 1 ? 'Annuler' : 'Retour';
     wizardField('next').textContent = step === 3 ? 'Créer' : 'Suivant';
     if (step === 1) renderTripWizardStops();
-    if (step === 3) renderTripWizardTasks();
+    if (step === 3) {
+        renderTripWizardTasks();
+        renderTripWizardExtras();
+    }
     document.querySelector('#modal-new-trip .modal-content').scrollTop = 0;
 }
 
@@ -2966,7 +2999,9 @@ async function nextTripWizardStep() {
     }
     const trip = buildNewTrip({
         ...readTripWizard(), type: wizardChoice('type'), group: wizardChoice('group'), people: splitPeople(wizardField('people').value),
-        tasks: suggestedTasks(wizardChoice('type'), wizardChoice('group')).filter(task => !wizard.removedTasks.has(task.texte))
+        tasks: wizardTasks().filter(task => !wizard.removedTasks.has(task.texte)),
+        expenses: modelExpenses(wizardModel()).filter(({ nom }) => !wizard.removedTasks.has(`expense:${nom}`)),
+        notes: modelNotes(wizardModel()).filter(({ titre }) => !wizard.removedTasks.has(`note:${titre}`))
     }, { newId: newItemId, storedDate: dateToStoredValue, datesBetween: itineraryDatesBetween });
     wizard.isBusy = true;
     wizardField('next').disabled = true;
@@ -6064,7 +6099,7 @@ function updateBudgetUI() {
         const convertedNote = converted === null
             ? 'conversion indisponible'
             : currency !== baseCurrency ? `≈ ${formatCurrency(converted, baseCurrency)}` : '';
-        const amountLabel = formatCurrency(amount, currency);
+        const amountLabel = !amount && !exp.paid ? 'À chiffrer' : formatCurrency(amount, currency);
         html += `
             <div class="expense-row${exp.paid ? ' is-paid' : ''}">
                 <button type="button" class="expense-row-main" ${actionAttrs('openEditBudgetModal', [exp.id])}>
@@ -7868,6 +7903,7 @@ function editTripFromSwitcher() {
 // All UI actions are routed through one delegated listener. No HTML expression
 // is evaluated; each action is looked up in this explicit allowlist.
 const ACTIONS = {
+    chooseTripModel,
     openCountryChoice,
     saveCountryChoice,
     openTripReview,
