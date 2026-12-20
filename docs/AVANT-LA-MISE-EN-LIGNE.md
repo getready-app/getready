@@ -62,7 +62,7 @@ git push -u origin phase-2-securite
 - [ ] Crée un **compte de test** avec une autre adresse à toi : l'e-mail de confirmation arrive (regarde les indésirables), en français, et son lien marche.
 - [ ] Mode avion : l'appli s'ouvre avec ton séjour. (La démo du site en ligne s'ouvre sans réseau, 20/12.)
 - [ ] Sur l'iPhone, ajoute le site à l'écran d'accueil et ouvre-le.
-- [ ] Avec le compte de test : crée un séjour, puis supprime-le.
+- [x] Avec le compte de test : crée un séjour, puis supprime-le (20/12).
 
 ## Étape 7 — Publier les règles n° 2 (15 min)
 

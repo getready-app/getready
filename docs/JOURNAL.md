@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (Étape 6, compte de test) — compte de test créé, séjour créé puis supprimé sur le site en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Compte de test** créé par Mohamed sur le site en ligne, dans le navigateur intégré de Claude (son vrai compte reste dans son Chrome).
+- **Séjour « Essai fictif »** : créé, rouvert après un rechargement, supprimé ; il n'est plus dans la liste après un nouveau rechargement.
+- **Adresse e-mail pas encore confirmée** d'après Firebase (`emailVerified` à faux, relu trois fois), alors que Mohamed pensait l'avoir confirmée. À reprendre avec lui : e-mail reçu ou non, lien touché ou non.
+- **Navigateur intégré** : il refuse le service worker (« unknown error when fetching the script »). Marche dans Chrome : pas un défaut du site.
+- **Tests** : `npm test` 771 sur 771. **Versions** : `app.js?v=180`, `app.css?v=180`, service worker `v240`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 6 :** obtenir la confirmation de l'adresse du compte de test. Ne pas publier les règles n° 2 avant.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Étape 5, site en ligne) — nouveau site en ligne, vérifié avec le vrai compte
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
