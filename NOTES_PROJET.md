@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (RGPD).
+> Dernière mise à jour : 20/12/2026 (RGPD, page).
 
 ---
 
@@ -114,6 +114,7 @@
 - **Contenu contrôlé par les règles (M3)** (20/12) : Contrôles marqués `// M3` dans `docs/firebase/regles-publication-2.rules`. Nouveau champ dans un **document** Firestore (pas dans `data`) : l'ajouter aux listes `hasOnly`. Limites à garder égales à `ONLINE_LIMITS` (`js/firebase-sync.js`).
 - **Protection dans le navigateur (F2)** (20/12) : Balise CSP dans `index.html`. Nouvelle adresse appelée par le code : l'ajouter à la liste. Petit script de la page modifié : mettre à jour son empreinte `sha256-…` (le test donne la bonne). Connexion : `initializeAuth`, jamais `getAuth`.
 - **Suppression d'un séjour et d'un compte (RGPD)** (20/12) : `deleteOpenTrip`, `deleteAccount` et `eraseDocs` (toujours une transaction, jamais un lot) dans `js/firebase-sync.js` ; `forgetPieces` dans `js/pieces.js`. Nouvelle donnée liée à un séjour ou à un compte, en ligne ou sur l'appareil : l'effacer aussi ici.
+- **Page de confidentialité (RGPD)** (20/12) : `confidentialite.html` et `css/confidentialite.css`. Nouveau service ou nouvelle donnée : mettre la page à jour. Avant la mise en ligne : `npm run avant-publication`.
 
 ### En cours
 
@@ -141,7 +142,7 @@
 3. ~~E2 (appli utilisable si Firebase ne répond pas)~~ (fait le 20/12). SDK hébergé avec le site : fait le 20/12. Reste du lot 1f : indicateur de synchronisation, écran « état du service ».
 4. ~~E7 pour un séjour partagé~~ (fait le 20/12 : la version qui n'est pas choisie est gardée).
 5. Dates fiables : dates ISO et fuseaux, migration (lot 1c ; principe accepté le 06/12, accord de Mohamed à demander avant de toucher aux vraies données) ; reconnaître l'ancienne démo « Lisbonne » restée dans d'autres navigateurs (M14).
-6. Sécurité du lot 2 : ~~validation des données (M3), e-mail vérifié (M2)~~ (appli et règles prêtes le 20/12), **2e publication des règles** seulement quand la version qui envoie l'e-mail de vérification est en ligne ; RGPD (suppression faite le 20/12, reste la page de confidentialité) ; Worker de vols (M4, M5) ; clé Firebase restreinte ; SDK Firebase par npm ; ~~CSP~~ (faite le 20/12).
+6. Sécurité du lot 2 : ~~validation des données (M3), e-mail vérifié (M2)~~ (appli et règles prêtes le 20/12), **2e publication des règles** seulement quand la version qui envoie l'e-mail de vérification est en ligne ; ~~RGPD~~ (suppression et page de confidentialité faites le 20/12) ; Worker de vols (M4, M5) ; clé Firebase restreinte ; SDK Firebase par npm ; ~~CSP~~ (faite le 20/12).
 7. Envoi sur GitHub et publication (Mohamed). Proposer à Mohamed d'effacer ou non son vrai voyage de l'historique public (c'est lui qui agit sur GitHub).
 
 ### À faire — BTS (en dehors des deux phases)
@@ -157,7 +158,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** `css/app.css` importe les autres CSS sans `?v=`. Après une modification du CSS, le navigateur peut garder l'ancienne version, même après avoir vidé le service worker. Pour vérifier, ouvrir l'autre adresse (http://127.0.0.1:8000 au lieu de http://localhost:8000) ou un autre port.
-- Tests : `npm test` (740 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (746 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -202,6 +203,7 @@
 | `vendor/fontawesome-free-6.4.0/` | Icônes, hébergées dans le projet (ne jamais modifier ces fichiers) |
 | `images/` | Photos de destination, icônes de l'appli |
 | `docs/firebase/regles-publication-2.rules` | Règles de la 2e publication (adresse confirmée M2, contenu contrôlé M3, droit d'effacer ses données) : à publier seulement après la mise en ligne du nouveau site. Reste identique à `firestore.rules` à part ces ajouts (`tests/email-confirme.test.mjs`) |
+| `confidentialite.html`, `css/confidentialite.css` | Page de confidentialité et mentions légales, sans script. À mettre à jour avec chaque nouveau service ou nouvelle donnée ; `npm run avant-publication` vérifie qu'elle est complète |
 | `firestore.rules`, `firebase.json`, `.firebaserc` | Règles d'accès à la base (phase 2) |
 | `tests/*.test.mjs` | 272 tests automatiques sans réseau (`npm test`) |
 | `tests/emulator/` | 160 tests avec l'émulateur Firebase ; `aides/harnais-sync.mjs` fait tourner le vrai `firebase-sync.js` avec le vrai SDK |
@@ -329,9 +331,11 @@
 - **20/12/2026 (M3)** — contenu contrôlé par les règles d'accès ; 726 tests.
 - **20/12/2026 (F2)** — protection du site dans le navigateur (CSP) ; 731 tests.
 - **20/12/2026 (RGPD)** — supprimer ou quitter un séjour, supprimer son compte ; 740 tests.
+- **20/12/2026 (RGPD, page)** — page de confidentialité et mentions légales ; 746 tests.
 
 ## 9. En attente de Mohamed
 
+- **Compléter la page de confidentialité** : adresse e-mail dédiée à GetReady, et lieu de la base (console Firebase, Firestore). Puis `npm run avant-publication`.
 - **Publier les règles corrigées** (`firestore.rules`, E6 et M12) : action de Mohamed dans la console Firebase, en suivant `docs/PUBLIER-LES-REGLES.md`.
 - Téléchargement d'axe, Lighthouse et Playwright.
 - Copie du dossier GetReady sur une clé USB ou un disque externe ; retrouver l'ancienne sauvegarde `GetReady-SAUVEGARDE`.

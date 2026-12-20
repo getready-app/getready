@@ -41,7 +41,7 @@ export const PORT_PAR_DEFAUT = 8010;
 // Mode téléphone (--telephone) : durée maximale, nom du cookie, et seuls fichiers servis (ceux de l'appli).
 export const DUREE_TELEPHONE_MS = 2 * 60 * 60 * 1000;
 const COOKIE_TELEPHONE = 'getready_telephone';
-const SERVIS_AU_TELEPHONE = [/^\/(css|js|images|vendor)\//, /^\/outils\/donnees-fictives\/(firebase\/)?[\w-]+\.mjs$/, /^\/(manifest\.json|sw\.js)$/];
+const SERVIS_AU_TELEPHONE = [/^\/(css|js|images|vendor)\//, /^\/outils\/donnees-fictives\/(firebase\/)?[\w-]+\.mjs$/, /^\/(manifest\.json|sw\.js|confidentialite\.html)$/];
 // Ports du vrai mode, toujours refusés (en plus de ceux lus dans flight-api/wrangler.toml).
 export const PORTS_TOUJOURS_REFUSES = Object.freeze([8000, 5500]);
 // Racine du dépôt : deux dossiers au-dessus de ce fichier.
@@ -63,7 +63,8 @@ export const FAUX_MODULES = Object.freeze({
 });
 
 // Types de fichiers servis (les autres sont refusés, par exemple .log, .toml ou .html).
-// Le HTML n'est jamais servi tel quel : seule la page d'accueil, préparée, l'est (voir plus bas).
+// Le HTML n'est jamais servi tel quel : seule la page d'accueil, préparée, l'est (voir plus bas). Une exception : la page de
+// confidentialité, qui ne contient aucun script.
 const TYPES = Object.freeze({
     '.js': 'text/javascript; charset=utf-8',
     '.mjs': 'text/javascript; charset=utf-8',
@@ -521,6 +522,9 @@ async function traiterRequete(req, res, contexte) {
     if (chemin === '/manifest.json') {
         const manifeste = JSON.parse(await readFile(path.join(contexte.racine, 'manifest.json'), 'utf8'));
         return envoyer(res, 200, TYPES['.json'], JSON.stringify({ ...manifeste, start_url: './index.html?fictif-compte=lea' }));
+    }
+    if (chemin === '/confidentialite.html') {
+        return envoyer(res, 200, TYPE_HTML, await readFile(path.join(contexte.racine, 'confidentialite.html'), 'utf8'));
     }
     if (cheminMinuscule === '/sw.js' && !contexte.reglages.avecSw) {
         return envoyer(res, 200, TYPES['.js'], SW_NEUTRE);
