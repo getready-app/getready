@@ -34,7 +34,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=184">
+    <link rel="stylesheet" href="css/app.css?v=187">
 </head>
 <body>
 
@@ -154,6 +154,7 @@
                 <div class="dashboard-intro">
                     <div><span class="dashboard-overline" id="dashboard-overline">TON CARNET DE SÉJOUR</span><h1 id="dashboard-intro-title">Bonjour !</h1><p id="dashboard-intro-copy">Voici où en est ton prochain voyage.</p></div>
                 </div>
+                <section class="today-mode" id="today-mode" aria-labelledby="today-mode-title" hidden></section>
                 <div class="hero-main">
                     <div class="hero-copy">
                         <div class="hero-eyebrow"><span></span> TON SÉJOUR EN UN COUP D’ŒIL</div>
@@ -1229,6 +1230,16 @@
     </div>
 
     <!-- Photo ou fichier joint, en grand -->
+    <div class="modal" id="modal-address" role="dialog" aria-modal="true" aria-labelledby="address-view-title">
+        <div class="modal-content">
+            <h3 id="address-view-title">Adresse à montrer</h3>
+            <p class="address-view"><strong id="address-view-name"></strong><span id="address-view-city"></span></p>
+            <div class="modal-buttons">
+                <button type="button" class="btn-modal save" data-action="closeModal" data-action-args='["modal-address"]'>Fermer</button>
+            </div>
+        </div>
+    </div>
+
     <div class="modal" id="modal-piece" role="dialog" aria-modal="true" aria-labelledby="piece-view-title">
         <div class="modal-content">
             <h3 id="piece-view-title">Fichier joint</h3>
@@ -1241,10 +1252,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=184"></script>
-    <script type="module" src="js/app.js?v=184"></script>
+    <script src="js/flight-api-config.js?v=187"></script>
+    <script type="module" src="js/app.js?v=187"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=184"></script>
+    <script src="js/pwa.js?v=187"></script>
 </body>
 </html>

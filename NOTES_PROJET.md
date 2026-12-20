@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Ouverture animée).
+> Dernière mise à jour : 20/12/2026 (Mode Aujourd'hui).
 
 ---
 
@@ -131,11 +131,12 @@
 - **Site en ligne** (20/12) : Nouvelle version depuis le 20/12/2026 (`main` = `f388e8f`, `?v=180`). Retour en arrière : bouton *Revert* de la Pull Request n° 25, règles n° 1 en place.
 - **Compte de test** (20/12) : Connecté dans le navigateur intégré de Claude, à garder pour l'invitation de l'étape 7, puis à supprimer. Adresse et mot de passe connus de Mohamed seul.
 - **E-mail de confirmation** (20/12) : Page Firebase en deux temps : lien, puis « Terminer la validation » (libellé de Firebase en français, relu le 20/12). S'il change, corriger `js/firebase-sync.js`.
-- **Version en ligne** (20/12) : `main` = `ae9787b`, `?v=181` (20/12/2026). Les règles en ligne sont encore les n° 1.
 - **Règles n° 2 en ligne** (20/12) : Depuis le 20/12/2026, 13 h 31 : `firestore.rules`. Retour en arrière : `docs/firebase/regles-publiees-2026-12-20.rules`. Publier : accord de Mohamed à chaque fois.
 - **Invitations vérifiées en vrai** (20/12) : Le 20/12/2026, avec les règles n° 2 : accepter, modifier à deux, quitter. Un invité ne voit que le séjour de son invitation.
 - **Icône « G » gris dans le simulateur** (20/12) : Vient du simulateur (certificats refusés par `SafariViewService`), pas du site. Pour tester l'icône : servir le site depuis le Mac (`npm run fictif -- --avec-sw`).
 - **Ouverture animée** (20/12) : Appli installée seulement (`display-mode: standalone`). Durée : 2,2 s dans `css/epure.css` (`opening-out`), au moins 2 s demandé par Mohamed (`tests/appli-installee.test.mjs`).
+- **Version en ligne** (20/12) : `main` = `3729e0d`, `?v=184` (20/12/2026), avec l'ouverture animée. Règles en ligne : n° 2 (`firestore.rules`).
+- **Mode « Aujourd'hui »** (20/12) : `js/aujourdhui.js` et `renderTodayMode` (`js/app.js`), tests `tests/aujourdhui.test.mjs`. Se voit avec le séjour fictif « Hiver à Montréal ». Utilise l'heure du téléphone.
 
 ### En cours
 
@@ -175,11 +176,11 @@
 ## 4. Pour reprendre une session
 
 - Dossier : `~/Documents/Moi/ProjetBTS/GetReady` (déplacé en décembre 2026 ; avant : `~/Documents/YnovCampus/ProjetBTS/`, chemin encore cité dans d'anciennes entrées du journal).
-- Branche actuelle : `phase-2-securite` (créée le 19/12 à partir de la fin de `phase-1-design`, qui ne reçoit plus de commits). `main` = `ae9787b` = version en ligne (20/12/2026).
+- Branche actuelle : `phase-2-securite` (créée le 19/12 à partir de la fin de `phase-1-design`, qui ne reçoit plus de commits). `main` = `3729e0d` = version en ligne (20/12/2026).
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (773 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (781 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -375,6 +376,8 @@
 - **20/12/2026 (Étape 7, invitation)** — vraie invitation essayée de bout en bout avec les règles n° 2 ; 772 tests.
 - **20/12/2026 (Étape 6, écran d'accueil)** — compte de test supprimé, site en ligne ajouté à l'écran d'accueil de l'iPhone simulé ; 772 tests.
 - **20/12/2026 (Ouverture animée)** — ouverture animée d'au moins 2 secondes dans l'appli installée ; 773 tests.
+- **20/12/2026 (Version 184 en ligne)** — ouverture animée mise en ligne ; 773 tests.
+- **20/12/2026 (Mode Aujourd'hui)** — mode « Aujourd'hui » construit avec des données fictives, à valider par Mohamed ; 781 tests.
 
 ## 9. En attente de Mohamed
 
