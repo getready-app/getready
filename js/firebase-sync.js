@@ -1385,6 +1385,10 @@ function mergeTripVersions(base, mine, theirs) {
             if (key === 'preferences') return mergeObject(before, ours, others, mergeValue);
             return mergeValue(before, ours, others);
         });
+        // Même activité déplacée par les deux vers deux étapes différentes : elle apparaîtrait deux fois.
+        const copies = (trip, key) => (trip.programme || []).filter(stage => (stage.activites || []).some(item => itemKey(item) === key)).length;
+        const activities = new Set((merged.programme || []).flatMap(stage => (stage.activites || []).map(itemKey)).filter(Boolean));
+        if ([...activities].some(key => copies(merged, key) > Math.max(1, copies(mine, key), copies(theirs, key)))) return null;
         // Liste de préparatifs d'une étape que l'autre a supprimée : elle ne s'afficherait plus nulle part.
         const stages = new Set((merged.programme || []).map(itemKey));
         for (const [stage, items] of Object.entries(merged.checklistsJour || {})) {
