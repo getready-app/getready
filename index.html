@@ -34,7 +34,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=204">
+    <link rel="stylesheet" href="css/app.css?v=209">
 </head>
 <body>
 
@@ -281,6 +281,7 @@
             <p>Choisis une étape, puis une date, pour voir le planning de ta journée.</p>
             <div class="itinerary-calendar-export">
                 <button type="button" class="calendar-export-button" data-action="exportItineraryCalendar"><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i> Ajouter au calendrier</button>
+                <button type="button" class="calendar-export-button" data-action="openTripBook"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Carnet en PDF</button>
                 <span id="calendar-export-status" role="status" aria-live="polite"></span>
             </div>
         </div>
@@ -438,6 +439,7 @@
         <div class="page-header">
             <h1>Carnet pratique</h1>
             <p>Adresses, billets et informations utiles à garder sous la main.</p>
+            <div class="itinerary-calendar-export"><button type="button" class="calendar-export-button" data-action="openTripBook"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Carnet en PDF</button></div>
         </div>
         <div class="content-container">
             <div class="ep-segmented notebook-tabs" role="group" aria-label="Rubriques du carnet">
@@ -1244,6 +1246,30 @@
     </div>
 
     <!-- Photo ou fichier joint, en grand -->
+    <div class="modal" id="modal-book" role="dialog" aria-modal="true" aria-labelledby="book-title">
+        <div class="modal-content">
+            <h3 id="book-title">Carnet en PDF</h3>
+            <p class="place-privacy">Ton voyage dans un document à garder ou à imprimer. Il est créé sur ton appareil : rien n’est envoyé.</p>
+            <p class="place-privacy" id="book-how"></p>
+            <fieldset class="book-options">
+                <legend>En plus du planning</legend>
+                <label class="book-option"><input type="checkbox" id="book-travel" checked><span>Vols et trajets</span></label>
+                <label class="book-option"><input type="checkbox" id="book-bookings" checked><span>Réservations</span></label>
+                <label class="book-option"><input type="checkbox" id="book-infos" checked><span>Infos utiles</span></label>
+                <label class="book-option"><input type="checkbox" id="book-checklist"><span>Préparatifs</span></label>
+                <label class="book-option"><input type="checkbox" id="book-budget"><span>Budget</span></label>
+            </fieldset>
+            <fieldset class="book-options">
+                <legend>Avant de le partager</legend>
+                <label class="book-option"><input type="checkbox" id="book-private" data-action="updateTripBookChoices" data-action-event="change"><span>Masquer les informations privées<small>Sans références, places, notes ni infos utiles. Les hébergements et les dates restent.</small></span></label>
+            </fieldset>
+            <p class="place-status" id="book-status" role="status" aria-live="polite"></p>
+            <div class="modal-buttons">
+                <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-book"]'>Fermer</button>
+                <button type="button" class="btn-modal save" data-action="createTripBook">Créer le PDF</button>
+            </div>
+        </div>
+    </div>
     <div class="modal" id="modal-move" role="dialog" aria-modal="true" aria-labelledby="move-activity-title">
         <div class="modal-content">
             <h3 id="move-activity-title">Déplacer l’activité</h3>
@@ -1296,10 +1322,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=204"></script>
-    <script type="module" src="js/app.js?v=204"></script>
+    <script src="js/flight-api-config.js?v=209"></script>
+    <script type="module" src="js/app.js?v=209"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=204"></script>
+    <script src="js/pwa.js?v=209"></script>
 </body>
 </html>
