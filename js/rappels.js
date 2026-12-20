@@ -17,8 +17,9 @@ const SHOWN = 2; // par sorte, au-delà : une ligne qui les regroupe
 // today, clock : « 2027-03-12 », « 09:30 ». start, end : dates du séjour (vide si inconnues).
 // documents : lignes de documentRows (js/documents-voyage.js). bookings : [{ name, day }] encore à réserver.
 // checklist : { total, completed }. flights : [{ name, day, time }]. unpaid : nombre de dépenses « à payer ».
+// votes : nombre de votes du groupe encore ouverts où cette personne n'a pas répondu.
 // label(jour) : « mer. 20 janv. ». Retour : [{ key, level: alert | warn, icon, text, action, args }], les plus urgents d'abord.
-export function tripReminders({ today, clock = '', start = '', end = '', documents = [], bookings = [], checklist = { total: 0, completed: 0 }, flights = [], unpaid = 0 }, label = day => day) {
+export function tripReminders({ today, clock = '', start = '', end = '', documents = [], bookings = [], checklist = { total: 0, completed: 0 }, flights = [], unpaid = 0, votes = 0 }, label = day => day) {
     if (!isDay(today) || !isDay(start) || (isDay(end) && end < today)) return [];
     const toStart = daysBetween(today, start);
     const isBefore = toStart > 0;
@@ -57,6 +58,9 @@ export function tripReminders({ today, clock = '', start = '', end = '', documen
 
     // Pendant le séjour : ce qui reste marqué « à payer ».
     if (!isBefore && unpaid > 0) add('depenses', 'warn', 0, 'fa-wallet', `${plural(unpaid, 'dépense')} encore « à payer » : marque-${unpaid > 1 ? 'les' : 'la'} quand c’est réglé`, 'switchDashboardTab', ['budget']);
+
+    // Votes du groupe : la réponse de chacun compte, avant comme pendant le séjour.
+    if (votes > 0) add('votes', 'warn', toStart, 'fa-square-poll-vertical', `${plural(votes, 'vote')} du groupe ${votes > 1 ? 'attendent' : 'attend'} ta réponse`, 'switchDashboardTab', ['infos', 'votes']);
 
     const order = { alert: 0, warn: 1 };
     return reminders.sort((a, b) => order[a.level] - order[b.level] || a.soon - b.soon).map(({ soon, ...item }) => item);
