@@ -1,6 +1,6 @@
 // Faux module « firebase-auth » (mode données fictives). Voir magasin.mjs pour le principe.
 //
-// Fonctions utilisées par js/firebase-sync.js : getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+// Fonctions utilisées par js/firebase-sync.js : initializeAuth (et ses trois mémoires de connexion), onAuthStateChanged, signInWithEmailAndPassword,
 // createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut.
 // Les comptes sont ceux de la base fictive (outils/donnees-fictives/donnees.mjs). Les erreurs ont les mêmes codes
 // que le SDK 10 : l'appli affiche donc ses vrais messages (friendlyAuthError dans js/firebase-sync.js).
@@ -150,6 +150,15 @@ export function getAuth(app) {
         Object.defineProperty(magasin.instanceAuth, '_moteur', { value: moteur });
     }
     return magasin.instanceAuth;
+}
+
+// Les trois mémoires de connexion du vrai SDK (des classes, là aussi). Ici, la session est gardée par magasin.mjs.
+export class indexedDBLocalPersistence { static type = 'LOCAL'; }
+export class browserLocalPersistence { static type = 'LOCAL'; }
+export class browserSessionPersistence { static type = 'SESSION'; }
+
+export function initializeAuth(app, _options) {
+    return getAuth(app);
 }
 
 // Appelle « suivant » une première fois (un peu plus tard, comme le vrai SDK qui lit sa session),

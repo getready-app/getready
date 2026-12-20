@@ -159,7 +159,7 @@ npm run fictif -- --aide
 
 1. une balise `<meta name="getready-donnees-fictives">` : sans elle, les faux modules refusent de démarrer ;
 2. une **import map** : une table qui dit au navigateur « quand le code demande `/vendor/firebase-<version>/firebase-auth.js`, charge plutôt `/outils/donnees-fictives/firebase/firebase-auth.mjs` ». La version est lue dans `js/firebase-sync.js` ;
-3. une **CSP** (règle de sécurité du navigateur) : seuls les scripts du site sont permis, et seuls la météo, les taux et les cartes peuvent être joints. Firebase, le Worker de vols et le relais allorigins sont bloqués. C'est le filet de sécurité si l'import map ne marchait plus ;
+3. une **CSP** (règle de sécurité du navigateur) : seuls les scripts du site sont permis, et seuls la météo, les taux et les cartes peuvent être joints. Firebase, le Worker de vols et le relais allorigins sont bloqués. Elle s'ajoute à celle du site (`index.html`) : la plus sévère l'emporte. C'est le filet de sécurité si l'import map ne marchait plus ;
 4. le titre « [Données fictives] … » et le bandeau.
 
 Il remplace aussi `js/flight-api-config.js` (la recherche de vol appelle `/__fictif/vols` sur le même serveur, qui répond avec `vols.mjs`) et `sw.js` (version neutre).

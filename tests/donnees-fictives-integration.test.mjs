@@ -64,7 +64,7 @@ function lireImportMap(page) {
 
 // Directives de la CSP de la page (nom -> liste de valeurs), ou null si la page n'en a pas.
 function lireCsp(page) {
-    const contenu = page.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/)?.[1];
+    const contenu = [...page.matchAll(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/g)].at(-1)?.[1]; // la plus sévère : celle du mode fictif
     if (!contenu) return null;
     return new Map(contenu.split(';').map(partie => partie.trim().split(/\s+/)).filter(([nom]) => nom).map(([nom, ...valeurs]) => [nom, valeurs]));
 }
@@ -309,7 +309,7 @@ test('page servie : chaque adresse du SDK mène, par l’import map, à un faux 
         assert.ok(NOMS_UTILISES[nom].size > 0, `noms relevés pour ${nom}`);
         for (const utilise of NOMS_UTILISES[nom]) assert.ok(utilise in module, `${cible} exporte ${utilise}`);
     }
-    assert.equal(Object.values(NOMS_UTILISES).reduce((total, noms) => total + noms.size, 0), 24, '24 fonctions du SDK, signOut compris');
+    assert.equal(Object.values(NOMS_UTILISES).reduce((total, noms) => total + noms.size, 0), 27, '27 fonctions du SDK, signOut compris');
 
     // En chargeant magasin.mjs, le faux SDK a lu la page : garde passée (127.0.0.1 + balise meta), outil installé,
     // latence lue dans l'adresse, puis paramètre retiré de l'adresse.

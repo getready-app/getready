@@ -2616,7 +2616,11 @@ async function initializeFirebase() {
         authSdk = loadedAuthSdk;
         firestoreSdk = loadedFirestoreSdk;
         const app = appSdk.initializeApp(firebaseConfig);
-        auth = authSdk.getAuth(app);
+        // Comme getAuth, avec la même mémoire de connexion, mais sans les fenêtres de connexion Google, inutiles ici : sur
+        // iPhone et Safari, elles chargeaient un script de Google avant d'ouvrir l'appli, et la page le bloque (F2).
+        auth = authSdk.initializeAuth(app, {
+            persistence: [authSdk.indexedDBLocalPersistence, authSdk.browserLocalPersistence, authSdk.browserSessionPersistence]
+        });
         auth.languageCode = 'fr'; // e-mails de confirmation et de mot de passe en français
         db = firestoreSdk.getFirestore(app);
         const loading = document.getElementById('auth-gate-loading');

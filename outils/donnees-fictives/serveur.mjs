@@ -122,7 +122,8 @@ export function construireImportMap(versionFirebase) {
     return { imports };
 }
 
-// La règle de sécurité du navigateur (Content Security Policy).
+// La règle de sécurité du navigateur (Content Security Policy). Elle s'ajoute à celle du site (index.html) : le
+// navigateur applique les deux, donc la plus sévère l'emporte. L'import map est placée avant les deux.
 // - script-src 'self' : seulement les scripts de ce site (le vrai SDK en fait partie : c'est servirFichier qui ne le donne jamais) ;
 // - connect-src : appels autorisés = ce site + météo (Open-Meteo) + taux de change (open.er-api.com).
 //   Firebase, le Worker de vols et le relais allorigins ne sont PAS dans la liste : ils sont bloqués ;

@@ -59,16 +59,17 @@ const estEnLigne = s => !/\bsrc\s*=/i.test(s.attributs);
 const estImportMap = s => /type\s*=\s*["']importmap["']/i.test(s.attributs);
 const estModule = s => /type\s*=\s*["']module["']/i.test(s.attributs);
 
-// Lit la balise CSP : sa position, son texte et ses directives (nom -> liste de valeurs).
+// Lit la balise CSP du mode fictif, la dernière (la première est celle du site, dans index.html) : sa position, son texte et ses directives (nom -> liste de valeurs).
 function lireCsp(page) {
     const trouvees = [...page.matchAll(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/g)];
-    assert.equal(trouvees.length, 1, 'une seule balise CSP attendue');
+    assert.equal(trouvees.length, 2, 'celle du site, puis celle du mode fictif');
+    assert.match(trouvees[0][1], /sha256-/);
     const directives = new Map();
-    for (const partie of trouvees[0][1].split(';')) {
+    for (const partie of trouvees[1][1].split(';')) {
         const [nom, ...valeurs] = partie.trim().split(/\s+/);
         if (nom) directives.set(nom, valeurs);
     }
-    return { index: trouvees[0].index, texte: trouvees[0][1], directives };
+    return { index: trouvees[1].index, indexSite: trouvees[0].index, texte: trouvees[1][1], directives };
 }
 
 function lireImportMap(page) {
@@ -123,7 +124,7 @@ test('preparerPage : la CSP vient après l’import map et le script en ligne ex
     const enLigneDansHead = tous.filter(s => estEnLigne(s) && !estImportMap(s) && s.index < finHead);
 
     assert.ok(enLigneDansHead.length >= 1, 'le petit script en ligne d’index.html est bien dans <head>');
-    assert.ok(csp.index > importMap.index, 'CSP après l’import map (sinon elle la bloquerait)');
+    assert.ok(csp.index > importMap.index && csp.indexSite > importMap.index, 'les deux CSP après l’import map (sinon elles la bloqueraient)');
     for (const s of enLigneDansHead) assert.ok(csp.index > s.index, 'CSP après le script en ligne (sinon il serait bloqué)');
     assert.ok(csp.index < finHead, 'une CSP en <meta> n’est lue que dans <head>');
 });
@@ -463,7 +464,9 @@ test('serveur : la page d’accueil n’est jamais servie brute (elle chargerait
         if (reponse.statut === 200 && reponse.entetes['content-type'].startsWith('text/html')) {
             assert.ok(reponse.texte.includes('<meta name="getready-donnees-fictives" content="1">'), `${chemin} : page préparée`);
         }
-        assert.ok(!reponse.texte.includes('workers.dev'), `${chemin} : jamais la vraie configuration du Worker`);
+        // La règle du site (CSP) cite l'adresse du Worker ; celle du mode fictif, ajoutée ensuite, la bloque.
+        const sansRegle = reponse.texte.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/g, '');
+        assert.ok(!sansRegle.includes('workers.dev'), `${chemin} : jamais la vraie configuration du Worker`);
         assert.ok(!reponse.texte.includes('PRECACHE_URLS'), `${chemin} : jamais le vrai sw.js par défaut`);
     }
 });
