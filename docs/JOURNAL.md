@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (Version 245 en ligne) — « Profil » mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Accord** : « Oui, mets en ligne » (20/12). Pull Request n° 47, `main` = `fdc5cf4`.
+- **Avant** : base simulée 162 sur 162 dans les deux modes, démo essayée sur l'ordinateur.
+- **En ligne** : fichiers identiques à Git (13 sur 13) ; démo publique contrôlée (12 parcours), profil essayé avec un compte simulé dans la page.
+- **Pas vérifié** : le profil avec un vrai compte en ligne (celui de Mohamed est supprimé), un vrai téléphone, Android.
+- **Tests** : `npm test` 872 sur 872. **Versions** : `app.js?v=245`, `app.css?v=245`, service worker `v305`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Proposition : « Fuseaux horaires visibles » ou le bilan des dépenses en CSV.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Profil) — prénom, devise et ville de départ, construits avec des données fictives, à valider par Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
