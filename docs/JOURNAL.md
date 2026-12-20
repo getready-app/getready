@@ -5,6 +5,27 @@
 
 ---
 
+## 20/12/2026 (Étape 7, invitation) — vraie invitation essayée de bout en bout avec les règles n° 2
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Accord de Mohamed** (« Oui, vas-y ») : séjour vide « Essai invitation » créé dans son vrai compte, compte de test invité à ce séjour seulement.
+- **Acceptée** par le compte de test (adresse confirmée) : question « Rejoindre ce séjour ? », rôle `editor`, lien retiré de l'adresse.
+- **Accès limité** : le compte invité ne peut lire ni le voyage principal de l'organisateur, ni la liste de ses séjours, ni celle de ses membres (`permission-denied`).
+- **À deux** : l'organisateur voit 2 personnes, et l'ajout de l'invité arrive sans recharger.
+- **Quitter** : marche, et le séjour n'est plus lisible ensuite.
+- **Nettoyé** : séjour d'essai supprimé, aucune invitation restante, voyage de Mohamed identique au départ (empreinte).
+- **Reste** : suppression du compte de test, ouverte jusqu'au mot de passe, que Mohamed tape lui-même.
+- **Tests** : `npm test` 772 sur 772. **Versions** : `app.js?v=181`, `app.css?v=181`, service worker `v241`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, fin :** vérifier la suppression du compte de test, puis mode avion et écran d'accueil de l'iPhone.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Étape 7, règles n° 2 publiées) — règles n° 2 en ligne, vérifiées avec le vrai compte et le compte de test
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
