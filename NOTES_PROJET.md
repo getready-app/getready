@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Étape 1, offre).
+> Dernière mise à jour : 20/12/2026 (Étape 1, contact).
 
 ---
 
@@ -122,6 +122,7 @@
 - **Lieu de la base** (20/12) : `nam5` (États-Unis). Écrit sur la page de confidentialité.
 - **Offre de vols** (20/12) : AeroDataBox Basic : 400 unités par mois, source obligatoire (`.flight-source`), usage non commercial seulement. `MAX_PER_MONTH = "180"`.
 - **Coût d'une recherche de vol** (20/12) : 2 unités sur 400 par mois (30 demandes, 58 unités en novembre). Le mois de RapidAPI commence le 4.
+- **Contact** (20/12) : Adresse publique sur `confidentialite.html`. Répondre à une demande sur des données en un mois au plus.
 
 ### En cours
 
@@ -346,13 +347,14 @@
 - **20/12/2026 (Étape 1)** — mise en ligne, étape 1 : copie du projet et lieu de la base ; 769 tests.
 - **20/12/2026 (Étape 1, vols)** — quota de l'offre de vols, plafond ajusté et source citée ; 770 tests.
 - **20/12/2026 (Étape 1, offre)** — offre de vols confirmée et coût réel d'une recherche ; 770 tests.
+- **20/12/2026 (Étape 1, contact)** — page de confidentialité complète ; 770 tests.
 
 ## 9. En attente de Mohamed
 
 **Tout est dans l'ordre dans `docs/AVANT-LA-MISE-EN-LIGNE.md`.**
 
 - **Mettre en service le relais** (limite de recherches de vols, liens Google Maps courts) : `docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`. Offre RapidAPI confirmée le 20/12 (« BASIC »).
-- **Compléter la page de confidentialité** : adresse e-mail dédiée à GetReady. Lieu de la base : `nam5` (États-Unis), écrit le 20/12. Puis `npm run avant-publication`.
+- **Relire la page de confidentialité** (complète depuis le 20/12), publiée à son nom.
 - **Publier les règles corrigées** (`firestore.rules`, E6 et M12) : action de Mohamed dans la console Firebase, en suivant `docs/PUBLIER-LES-REGLES.md`.
 - Téléchargement d'axe, Lighthouse et Playwright.
 - Copie du dossier GetReady sur une clé USB ou un disque externe ; retrouver l'ancienne sauvegarde `GetReady-SAUVEGARDE`.

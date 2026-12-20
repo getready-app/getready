@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (Étape 1, contact) — page de confidentialité complète
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Adresse de contact** donnée par Mohamed le 20/12, écrite aux deux endroits de `confidentialite.html`, avec un lien qui ouvre un message. Elle devient publique à la mise en ligne.
+- `npm run avant-publication` répond « Page de confidentialité complète. »
+- **Copie du projet** refaite après ce commit : `GetReady-copie-2026-12-20.zip`.
+- **Vérifié** : 770 tests ; page dans Chrome en 320, 390, 820 et 1280 px.
+- **Tests** : `npm test` 770 sur 770. **Versions** : `app.js?v=178`, `app.css?v=178`, service worker `v238`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, fin de l'étape 1 :** relecture de la page par Mohamed, copie sur une clé USB. Puis étape 2 : règles n° 1 (`docs/PUBLIER-LES-REGLES.md`).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Étape 1, offre) — offre de vols confirmée et coût réel d'une recherche
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
