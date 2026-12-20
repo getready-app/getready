@@ -7,16 +7,16 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=199';
+} from './currency.js?v=200';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=199';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=199';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=199';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=199';
-import { createTripMap, formatPosition, mapView, searchPlaces, suggestedQuery, tripPlaces } from './carte.js?v=199';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=199';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=199';
-import './firebase-sync.js?v=199';
+import { askConfirm, showMessage } from './dialogs.js?v=200';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=200';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=200';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=200';
+import { createTripMap, formatPosition, mapView, searchPlaces, suggestedQuery, tripPlaces } from './carte.js?v=200';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=200';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=200';
+import './firebase-sync.js?v=200';
 
 /**
  * Cap Commun — client application module.
