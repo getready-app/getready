@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Version 252 en ligne).
+> Dernière mise à jour : 20/12/2026 (Rappels avant le départ).
 
 ---
 
@@ -182,6 +182,7 @@
 - **Version 251 en ligne** (20/12) : bilan des dépenses en CSV mis en ligne ; 881 tests.
 - **Bilan en PDF** (20/12) : bilan du budget en PDF (bouton direct et rubrique Budget du carnet), mêmes chiffres que la page.
 - **Version 252 en ligne** (20/12) : bilan du budget en PDF mis en ligne ; 883 tests.
+- **Rappels avant le départ** (20/12) : bloc « À ne pas oublier » sur l'accueil (`js/rappels.js`), calculé sur l'appareil ; pas en ligne.
 
 ### En cours
 
@@ -225,7 +226,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (883 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (890 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -471,6 +472,7 @@
 - **20/12/2026 (Version 251 en ligne)** — « Bilan des dépenses en CSV » mis en ligne avec l'accord de Mohamed ; 881 tests.
 - **20/12/2026 (Bilan en PDF)** — Bilan du budget en PDF : bouton direct, et la rubrique Budget du carnet devient le même bilan ; 883 tests.
 - **20/12/2026 (Version 252 en ligne)** — « Bilan du budget en PDF » mis en ligne avec l'accord de Mohamed ; 883 tests.
+- **20/12/2026 (Rappels avant le départ)** — Accueil : bloc « À ne pas oublier » (documents, réservations, préparatifs, enregistrement en ligne, dépenses à payer) ; 890 tests.
 
 ## 9. En attente de Mohamed
 
