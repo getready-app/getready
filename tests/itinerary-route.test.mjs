@@ -118,12 +118,33 @@ test('sélectionner une activité recentre la carte et met à jour son libellé'
     assert.equal(buttons[1]['aria-pressed'], 'true');
 });
 
+test('carte redessinée : elle montre l’activité annoncée dans son titre, pas la première du jour', () => {
+    const start = appSource.indexOf('    const focusActivity = selectedDayActivities.find(');
+    const end = appSource.indexOf('    container.innerHTML = `', start);
+    assert.ok(start >= 0 && end > start, 'expected the map focus to be computed before rendering');
+    const voir = (activites, choisie) => JSON.parse(JSON.stringify(vm.runInNewContext(`
+        ${mapQueryHelpers}
+        const prog = { id: 1, ville: 'Saint-Malo' };
+        const progId = 1;
+        const selectedDayActivities = ${JSON.stringify(activites)};
+        const selectedItineraryMapActivityByProgramme = { 1: ${JSON.stringify(choisie)} };
+        ${appSource.slice(start, end)}
+        ({ titre: itineraryMapLabel, carte: itineraryMapQuery });
+    `, { URL })));
+    const phare = { id: 'a', texte: 'Phare', lien: '' };
+    const remparts = { id: 'b', texte: 'Remparts', lien: '' };
+    assert.deepEqual(voir([phare, remparts], 'b'), { titre: 'Remparts', carte: 'Remparts, Saint-Malo' });
+    assert.deepEqual(voir([phare, remparts], null), { titre: 'Phare', carte: 'Phare, Saint-Malo' });
+    assert.deepEqual(voir([], null), { titre: 'Saint-Malo', carte: 'Saint-Malo' });
+});
+
 test('chaque journée conserve son propre mode et actualise son lien de parcours', () => {
     const functionStart = appSource.indexOf('function changeItineraryRouteMode(');
     const functionEnd = appSource.indexOf('\nfunction openItineraryEditor(', functionStart);
     assert.ok(functionStart >= 0 && functionEnd > functionStart, 'expected route mode action to be present');
     const routeLink = { href: '' };
     const state = vm.runInNewContext(`
+        ${appSource.slice(appSource.indexOf('function timeSortKey('), appSource.indexOf('function isSameDay('))}
         ${helpers}
         const appData = { programme: [{ id: 7, ville: 'Lyon', activites: [
             { id: 1, date: '12 juin', texte: 'Musée', lien: '' },

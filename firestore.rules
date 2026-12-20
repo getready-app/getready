@@ -12,12 +12,16 @@ service cloud.firestore {
           || exists(/databases/$(database)/documents/userTrips/$(ownerUid)/members/$(request.auth.uid)));
     }
 
+    // Séjour principal (userTrips/{ownerUid}) : seulement avec une invitation faite pour lui, « legacy » ou sans tripId
+    // (anciennes invitations). Une invitation à un autre séjour ne l'ouvre pas (E6). On lit l'invitation, jamais le
+    // tripId écrit par la personne dans sa propre fiche.
     function hasValidInvite(ownerUid, inviteId) {
       let invitePath = /databases/$(database)/documents/tripInvites/$(inviteId);
       return signedIn()
         && inviteId is string
         && exists(invitePath)
         && get(invitePath).data.ownerUid == ownerUid
+        && get(invitePath).data.get('tripId', 'legacy') == 'legacy'
         && get(invitePath).data.inviteeEmail == request.auth.token.email
         && get(invitePath).data.expiresAt is timestamp
         && get(invitePath).data.expiresAt > request.time;
@@ -125,7 +129,8 @@ service cloud.firestore {
                     && request.resource.data.expiresAt is timestamp
                     && request.resource.data.expiresAt > request.time;
       allow update: if false;
-      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      // Invitation déjà absente : rien à supprimer, on accepte. Sinon « Retirer » une personne échouait (M12).
+      allow delete: if signedIn() && (resource == null || resource.data.ownerUid == request.auth.uid);
     }
   }
 }

@@ -2,7 +2,7 @@
 
 **Un espace unique pour préparer un séjour, suivre son itinéraire et partager les informations utiles.**
 
-[Découvrir la simulation New York](https://getready-app.github.io/getready/?demo=newyork) · [Voir le dépôt GitHub](https://github.com/getready-app/getready)
+[Découvrir la simulation au Japon](https://getready-app.github.io/getready/?demo=japon) · [Voir le dépôt GitHub](https://github.com/getready-app/getready)
 
 GetReady est une application web progressive (PWA) qui aide à planifier des vacances, un week-end, un déplacement professionnel ou un événement, seul·e ou à plusieurs. Le tableau de bord rassemble les dates, l’itinéraire, les préparatifs, le budget et les réservations.
 
@@ -10,7 +10,7 @@ GetReady est une application web progressive (PWA) qui aide à planifier des vac
 
 | Espace | Ce qu’il permet de faire |
 |---|---|
-| **Vue d’ensemble** | Retrouver les prochaines dates, l’avancement des préparatifs, les réservations à prévoir et le budget du séjour. |
+| **Accueil** | Retrouver les prochaines dates, l’avancement des préparatifs, les réservations à prévoir et le budget du séjour. |
 | **Itinéraire** | Organiser le voyage par étapes et par journées, planifier des activités, consulter une carte et exporter les éléments datés vers un calendrier `.ics`. |
 | **Préparatifs** | Gérer une liste générale et des listes par destination, puis filtrer les éléments à faire ou terminés. |
 | **Budget** | Suivre les dépenses par catégorie et participant, répartir les parts et convertir les montants dans différentes devises. Les taux sont indicatifs. |
@@ -21,13 +21,13 @@ L’application comprend également un compte à rebours, des informations mét�
 
 ## Essayer la démo
 
-La démo principale présente une semaine de Noël à New York, du 23 au 30 décembre 2026, pour Mohamed et Camille :
+La démo présente un printemps au Japon, du 29 mars au 9 avril 2027, pour deux voyageurs fictifs, Léa et Yanis :
 
-**[Lancer GetReady · New York à Noël](https://getready-app.github.io/getready/?demo=newyork)**
+**[Lancer GetReady · Printemps au Japon](https://getready-app.github.io/getready/?demo=japon)**
 
-Le parcours propose notamment Midtown et le sapin du Rockefeller Center, Central Park, Lower Manhattan, la Statue de la Liberté, Brooklyn et Chelsea. Il sert à parcourir les différentes pages avec des données concrètes. Les six enveloppes de budget totalisent **5 000 € pour deux**, à titre fictif : ce ne sont ni des prix en direct ni des devis. Aucun vol, hébergement, ferry ou billet n’est réservé. Les créneaux sont des suggestions ; les horaires spéciaux de Noël, tarifs et conditions d’accès doivent être revérifiés auprès des organismes officiels avant un vrai voyage. Les liens consultés sont disponibles dans le carnet de la simulation.
+Le parcours passe par Osaka (Dōtonbori, le château, une excursion à Nara), Kyoto (Fushimi Inari, Gion, Arashiyama, le Chemin de la Philosophie) et Tokyo (Shibuya, Asakusa, le parc d’Ueno, Shinjuku Gyoen). Il sert à parcourir les différentes pages avec des données concrètes. Les six enveloppes de budget totalisent **5 200 € pour deux**, à titre fictif : ce ne sont ni des prix en direct ni des devis. Aucun vol, hébergement ou billet n’est réservé. Les créneaux sont des suggestions ; la floraison des cerisiers, les horaires, tarifs et conditions d’accès doivent être revérifiés auprès des organismes officiels avant un vrai voyage. Les liens consultés sont disponibles dans le carnet de la simulation.
 
-La démo fonctionne sans compte, ne synchronise rien avec Firebase et conserve les modifications dans le navigateur utilisé. Pour retrouver les données de départ après modification, ajoutez `&reset=1` une fois à l’adresse de la démo. Une deuxième démonstration Lisbonne–Sintra reste accessible à l’adresse [getready-app.github.io/getready/?demo=lisbonne](https://getready-app.github.io/getready/?demo=lisbonne).
+La démo fonctionne sans compte, ne synchronise rien avec Firebase et conserve les modifications dans le navigateur utilisé. Pour retrouver les données de départ après modification, ajoutez `&reset=1` une fois à l’adresse de la démo. Les anciens liens des démos New York et Lisbonne mènent désormais à cette démo.
 
 
 ## Démarrer en local
@@ -38,7 +38,7 @@ Le front-end est statique et ne nécessite pas d’installation de dépendances 
 python3 -m http.server 8000
 ```
 
-Puis ouvrez [http://localhost:8000/?demo=newyork](http://localhost:8000/?demo=newyork).
+Puis ouvrez [http://localhost:8000/?demo=japon](http://localhost:8000/?demo=japon).
 
 Les tests automatisés utilisent le module intégré `node:test` de Node.js :
 
@@ -57,7 +57,7 @@ node --test tests/*.test.mjs
 | Fichier | Rôle |
 |---|---|
 | `index.html` | Pages, navigation et formulaires |
-| `css/styles.css`, `css/getready-shell.css` | Identité visuelle, composants et adaptation aux écrans |
+| `css/epure.css`, `css/epure-force.css`, `css/base.css` | Design, composants et adaptation aux écrans |
 | `js/app.js` | Données locales, affichage et interactions |
 | `js/firebase-sync.js` | Connexion, synchronisation et invitations de séjour |
 | `js/currency.js` | Conversion et affichage des devises |

@@ -12,13 +12,16 @@ const firebaseConfig = {
 };
 
 const FIREBASE_VERSION = '10.12.2';
-const FIREBASE_BASE = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
+// Rangé avec le site (vendor/) et gardé sur l'appareil par sw.js : l'appli s'ouvre sans attendre le réseau.
+const FIREBASE_BASE = `../vendor/firebase-${FIREBASE_VERSION}`;
 let auth = null;
 let db = null;
 let authSdk = null;
 let firestoreSdk = null;
 let activeUser = null;
 let activeOwnerUid = null;
+// Séjour partagé ouvert dont le serveur confirme l'absence (T1, T35) : { ownerUid, tripId }, ou null.
+let missingSharedTrip = null;
 const LEGACY_TRIP_ID = 'legacy';
 let activeTripId = LEGACY_TRIP_ID;
 let activeTripRef = null;
@@ -30,6 +33,36 @@ let activeSyncContext = null;
 let syncContextGeneration = 0;
 let pendingCloudSaves = new Map();
 let cloudWriteChains = new Map();
+// Dernière version du séjour que l'on sait présente sur le serveur (texte de stableJson), par séjour
+// (context.key). Mise à jour par chaque instantané du serveur et par chaque enregistrement accepté ;
+// oubliée dès qu'un conflit est proposé. C'est le point de départ des modifications faites sur cet appareil : elle
+// permet de reconnaître un instantané qui n'apporte rien de nouveau (C2, M11) et de réunir deux versions (C1).
+let lastKnownServerJson = new Map();
+// Version en cours d'enregistrement, par séjour : { json, sourceJson }. L'instantané du serveur peut arriver avant la
+// réponse de la transaction : on le reconnaît comme le nôtre. sourceJson diffère de json si deux versions sont réunies.
+let cloudWritesInFlight = new Map();
+// Le séjour actif est absent du cache de cet appareil et le serveur n'a pas encore confirmé cette absence (hors
+// ligne, ou vérification en cours) : rien n'est proposé à l'envoi. Au retour de la connexion, l'écoute est relancée.
+let missingFromCache = false;
+// L'écran montre le séjour vide affiché en attendant un séjour (D2) : il n'appartient à aucun séjour et ne doit jamais
+// être pris pour les données locales d'un autre séjour.
+let placeholderOnScreen = false;
+// Refus définitifs du serveur : réessayer la même version donnerait le même refus. « failed-precondition » n'en est pas un :
+// une transaction le renvoie quand trop d'écritures se croisent.
+// Mêmes limites que les règles d'accès (M3, docs/firebase/regles-publication-2.rules), et un peu moins que le million
+// d'octets accepté par document : l'appli explique le problème au lieu d'un refus du serveur.
+const ONLINE_LIMITS = { title: 500, list: 2000, bytes: 900000 };
+const PERMANENT_WRITE_ERRORS = new Set(['permission-denied', 'invalid-argument', 'out-of-range', 'unauthenticated']);
+// Compte connecté sur cet appareil (uid) : sans Firebase, l'appli ne s'ouvre que pour lui, jamais après une déconnexion (E2).
+const SIGNED_IN_KEY = 'getready_signed_in';
+// Attente de la connexion avant d'ouvrir l'appli avec les données de l'appareil.
+const OPEN_FROM_DEVICE_AFTER_MS = 6000;
+const RETRY_FIREBASE_MS = 30000;
+let openFromDeviceTimer = null;
+let retryFirebaseTimer = null;
+// L'appli est ouverte sans Firebase : les modifications attendent sur l'appareil.
+let isDeviceOnly = false;
+const OFFLINE_SAVE_MESSAGE = 'Hors connexion : tes modifications partiront au retour du réseau.';
 let remoteVersionChoices = new Map();
 let appDataContextKey = null;
 let appDataSyncContext = null;
@@ -48,6 +81,7 @@ function publishDashboardTrips(trips, selectedOwnerUid, selectedTripId, complete
         detail: {
             trips: dashboardAccessibleTrips,
             selected: selectedOwnerUid ? { ownerUid: selectedOwnerUid, tripId: selectedTripId || LEGACY_TRIP_ID } : null,
+            missing: Boolean(missingSharedTrip) && missingSharedTrip.ownerUid === selectedOwnerUid && missingSharedTrip.tripId === (selectedTripId || LEGACY_TRIP_ID),
             complete,
             signedOut,
             loading
@@ -66,7 +100,7 @@ function createAccountPanel() {
     panel.innerHTML = `
         <div class="settings-panel-heading">
             <span class="settings-panel-icon"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
-            <div><h2 id="firebase-account-title">Compte</h2><p>Ton séjour est enregistré en ligne automatiquement.</p></div>
+            <div><h2 id="firebase-account-title" tabindex="-1">Compte</h2><p>Ton compte et tes séjours.</p></div>
         </div>
         <p class="cloud-sync-status" id="cloud-sync-status" role="status" aria-live="polite">Connexion au service…</p>
         <form id="cloud-auth-form" class="cloud-auth-form">
@@ -74,43 +108,53 @@ function createAccountPanel() {
             <input id="cloud-auth-email" name="email" type="email" autocomplete="email" required placeholder="toi@exemple.fr">
             <label id="cloud-auth-password-label" for="cloud-auth-password">Mot de passe</label>
             <div class="cloud-password-field" id="cloud-auth-password-field">
-                <input id="cloud-auth-password" name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="6 caractères minimum">
+                <input id="cloud-auth-password" name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="6 caractères min.">
                 <button class="cloud-password-toggle" id="cloud-auth-password-toggle" type="button" aria-label="Afficher le mot de passe" aria-pressed="false"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
             </div>
             <button class="cloud-action-button is-primary" id="cloud-auth-submit" type="submit">Se connecter</button>
-            <button class="cloud-text-button" id="cloud-auth-toggle" type="button">Créer un compte</button>
             <button class="cloud-text-button" id="cloud-auth-reset" type="button">Mot de passe oublié ?</button>
             <button class="cloud-text-button" id="cloud-auth-back" type="button" hidden>Retour à la connexion</button>
+            <button class="cloud-text-button" id="cloud-auth-toggle" type="button">Créer un compte</button>
         </form>
         <div id="cloud-account-connected" hidden>
             <p class="cloud-account-email" id="cloud-account-email"></p>
+            <div class="cloud-sync-choice cloud-email-check" id="cloud-email-check" hidden>
+                <p id="cloud-email-check-copy" tabindex="-1"></p>
+                <button class="cloud-action-button is-primary" id="cloud-email-check-done" type="button" hidden>J’ai touché le lien</button>
+                <button class="cloud-action-button" id="cloud-email-check-send" type="button">Recevoir l’e-mail</button>
+                <p class="cloud-share-status" id="cloud-email-check-status" role="status"></p>
+            </div>
             <label class="cloud-trip-label" for="cloud-trip-select">Séjour ouvert</label>
-            <select class="cloud-trip-select" id="cloud-trip-select" aria-label="Choisir un séjour"></select>
+            <select class="cloud-trip-select" id="cloud-trip-select"></select>
             <button class="cloud-text-button" id="cloud-create-trip" type="button">Créer un autre séjour</button>
+            <button class="cloud-text-button is-danger" id="cloud-delete-trip" type="button" hidden>Supprimer ce séjour</button>
             <div class="cloud-sync-choice" id="cloud-sync-choice" hidden>
                 <p id="cloud-sync-choice-copy"></p>
-                <button class="cloud-action-button is-primary" id="cloud-upload-local" type="button">Sauvegarder ce séjour sur Firebase</button>
-                <button class="cloud-action-button" id="cloud-load-remote" type="button" hidden>Charger le séjour depuis le cloud</button>
+                <button class="cloud-action-button is-primary" id="cloud-upload-local" type="button">Enregistrer ce séjour en ligne</button>
+                <button class="cloud-action-button" id="cloud-load-remote" type="button" hidden>Prendre la version en ligne</button>
             </div>
             <div class="cloud-share-tools" id="cloud-share-tools" hidden>
                 <label for="cloud-invite-email">Inviter une personne par e-mail</label>
                 <input id="cloud-invite-email" type="email" autocomplete="off" placeholder="ami@exemple.fr">
-                <p class="cloud-share-note">Elle devra créer ou utiliser son compte avec cette adresse. Le lien est valable 7 jours.</p>
+                <p class="cloud-share-note">Elle devra créer ou utiliser son compte avec cette adresse, et la confirmer. Le lien est valable 7 jours.</p>
                 <button class="cloud-action-button is-primary" id="cloud-create-invite" type="button">Créer un lien d’invitation</button>
                 <div class="cloud-invite-result" id="cloud-invite-result" hidden>
                     <input id="cloud-invite-link" type="url" readonly aria-label="Lien d’invitation">
                     <button class="cloud-action-button" id="cloud-copy-invite" type="button">Copier le lien</button>
                 </div>
+                <div class="cloud-share-status" id="cloud-invite-status" role="status"></div>
                 <div class="cloud-members">
                     <div class="cloud-members-heading">
-                        <h3>Personnes qui partagent ce séjour</h3>
+                        <h3 id="cloud-members-title">Personnes qui partagent ce séjour</h3>
                         <button class="cloud-text-button" id="cloud-members-refresh" type="button">Actualiser</button>
                     </div>
                     <p class="cloud-members-status" id="cloud-members-status" role="status" aria-live="polite">La liste apparaîtra ici.</p>
-                    <ul class="cloud-members-list" id="cloud-members-list"></ul>
+                    <ul class="cloud-members-list" id="cloud-members-list" tabindex="-1" aria-labelledby="cloud-members-title"></ul>
+                    <div class="cloud-share-status" id="cloud-members-feedback" role="status"></div>
                 </div>
             </div>
             <button class="cloud-action-button is-secondary" id="cloud-sign-out" type="button">Se déconnecter</button>
+            <button class="cloud-text-button is-danger" id="cloud-delete-account" type="button">Supprimer mon compte</button>
         </div>
     `;
     sideColumn.prepend(panel);
@@ -143,13 +187,18 @@ function createAccountPanel() {
     document.getElementById('cloud-auth-back').addEventListener('click', () => setAuthMode('signin'));
     document.getElementById('cloud-auth-password-toggle').addEventListener('click', togglePasswordVisibility);
     document.getElementById('auth-gate-signout')?.addEventListener('click', () => authSdk?.signOut(auth));
-    panel.querySelector('#cloud-sign-out').addEventListener('click', () => authSdk?.signOut(auth));
+    panel.querySelector('#cloud-sign-out').addEventListener('click', () => { void signOutFromSettings(); });
+    panel.querySelector('#cloud-email-check-done').addEventListener('click', () => { void recheckEmail(true); });
+    panel.querySelector('#cloud-email-check-send').addEventListener('click', () => { void askForVerificationEmail(); });
     panel.querySelector('#cloud-upload-local').addEventListener('click', uploadLocalData);
     panel.querySelector('#cloud-load-remote').addEventListener('click', loadRemoteData);
     panel.querySelector('#cloud-trip-select').addEventListener('change', changeActiveTrip);
     panel.querySelector('#cloud-create-trip').addEventListener('click', createPersonalTrip);
+    panel.querySelector('#cloud-delete-trip').addEventListener('click', event => { void deleteOpenTrip(event.currentTarget); });
+    panel.querySelector('#cloud-delete-account').addEventListener('click', event => { void deleteAccount(event.currentTarget); });
     inPanels('#cloud-create-invite').addEventListener('click', createInvite);
     inPanels('#cloud-copy-invite').addEventListener('click', copyInviteLink);
+    inPanels('#cloud-invite-email').addEventListener('input', () => setInviteStatus(''));
     inPanels('#cloud-members-refresh').addEventListener('click', () => loadTripMembers());
     inPanels('#cloud-members-list').addEventListener('click', event => {
         const button = event.target.closest('button[data-member-uid]');
@@ -157,21 +206,113 @@ function createAccountPanel() {
     });
 }
 
-function setStatus(message, state = '') {
+// fieldId : champ de l'écran de connexion à corriger (T15) ; il reprend le focus, perdu quand le bouton est désactivé.
+function setStatus(message, state = '', fieldId = '') {
     const status = document.getElementById('cloud-sync-status');
     if (status) {
         status.textContent = message;
         status.dataset.state = state;
     }
     const gateStatus = document.getElementById('auth-gate-status');
-    if (gateStatus) gateStatus.textContent = message;
+    if (gateStatus) {
+        gateStatus.textContent = message;
+        gateStatus.dataset.state = state;
+        showAuthError(gateStatus, state === 'error' ? fieldId : '', state === 'error');
+    }
 }
 
-function setSyncStatus(message, state = '') {
-    setStatus(message, state);
-    if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
-        window.dispatchEvent(new CustomEvent('getready:sync-status', { detail: { state } }));
+// Affichage seulement : le message d'erreur est amené à l'écran et relié au champ concerné.
+function showAuthError(gateStatus, fieldId, isError) {
+    for (const id of ['cloud-auth-email', 'cloud-auth-password']) {
+        const input = document.getElementById(id);
+        if (id === fieldId) input?.setAttribute('aria-describedby', 'auth-gate-status');
+        else input?.removeAttribute('aria-describedby');
     }
+    if (!isError || document.getElementById('auth-gate')?.hidden) return;
+    const field = fieldId ? document.getElementById(fieldId) : null;
+    field?.focus({ preventScroll: true });
+    field?.scrollIntoView?.({ block: 'nearest' });
+    gateStatus.scrollIntoView?.({ block: 'nearest' });
+}
+
+// Partager le séjour (T16) : la réponse s'affiche près du bouton touché, pas dans le panneau Compte, hors de l'écran.
+function setShareStatus(id, message, state = '') {
+    const area = document.getElementById(id);
+    if (!area) {
+        if (message) setStatus(message, state);
+        return;
+    }
+    area.textContent = message;
+    area.dataset.state = state;
+    if (message) area.scrollIntoView?.({ block: 'nearest' });
+}
+
+// invalid : l'adresse saisie est en cause ; le champ est marqué en erreur et reprend le focus.
+function setInviteStatus(message, state = '', invalid = false) {
+    const input = document.getElementById('cloud-invite-email');
+    if (invalid) {
+        input?.setAttribute('aria-invalid', 'true');
+        input?.setAttribute('aria-describedby', 'cloud-invite-status');
+        input?.focus();
+    } else {
+        input?.removeAttribute('aria-invalid');
+        input?.removeAttribute('aria-describedby');
+    }
+    setShareStatus('cloud-invite-status', message, state);
+}
+
+// Un bouton désactivé ou retiré de la page perd le focus : on le place à la suite, sauf si la personne est déjà ailleurs.
+function moveFocusFrom(button, target) {
+    const focused = document.activeElement;
+    if (!focused || focused === document.body || focused === button) target?.focus?.();
+}
+
+// Autre séjour ouvert : le lien affiché invitait au précédent (T12).
+let shareToolsTripKey = null;
+function resetShareToolsForTrip(tripKey) {
+    if (tripKey === shareToolsTripKey) return;
+    shareToolsTripKey = tripKey;
+    for (const id of ['cloud-invite-email', 'cloud-invite-link']) {
+        const input = document.getElementById(id);
+        if (input) input.value = '';
+    }
+    const result = document.getElementById('cloud-invite-result');
+    if (result) result.hidden = true;
+    setInviteStatus('');
+    setShareStatus('cloud-members-feedback', '');
+    clearTripMembers('La liste apparaîtra ici.');
+}
+
+// Jamais la liste d'un autre séjour, ni une liste qu'on n'a pas pu relire : « Retirer » agirait au mauvais endroit (T105).
+function clearTripMembers(message) {
+    const list = document.getElementById('cloud-members-list');
+    const status = document.getElementById('cloud-members-status');
+    if (list) list.innerHTML = '';
+    if (status) status.textContent = message;
+}
+
+// state « offline » : rien à choisir ni à corriger, la modification attend le réseau. Même couleur que « pending ».
+function setSyncStatus(message, state = '') {
+    setStatus(message, state === 'offline' ? 'pending' : state === 'checking' ? 'loading' : state);
+    if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('getready:sync-status', { detail: { state, message } }));
+    }
+}
+
+// Être hors connexion est une situation normale : un avertissement dans la console, pas une erreur (T103).
+function logSyncProblem(label, error) {
+    const isOffline = error?.code === 'unavailable' || window.navigator?.onLine === false;
+    (isOffline ? console.warn : console.error)(label, error);
+}
+
+// Arrivée par un lien d'invitation : l'écran le dit, et avec quelle adresse entrer (T98).
+function isInviteLink() {
+    try { return new URL(window.location.href).searchParams.has('invite'); } catch { return false; }
+}
+function signInDescription() {
+    return isInviteLink()
+        ? 'Tu es invité·e à rejoindre un séjour. Connecte-toi, ou crée ton compte avec l’adresse qui a reçu l’invitation.'
+        : 'Connecte-toi pour retrouver tes séjours, du premier plan jusqu’au retour.';
 }
 
 function setAuthGate(state, user = null) {
@@ -181,25 +322,56 @@ function setAuthGate(state, user = null) {
     const title = document.getElementById('auth-gate-title');
     const description = document.querySelector('.auth-gate-description');
     const email = document.getElementById('auth-gate-email');
+    if (state !== 'loading') clearTimeout(openFromDeviceTimer);
     if (!gate) return;
 
     if (state === 'open') {
         gate.hidden = true;
         document.documentElement.classList.remove('auth-required');
+        if (focusAppAfterLogin) {
+            const heading = document.querySelector('.page.active h1');
+            focusHeading(heading);
+            // Page encore en attente du séjour (inert) : le focus viendra à la fin de l'attente.
+            if (heading && document.activeElement !== heading) focusAfterTripScreen = true;
+        }
+        focusAppAfterLogin = false;
         return;
     }
+    const reopened = gate.hidden;
     gate.hidden = false;
     document.documentElement.classList.add('auth-required');
     if (loading) loading.hidden = state !== 'loading';
     if (form) form.hidden = state !== 'login';
     if (title) title.textContent = 'Bon voyage avec GetReady';
-    if (description) description.textContent = 'Connecte-toi pour retrouver tes séjours, du premier plan jusqu’au retour.';
+    if (description) description.textContent = signInDescription();
+    if (loading) loading.textContent = 'Préparation de la connexion sécurisée…';
+    // Connexion réussie : l'écran ne demande plus de se connecter (T50).
+    if (state === 'loading' && user) {
+        if (title) title.textContent = 'Connexion réussie';
+        if (description) description.textContent = 'Tes séjours s’ouvrent dans un instant.';
+        if (loading) loading.textContent = 'Ouverture de tes séjours…';
+    }
     if (email) email.textContent = user?.email || '';
+    // Déconnexion : l'écran se rouvre en haut, focus sur son titre (T18, T49).
+    if (reopened && state === 'login') {
+        gate.scrollTop = 0;
+        focusHeading(title);
+    }
+}
+
+// Affichage seulement : l'écran qui avait le focus vient de disparaître.
+let focusAppAfterLogin = false;
+let focusAfterTripScreen = false;
+function focusHeading(heading) {
+    if (!heading) return;
+    heading.setAttribute('tabindex', '-1');
+    heading.focus({ preventScroll: true });
 }
 
 function isDemoPreviewUrl(href) {
     try {
-        return ['lisbonne', 'newyork'].includes(new URL(href).searchParams.get('demo'));
+        // La démo Japon, et les anciens liens des démos retirées qui y mènent.
+        return ['japon', 'lisbonne', 'newyork'].includes(new URL(href).searchParams.get('demo'));
     } catch {
         return false;
     }
@@ -213,10 +385,108 @@ function renderAccount(user = activeUser) {
     connected.hidden = !user;
     const email = document.getElementById('cloud-account-email');
     if (email) email.textContent = user ? `Connecté·e avec ${user.email || 'ton compte GetReady'}` : '';
+    setEmailCheckStatus('');
+    renderEmailCheck(user);
     const tripSelect = document.getElementById('cloud-trip-select');
     if (tripSelect) tripSelect.disabled = !user;
     const shareTools = document.getElementById('cloud-share-tools');
     if (shareTools && !user) shareTools.hidden = true;
+}
+
+// ---------- Adresse e-mail confirmée (M2) ----------
+// Un compte peut être créé avec l'adresse de quelqu'un d'autre : accepter une invitation demande donc une adresse confirmée
+// par un lien reçu par e-mail. Les règles d'accès le vérifient aussi (docs/firebase/regles-publication-2.rules).
+const EMAIL_RECHECK_MS = 5000;
+let verificationSentTo = null; // compte à qui cette page a envoyé l'e-mail
+let signupEmailSending = null; // envoi en cours juste après une création de compte
+let lastEmailCheckAt = 0;
+
+function setEmailCheckStatus(message, state = '') {
+    const status = document.getElementById('cloud-email-check-status');
+    if (!status) return;
+    status.textContent = message;
+    status.dataset.state = state;
+}
+
+function renderEmailCheck(user = activeUser) {
+    const box = document.getElementById('cloud-email-check');
+    if (!box) return;
+    const isUnconfirmed = Boolean(user) && user.emailVerified === false;
+    const wasSent = verificationSentTo === user?.uid;
+    box.hidden = !isUnconfirmed;
+    if (!isUnconfirmed) return;
+    document.getElementById('cloud-email-check-copy').textContent = wasSent
+        ? `E-mail envoyé à ${user.email}. Touche le lien qu’il contient, puis reviens ici. Pense à regarder dans les indésirables.`
+        : 'Ton adresse e-mail n’est pas encore confirmée. Il faut la confirmer pour rejoindre le séjour de quelqu’un d’autre.';
+    document.getElementById('cloud-email-check-done').hidden = !wasSent;
+    document.getElementById('cloud-email-check-send').textContent = wasSent ? 'Renvoyer l’e-mail' : 'Recevoir l’e-mail';
+}
+
+// Rend l'erreur, ou null si l'e-mail est parti.
+async function sendVerificationEmail(user) {
+    try {
+        await authSdk.sendEmailVerification(user);
+        verificationSentTo = user.uid;
+        return null;
+    } catch (error) {
+        console.warn('Envoi de l’e-mail de confirmation impossible :', error?.code || error);
+        return error;
+    } finally {
+        if (activeUser?.uid === user.uid) renderEmailCheck(activeUser);
+    }
+}
+
+async function askForVerificationEmail() {
+    const user = activeUser;
+    if (!user) return;
+    if (!authSdk) return setEmailCheckStatus('Il faut une connexion pour recevoir l’e-mail.', 'error');
+    const button = document.getElementById('cloud-email-check-send');
+    if (button) button.disabled = true;
+    setEmailCheckStatus('Envoi…');
+    const error = await sendVerificationEmail(user);
+    if (button) button.disabled = false;
+    if (activeUser !== user) return;
+    setEmailCheckStatus(error ? friendlyAuthError(error) : 'E-mail envoyé.', error ? 'error' : 'success');
+}
+
+// Vrai si l'adresse est confirmée. Les règles lisent le jeton de connexion, gardé jusqu'à une heure : il est renouvelé
+// s'il date d'avant la confirmation, sinon l'invitation serait encore refusée.
+async function isEmailConfirmed(user) {
+    if (user.emailVerified === false) await user.reload();
+    if (user.emailVerified === false) return false;
+    if (user.emailVerified && user.getIdTokenResult) {
+        const { claims } = await user.getIdTokenResult();
+        if (!claims?.email_verified) await user.getIdToken(true);
+    }
+    return true;
+}
+
+// Au retour dans l'appli, ou avec le bouton (asked) : l'adresse vient peut-être d'être confirmée dans la boîte mail.
+async function recheckEmail(asked = false) {
+    const user = activeUser;
+    if (!authSdk || !user || user.emailVerified !== false) return;
+    if (!asked && Date.now() - lastEmailCheckAt < EMAIL_RECHECK_MS) return;
+    lastEmailCheckAt = Date.now();
+    if (asked) setEmailCheckStatus('Vérification…');
+    let isConfirmed = false;
+    try {
+        isConfirmed = await isEmailConfirmed(user);
+    } catch (error) {
+        logSyncProblem('Vérification de l’adresse impossible :', error);
+        if (asked && activeUser === user) setEmailCheckStatus('Vérification impossible. Réessaie quand le réseau est revenu.', 'error');
+        return;
+    }
+    if (activeUser !== user) return;
+    if (!isConfirmed) {
+        if (asked) setEmailCheckStatus('Pas encore confirmée. Touche le lien reçu par e-mail, puis réessaie.', 'error');
+        return;
+    }
+    const hadFocus = document.getElementById('cloud-email-check')?.contains?.(document.activeElement);
+    renderEmailCheck(user);
+    if (hadFocus) document.getElementById('firebase-account-title')?.focus?.();
+    // Le lien d'invitation attendait dans l'adresse de la page : on reprend là où la personne s'était arrêtée.
+    if (isInviteLink()) await handleUserState(user);
+    else await showMessageDialog({ title: 'Adresse confirmée', message: 'C’est bon : tu peux rejoindre les séjours auxquels on t’invite.' });
 }
 
 function tripSelectionValue(trip) {
@@ -234,12 +504,23 @@ function parseTripSelection(value) {
     return typeof value === 'string' && value ? { ownerUid: value, tripId: LEGACY_TRIP_ID } : null;
 }
 
+// Son séjour se supprime ; celui de quelqu'un d'autre se quitte. Rien à proposer pour un séjour absent de la liste.
+function renderDeleteTripButton(trips, ownerUid, tripId) {
+    const button = document.getElementById('cloud-delete-trip');
+    if (!button) return;
+    button.hidden = !trips.some(trip => trip.ownerUid === ownerUid && (trip.tripId || LEGACY_TRIP_ID) === tripId);
+    button.textContent = ownerUid === activeUser?.uid ? 'Supprimer ce séjour' : 'Quitter ce séjour';
+}
+
 function renderTripSelect(trips, selectedOwnerUid, selectedTripId = LEGACY_TRIP_ID) {
     const select = document.getElementById('cloud-trip-select');
     if (!select) return;
     const options = trips.map(trip => `<option value="${escapeHtml(tripSelectionValue(trip))}">${escapeHtml(trip.title)}</option>`).join('');
     select.innerHTML = options || `<option value="${escapeHtml(tripSelectionValue({ ownerUid: activeUser.uid, tripId: LEGACY_TRIP_ID }))}">Mon séjour</option>`;
     const selected = trips.find(trip => trip.ownerUid === selectedOwnerUid && (trip.tripId || LEGACY_TRIP_ID) === selectedTripId);
+    const createButton = document.getElementById('cloud-create-trip');
+    if (createButton) createButton.textContent = trips.length ? 'Créer un autre séjour' : 'Créer un séjour';
+    renderDeleteTripButton(trips, selectedOwnerUid, selectedTripId);
     select.value = tripSelectionValue(selected || trips[0] || { ownerUid: activeUser.uid, tripId: LEGACY_TRIP_ID });
 }
 
@@ -289,55 +570,98 @@ function renderTripMembers(members, context) {
         : 'Aucun membre enregistré pour le moment.';
 }
 
+// needsServer : avant d'effacer, une liste lue dans le cache ne suffit pas, elle peut être incomplète.
+async function readTripMembers(context, { needsServer = false } = {}) {
+    const snapshot = await firestoreSdk.getDocs(tripMembersCollection(context.ownerUid, context.tripId));
+    if (needsServer && snapshot.metadata?.fromCache) throw Object.assign(new Error('Serveur injoignable'), { code: 'unavailable' });
+    const members = [];
+    snapshot.forEach(doc => {
+        const data = doc.data();
+        members.push({
+            uid: data.uid || doc.id,
+            ownerUid: data.ownerUid,
+            email: data.email || '',
+            role: data.role || 'editor',
+            inviteId: data.inviteId || ''
+        });
+    });
+    return members;
+}
+
 async function loadTripMembers(context = activeSyncContext) {
     if (!context || context.userUid !== context.ownerUid || !isCurrentSyncContext(context)) return;
     const status = document.getElementById('cloud-members-status');
     if (status) status.textContent = 'Chargement des membres…';
     try {
-        const snapshot = await firestoreSdk.getDocs(tripMembersCollection(context.ownerUid, context.tripId));
-        if (!isCurrentSyncContext(context)) return;
-        const members = [];
-        snapshot.forEach(doc => {
-            const data = doc.data();
-            members.push({
-                uid: data.uid || doc.id,
-                ownerUid: data.ownerUid,
-                email: data.email || '',
-                role: data.role || 'editor'
-            });
-        });
-        renderTripMembers(members, context);
+        renderTripMembers(await readTripMembers(context), context);
     } catch (error) {
         if (!isCurrentSyncContext(context)) return;
-        if (status) status.textContent = 'Impossible de charger les membres. Vérifie les règles Firestore puis actualise.';
-        console.error('Lecture des membres impossible :', error);
+        clearTripMembers('Impossible de charger la liste des personnes. Vérifie ta connexion, puis actualise.');
+        logSyncProblem('Lecture des membres impossible :', error);
     }
+}
+
+// Fenêtres de l'appli (js/dialogs.js, chargé par app.js avant ce module, M9). Repli sur celles du navigateur si
+// elles manquent (pages de test). Une question reste ouverte le temps que la personne réponde : le séjour, le compte
+// ou la version en ligne peuvent changer entre-temps, d'où les vérifications faites après chaque réponse.
+function askConfirmDialog(options) {
+    const dialogs = window.getReadyDialogs;
+    return dialogs?.askConfirm ? dialogs.askConfirm(options) : Promise.resolve(window.confirm(options.message));
+}
+
+function showMessageDialog(options) {
+    const dialogs = window.getReadyDialogs;
+    return dialogs?.showMessage ? dialogs.showMessage(options) : Promise.resolve(window.alert?.(options.message));
+}
+
+function askTextDialog(options) {
+    const dialogs = window.getReadyDialogs;
+    if (dialogs?.askText) return dialogs.askText(options);
+    const answer = window.prompt(options.label || options.title || '', options.value || '');
+    return Promise.resolve(answer === null ? null : (String(answer).trim() || null));
 }
 
 async function removeTripMember(memberUid, button = null) {
     const context = activeSyncContext;
     if (!context || context.userUid !== context.ownerUid || memberUid === context.ownerUid || !isCurrentSyncContext(context)) return;
-    if (!window.confirm('Retirer cette personne du séjour et invalider le lien utilisé pour le rejoindre ?')) return;
+    const who = button?.closest?.('.cloud-member-row')?.querySelector?.('strong')?.textContent || 'cette personne';
+    const confirmed = await askConfirmDialog({
+        title: `Retirer ${who}\u00a0?`,
+        message: 'Elle n’aura plus accès au séjour, et le lien qu’elle a utilisé pour le rejoindre ne marchera plus.',
+        confirmLabel: 'Retirer',
+        danger: true
+    });
+    if (!confirmed || !isCurrentSyncContext(context)) return;
     if (button) button.disabled = true;
     let inviteRevoked = false;
     try {
         const memberRef = tripMemberRef(context.ownerUid, context.tripId, memberUid);
         const memberSnapshot = await firestoreSdk.getDoc(memberRef);
-        const inviteId = memberSnapshot.exists() ? memberSnapshot.data()?.inviteId : '';
+        if (!memberSnapshot.exists()) {
+            // Retirée entre-temps, sur un autre appareil : on ne prétend pas l'avoir fait (T105).
+            if (!isCurrentSyncContext(context)) return;
+            setShareStatus('cloud-members-feedback', 'Cette personne n’avait déjà plus accès à ce séjour.');
+            await loadTripMembers(context);
+            if (isCurrentSyncContext(context)) moveFocusFrom(button, document.getElementById('cloud-members-list'));
+            return;
+        }
+        const inviteId = memberSnapshot.data()?.inviteId;
         if (inviteId) {
             await firestoreSdk.deleteDoc(firestoreSdk.doc(db, 'tripInvites', inviteId));
             inviteRevoked = true;
         }
         await firestoreSdk.deleteDoc(memberRef);
         if (!isCurrentSyncContext(context)) return;
-        setStatus(inviteRevoked
+        setShareStatus('cloud-members-feedback', inviteRevoked
             ? 'Accès au séjour retiré et lien utilisé invalidé.'
             : 'Accès au séjour retiré.', 'success');
         await loadTripMembers(context);
+        if (isCurrentSyncContext(context)) moveFocusFrom(button, document.getElementById('cloud-members-list'));
     } catch (error) {
         if (button) button.disabled = false;
         if (isCurrentSyncContext(context)) {
-            setStatus(inviteRevoked
+            moveFocusFrom(button, button);
+            setShareStatus('cloud-members-feedback', inviteRevoked
                 ? 'Le lien d’invitation est invalidé, mais l’accès n’a pas pu être retiré. Réessaie.'
                 : error?.code === 'permission-denied'
                     ? 'Tu n’as pas l’autorisation de retirer cette personne.'
@@ -378,10 +702,10 @@ function setAuthMode(nextMode) {
     }
     if (title) title.textContent = isSignup ? 'Crée ton compte GetReady' : isReset ? 'Réinitialise ton mot de passe' : 'Bon voyage avec GetReady';
     if (description) description.textContent = isSignup
-        ? 'Crée ton espace personnel pour retrouver et partager tes séjours.'
+        ? (isInviteLink() ? 'Utilise l’adresse qui a reçu l’invitation pour rejoindre le séjour.' : 'Crée ton espace personnel pour retrouver et partager tes séjours.')
         : isReset
             ? 'Saisis l’adresse e-mail de ton compte. Nous t’enverrons un lien pour choisir un nouveau mot de passe.'
-            : 'Connecte-toi pour retrouver tes séjours, du premier plan jusqu’au retour.';
+            : signInDescription();
     if (form && document.getElementById('auth-gate')?.contains(form)) {
         form.classList.remove('auth-view-transition');
         void form.offsetWidth;
@@ -419,36 +743,55 @@ function friendlyAuthError(error) {
         'auth/user-not-found': 'Aucun compte ne correspond à cette adresse.',
         'auth/wrong-password': 'Mot de passe incorrect.',
         'auth/too-many-requests': 'Trop de tentatives. Réessaie un peu plus tard.',
-        'auth/operation-not-allowed': 'Active E-mail/Mot de passe dans Firebase Authentication.',
-        'auth/admin-restricted-operation': 'Active le fournisseur E-mail/Mot de passe dans Firebase Authentication.',
-        'auth/unauthorized-domain': 'Ce domaine n’est pas autorisé dans Firebase Authentication. Ajoute localhost ou getready-app.github.io.',
-        'auth/invalid-api-key': 'La configuration Firebase ne correspond pas au projet GetReady.',
+        'auth/operation-not-allowed': 'La création de compte n’est pas disponible pour le moment.',
+        'auth/admin-restricted-operation': 'La création de compte n’est pas disponible pour le moment.',
+        'auth/unauthorized-domain': 'La connexion n’est pas possible depuis cette adresse web.',
+        'auth/invalid-api-key': 'La connexion n’est pas disponible pour le moment. Réessaie plus tard.',
         'auth/network-request-failed': 'Connexion Internet indisponible. Vérifie le réseau puis réessaie.'
     };
-    return messages[error?.code] || 'Une erreur est survenue. Vérifie les paramètres Firebase et réessaie.';
+    // Le détail technique va dans la console, jamais à l'écran (T32).
+    if (!/invalid-credential|user-not-found|wrong-password|already-in-use|invalid-email|weak-password/.test(error?.code || '')) console.error('Connexion :', error?.code || error);
+    return messages[error?.code] || 'Une erreur est survenue. Réessaie dans un instant.';
+}
+
+// Champ à corriger après un refus : l'adresse, sinon le mot de passe (masqué en mode « mot de passe oublié »).
+function authErrorField(error) {
+    const emailErrors = ['auth/email-already-in-use', 'auth/invalid-email', 'auth/user-not-found'];
+    return mode === 'reset' || emailErrors.includes(error?.code) ? 'cloud-auth-email' : 'cloud-auth-password';
 }
 
 async function handleAuthSubmit(event) {
     event.preventDefault();
-    if (!authSdk || !auth) return setStatus('Firebase n’est pas joignable pour le moment.', 'error');
+    if (!authSdk || !auth) return setStatus('Le service de connexion ne répond pas pour le moment. Réessaie dans un instant.', 'error');
     if (mode === 'reset') return resetPassword();
     const email = document.getElementById('cloud-auth-email')?.value.trim();
     const password = document.getElementById('cloud-auth-password')?.value;
     const button = document.getElementById('cloud-auth-submit');
     if (button) button.disabled = true;
     setStatus(mode === 'signup' ? 'Création du compte…' : 'Connexion…');
+    focusAppAfterLogin = true;
     try {
         if (mode === 'signup') {
-            await authSdk.createUserWithEmailAndPassword(auth, email, password);
-            setAuthMode('signin');
-            setStatus('Compte créé. Tu es connecté·e à GetReady.', 'success');
+            // L'invitation attend cet envoi pour dire si l'e-mail est parti (redeemPendingInvite).
+            let finishSending;
+            signupEmailSending = new Promise(resolve => { finishSending = resolve; });
+            try {
+                const { user } = await authSdk.createUserWithEmailAndPassword(auth, email, password);
+                setAuthMode('signin');
+                setStatus('Compte créé. Tu es connecté·e à GetReady.', 'success');
+                await sendVerificationEmail(user);
+            } finally {
+                signupEmailSending = null;
+                finishSending();
+            }
         } else {
             await authSdk.signInWithEmailAndPassword(auth, email, password);
             setStatus('Compte connecté. Préparation du séjour…', 'success');
         }
         document.getElementById('cloud-auth-password').value = '';
     } catch (error) {
-        setStatus(friendlyAuthError(error), 'error');
+        focusAppAfterLogin = false;
+        setStatus(friendlyAuthError(error), 'error', authErrorField(error));
     } finally {
         if (button) button.disabled = false;
     }
@@ -456,7 +799,7 @@ async function handleAuthSubmit(event) {
 
 async function resetPassword() {
     const email = document.getElementById('cloud-auth-email')?.value.trim();
-    if (!authSdk || !auth) return setStatus('Firebase n’est pas joignable pour le moment.', 'error');
+    if (!authSdk || !auth) return setStatus('Le service de connexion ne répond pas pour le moment. Réessaie dans un instant.', 'error');
     if (!email) {
         setStatus('Saisis l’adresse e-mail de ton compte pour recevoir le lien.', 'error');
         document.getElementById('cloud-auth-email')?.focus();
@@ -468,19 +811,22 @@ async function resetPassword() {
         await authSdk.sendPasswordResetEmail(auth, email);
         setStatus('Si un compte GetReady utilise cette adresse, un lien de réinitialisation vient d’être envoyé.', 'success');
     } catch (error) {
-        setStatus(friendlyAuthError(error), 'error');
+        setStatus(friendlyAuthError(error), 'error', authErrorField(error));
     } finally {
         if (button) { button.disabled = false; button.textContent = 'Envoyer le lien'; }
     }
 }
 
-function showSyncChoice(copy, hasRemote) {
+// « Garder… » dit ce que l'on garde ; sans version en ligne, il s'agit d'un premier enregistrement (T33).
+function showSyncChoice(copy, hasRemote, keepLabel = 'Garder la version de cet appareil') {
     const choice = document.getElementById('cloud-sync-choice');
     const description = document.getElementById('cloud-sync-choice-copy');
     const loadButton = document.getElementById('cloud-load-remote');
     if (choice) choice.hidden = false;
     if (description) description.textContent = copy;
     if (loadButton) loadButton.hidden = !hasRemote;
+    const keepButton = document.getElementById('cloud-upload-local');
+    if (keepButton) keepButton.textContent = hasRemote ? keepLabel : 'Enregistrer ce séjour en ligne';
 }
 
 function clearSyncChoice() {
@@ -494,10 +840,15 @@ function makeSyncContext(user, ownerUid, tripId = LEGACY_TRIP_ID) {
         userUid: user.uid,
         ownerUid,
         tripId,
-        tripRef: tripDocumentRef(ownerUid, tripId),
+        tripRef: firestoreSdk ? tripDocumentRef(ownerUid, tripId) : null,
         generation,
         key: tripId === LEGACY_TRIP_ID ? `${user.uid}:${ownerUid}` : `${user.uid}:${ownerUid}:${tripId}`
     };
+}
+
+// Seulement de quoi retrouver les clés d'un séjour sur l'appareil, sans l'ouvrir.
+function makeTripKeyContext(user, { ownerUid, tripId }) {
+    return { userUid: user.uid, ownerUid, tripId: tripId || LEGACY_TRIP_ID };
 }
 
 function isCurrentSyncContext(context) {
@@ -534,6 +885,38 @@ function readLocalTripData(context) {
     }
 }
 
+// Empreinte courte d'un texte (cyrb53), pour reconnaître une copie sans la garder deux fois.
+function textFingerprint(text) {
+    let a = 0xdeadbeef;
+    let b = 0x41c6ce57;
+    for (let i = 0; i < text.length; i += 1) {
+        const code = text.charCodeAt(i);
+        a = Math.imul(a ^ code, 2654435761);
+        b = Math.imul(b ^ code, 1597334677);
+    }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+    b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return `${text.length}-${(4294967296 * (2097151 & b) + (a >>> 0)).toString(36)}`;
+}
+
+function syncedCopyStorageKey(context) {
+    return localTripDataStorageKey(context).replace('getready_local_trip_data_', 'getready_local_trip_synced_');
+}
+
+// L'écran montre la version du serveur et rien n'attend : on marque la copie de l'appareil. Au prochain démarrage, si elle
+// n'a pas bougé, une version en ligne plus récente s'affiche sans question (T37). Une copie modifiée depuis, ou écrite par
+// l'ancienne version du site, n'a pas la bonne empreinte : la question reste posée.
+function markLocalCopySynced(context) {
+    if (pendingCloudSaves.has(context.key) || appDataContextKey !== context.key) return;
+    try {
+        localStorage.setItem(syncedCopyStorageKey(context), textFingerprint(stableJson(window.appData)));
+    } catch { /* simple repère : sans lui, la question est posée au prochain démarrage */ }
+}
+
+function isLocalCopySynced(context, data) {
+    try { return localStorage.getItem(syncedCopyStorageKey(context)) === textFingerprint(stableJson(data)); } catch { return false; }
+}
+
 function archivePendingSave(context, saved) {
     if (!saved?.mutationId) return false;
     try {
@@ -549,6 +932,9 @@ function archivePendingSave(context, saved) {
 }
 
 function persistPendingSave(save) {
+    // Version du serveur dont part cette modification : après un rechargement, elle dit si quelqu'un d'autre a changé le
+    // séjour entre-temps (T37). Une saisie rattachée à un autre séjour n'en a pas : la question reste posée.
+    save.baseJson = save.foreignContext ? undefined : lastKnownServerJson.get(save.context.key);
     try {
         const storageKey = pendingSaveStorageKey(save.context);
         const previous = JSON.parse(localStorage.getItem(storageKey) || 'null');
@@ -556,15 +942,22 @@ function persistPendingSave(save) {
             && previous.disposition === 'remote-selected') {
             if (!archivePendingSave(save.context, previous)) return;
         }
-        localStorage.setItem(storageKey, JSON.stringify({
+        const record = {
             mutationId: save.mutationId,
             userUid: save.context.userUid,
             ownerUid: save.context.ownerUid,
             tripId: save.context.tripId,
             data: save.data,
             queuedAt: save.queuedAt,
+            refused: save.refused || undefined,
             disposition: 'pending'
-        }));
+        };
+        try {
+            localStorage.setItem(storageKey, JSON.stringify({ ...record, baseJson: save.baseJson }));
+        } catch {
+            // Plus assez de place : la modification compte plus que son point de départ.
+            localStorage.setItem(storageKey, JSON.stringify(record));
+        }
     } catch (error) {
         // app.js has already stored the working data locally. The cloud journal
         // is an additional recovery copy, so a quota error must not break edits.
@@ -579,7 +972,7 @@ function readPendingSave(context) {
         if (saved?.userUid !== context.userUid || saved?.ownerUid !== context.ownerUid
             || (saved.tripId && saved.tripId !== context.tripId) || !saved.data || typeof saved.data !== 'object') return null;
         if (saved.disposition && saved.disposition !== 'pending') return null;
-        return { ...saved, context, timer: null };
+        return { ...saved, context, timer: null, sending: false };
     } catch {
         return null;
     }
@@ -593,11 +986,28 @@ function clearPendingSave(save) {
         const storageKey = pendingSaveStorageKey(save.context);
         const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
         if (saved?.mutationId === save.mutationId) {
-            localStorage.setItem(storageKey, JSON.stringify({ ...saved, disposition: 'synced' }));
+            localStorage.setItem(storageKey, JSON.stringify({ ...saved, baseJson: undefined, disposition: 'synced' }));
         }
     } catch (error) {
         console.warn('Impossible de nettoyer le brouillon cloud local :', error);
     }
+}
+
+// Remplace le contenu d'une modification en attente (versions réunies) : nouvel identifiant, pour que la fin d'un envoi
+// plus ancien ne la règle pas par erreur.
+function replacePendingSave(save, data, context = save.context) {
+    if (save.timer) clearTimeout(save.timer);
+    const replacement = {
+        ...save,
+        context,
+        mutationId: `${context.generation}-${Date.now()}-${++saveMutationSequence}`,
+        data,
+        timer: null,
+        sending: false
+    };
+    pendingCloudSaves.set(context.key, replacement);
+    persistPendingSave(replacement);
+    return replacement;
 }
 
 function markPendingSaveSuperseded(save) {
@@ -634,58 +1044,226 @@ function invalidateActiveSyncContext() {
 
 function schedulePendingSave(save) {
     if (!isCurrentSyncContext(save.context) || !syncReady) return;
+    // Déjà en cours d'envoi : la fin de cet envoi décidera de la suite (pas de second envoi identique).
+    // Déjà refusée par le serveur : pas de nouvel essai automatique de la même version (C2).
+    if (save.sending || save.refused) return;
     if (save.timer) clearTimeout(save.timer);
     save.timer = setTimeout(async () => {
         save.timer = null;
         if (!isCurrentSyncContext(save.context) || !syncReady) return;
         if (pendingCloudSaves.get(save.context.key)?.mutationId !== save.mutationId) return;
+        // Pas de réseau : rien ne part, retryPendingSaveOnReconnect s'en charge au retour (T36).
+        if (window.navigator?.onLine === false) {
+            setSyncStatus(OFFLINE_SAVE_MESSAGE, 'offline');
+            return;
+        }
         setSyncStatus('Synchronisation des modifications…', 'saving');
+        save.sending = true;
+        let retry = false;
         try {
             const written = await enqueueCloudWrite(save.context, save.data, () =>
                 isCurrentSyncContext(save.context)
                 && syncReady
                 && pendingCloudSaves.get(save.context.key)?.mutationId === save.mutationId
             );
-            if (written && isCurrentSyncContext(save.context)
-                && pendingCloudSaves.get(save.context.key)?.mutationId === save.mutationId) {
+            if (written && 'conflict' in written) {
+                // Quelqu'un a modifié la même chose entre-temps : rien n'est écrit, la personne choisit (C1). null : le séjour
+                // a été supprimé en ligne ; la modification reste en attente, au lieu d'être annoncée « synchronisée ».
+                if (isCurrentSyncContext(save.context)) {
+                    if (written.conflict) showVersionConflict(save.context, written.conflict);
+                    else if (save.context.ownerUid === save.context.userUid) showOwnTripGone();
+                }
+                return;
+            }
+            // Seule la réponse du serveur confirme l'écriture (C2).
+            // Réglé d'après son identifiant, même si l'on a changé de séjour pendant l'envoi : sinon il serait
+            // repris au retour comme s'il attendait encore, d'où un faux choix (contre-relecture, constat 4).
+            if (written && pendingCloudSaves.get(save.context.key)?.mutationId === save.mutationId) {
                 clearPendingSave(save);
-                setSyncStatus('Toutes les modifications sont synchronisées.', 'success');
+                markLocalCopySynced(save.context);
+                if (isCurrentSyncContext(save.context)) {
+                    setSyncStatus(written.merged
+                        ? 'Tes modifications et celles des autres membres sont réunies.'
+                        : 'Toutes les modifications sont synchronisées.', 'success');
+                }
             }
         } catch (error) {
-            if (isCurrentSyncContext(save.context)
-                && pendingCloudSaves.get(save.context.key)?.mutationId === save.mutationId) {
-                setSyncStatus('Modification gardée sur cet appareil. La synchronisation a échoué.', 'error');
-                console.error('Erreur de synchronisation Firebase :', error);
+            // Refus du serveur (C2). La version refusée reste en attente sur cet appareil (journal « pending »)
+            // et n'est pas renvoyée telle quelle : elle repartira avec la prochaine modification (on envoie
+            // tout le séjour). Sans nouvelle saisie, au prochain démarrage, le choix entre les deux versions est
+            // proposé. Le refus est signalé même si une saisie plus récente attend, et même après un
+            // aller-retour vers un autre séjour (nouveau contexte pour le même séjour).
+            // Seul un refus définitif (droits, données invalides) bloque les nouveaux essais automatiques ;
+            // une autre erreur est réessayée toute seule, de moins en moins souvent, et au retour de la connexion.
+            const current = pendingCloudSaves.get(save.context.key);
+            const unreachable = error?.code === 'unavailable' || window.navigator?.onLine === false;
+            if (PERMANENT_WRITE_ERRORS.has(error?.code)) {
+                save.refused = true;
+                if (current?.mutationId === save.mutationId) {
+                    current.refused = true;
+                    persistPendingSave(current);
+                }
+            } else {
+                retry = true;
             }
+            if (current && activeSyncContext?.key === save.context.key) {
+                setSyncStatus(unreachable ? OFFLINE_SAVE_MESSAGE
+                    : error?.onlineLimit ? error.onlineLimit
+                    : error?.code === 'permission-denied'
+                        ? 'Tes modifications ont été refusées en ligne. Elles sont gardées sur cet appareil.'
+                        : 'La synchronisation a échoué. Tes modifications sont gardées sur cet appareil.', unreachable ? 'offline' : 'error');
+            }
+            if (unreachable) console.warn('Séjour pas encore enregistré, serveur injoignable :', error);
+            else console.error('Erreur de synchronisation Firebase :', error);
         } finally {
+            save.sending = false;
             const newerSave = pendingCloudSaves.get(save.context.key);
             if (newerSave && newerSave.mutationId !== save.mutationId && isCurrentSyncContext(newerSave.context) && syncReady) {
                 schedulePendingSave(newerSave);
+            } else if (retry && newerSave === save) {
+                save.retries = (save.retries || 0) + 1;
+                save.timer = setTimeout(() => {
+                    save.timer = null;
+                    schedulePendingSave(save);
+                }, Math.min(60000, 2500 * 2 ** save.retries));
             }
         }
     }, 350);
 }
 
-function retryPendingSaveOnReconnect() {
+// Deux personnes ont changé la même chose : la modification de cet appareil reste affichée et attend un choix.
+// Tant que l'utilisateur n'a pas choisi, on ne prétend pas savoir quelle version fait foi.
+// Séjour de la personne, connu en ligne, qui n'y est plus : supprimé depuis un autre appareil. Rien n'est renvoyé sans elle.
+function showOwnTripGone() {
+    syncReady = false;
+    pendingCloudData = null;
+    showSyncChoice('Ce séjour a été supprimé en ligne, peut-être depuis un autre appareil. La copie de cet appareil est encore là : tu peux l’enregistrer de nouveau, ou la supprimer.', false);
+    setSyncStatus('Ce séjour n’est plus en ligne.', 'pending');
+}
+
+function showVersionConflict(context, remoteData) {
+    lastKnownServerJson.delete(context.key);
+    syncReady = false;
+    pendingCloudData = { context, data: remoteData };
+    showSyncChoice('Le séjour a été modifié ailleurs pendant que tes changements attendaient. Garder tes changements remplace la version en ligne pour tout le monde. Prendre la version en ligne écarte tes changements.', true, 'Garder mes changements');
+    setSyncStatus('Deux versions du séjour : choisis celle à garder.', 'pending');
+}
+
+// Délai avant de relancer l'écoute d'un séjour resté invérifiable hors ligne : le SDK doit d'abord rétablir sa
+// connexion, sinon la nouvelle écoute ne relirait que son cache.
+const RECHECK_AFTER_ONLINE_MS = 1500;
+
+// Modifications faites hors connexion sur un séjour que l'on a quitté depuis : elles partent aussi au retour du réseau.
+// L'enregistrement vérifie la version en ligne ; en cas de conflit, la question est posée quand on rouvre ce séjour.
+function sendDraftsOfOtherTrips() {
+    for (const save of pendingCloudSaves.values()) {
+        const { context } = save;
+        const isStillWaiting = () => activeUser?.uid === context.userUid && pendingCloudSaves.get(context.key)?.mutationId === save.mutationId;
+        if (context.key === activeSyncContext?.key || save.foreignContext || save.refused || !lastKnownServerJson.has(context.key) || !isStillWaiting()) continue;
+        enqueueCloudWrite(context, save.data, isStillWaiting, { needsOpenTrip: false }).then(written => {
+            if (written && !('conflict' in written) && isStillWaiting()) clearPendingSave(save);
+        }).catch(error => console.warn('Modification d’un autre séjour pas encore enregistrée :', error));
+    }
+}
+
+// La liste des séjours n'avait pas pu être lue en entier (ouverture hors connexion) : on la relit au retour du réseau.
+async function refreshTripList() {
+    const user = activeUser;
     const context = activeSyncContext;
+    if (!user || !context) return;
+    const { trips, complete } = await loadMemberships(user);
+    if (activeUser !== user || activeSyncContext?.key !== context.key || (!complete && dashboardAccessibleTrips.length)) return;
+    renderTripSelect(trips, context.ownerUid, context.tripId);
+    publishDashboardTrips(trips, context.ownerUid, context.tripId, complete);
+}
+
+function retryPendingSaveOnReconnect() {
+    if (isDeviceOnly) {
+        void initializeFirebase();
+        return;
+    }
+    sendDraftsOfOtherTrips();
+    if (!dashboardMembershipsComplete) setTimeout(() => { void refreshTripList(); }, RECHECK_AFTER_ONLINE_MS);
+    const context = activeSyncContext;
+    if (context && missingFromCache && activeUser && isCurrentSyncContext(context)) {
+        const user = activeUser;
+        setTimeout(() => {
+            if (!missingFromCache || activeUser !== user || !isCurrentSyncContext(context)) return;
+            void startTripSync(user, context.ownerUid, context.tripId);
+        }, RECHECK_AFTER_ONLINE_MS);
+        return;
+    }
     if (!context || !syncReady || !isCurrentSyncContext(context)) return;
     const save = pendingCloudSaves.get(context.key);
     if (save) schedulePendingSave(save);
 }
 
-function enqueueCloudWrite(context, data, isStillValid = () => isCurrentSyncContext(context)) {
+// Séjour trop gros pour être enregistré en ligne : la phrase à montrer, sinon null (M3).
+function findOnlineLimit(data) {
+    if (String(data?.tripTitle || '').length > ONLINE_LIMITS.title) {
+        return 'Le nom du séjour est trop long pour être enregistré en ligne. Raccourcis-le. En attendant, tout est gardé sur cet appareil.';
+    }
+    const json = JSON.stringify(data);
+    const bytes = json.length + 2 * (json.match(/[^\x00-\x7f]/g)?.length || 0); // un accent ou un emoji compte pour trois au plus
+    const isTooLong = Object.values(data || {}).some(value => (Array.isArray(value) ? value : Object.keys(Object(value))).length > ONLINE_LIMITS.list && typeof value === 'object');
+    return bytes > ONLINE_LIMITS.bytes || isTooLong
+        ? 'Ce séjour est trop gros pour être enregistré en ligne. Supprime ce qui ne sert plus. En attendant, tout est gardé sur cet appareil.'
+        : null;
+}
+
+// Enregistre le séjour en une seule opération indivisible : lire la version du serveur, puis écrire seulement si elle n'a
+// pas changé depuis le point de départ de cet appareil. Sinon, réunir les deux versions ; si c'est impossible, ne rien
+// écrire (C1). expected : versions que la personne a vues et accepte de remplacer (texte de stableJson, ou null pour
+// « aucun document ») ; sans lui, le point de départ est lastKnownServerJson.
+// Renvoie false (envoi abandonné), { conflict: version du serveur } ou { data, json, merged }.
+function enqueueCloudWrite(context, data, isStillValid = () => isCurrentSyncContext(context), { expected = null, needsOpenTrip = true } = {}) {
     const writeKey = `${context.ownerUid}:${context.tripId}`;
     const previousWrite = cloudWriteChains.get(writeKey) || Promise.resolve();
     const write = previousWrite.catch(() => {}).then(async () => {
-        if (!isStillValid() || !isCurrentSyncContext(context)) return false;
-        await firestoreSdk.setDoc(context.tripRef, {
-            ownerUid: context.ownerUid,
-            tripId: context.tripId,
-            tripTitle: data?.tripTitle || 'Séjour GetReady',
-            data,
-            updatedAt: firestoreSdk.serverTimestamp()
-        });
-        return true;
+        if (!isStillValid() || (needsOpenTrip && !isCurrentSyncContext(context))) return false;
+        // Version envoyée, figée avant l'envoi : app.js modifie l'objet affiché sur place, et cet
+        // objet peut être celui que l'on envoie (contre-relecture, constat 3).
+        const sentData = JSON.parse(JSON.stringify(data));
+        const sentJson = stableJson(sentData);
+        const baseJson = lastKnownServerJson.get(context.key);
+        const choiceAtStart = remoteVersionChoices.get(context.key)?.token;
+        let outcome;
+        try {
+            // Le SDK peut rejouer cette fonction si une autre écriture passe entre la lecture et l'écriture.
+            outcome = await firestoreSdk.runTransaction(db, async transaction => {
+                cloudWritesInFlight.delete(context.key);
+                const snapshot = await transaction.get(context.tripRef);
+                // La personne a choisi l'autre version pendant la lecture : la sienne ne doit plus partir.
+                if (remoteVersionChoices.get(context.key)?.token !== choiceAtStart) return false;
+                const serverData = snapshot.exists() ? snapshot.data()?.data ?? null : null;
+                const serverJson = serverData ? stableJson(serverData) : null;
+                let result = sentData;
+                const isExpected = expected ? expected.includes(serverJson) : serverJson === (baseJson ?? null);
+                if (serverJson !== sentJson && !isExpected) {
+                    result = !expected && baseJson && serverData ? mergeTripVersions(JSON.parse(baseJson), sentData, serverData) : null;
+                    if (!result) return { conflict: serverData };
+                }
+                const json = stableJson(result);
+                // Déjà enregistré (réponse perdue en route, ou quelqu'un a fait le même changement) : rien à écrire.
+                if (json !== serverJson) {
+                    const onlineLimit = findOnlineLimit(result);
+                    if (onlineLimit) throw Object.assign(new Error('Séjour hors limites'), { code: 'invalid-argument', onlineLimit });
+                    cloudWritesInFlight.set(context.key, { json, sourceJson: sentJson });
+                    transaction.set(context.tripRef, {
+                        ownerUid: context.ownerUid,
+                        tripId: context.tripId,
+                        tripTitle: result?.tripTitle || 'Séjour GetReady',
+                        data: result,
+                        updatedAt: firestoreSdk.serverTimestamp()
+                    });
+                }
+                return { data: result, json, merged: json !== sentJson };
+            });
+        } finally {
+            cloudWritesInFlight.delete(context.key);
+        }
+        if (outcome && outcome.conflict === undefined) adoptWrittenVersion(context, outcome, sentJson);
+        return outcome;
     });
     cloudWriteChains.set(writeKey, write);
     write.then(() => {
@@ -696,56 +1274,352 @@ function enqueueCloudWrite(context, data, isStillValid = () => isCurrentSyncCont
     return write;
 }
 
+// Le serveur a maintenant cette version : elle devient le point de départ. L'instantané qui la confirme ne sera pas pris
+// pour une nouveauté, même si une saisie plus récente attend déjà (M11). Si elle réunit deux versions, l'écran et la
+// saisie plus récente reçoivent aussi les changements des autres.
+function adoptWrittenVersion(context, outcome, sentJson) {
+    lastKnownServerJson.set(context.key, outcome.json);
+    const queued = pendingCloudSaves.get(context.key);
+    const hasNewerEdit = !!queued && stableJson(queued.data) !== sentJson;
+    if (!outcome.merged) {
+        if (hasNewerEdit) persistPendingSave(queued);
+        return;
+    }
+    let shown = outcome.data;
+    if (hasNewerEdit) {
+        const merged = queued.foreignContext ? null : mergeTripVersions(JSON.parse(sentJson), queued.data, outcome.data);
+        if (!merged) {
+            // La saisie plus récente touche la même chose que les autres : son point de départ reste la version envoyée,
+            // et son envoi proposera le choix.
+            lastKnownServerJson.set(context.key, sentJson);
+            return;
+        }
+        shown = merged;
+        if (stableJson(merged) === outcome.json) clearPendingSave(queued);
+        else replacePendingSave(queued, merged);
+    }
+    const copy = JSON.parse(JSON.stringify(shown));
+    if (activeSyncContext?.key === context.key && appDataContextKey === context.key) applyRemoteData(copy, activeSyncContext);
+    else {
+        try { localStorage.setItem(localTripDataStorageKey(context), JSON.stringify(copy)); } catch { /* relue en ligne au retour */ }
+    }
+}
+
+// ---------- Réunir deux versions d'un séjour (C1) ----------
+// base : version dont les deux sont parties. Ce qu'une seule personne a changé est gardé. Si les deux ont changé la même
+// chose, ou si le résultat n'aurait pas de sens, la fonction renvoie null et la personne choisit : on ne devine jamais.
+const MERGE_CONFLICT = {};
+const TRIP_LISTS = ['vols', 'checklist', 'budget', 'infos', 'transports', 'billets'];
+const itemKey = item => (item && typeof item === 'object' && item.id !== undefined && item.id !== null ? String(item.id) : undefined);
+const textKey = item => (typeof item === 'string' ? item : undefined);
+const sameValue = (a, b) => stableJson(a) === stableJson(b);
+
+// Une valeur, ou un élément entier de liste (une dépense, un vol) : jamais un mélange de champs. undefined : absent.
+function mergeValue(base, mine, theirs) {
+    if (sameValue(mine, theirs) || sameValue(theirs, base)) return mine;
+    if (sameValue(mine, base)) return theirs;
+    throw MERGE_CONFLICT;
+}
+
+function mergeList(base, mine, theirs, keyOf, mergeItem = mergeValue) {
+    const maps = [base, mine, theirs].map(list => {
+        if (list !== undefined && !Array.isArray(list)) return null;
+        const map = new Map((list || []).map(item => [keyOf(item), item]));
+        return map.has(undefined) || map.size !== (list || []).length ? null : map;
+    });
+    // Éléments sans identifiant, ou en double : la liste entière compte pour une seule valeur.
+    if (maps.some(map => !map) || (mine === undefined) !== (theirs === undefined)) return mergeValue(base, mine, theirs);
+    if (mine === undefined) return undefined;
+    const [baseMap, mineMap, theirsMap] = maps;
+    const keepsOrder = map => sameValue([...map.keys()].filter(key => baseMap.has(key)), [...baseMap.keys()].filter(key => map.has(key)));
+    const theirsKeepsOrder = keepsOrder(theirsMap);
+    if (!theirsKeepsOrder && !keepsOrder(mineMap) && !sameValue([...mineMap.keys()], [...theirsMap.keys()])) throw MERGE_CONFLICT;
+    const order = [...(theirsKeepsOrder ? mineMap : theirsMap).keys()];
+    const others = [...(theirsKeepsOrder ? theirsMap : mineMap).keys()];
+    others.forEach((key, index) => {
+        if (order.includes(key)) return;
+        let place = 0;
+        for (let i = index - 1; i >= 0 && !place; i -= 1) place = order.indexOf(others[i]) + 1;
+        order.splice(place, 0, key);
+    });
+    return order.map(key => mergeItem(baseMap.get(key), mineMap.get(key), theirsMap.get(key))).filter(item => item !== undefined);
+}
+
+// Une étape : ses activités une par une, ses jours un par un, le reste (ville, dates, hébergement) d'un seul bloc.
+function mergeStage(base, mine, theirs) {
+    if (!base || !mine || !theirs) return mergeValue(base, mine, theirs);
+    const rest = ({ activites, jours, ...others }) => others;
+    const merged = { ...mergeValue(rest(base), rest(mine), rest(theirs)) };
+    const jours = mergeList(base.jours, mine.jours, theirs.jours, textKey);
+    const activites = mergeList(base.activites, mine.activites, theirs.activites, itemKey);
+    if (jours !== undefined) merged.jours = jours;
+    if (activites !== undefined) merged.activites = activites;
+    // Une activité ajoutée sur une journée que l'autre a supprimée ou déplacée disparaîtrait de l'écran.
+    const lost = (activites || []).some(activity => !(jours || []).includes(activity.date)
+        && [mine, theirs].some(stage => (stage.activites || []).some(item => itemKey(item) === itemKey(activity)) && (stage.jours || []).includes(activity.date)));
+    if (lost) throw MERGE_CONFLICT;
+    return merged;
+}
+
+function mergeObject(base, mine, theirs, mergeEntry) {
+    const isPlain = value => value && typeof value === 'object' && !Array.isArray(value);
+    if (![base, mine, theirs].every(isPlain)) return mergeValue(base, mine, theirs);
+    const merged = {};
+    for (const key of new Set([...Object.keys(theirs), ...Object.keys(mine)])) {
+        const value = mergeEntry(base[key], mine[key], theirs[key], key);
+        if (value !== undefined) merged[key] = value;
+    }
+    return merged;
+}
+
+function mergeTripVersions(base, mine, theirs) {
+    try {
+        // Départ et retour vont ensemble : le départ de l'un avec le retour de l'autre donnerait un séjour à l'envers.
+        const dates = trip => [trip.tripStart ?? null, trip.tripEnd ?? null];
+        mergeValue(dates(base), dates(mine), dates(theirs));
+        const merged = mergeObject(base, mine, theirs, (before, ours, others, key) => {
+            if (key === 'programme') return mergeList(before, ours, others, itemKey, mergeStage);
+            if (key === 'budgetPeople') return mergeList(before, ours, others, textKey);
+            if (TRIP_LISTS.includes(key)) return mergeList(before, ours, others, itemKey);
+            if (key === 'checklistsJour') return mergeObject(before, ours, others, (a, b, c) => mergeList(a, b, c, itemKey));
+            if (key === 'preferences') return mergeObject(before, ours, others, mergeValue);
+            return mergeValue(before, ours, others);
+        });
+        // Liste de préparatifs d'une étape que l'autre a supprimée : elle ne s'afficherait plus nulle part.
+        const stages = new Set((merged.programme || []).map(itemKey));
+        for (const [stage, items] of Object.entries(merged.checklistsJour || {})) {
+            const hadStage = [mine, theirs].some(trip => (trip.programme || []).some(item => itemKey(item) === stage));
+            if (items?.length && hadStage && !stages.has(stage)) return null;
+        }
+        // Dépense ajoutée ou changée pour une personne que l'autre a retirée du budget : les remboursements seraient faux.
+        for (const side of [mine, theirs]) {
+            for (const name of (base.budgetPeople || []).filter(person => !(side.budgetPeople || []).includes(person))) {
+                const unknown = (merged.budget || []).some(expense => JSON.stringify(expense).includes(JSON.stringify(name))
+                    && !(side.budget || []).some(item => sameValue(item, expense)));
+                if (unknown) return null;
+            }
+        }
+        return merged;
+    } catch (error) {
+        if (error === MERGE_CONFLICT) return null;
+        throw error;
+    }
+}
+
+// Texte JSON aux clés triées, pour comparer deux versions du séjour. Firestore ne renvoie pas les clés dans
+// l'ordre où elles ont été écrites (constaté sur le site en ligne le 06/12/2026) : deux versions identiques
+// donnaient deux textes différents, d'où de faux conflits (M11). Sert uniquement à comparer ;
+// l'enregistrement local garde JSON.stringify.
+function stableJson(value) {
+    return JSON.stringify(value, (_key, entry) => (entry && typeof entry === 'object' && !Array.isArray(entry)
+        ? Object.fromEntries(Object.keys(entry).sort().map(key => [key, entry[key]]))
+        : entry));
+}
+
+// Appareil neuf, ou appli tout juste ajoutée à l'écran d'accueil : il ne contient que le séjour vide d'origine (T39).
+// Comparaison stricte avec le modèle de js/app.js : au moindre mot, réglage ou champ en plus, la réponse est non.
+function isUntouchedLocalTrip(data) {
+    const empty = window.createEmptyTripData?.();
+    if (!empty || !data || typeof data !== 'object' || Array.isArray(data)) return false;
+    return Object.keys(data).every(key => key in empty && stableJson(data[key]) === stableJson(empty[key]));
+}
+
 function persistRemoteChoice(choice) {
     if (!isCurrentSyncContext(choice.context) || choice.writePending) return;
     choice.needsPersistence = true;
     choice.writePending = true;
-    setSyncStatus('Version distante chargée. Confirmation de la synchronisation…', 'saving');
+    setSyncStatus('Version en ligne chargée. Confirmation en cours…', 'saving');
     void enqueueCloudWrite(choice.context, choice.data, () =>
         isCurrentSyncContext(choice.context)
-        && remoteVersionChoices.get(choice.context.key)?.token === choice.token
-    ).then(written => {
+        && remoteVersionChoices.get(choice.context.key)?.token === choice.token,
+    // Seule la version écartée peut être remplacée. Si quelqu'un a encore modifié le séjour, sa version reste : l'écoute
+    // l'affichera.
+    { expected: [choice.dataJson, choice.discardedLocalJson].filter(Boolean) }).then(written => {
         if (remoteVersionChoices.get(choice.context.key)?.token !== choice.token || !isCurrentSyncContext(choice.context)) return;
         choice.writePending = false;
         if (!written) return;
         choice.needsPersistence = false;
-        setSyncStatus('Version distante chargée et conservée dans Firebase.', 'success');
+        setSyncStatus('Version en ligne chargée. Séjour à jour.', 'success');
     }).catch(error => {
         if (remoteVersionChoices.get(choice.context.key)?.token !== choice.token || !isCurrentSyncContext(choice.context)) return;
         choice.writePending = false;
         choice.needsPersistence = true;
         pendingCloudData = { context: choice.context, data: choice.data };
-        showSyncChoice('La version distante est affichée, mais sa confirmation cloud a échoué. Réessaie de la charger.', true);
-        setSyncStatus('Version distante affichée localement ; synchronisation à confirmer.', 'error');
+        showSyncChoice('La version en ligne est affichée, mais pas encore confirmée. Réessaie de la prendre.', true);
+        setSyncStatus('Version en ligne affichée, pas encore confirmée.', 'error');
         console.error('Restauration de la version distante impossible :', error);
     });
 }
 
+// Résultat d'un lien d'invitation, montré dans une fenêtre une fois l'appli ouverte : dans la ligne d'état, il était
+// remplacé au bout d'une demi-seconde (T34). canSwitchAccount : le lien peut marcher avec une autre adresse.
+let inviteNotice = null;
+
+function forgetInviteLink() {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('invite');
+    window.history.replaceState({}, '', url);
+}
+
+// Invitation reçue, mais adresse pas encore confirmée (M2).
+async function showConfirmEmailNotice() {
+    const user = activeUser;
+    const title = 'Confirme ton adresse e-mail';
+    if (verificationSentTo !== user.uid) {
+        const wantsEmail = await askConfirmDialog({
+            title,
+            message: `Pour rejoindre ce séjour, il faut montrer que ${user.email} est bien ton adresse. On t’envoie un e-mail avec un lien à toucher.`,
+            confirmLabel: 'Recevoir l’e-mail',
+            cancelLabel: 'Plus tard'
+        });
+        if (!wantsEmail || activeUser !== user) return;
+        const error = await sendVerificationEmail(user);
+        if (activeUser !== user) return;
+        if (error) {
+            await showMessageDialog({ title: 'E-mail pas envoyé', message: `${friendlyAuthError(error)} Tu peux aussi le demander dans Réglages, « Compte ».` });
+            return;
+        }
+    }
+    await showMessageDialog({ title, message: `Un e-mail est parti à ${user.email}. Touche le lien qu’il contient, puis reviens ici : l’invitation s’ouvrira. Pense à regarder dans les indésirables.` });
+}
+
+async function showInviteNotice(notice, hasTrips) {
+    if (notice.needsEmail) return showConfirmEmailNotice();
+    const message = `${notice.message}${hasTrips && notice.canSwitchAccount ? ' Si tu as déjà rejoint ce séjour, il est dans ta liste de séjours.' : ''}`;
+    if (!notice.canSwitchAccount) {
+        await showMessageDialog({ title: notice.title, message });
+        return;
+    }
+    const user = activeUser;
+    const switchAccount = await askConfirmDialog({ title: notice.title, message, confirmLabel: 'Changer de compte', cancelLabel: 'Rester ici' });
+    if (activeUser !== user) return;
+    // Le lien reste dans l'adresse pour l'autre compte. Sinon il est oublié : chaque rechargement refaisait l'essai.
+    if (switchAccount) await authSdk?.signOut(auth);
+    else forgetInviteLink();
+}
+
+// ---------- Déconnexion et appareil partagé (T102) ----------
+const SIGN_OUT_KEYS = ['getready_local_trip_data_', 'getready_local_trip_synced_', 'getready_pending_cloud_save_', 'getready_cloud_save_archive_'];
+
+// Séjours de ce compte gardés sur l'appareil. isSafe : la copie est exactement celle enregistrée en ligne et rien n'attend
+// d'être envoyé. suffix : fin des clés de ce séjour (organisateur, puis séjour).
+function tripCopiesOnDevice(user) {
+    const account = `${encodeURIComponent(user.uid)}_`;
+    const copies = new Map();
+    for (let i = 0; i < localStorage.length; i += 1) {
+        const key = localStorage.key(i);
+        const prefix = [SIGN_OUT_KEYS[0], SIGN_OUT_KEYS[2]].find(start => key?.startsWith(start + account));
+        if (!prefix) continue;
+        const suffix = key.slice(prefix.length + account.length);
+        let isSafe = false;
+        try {
+            const saved = JSON.parse(localStorage.getItem(key));
+            isSafe = prefix === SIGN_OUT_KEYS[0]
+                ? localStorage.getItem(SIGN_OUT_KEYS[1] + account + suffix) === textFingerprint(stableJson(saved))
+                : Boolean(saved?.disposition) && saved.disposition !== 'pending';
+        } catch { /* illisible : on la garde */ }
+        copies.set(suffix, (copies.get(suffix) ?? true) && isSafe);
+    }
+    return [...copies].map(([suffix, isSafe]) => ({ suffix, isSafe }));
+}
+
+function forgetTripsOnDevice(user, suffixes) {
+    const account = `${encodeURIComponent(user.uid)}_`;
+    // Après le séjour, il ne reste que le numéro de la modification : sinon, c'est l'archive d'un autre séjour.
+    const isArchiveOf = (key, start) => key.startsWith(start) && !key.slice(start.length).includes('_');
+    const contextKeyOf = suffix => [user.uid, ...suffix.split('_').map(decodeURIComponent)].join(':');
+    const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i));
+    for (const suffix of suffixes) {
+        for (const key of keys) {
+            if (SIGN_OUT_KEYS.slice(0, 3).some(start => key === start + account + suffix)
+                || isArchiveOf(key, `${SIGN_OUT_KEYS[3]}${account}${suffix}_`)) localStorage.removeItem(key);
+        }
+        const contextKey = contextKeyOf(suffix);
+        const [ownerUid, tripId = LEGACY_TRIP_ID] = suffix.split('_').map(decodeURIComponent);
+        localStorage.removeItem(`voyage_data_before_import:${tripSelectionValue({ ownerUid, tripId })}`);
+        lastKnownServerJson.delete(contextKey);
+        remoteVersionChoices.delete(contextKey);
+        // Séjour affiché : sa copie générale et l'écran repartent de zéro, comme sur un appareil neuf.
+        if (localStorage.getItem('getready_local_data_context') === contextKey) {
+            for (const key of ['getready_local_data_context', 'voyage_data', 'voyage_japon_data', 'voyage_data_before_import']) localStorage.removeItem(key);
+            window.resetAppDataForSyncContext?.();
+            appDataContextKey = null;
+            appDataSyncContext = null;
+            placeholderOnScreen = false;
+        }
+    }
+}
+
+async function signOutFromSettings() {
+    const user = activeUser;
+    if (!user) return;
+    if (!authSdk) {
+        await showMessageDialog({ title: 'Pas encore possible', message: 'Il faut une connexion pour te déconnecter. Réessaie quand le réseau est revenu.' });
+        return;
+    }
+    const copies = tripCopiesOnDevice(user);
+    const hasSafeCopy = copies.some(copy => copy.isSafe);
+    const answer = await askConfirmDialog({
+        title: 'Se déconnecter ?',
+        message: [
+            'Tes séjours restent en ligne : tu les retrouves à ta prochaine connexion.',
+            copies.some(copy => !copy.isSafe) ? 'Un séjour pas encore enregistré en ligne restera sur cet appareil, pour ne rien perdre.' : ''
+        ].filter(Boolean).join('\n'),
+        confirmLabel: 'Me déconnecter',
+        ...(hasSafeCopy ? {
+            checkbox: 'Effacer aussi mes séjours de cet appareil',
+            checkboxHint: 'À cocher sur un appareil partagé. Les photos et PDF joints, gardés seulement ici, ne sont pas effacés.'
+        } : {})
+    });
+    if (!answer || activeUser !== user) return;
+    await authSdk?.signOut(auth);
+    if (!answer.checked) return;
+    // Plus rien ne doit réécrire ces copies. L'état est relu : une modification a pu être faite pendant la question.
+    if (activeUser === user) invalidateActiveSyncContext();
+    forgetTripsOnDevice(user, tripCopiesOnDevice(user).filter(copy => copy.isSafe).map(copy => copy.suffix));
+}
+
 async function redeemPendingInvite(user) {
+    inviteNotice = null;
     const url = new URL(window.location.href);
     const token = url.searchParams.get('invite');
     if (!token) return null;
     if (!user.email) {
-        setStatus('Connecte-toi avec l’adresse e-mail invitée pour rejoindre ce séjour.', 'error');
+        inviteNotice = { title: 'Invitation pas acceptée', message: 'Connecte-toi avec l’adresse e-mail qui a reçu l’invitation.', canSwitchAccount: true };
         return null;
     }
     try {
+        await signupEmailSending;
+        if (!(await isEmailConfirmed(user))) {
+            // Le lien d'invitation reste dans l'adresse : recheckEmail le reprend dès que l'adresse est confirmée.
+            inviteNotice = { needsEmail: true };
+            return null;
+        }
         const inviteRef = firestoreSdk.doc(db, 'tripInvites', token);
         const inviteSnap = await firestoreSdk.getDoc(inviteRef);
-        if (!inviteSnap.exists()) throw new Error('Cette invitation n’existe plus ou le lien est invalide.');
-        const invite = inviteSnap.data();
-        if (invite.inviteeEmail !== user.email.toLowerCase()) {
-            throw new Error(`Connecte-toi avec l’adresse ${invite.inviteeEmail} pour accepter cette invitation.`);
-        }
-        if (invite.expiresAt?.toDate && invite.expiresAt.toDate().getTime() < Date.now()) {
-            throw new Error('Ce lien d’invitation a expiré. Demande-en un nouveau à la personne qui organise le séjour.');
+        const invite = inviteSnap.exists() ? inviteSnap.data() : null;
+        // Les règles refusent déjà de lire ces invitations (« permission-denied ») : même réponse dans les deux cas.
+        if (!invite || invite.inviteeEmail !== user.email.toLowerCase()
+            || (invite.expiresAt?.toDate && invite.expiresAt.toDate().getTime() < Date.now())) {
+            throw Object.assign(new Error('Invitation inutilisable avec ce compte'), { code: 'permission-denied' });
         }
         const tripId = invite.tripId || LEGACY_TRIP_ID;
         const memberRef = tripMemberRef(invite.ownerUid, tripId, user.uid);
         const memberSnap = await firestoreSdk.getDoc(memberRef);
         if (!memberSnap.exists()) {
-            const accepted = window.confirm(`Rejoindre « ${invite.tripTitle || 'ce séjour GetReady'} » avec ${user.email} ?`);
-            if (!accepted) return null;
+            const accepted = await askConfirmDialog({
+                title: 'Rejoindre ce séjour ?',
+                message: `Tu vas rejoindre « ${invite.tripTitle || 'ce séjour GetReady'} » avec l’adresse ${user.email}.`,
+                confirmLabel: 'Rejoindre',
+                cancelLabel: 'Pas maintenant'
+            });
+            // Pendant la question, on a pu se déconnecter ou changer de compte : rien n'est écrit pour un autre compte.
+            if (activeUser?.uid !== user.uid) return null;
+            if (!accepted) {
+                forgetInviteLink();
+                inviteNotice = { title: 'Invitation laissée de côté', message: 'Rouvre le même lien pour rejoindre ce séjour plus tard.' };
+                return null;
+            }
             await firestoreSdk.setDoc(memberRef, {
                 uid: user.uid,
                 ownerUid: invite.ownerUid,
@@ -756,13 +1630,225 @@ async function redeemPendingInvite(user) {
                 joinedAt: firestoreSdk.serverTimestamp()
             });
         }
-        url.searchParams.delete('invite');
-        window.history.replaceState({}, '', url);
+        forgetInviteLink();
         setStatus('Invitation acceptée. Chargement du séjour partagé…', 'success');
         return { ownerUid: invite.ownerUid, tripId };
     } catch (error) {
-        setStatus(error.message || 'Impossible d’accepter cette invitation. Vérifie que tu es connecté·e avec la bonne adresse.', 'error');
+        const isRefused = error?.code === 'permission-denied';
+        if (!isRefused) logSyncProblem('Lecture de l’invitation impossible :', error);
+        inviteNotice = isRefused ? {
+            title: 'Ce lien ne marche pas ici',
+            message: `L’invitation a expiré, ou elle est pour une autre adresse que ${user.email}. Demande un nouveau lien à la personne qui organise le séjour, ou change de compte.`,
+            canSwitchAccount: true
+        } : {
+            // Le lien reste dans l'adresse : recharger la page suffit pour réessayer.
+            title: 'Invitation pas encore vérifiée',
+            message: 'La connexion n’a pas permis de vérifier ton invitation. Recharge la page quand le réseau est revenu.'
+        };
         return null;
+    }
+}
+
+// ---------- Supprimer ou quitter un séjour, supprimer son compte (RGPD) ----------
+// Effacer un séjour en ligne n'efface ni les fiches de ses membres ni ses invitations, qui contiennent des adresses e-mail :
+// l'appli les efface aussi. Chaque étape peut être refaite sans risque si la précédente a été coupée.
+const ERASE_BATCH = 400; // le service accepte 500 écritures par lot
+const NEEDS_NETWORK = { title: 'Pas encore possible', message: 'Il faut une connexion pour supprimer en ligne. Réessaie quand le réseau est revenu.' };
+const canErase = () => Boolean(firestoreSdk) && !isDeviceOnly && window.navigator?.onLine !== false;
+const tripSuffix = ({ ownerUid, tripId }) => `${encodeURIComponent(ownerUid)}${(tripId || LEGACY_TRIP_ID) === LEGACY_TRIP_ID ? '' : `_${encodeURIComponent(tripId)}`}`;
+const plural = (count, one, many) => `${count} ${count > 1 ? many : one}`;
+
+// Tout ou rien. Une transaction échoue franchement sans réseau ; un lot ordinaire attendrait, l'écran bloqué, et l'effacement
+// partirait plus tard, sans prévenir.
+async function eraseDocs(refs) {
+    for (let start = 0; start < refs.length; start += ERASE_BATCH) {
+        await firestoreSdk.runTransaction(db, async transaction => {
+            refs.slice(start, start + ERASE_BATCH).forEach(ref => transaction.delete(ref));
+        });
+    }
+}
+
+// Invitations créées par cette personne, même jamais utilisées. Avec les règles de la 1re publication, la liste est refusée :
+// il reste celles notées dans les fiches des membres.
+async function readOwnInvites(user) {
+    try {
+        const found = await firestoreSdk.getDocs(firestoreSdk.query(firestoreSdk.collection(db, 'tripInvites'), firestoreSdk.where('ownerUid', '==', user.uid)));
+        const invites = [];
+        found.forEach(invite => invites.push({ id: invite.id, tripId: invite.data().tripId || LEGACY_TRIP_ID }));
+        return invites;
+    } catch (error) {
+        if (error?.code !== 'permission-denied') throw error;
+        console.warn('Liste des invitations refusée : seules celles des membres seront effacées.');
+        return [];
+    }
+}
+
+async function eraseOwnTrip(user, tripId, invites) {
+    const trip = { ownerUid: user.uid, tripId };
+    // Un enregistrement déjà parti se termine d'abord : il ne doit pas recréer le séjour.
+    await cloudWriteChains.get(`${user.uid}:${tripId}`)?.catch(() => {});
+    const members = await readTripMembers(trip, { needsServer: true });
+    const inviteIds = new Set([...members.map(member => member.inviteId), ...invites.filter(invite => invite.tripId === tripId).map(invite => invite.id)].filter(Boolean));
+    // Le séjour en dernier : coupée avant, la suppression peut être relancée depuis la liste des séjours.
+    await eraseDocs([
+        ...[...inviteIds].map(id => firestoreSdk.doc(db, 'tripInvites', id)),
+        ...members.filter(member => member.uid !== user.uid).map(member => tripMemberRef(user.uid, tripId, member.uid)),
+        tripDocumentRef(user.uid, tripId)
+    ]);
+}
+
+// Plus aucun envoi pour ces séjours. Les brouillons restent dans l'appareil : si la suppression échoue, ils sont repris.
+function stopSavesOf(trips) {
+    const isOpenTrip = trips.some(trip => trip.ownerUid === activeOwnerUid && (trip.tripId || LEGACY_TRIP_ID) === activeTripId);
+    if (isOpenTrip) {
+        invalidateActiveSyncContext();
+        if (stopTripListener) stopTripListener();
+        stopTripListener = null;
+        pendingCloudData = null;
+    }
+    for (const [key, save] of pendingCloudSaves) {
+        if (!trips.some(trip => trip.ownerUid === save.context.ownerUid && (trip.tripId || LEGACY_TRIP_ID) === save.context.tripId)) continue;
+        if (save.timer) clearTimeout(save.timer);
+        pendingCloudSaves.delete(key);
+    }
+}
+
+async function deleteOpenTrip(button = null) {
+    const user = activeUser;
+    const trip = dashboardAccessibleTrips.find(item => item.ownerUid === activeOwnerUid && (item.tripId || LEGACY_TRIP_ID) === activeTripId);
+    if (!user || !trip) return;
+    if (!canErase()) return showMessageDialog(NEEDS_NETWORK);
+    const { ownerUid } = trip;
+    const tripId = trip.tripId || LEGACY_TRIP_ID;
+    const isStillOpen = () => activeUser === user && activeOwnerUid === ownerUid && activeTripId === tripId;
+    const key = tripId === LEGACY_TRIP_ID ? `${user.uid}:${ownerUid}` : `${user.uid}:${ownerUid}:${tripId}`;
+    const isShown = appDataContextKey === key;
+    const isOwner = ownerUid === user.uid;
+    const title = (isShown && window.appData?.tripTitle) || trip.title || 'Mon séjour';
+    const failed = reason => showMessageDialog({ title: isOwner ? 'Séjour pas supprimé' : 'Séjour pas quitté', message: reason });
+    if (button) button.disabled = true;
+    try {
+        let others = 0;
+        try {
+            if (isOwner) others = (await readTripMembers({ ownerUid, tripId }, { needsServer: true })).filter(member => member.uid !== user.uid).length;
+        } catch (error) {
+            logSyncProblem('Lecture des membres impossible :', error);
+            return await failed('Impossible de vérifier qui partage ce séjour. Vérifie ta connexion, puis réessaie.');
+        }
+        if (!isStillOpen()) return;
+        const answer = await askConfirmDialog({
+            title: isOwner ? `Supprimer «\u00a0${title}\u00a0»\u00a0?` : `Quitter «\u00a0${title}\u00a0»\u00a0?`,
+            message: isOwner
+                ? ['Le séjour sera effacé en ligne et sur cet appareil, avec ses photos et PDF joints. C’est définitif.',
+                    others ? `${plural(others, 'autre personne n’y aura', 'autres personnes n’y auront')} plus accès.` : ''].filter(Boolean).join('\n')
+                : 'Tu n’y auras plus accès, et il sera effacé de cet appareil avec tes photos et PDF joints. Les autres personnes le gardent. Pour revenir, il faudra une nouvelle invitation.',
+            confirmLabel: isOwner ? 'Supprimer le séjour' : 'Quitter le séjour',
+            danger: true,
+            ...(isShown && window.exportTripBackup && !isUntouchedLocalTrip(window.appData)
+                ? { checkbox: 'Télécharger une copie avant', checkboxHint: 'Le fichier pourra être importé dans un autre séjour. Les photos et PDF joints n’y sont pas.' } : {})
+        });
+        if (!answer || !isStillOpen()) return;
+        if (answer.checked) window.exportTripBackup();
+        stopSavesOf([trip]);
+        setSyncStatus(isOwner ? 'Suppression du séjour…' : 'Tu quittes le séjour…', 'loading');
+        try {
+            if (isOwner) {
+                await eraseOwnTrip(user, tripId, await readOwnInvites(user));
+                // Refusé par les règles de la 1re publication : sans séjour, cette fiche n'ouvre plus rien.
+                await eraseDocs([tripMemberRef(ownerUid, tripId, user.uid)]).catch(error => console.warn('Fiche personnelle pas effacée :', error?.code || error));
+            } else await eraseDocs([tripMemberRef(ownerUid, tripId, user.uid)]);
+        } catch (error) {
+            console.error('Suppression du séjour impossible :', error);
+            if (activeUser === user) await handleUserState(user);
+            return await failed('La suppression n’a pas pu se faire en ligne. Ton séjour est toujours sur cet appareil. Réessaie dans un instant.');
+        }
+        forgetTripsOnDevice(user, [tripSuffix(trip)]);
+        missingSharedTrip = null;
+        try { localStorage.removeItem(`getready_active_trip_${user.uid}`); } catch { /* relu sans effet : ce séjour n'est plus dans la liste */ }
+        const filesGone = await forgetJoinedFiles(key);
+        if (activeUser !== user) return;
+        await handleUserState(user);
+        await showMessageDialog({
+            title: isOwner ? 'Séjour supprimé' : 'Séjour quitté',
+            message: [isOwner ? `«\u00a0${title}\u00a0» est effacé.` : `Tu as quitté «\u00a0${title}\u00a0».`, filesGone ? '' : FILES_LEFT].filter(Boolean).join('\n')
+        });
+    } finally {
+        if (button) button.disabled = false;
+    }
+}
+
+const FILES_LEFT = 'Les photos et PDF joints n’ont pas pu être effacés de cet appareil. Pour les enlever, efface les données du site dans les réglages du navigateur.';
+async function forgetJoinedFiles(scope, options) {
+    return window.forgetPieces ? window.forgetPieces(scope, options) : true;
+}
+
+async function deleteAccount(button = null) {
+    const user = activeUser;
+    if (!user) return;
+    if (!canErase()) return showMessageDialog(NEEDS_NETWORK);
+    if (button) button.disabled = true;
+    const nothingDone = message => showMessageDialog({ title: 'Compte pas supprimé', message: `${message} Rien n’a été supprimé.` });
+    try {
+        const { trips, complete } = await loadMemberships(user);
+        if (activeUser !== user) return;
+        if (!complete) return await nothingDone('Impossible de lire la liste de tes séjours. Vérifie ta connexion, puis réessaie.');
+        const own = trips.filter(trip => trip.ownerUid === user.uid);
+        const shared = trips.filter(trip => trip.ownerUid !== user.uid);
+        const confirmed = await askConfirmDialog({
+            title: 'Supprimer ton compte\u00a0?',
+            message: [
+                'C’est définitif, en ligne et sur cet appareil.',
+                own.length ? `${plural(own.length, 'séjour sera effacé, aussi pour les personnes qui le partagent', 'séjours seront effacés, aussi pour les personnes qui les partagent')} : ${own.map(trip => trip.title).join(', ')}.` : '',
+                shared.length ? `${plural(shared.length, 'séjour partagé restera', 'séjours partagés resteront')} aux autres personnes, sans toi : ${shared.map(trip => trip.title).join(', ')}.` : '',
+                'Pour garder un séjour, ouvre-le et télécharge une copie avant (« Copie de secours »). Sur tes autres appareils, déconnecte-toi d’abord en effaçant les séjours.'
+            ].filter(Boolean).join('\n'),
+            confirmLabel: 'Continuer',
+            danger: true
+        });
+        if (!confirmed || activeUser !== user) return;
+        const password = await askTextDialog({
+            title: 'Confirme avec ton mot de passe',
+            message: 'Dernière étape : après, rien ne pourra être retrouvé.',
+            label: 'Mot de passe',
+            inputType: 'password',
+            requiredMessage: 'Saisis ton mot de passe.',
+            confirmLabel: 'Supprimer mon compte',
+            danger: true
+        });
+        if (!password || activeUser !== user) return;
+        try {
+            await authSdk.reauthenticateWithCredential(user, authSdk.EmailAuthProvider.credential(user.email, password));
+        } catch (error) {
+            return await nothingDone(/invalid-credential|wrong-password/.test(error?.code || '') ? 'Mot de passe incorrect.' : friendlyAuthError(error));
+        }
+        if (activeUser !== user) return;
+        stopSavesOf(trips);
+        setSyncStatus('Suppression du compte…', 'loading');
+        let hasStarted = false;
+        try {
+            // D'abord toutes ses fiches de membre, en un seul lot quand c'est possible : si les règles le refusent, rien n'est
+            // encore effacé.
+            await eraseDocs(trips.map(trip => tripMemberRef(trip.ownerUid, trip.tripId, user.uid)));
+            hasStarted = true;
+            const invites = await readOwnInvites(user);
+            for (const trip of own) await eraseOwnTrip(user, trip.tripId, invites);
+            await eraseDocs(invites.map(invite => firestoreSdk.doc(db, 'tripInvites', invite.id)));
+            await authSdk.deleteUser(user);
+        } catch (error) {
+            console.error('Suppression du compte impossible :', error);
+            if (activeUser === user) await handleUserState(user);
+            if (!hasStarted) return await nothingDone('La suppression n’est pas possible pour le moment. Réessaie plus tard.');
+            return await showMessageDialog({ title: 'Suppression pas terminée', message: 'Une partie est déjà effacée, mais ton compte existe encore. Recommence : ce qui reste sera effacé.' });
+        }
+        forgetTripsOnDevice(user, [...new Set([...tripCopiesOnDevice(user).map(copy => copy.suffix), ...trips.map(tripSuffix)])]);
+        const owner = encodeURIComponent(user.uid);
+        for (const key of Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i))) {
+            if (key?.startsWith('getready_') && key.split('_').includes(owner)) localStorage.removeItem(key);
+        }
+        const filesGone = await forgetJoinedFiles(user.uid, { wholeAccount: true });
+        await showMessageDialog({ title: 'Compte supprimé', message: ['Ton compte et tes séjours sont effacés. Merci d’avoir utilisé GetReady.', filesGone ? '' : FILES_LEFT].filter(Boolean).join('\n') });
+    } finally {
+        if (button) button.disabled = false;
     }
 }
 
@@ -786,7 +1872,7 @@ async function loadMemberships(user) {
         });
     } catch (error) {
         complete = false;
-        console.error('Lecture des séjours associés impossible :', error);
+        logSyncProblem('Lecture des séjours associés impossible :', error);
     }
 
     // Le document racine reste le séjour historique (legacy) du compte.
@@ -803,7 +1889,7 @@ async function loadMemberships(user) {
         }
     } catch (error) {
         complete = false;
-        console.error('Lecture du séjour propriétaire impossible :', error);
+        logSyncProblem('Lecture du séjour propriétaire impossible :', error);
     }
 
     // Les séjours personnels récents vivent dans la sous-collection trips.
@@ -815,7 +1901,7 @@ async function loadMemberships(user) {
         });
     } catch (error) {
         complete = false;
-        console.error('Lecture des séjours personnels impossible :', error);
+        logSyncProblem('Lecture des séjours personnels impossible :', error);
     }
 
     tripsByKey.set(`${user.uid}:${LEGACY_TRIP_ID}`, tripsByKey.get(`${user.uid}:${LEGACY_TRIP_ID}`) || { ownerUid: user.uid, tripId: LEGACY_TRIP_ID, title: 'Mon séjour', fallback: true });
@@ -824,7 +1910,8 @@ async function loadMemberships(user) {
         const { ownerUid, tripId, title: fallbackTitle } = trip;
         try {
             const snapshot = await firestoreSdk.getDoc(tripDocumentRef(ownerUid, tripId));
-            if (!snapshot.exists() && trip.fallback) continue;
+            // Séjour à soi qui n'existe pas, ou plus : une fiche de membre oubliée ne doit pas le faire réapparaître.
+            if (!snapshot.exists() && (trip.fallback || ownerUid === user.uid)) continue;
             const documentData = snapshot.exists() ? snapshot.data() || {} : {};
             const tripData = documentData.data || {};
             const title = documentData.tripTitle || tripData.tripTitle || fallbackTitle;
@@ -859,6 +1946,11 @@ async function handleUserState(user) {
         pendingCloudData = null;
     }
     activeUser = user;
+    isDeviceOnly = false;
+    try {
+        if (user) localStorage.setItem(SIGNED_IN_KEY, user.uid);
+        else localStorage.removeItem(SIGNED_IN_KEY);
+    } catch { /* stockage refusé : pas d'ouverture sans connexion */ }
     renderAccount(user);
     window.dispatchEvent(new CustomEvent('getready:user', { detail: { displayName: user?.displayName || '' } }));
     if (userChanged && user) setAuthGate('loading', user);
@@ -886,6 +1978,12 @@ async function handleUserState(user) {
     let storedTrip = null;
     try { storedTrip = parseTripSelection(localStorage.getItem(`getready_active_trip_${user.uid}`)); } catch {}
     const hasTrip = selection => selection && trips.some(trip => trip.ownerUid === selection.ownerUid && trip.tripId === selection.tripId);
+    // Liste incomplète (hors connexion) : le dernier séjour ouvert n'y est peut-être pas, mais il est sur l'appareil. Avant,
+    // l'appli ouvrait à sa place le séjour principal (E2).
+    if (storedTrip && !membershipState.complete && !hasTrip(storedTrip)) {
+        const title = readLocalTripData(makeTripKeyContext(user, storedTrip))?.tripTitle;
+        if (title) trips.push({ ...storedTrip, title, isOwner: storedTrip.ownerUid === user.uid, tripStart: '', tripEnd: '', destination: '' });
+    }
     const selectedTrip = invitedTrip || (hasTrip(storedTrip) ? storedTrip : null)
         || trips.find(trip => trip.ownerUid === user.uid && trip.tripId === LEGACY_TRIP_ID)
         || trips.find(trip => trip.ownerUid === user.uid)
@@ -900,6 +1998,11 @@ async function handleUserState(user) {
     startTripSync(user, activeOwnerUid, activeTripId);
     // Unlock editing only after an explicit account/trip context exists.
     setAuthGate('open');
+    if (inviteNotice) {
+        const notice = inviteNotice;
+        inviteNotice = null;
+        void showInviteNotice(notice, trips.length > 0);
+    }
 }
 
 async function changeActiveTrip(event) {
@@ -907,6 +2010,8 @@ async function changeActiveTrip(event) {
     const user = activeUser;
     const selected = parseTripSelection(event.target.value);
     if (!selected || (selected.ownerUid === activeOwnerUid && selected.tripId === activeTripId)) return;
+    // La carte touchée sur l'accueil disparaît : si le focus est perdu, il ira sur le titre une fois le séjour affiché.
+    focusAfterTripScreen = Boolean(document.activeElement && document.activeElement !== document.body);
     localStorage.setItem(`getready_active_trip_${user.uid}`, tripSelectionValue(selected));
     publishDashboardTrips(dashboardAccessibleTrips, selected.ownerUid, selected.tripId, dashboardMembershipsComplete);
     forceCloudLoadForOwner = null;
@@ -914,43 +2019,61 @@ async function changeActiveTrip(event) {
 }
 
 async function createPersonalTrip() {
-    if (!activeUser || activeOwnerUid !== activeUser.uid) return;
-    const title = window.prompt('Quel est le nom de ce séjour ?')?.trim();
-    if (!title) return;
+    if (!firestoreSdk) {
+        await showMessageDialog({ title: 'Pas encore possible', message: 'Il faut une connexion pour créer un séjour. Réessaie quand le réseau est revenu.' });
+        return;
+    }
+    // Le séjour ouvert peut être celui de quelqu'un d'autre, ou ne plus exister : le nouveau va toujours dans l'espace
+    // de la personne connectée (T1).
+    if (!activeUser) return;
+    const user = activeUser;
+    const title = await askTextDialog({
+        title: 'Nouveau séjour',
+        label: 'Nom du séjour',
+        placeholder: 'Ex. : Printemps au Japon',
+        confirmLabel: 'Créer le séjour',
+        maxLength: 80
+    });
+    // Pendant la question, on a pu se déconnecter ou changer de compte.
+    if (!title || activeUser !== user) return;
     const tripId = crypto.randomUUID();
     const trip = { ...(window.createEmptyTripData?.() || { tripTitle: title }), tripTitle: title };
-    const ref = tripDocumentRef(activeUser.uid, tripId);
+    const ref = tripDocumentRef(user.uid, tripId);
     const button = document.getElementById('cloud-create-trip');
     if (button) button.disabled = true;
     try {
         const batch = firestoreSdk.writeBatch(db);
         batch.set(ref, {
-            ownerUid: activeUser.uid,
+            ownerUid: user.uid,
             tripId,
             tripTitle: title,
             data: trip,
             createdAt: firestoreSdk.serverTimestamp(),
             updatedAt: firestoreSdk.serverTimestamp()
         });
-        batch.set(tripMemberRef(activeUser.uid, tripId, activeUser.uid), {
-            uid: activeUser.uid,
-            ownerUid: activeUser.uid,
+        batch.set(tripMemberRef(user.uid, tripId, user.uid), {
+            uid: user.uid,
+            ownerUid: user.uid,
             tripId,
             role: 'owner',
-            email: activeUser.email || '',
+            email: user.email || '',
             joinedAt: firestoreSdk.serverTimestamp()
         });
         await batch.commit();
-        const membershipState = await loadMemberships(activeUser);
+        const membershipState = await loadMemberships(user);
+        // Déconnexion ou autre compte pendant l'enregistrement : le séjour existe, il s'ouvrira à la prochaine connexion.
+        localStorage.setItem(`getready_active_trip_${user.uid}`, tripSelectionValue({ ownerUid: user.uid, tripId }));
+        if (activeUser !== user) return;
         const trips = membershipState.trips;
-        renderTripSelect(trips, activeUser.uid, tripId);
-        publishDashboardTrips(trips, activeUser.uid, tripId, membershipState.complete);
-        localStorage.setItem(`getready_active_trip_${activeUser.uid}`, tripSelectionValue({ ownerUid: activeUser.uid, tripId }));
-        await startTripSync(activeUser, activeUser.uid, tripId);
+        renderTripSelect(trips, user.uid, tripId);
+        publishDashboardTrips(trips, user.uid, tripId, membershipState.complete);
+        forceCloudLoadForOwner = null;
+        await startTripSync(user, user.uid, tripId);
         setStatus(`Le séjour « ${title} » est prêt.`, 'success');
     } catch (error) {
+        if (activeUser !== user) return;
         setStatus(error?.code === 'permission-denied'
-            ? 'Les règles Firestore doivent être mises à jour pour créer un séjour.'
+            ? 'Tu n’as pas l’autorisation de créer un séjour avec ce compte.'
             : 'Impossible de créer ce séjour. Vérifie la connexion puis réessaie.', 'error');
         console.error('Création du séjour impossible :', error);
     } finally {
@@ -965,28 +2088,51 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
     activeOwnerUid = ownerUid;
     activeTripId = tripId;
     activeSyncContext = makeSyncContext(user, ownerUid, tripId);
+    resetShareToolsForTrip(activeSyncContext.key);
+    renderDeleteTripButton(dashboardAccessibleTrips, ownerUid, tripId);
     const context = activeSyncContext;
     activeTripRef = context.tripRef;
     syncReady = false;
     pendingCloudData = null;
+    missingSharedTrip = null;
     clearSyncChoice();
     const shareTools = document.getElementById('cloud-share-tools');
     if (shareTools) shareTools.hidden = true;
     setSyncStatus('Vérification du séjour en ligne…', 'loading');
+    missingFromCache = false;
     let firstSnapshot = true;
+    // Le dernier instantané reçu disait « aucun document » (pour ne pas réafficher le même état).
+    let lastSnapshotMissing = false;
 
     // Restore an interrupted local cloud save only for the exact same account
     // and trip. It remains a local candidate until the normal initial choice.
-    let localPendingSave = pendingCloudSaves.get(context.key) || readPendingSave(context);
-    if (localPendingSave) {
-        localPendingSave = { ...localPendingSave, context, timer: null };
-        pendingCloudSaves.set(context.key, localPendingSave);
-        if (appDataContextKey !== context.key) applyRemoteData(localPendingSave.data, context);
+    // Copie locale reprise sans brouillon en attente : simple cache d'une version du serveur (D3).
+    let restoredFromCache = false;
+    const savedDraft = pendingCloudSaves.get(context.key) || readPendingSave(context);
+    if (savedDraft) {
+        // Copie rattachée au nouveau contexte. Elle n'est pas en cours d'envoi ici : un envoi lancé par
+        // l'ancien contexte se termine sur l'ancien objet (sending: false).
+        const resumedSave = { ...savedDraft, context, timer: null, sending: false };
+        pendingCloudSaves.set(context.key, resumedSave);
+        // Point de départ gardé avec la modification : sans lui, tout rechargement donnait un faux « Deux versions » (T37).
+        // Modification refusée par le serveur avant le rechargement : le choix est proposé, sinon elle resterait bloquée.
+        if (!lastKnownServerJson.has(context.key) && !resumedSave.refused && typeof resumedSave.baseJson === 'string' && !resumedSave.foreignContext) {
+            lastKnownServerJson.set(context.key, resumedSave.baseJson);
+        }
+        // Réafficher le brouillon dès que l'écran ne le montre pas, par exemple après un passage par un
+        // séjour encore vide : sinon la saisie suivante partirait des données affichées par erreur.
+        if (appDataContextKey !== context.key || stableJson(window.appData) !== stableJson(resumedSave.data)) {
+            // Une copie : l'écran ne doit jamais partager l'objet du brouillon en cours d'envoi.
+            applyRemoteData(JSON.parse(JSON.stringify(resumedSave.data)), context);
+        }
     } else {
         const localTripData = readLocalTripData(context);
         if (localTripData) {
+            const isSynced = isLocalCopySynced(context, localTripData);
             applyRemoteData(localTripData, context);
-        } else if (appDataContextKey === null && !localStorage.getItem('getready_local_data_context')) {
+            restoredFromCache = true;
+            if (isSynced && !lastKnownServerJson.has(context.key)) lastKnownServerJson.set(context.key, stableJson(window.appData));
+        } else if (appDataContextKey === null && !placeholderOnScreen && !localStorage.getItem('getready_local_data_context')) {
             // On the first authenticated session, existing local data is the
             // user's candidate for this trip. Later trip changes are never treated
             // as belonging to the newly selected trip automatically.
@@ -994,20 +2140,81 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             appDataSyncContext = context;
         } else if (appDataContextKey !== context.key) {
             if (window.resetAppDataForSyncContext) window.resetAppDataForSyncContext();
+            placeholderOnScreen = true;
+            // L'écran vide affiché en attendant ce séjour n'appartient à aucun séjour : une saisie faite dessus
+            // ne doit jamais remplacer le brouillon non envoyé du séjour précédent (D2).
+            appDataContextKey = null;
+            appDataSyncContext = null;
         }
     }
+    setTripScreenState(appDataContextKey === null ? 'loading' : null);
+    // Le séjour gardé sur l'appareil est déjà à l'écran : l'accueil montre ses chiffres pendant la vérification en ligne,
+    // au lieu de « Chargement… » (plusieurs secondes sans réseau).
+    if (savedDraft || restoredFromCache) setSyncStatus('Vérification du séjour en ligne…', 'checking');
 
-    stopTripListener = firestoreSdk.onSnapshot(context.tripRef, snapshot => {
+    // Nombre d'instantanés reçus par cette écoute : la réponse d'une vérification auprès du serveur n'est utilisée
+    // que si aucun instantané plus récent n'est arrivé entre-temps.
+    let snapshotCount = 0;
+    const handleTripSnapshot = snapshot => {
         if (!isCurrentSyncContext(context)) return;
+        snapshotCount += 1;
+        // Écho local d'une de nos écritures que le serveur n'a pas encore confirmée (hasPendingWrites) :
+        // ce n'est ni une confirmation ni une nouveauté venue du serveur. Seule la réponse du serveur
+        // confirme une écriture (C2). Les séjours s'enregistrent par transaction, sans écho ; les créations en ont un.
+        if (snapshot.metadata?.hasPendingWrites) {
+            if (firstSnapshot) setSyncStatus('Synchronisation des modifications…', 'saving');
+            return;
+        }
+        if (!snapshot.metadata?.fromCache) context.unreachable = false;
+        if (!snapshot.exists() && snapshot.metadata?.fromCache) {
+            // Absence lue dans le cache de cet appareil : elle peut être ancienne, ou venir d'une coupure réseau.
+            // On ne conclut rien sans le serveur, et l'envoi n'est pas proposé : il écraserait la version en
+            // ligne au retour du réseau (contre-relecture, constat 5).
+            missingFromCache = true;
+            const uploadButton = document.getElementById('cloud-upload-local');
+            if (uploadButton) uploadButton.hidden = true;
+            void confirmMissingTripOnServer(snapshotCount);
+            return;
+        }
+        missingFromCache = false;
+        const uploadButton = document.getElementById('cloud-upload-local');
+        if (uploadButton) uploadButton.hidden = false;
         if (!snapshot.exists()) {
+            const wasOnline = lastKnownServerJson.has(context.key);
+            lastKnownServerJson.delete(context.key);
+            // Toujours aucun document (par exemple après le refus d'un premier envoi) : rien de nouveau, on
+            // garde l'affichage, et donc un éventuel message d'erreur.
+            if (lastSnapshotMissing && !firstSnapshot) return;
+            lastSnapshotMissing = true;
             pendingCloudData = null;
-            const isDataForTrip = appDataContextKey === context.key;
+            let isDataForTrip = appDataContextKey === context.key;
+            if (ownerUid !== user.uid) {
+                showMissingSharedTrip(context, isDataForTrip);
+                if (firstSnapshot) forceCloudLoadForOwner = null;
+                firstSnapshot = false;
+                return;
+            }
+            // Compte sans séjour, après un autre compte sur le même appareil : l'écran vide est le sien, comme sur un
+            // appareil neuf. Avant, il lisait « Ce séjour est vide… » et « Les données appartiennent à un autre séjour » (T102).
+            if (!isDataForTrip && tripId === LEGACY_TRIP_ID && isUntouchedLocalTrip(window.appData)) {
+                appDataContextKey = context.key;
+                appDataSyncContext = context;
+                placeholderOnScreen = false;
+                isDataForTrip = true;
+            }
+            setTripScreenState(isDataForTrip ? null : 'empty');
+            if (wasOnline && isDataForTrip) {
+                showOwnTripGone();
+                if (firstSnapshot) forceCloudLoadForOwner = null;
+                firstSnapshot = false;
+                return;
+            }
             showSyncChoice(isDataForTrip
                 ? 'Aucun séjour n’est encore sauvegardé ici. Tu peux envoyer celui de cet appareil.'
                 : 'Ce séjour ne contient pas encore de données. Les données affichées appartiennent à un autre séjour.', false);
             setSyncStatus(isDataForTrip
-                ? (ownerUid === user.uid ? 'Compte prêt · séjour encore local.' : 'Le séjour partagé est introuvable.')
-                : 'Séjour en attente de données locales.', isDataForTrip && ownerUid !== user.uid ? 'error' : 'pending');
+                ? 'Compte prêt · séjour encore local.'
+                : 'Séjour en attente de données locales.', 'pending');
             if (firstSnapshot) forceCloudLoadForOwner = null;
             firstSnapshot = false;
             return;
@@ -1015,25 +2222,75 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
 
         const remoteData = snapshot.data()?.data;
         if (!remoteData || typeof remoteData !== 'object') {
-            setSyncStatus('Le document Firebase existe mais son format est invalide. Tes données locales sont conservées.', 'error');
+            setSyncStatus('Ce séjour ne peut pas être lu en ligne. Tes données restent sur cet appareil.', 'error');
             firstSnapshot = false;
             return;
         }
 
-        const remoteJson = JSON.stringify(remoteData);
-        const localJson = JSON.stringify(window.appData);
-        const currentLocalSave = pendingCloudSaves.get(context.key) || localPendingSave;
+        lastSnapshotMissing = false;
+        if (missingSharedTrip) {
+            missingSharedTrip = null;
+            publishDashboardTrips(dashboardAccessibleTrips, ownerUid, tripId, dashboardMembershipsComplete);
+        }
+        // Comparaisons sur le texte aux clés triées : Firestore renvoie les clés dans son propre ordre.
+        const remoteJson = stableJson(remoteData);
+        const localJson = stableJson(window.appData);
+        const inFlight = cloudWritesInFlight.get(context.key);
+        const isOwnWrite = inFlight?.json === remoteJson;
+        // Notre propre enregistrement, vu avant sa réponse : adoptWrittenVersion s'occupe de la suite.
+        if (isOwnWrite && !firstSnapshot) return;
+        const knownServerJson = isOwnWrite ? inFlight.sourceJson : lastKnownServerJson.get(context.key);
+        lastKnownServerJson.set(context.key, remoteJson);
+        // Toujours relire pendingCloudSaves, la seule liste à jour : le brouillon repris au démarrage y est
+        // déjà, et il en sort dès qu'il est réglé (M11).
+        const currentLocalSave = pendingCloudSaves.get(context.key);
         const remoteChoice = remoteVersionChoices.get(context.key);
         if (remoteChoice && remoteJson === remoteChoice.discardedLocalJson && remoteJson !== remoteChoice.dataJson) {
-            // Ignore a delayed local echo from a write that had already entered
-            // Firestore before the user explicitly chose the remote version.
-            if (JSON.stringify(window.appData) !== remoteChoice.dataJson) applyRemoteData(remoteChoice.data, context);
+            // Instantané du serveur portant le brouillon écarté (par exemple la confirmation tardive d'une
+            // écriture partie avant le choix de la version distante ; les échos locaux sont ignorés plus haut) :
+            // on réaffiche la version choisie et on la réécrit si besoin.
+            if (stableJson(window.appData) !== remoteChoice.dataJson) applyRemoteData(remoteChoice.data, context);
             if (remoteChoice.needsPersistence) persistRemoteChoice(remoteChoice);
             firstSnapshot = false;
             return;
         }
         if (remoteChoice && remoteJson !== remoteChoice.dataJson && remoteJson !== remoteChoice.discardedLocalJson) {
             remoteVersionChoices.delete(context.key);
+        }
+
+        // Rien de nouveau à distance : le serveur a exactement la version que l'on savait déjà chez lui
+        // (retour à la version connue après un refus, C2 ; confirmation de notre propre écriture alors qu'une
+        // saisie plus récente attend, M11). La modification locale reste affichée et en attente. Toute autre
+        // version distante reste un vrai conflit (branches plus bas).
+        const localEditWaiting = !!currentLocalSave && remoteJson !== localJson;
+        const nothingNewOnServer = knownServerJson !== undefined && remoteJson === knownServerJson;
+        if (localEditWaiting && nothingNewOnServer && !firstSnapshot && syncReady) return;
+        if (localEditWaiting && nothingNewOnServer && firstSnapshot && !currentLocalSave.foreignContext) {
+            // Premier instantané après un retour sur ce séjour (changement de séjour, reconnexion) pendant
+            // un envoi : le serveur n'a rien reçu d'autre que ce que l'on connaissait, et le brouillon a été
+            // tapé sur ce séjour. La synchronisation reprend sans poser de question.
+            firstSnapshot = false;
+            syncReady = true;
+            pendingCloudData = null;
+            clearSyncChoice();
+            if (currentLocalSave.refused) {
+                setSyncStatus('Tes modifications ont été refusées en ligne. Elles sont gardées sur cet appareil.', 'error');
+            } else {
+                setSyncStatus('Synchronisation des modifications…', 'saving');
+                schedulePendingSave(currentLocalSave);
+            }
+            if (shareTools) shareTools.hidden = ownerUid !== user.uid;
+            if (ownerUid === user.uid) loadTripMembers(context);
+            return;
+        }
+        // Le même choix est déjà affiché pour cette version : on ne touche pas à l'affichage (un message
+        // d'erreur, par exemple après un envoi refusé, reste visible).
+        if (!firstSnapshot && !syncReady && pendingCloudData && remoteJson !== localJson
+            && stableJson(pendingCloudData.data) === remoteJson) {
+            // Le choix n'est pas tranché : cette version ne devient pas « connue », sinon un aller-retour de
+            // séjour réglerait le choix tout seul en faveur de cet appareil (D1).
+            lastKnownServerJson.delete(context.key);
+            return;
         }
 
         const forcedCloudLoad = firstSnapshot && forceCloudLoadForOwner === ownerUid && !currentLocalSave;
@@ -1049,14 +2306,35 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             applyRemoteData(remoteData, context);
             syncReady = true;
             clearSyncChoice();
-            setSyncStatus('Séjour chargé depuis Firebase.', 'success');
+            setSyncStatus('Séjour chargé. Tout est à jour.', 'success');
+        } else if (firstSnapshot && restoredFromCache && !currentLocalSave && remoteJson !== localJson
+            && knownServerJson !== undefined && localJson === knownServerJson) {
+            // Rien n'attend sur cet appareil, et l'écran montre exactement la dernière version connue du serveur :
+            // celle reçue est simplement plus récente (par exemple modifiée entre-temps par un autre membre). Elle
+            // s'applique sans question (D3), aussi après un rechargement si la copie porte la bonne empreinte
+            // (markLocalCopySynced). Sinon le choix reste proposé, par prudence : une copie locale écrite par l'ancienne
+            // version du site peut contenir une saisie jamais envoyée (C2).
+            applyRemoteData(remoteData, context);
+            syncReady = true;
+            clearSyncChoice();
+            setSyncStatus('Séjour mis à jour avec la version en ligne.', 'success');
         } else if (currentLocalSave && remoteJson !== localJson) {
-            // Preserve the local draft and stop its timer until the user chooses
-            // which version to keep. This is a guard, not an automatic merge.
-            syncReady = false;
-            pendingCloudData = { context, data: remoteData };
-            showSyncChoice('Une modification locale et une version distante sont en attente. Choisis laquelle conserver.', true);
-            setSyncStatus('Deux versions du séjour sont en attente de ton choix.', 'pending');
+            // Changements des deux côtés : réunis s'ils ne touchent pas la même chose, sinon la personne choisit (C1).
+            const merged = knownServerJson !== undefined && !currentLocalSave.foreignContext && !currentLocalSave.refused
+                ? mergeTripVersions(JSON.parse(knownServerJson), currentLocalSave.data, remoteData)
+                : null;
+            if (merged) {
+                const isAlreadyOnline = stableJson(merged) === remoteJson;
+                if (isAlreadyOnline) clearPendingSave(currentLocalSave);
+                else replacePendingSave(currentLocalSave, merged, context);
+                applyRemoteData(JSON.parse(JSON.stringify(merged)), context);
+                syncReady = true;
+                pendingCloudData = null;
+                clearSyncChoice();
+                setSyncStatus(isAlreadyOnline ? 'Séjour à jour.' : 'Synchronisation des modifications…', isAlreadyOnline ? 'success' : 'saving');
+            } else {
+                showVersionConflict(context, remoteData);
+            }
         } else if (syncReady && remoteJson !== localJson) {
             applyRemoteData(remoteData, context);
             setSyncStatus('Séjour synchronisé · les changements des autres membres sont à jour.', 'success');
@@ -1065,11 +2343,20 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
             pendingCloudData = null;
             if (currentLocalSave && !remoteChoice) clearPendingSave(currentLocalSave);
             clearSyncChoice();
-            setSyncStatus('Séjour synchronisé avec Firebase.', 'success');
+            setSyncStatus('Séjour à jour.', 'success');
+        } else if (!currentLocalSave && isUntouchedLocalTrip(window.appData)) {
+            // Rien à perdre sur cet appareil : le séjour en ligne s'ouvre sans question. Avant, l'accueil montrait un
+            // séjour vide, et le bouton mis en avant aurait remplacé le vrai séjour par ce vide (T39).
+            applyRemoteData(remoteData, context);
+            syncReady = true;
+            pendingCloudData = null;
+            clearSyncChoice();
+            setSyncStatus('Séjour chargé. Tout est à jour.', 'success');
         } else {
+            lastKnownServerJson.delete(context.key);
             syncReady = false;
             pendingCloudData = { context, data: remoteData };
-            showSyncChoice('Un séjour est déjà enregistré ici. Choisis la version à conserver pour éviter d’écraser des données.', true);
+            showSyncChoice('Ce séjour existe déjà en ligne, et cet appareil contient autre chose. La version que tu ne choisis pas sera remplacée.', true);
             setSyncStatus('Choisis la version à conserver.', 'pending');
         }
         if (shareTools) shareTools.hidden = !(syncReady && ownerUid === user.uid);
@@ -1078,16 +2365,110 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
         if (syncReady && !forcedCloudLoad && latestLocalSave) {
             schedulePendingSave(latestLocalSave);
         }
+        if (syncReady) markLocalCopySynced(context);
         firstSnapshot = false;
-    }, error => {
+    };
+
+    const confirmMissingTripOnServer = async checkedCount => {
+        let serverSnapshot;
+        try {
+            serverSnapshot = await firestoreSdk.getDocFromServer(context.tripRef);
+        } catch (error) {
+            if (!isCurrentSyncContext(context) || snapshotCount !== checkedCount) return;
+            // Serveur injoignable : on attend le retour de la connexion (retryPendingSaveOnReconnect).
+            if (appDataContextKey === null) setTripScreenState('offline');
+            showSyncChoice('Hors connexion : impossible de vérifier ce séjour en ligne. Tes données restent sur cet appareil.', false);
+            context.unreachable = true;
+            setSyncStatus(pendingCloudSaves.has(context.key) ? OFFLINE_SAVE_MESSAGE : 'Hors connexion · séjour affiché depuis cet appareil.', 'offline');
+            console.warn('Vérification du séjour auprès de Firebase impossible :', error);
+            return;
+        }
+        if (!isCurrentSyncContext(context) || snapshotCount !== checkedCount) return;
+        // Absence confirmée par le serveur : traitée comme un instantané du serveur. Un document présent est livré
+        // par l'écoute elle-même, juste avant cette réponse.
+        if (!serverSnapshot.exists()) handleTripSnapshot(serverSnapshot);
+    };
+
+    stopTripListener = firestoreSdk.onSnapshot(context.tripRef, handleTripSnapshot, error => {
         if (!isCurrentSyncContext(context)) return;
         syncReady = false;
+        if (appDataContextKey === null) setTripScreenState('error');
         const permissionDenied = error?.code === 'permission-denied';
         setSyncStatus(permissionDenied
-            ? 'Firebase refuse l’accès : les règles firestore.rules doivent être publiées sur le projet getready-77e40.'
-            : 'Impossible de lire Firestore. Vérifie la connexion et les règles de la base.', 'error');
+            ? 'Tu n’as pas accès à ce séjour. Demande à la personne qui l’organise de t’inviter à nouveau.'
+            : 'Impossible de lire ce séjour en ligne. Vérifie ta connexion, puis réessaie.', 'error');
         console.error('Erreur Firestore GetReady :', error);
     });
+}
+
+// Le serveur confirme que le séjour partagé ouvert n'existe plus. On ne propose jamais de le recréer chez la personne qui
+// l'organisait (T35) : l'accueil propose d'en créer un à soi ou d'en ouvrir un autre (T1). Une vraie copie gardée sur cet
+// appareil reste affichée, et les saisies y sont gardées sans partir en ligne.
+function showMissingSharedTrip(context, isDataForTrip) {
+    syncReady = false;
+    missingSharedTrip = { ownerUid: context.ownerUid, tripId: context.tripId };
+    const hasLocalCopy = isDataForTrip && !isUntouchedLocalTrip(window.appData);
+    if (hasLocalCopy) {
+        // Cette copie est peut-être la dernière : sans empreinte, une déconnexion ne l'effacera pas (T102).
+        try {
+            localStorage.setItem(localTripDataStorageKey(context), JSON.stringify(window.appData));
+            localStorage.removeItem(syncedCopyStorageKey(context));
+        } catch (error) {
+            console.warn('Impossible de conserver une copie locale associée au séjour :', error);
+        }
+    }
+    setTripScreenState(hasLocalCopy ? null : 'gone');
+    const uploadButton = document.getElementById('cloud-upload-local');
+    if (uploadButton) uploadButton.hidden = true;
+    const shareTools = document.getElementById('cloud-share-tools');
+    if (shareTools) shareTools.hidden = true;
+    showSyncChoice(hasLocalCopy
+        ? 'Ce séjour partagé n’existe plus en ligne. La copie de cet appareil est gardée, mais elle n’est plus partagée.'
+        : 'Ce séjour partagé n’existe plus en ligne. Ouvre un autre séjour, ou crée le tien.', false);
+    publishDashboardTrips(dashboardAccessibleTrips, context.ownerUid, context.tripId, dashboardMembershipsComplete);
+    setSyncStatus('Ce séjour partagé n’existe plus.', 'error');
+}
+
+// Pages qui montrent les données du séjour (Réglages reste utilisable) et boutons qui ajoutent au séjour.
+const TRIP_PAGE_IDS = ['page-accueil', 'page-programme', 'page-checklist', 'page-budget', 'page-infos'];
+const TRIP_SCREEN_LABELS = {
+    loading: 'Chargement du séjour…',
+    empty: 'Ce séjour est vide. Tu peux l’initialiser depuis Réglages ou choisir un autre séjour.',
+    gone: 'Ce séjour partagé n’existe plus.',
+    offline: 'Hors connexion : ce séjour n’est pas encore sur cet appareil.',
+    error: 'Impossible de charger ce séjour pour l’instant.'
+};
+
+// Écran d'attente (D2) : pendant le chargement d'un séjour dont l'appareil n'a aucune copie, l'écran vide n'appartient
+// à aucun séjour. Il est atténué, annoncé comme occupé et rendu inerte : aucune saisie ne peut s'y perdre.
+function setTripScreenState(state) {
+    const waiting = state !== null;
+    let focusInTripPage = false;
+    for (const id of TRIP_PAGE_IDS) {
+        const page = document.getElementById(id);
+        if (!page) continue;
+        // inert retire le focus de la page : on le rendra à la fin de l'attente (T18).
+        if (document.activeElement && page.contains?.(document.activeElement)) focusInTripPage = true;
+        // Séjour partagé disparu : l'accueil reste utilisable, il porte les boutons pour en créer ou en ouvrir un autre.
+        page.inert = waiting && !(state === 'gone' && id === 'page-accueil');
+    }
+    if (waiting && focusInTripPage) focusAfterTripScreen = true;
+    if (!waiting && focusAfterTripScreen) {
+        focusAfterTripScreen = false;
+        // Attente très courte : l'ancien élément a encore le focus, mais il montrait le séjour d'avant.
+        if (focusInTripPage || !document.activeElement || document.activeElement === document.body) focusHeading(document.querySelector('.page.active h1'));
+    }
+    (document.querySelectorAll?.('.app-topbar-add, .app-topbar-edit') || []).forEach(button => { button.inert = waiting; });
+    const main = document.getElementById('main-content');
+    if (!main) return;
+    main.classList?.toggle('is-trip-waiting', waiting);
+    if (waiting) {
+        main.setAttribute?.('aria-busy', state === 'loading' ? 'true' : 'false');
+        main.dataset.tripScreen = TRIP_SCREEN_LABELS[state];
+    } else {
+        main.removeAttribute?.('aria-busy');
+        delete main.dataset.tripScreen;
+    }
 }
 
 function applyRemoteData(data, context = activeSyncContext) {
@@ -1107,6 +2488,8 @@ function applyRemoteData(data, context = activeSyncContext) {
             localStorage.setItem(localTripDataStorageKey(context), serialized);
             localStorage.setItem('getready_local_data_context', context.key);
             updateTripSelectTitle(context, window.appData?.tripTitle);
+            placeholderOnScreen = false;
+            setTripScreenState(null);
         }
     } finally {
         applyingCloudData = false;
@@ -1114,55 +2497,161 @@ function applyRemoteData(data, context = activeSyncContext) {
     return true;
 }
 
+// Garde sur cet appareil la version qui va être remplacée (E7) : Réglages, « Copie de secours », « Revenir à cette version ».
+// Plus de place : la personne décide en le sachant. Renvoie 'kept', 'lost' (accepté) ou null (on ne remplace rien).
+async function keepVersionBeforeReplacing(context, data) {
+    if (isUntouchedLocalTrip(data)) return 'lost';
+    if (!window.keepReplacedTrip) return 'lost';
+    if (window.keepReplacedTrip(tripSelectionValue(context), JSON.parse(JSON.stringify(data)))) return 'kept';
+    const goOn = await askConfirmDialog({
+        title: 'Continuer sans copie ?',
+        message: 'Il n’y a plus assez de place sur cet appareil pour garder une copie de l’autre version : elle sera perdue.',
+        confirmLabel: 'Continuer sans copie',
+        danger: true
+    });
+    return goOn ? 'lost' : null;
+}
+
 async function uploadLocalData() {
     const context = activeSyncContext;
-    if (!context || !isCurrentSyncContext(context)) return;
+    if (!context || !isCurrentSyncContext(context) || missingSharedTrip) return;
+    if (missingFromCache) {
+        // Le serveur n'a pas pu être consulté : un envoi maintenant pourrait écraser la version en ligne.
+        setSyncStatus('Hors connexion : impossible de vérifier ce séjour en ligne. Rien n’est envoyé pour l’instant.', 'pending');
+        return;
+    }
     if (appDataContextKey !== context.key) {
-        if (pendingCloudData || !window.confirm('Les données affichées proviennent d’un autre séjour. Les copier pour initialiser le séjour sélectionné ?')) {
+        const screenKey = appDataContextKey;
+        const copy = !pendingCloudData && await askConfirmDialog({
+            title: 'Initialiser ce séjour avec ces données ?',
+            message: 'Les données affichées viennent d’un autre séjour. Elles seront copiées dans le séjour sélectionné ; l’autre séjour ne change pas.',
+            confirmLabel: 'Copier les données'
+        });
+        // Pendant la question, l'écran ou le séjour ont pu changer (données du séjour arrivées, autre séjour ouvert) :
+        // on ne copie que ce qui a été vu.
+        if (!copy || !isCurrentSyncContext(context) || pendingCloudData || appDataContextKey !== screenKey) {
             return setStatus('Aucune donnée n’a été transférée vers ce séjour.', 'ready');
         }
     }
-    const hasRemote = !!pendingCloudData;
-    if (hasRemote && !window.confirm('Remplacer le séjour enregistré dans Firebase par celui de cet appareil ?')) return;
+    const remoteAtClick = pendingCloudData;
+    let replacedVersion = 'lost';
+    if (remoteAtClick) {
+        const replace = await askConfirmDialog({
+            title: 'Remplacer la version en ligne ?',
+            message: 'La version enregistrée en ligne sera remplacée par celle de cet appareil, sur tous les appareils et pour toutes les personnes du séjour.'
+                + (window.keepReplacedTrip ? '\nUne copie en sera gardée ici, dans « Copie de secours ».' : ''),
+            confirmLabel: 'Remplacer',
+            danger: true
+        });
+        if (!replace || !isCurrentSyncContext(context)) return;
+        if (pendingCloudData === remoteAtClick) replacedVersion = await keepVersionBeforeReplacing(context, remoteAtClick.data);
+        if (!replacedVersion || !isCurrentSyncContext(context)) return;
+        // Une autre version est arrivée pendant la question (ou le choix a été réglé) : on ne remplace jamais une
+        // version que la personne n'a pas vue.
+        if (pendingCloudData !== remoteAtClick) {
+            setSyncStatus('Une nouvelle version est arrivée pendant ta réponse : regarde-la avant de choisir.', 'pending');
+            return;
+        }
+    }
+    if (missingFromCache) {
+        setSyncStatus('Hors connexion : impossible de vérifier ce séjour en ligne. Rien n’est envoyé pour l’instant.', 'pending');
+        return;
+    }
     const button = document.getElementById('cloud-upload-local');
     if (button) button.disabled = true;
-    setSyncStatus('Sauvegarde du séjour sur Firebase…', 'saving');
+    setSyncStatus('Enregistrement du séjour en ligne…', 'saving');
+    let sentJson = null;
     try {
         const data = JSON.parse(JSON.stringify(window.appData));
-        const written = await enqueueCloudWrite(context, data, () => isCurrentSyncContext(context));
+        sentJson = stableJson(data);
+        // On ne remplace que la version que la personne a vue (ou l'absence de séjour en ligne).
+        const expected = remoteAtClick ? [stableJson(remoteAtClick.data), null] : [null, lastKnownServerJson.get(context.key)];
+        const written = await enqueueCloudWrite(context, data, () => isCurrentSyncContext(context), { expected });
         if (!written) return;
         if (!isCurrentSyncContext(context)) return;
-        if (context.userUid === context.ownerUid) {
-            const memberRef = tripMemberRef(context.ownerUid, context.tripId, context.userUid);
-            await firestoreSdk.setDoc(memberRef, { uid: context.userUid, ownerUid: context.ownerUid, tripId: context.tripId, role: 'owner', email: activeUser?.email || '', joinedAt: firestoreSdk.serverTimestamp() });
-            if (!isCurrentSyncContext(context)) return;
+        if (written.conflict) {
+            showVersionConflict(context, written.conflict);
+            setSyncStatus('Une nouvelle version est arrivée pendant ta réponse : regarde-la avant de choisir.', 'pending');
+            return;
         }
+        // Une autre version est arrivée pendant l'envoi (vrai conflit affiché par l'écoute) : on ne la masque
+        // pas, le choix reste proposé et rien n'est réglé.
+        if (pendingCloudData && stableJson(pendingCloudData.data) !== sentJson
+            && (!remoteAtClick || stableJson(pendingCloudData.data) !== stableJson(remoteAtClick.data))) {
+            setSyncStatus('Séjour envoyé, mais une autre version est arrivée entre-temps. Choisis laquelle conserver.', 'pending');
+            return;
+        }
+        // Le serveur a la version envoyée : la synchronisation reprend. Seul le brouillon réellement envoyé est
+        // réglé ; une saisie faite pendant l'envoi reste en attente et part juste après.
         pendingCloudData = null;
         syncReady = true;
         appDataContextKey = context.key;
         appDataSyncContext = context;
+        placeholderOnScreen = false;
+        setTripScreenState(null);
         const queued = pendingCloudSaves.get(context.key);
-        if (queued) clearPendingSave(queued);
+        if (queued && stableJson(queued.data) === sentJson) clearPendingSave(queued);
+        markLocalCopySynced(context);
         clearSyncChoice();
         const shareTools = document.getElementById('cloud-share-tools');
         if (shareTools) shareTools.hidden = context.userUid !== context.ownerUid;
-        if (context.userUid === context.ownerUid) loadTripMembers(context);
-        setSyncStatus('Séjour sauvegardé. La synchronisation est active.', 'success');
+        setSyncStatus(replacedVersion === 'kept'
+            ? 'Séjour sauvegardé. L’autre version est gardée dans « Copie de secours ».'
+            : 'Séjour sauvegardé. La synchronisation est active.', 'success');
+        const newerSave = pendingCloudSaves.get(context.key);
+        if (newerSave) schedulePendingSave(newerSave);
+        if (context.userUid === context.ownerUid) {
+            // La fiche owner n'est créée que si elle manque : les règles refusent de la réécrire, ce qui
+            // affichait un faux « Firebase refuse l'accès » alors que le séjour était enregistré (M13).
+            // Le séjour est déjà enregistré : un échec ici ne remet pas en cause la synchronisation.
+            try {
+                const memberRef = tripMemberRef(context.ownerUid, context.tripId, context.userUid);
+                const member = await firestoreSdk.getDoc(memberRef);
+                if (!member.exists()) {
+                    await firestoreSdk.setDoc(memberRef, { uid: context.userUid, ownerUid: context.ownerUid, tripId: context.tripId, role: 'owner', email: activeUser?.email || '', joinedAt: firestoreSdk.serverTimestamp() });
+                }
+            } catch (memberError) {
+                console.error('Création de la fiche owner impossible :', memberError);
+            }
+            if (isCurrentSyncContext(context)) loadTripMembers(context);
+        }
+        // Premier envoi : « Mes séjours » doit le montrer tout de suite, sans reconnexion (T101).
+        const isListed = dashboardAccessibleTrips.some(trip => trip.ownerUid === context.ownerUid && (trip.tripId || LEGACY_TRIP_ID) === context.tripId);
+        if (!isListed && isCurrentSyncContext(context)) {
+            const { trips, complete } = await loadMemberships(activeUser);
+            if (!isCurrentSyncContext(context)) return;
+            renderTripSelect(trips, context.ownerUid, context.tripId);
+            publishDashboardTrips(trips, context.ownerUid, context.tripId, complete);
+        }
     } catch (error) {
-        if (!isCurrentSyncContext(context)) return;
-        setSyncStatus(error?.code === 'permission-denied'
-            ? 'Firebase refuse l’accès : publie firestore.rules sur le projet getready-77e40.'
-            : 'La sauvegarde a échoué. Vérifie ta connexion et réessaie.', 'error');
+        // Refus définitif : la version envoyée ne repartira pas toute seule (même après un aller-retour, D1).
+        const queued = pendingCloudSaves.get(context.key);
+        if (PERMANENT_WRITE_ERRORS.has(error?.code) && queued && sentJson && stableJson(queued.data) === sentJson) queued.refused = true;
         console.error('Erreur de sauvegarde Firebase :', error);
+        if (!isCurrentSyncContext(context)) return;
+        setSyncStatus(error?.onlineLimit ? error.onlineLimit : error?.code === 'permission-denied'
+            ? 'Tes modifications ont été refusées en ligne. Elles sont gardées sur cet appareil.'
+            : 'La sauvegarde a échoué. Vérifie ta connexion et réessaie.', 'error');
     } finally {
         if (button) button.disabled = false;
     }
 }
 
-function loadRemoteData() {
+function loadRemoteData({ withoutCopy = false } = {}) {
     const pending = pendingCloudData;
     if (!pending || !isCurrentSyncContext(pending.context)) return;
     const context = pending.context;
+    // La version de cet appareil va quitter l'écran : on en garde une copie (E7).
+    let isKept = false;
+    if (!withoutCopy && window.keepReplacedTrip && appDataContextKey === context.key && !isUntouchedLocalTrip(window.appData)) {
+        isKept = window.keepReplacedTrip(tripSelectionValue(context), JSON.parse(JSON.stringify(window.appData)));
+        if (!isKept) {
+            void keepVersionBeforeReplacing(context, window.appData).then(answer => {
+                if (answer && pendingCloudData === pending) loadRemoteData({ withoutCopy: true });
+            });
+            return;
+        }
+    }
     const localSave = pendingCloudSaves.get(context.key);
     const previousChoice = remoteVersionChoices.get(context.key);
     const selectedData = JSON.parse(JSON.stringify(pending.data));
@@ -1179,32 +2668,48 @@ function loadRemoteData() {
         context,
         token: `${context.generation}-${Date.now()}-${++saveMutationSequence}`,
         data: selectedData,
-        dataJson: JSON.stringify(selectedData),
-        discardedLocalJson: localSave?.data ? JSON.stringify(localSave.data) : previousChoice?.discardedLocalJson || null,
+        dataJson: stableJson(selectedData),
+        discardedLocalJson: localSave?.data ? stableJson(localSave.data) : previousChoice?.discardedLocalJson || null,
         needsPersistence: cloudWriteChains.has(`${context.ownerUid}:${context.tripId}`) || !!previousChoice?.needsPersistence,
         writePending: false
     };
     remoteVersionChoices.set(context.key, choice);
-    if (!applyRemoteData(selectedData, context)) return;
+    // Sans écriture locale en vol, le serveur a la version choisie : elle redevient la version connue.
+    if (!choice.needsPersistence) lastKnownServerJson.set(context.key, choice.dataJson);
+    // Une copie : l'objet réécrit par persistRemoteChoice ne doit pas être modifié par les saisies suivantes.
+    if (!applyRemoteData(JSON.parse(JSON.stringify(selectedData)), context)) return;
     pendingCloudData = null;
     syncReady = true;
     clearSyncChoice();
     const shareTools = document.getElementById('cloud-share-tools');
     if (shareTools) shareTools.hidden = context.userUid !== context.ownerUid;
     setSyncStatus(choice.needsPersistence
-        ? 'Version distante chargée. Confirmation de la synchronisation…'
-        : 'Séjour du cloud chargé sur cet appareil.', choice.needsPersistence ? 'pending' : 'success');
+        ? 'Version en ligne chargée. Confirmation en cours…'
+        : isKept ? 'Version en ligne chargée. L’autre version est gardée dans « Copie de secours ».'
+            : 'Version en ligne chargée sur cet appareil.', choice.needsPersistence ? 'pending' : 'success');
     if (choice.needsPersistence) persistRemoteChoice(choice);
+    else markLocalCopySynced(context);
+    if (context.userUid === context.ownerUid) loadTripMembers(context); // T104
 }
 
 async function createInvite() {
     const emailInput = document.getElementById('cloud-invite-email');
     const email = emailInput?.value.trim().toLowerCase();
-    if (!emailInput?.checkValidity() || !email) return setStatus('Saisis une adresse e-mail valide pour l’invitation.', 'error');
-    if (email === activeUser?.email?.toLowerCase()) return setStatus('Tu es déjà membre de ton séjour.', 'error');
+    if (!emailInput?.checkValidity() || !email) return setInviteStatus('Saisis une adresse e-mail valide pour l’invitation.', 'error', true);
+    if (email === activeUser?.email?.toLowerCase()) return setInviteStatus('Tu es déjà membre de ton séjour.', 'error', true);
     const button = document.getElementById('cloud-create-invite');
+    const context = activeSyncContext;
+    const tripKey = context?.key;
+    setInviteStatus('');
     if (button) button.disabled = true;
     try {
+        // Personne déjà membre : pas de lien inutile (T106). Liste illisible : on ne bloque pas l'invitation.
+        const members = await readTripMembers(context).catch(() => []);
+        if (activeSyncContext?.key !== tripKey) return;
+        if (members.some(member => member.email.toLowerCase() === email)) {
+            setInviteStatus(`${email} a déjà accès à ce séjour.`, 'error', true);
+            return;
+        }
         const token = crypto.randomUUID();
         const inviteRef = firestoreSdk.doc(db, 'tripInvites', token);
         await firestoreSdk.setDoc(inviteRef, {
@@ -1216,20 +2721,26 @@ async function createInvite() {
             createdAt: firestoreSdk.serverTimestamp(),
             expiresAt: firestoreSdk.Timestamp.fromDate(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000))
         });
+        // Autre séjour ouvert pendant l'enregistrement : on n'affiche pas ce lien sous le mauvais séjour.
+        if (activeSyncContext?.key !== tripKey) return;
         const inviteUrl = new URL(window.location.href);
         inviteUrl.searchParams.set('invite', token);
         const input = document.getElementById('cloud-invite-link');
         const result = document.getElementById('cloud-invite-result');
         input.value = inviteUrl.toString();
         result.hidden = false;
-        setStatus(`Invitation créée pour ${email}. Envoie le lien en privé.`, 'success');
+        setInviteStatus(`Invitation créée pour ${email}. Envoie le lien en privé.`, 'success');
+        moveFocusFrom(button, document.getElementById('cloud-copy-invite'));
     } catch (error) {
-        setStatus(error?.code === 'permission-denied'
-            ? 'La règle Firestore des invitations n’est pas encore publiée.'
-            : 'Impossible de créer le lien. Vérifie les règles Firestore et réessaie.', 'error');
+        if (activeSyncContext?.key === tripKey) setInviteStatus(error?.code === 'permission-denied'
+            ? 'Tu n’as pas l’autorisation d’inviter quelqu’un à ce séjour.'
+            : 'Impossible de créer le lien. Vérifie ta connexion, puis réessaie.', 'error');
         console.error('Création de lien impossible :', error);
     } finally {
-        if (button) button.disabled = false;
+        if (button) {
+            button.disabled = false;
+            moveFocusFrom(button, button);
+        }
     }
 }
 
@@ -1238,11 +2749,16 @@ async function copyInviteLink() {
     if (!input?.value) return;
     try {
         await navigator.clipboard.writeText(input.value);
-        setStatus('Lien copié. Tu peux l’envoyer à la personne invitée.', 'success');
+        setInviteStatus('Lien copié. Tu peux l’envoyer à la personne invitée.', 'success');
+        const button = document.getElementById('cloud-copy-invite');
+        if (button) {
+            button.textContent = 'Copié';
+            setTimeout(() => { button.textContent = 'Copier le lien'; }, 2500);
+        }
     } catch {
         input.focus();
         input.select();
-        setStatus('Lien sélectionné : copie-le puis envoie-le en privé.', 'ready');
+        setInviteStatus('Lien sélectionné : copie-le puis envoie-le en privé.', 'ready');
     }
 }
 
@@ -1259,7 +2775,7 @@ window.saveToCloud = function (data) {
         // Capture an independent snapshot at edit time, before the debounce.
         safeData = JSON.parse(JSON.stringify(data));
     } catch (error) {
-        setSyncStatus('Les données locales sont conservées, mais la copie cloud n’a pas pu être préparée.', 'error');
+        setSyncStatus('Tes données sont gardées sur cet appareil, mais pas encore enregistrées en ligne.', 'error');
         console.error('Préparation de la sauvegarde Firebase impossible :', error);
         return;
     }
@@ -1270,7 +2786,11 @@ window.saveToCloud = function (data) {
         mutationId: `${context.generation}-${Date.now()}-${++saveMutationSequence}`,
         data: safeData,
         queuedAt: new Date().toISOString(),
-        timer: null
+        timer: null,
+        sending: false,
+        // Saisie rattachée au séjour précédent pendant le chargement d'un autre séjour (l'écran ne montrait
+        // pas ce séjour-là) : elle ne repartira jamais sans le choix de l'utilisateur.
+        foreignContext: context !== activeContext || !!pendingCloudSaves.get(context.key)?.foreignContext
     };
     const previous = pendingCloudSaves.get(context.key);
     if (previous?.timer) clearTimeout(previous.timer);
@@ -1284,10 +2804,51 @@ window.saveToCloud = function (data) {
         console.warn('Impossible de conserver une copie locale associée au séjour :', error);
     }
     if (isCurrentSyncContext(context) && syncReady) schedulePendingSave(save);
+    // Ouvert sans réseau : on dit tout de suite que cette modification attend.
+    else if (isDeviceOnly || (context === activeContext && context.unreachable)) setSyncStatus(OFFLINE_SAVE_MESSAGE, 'offline');
 };
+
+// Firebase ne répond pas (panne, réseau très lent, appli ouverte hors connexion) : le dernier séjour ouvert s'affiche avec
+// les données de l'appareil (E2). Les modifications sont gardées avec leur point de départ et partiront à la connexion.
+function openFromDevice() {
+    const [userUid, ownerUid, tripId = LEGACY_TRIP_ID] = (localStorage.getItem('getready_local_data_context') || '').split(':');
+    if (!ownerUid || isInviteLink() || localStorage.getItem(SIGNED_IN_KEY) !== userUid || (activeUser && activeUser.uid !== userUid)) return false;
+    const user = activeUser || { uid: userUid, email: '' };
+    const keys = makeTripKeyContext(user, { ownerUid, tripId });
+    const draft = readPendingSave(keys);
+    const data = draft?.data || readLocalTripData(keys);
+    if (!data) return false;
+
+    activeUser = user;
+    activeOwnerUid = ownerUid;
+    activeTripId = tripId;
+    activeSyncContext = makeSyncContext(user, ownerUid, tripId);
+    const context = activeSyncContext;
+    const isSynced = !draft && isLocalCopySynced(context, data);
+    if (draft) {
+        pendingCloudSaves.set(context.key, { ...draft, context });
+        if (typeof draft.baseJson === 'string' && !draft.refused) lastKnownServerJson.set(context.key, draft.baseJson);
+    }
+    applyRemoteData(JSON.parse(JSON.stringify(data)), context);
+    if (isSynced) lastKnownServerJson.set(context.key, stableJson(window.appData));
+    isDeviceOnly = true;
+    syncReady = false;
+    const trips = [{ ownerUid, tripId, title: window.appData?.tripTitle || 'Mon séjour', isOwner: ownerUid === userUid, tripStart: window.appData?.tripStart || '', tripEnd: window.appData?.tripEnd || '', destination: '' }];
+    renderAccount(user);
+    renderTripSelect(trips, ownerUid, tripId);
+    publishDashboardTrips(trips, ownerUid, tripId, true);
+    clearSyncChoice();
+    const shareTools = document.getElementById('cloud-share-tools');
+    if (shareTools) shareTools.hidden = true;
+    setAuthGate('open');
+    setSyncStatus(draft ? OFFLINE_SAVE_MESSAGE : 'Hors connexion : tu vois la dernière version gardée sur cet appareil.', 'offline');
+    return true;
+}
 
 async function initializeFirebase() {
     createAccountPanel();
+    clearTimeout(retryFirebaseTimer);
+    if (!isDeviceOnly) openFromDeviceTimer = setTimeout(() => { openFromDevice(); }, OPEN_FROM_DEVICE_AFTER_MS);
     try {
         const [appSdk, loadedAuthSdk, loadedFirestoreSdk] = await Promise.all([
             import(`${FIREBASE_BASE}/firebase-app.js`),
@@ -1297,7 +2858,12 @@ async function initializeFirebase() {
         authSdk = loadedAuthSdk;
         firestoreSdk = loadedFirestoreSdk;
         const app = appSdk.initializeApp(firebaseConfig);
-        auth = authSdk.getAuth(app);
+        // Comme getAuth, avec la même mémoire de connexion, mais sans les fenêtres de connexion Google, inutiles ici : sur
+        // iPhone et Safari, elles chargeaient un script de Google avant d'ouvrir l'appli, et la page le bloque (F2).
+        auth = authSdk.initializeAuth(app, {
+            persistence: [authSdk.indexedDBLocalPersistence, authSdk.browserLocalPersistence, authSdk.browserSessionPersistence]
+        });
+        auth.languageCode = 'fr'; // e-mails de confirmation et de mot de passe en français
         db = firestoreSdk.getFirestore(app);
         const loading = document.getElementById('auth-gate-loading');
         if (loading) loading.hidden = true;
@@ -1305,13 +2871,26 @@ async function initializeFirebase() {
     } catch (error) {
         const loading = document.getElementById('auth-gate-loading');
         if (loading) loading.hidden = true;
+        // Ouverte avec les données de l'appareil : on réessaie toutes les 30 secondes et au retour du réseau.
+        if (isDeviceOnly || openFromDevice()) {
+            logSyncProblem('Service injoignable, appli ouverte avec les données de l’appareil :', Object.assign(error, { code: error?.code || 'unavailable' }));
+            retryFirebaseTimer = setTimeout(() => { void initializeFirebase(); }, RETRY_FIREBASE_MS);
+            return;
+        }
         setAuthGate('login');
-        setSyncStatus('Firebase est indisponible. Vérifie ta connexion ; l’accès reste verrouillé tant que le compte ne peut pas être vérifié.', 'error');
+        setSyncStatus('Connexion impossible pour le moment. Vérifie ta connexion Internet, puis recharge la page.', 'error');
         console.error('Initialisation Firebase impossible :', error);
     }
 }
 
 window.addEventListener('online', retryPendingSaveOnReconnect);
+// Retour de la boîte mail : « focus » sur ordinateur, « visibilitychange » sur téléphone.
+window.addEventListener('focus', () => { void recheckEmail(); });
+document.addEventListener?.('visibilitychange', () => { if (document.visibilityState === 'visible') void recheckEmail(); });
+// Coupure pendant qu'une modification attend : on le dit tout de suite, au lieu d'un « Enregistrement… » sans fin (T36).
+window.addEventListener('offline', () => {
+    if (activeSyncContext && syncReady && pendingCloudSaves.has(activeSyncContext.key)) setSyncStatus(OFFLINE_SAVE_MESSAGE, 'offline');
+});
 
 if (isDemoPreviewUrl(window.location.href)) {
     // The demo uses isolated local data and never needs an account or Firebase.

@@ -1,0 +1,51 @@
+{
+  "format": "cap-commun-backup",
+  "version": 1,
+  "exportedAt": "2026-12-17T10:00:00.000Z",
+  "data": {
+    "tripTitle": "Week-end à Annecy (fictif)",
+    "tripStart": "2027-05-14",
+    "tripEnd": "2027-05-16",
+    "tripType": "Week-end",
+    "tripGroup": "Amis",
+    "budgetCurrency": "EUR",
+    "budgetPeople": ["Jules", "Nora"],
+    "vols": [],
+    "programme": [
+      {
+        "id": 3501,
+        "ville": "Annecy",
+        "hotel": "Vieille ville · hôtel fictif",
+        "dateStart": "14 mai",
+        "dateEnd": "16 mai",
+        "maps": "https://maps.google.com/?q=Annecy",
+        "jours": ["14 mai", "15 mai", "16 mai"],
+        "activites": [
+          { "id": 35011, "date": "14 mai", "heure": "18:00", "texte": "Balade le long des canaux de la vieille ville", "lien": "https://maps.google.com/?q=Palais+de+l%27Isle+Annecy" },
+          { "id": 35012, "date": "15 mai", "heure": "10:00", "texte": "Tour du lac à vélo (location à choisir)", "lien": "https://maps.google.com/?q=Lac+d%27Annecy" },
+          { "id": 35013, "date": "16 mai", "heure": "11:00", "texte": "Marché de la vieille ville", "lien": "" }
+        ]
+      }
+    ],
+    "checklist": [
+      { "id": 1, "categorie": "VÊTEMENTS", "texte": "Maillot de bain", "checked": false },
+      { "id": 2, "categorie": "ÉLECTRONIQUE", "texte": "Batterie externe", "checked": true },
+      { "id": 3, "categorie": "ADMINISTRATIF", "texte": "Billets de train", "checked": false }
+    ],
+    "checklistsJour": {},
+    "budget": [
+      { "id": 35801, "nom": "Train aller-retour · 2 personnes", "amount": 140, "currency": "EUR", "eur": 140, "categorie": "Transport", "payeurs": ["Jules"], "beneficiaires": ["Jules", "Nora"], "parts": { "Jules": 1, "Nora": 1 }, "methode": "Carte bleue", "paid": true },
+      { "id": 35802, "nom": "Hôtel · 2 nuits · estimation", "amount": 220, "currency": "EUR", "eur": 220, "categorie": "Hébergement", "payeurs": [], "methode": "", "paid": false }
+    ],
+    "infos": [
+      { "id": 35951, "titre": "Copie fictive", "desc": "Fichier inventé pour essayer « Importer une copie ». Jules et Nora sont des voyageurs fictifs." }
+    ],
+    "transports": [
+      { "id": 35701, "type": "Train", "train": "Train fictif Paris → Annecy", "date": "14 mai", "depStation": "Paris Gare de Lyon", "depTime": "13:45", "depPlatform": "", "arrStation": "Annecy", "arrTime": "17:30", "arrPlatform": "", "seat": "", "notes": "" }
+    ],
+    "billets": [
+      { "id": 35901, "nom": "Location de vélos", "lieu": "Annecy", "date": "15 mai", "heure": "09:30", "statut": "a-reserver", "reference": "", "lien": "", "notes": "" }
+    ],
+    "preferences": {}
+  }
+}

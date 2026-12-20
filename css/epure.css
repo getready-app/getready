@@ -61,6 +61,8 @@
     --ep-danger: #C9302C;
     --ep-danger-soft: rgba(201, 48, 44, .10);
 
+    /* Échelle unique (étape 8) : 12 champs et blocs, 18 cartes, 24 photo et fenêtres, 999 pilules ; boutons de 36 ou 44 px ;
+       textes 12 à 17, 20, 28/34 px ; graisses 400, 500, 600, 700 (tests/echelle-design.test.mjs). */
     --ep-radius-sm: 12px;
     --ep-radius: 18px;
     --ep-radius-lg: 24px;
@@ -168,7 +170,7 @@ body {
     background-image: none;
 }
 :focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--ep-accent) 55%, transparent);
+    outline: 2px solid var(--ep-focus);
     outline-offset: 2px;
 }
 ::selection { background: var(--ep-accent-soft); }
@@ -205,8 +207,8 @@ a { color: var(--ep-accent-text); }
 .app-topbar-kicker { color: var(--ep-ink-3); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
 .app-topbar-kicker { display: block; }
 .app-topbar-kicker i { color: var(--ep-ink-3); }
-.app-topbar-trip { color: var(--ep-ink); font-size: 16px; font-weight: 650; letter-spacing: -.02em; background: none; }
-.app-topbar-trip i { color: var(--ep-ink-3); font-size: 11px; }
+.app-topbar-trip { color: var(--ep-ink); font-size: 16px; font-weight: 600; letter-spacing: -.02em; background: none; }
+.app-topbar-trip i { color: var(--ep-ink-3); font-size: 12px; }
 .app-topbar-date { color: var(--ep-ink-2); font-size: 13px; font-weight: 500; }
 .app-topbar-add {
     display: inline-flex;
@@ -220,7 +222,7 @@ a { color: var(--ep-accent-text); }
     color: var(--ep-accent-ink);
     background: var(--ep-accent);
     box-shadow: none;
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 600;
 }
 .app-topbar-add:hover { background: color-mix(in srgb, var(--ep-accent) 88%, #000); }
@@ -302,7 +304,6 @@ a { color: var(--ep-accent-text); }
     .nav-brand .brand-type span::first-letter { text-transform: uppercase; }
     .nav-brand .brand-type span { display: inline-block; }
     .nav-new-trip {
-        order: 20;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -340,12 +341,12 @@ a { color: var(--ep-accent-text); }
         padding: 6px 10px;
         border-radius: 10px;
         color: var(--ep-ink);
-        font-size: 14.5px;
+        font-size: 15px;
         font-weight: 500;
     }
     .nav-item i { width: 26px; height: 26px; border-radius: 7px; font-size: 12px; }
     .nav-item:hover { background: var(--ep-fill); }
-    .nav-item.active { color: var(--ep-ink); background: var(--ep-fill-strong); font-weight: 650; }
+    .nav-item.active { color: var(--ep-ink); background: var(--ep-fill-strong); font-weight: 600; }
     .nav-item .nav-label-compact { display: none; }
     body.sidebar-collapsed .nav-item { justify-content: center; padding: 6px 0; }
 }
@@ -376,12 +377,12 @@ a { color: var(--ep-accent-text); }
         padding: 4px 0;
         border-radius: 10px;
         color: var(--ep-ink-3);
-        font-size: 10.5px;
+        font-size: 12px;
         font-weight: 500;
     }
     /* Sur mobile, les icônes restent monochromes comme une barre d'onglets iOS. */
     .nav-item i,
-    .nav-item[data-tab] i { width: auto; height: auto; color: inherit; background: none; font-size: 19px; }
+    .nav-item[data-tab] i { width: auto; height: auto; color: inherit; background: none; font-size: 20px; }
     .nav-item.active { color: var(--ep-accent-text); background: transparent; }
     .nav-item .nav-label-wide { display: none; }
     .nav-item .nav-label-compact { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
@@ -433,7 +434,10 @@ a { color: var(--ep-accent-text); }
         grid-template-areas:
             "header side"
             "demo side"
-            "content side";
+            "content side"
+            "more side";
+        /* La hauteur en trop de la colonne de droite va à la dernière ligne. */
+        grid-template-rows: auto auto auto 1fr;
         align-items: start;
         gap: 0 24px;
         max-width: 1320px;
@@ -443,14 +447,11 @@ a { color: var(--ep-accent-text); }
     #page-accueil .home-header { grid-area: header; }
     #page-accueil .demo-banner { grid-area: demo; }
     #page-accueil .dashboard-content { grid-area: content; }
+    #page-accueil .dashboard-content-more { grid-area: more; }
     #page-accueil .dashboard-side-column { grid-area: side; position: sticky; top: 80px; padding-top: 52px; }
 }
 @media (max-width: 1199px) {
     #page-accueil.active { display: flex; flex-direction: column; padding: 18px 16px 40px; max-width: 860px; margin: 0 auto; }
-    #page-accueil .home-header { order: 1; }
-    #page-accueil .demo-banner { order: 2; }
-    #page-accueil .dashboard-content { order: 3; }
-    #page-accueil .dashboard-side-column { order: 4; }
 }
 
 #page-accueil .home-header {
@@ -553,7 +554,7 @@ a { color: var(--ep-accent-text); }
     border-radius: 999px;
     color: var(--ep-ink-2);
     background: var(--ep-fill);
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 500;
     backdrop-filter: none;
 }
@@ -660,7 +661,7 @@ a { color: var(--ep-accent-text); }
     box-shadow: var(--ep-shadow);
 }
 #page-accueil .first-trip-guide-icon { color: #FFFFFF; background: var(--ep-accent); border-radius: 9px; }
-#page-accueil .first-trip-guide h2 { color: var(--ep-ink); font-family: var(--ep-font); font-size: 18px; letter-spacing: -.02em; }
+#page-accueil .first-trip-guide h2 { color: var(--ep-ink); font-family: var(--ep-font); font-size: 20px; letter-spacing: -.02em; }
 #page-accueil .first-trip-guide p,
 #page-accueil .first-trip-progress { color: var(--ep-ink-2); }
 #page-accueil .first-trip-step { border-color: var(--ep-line); background: var(--ep-surface-2); border-radius: 12px; }
@@ -710,9 +711,9 @@ a { color: var(--ep-accent-text); }
 #page-accueil .stat-icon.stat-amber { background: var(--ep-tile-yellow); color: #3A2A00; }
 #page-accueil .stat-icon.stat-blue { background: var(--ep-tile-teal); }
 #page-accueil .stat-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; width: 100%; }
-#page-accueil .stat-copy strong { color: var(--ep-ink); font-size: 21px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#page-accueil .stat-copy strong { color: var(--ep-ink); font-size: 22px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #page-accueil .dashboard-stat-detail { color: var(--ep-ink-2); font-size: 13px; font-weight: 400; }
-#page-accueil .stat-arrow { position: absolute; top: 16px; right: 14px; color: var(--ep-ink-3); font-size: 11px; }
+#page-accueil .stat-arrow { position: absolute; top: 16px; right: 14px; color: var(--ep-ink-3); font-size: 12px; }
 #page-accueil .stat-arrow::before { content: "\f054"; } /* chevron › */
 
 /* Titres de sections */
@@ -793,7 +794,7 @@ a { color: var(--ep-accent-text); }
 #page-accueil .dashboard-priority-copy,
 #page-accueil .dashboard-upcoming-copy { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
 #page-accueil .dashboard-priority-copy small,
-#page-accueil .dashboard-upcoming-copy small { order: 3; color: var(--ep-ink-2); font-size: 12.5px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+#page-accueil .dashboard-upcoming-copy small { order: 3; color: var(--ep-ink-2); font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; }
 #page-accueil .dashboard-priority-copy strong,
 #page-accueil .dashboard-upcoming-copy strong { order: 1; color: var(--ep-ink); font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #page-accueil .dashboard-priority-copy span,
@@ -850,7 +851,7 @@ a { color: var(--ep-accent-text); }
     background: var(--ep-fill);
 }
 #page-accueil .dashboard-calendar-month { color: var(--ep-ink); font-size: 14px; font-weight: 600; text-transform: capitalize; }
-#page-accueil .dashboard-calendar-weekdays span { color: var(--ep-ink-3); font-size: 11px; font-weight: 600; }
+#page-accueil .dashboard-calendar-weekdays span { color: var(--ep-ink-3); font-size: 12px; font-weight: 600; }
 #page-accueil .dashboard-calendar-day {
     color: var(--ep-ink);
     font-size: 13px;
@@ -858,7 +859,8 @@ a { color: var(--ep-accent-text); }
     border-radius: 999px;
     background: transparent;
 }
-#page-accueil .dashboard-calendar-day.is-outside-month { color: var(--ep-ink-3); opacity: .55; }
+/* Jours hors du mois : gris tertiaire sans transparence, pour garder un contraste d'au moins 4,5:1 (E4). */
+#page-accueil .dashboard-calendar-day.is-outside-month { color: var(--ep-ink-3); }
 #page-accueil .dashboard-calendar-day.is-trip { color: var(--ep-accent-text); background: var(--ep-accent-soft); border-radius: 0; }
 #page-accueil .dashboard-calendar-day.is-trip-start { border-radius: 999px 0 0 999px; }
 #page-accueil .dashboard-calendar-day.is-trip-end { border-radius: 0 999px 999px 0; }
@@ -866,7 +868,7 @@ a { color: var(--ep-accent-text); }
 #page-accueil .dashboard-calendar-day.is-trip-start,
 #page-accueil .dashboard-calendar-day.is-trip-end { color: var(--ep-accent-ink); background: var(--ep-accent); }
 #page-accueil .dashboard-calendar-day.is-today { box-shadow: inset 0 0 0 1.5px var(--ep-ink); }
-#page-accueil .dashboard-calendar-legend { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--ep-line); color: var(--ep-ink-2); font-size: 12.5px; }
+#page-accueil .dashboard-calendar-legend { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--ep-line); color: var(--ep-ink-2); font-size: 13px; }
 #page-accueil .dashboard-calendar-legend strong { color: var(--ep-ink); }
 #page-accueil .dashboard-calendar-legend-mark { background: var(--ep-accent); }
 
@@ -937,11 +939,11 @@ a { color: var(--ep-accent-text); }
     border-radius: 999px;
     color: var(--ep-ink-2);
     background: var(--ep-fill);
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 600;
 }
 #page-accueil .dashboard-trip-card.is-current .dashboard-trip-card-top b { color: var(--ep-accent-text); background: var(--ep-accent-soft); }
-#page-accueil .dashboard-trip-card strong { color: var(--ep-ink); font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
+#page-accueil .dashboard-trip-card strong { color: var(--ep-ink); font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
 #page-accueil .dashboard-trip-card-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; color: var(--ep-ink-2); font-size: 13px; }
 #page-accueil .dashboard-trip-card-meta i { margin-right: 5px; color: var(--ep-ink-3); }
 #page-accueil .dashboard-trip-card-open { color: var(--ep-accent-text); font-size: 13px; font-weight: 600; }
@@ -1006,9 +1008,9 @@ a { color: var(--ep-accent-text); }
         border-top: 1px solid var(--ep-line);
     }
     #page-accueil .countdown-container { flex-direction: row; align-items: baseline; gap: 8px; }
-    #page-accueil .countdown-number { font-size: 32px; }
+    #page-accueil .countdown-number { font-size: 34px; }
     #page-accueil .hero-countdown-label { display: none; }
-    #page-accueil .stat-copy strong { font-size: 19px; }
+    #page-accueil .stat-copy strong { font-size: 20px; }
     #page-accueil .demo-banner { display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: start; }
     #page-accueil .demo-reset-button { grid-column: 2; justify-self: start; margin-left: 0; }
 }
@@ -1086,7 +1088,7 @@ body.reduce-motion * { transition: none; animation: none; }
     color: var(--ep-accent-ink);
     background: var(--ep-accent);
     box-shadow: var(--ep-shadow-pop);
-    font-size: 19px;
+    font-size: 20px;
 }
 .btn-add-float:hover { background: color-mix(in srgb, var(--ep-accent) 88%, #000); transform: none; }
 
@@ -1104,7 +1106,7 @@ body.reduce-motion * { transition: none; animation: none; }
     color: var(--ep-accent-text);
     background: var(--ep-accent-soft);
     box-shadow: none;
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 600;
     text-decoration: none;
 }
@@ -1159,16 +1161,13 @@ body.reduce-motion * { transition: none; animation: none; }
    ========================================================================== */
 .itinerary-planner { margin: 0; padding: 0; background: none; }
 
-/* Villes : cartes blanches qui défilent, l'étape choisie est entourée */
+/* Villes : cartes blanches, sur plusieurs lignes s'il le faut ; l'étape choisie est entourée */
 .itinerary-city-carousel {
     display: flex;
     gap: 12px;
     margin: 0 -4px;
     padding: 4px 4px 14px;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scrollbar-width: thin;
-    scrollbar-color: var(--ep-fill-strong) transparent;
+    flex-wrap: wrap;
 }
 .itinerary-city-slide {
     flex: 0 0 auto;
@@ -1181,7 +1180,6 @@ body.reduce-motion * { transition: none; animation: none; }
     border: 0;
     background: none;
     box-shadow: none;
-    scroll-snap-align: start;
 }
 .itinerary-city-card {
     display: flex;
@@ -1220,18 +1218,18 @@ body.reduce-motion * { transition: none; animation: none; }
     border-radius: 7px;
     color: #FFFFFF;
     background: var(--ep-tile-teal);
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
 }
 .itinerary-city-slide.is-active .itinerary-city-index { background: var(--ep-accent); color: var(--ep-accent-ink); }
-.itinerary-city-card strong { color: var(--ep-ink); font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+.itinerary-city-card strong { color: var(--ep-ink); font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
 .itinerary-city-dates,
 .itinerary-city-foot { display: flex; align-items: center; gap: 6px; color: var(--ep-ink-2); font-size: 13px; }
 .itinerary-city-dates i,
 .itinerary-city-foot i { color: var(--ep-ink-3); }
 .itinerary-city-foot { justify-content: space-between; width: 100%; padding-top: 8px; border-top: 1px solid var(--ep-line); }
 .itinerary-city-foot > span { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.itinerary-city-actions { padding: 0 4px; color: var(--ep-ink-3); font-size: 12.5px; background: none; border: 0; }
+.itinerary-city-actions { padding: 0 4px; color: var(--ep-ink-3); font-size: 13px; background: none; border: 0; }
 
 /* Étape choisie : hébergement et dates */
 .itinerary-selected-stage { display: flex; flex-direction: column; gap: 0; margin: 0; }
@@ -1270,9 +1268,7 @@ body.reduce-motion * { transition: none; animation: none; }
     gap: 10px;
     margin: 0 -4px;
     padding: 4px 4px 12px;
-    overflow-x: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--ep-fill-strong) transparent;
+    flex-wrap: wrap;
 }
 .itinerary-date-card {
     flex: 0 0 auto;
@@ -1294,9 +1290,9 @@ body.reduce-motion * { transition: none; animation: none; }
 .itinerary-date-card:hover { background: var(--ep-surface-2); transform: none; }
 .itinerary-date-weekday { color: var(--ep-ink-2); font-size: 12px; font-weight: 600; text-transform: capitalize; }
 .itinerary-date-main { display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
-.itinerary-date-main strong { color: var(--ep-ink); font-size: 24px; font-weight: 700; letter-spacing: -.03em; }
-.itinerary-date-main span { color: var(--ep-ink-2); font-size: 12.5px; }
-.itinerary-date-activity-count { margin-top: 4px; color: var(--ep-ink-3); font-size: 11px; }
+.itinerary-date-main strong { color: var(--ep-ink); font-size: 28px; font-weight: 700; letter-spacing: -.03em; }
+.itinerary-date-main span { color: var(--ep-ink-2); font-size: 13px; }
+.itinerary-date-activity-count { margin-top: 4px; color: var(--ep-ink-3); font-size: 12px; }
 .itinerary-date-card.is-selected { color: var(--ep-accent-ink); background: var(--ep-accent); box-shadow: none; }
 .itinerary-date-card.is-selected .itinerary-date-weekday,
 .itinerary-date-card.is-selected .itinerary-date-main strong,
@@ -1324,7 +1320,7 @@ body.reduce-motion * { transition: none; animation: none; }
     border-radius: 999px;
     color: var(--ep-ink);
     background-color: var(--ep-fill);
-    font: 500 13.5px var(--ep-font);
+    font: 500 14px var(--ep-font);
 }
 .itinerary-map-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: 16px; align-items: start; }
 .itinerary-map-layout:not(:has(.itinerary-day-map-preview)) { grid-template-columns: minmax(0, 1fr); }
@@ -1399,7 +1395,7 @@ body.reduce-motion * { transition: none; animation: none; }
 }
 .itinerary-day-map-heading { display: flex; flex-direction: column; gap: 1px; margin-bottom: 10px; }
 .itinerary-day-map-heading strong { color: var(--ep-ink); font-size: 15px; font-weight: 600; }
-.itinerary-day-map-heading small { color: var(--ep-ink-2); font-size: 12.5px; }
+.itinerary-day-map-heading small { color: var(--ep-ink-2); font-size: 13px; }
 .itinerary-day-map-preview iframe { display: block; width: 100%; height: 260px; border: 0; border-radius: 12px; }
 
 /* Édition rapide (journée, activité) */
@@ -1434,8 +1430,8 @@ body.reduce-motion * { transition: none; animation: none; }
     box-shadow: var(--ep-shadow);
     text-align: center;
 }
-#programme-list .empty-state-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: #FFFFFF; background: var(--ep-tile-teal); font-size: 19px; }
-#programme-list .empty-state h3 { margin: 4px 0 0; color: var(--ep-ink); font-size: 19px; }
+#programme-list .empty-state-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: #FFFFFF; background: var(--ep-tile-teal); font-size: 20px; }
+#programme-list .empty-state h3 { margin: 4px 0 0; color: var(--ep-ink); font-size: 20px; }
 #programme-list .empty-state button { margin-top: 6px; border: 0; border-radius: 999px; padding: 10px 16px; color: var(--ep-accent-ink); background: var(--ep-accent); font-weight: 600; }
 
 @media (max-width: 860px) {
@@ -1484,10 +1480,10 @@ body.reduce-motion * { transition: none; animation: none; }
     box-shadow: var(--ep-shadow);
 }
 #page-checklist .prep-progress-top { display: flex; align-items: baseline; justify-content: space-between; color: var(--ep-ink-2); font-size: 13px; font-weight: 500; }
-#page-checklist .prep-progress-top strong { color: var(--ep-ink); font-size: 26px; font-weight: 700; letter-spacing: -.03em; }
+#page-checklist .prep-progress-top strong { color: var(--ep-ink); font-size: 28px; font-weight: 700; letter-spacing: -.03em; }
 #page-checklist .prep-progress-track { height: 6px; border-radius: 999px; background: var(--ep-fill); overflow: hidden; }
 #page-checklist .prep-progress-track > span { display: block; height: 100%; border-radius: inherit; background: var(--ep-accent); }
-#page-checklist .prep-progress-bottom { display: flex; justify-content: space-between; gap: 10px; color: var(--ep-ink-2); font-size: 12.5px; }
+#page-checklist .prep-progress-bottom { display: flex; justify-content: space-between; gap: 10px; color: var(--ep-ink-2); font-size: 13px; }
 
 /* Listes, recherche et filtres */
 #page-checklist .prep-workspace {
@@ -1507,8 +1503,7 @@ body.reduce-motion * { transition: none; animation: none; }
     gap: 8px;
     margin: 0;
     padding: 2px 0 4px;
-    overflow-x: auto;
-    scrollbar-width: none;
+    flex-wrap: wrap;
     background: none;
     border: 0;
 }
@@ -1534,7 +1529,7 @@ body.reduce-motion * { transition: none; animation: none; }
     color: var(--ep-ink);
     background: var(--ep-surface);
     box-shadow: var(--ep-shadow);
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 500;
 }
 #page-checklist .checklist-selector-btn i { color: var(--ep-ink-3); font-size: 12px; }
@@ -1543,7 +1538,7 @@ body.reduce-motion * { transition: none; animation: none; }
     border-radius: 999px;
     color: var(--ep-ink-2);
     background: var(--ep-fill);
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 600;
 }
 #page-checklist .checklist-selector-btn.active { color: var(--ep-accent-ink); background: var(--ep-accent); box-shadow: none; }
@@ -1577,7 +1572,7 @@ body.reduce-motion * { transition: none; animation: none; }
     font: 15px var(--ep-font);
 }
 #page-checklist .prep-search input::placeholder { color: var(--ep-ink-3); }
-#page-checklist .prep-search:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ep-accent) 40%, transparent); }
+#page-checklist .prep-search:focus-within { box-shadow: var(--ep-ring); }
 
 /* Contrôle segmenté (Tout / À faire / Terminés) */
 .prep-filter-bar {
@@ -1600,7 +1595,7 @@ body.reduce-motion * { transition: none; animation: none; }
     color: var(--ep-ink);
     background: transparent;
     box-shadow: none;
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 500;
 }
 .prep-filter-btn b { color: var(--ep-ink-2); font-size: 12px; font-weight: 600; background: none; padding: 0; }
@@ -1656,9 +1651,9 @@ body.reduce-motion * { transition: none; animation: none; }
 .prep-category-name,
 .prep-day-heading > span:not(.prep-category-icon) { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
 .prep-category-name strong,
-.prep-day-heading strong { color: var(--ep-ink); font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
+.prep-day-heading strong { color: var(--ep-ink); font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
 .prep-category-name small,
-.prep-day-heading small { color: var(--ep-ink-2); font-size: 12.5px; }
+.prep-day-heading small { color: var(--ep-ink-2); font-size: 13px; }
 .prep-category-meter { display: flex; align-items: center; gap: 8px; flex: none; }
 .prep-category-meter > span { width: 90px; height: 5px; border-radius: 999px; background: var(--ep-fill); overflow: hidden; }
 .prep-category-meter > span > i { display: block; height: 100%; border-radius: inherit; background: var(--ep-accent); }
@@ -1764,8 +1759,8 @@ body.reduce-motion * { transition: none; animation: none; }
     box-shadow: var(--ep-shadow);
     text-align: center;
 }
-.prep-empty-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: #FFFFFF; background: var(--ep-tile-yellow); font-size: 19px; }
-.prep-empty-state h2 { margin: 4px 0 0; color: var(--ep-ink); font-size: 19px; }
+.prep-empty-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: #FFFFFF; background: var(--ep-tile-yellow); font-size: 20px; }
+.prep-empty-state h2 { margin: 4px 0 0; color: var(--ep-ink); font-size: 20px; }
 .prep-empty-state button { margin-top: 6px; border: 0; border-radius: 999px; padding: 10px 16px; color: var(--ep-accent-ink); background: var(--ep-accent); font-weight: 600; }
 
 @media (max-width: 760px) {
@@ -1794,13 +1789,13 @@ body.reduce-motion * { transition: none; animation: none; }
 }
 #page-budget select { padding-right: 30px; }
 #page-budget input::placeholder { color: var(--ep-ink-3); }
-#page-budget :is(input, select):focus { outline: 0; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ep-accent) 40%, transparent); }
+#page-budget :is(input, select):focus { outline: 0; box-shadow: var(--ep-ring); }
 .section-title {
     margin: 0 0 10px;
     color: var(--ep-ink);
     font-family: var(--ep-font);
     font-size: 17px;
-    font-weight: 650;
+    font-weight: 600;
     letter-spacing: -.01em;
     text-transform: none;
 }
@@ -1852,7 +1847,7 @@ body.reduce-motion * { transition: none; animation: none; }
     text-transform: lowercase;
 }
 .currency-tool-heading .eyebrow::first-letter { text-transform: uppercase; }
-.currency-tool-heading h2 { margin: 2px 0 0; color: var(--ep-ink); font-family: var(--ep-font); font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+.currency-tool-heading h2 { margin: 2px 0 0; color: var(--ep-ink); font-family: var(--ep-font); font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
 .currency-tool-heading > i {
     display: inline-grid;
     place-items: center;
@@ -1881,13 +1876,13 @@ body.reduce-motion * { transition: none; animation: none; }
     background: var(--ep-fill);
 }
 .currency-result { color: var(--ep-ink); font-size: 30px; font-weight: 700; letter-spacing: -.03em; }
-.currency-note { margin: 0; color: var(--ep-ink-2); font-size: 12.5px; }
+.currency-note { margin: 0; color: var(--ep-ink-2); font-size: 13px; }
 .currency-note a { color: var(--ep-accent-text); font-weight: 600; }
 
 /* Devise d'affichage */
 .budget-currency-setting { display: flex; flex-direction: column; gap: 6px; }
 .budget-currency-setting select { width: 100%; }
-.budget-currency-setting p { margin: 0; color: var(--ep-ink-2); font-size: 12.5px; }
+.budget-currency-setting p { margin: 0; color: var(--ep-ink-2); font-size: 13px; }
 
 /* Participants */
 .budget-people-card { display: flex; flex-direction: column; gap: 10px; }
@@ -1916,7 +1911,7 @@ body.reduce-motion * { transition: none; animation: none; }
     border-radius: 999px;
     color: var(--ep-ink-2);
     background: transparent;
-    font-size: 11px;
+    font-size: 12px;
 }
 .people-chip button:hover { color: var(--ep-danger); background: var(--ep-fill); }
 .budget-people-add-row { display: flex; align-items: center; gap: 8px; }
@@ -1951,7 +1946,7 @@ body.reduce-motion * { transition: none; animation: none; }
     background: var(--ep-surface);
     box-shadow: var(--ep-shadow);
 }
-.budget-stat-value { order: 2; color: var(--ep-ink); font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+.budget-stat-value { order: 2; color: var(--ep-ink); font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
 .budget-stat-label { order: 1; color: var(--ep-ink-2); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
 
 /* Export et filtres */
@@ -1966,7 +1961,7 @@ body.reduce-motion * { transition: none; animation: none; }
     border-radius: 999px;
     color: var(--ep-ink);
     background: var(--ep-fill);
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 600;
 }
 #budget-export-status { color: var(--ep-ink-2); font-size: 13px; }
@@ -1995,8 +1990,8 @@ body.reduce-motion * { transition: none; animation: none; }
 }
 #page-budget .budget-search-field input { flex: 1; min-width: 0; min-height: 38px; padding: 0; background: transparent; }
 #page-budget .budget-search-field input:focus { box-shadow: none; }
-.budget-search-field:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ep-accent) 40%, transparent); }
-.budget-filter-select { display: flex; flex-direction: column; gap: 4px; color: var(--ep-ink-2); font-size: 12.5px; font-weight: 500; }
+.budget-search-field:focus-within { box-shadow: var(--ep-ring); }
+.budget-filter-select { display: flex; flex-direction: column; gap: 4px; color: var(--ep-ink-2); font-size: 13px; font-weight: 500; }
 .budget-filter-reset { min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; color: var(--ep-accent-text); background: transparent; font-size: 14px; font-weight: 600; }
 .budget-filter-reset:hover { background: var(--ep-accent-soft); }
 
@@ -2011,15 +2006,36 @@ body.reduce-motion * { transition: none; animation: none; }
     padding: 10px 0;
     border-top: 1px solid var(--ep-line);
     color: var(--ep-ink);
-    font-size: 14.5px;
+    font-size: 15px;
 }
 .budget-split .section-title + .budget-advance-row { border-top: 0; }
 .budget-advance-row strong,
-.budget-settlement-row strong { color: var(--ep-ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+.budget-settlement-row strong { color: var(--ep-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .budget-settlement-list { margin-top: 6px; padding: 4px 12px; border-radius: 12px; background: var(--ep-surface-2); }
 .budget-settlement-list .budget-settlement-row:first-child { border-top: 0; }
 .budget-settlement-row span { color: var(--ep-ink-2); }
 .budget-settlement-balanced { padding: 10px 0; color: var(--ep-success); font-size: 14px; font-weight: 600; }
+.budget-advance-row strong { text-align: right; }
+
+/* Budget sans taux de change (T3) : « Total partiel » sous Prévu / Dépensé / Restant,
+   et « Remboursements à recalculer » dans la carte des avances. Une <div> et pas un <p> :
+   en mode sombre, l'ancien CSS force la couleur des <p> de la page (!important). */
+.budget-rate-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    color: var(--ep-warning-ink);
+    background: var(--ep-warning-soft);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.budget-rate-note[hidden] { display: none; }
+.budget-rate-note i { flex: none; margin-top: 2px; }
+.budget-split .budget-rate-note { margin-top: 6px; }
 
 /* Liste des dépenses : liste groupée façon iOS */
 #expenses-list {
@@ -2047,7 +2063,7 @@ body.reduce-motion * { transition: none; animation: none; }
 .expense-card + .expense-card { border-top: 1px solid var(--ep-line); }
 .expense-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .expense-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.expense-info h4 { margin: 0; color: var(--ep-ink); font-size: 15.5px; font-weight: 600; letter-spacing: -.01em; }
+.expense-info h4 { margin: 0; color: var(--ep-ink); font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
 .expense-info p { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--ep-ink-2); font-size: 13px; }
 .expense-info p i {
     display: inline-grid;
@@ -2059,7 +2075,7 @@ body.reduce-motion * { transition: none; animation: none; }
     border-radius: 6px;
     color: #FFFFFF;
     background: var(--ep-tile-gray);
-    font-size: 10.5px;
+    font-size: 12px;
 }
 .expense-info p i.fa-train { background: var(--ep-tile-blue); }
 .expense-info p i.fa-bed { background: var(--ep-tile-lavender); }
@@ -2078,11 +2094,11 @@ body.reduce-motion * { transition: none; animation: none; }
     border-radius: 999px;
     color: var(--ep-ink);
     background: var(--ep-fill);
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 600;
 }
-.expense-paid-pill.paid { color: var(--ep-success); background: color-mix(in srgb, var(--ep-success) 14%, transparent); }
-.expense-payeur-pill { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; color: var(--ep-ink-2); background: var(--ep-surface-2); font-size: 12.5px; }
+.expense-paid-pill.paid { color: var(--ep-success); background: color-mix(in srgb, var(--ep-success) 10%, transparent); }
+.expense-payeur-pill { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; color: var(--ep-ink-2); background: var(--ep-surface-2); font-size: 13px; }
 .expense-card .edit-action,
 .expense-card .delete-btn {
     display: inline-grid;
@@ -2111,8 +2127,8 @@ body.reduce-motion * { transition: none; animation: none; }
     border: 0;
     text-align: center;
 }
-#expenses-list .empty-state-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: #FFFFFF; background: var(--ep-tile-coral); font-size: 19px; }
-#expenses-list .empty-state h3 { margin: 4px 0 0; color: var(--ep-ink); font-size: 18px; }
+#expenses-list .empty-state-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: #FFFFFF; background: var(--ep-tile-coral); font-size: 20px; }
+#expenses-list .empty-state h3 { margin: 4px 0 0; color: var(--ep-ink); font-size: 20px; }
 #expenses-list .budget-filter-empty button { border: 0; border-radius: 999px; padding: 8px 14px; color: var(--ep-accent-text); background: var(--ep-accent-soft); font-weight: 600; }
 
 @media (max-width: 860px) {
@@ -2143,12 +2159,12 @@ body.reduce-motion * { transition: none; animation: none; }
     font: 15px var(--ep-font);
 }
 #page-infos select { padding-right: 30px; }
-#page-infos :is(select, input):focus { outline: 0; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ep-accent) 40%, transparent); }
+#page-infos :is(select, input):focus { outline: 0; box-shadow: var(--ep-ring); }
 
 /* En-tête commun des cartes du carnet */
-#page-infos .card-header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 0 10px; padding-right: 30px; }
+#page-infos .card-header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
 #page-infos .card-title-group { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
-#page-infos .card-title { color: var(--ep-ink); font-family: var(--ep-font); font-size: 16.5px; font-weight: 650; letter-spacing: -.01em; line-height: 1.3; }
+#page-infos .card-title { color: var(--ep-ink); font-family: var(--ep-font); font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
 #page-infos .card-subtitle { color: var(--ep-ink-2); font-size: 13px; }
 .notebook-icon {
     display: inline-grid;
@@ -2174,7 +2190,7 @@ body.reduce-motion * { transition: none; animation: none; }
     border-radius: 999px;
     color: var(--ep-ink);
     background: var(--ep-fill);
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
 }
@@ -2194,7 +2210,7 @@ body.reduce-motion * { transition: none; animation: none; }
 }
 #page-infos .delete-btn:hover { color: var(--ep-danger); background: var(--ep-fill); }
 .notebook-card { position: relative; }
-.notebook-text { margin: 0 0 10px; color: var(--ep-ink); font-size: 14.5px; line-height: 1.5; white-space: pre-line; }
+.notebook-text { margin: 0 0 10px; color: var(--ep-ink); font-size: 15px; line-height: 1.5; white-space: pre-line; }
 
 /* Carte du séjour */
 .notebook-map-card { display: flex; flex-direction: column; gap: 10px; }
@@ -2204,7 +2220,7 @@ body.reduce-motion * { transition: none; animation: none; }
 #page-infos .input-group select { width: 100%; }
 .notebook-map-frame { overflow: hidden; border-radius: 12px; background: var(--ep-surface-2); }
 .notebook-map-frame iframe { display: block; width: 100%; height: 260px; border: 0; }
-.notebook-map-note { margin: 0; color: var(--ep-ink-2); font-size: 12.5px; }
+.notebook-map-note { margin: 0; color: var(--ep-ink-2); font-size: 13px; }
 .notebook-map-note.is-pending { color: var(--ep-accent-text); }
 .notebook-directions {
     display: inline-flex;
@@ -2234,7 +2250,7 @@ body.reduce-motion * { transition: none; animation: none; }
     border-radius: 999px;
     color: var(--ep-ink);
     background: var(--ep-fill);
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 600;
 }
 #billet-export-status,
@@ -2256,9 +2272,9 @@ body.reduce-motion * { transition: none; animation: none; }
 }
 #page-infos .billet-search-field input { flex: 1; min-width: 0; padding: 0; background: transparent; }
 #page-infos .billet-search-field input:focus { box-shadow: none; }
-.billet-search-field:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ep-accent) 40%, transparent); }
+.billet-search-field:focus-within { box-shadow: var(--ep-ring); }
 .billet-status-filter,
-.billet-sort-filter { display: flex; flex-direction: column; gap: 4px; color: var(--ep-ink-2); font-size: 12.5px; font-weight: 500; }
+.billet-sort-filter { display: flex; flex-direction: column; gap: 4px; color: var(--ep-ink-2); font-size: 13px; font-weight: 500; }
 .billet-filter-reset { min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; color: var(--ep-accent-text); background: transparent; font-size: 14px; font-weight: 600; }
 .billet-filter-reset:hover { background: var(--ep-accent-soft); }
 
@@ -2280,7 +2296,7 @@ body.reduce-motion * { transition: none; animation: none; }
 .billet-status-badge.is-a-reserver { color: var(--ep-warning-ink); background: color-mix(in srgb, var(--ep-tile-yellow) 26%, transparent); }
 .billet-status-badge.is-confirme { color: var(--ep-success); background: color-mix(in srgb, var(--ep-success) 14%, transparent); }
 .billet-status-badge.is-annule { color: var(--ep-ink-2); background: var(--ep-fill); text-decoration: line-through; }
-.billet-location { display: flex; align-items: flex-start; gap: 7px; margin: 0 0 8px; color: var(--ep-ink-2); font-size: 13.5px; }
+.billet-location { display: flex; align-items: flex-start; gap: 7px; margin: 0 0 8px; color: var(--ep-ink-2); font-size: 14px; }
 .billet-location i { margin-top: 2px; color: var(--ep-ink-3); }
 .billet-card-actions,
 .info-card-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--ep-line); }
@@ -2338,11 +2354,11 @@ body.reduce-motion * { transition: none; animation: none; }
     border-radius: 999px;
     color: var(--ep-accent-text);
     background: var(--ep-accent-soft);
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 600;
     text-decoration: none;
 }
-.info-source-link i { font-size: 10px; }
+.info-source-link i { font-size: 12px; }
 
 @media (max-width: 600px) {
     .billet-status-filter,
@@ -2409,9 +2425,9 @@ body.reduce-motion * { transition: none; animation: none; }
 #page-settings .settings-panel-icon:has(.fa-cloud-arrow-up) { background: var(--ep-tile-blue); }
 #page-settings .settings-kicker { display: none; }
 #page-settings .settings-panel h2,
-#page-settings .settings-panel-heading h2 { margin: 0; color: var(--ep-ink); font-family: var(--ep-font); font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
+#page-settings .settings-panel-heading h2 { margin: 0; color: var(--ep-ink); font-family: var(--ep-font); font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
 #page-settings .settings-panel p,
-#page-settings .settings-panel-description { margin: 2px 0 0; color: var(--ep-ink-2); font-size: 13.5px; }
+#page-settings .settings-panel-description { margin: 2px 0 0; color: var(--ep-ink-2); font-size: 14px; }
 
 /* Photo du séjour : vignettes, la sélection est entourée */
 :is(#page-settings, #modal-edit-trip) .settings-background-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
@@ -2447,13 +2463,13 @@ body.reduce-motion * { transition: none; animation: none; }
     border-radius: 999px;
     color: var(--ep-ink);
     background: rgba(255, 255, 255, .88);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
 }
 :is(#page-settings, #modal-edit-trip) .settings-choice-copy { display: flex; flex-direction: column; gap: 0; padding: 0 2px; }
-:is(#page-settings, #modal-edit-trip) .settings-choice-title { color: var(--ep-ink); font-size: 13.5px; font-weight: 600; }
+:is(#page-settings, #modal-edit-trip) .settings-choice-title { color: var(--ep-ink); font-size: 14px; font-weight: 600; }
 :is(#page-settings, #modal-edit-trip) .settings-choice-subtitle { color: var(--ep-ink-2); font-size: 12px; }
-:is(#page-settings, #modal-edit-trip) .settings-choice-check { position: absolute; top: 6px; right: 6px; color: var(--ep-accent-text); background: var(--ep-surface); border-radius: 999px; opacity: 0; }
+:is(#page-settings, #modal-edit-trip) .settings-choice-check { position: absolute; top: 6px; right: 6px; bottom: auto; color: var(--ep-accent-text); background: var(--ep-surface); border-radius: 999px; opacity: 0; }
 :is(#page-settings, #modal-edit-trip) .settings-background-choice[aria-pressed="true"] .settings-choice-check { opacity: 1; }
 
 /* Couleur d'accent : une pastille ronde par palette */
@@ -2482,7 +2498,7 @@ body.reduce-motion * { transition: none; animation: none; }
     color: var(--ep-ink);
     background: transparent;
     box-shadow: none;
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 500;
 }
 #page-settings .settings-color-mode button[aria-pressed="true"] { background: var(--ep-surface); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); font-weight: 600; }
@@ -2507,8 +2523,8 @@ body.reduce-motion * { transition: none; animation: none; }
 #page-settings .settings-motion-options button + button { border-top: 1px solid var(--ep-line); }
 #page-settings .settings-motion-options button > i { width: 20px; color: var(--ep-ink-2); text-align: center; }
 #page-settings .settings-motion-options button > span { display: flex; flex-direction: column; flex: 1; }
-#page-settings .settings-motion-options strong { color: var(--ep-ink); font-size: 14.5px; font-weight: 500; }
-#page-settings .settings-motion-options small { color: var(--ep-ink-2); font-size: 12.5px; }
+#page-settings .settings-motion-options strong { color: var(--ep-ink); font-size: 15px; font-weight: 500; }
+#page-settings .settings-motion-options small { color: var(--ep-ink-2); font-size: 13px; }
 #page-settings .settings-motion-options button::after { content: ""; width: 18px; height: 18px; border-radius: 999px; box-shadow: inset 0 0 0 2px var(--ep-ink-3); }
 #page-settings .settings-motion-options button[aria-pressed="true"]::after { box-shadow: inset 0 0 0 6px var(--ep-accent); }
 
@@ -2530,15 +2546,15 @@ body.reduce-motion * { transition: none; animation: none; }
 }
 #page-settings .settings-reset-button > i { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: #FFFFFF; background: var(--ep-tile-gray); }
 #page-settings .settings-reset-button > span { display: flex; flex-direction: column; }
-#page-settings .settings-reset-button strong { color: var(--ep-danger); font-size: 14.5px; font-weight: 600; }
-#page-settings .settings-reset-button small { color: var(--ep-ink-2); font-size: 12.5px; }
+#page-settings .settings-reset-button strong { color: var(--ep-ink); font-size: 15px; font-weight: 600; }
+#page-settings .settings-reset-button small { color: var(--ep-ink-2); font-size: 13px; }
 #page-settings .settings-backup-card { display: flex; flex-direction: column; gap: 12px; margin: 14px 0 0; padding: 16px; }
 #page-settings .trip-backup-copy { display: flex; align-items: flex-start; gap: 12px; }
 #page-settings .trip-backup-icon { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 8px; color: #FFFFFF; background: var(--ep-tile-yellow); }
 #page-settings .trip-backup-icon i { color: #3A2A00; }
-#page-settings .trip-backup-copy h2 { margin: 0; color: var(--ep-ink); font-size: 17px; font-weight: 650; }
+#page-settings .trip-backup-copy h2 { margin: 0; color: var(--ep-ink); font-size: 17px; font-weight: 600; }
 #page-settings .trip-backup-copy p,
-#page-settings .trip-backup-note { margin: 2px 0 0; color: var(--ep-ink-2); font-size: 13.5px; }
+#page-settings .trip-backup-note { margin: 2px 0 0; color: var(--ep-ink-2); font-size: 14px; }
 #page-settings .trip-backup-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 #page-settings .trip-backup-button {
     display: inline-flex;
@@ -2555,7 +2571,7 @@ body.reduce-motion * { transition: none; animation: none; }
 #page-settings .trip-backup-button.primary { color: var(--ep-accent-ink); background: var(--ep-accent); }
 #page-settings .trip-backup-button.secondary { color: var(--ep-ink); background: var(--ep-fill); }
 #page-settings .trip-backup-feedback { margin: 0; color: var(--ep-ink-2); font-size: 13px; }
-#page-settings .settings-local-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 18px 0 0; color: var(--ep-ink-3); font-size: 12.5px; }
+#page-settings .settings-local-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 18px 0 0; color: var(--ep-ink-3); font-size: 13px; }
 
 /* Compte et synchronisation (panneau ajouté par firebase-sync.js) */
 #page-settings .settings-account-panel :is(input[type="email"], input[type="password"], input[type="url"], input[type="text"], select) {
@@ -2584,7 +2600,7 @@ body.reduce-motion * { transition: none; animation: none; }
     border-radius: 12px;
     color: var(--ep-ink);
     background: var(--ep-fill);
-    font-size: 14.5px;
+    font-size: 15px;
     font-weight: 600;
 }
 .cloud-action-button.is-primary { color: var(--ep-accent-ink); background: var(--ep-accent); }
@@ -2653,7 +2669,7 @@ body.reduce-motion * { transition: none; animation: none; }
 .modal textarea { min-height: 96px; padding: 10px 12px; line-height: 1.45; resize: vertical; }
 .modal select { padding-right: 30px; }
 .modal :is(input, select, textarea)::placeholder { color: var(--ep-ink-3); }
-.modal :is(input, select, textarea):focus { outline: 0; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ep-accent) 40%, transparent); }
+.modal :is(input, select, textarea):focus { outline: 0; box-shadow: var(--ep-ring); }
 .modal input[type="checkbox"],
 .modal input[type="radio"] { accent-color: var(--ep-accent); }
 .modal input[type="date"],
@@ -2679,6 +2695,58 @@ body.reduce-motion * { transition: none; animation: none; }
 .btn-modal.save { color: var(--ep-accent-ink); background: var(--ep-accent); }
 .btn-modal.save:hover { background: color-mix(in srgb, var(--ep-accent) 88%, #000); }
 .btn-modal.cancel { color: var(--ep-ink); background: var(--ep-fill); }
+
+/* Fenêtres de l'appli (js/dialogs.js) : questions et messages à la place de confirm(), prompt() et alert() du
+   navigateur (M9). Élément <dialog> ouvert en modal : il passe au-dessus de tout, sans z-index. La carte remplit
+   toute la fenêtre : un toucher en dehors d'elle touche le fond et annule. Sur téléphone, feuille en bas d'écran. */
+.app-dialog {
+    width: min(440px, calc(100% - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 0;
+    border-radius: var(--ep-radius-lg);
+    color: var(--ep-ink);
+    background: var(--ep-surface);
+    box-shadow: var(--ep-shadow-pop);
+}
+:root[data-color-mode="dark"] .app-dialog { box-shadow: 0 0 0 1px var(--ep-line), var(--ep-shadow-pop); }
+.app-dialog::backdrop { background: rgba(0, 0, 0, .32); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+:root[data-color-mode="dark"] .app-dialog::backdrop { background: rgba(0, 0, 0, .6); }
+.app-dialog-card { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 22px 20px 18px; }
+.app-dialog-title { margin: 0; color: var(--ep-ink); font-family: var(--ep-font); font-size: 20px; font-weight: 700; line-height: 1.25; letter-spacing: -.02em; }
+.app-dialog-message { margin: 0; color: var(--ep-ink-2); font-size: 15px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.app-dialog-field { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.app-dialog-label { color: var(--ep-ink-2); font-size: 13px; font-weight: 500; }
+/* Bordure, fond et focus : section « Champs de saisie » et css/epure-force.css, comme les autres fenêtres. */
+.app-dialog-input { width: 100%; padding: 0 12px; font: 16px var(--ep-font); }
+.app-dialog-error { margin: 0; color: var(--ep-danger); font-size: 13px; font-weight: 600; }
+.app-dialog-buttons { margin-top: 14px; }
+/* Chaque bouton prend la largeur de son libellé ; s'ils ne tiennent pas côte à côte, chacun passe sur sa ligne. */
+.app-dialog-buttons .btn-modal { flex: 1 1 auto; padding-block: 10px; }
+/* hidden doit gagner contre les display: flex ci-dessus (et inline-flex des boutons). */
+.app-dialog-check { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; padding: 10px 12px; border-radius: 12px; background: var(--ep-surface-2); }
+.app-dialog-check-label { display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--ep-ink); font-size: 15px; font-weight: 600; cursor: pointer; }
+.app-dialog-checkbox { flex: none; }
+.app-dialog-check-hint { margin: 0; color: var(--ep-ink-2); font-size: 13px; line-height: 1.4; }
+.app-dialog :is(.app-dialog-message, .app-dialog-field, .app-dialog-error, .app-dialog-check, .app-dialog-check-hint, .btn-modal)[hidden] { display: none; }
+/* Action qui efface ou remplace des données : rouge fixe, texte blanc (5,3:1), dans les deux thèmes ; pilule comme
+   les autres boutons principaux. */
+.btn-modal.danger { color: #FFFFFF; background: #C9302C; border-radius: 999px; box-shadow: 0 6px 16px rgba(201, 48, 44, .24); }
+.btn-modal.danger:hover { background: #B02824; }
+@media (max-width: 600px) {
+    .app-dialog { width: 100%; max-height: calc(100dvh - 24px); margin: auto 0 0; border-radius: var(--ep-radius-lg) var(--ep-radius-lg) 0 0; }
+    .app-dialog-card { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    body:not(.reduce-motion) .app-dialog[open] { animation: app-dialog-in .18s ease-out; }
+}
+@keyframes app-dialog-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
 
 /* Fenêtres « Qu'est-ce que tu veux ajouter ? » : liste d'options */
 #modal-choose-type .modal-buttons:first-of-type,
@@ -2718,7 +2786,7 @@ body.reduce-motion * { transition: none; animation: none; }
 }
 .payeur-toggle-chip.selected { color: var(--ep-accent-ink); background: var(--ep-accent); }
 .budget-split-hint,
-.modal .input-group p { margin: 0; color: var(--ep-ink-2); font-size: 12.5px; }
+.modal .input-group p { margin: 0; color: var(--ep-ink-2); font-size: 13px; }
 .modal .budget-amount-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 8px; }
 
 /* Sélecteur de séjour */
@@ -2729,9 +2797,9 @@ body.reduce-motion * { transition: none; animation: none; }
 /* Éditeur d'itinéraire */
 .itinerary-editor-section { display: flex; flex-direction: column; gap: 10px; margin: 0 0 18px; }
 .itinerary-editor-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--ep-ink); }
-.itinerary-editor-section-heading :is(h4, h3, strong) { margin: 0; color: var(--ep-ink); font-size: 16px; font-weight: 650; }
+.itinerary-editor-section-heading :is(h4, h3, strong) { margin: 0; color: var(--ep-ink); font-size: 16px; font-weight: 600; }
 .itinerary-editor-section-heading span,
-.itinerary-editor-note { color: var(--ep-ink-2); font-size: 12.5px; }
+.itinerary-editor-note { color: var(--ep-ink-2); font-size: 13px; }
 .itinerary-editor-destination-list,
 .itinerary-editor-day-list,
 .itinerary-editor-activity-list { display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; background: var(--ep-surface-2); }
@@ -2772,7 +2840,7 @@ body.reduce-motion * { transition: none; animation: none; }
     border-radius: 7px;
     color: #FFFFFF;
     background: var(--ep-tile-teal);
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
 }
 .itinerary-editor-day-select small { margin-left: auto; color: var(--ep-ink-2); font-size: 12px; font-weight: 400; }
@@ -2813,6 +2881,32 @@ body.reduce-motion * { transition: none; animation: none; }
 .time-picker-pair { display: flex; align-items: center; gap: 6px; }
 .date-picker-pair input[type="date"],
 .time-picker-pair input[type="time"] { flex: 0 0 auto; width: auto; }
+
+/* Date ou heure non reconnue (T5) : message sous le champ (showFieldError dans app.js).
+   Dans une ligne en flex ou en grille, il passe en dessous, sur toute la largeur. */
+.field-error {
+    flex: 1 1 100%;
+    grid-column: 1 / -1;
+    margin: 6px 0 0;
+    color: var(--ep-danger);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+@media (min-width: 601px) {
+    /* Champ et bouton(s) sur la même ligne : le message passe sous la ligne entière. */
+    :is(.itinerary-editor-add-row, .itinerary-day-edit) > .field-error { order: 1; }
+    /* Heure et nom de l'activité côte à côte : le message passe juste en dessous. */
+    .itinerary-editor-add-activity > .field-error { grid-row: 2; }
+    /* Les deux à la fois (T4) : chacun sous son champ, sinon ils se superposent. */
+    .itinerary-editor-add-activity > .field-error:has(~ .field-error) { grid-column: 1; }
+    .itinerary-editor-add-activity > .field-error ~ .field-error { grid-column: 2; }
+}
+/* « (obligatoire) » dans l'étiquette (T4). Le champ porte aria-required : le lecteur d'écran ne le lit qu'une fois. */
+.field-required { font-weight: 400; }
+.field-required-note { flex: 1 1 100%; grid-column: 1 / -1; margin: 10px 0 6px; color: var(--ep-ink-2); font-size: 13px; }
+.itinerary-activity-edit > .field-required-note { margin: 0; }
+.itinerary-activity-edit > input { flex: 1 1 220px; }
 
 /* Téléphone : la fenêtre devient une feuille qui monte du bas */
 @media (max-width: 600px) {
@@ -2860,7 +2954,7 @@ body.reduce-motion * { transition: none; animation: none; }
 .auth-gate-eyebrow { display: block; margin-top: 18px; color: var(--ep-ink-2); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: lowercase; }
 .auth-gate-eyebrow::first-letter { text-transform: uppercase; }
 .auth-gate-eyebrow i { display: none; }
-#auth-gate-title { margin: 4px 0 6px; color: var(--ep-ink); font-family: var(--ep-font); font-size: 26px; font-weight: 700; letter-spacing: -.03em; }
+#auth-gate-title { margin: 4px 0 6px; color: var(--ep-ink); font-family: var(--ep-font); font-size: 28px; font-weight: 700; letter-spacing: -.03em; }
 .auth-gate-description,
 .auth-gate-loading,
 .auth-gate-status { color: var(--ep-ink-2); font-size: 14px; }
@@ -2893,8 +2987,8 @@ body.reduce-motion * { transition: none; animation: none; }
     text-decoration: none;
 }
 .auth-demo-icon { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 9px; color: #3A2A00; background: var(--ep-tile-yellow); }
-.auth-demo-link strong { display: block; color: var(--ep-ink); font-size: 14.5px; }
-.auth-demo-link small { display: block; color: var(--ep-ink-2); font-size: 12.5px; }
+.auth-demo-link strong { display: block; color: var(--ep-ink); font-size: 15px; }
+.auth-demo-link small { display: block; color: var(--ep-ink-2); font-size: 13px; }
 .auth-demo-arrow { margin-left: auto; color: var(--ep-ink-3); }
 .modal .input-group:has(> input[type="checkbox"]) { flex-direction: row; align-items: center; gap: 10px; }
 .modal .input-group:has(> input[type="checkbox"]) input[type="checkbox"] { width: 22px; height: 22px; margin: 0; }
@@ -2917,7 +3011,7 @@ body.reduce-motion * { transition: none; animation: none; }
    ========================================================================== */
 #page-accueil :is(.hero-eyebrow, .hero-countdown-label, .trip-title, .trip-dates, .countdown-number, .countdown-text) { text-shadow: none; }
 
-@media (max-width: 1079px) {
+@media (max-width: 1079px), (pointer: coarse) {
     .app-topbar-trip { min-height: 44px; }
     .app-topbar-add { min-height: 44px; min-width: 44px; }
     .app-topbar-edit { width: 44px; height: 44px; }
@@ -2927,9 +3021,9 @@ body.reduce-motion * { transition: none; animation: none; }
         .checklist-selector-btn, .prep-filter-btn, .trip-backup-button, .notebook-directions,
         [data-color-mode-choice], .itinerary-route-mode, .expense-paid-pill) { min-height: 44px; }
     #page-budget select, #page-infos select { min-height: 44px; }
-    :is(.dashboard-calendar-edit, .delete-btn, .delete-btn-round, .edit-action, .prep-task-delete,
+    :is(.dashboard-calendar-edit, .delete-btn, .edit-action, .prep-task-delete,
         .swap-currencies, .activity-map-focus-button, .activity-link-btn, .itinerary-place-map,
-        [aria-label^="Retirer ce participant"]) { min-width: 44px; min-height: 44px; }
+        .people-chip button) { min-width: 44px; min-height: 44px; }
     :is(.settings-link-button, .billet-link, #page-budget a) {
         display: inline-block;
         padding-block: 12px;
@@ -2954,17 +3048,10 @@ body.reduce-motion * { transition: none; animation: none; }
     #page-accueil.active > *, #page-accueil :is(.dashboard-upcoming, .dashboard-calendar-panel, .first-trip-guide,
         .dashboard-stats, .dashboard-home-modules, .dashboard-trips, .dashboard-travel-details, .hero-main) { min-width: 0; }
     #page-accueil :is(.home-header, .home-header-content, .dashboard-content, .dashboard-side-column) { display: contents; }
-    #page-accueil .dashboard-intro { order: 1; margin: 4px 0 0; }
-    #page-accueil .first-trip-guide { order: 2; }
-    #page-accueil .hero-main { order: 3; }
-    #page-accueil .demo-banner { order: 4; }
-    #page-accueil .dashboard-sync-note { order: 5; }
-    #page-accueil .dashboard-stats { order: 6; }
-    #page-accueil .dashboard-upcoming { order: 7; }
-    #page-accueil .dashboard-home-modules { order: 8; }
-    #page-accueil .dashboard-trips { order: 9; }
-    #page-accueil .dashboard-travel-details { order: 10; }
-    #page-accueil .dashboard-calendar-panel { order: 11; }
+    /* Le HTML est dans l'ordre affiché (T19). Une seule exception : le guide de démarrage passe avant la carte du
+       séjour sur téléphone, alors qu'il la suit sur ordinateur. */
+    #page-accueil .dashboard-intro { order: -2; margin: 4px 0 0; }
+    #page-accueil .first-trip-guide { order: -1; }
     #page-accueil :is(.first-trip-guide, .demo-banner, .dashboard-sync-note, .dashboard-stats,
         .dashboard-upcoming, .dashboard-home-modules, .dashboard-trips, .dashboard-travel-details,
         .dashboard-calendar-panel) { margin: 0; }
@@ -3061,7 +3148,7 @@ body.reduce-motion * { transition: none; animation: none; }
 .quick-add-icon.is-blue { background: var(--ep-tile-blue); }
 .quick-add-copy { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
 .quick-add-copy strong { color: var(--ep-ink); font-size: 15px; font-weight: 600; }
-.quick-add-copy small { color: var(--ep-ink-2); font-size: 12.5px; }
+.quick-add-copy small { color: var(--ep-ink-2); font-size: 13px; }
 .quick-add-chevron { flex: none; color: var(--ep-ink-3); font-size: 12px; }
 
 /* Sélecteur de séjour : modifier le séjour ouvert sans repasser par l'accueil. */
@@ -3088,31 +3175,11 @@ body.reduce-motion * { transition: none; animation: none; }
    ========================================================================== */
 #page-settings .settings-hero-inner { min-height: 0; }
 @media (max-width: 860px) {
-    #page-budget > .content-container > .budget-expenses-title { order: 1; }
-    #page-budget > .content-container > .budget-summary-row { order: 2; }
-    #page-budget > .content-container > .budget-filter-toolbar { order: 3; }
-    #page-budget > .content-container > #expenses-list { order: 4; }
-    #page-budget > .content-container > #budget-split-card { order: 5; }
-    #page-budget > .content-container > .budget-people-card { order: 6; }
-    #page-budget > .content-container > .budget-currency-setting { order: 7; }
-    #page-budget > .content-container > .currency-tool { order: 8; }
-    #page-budget > .content-container > .budget-export-row { order: 9; }
 
     #page-infos > .content-container { display: flex; flex-direction: column; }
-    #page-infos > .content-container > .notebook-section-title { order: 1; }
-    #page-infos > .content-container > .billet-filter-toolbar { order: 2; }
-    #page-infos > .content-container > #billets-list { order: 3; }
-    #page-infos > .content-container > #infos-list { order: 4; }
-    #page-infos > .content-container > .notebook-map-card { order: 5; margin-top: 14px; }
-    #page-infos > .content-container > .billet-export-row { order: 6; }
+    #page-infos > .content-container > .notebook-map-card { margin-top: 14px; }
 
     #page-settings :is(.settings-primary-column, .settings-side-column) { display: contents; }
-    #page-settings .settings-account-panel { order: 1; }
-    #page-settings .settings-panel:has(#settings-theme-title) { order: 2; }
-    #page-settings .settings-panel:has(#settings-background-title) { order: 3; }
-    #page-settings .settings-motion-panel { order: 4; }
-    #page-settings .settings-data-panel { order: 5; }
-    #page-settings .settings-reset-button { order: 6; }
 }
 
 /* Champs de recherche du budget et du carnet : la loupe était placée par
@@ -3230,9 +3297,9 @@ body.reduce-motion * { transition: none; animation: none; }
 .expense-row-icon.is-yellow { background: var(--ep-tile-yellow); color: #3A2A00; }
 .expense-row-copy { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .expense-row-copy strong { overflow: hidden; color: var(--ep-ink); font-size: 15px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
-.expense-row-copy small { overflow: hidden; color: var(--ep-ink-2); font-size: 12.5px; white-space: nowrap; text-overflow: ellipsis; }
+.expense-row-copy small { overflow: hidden; color: var(--ep-ink-2); font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
 .expense-row-amount { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
-.expense-row-amount strong { color: var(--ep-ink); font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.expense-row-amount strong { color: var(--ep-ink); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .expense-row-amount small { color: var(--ep-ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
 .expense-row .expense-paid-pill { flex: none; }
 .expense-row.is-paid .expense-row-amount strong { color: var(--ep-ink-2); }
@@ -3270,7 +3337,7 @@ body.reduce-motion * { transition: none; animation: none; }
     border-radius: 12px;
     color: var(--ep-danger);
     background: color-mix(in srgb, var(--ep-danger) 10%, transparent);
-    font-size: 14.5px;
+    font-size: 15px;
     font-weight: 600;
 }
 .modal-delete-button[hidden] { display: none; }
@@ -3332,13 +3399,13 @@ body.reduce-motion * { transition: none; animation: none; }
 .notebook-row-icon i { color: inherit; }
 .notebook-row-copy { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .notebook-row-copy strong { display: -webkit-box; overflow: hidden; color: var(--ep-ink); font-size: 15px; font-weight: 600; line-height: 1.25; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.notebook-row-copy small { overflow: hidden; color: var(--ep-ink-2); font-size: 12.5px; white-space: nowrap; text-overflow: ellipsis; }
+.notebook-row-copy small { overflow: hidden; color: var(--ep-ink-2); font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
 .notebook-row .billet-status-badge { flex: none; margin: 0; }
 .notebook-row-chevron { flex: none; color: var(--ep-ink-3); font-size: 12px; transition: transform .15s ease; }
 .notebook-row[open] .notebook-row-chevron { transform: rotate(180deg); }
 .info-row[open] .notebook-row-copy small { display: none; }
 .notebook-row-body { display: flex; flex-direction: column; gap: 10px; padding: 0 14px 14px 58px; }
-.notebook-row-body .notebook-text { margin: 0; color: var(--ep-ink); font-size: 14.5px; line-height: 1.5; }
+.notebook-row-body .notebook-text { margin: 0; color: var(--ep-ink); font-size: 15px; line-height: 1.5; }
 .notebook-row-ref { margin: 0; color: var(--ep-ink-2); font-size: 13px; }
 .notebook-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .notebook-row-edit {
@@ -3361,7 +3428,6 @@ body.reduce-motion * { transition: none; animation: none; }
 .notebook-infos-title { margin-top: 22px; }
 .notebook-infos-title:has(+ #infos-list:empty) { display: none; }
 #page-infos #infos-list { margin-top: 0; }
-@media (max-width: 860px) { #page-infos > .content-container > .notebook-infos-title { order: 4; } }
 
 /* ==========================================================================
    25. Lot « alléger » — itinéraire
@@ -3409,24 +3475,12 @@ body.reduce-motion * { transition: none; animation: none; }
    haut, outils (devises, participants, carte) ensuite. */
 @media (min-width: 861px) {
     #page-budget > .content-container { grid-auto-flow: row dense; }
-    #page-budget > .content-container > .budget-expenses-title { order: 1; }
-    #page-budget > .content-container > .budget-summary-row { order: 2; }
-    #page-budget > .content-container > .budget-filter-toolbar { order: 3; }
-    #page-budget > .content-container > #expenses-list { order: 4; }
-    #page-budget > .content-container > #budget-split-card { order: 5; }
-    #page-budget > .content-container > .budget-people-card { order: 6; grid-column: 2; grid-row: auto; }
-    #page-budget > .content-container > .budget-currency-setting { order: 7; grid-column: 2; grid-row: auto; }
-    #page-budget > .content-container > .currency-tool { order: 8; grid-column: 1; grid-row: span 2; }
-    #page-budget > .content-container > .budget-export-row { order: 9; }
+    #page-budget > .content-container > .budget-people-card { grid-column: 1; grid-row: auto; }
+    #page-budget > .content-container > .budget-currency-setting { grid-column: 1; grid-row: auto; }
+    #page-budget > .content-container > .currency-tool { grid-column: 2; grid-row: span 2; }
 
     #page-infos > .content-container { display: flex; flex-direction: column; }
-    #page-infos > .content-container > .notebook-section-title { order: 1; }
-    #page-infos > .content-container > .billet-filter-toolbar { order: 2; }
-    #page-infos > .content-container > #billets-list { order: 3; }
-    #page-infos > .content-container > .notebook-infos-title { order: 4; }
-    #page-infos > .content-container > #infos-list { order: 4; }
-    #page-infos > .content-container > .notebook-map-card { order: 5; margin-top: 22px; }
-    #page-infos > .content-container > .billet-export-row { order: 6; }
+    #page-infos > .content-container > .notebook-map-card { margin-top: 22px; }
 }
 
 /* ==========================================================================
@@ -3448,11 +3502,16 @@ body.reduce-motion * { transition: none; animation: none; }
     color: var(--ep-bg);
     background: var(--ep-ink);
     box-shadow: 0 10px 30px rgba(0, 0, 0, .22);
-    font-size: 14.5px;
+    font-size: 15px;
     transform: translateX(-50%);
 }
 .undo-toast[hidden] { display: none; }
-.undo-toast-message { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Sur téléphone, le texte passe sur 2 lignes au lieu d'être coupé (« Retiré : Nora · 2 dépenses modifiées »). */
+.undo-toast-message { display: -webkit-box; min-width: 0; overflow: hidden; line-height: 1.3; overflow-wrap: anywhere; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+/* De 320 à 400 px, 3 lignes : « 12 journées hors du séjour · nouvelles dates : 28 sept. – 12 oct. » reste entier. */
+@media (max-width: 400px) {
+    .undo-toast-message { -webkit-line-clamp: 3; line-clamp: 3; }
+}
 .undo-toast-button {
     flex: none;
     min-height: 40px;
@@ -3461,7 +3520,7 @@ body.reduce-motion * { transition: none; animation: none; }
     border-radius: 10px;
     color: var(--ep-bg);
     background: color-mix(in srgb, var(--ep-bg) 18%, transparent);
-    font-size: 14.5px;
+    font-size: 15px;
     font-weight: 700;
 }
 .undo-toast-button:hover { background: color-mix(in srgb, var(--ep-bg) 28%, transparent); }
@@ -3502,7 +3561,7 @@ body.reduce-motion * { transition: none; animation: none; }
 }
 .prep-inline-input::placeholder { color: var(--ep-ink-3); }
 .prep-inline-input:focus { outline: none; box-shadow: none; }
-.prep-inline-add:focus-within { background: var(--ep-surface-2); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ep-accent) 55%, transparent); }
+.prep-inline-add:focus-within { background: var(--ep-surface-2); box-shadow: inset 0 0 0 2px var(--ep-focus); }
 /* Itinéraire : ajouter une activité au jour affiché, sans passer par 4 écrans. */
 .itinerary-add-activity {
     display: inline-flex;
@@ -3516,7 +3575,7 @@ body.reduce-motion * { transition: none; animation: none; }
     border-radius: 999px;
     color: var(--ep-accent-text);
     background: var(--ep-accent-soft);
-    font-size: 14.5px;
+    font-size: 15px;
     font-weight: 600;
 }
 
@@ -3530,28 +3589,27 @@ body.reduce-motion * { transition: none; animation: none; }
     box-shadow: var(--ep-shadow);
 }
 .budget-breakdown[hidden] { display: none; }
-.budget-breakdown h3 { margin: 0 0 12px; color: var(--ep-ink); font-size: 16px; font-weight: 650; }
+.budget-breakdown h3 { margin: 0 0 12px; color: var(--ep-ink); font-size: 16px; font-weight: 600; }
 .budget-breakdown-bar { display: flex; gap: 2px; height: 12px; overflow: hidden; border-radius: 999px; background: var(--ep-fill); }
 .budget-breakdown-bar > span { display: block; min-width: 4px; height: 100%; background: var(--ep-tile-gray); }
 .budget-breakdown-list { display: flex; flex-direction: column; gap: 0; margin: 12px 0 0; padding: 0; list-style: none; }
-.budget-breakdown-list li { display: flex; align-items: center; gap: 10px; min-height: 36px; color: var(--ep-ink); font-size: 14.5px; }
+.budget-breakdown-list li { display: flex; align-items: center; gap: 10px; min-height: 36px; color: var(--ep-ink); font-size: 15px; }
 .budget-breakdown-list li + li { border-top: 1px solid var(--ep-line); }
 .budget-breakdown-name { flex: 1; min-width: 0; }
 .budget-breakdown-list strong { font-weight: 600; font-variant-numeric: tabular-nums; }
-.budget-breakdown-list small { width: 42px; color: var(--ep-ink-2); font-size: 12.5px; text-align: right; font-variant-numeric: tabular-nums; }
+.budget-breakdown-list small { width: 42px; color: var(--ep-ink-2); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
 .budget-breakdown-dot { flex: none; width: 10px; height: 10px; border-radius: 999px; background: var(--ep-tile-gray); }
 :is(.budget-breakdown-bar > span, .budget-breakdown-dot).is-blue { background: var(--ep-tile-blue); }
 :is(.budget-breakdown-bar > span, .budget-breakdown-dot).is-lavender { background: var(--ep-tile-lavender); }
 :is(.budget-breakdown-bar > span, .budget-breakdown-dot).is-teal { background: var(--ep-tile-teal); }
 :is(.budget-breakdown-bar > span, .budget-breakdown-dot).is-coral { background: var(--ep-tile-coral); }
 :is(.budget-breakdown-bar > span, .budget-breakdown-dot).is-yellow { background: var(--ep-tile-yellow); }
-#page-budget > .content-container > #budget-breakdown { order: 2; }
 
 /* ==========================================================================
    30. Lot « ajouter » — connexion : à quoi sert GetReady
    ========================================================================== */
 .auth-gate-benefits { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 18px; padding: 0; list-style: none; }
-.auth-gate-benefits li { display: flex; align-items: center; gap: 12px; color: var(--ep-ink); font-size: 14.5px; line-height: 1.35; }
+.auth-gate-benefits li { display: flex; align-items: center; gap: 12px; color: var(--ep-ink); font-size: 15px; line-height: 1.35; }
 .auth-benefit-icon { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 8px; color: #FFFFFF; font-size: 13px; }
 .auth-benefit-icon.is-teal { background: var(--ep-tile-teal); }
 .auth-benefit-icon.is-yellow { background: var(--ep-tile-yellow); color: #3A2A00; }
@@ -3597,10 +3655,13 @@ body.reduce-motion * { transition: none; animation: none; }
    .ep-* servent aux nouveaux éléments.
    États communs : survol, appui, sélectionné, désactivé, chargement, erreur.
    ========================================================================== */
-:root { --ep-line-strong: rgba(60, 60, 90, .18); --ep-ring: 0 0 0 4px rgba(99, 82, 224, .18); --ep-switch-off: #D1D1D8; }
-:root[data-color-mode="dark"] { --ep-line-strong: rgba(160, 160, 185, .30); --ep-ring: 0 0 0 4px rgba(139, 124, 255, .28); --ep-switch-off: #3A3A44; }
+/* Focus clavier (T20) : --ep-focus atteint au moins 3:1 sur tous les fonds de l'appli (tests/contrastes.test.mjs).
+   Champs : trait plein puis halo doux ; le reste : contour plein (:focus-visible, plus haut). */
+:root { --ep-focus: var(--ep-accent); --ep-ring: 0 0 0 1px var(--ep-focus), 0 0 0 4px rgba(99, 82, 224, .18); }
+:root { --ep-line-strong: rgba(60, 60, 90, .18); --ep-switch-off: #D1D1D8; }
+:root[data-color-mode="dark"] { --ep-line-strong: rgba(160, 160, 185, .30); --ep-focus: var(--ep-accent-text); --ep-ring: 0 0 0 1px var(--ep-focus), 0 0 0 4px rgba(139, 124, 255, .28); --ep-switch-off: #3A3A44; }
 @media (prefers-color-scheme: dark) {
-    :root:not([data-color-mode]) { --ep-line-strong: rgba(160, 160, 185, .30); --ep-switch-off: #3A3A44; }
+    :root:not([data-color-mode]) { --ep-line-strong: rgba(160, 160, 185, .30); --ep-focus: var(--ep-accent-text); --ep-switch-off: #3A3A44; }
 }
 
 /* --- Bouton principal : pilule en dégradé violet → bleu --- */
@@ -3653,7 +3714,7 @@ body.reduce-motion * { transition: none; animation: none; }
 }
 :is(.ep-btn-tonal, .dashboard-upcoming-all, .calendar-export-button, .itinerary-day-map-link, .itinerary-add-activity,
     .budget-people-add-button, .notebook-row-edit, .trip-switcher-edit,
-    #expenses-list .budget-filter-empty button, .billet-filter-empty button, .itinerary-editor-add):hover:not(:disabled) { background: color-mix(in srgb, var(--ep-accent) 17%, transparent); }
+    #expenses-list .budget-filter-empty button, .billet-filter-empty button, .itinerary-editor-add):hover:not(:disabled) { background: color-mix(in srgb, var(--ep-accent) 14%, transparent); }
 
 /* --- États communs des boutons --- */
 :is(button, a[class], [role="button"]):active:not(:disabled) { transform: scale(.98); }
@@ -3680,7 +3741,7 @@ button[aria-busy="true"]::after {
     min-height: 24px;
     padding: 0 10px;
     border-radius: 999px;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 600;
     text-decoration: none;
 }
@@ -3702,7 +3763,7 @@ button[aria-busy="true"]::after {
 }
 
 /* --- Champs de saisie : blancs, bordure fine, anneau violet au focus --- */
-:is(.modal, .auth-gate, #firebase-account-panel, .budget-filter-select, .billet-status-filter, .billet-sort-filter,
+:is(.modal, .app-dialog, .auth-gate, #firebase-account-panel, .budget-filter-select, .billet-status-filter, .billet-sort-filter,
     .currency-tool, .budget-currency-setting, .budget-people-add-row, .notebook-map-card, .prep-day-add-row)
     :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]), select, textarea) {
     min-height: 44px;
@@ -3713,9 +3774,10 @@ button[aria-busy="true"]::after {
     box-shadow: none;
     transition: border-color .15s ease, box-shadow .15s ease;
 }
-:is(.modal, .auth-gate, #firebase-account-panel, .budget-filter-select, .billet-status-filter, .billet-sort-filter,
+:is(.modal, .app-dialog, .auth-gate, #firebase-account-panel, .budget-filter-select, .billet-status-filter, .billet-sort-filter,
     .currency-tool, .budget-currency-setting, .budget-people-add-row, .notebook-map-card, .prep-day-add-row)
-    :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus { outline: none; border-color: var(--ep-accent); box-shadow: var(--ep-ring); }
+    /* Mêmes :not() que la règle précédente : moins précise, elle perdait et le champ actif n'avait aucun contour (T15). */
+    :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]), select, textarea):focus { outline: none; border-color: var(--ep-focus); box-shadow: var(--ep-ring); }
 :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--ep-danger) !important; box-shadow: 0 0 0 4px var(--ep-danger-soft) !important; }
 :is(input, select, textarea):disabled { opacity: .55; cursor: not-allowed; }
 ::placeholder { color: var(--ep-ink-3); opacity: 1; }
@@ -3743,7 +3805,7 @@ button[aria-busy="true"]::after {
     color: var(--ep-ink-2);
     background: transparent;
     box-shadow: none;
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 600;
     transition: background-color .2s ease, color .2s ease, box-shadow .2s ease;
 }
@@ -3756,7 +3818,7 @@ button[aria-busy="true"]::after {
     box-shadow: 0 2px 8px rgba(99, 82, 224, .3);
 }
 :is(#page-settings .settings-color-mode button[aria-pressed="true"], .prep-filter-bar .prep-filter-btn.is-active) :is(i, b) { color: inherit; }
-.prep-filter-bar .prep-filter-btn.is-active b { color: rgba(255, 255, 255, .85); }
+.prep-filter-bar .prep-filter-btn.is-active b { color: #FFFFFF; }
 /* Le libellé « Mode d'affichage » reste lu par les lecteurs d'écran ; le titre de la section le dit déjà. */
 #page-settings .settings-color-mode > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -3778,14 +3840,15 @@ button[aria-busy="true"]::after {
 }
 .ep-switch input:checked + .ep-switch-track { background: var(--ep-accent); }
 .ep-switch input:checked + .ep-switch-track::after { transform: translateX(20px); }
-.ep-switch input:focus-visible + .ep-switch-track { outline: 3px solid color-mix(in srgb, var(--ep-accent) 55%, transparent); outline-offset: 2px; }
+.ep-switch input:focus-visible + .ep-switch-track { outline: 2px solid var(--ep-focus); outline-offset: 2px; }
 .ep-switch input:disabled + .ep-switch-track { opacity: .45; }
 .ep-switch input:disabled { cursor: not-allowed; }
 
 /* Réglages : la section « Affichage » commence directement par le mode (l'ancien choix de couleur est retiré). */
 #page-settings .settings-panel:has(#settings-theme-title) .settings-panel-heading { margin-bottom: 4px; }
 #page-settings .settings-panel:has(#settings-theme-title) .settings-color-mode { margin-top: 4px; }
-#page-settings .settings-reset-button > i { color: var(--ep-danger); background: var(--ep-danger-soft); }
+/* Action sans risque : pas de rouge, réservé à supprimer et remplacer (T64). */
+#page-settings .settings-reset-button > i { color: var(--ep-accent-text); background: var(--ep-accent-soft); }
 /* Cases et boutons radio natifs (formulaires) : même violet que les composants. */
 input[type="checkbox"]:not(.checkbox-round),
 input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px; }
@@ -3841,8 +3904,8 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
     line-height: 1.1;
     text-shadow: 0 1px 14px rgba(20, 10, 70, .35);
 }
-#page-accueil .trip-dates { margin-top: 4px; color: rgba(255, 255, 255, .92); font-size: 14.5px; font-weight: 500; text-shadow: 0 1px 10px rgba(20, 10, 70, .35); }
-#page-accueil .trip-primary-location { grid-column: 1 / -1; grid-row: 3; display: flex; align-items: center; gap: 6px; margin: 2px 18px 0; color: rgba(255, 255, 255, .92); font-size: 13.5px; font-weight: 500; }
+#page-accueil .trip-dates { margin-top: 4px; color: rgba(255, 255, 255, .92); font-size: 15px; font-weight: 500; text-shadow: 0 1px 10px rgba(20, 10, 70, .35); }
+#page-accueil .trip-primary-location { grid-column: 1 / -1; grid-row: 3; display: flex; align-items: center; gap: 6px; margin: 2px 18px 0; color: rgba(255, 255, 255, .92); font-size: 14px; font-weight: 500; }
 #page-accueil .trip-primary-location i { color: rgba(255, 255, 255, .85); }
 #page-accueil .trip-context { grid-column: 1 / -1; grid-row: 4; display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 18px 16px; padding: 0; background: none; }
 #page-accueil .trip-context > span {
@@ -3854,7 +3917,7 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
     color: #FFFFFF;
     background: rgba(255, 255, 255, .2);
     border: 1px solid rgba(255, 255, 255, .28);
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 600;
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
@@ -3870,7 +3933,7 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
     color: var(--ep-accent-text);
     background: #FFFFFF;
     box-shadow: 0 4px 14px rgba(20, 10, 70, .18);
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: -.01em;
 }
@@ -3920,7 +3983,7 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 #page-accueil .dashboard-stat :is(.stat-icon, .stat-arrow, .dashboard-stat-detail) { display: none; }
 #page-accueil .dashboard-stat .stat-copy { align-items: center; gap: 3px; }
 #page-accueil .dashboard-stat .stat-copy strong { order: -1; color: var(--ep-ink); font-size: 20px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
-#page-accueil .dashboard-stat .stat-copy > small:first-child { color: var(--ep-ink-2); font-size: 12.5px; font-weight: 500; }
+#page-accueil .dashboard-stat .stat-copy > small:first-child { color: var(--ep-ink-2); font-size: 13px; font-weight: 500; }
 
 /* Prochaine journée : titre à gauche, météo en pastille à droite */
 #page-accueil .today-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
@@ -3954,9 +4017,8 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
     border-radius: 16px;
     background: var(--ep-surface);
     box-shadow: var(--ep-shadow);
-    scroll-snap-type: x proximity;
 }
-#page-programme .itinerary-city-slide { flex: 0 0 auto; width: auto; min-width: 108px; gap: 0; }
+#page-programme .itinerary-city-slide { flex: 0 1 auto; width: auto; min-width: 108px; max-width: 100%; gap: 0; }
 #page-programme .itinerary-city-card {
     align-items: center;
     justify-content: center;
@@ -3968,13 +4030,15 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
     transition: background-color .2s ease, color .2s ease;
 }
 #page-programme .itinerary-city-card:hover { background: var(--ep-fill); }
-#page-programme .itinerary-city-card strong { font-size: 14.5px; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; }
+#page-programme .itinerary-city-card strong { font-size: 15px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
 #page-programme .itinerary-city-dates { color: var(--ep-ink-2); font-size: 12px; font-weight: 500; white-space: nowrap; }
 
 #page-programme .itinerary-section-title { align-items: center; margin: 0 0 8px; }
 #page-programme .itinerary-section-title h3 { color: var(--ep-ink-2); font-size: 14px; font-weight: 600; letter-spacing: 0; }
 #page-programme .itinerary-date-rail { gap: 8px; margin: 0; padding: 2px 0 12px; }
+/* position: relative garde le texte masqué « N activités » dans la carte : sinon il élargit toute la page (T13). */
 #page-programme .itinerary-date-card {
+    position: relative;
     flex-direction: row;
     align-items: center;
     gap: 6px;
@@ -3984,7 +4048,7 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
     border-radius: 999px;
     transition: background-color .2s ease, color .2s ease;
 }
-#page-programme .itinerary-date-weekday { color: var(--ep-ink-2); font-size: 13.5px; font-weight: 600; }
+#page-programme .itinerary-date-weekday { color: var(--ep-ink-2); font-size: 14px; font-weight: 600; }
 #page-programme .itinerary-date-weekday::after { content: "."; }
 #page-programme .itinerary-date-main { flex-direction: row; }
 #page-programme .itinerary-date-main strong { font-size: 15px; font-weight: 700; letter-spacing: 0; }
@@ -3994,9 +4058,49 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 #page-programme .itinerary-plan-heading { align-items: flex-start; margin: 10px 0 8px; }
 @media (min-width: 861px) { #page-programme .itinerary-plan-heading { align-items: flex-end; } }
 #page-programme .itinerary-plan-heading h3 { color: var(--ep-ink); font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
-#page-programme .itinerary-plan-stay { display: flex; align-items: center; gap: 7px; margin: 3px 0 0; color: var(--ep-ink-2); font-size: 13.5px; }
+#page-programme .itinerary-plan-stay { display: flex; align-items: center; gap: 7px; margin: 3px 0 0; color: var(--ep-ink-2); font-size: 14px; }
 #page-programme .itinerary-plan-stay i { color: var(--ep-accent-text); font-size: 12px; }
 #page-programme a.itinerary-day-map-link { color: #FFFFFF; background: var(--ep-gradient); box-shadow: 0 4px 12px rgba(99, 82, 224, .24); }
+
+/* Journées hors des dates du séjour ou de l'étape (T6) : icône « attention » sur la pastille de la journée (son
+   contour est dans epure-force.css), note sous son titre (avec « Changer la date » et « Supprimer »),
+   étiquette dans « Gérer l'itinéraire ». Des <div> et <span>, pas de <p> : en mode sombre, l'ancien CSS force la
+   couleur des <p>. */
+.itinerary-date-outside-icon { color: var(--ep-warning-ink); font-size: 12px; }
+.itinerary-date-card.is-selected .itinerary-date-outside-icon { color: var(--ep-accent-ink); }
+.itinerary-outside-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    color: var(--ep-warning-ink);
+    background: var(--ep-warning-soft);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.itinerary-outside-note > i { flex: none; }
+.itinerary-outside-text { flex: 1 1 200px; min-width: 0; }
+.itinerary-outside-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.itinerary-outside-actions button {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    color: var(--ep-ink);
+    background: var(--ep-surface);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.itinerary-outside-actions button:hover { background: var(--ep-surface-2); }
+.itinerary-outside-tag { color: var(--ep-warning-ink); font-weight: 600; }
+/* Dans « Gérer l'itinéraire », l'étiquette passe sous « 1 activité » (l'ancien CSS interdit le retour à la ligne). */
+.itinerary-editor-day-select small { text-align: right; }
+.itinerary-editor-day-select .itinerary-outside-tag { display: block; white-space: normal; }
 
 /* Frise des activités */
 #page-programme .itinerary-activity { position: relative; gap: 4px; padding: 0; border: 0; }
@@ -4023,7 +4127,7 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
     padding: 8px 10px 8px 6px;
     border-radius: 14px;
 }
-#page-programme .itinerary-activity-time { min-width: 0; padding: 0; color: var(--ep-ink-2); background: none; font-size: 13.5px; font-weight: 600; text-align: left; }
+#page-programme .itinerary-activity-time { min-width: 0; padding: 0; color: var(--ep-ink-2); background: none; font-size: 14px; font-weight: 600; text-align: left; }
 #page-programme .itinerary-activity-main[aria-pressed="true"] .itinerary-activity-time { color: var(--ep-accent-text); background: none; }
 #page-programme .itinerary-activity-dot {
     position: relative;
@@ -4046,6 +4150,12 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
     font-size: 15px;
 }
 #page-programme .itinerary-activity-text { color: var(--ep-ink); font-size: 15px; font-weight: 600; line-height: 1.3; }
+/* Téléphone : la tuile (toujours la même épingle, décorative) laisse sa place au texte de l'activité, qui passait
+   sur cinq ou six lignes à 375 px. Le point de la frise suffit à repérer chaque activité. */
+@media (max-width: 480px) {
+    #page-programme .itinerary-activity-main { grid-template-columns: 44px 14px minmax(0, 1fr); gap: 0 10px; }
+    #page-programme .itinerary-activity-tile { display: none; }
+}
 #page-programme .itinerary-day-map-preview { border-radius: var(--ep-radius-lg); }
 #page-programme .itinerary-day-map-preview iframe { border-radius: 14px; }
 
@@ -4081,7 +4191,7 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 #page-checklist .prep-category { border-radius: var(--ep-radius-lg); box-shadow: var(--ep-shadow); }
 #page-checklist .prep-category-meter > span { display: none; }
 #page-checklist .prep-category-meter b { color: var(--ep-ink-2); font-size: 13px; }
-#page-checklist .prep-category-name strong { color: var(--ep-ink); font-size: 16px; font-weight: 650; }
+#page-checklist .prep-category-name strong { color: var(--ep-ink); font-size: 16px; font-weight: 600; }
 #page-checklist .prep-category-chevron { color: var(--ep-ink-3); transition: transform .2s ease; }
 #page-checklist .prep-category.is-collapsed .prep-category-chevron { transform: rotate(-90deg); }
 
@@ -4141,18 +4251,18 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
    Onglets segmentés Réservations / Vols / Infos utiles : une rubrique à la
    fois. Les vols et transports, autrefois repliés sur l'accueil, vivent ici.
    ========================================================================== */
-#page-infos .notebook-tabs { order: 0; margin: 0 0 16px; }
+#page-infos .notebook-tabs { margin: 0 0 16px; }
 #page-infos[data-notebook-tab="reservations"] [data-notebook-panel]:not([data-notebook-panel="reservations"]),
 #page-infos[data-notebook-tab="vols"] [data-notebook-panel]:not([data-notebook-panel="vols"]),
 #page-infos[data-notebook-tab="infos"] [data-notebook-panel]:not([data-notebook-panel="infos"]) { display: none !important; }
-#page-infos > .content-container > .notebook-travel { order: 3; display: flex; flex-direction: column; gap: 10px; }
+#page-infos > .content-container > .notebook-travel { display: flex; flex-direction: column; gap: 10px; }
 #page-infos .notebook-travel .notebook-section-title { margin: 6px 0 0; }
-#page-infos .notebook-travel-add { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 6px; padding: 0 16px; font-size: 14.5px; }
+#page-infos .notebook-travel-add { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 6px; padding: 0 16px; font-size: 15px; }
 #page-infos :is(#vols-list, #transports-list) { display: flex; flex-direction: column; gap: 10px; }
 #page-infos :is(#vols-list, #transports-list) > p { margin: 0; padding: 16px; border-radius: var(--ep-radius); color: var(--ep-ink-2); background: var(--ep-surface); box-shadow: var(--ep-shadow); }
 #page-infos :is(#vols-list, #transports-list) > .card { margin: 0; border: 0; border-radius: var(--ep-radius-lg); background: var(--ep-surface); box-shadow: var(--ep-shadow); }
 @media (min-width: 861px) {
-    #page-infos > .content-container > .notebook-tabs { order: 0; align-self: flex-start; min-width: 420px; }
+    #page-infos > .content-container > .notebook-tabs { align-self: flex-start; min-width: 420px; }
 }
 /* Sous les onglets, les titres « Réservations & billets » et « Infos utiles »
    répéteraient l'onglet choisi : lus par les lecteurs d'écran, masqués à l'écran. */
@@ -4195,7 +4305,7 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 #page-settings .settings-row-label { color: var(--ep-ink); font-size: 15px; font-weight: 600; }
 #page-settings .settings-row-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 #page-settings .settings-row-copy strong { color: var(--ep-ink); font-size: 15px; font-weight: 600; }
-#page-settings .settings-row-copy small { color: var(--ep-ink-2); font-size: 12.5px; }
+#page-settings .settings-row-copy small { color: var(--ep-ink-2); font-size: 13px; }
 #page-settings .settings-row-stack .settings-color-mode { margin: 0; background: var(--ep-fill); }
 #page-settings .settings-row.settings-reset-button { justify-content: flex-start; margin: 0; cursor: pointer; }
 #page-settings .settings-row.settings-reset-button:hover { background: var(--ep-fill); }
@@ -4223,15 +4333,25 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 }
 .auth-gate-visual {
     min-height: 148px;
+    position: relative;
     background:
         linear-gradient(180deg, rgba(40, 24, 120, 0) 45%, rgba(40, 24, 120, .22) 100%),
         url("../images/fuji-sakura.webp") center 42% / cover no-repeat;
 }
 .auth-gate-content { min-width: 0; padding: 22px 22px 24px; }
 .auth-gate-eyebrow { display: none; }
-#auth-gate-title { margin: 16px 0 6px; font-size: 27px; letter-spacing: -.03em; }
+#auth-gate-title { margin: 16px 0 6px; font-size: 28px; letter-spacing: -.03em; }
 .auth-gate .auth-gate-benefits { margin: 14px 0 6px; }
-.auth-gate .cloud-auth-form { gap: 8px; margin-top: 16px; }
+/* Le formulaire (ajouté par js/firebase-sync.js) et le message partagent la même colonne : order place le message
+   juste sous le bouton principal (T15), et il reste affiché quand le formulaire est masqué. */
+#auth-gate-form-slot { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.auth-gate .cloud-auth-form:not([hidden]) { display: contents; }
+.auth-gate #cloud-auth-form.auth-view-transition > * { animation: auth-form-change .24s ease both; }
+@media (prefers-reduced-motion: reduce) { .auth-gate #cloud-auth-form.auth-view-transition > * { animation: none; } }
+/* En bas, la place d'une ligne de plus : le message peut passer sur deux lignes juste après le défilement. */
+.auth-gate-status { order: 21; margin: 2px 0 0; scroll-margin-block: 16px 44px; }
+.auth-gate-status[data-state="error"] { color: var(--ep-danger); font-weight: 600; }
+.auth-gate :is(#cloud-auth-email, #cloud-auth-password) { scroll-margin-block: 16px; }
 .auth-gate .cloud-auth-form label { color: var(--ep-ink-2); font-size: 13px; font-weight: 600; }
 .auth-gate :is(#cloud-auth-email, #cloud-auth-password) {
     padding-left: 44px;
@@ -4243,7 +4363,7 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 .auth-gate #cloud-auth-email { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E99' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='3'/%3E%3Cpath d='m4 7 8 6 8-6'/%3E%3C/svg%3E"); }
 .auth-gate #cloud-auth-password { padding-right: 48px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E99' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10' width='14' height='10' rx='2.5'/%3E%3Cpath d='M8 10V7.5a4 4 0 0 1 8 0V10'/%3E%3C/svg%3E"); }
 .auth-gate .cloud-password-toggle { width: 40px; height: 40px; }
-.auth-gate #cloud-auth-submit { order: 20; min-height: 48px; margin-top: 10px; font-size: 15.5px; }
+.auth-gate #cloud-auth-submit { order: 20; min-height: 48px; margin-top: 10px; font-size: 16px; }
 .auth-gate #cloud-auth-reset,
 .auth-gate #cloud-auth-back { order: 21; align-self: center; min-height: 44px; color: var(--ep-accent-text); font-size: 14px; }
 .auth-gate #cloud-auth-toggle {
@@ -4261,6 +4381,8 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 .auth-gate-or::before,
 .auth-gate-or::after { content: ""; flex: 1; height: 1px; background: var(--ep-line); }
 .auth-gate .auth-demo-link { margin-top: 12px; }
+.auth-gate-legal, .settings-legal { margin: 8px 0 0; text-align: center; }
+:is(.auth-gate-legal, .settings-legal) a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ep-ink-2); font-size: 13px; text-underline-offset: 3px; }
 .auth-gate .auth-demo-icon { color: var(--ep-tile-fg); background: var(--ep-tile-bg); }
 @media (min-width: 861px) {
     .auth-gate-card { grid-template-columns: minmax(0, .92fr) minmax(0, 1fr); width: min(960px, 100%); }
@@ -4302,8 +4424,8 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 .modal label:not(:has(input, select, textarea)) { color: var(--ep-ink-2); font-size: 13px; font-weight: 600; }
 .modal-content > .modal-buttons:last-of-type { margin-top: 20px; }
 @media (min-width: 601px) {
-    .modal-content > .modal-buttons:last-of-type { justify-content: flex-end; }
-    .modal-content > .modal-buttons:last-of-type .btn-modal { flex: 0 0 auto; min-width: 124px; }
+    :is(.modal-content > .modal-buttons:last-of-type, .app-dialog-buttons) { justify-content: flex-end; }
+    :is(.modal-content > .modal-buttons:last-of-type, .app-dialog-buttons) .btn-modal { flex: 0 0 auto; min-width: 124px; }
 }
 #modal-choose-type .modal-buttons:first-of-type .btn-modal i,
 #modal-choose-info-type .modal-buttons:first-of-type .btn-modal i { color: var(--ep-tile-fg); background: var(--ep-tile-bg); }
@@ -4315,13 +4437,10 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
    ========================================================================== */
 #page-settings .settings-layout { display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
 #page-settings :is(.settings-primary-column, .settings-side-column) { display: contents; }
-#page-settings .settings-account-panel { order: 1; }
-#page-settings .settings-share-panel { order: 2; }
-#page-settings .settings-panel:has(#settings-theme-title) { order: 3; }
 #page-settings .settings-share-panel:has(#cloud-share-tools[hidden]),
 #page-settings .settings-share-panel:not(:has(#cloud-share-tools)) { display: none; }
 #page-settings .settings-backup-card { max-width: 760px; margin-top: 14px; }
-#page-settings .settings-panel-heading p { margin: 2px 0 0; color: var(--ep-ink-2); font-size: 13.5px; }
+#page-settings .settings-panel-heading p { margin: 2px 0 0; color: var(--ep-ink-2); font-size: 14px; }
 #page-settings .settings-account-panel .cloud-account-email { margin: 6px 0 10px; color: var(--ep-ink); font-size: 15px; font-weight: 600; }
 
 /* Copie de secours : repliée, s'ouvre au toucher */
@@ -4335,11 +4454,11 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 
 /* Photo du séjour dans « Modifier le séjour » : vignettes compactes */
 #modal-edit-trip .trip-photo-label { color: var(--ep-ink-2); font-size: 13px; font-weight: 600; }
-#modal-edit-trip .trip-photo-hint { margin: 0 0 4px; color: var(--ep-ink-2); font-size: 12.5px; }
+#modal-edit-trip .trip-photo-hint { margin: 0 0 4px; color: var(--ep-ink-2); font-size: 13px; }
 #modal-edit-trip .settings-background-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 #modal-edit-trip .settings-background-art { height: 72px; }
 #modal-edit-trip .settings-choice-subtitle { display: none; }
-#modal-edit-trip .settings-choice-title { font-size: 12.5px; }
+#modal-edit-trip .settings-choice-title { font-size: 13px; }
 
 /* ==========================================================================
    43. Accueil v2 — calendrier toujours ouvert, dates au toucher
@@ -4348,7 +4467,7 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
    ========================================================================== */
 #page-accueil .dashboard-calendar-heading { align-items: flex-start; margin-bottom: 8px; }
 #page-accueil .dashboard-calendar-heading h2 { margin: 0; }
-#page-accueil .dashboard-calendar-range { display: block; margin-top: 2px; color: var(--ep-accent-text); font-size: 13.5px; font-weight: 600; }
+#page-accueil .dashboard-calendar-range { display: block; margin-top: 2px; color: var(--ep-accent-text); font-size: 14px; font-weight: 600; }
 #page-accueil .dashboard-calendar-nav {
     display: grid;
     grid-template-columns: 36px 36px minmax(0, 1fr) 36px 36px;
@@ -4386,13 +4505,13 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
     -webkit-tap-highlight-color: transparent;
 }
 #page-accueil .dashboard-calendar-day:not(.is-trip):hover { background: var(--ep-fill); }
-#page-accueil .dashboard-calendar-day:focus-visible { outline: 2px solid var(--ep-accent); outline-offset: -2px; }
+/* Double trait : le second, clair, se voit aussi sur un jour du séjour à fond violet. */
+#page-accueil .dashboard-calendar-day:focus-visible { outline: 2px solid var(--ep-focus); outline-offset: -2px; box-shadow: inset 0 0 0 4px var(--ep-surface); }
 #page-accueil .dashboard-calendar-day.is-pending,
 #page-accueil .dashboard-calendar-panel.is-picking .dashboard-calendar-day.is-pending {
     color: var(--ep-accent-ink);
     background: var(--ep-accent);
     border-radius: 999px;
-    box-shadow: 0 0 0 3px var(--ep-ring);
 }
 /* Pendant le choix, l'ancienne plage s'efface pour ne pas induire en erreur. */
 #page-accueil .dashboard-calendar-panel.is-picking .dashboard-calendar-day:not(.is-pending) { color: var(--ep-ink); background: transparent; border-radius: 999px; }
@@ -4407,7 +4526,7 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
     padding-top: 8px;
     border-top: 1px solid var(--ep-line);
     color: var(--ep-ink-2);
-    font-size: 12.5px;
+    font-size: 13px;
 }
 #page-accueil .dashboard-calendar-panel.is-picking .dashboard-calendar-hint { color: var(--ep-accent-text); font-weight: 600; }
 #page-accueil .dashboard-calendar-cancel {
@@ -4460,15 +4579,15 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 #page-accueil .dashboard-budget-legend strong { color: var(--ep-ink-2); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 #page-accueil .dashboard-budget-legend .budget-breakdown-dot { width: 10px; height: 10px; border-radius: 999px; }
 #page-accueil .dashboard-budget-paid { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--ep-line); }
-#page-accueil .dashboard-budget-paid-row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: var(--ep-ink-2); font-size: 13.5px; }
+#page-accueil .dashboard-budget-paid-row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: var(--ep-ink-2); font-size: 14px; }
 #page-accueil .dashboard-budget-paid-row strong { margin-left: 4px; color: var(--ep-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 #page-accueil .dashboard-budget-paid-row span:last-child strong { color: var(--ep-success); }
 #page-accueil .dashboard-budget-progress { display: block; }
-#page-accueil .dashboard-budget-note { display: block; margin-top: 8px; color: var(--ep-ink-2); font-size: 12.5px; }
+#page-accueil .dashboard-budget-note { display: block; margin-top: 8px; color: var(--ep-ink-2); font-size: 13px; }
 #page-accueil .dashboard-budget-empty { display: flex; align-items: center; gap: 16px; }
 #page-accueil .dashboard-budget-empty-ring { flex: none; width: 72px; height: 72px; border: 12px solid var(--ep-fill); border-radius: 999px; }
 #page-accueil .dashboard-budget-empty strong { display: block; color: var(--ep-ink); font-size: 16px; font-weight: 600; }
-#page-accueil .dashboard-budget-empty-text { margin: 2px 0 10px; color: var(--ep-ink-2); font-size: 13.5px; }
+#page-accueil .dashboard-budget-empty-text { margin: 2px 0 10px; color: var(--ep-ink-2); font-size: 14px; }
 #page-accueil .dashboard-budget-add { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; font-size: 14px; }
 @media (max-width: 600px) {
     #page-accueil .dashboard-budget-add { min-height: 44px; }
@@ -4481,11 +4600,7 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 /* Téléphone et tablette : l'essentiel d'abord — séjour, chiffres, budget,
    calendrier, prochaine journée, priorités, autres séjours. */
 @media (max-width: 1199px) {
-    #page-accueil .dashboard-budget-card { order: 7; margin: 0; }
-    #page-accueil .dashboard-calendar-panel { order: 8; }
-    #page-accueil .dashboard-upcoming { order: 9; }
-    #page-accueil .dashboard-home-modules { order: 10; }
-    #page-accueil .dashboard-trips { order: 11; }
+    #page-accueil .dashboard-budget-card { margin: 0; }
 }
 
 /* ==========================================================================
@@ -4507,7 +4622,7 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 }
 /* Guide de démarrage : un titre, deux lignes à cocher. */
 #page-accueil .first-trip-guide-heading { margin-bottom: 10px; }
-#page-accueil .first-trip-guide-heading h2 { margin: 0; font-size: 18px; }
+#page-accueil .first-trip-guide-heading h2 { margin: 0; font-size: 20px; }
 /* Prochaine journée : la carte suffit, la liste suivante reste dans l'Itinéraire. */
 #page-accueil .dashboard-upcoming:has(#today-card-container .today-card) #dashboard-upcoming-list { display: none; }
 #page-accueil #today-card-container .today-card { margin-bottom: 0; }
@@ -4537,6 +4652,652 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
     #page-accueil .dashboard-calendar-month { font-size: 14px; white-space: nowrap; }
 }
 /* Itinéraire : « Carte de l'étape » se touche facilement au doigt. */
-@media (max-width: 600px) {
+@media (max-width: 1079px), (pointer: coarse) {
     #page-programme .itinerary-stage-map-link { display: inline-flex; align-items: center; min-height: 44px; margin-block: -14px; }
+}
+
+/* Texte réservé aux lecteurs d'écran (complète un nom visible sans le remplacer, WCAG 2.5.3). */
+.visually-hidden {
+    position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important;
+    margin: -1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important;
+    clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important;
+}
+
+/* Écran d'attente pendant le chargement d'un séjour sans copie sur l'appareil (js/firebase-sync.js,
+   setTripScreenState) : voile sur les pages (inertes), boutons d'ajout atténués, message au-dessus de la barre du bas.
+   Un voile plutôt qu'une opacité sur les pages : leur animation d'entrée (epure-force.css) l'écraserait.
+   La barre du haut (choix du séjour) et Réglages restent utilisables. */
+#main-content.is-trip-waiting .app-topbar-add,
+#main-content.is-trip-waiting .app-topbar-edit { opacity: .4; }
+#main-content.is-trip-waiting::after {
+    content: ""; position: fixed; inset: 0; z-index: 30; pointer-events: none;
+    background: color-mix(in srgb, var(--ep-bg) 62%, transparent);
+}
+body[data-page="settings"] #main-content.is-trip-waiting::after { display: none; }
+#main-content.is-trip-waiting::before {
+    content: attr(data-trip-screen);
+    position: fixed; z-index: 45; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+    width: max-content; max-width: min(92vw, 440px); padding: 10px 16px; border-radius: 999px;
+    color: var(--ep-ink); background: var(--ep-surface); box-shadow: 0 8px 28px rgba(0, 0, 0, .16);
+    font-size: 14px; font-weight: 600; line-height: 1.35; text-align: center; white-space: normal;
+}
+@media (min-width: 1080px) {
+    #main-content.is-trip-waiting::before { bottom: 32px; }
+}
+
+/* ==========================================================================
+   Blocs lisibles en clair comme en sombre (T14)
+   L'ancien CSS leur donnait des couleurs claires en dur : en mode sombre, le
+   texte clair du thème tombait sur un fond resté clair. Uniquement des jetons
+   --ep-* ici (contrastes vérifiés par tests/contrastes.test.mjs).
+   ========================================================================== */
+/* Réglages > Compte : choix de la version du séjour */
+.cloud-sync-choice { border-color: var(--ep-line); background: var(--ep-surface-2); }
+.cloud-sync-choice p { color: var(--ep-ink-2); font-size: 14px; }
+/* Réglages > Partager : membres du séjour */
+:is(.cloud-share-tools, .cloud-members) { border-top-color: var(--ep-line); }
+.cloud-member-row { padding: 10px 12px; border-color: var(--ep-line); background: var(--ep-surface-2); }
+.cloud-member-identity strong { color: var(--ep-ink); font-size: 15px; }
+.cloud-member-identity small { color: var(--ep-ink-2); font-size: 13px; }
+.cloud-text-button.is-danger { color: var(--ep-danger); }
+#cloud-create-trip { margin-right: 24px; } /* « Supprimer ce séjour » est à côté : pas d'erreur de bouton au doigt */
+/* Réponse près du bouton (T16). Toujours présente dans la page, même vide, pour que le lecteur d'écran l'annonce.
+   Marges de défilement : barre du haut, et barre d'onglets du téléphone. */
+.cloud-share-status { color: var(--ep-ink-2); font-size: 14px; font-weight: 600; line-height: 1.4; scroll-margin-block: 130px 110px; }
+.cloud-share-status:not(:empty) { margin-top: 10px; }
+.cloud-share-status[data-state="error"] { color: var(--ep-danger); }
+.cloud-share-status[data-state="success"] { color: var(--ep-success); }
+.cloud-members-list:focus { outline: none; }
+.cloud-members-list:focus-visible { border-radius: 12px; box-shadow: var(--ep-ring); }
+/* Carnet > Vols : détail d'un vol */
+:is(.flight-meta-pill, .aircraft-chip) { color: var(--ep-ink); background: var(--ep-surface-2); }
+.flight-meta-pill { gap: 12px; }
+.flight-meta-pill span:first-child { color: var(--ep-ink-2); }
+.flight-meta-pill span:last-child { color: var(--ep-ink); text-align: right; overflow-wrap: anywhere; }
+.aircraft-chip i { color: var(--ep-accent-text); }
+.layover-card { color: var(--ep-warning-ink); background: var(--ep-warning-soft); }
+.flight-detail-segment::before { background: repeating-linear-gradient(to bottom, var(--ep-accent-text), var(--ep-accent-text) 4px, transparent 4px, transparent 8px); }
+.segment-dot { border-color: var(--ep-surface); background: var(--ep-accent-text); box-shadow: 0 0 0 2px var(--ep-accent-text); }
+/* Messages d'état (T17) : couleur et icône, pour distinguer une erreur d'une réussite sans compter sur la couleur seule.
+   Compte, Copie de secours, Partager et écran de connexion. */
+#page-settings :is(.cloud-sync-status, .trip-backup-feedback):is([data-state="error"], [data-state="success"], [data-state="pending"]) { font-weight: 600; }
+.cloud-sync-status[data-state="error"] { border-color: transparent; background: var(--ep-danger-soft); }
+.cloud-sync-status[data-state="success"] { border-color: transparent; background: var(--ep-success-soft); }
+.cloud-sync-status[data-state="pending"] { border-color: transparent; background: var(--ep-warning-soft); }
+:is(.cloud-sync-status, .trip-backup-feedback, .cloud-share-status, .auth-gate-status):is([data-state="error"], [data-state="success"], [data-state="pending"]):not(:empty)::before {
+    content: "";
+    display: inline-block;
+    width: 1.15em;
+    height: 1.15em;
+    margin-right: 6px;
+    vertical-align: -.2em;
+    background: currentColor;
+    -webkit-mask: var(--ep-status-icon) center / contain no-repeat;
+    mask: var(--ep-status-icon) center / contain no-repeat;
+}
+[data-state="error"] { --ep-status-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 .5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM7.1 4h1.8v5H7.1zm0 6.2h1.8V12H7.1z'/%3E%3C/svg%3E"); }
+[data-state="success"] { --ep-status-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 .5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM6.9 11.4 3.7 8.2l1.2-1.2 2 2 4.2-4.2 1.2 1.2z'/%3E%3C/svg%3E"); }
+[data-state="pending"] { --ep-status-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 .5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM7.1 3.8h1.8v3.9l2.6 1.6-.9 1.4-3.5-2.1z'/%3E%3C/svg%3E"); }
+.auth-gate-status[data-state="success"] { color: var(--ep-success); font-weight: 600; }
+#page-settings .trip-backup-actions { margin-left: 0; }
+#page-settings .trip-backup-feedback:not(:empty) { margin-top: 10px; }
+/* Gérer l'itinéraire, encore vide */
+.itinerary-editor-empty > i { --fa-display: grid; align-content: center; color: var(--ep-accent-text); background: var(--ep-accent-soft); }
+.itinerary-editor-close { border-radius: 999px; color: var(--ep-ink-2); background: var(--ep-fill); }
+.itinerary-editor-close:hover { color: var(--ep-ink); background: var(--ep-fill-strong); }
+.itinerary-editor-empty strong { color: var(--ep-ink); font-size: 16px; }
+/* Textes des listes vides, trop pâles en mode clair */
+:is(.itinerary-editor-empty, .empty-state, .prep-empty-state) p { color: var(--ep-ink-2); }
+/* « Aller au contenu », visible au clavier : violet sur violet avant */
+.skip-link { color: var(--ep-accent-ink); }
+
+/* Focus : cas particuliers (T20, T57) */
+/* Bandeau « Annuler » : fond inversé (sombre en clair, clair en sombre). */
+.undo-toast { --ep-focus: var(--ep-bg); }
+/* Titre du séjour, posé sur la photo. */
+.trip-title-container { --ep-focus: #FFFFFF; }
+/* Listes à bords arrondis (overflow: hidden) : contour à l'intérieur de la ligne, sinon il est coupé. */
+:is(#trip-switcher-list, .quick-add-list, .dashboard-stats, .dashboard-priority-list, #expenses-list, .settings-rows,
+    .prep-category, #billets-list, #infos-list) :is(button, summary):focus-visible { outline-offset: -3px; }
+/* Première et dernière lignes : le contour suit les coins arrondis de la liste. */
+:is(#trip-switcher-list, .quick-add-list, .dashboard-priority-list) > :first-child:focus-visible { border-top-left-radius: 18px; border-top-right-radius: 18px; }
+:is(#trip-switcher-list, .quick-add-list, .dashboard-priority-list) > :last-child:focus-visible { border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; }
+/* Rangées qui défilent (le bouton choisi a un fond violet) et fenêtre Vol : la place du contour autour, sans rien
+   déplacer (la marge négative compense le remplissage). */
+.modal-scroll-body { margin-inline: -5px; padding-inline: 5px 7px; }
+#page-programme .itinerary-date-rail { margin: -3px -5px 0; padding: 5px 5px 12px; }
+#page-checklist .checklist-selector-bar { margin: -3px -5px -1px; padding: 5px; }
+.itinerary-city-slide { overflow: visible; }
+.itinerary-city-card:focus-visible { outline-offset: 1px; }
+
+/* Carnet > Vols : le titre est un bouton (T21) ; au clavier, le contour entoure toute la carte. */
+.travel-card-toggle { display: block; width: 100%; margin: 0; padding: 0; border: 0; color: inherit; background: none; font-family: inherit; line-height: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+.travel-card-toggle:focus-visible { outline: none; }
+.card:has(.travel-card-toggle:focus-visible) { outline: 2px solid var(--ep-focus); outline-offset: 2px; }
+
+/* ==========================================================================
+   Zones à toucher : 44 px au moins sur téléphone, tablette et grand écran tactile (T23)
+   Complète la section 17. À la souris, sur ordinateur, les tailles ne changent pas.
+   Exception : les jours et les flèches du calendrier font 44 px de haut mais 37 à 40 px de large sur un téléphone de
+   320 px (sept jours de 44 px n'y tiennent pas).
+   ========================================================================== */
+/* « Déjà payé » : toute la ligne coche la case. */
+.check-row { display: flex; align-items: center; align-self: stretch; gap: 10px; width: 100%; min-height: 44px; cursor: pointer; }
+.modal .check-row { color: var(--ep-ink); font-size: 15px; }
+.modal .check-row input[type="checkbox"] { flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; }
+/* Préparatifs d'une étape : bouton rond avec l'icône seule, le mot débordait (T30). */
+.prep-day-add-row button { width: 44px; height: 44px; padding: 0; }
+@media (max-width: 1079px), (pointer: coarse) {
+    :is(.cloud-text-button, .cloud-action-button, .payeur-toggle-chip, .auth-gate-brand, .first-trip-step button,
+        .dashboard-sync-action, .itinerary-editor-add, .itinerary-edit-actions button, .itinerary-day-edit > button,
+        .itinerary-editor-day-select, .flight-paste-details > summary, .list-filter-toggle, .dashboard-upcoming-empty button,
+        #page-accueil .dashboard-budget-add, .notebook-row-edit, .nav-item, .nav-new-trip) { min-height: 44px; }
+    .cloud-text-button { flex: none; min-width: 44px; }
+    :is(.ep-segmented, .prep-filter-bar, #page-settings .settings-color-mode) > button { min-height: 44px; }
+    :is(.budget-search-field, .billet-search-field, .prep-search) { min-height: 44px; }
+    :is(.cloud-share-tools, .itinerary-activity-edit, .itinerary-day-edit, .budget-search-field, .billet-search-field, .prep-search, .prep-day-add-row) input { min-height: 44px; }
+    :is(.modal-close, .nav-collapse-button, .itinerary-editor-close, .auth-gate .cloud-password-toggle, .itinerary-editor-row-actions button,
+        .itinerary-editor-day > button:not(.itinerary-editor-day-select)) { width: 44px; height: 44px; min-width: 44px; }
+    .flight-paste-details > summary { align-content: center; }
+    #page-accueil .dashboard-calendar-day { min-height: 44px; }
+    /* Interrupteur : le dessin garde sa taille, c'est la zone autour qui grandit. */
+    .ep-switch { position: relative; }
+    .ep-switch::after { content: ""; position: absolute; inset: -7px 0; }
+}
+@media (min-width: 361px) and (max-width: 1079px), (min-width: 1080px) and (pointer: coarse) {
+    #page-accueil .dashboard-calendar-nav { grid-template-columns: 44px 44px minmax(0, 1fr) 44px 44px; }
+    #page-accueil .dashboard-calendar-arrow { width: 44px; height: 44px; }
+}
+
+/* Compte sans séjour : une seule carte, un seul bouton (T11). Le reste de l'accueil est masqué (epure-force.css). */
+.no-trip-card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 32px 22px 28px; border-radius: var(--ep-radius-lg); background: var(--ep-surface); box-shadow: var(--ep-shadow); text-align: center; }
+.no-trip-icon { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; color: var(--ep-accent-text); background: var(--ep-accent-soft); font-size: 28px; }
+.no-trip-card h2 { margin: 6px 0 0; color: var(--ep-ink); font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.no-trip-card p { max-width: 360px; margin: 0; color: var(--ep-ink-2); font-size: 15px; line-height: 1.45; }
+.no-trip-action { min-height: 48px; margin-top: 10px; padding: 0 22px; font-size: 16px; }
+.no-trip-switch { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; color: var(--ep-accent-text); background: var(--ep-accent-soft); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.no-trip-card .no-trip-invite { margin-top: 8px; font-size: 14px; }
+@media (max-width: 359px) { .no-trip-action { padding: 0 12px; } }
+@media (min-width: 1200px) {
+    .has-no-trip #page-accueil.active { grid-template-columns: minmax(0, 640px); grid-template-areas: "header" "demo" "content" "more"; justify-content: center; }
+}
+
+/* Le titre du partage porte le nom du séjour, parfois long (T12). */
+.settings-share-panel .settings-panel-heading > div { min-width: 0; }
+#firebase-share-title { overflow-wrap: anywhere; }
+
+/* Icônes posées elles-mêmes sur une pastille : Font Awesome, hors couche, impose son propre display. On passe par sa
+   variable pour que le dessin soit au centre (T25). Une nouvelle pastille <i> doit être ajoutée ici. */
+:is(.nav-item, .dashboard-trip-card-top, .prep-inline-add, .settings-reset-button, .itinerary-place-copy > div,
+    .currency-tool-heading, .expense-info p) > i,
+:is(#modal-choose-type, #modal-choose-info-type) .modal-buttons:first-of-type .btn-modal > i { --fa-display: inline-grid; place-items: center; }
+
+/* Menu réduit : la marque seule, centrée ; le bouton « Développer » juste dessous (T26). Sa place est dans
+   epure-force.css, car l'ancien style la fixe avec !important. */
+@media (min-width: 1080px) {
+    body.sidebar-collapsed .nav-brand { justify-content: center; padding: 4px 0; }
+    body.sidebar-collapsed .nav-brand .brand-type { display: none; }
+    body.sidebar-collapsed .nav-new-trip { gap: 0; }
+}
+
+/* Restes de l'ancienne palette verte, remplacés par les couleurs du thème (T27). */
+.first-trip-progress { background: var(--ep-fill); }
+.first-trip-step strong { color: var(--ep-ink); }
+:is(.budget-search-field, .billet-search-field) > i { color: var(--ep-ink-3); }
+.flight-line { background: var(--ep-line-strong); }
+.flight-line::before, .flight-line::after { background: var(--ep-accent-text); }
+.info-source-link { border-color: var(--ep-line-strong); }
+.cloud-share-tools input { border: 1px solid var(--ep-line-strong); border-radius: 12px; color: var(--ep-ink); background-color: var(--ep-surface); }
+.cloud-share-tools input:focus { outline: none; border-color: var(--ep-focus); box-shadow: var(--ep-ring); }
+.itinerary-editor-day-select > i { color: var(--ep-accent-text); }
+.itinerary-editor-day > button:not(.itinerary-editor-day-select) { color: var(--ep-ink-2); }
+:is(.itinerary-editor-row-actions button, .itinerary-editor-day > button:not(.itinerary-editor-day-select)):hover { color: var(--ep-ink); background: var(--ep-fill); }
+/* Recherche d'un vol par son numéro */
+.flight-lookup-submit { color: var(--ep-accent-text); background: var(--ep-accent-soft); }
+.flight-lookup-submit:hover { background: color-mix(in srgb, var(--ep-accent) 14%, transparent); }
+.flight-lookup-feedback { color: var(--ep-ink-2); }
+.flight-lookup-feedback[data-state="error"] { color: var(--ep-danger); }
+.flight-lookup-feedback[data-state="success"] { color: var(--ep-success); }
+.flight-lookup-feedback[data-state="loading"] { color: var(--ep-ink-2); }
+.flight-lookup-result { border-color: var(--ep-line-strong); color: var(--ep-ink); background: var(--ep-surface); }
+.flight-lookup-result:hover { border-color: var(--ep-accent-text); box-shadow: var(--ep-shadow); }
+.flight-lookup-result-plane { color: var(--ep-tile-fg); background: var(--ep-tile-bg); }
+.flight-lookup-result-plane > i { color: inherit; }
+.flight-lookup-result-copy strong { color: var(--ep-ink); }
+.flight-lookup-result-copy small { color: var(--ep-ink-2); }
+.flight-lookup-result-arrow { color: var(--ep-ink-3); }
+/* Textes trop pâles vus au même contrôle */
+#page-programme a.itinerary-day-map-link:hover:not(:disabled) { color: #FFFFFF; background: var(--ep-gradient); filter: brightness(1.07) saturate(1.05); }
+.trip-switcher-state { color: var(--ep-accent-text); }
+
+/* Date et heure (T28) : la valeur se lit dans le champ texte ; le sélecteur du navigateur devient un bouton calendrier ou
+   horloge de 44 px. Le vrai champ date ou heure reste dessous, transparent : il garde son nom et ouvre son calendrier (openNativePicker dans app.js). */
+.picker-pair:is(.date-picker-pair, .time-picker-pair) { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.picker-pair > input[type="text"] { flex: 1 1 0; width: auto; min-width: 0; padding-inline: 10px; }
+.picker-pair .picker-companion { position: relative; display: block; overflow: hidden; flex: 0 0 44px; width: 44px; height: 44px; margin: 0; border-radius: 12px; background: var(--ep-accent-soft); cursor: pointer; transition: background-color .15s ease; }
+.picker-pair .picker-companion:hover { background: color-mix(in srgb, var(--ep-accent) 14%, transparent); }
+.picker-pair .picker-companion:focus-within { box-shadow: var(--ep-ring); }
+.picker-pair .picker-companion > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.picker-pair .picker-companion::after { content: ""; position: absolute; inset: 0; background: var(--ep-accent-text); -webkit-mask: var(--ep-picker-icon) center / 18px no-repeat; mask: var(--ep-picker-icon) center / 18px no-repeat; pointer-events: none; }
+.date-picker-pair { --ep-picker-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Crect x='1.75' y='2.75' width='12.5' height='11.5' rx='2.25'/%3E%3Cpath d='M1.75 6.5h12.5M5 1v3M11 1v3'/%3E%3C/svg%3E"); }
+.time-picker-pair { --ep-picker-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.25'/%3E%3Cpath d='M8 4.25V8l2.5 1.75'/%3E%3C/svg%3E"); }
+.picker-pair .picker-companion > input { position: absolute; inset: 0; width: 100%; min-width: 0; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.picker-companion > input::-webkit-datetime-edit { display: none; }
+.picker-companion > input::-webkit-calendar-picker-indicator { display: none; }
+/* Date d'une journée modifiée sur la page : les boutons passent sous le champ sur téléphone. */
+.itinerary-day-edit .picker-pair { flex: 1 1 200px; max-width: 340px; }
+@media (max-width: 480px) { .itinerary-day-edit .picker-pair { flex-basis: 100%; max-width: none; } }
+@media (forced-colors: active) { .picker-pair .picker-companion::after { background: ButtonText; } }
+.picker-fields-row { flex-wrap: wrap; }
+
+/* Dépenses sur téléphone : le nom en entier, puis payé ou à payer et par qui (T31). */
+@media (min-width: 601px) { .expense-row .expense-paid-pill { justify-content: center; min-width: 104px; } }
+@media (max-width: 480px) {
+    .expense-row-main { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: baseline; gap: 2px 10px; }
+    .expense-row-icon { grid-area: 1 / 1 / span 3; align-self: start; }
+    .expense-row-copy, .expense-row-amount { display: contents; }
+    .expense-row-copy strong { grid-area: 1 / 2; display: block; overflow: visible; overflow-wrap: anywhere; }
+    .expense-row-amount strong { grid-area: 1 / 3; }
+    .expense-row-copy small { grid-area: 2 / 2 / auto / -1; overflow: visible; white-space: normal; }
+    .expense-row-amount small { grid-area: 3 / 2 / auto / -1; }
+}
+@media (max-width: 359px) {
+    .expense-row-copy strong { grid-area: 1 / 2 / auto / -1; }
+    .expense-row-amount strong { grid-area: 2 / 2; }
+    .expense-row-copy small { grid-area: 3 / 2 / auto / -1; }
+    .expense-row-amount small { grid-area: 4 / 2 / auto / -1; }
+    .expense-row-icon { grid-row: 1 / span 4; }
+    #page-budget .currency-pair select { padding-inline: 6px; }
+}
+
+/* Outils du budget : participants et devise dans une colonne, convertisseur dans l'autre, sans vide entre les cartes (T85). */
+.budget-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 14px; }
+.budget-tools-column { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+@media (max-width: 860px) { .budget-tools { grid-template-columns: minmax(0, 1fr); } }
+.budget-people-add-row { flex-wrap: wrap; }
+.budget-people-add-row > .field-error { order: 3; }
+
+/* Devises : le nom entier se lit, sinon trois points, jamais un mot coupé net (T88). */
+.currency-pair { grid-template-columns: minmax(0, 1fr) 44px; }
+.currency-pair label { grid-column: 1; }
+.currency-pair .swap-currencies { grid-area: 1 / 2 / span 2; align-self: center; }
+:is(.currency-pair select, #bud-currency, #budget-base-currency) { text-overflow: ellipsis; }
+.modal .budget-amount-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+@media (max-width: 480px) { .modal .budget-amount-row { grid-template-columns: minmax(0, 1fr); } }
+
+/* Partagé entre : les parts en colonne (T87). */
+.budget-beneficiary-option:has(label) { flex: 1 0 100%; display: grid; grid-template-columns: minmax(0, 190px) auto; justify-content: start; }
+.budget-beneficiary-option:has(label) .payeur-toggle-chip { justify-self: start; max-width: 100%; overflow-wrap: anywhere; }
+.budget-beneficiary-option > label { display: flex; align-items: center; gap: 8px; color: var(--ep-ink-2); font-size: 13px; }
+
+/* Légende du budget de l'accueil, jamais coupée (T67). */
+#page-accueil .dashboard-budget-legend li span:nth-child(2) { overflow: visible; white-space: normal; }
+@media (max-width: 359px) { #page-accueil .dashboard-budget-chart { flex-direction: column; align-items: stretch; } #page-accueil .dashboard-budget-chart .budget-donut { align-self: center; } }
+
+/* Changer de séjour : même liste groupée que « Que veux-tu ajouter ? » (T56). */
+.trip-switcher-eyebrow { margin-bottom: 4px; font-size: 13px; font-weight: 600; letter-spacing: 0; }
+#trip-switcher-list { gap: 0; }
+#trip-switcher-list > .trip-switcher-option { grid-template-columns: 32px minmax(0, 1fr) auto; min-height: 60px; padding: 10px 14px; border: 0; background: transparent; }
+#trip-switcher-list > .trip-switcher-option + .trip-switcher-option { border-top: 1px solid var(--ep-line); }
+#trip-switcher-list > button.trip-switcher-option:hover { background: var(--ep-fill); transform: none; }
+#trip-switcher-list > .trip-switcher-option.is-current { background: var(--ep-accent-soft); }
+.trip-switcher-icon { width: 32px; height: 32px; border-radius: 9px; color: var(--ep-tile-fg); background: var(--ep-tile-bg); font-size: 14px; }
+.trip-switcher-main { gap: 2px; }
+.trip-switcher-main strong { font-size: 15px; font-weight: 600; white-space: normal; }
+.trip-switcher-main small { font-size: 13px; white-space: normal; }
+.trip-switcher-state { font-size: 13px; font-weight: 600; letter-spacing: 0; }
+
+/* Cartes « Mes séjours » : espace avant la flèche, plus de trait partiel (T60). */
+#page-accueil .dashboard-trip-card-open { display: inline-flex; align-items: center; gap: 6px; padding-top: 0; border-top: 0; }
+
+/* Petit téléphone : le formulaire de connexion est visible dès l'ouverture (T48). */
+@media (max-width: 400px) and (max-height: 700px) {
+    .auth-gate-visual { display: none; }
+    .auth-gate .auth-gate-benefits { display: none; }
+}
+
+/* Réglages : toutes les cartes à la même largeur (T40). */
+#page-settings .settings-layout { align-items: stretch; }
+#page-settings .settings-layout > *, #page-settings .settings-side-column > * { width: 100%; min-width: 0; }
+.notebook-travel-add[data-notebook-panel] { align-self: flex-start; margin-top: 12px; }
+#infos-list > p { margin: 0; color: var(--ep-ink-2); }
+/* Contraste gardé au survol (T114) : le fond des badges est plein, il ne change plus avec la ligne. */
+.billet-status-badge.is-confirme { background: linear-gradient(var(--ep-success-soft), var(--ep-success-soft)) var(--ep-surface); }
+.billet-status-badge.is-a-reserver { background: linear-gradient(var(--ep-warning-soft), var(--ep-warning-soft)) var(--ep-surface); }
+.billet-status-badge.is-annule { background: linear-gradient(var(--ep-danger-soft), var(--ep-danger-soft)) var(--ep-surface); }
+.people-chip button:hover { color: var(--ep-danger); background: var(--ep-surface); }
+#page-accueil .dashboard-calendar-day.is-outside-month:hover { color: var(--ep-ink-2); }
+#page-accueil button.dashboard-trip-card:hover .dashboard-trip-card-top b { color: var(--ep-ink); }
+#trip-switcher-list > button.trip-switcher-option:hover small { color: var(--ep-ink); }
+/* Boutons de la fenêtre Vol : mêmes marges que la fenêtre, rien ne dépasse (T112). */
+#modal-vol .modal-buttons { margin-inline: -22px; padding-inline: 22px; }
+.quick-add-option:hover small { color: var(--ep-ink); }
+/* Séjour en attente, dans Réglages : le panneau Compte le dit déjà, la pastille cachait « Affichage » (T52). */
+body[data-page="settings"] #main-content.is-trip-waiting::before { display: none; }
+/* Séjour partagé disparu : sur l'accueil, la carte le dit déjà (T1). */
+body.has-no-trip[data-page="accueil"] #main-content.is-trip-waiting::before,
+body.has-no-trip[data-page="accueil"] #main-content.is-trip-waiting::after { display: none; }
+
+/* Aide sous un champ (T71) */
+.field-hint { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0 0; color: var(--ep-ink-2); font-size: 13px; line-height: 1.4; }
+.flight-source { margin: 8px 0 0; color: var(--ep-ink-2); font-size: 13px; }
+.flight-source a { color: var(--ep-accent-text); }
+#vols-list:not(:has(.flight-card)) + .flight-source { display: none; }
+.field-hint > i { flex: none; margin-top: 3px; color: var(--ep-accent-text); }
+.itinerary-date-rail:empty { display: none; }
+/* Gérer l'itinéraire : jamais sous 12 px (T75). */
+:is(.itinerary-editor-destination-select small, .itinerary-editor-day-select small, .itinerary-editor-activity small) { font-size: 13px; }
+:is(.itinerary-editor-destination-select strong, .itinerary-editor-day-select > span, .itinerary-editor-activity strong) { font-size: 14px; }
+.itinerary-editor-activity time { font-size: 13px; }
+:is(.itinerary-editor-destination-index, .itinerary-editor-add, .itinerary-editor-add-row > button, .itinerary-editor-add-activity > button) { font-size: 13px; }
+.itinerary-editor-note, .itinerary-editor-empty p { font-size: 14px; }
+.itinerary-editor-heading p { font-size: 13px; }
+
+.itinerary-plan-empty .ep-btn-tonal { min-height: 44px; margin-top: 6px; padding: 0 18px; }
+/* « Annuler / Enregistrer » toujours visible en bas des fenêtres de formulaire (T91). La fenêtre Vol a déjà le sien. */
+.modal:not(#modal-vol, #modal-choose-type, #modal-choose-info-type) > .modal-content { scroll-padding-bottom: 96px; }
+.modal:not(#modal-vol, #modal-choose-type, #modal-choose-info-type) > .modal-content > .modal-buttons:last-of-type {
+    position: sticky; bottom: -20px; z-index: 2;
+    margin: 20px -22px -20px; padding: 12px 22px calc(14px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--ep-line); background: var(--ep-surface);
+}
+#modal-vol .modal-content { padding-bottom: 0; }
+
+/* Copie de secours : version d'avant l'import */
+.trip-before-import { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0; padding: 12px 14px; border-radius: 12px; background: var(--ep-surface-2); }
+.trip-before-import p { flex: 1 1 220px; margin: 0; color: var(--ep-ink); font-size: 14px; line-height: 1.4; }
+
+/* ==========================================================================
+   Échelle unique (étape 8) : mêmes titres, cartes, champs et boutons partout
+   ========================================================================== */
+/* Titres : section 20 px, carte 17 px, sous-partie 15 px */
+.page :is(h2.section-title, .dashboard-section-heading h2) { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.page :is(.card, .settings-panel, .settings-backup-card, .budget-breakdown, .dashboard-budget-card, .dashboard-calendar-panel, .currency-tool, .itinerary-day-plan) :is(h2, h3, .section-title) { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+#page-programme .itinerary-section-title h3 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.modal :is(h4, .section-title) { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+#page-settings #cloud-members-title { font-size: 15px; font-weight: 600; }
+
+/* Cartes : même arrondi et même marge intérieure ; blocs dans une carte : 12 px */
+:is(#itinerary-city-choice, .itinerary-day-plan, .prep-progress-card, .budget-breakdown, .card) { border-radius: var(--ep-radius); }
+:is(.itinerary-day-plan, .prep-progress-card, .budget-breakdown) { padding: 16px; }
+.page .dashboard-trip-card { padding: 16px; }
+:is(.itinerary-day-map-preview, .settings-rows, .flight-lookup-box, .flight-paste-details) { border-radius: var(--ep-radius-sm); }
+.flight-lookup-box { padding: 16px; }
+
+/* Champs : 44 px, 12 px d'arrondi, texte de 16 px (sur iPhone, un texte plus petit fait zoomer la page) */
+:is(.budget-search-field, .billet-search-field, #page-checklist .prep-search) { min-height: 44px; border: 1px solid var(--ep-line-strong); border-radius: var(--ep-radius-sm); background: var(--ep-surface); }
+.page :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select, textarea):not(.itinerary-route-mode):not(#currency-amount) { font-size: 16px; }
+.cloud-share-tools input { min-height: 44px; }
+
+/* Boutons : 44 px pour les actions principales, 36 px pour les actions secondaires */
+:is(.hero-primary-cta, .budget-header-add, .list-filter-toggle, .notebook-directions, .trip-backup-button, .cloud-action-button, .notebook-travel-add, .nav-new-trip) { min-height: 44px; font-size: 15px; }
+:is(.itinerary-day-map-link, .calendar-export-button, .budget-export-button, .billet-export-button, .billet-share-button, .notebook-row-edit, .checklist-selector-btn, .payeur-toggle-chip, .info-source-link, .expense-paid-pill, .itinerary-add-activity, .budget-people-add-button) { min-height: 36px; font-size: 14px; font-weight: 600; }
+@media (max-width: 1079px), (pointer: coarse) {
+    :is(.itinerary-day-map-link, .calendar-export-button, .budget-export-button, .billet-export-button, .billet-share-button, .notebook-row-edit, .checklist-selector-btn, .payeur-toggle-chip, .info-source-link, .expense-paid-pill, .itinerary-add-activity, .budget-people-add-button) { min-height: 44px; }
+}
+
+/* Textes encore réglés par l'ancien style : ramenés à l'échelle */
+@media (max-width: 600px) { .hero-main #display-trip-title { font-size: 22px; } }
+.picker-companion > span { font-size: 12px; }
+:is(.flight-lookup-note, .flight-lookup-heading p, .trip-switcher-copy, .cloud-share-tools > label, .picker-empty-hint, .segment-info) { font-size: 13px; font-weight: 400; }
+:is(.cloud-share-tools > label, .budget-beneficiary-option > label > span, .itinerary-route-mode-label > span, .segment-info, .flight-airport .airport-city, .card-subtitle) { font-size: 13px; font-weight: 600; }
+.picker-empty-hint { margin: 6px 0 0; color: var(--ep-ink-2); }
+#prep-progress-title { font-size: 13px; font-weight: 600; }
+:is(.itinerary-date-activity-count, .prep-category-name small) { font-weight: 400; }
+.today-item-time { font-size: 13px; font-weight: 700; }
+.details-link { font-size: 14px; }
+.flight-paste-details > summary { font-weight: 600; }
+:is(.itinerary-editor-day-select > span, .itinerary-editor-destination-select strong, .itinerary-editor-activity strong) { font-weight: 600; }
+:is(.stat-copy strong, .budget-stat-value) { font-size: 17px; font-weight: 700; }
+.date-badge-day { font-size: 17px; font-weight: 700; }
+.date-badge-month { font-size: 12px; font-weight: 600; letter-spacing: 0; }
+.airport-code { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.airport-code.is-name { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.segment-head { display: flex; justify-content: space-between; gap: 10px; color: var(--ep-ink); font-size: 15px; font-weight: 700; }
+.segment-info { margin-top: 2px; color: var(--ep-ink-2); }
+.card-subtitle { color: var(--ep-accent-text); }
+:is(#vols-list, #transports-list) > p { margin: 0; padding: 4px 0 8px; color: var(--ep-ink-2); font-size: 15px; }
+
+/* Mêmes réglages, pour les zones dont l'ancienne règle était plus précise */
+#page-accueil :is(#dashboard-budget-title, .dashboard-calendar-heading h2, #dashboard-upcoming-title, .dashboard-section-heading h2, .first-trip-guide h2) { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+#page-accueil .dashboard-stats .dashboard-stat .stat-copy strong, #page-budget .budget-stat-value { font-size: 17px; font-weight: 700; }
+@media (min-width: 861px) { #page-accueil .dashboard-stats .dashboard-stat .stat-copy strong { font-size: 20px; } #page-budget .budget-stat-value { font-size: 22px; } }
+.picker-pair .picker-companion > span { font-weight: 600; }
+#page-programme :is(#itinerary-city-choice, .itinerary-day-plan) { border-radius: var(--ep-radius); }
+#page-programme .itinerary-day-map-preview, #page-settings .settings-rows, #modal-vol :is(.flight-lookup-box, .flight-paste-details) { border-radius: var(--ep-radius-sm); }
+#page-checklist .prep-progress-card, #page-budget .budget-breakdown { padding: 16px; border-radius: var(--ep-radius); }
+#page-accueil :is(.dashboard-trip-card, .today-card) { padding: 16px; }
+#page-accueil .hero-primary-cta, #page-settings .trip-backup-button { min-height: 44px; font-size: 15px; }
+#page-checklist .checklist-selector-btn { min-height: 36px; font-weight: 600; }
+@media (max-width: 1079px), (pointer: coarse) { #page-checklist .checklist-selector-btn { min-height: 44px; } }
+@media (max-width: 359px) { #page-accueil .dashboard-stats .dashboard-stat .stat-copy strong, #page-budget .budget-stat-value { font-size: 15px; } }
+
+/* ==========================================================================
+   iPhone (Safari)
+   ========================================================================== */
+/* Feuille collée en bas de l'écran : coins du bas droits, sinon le fond se voyait dessous. */
+@media (max-width: 600px) { .modal-content { border-radius: 24px 24px 0 0; } }
+/* Clavier ouvert (followKeyboard dans js/app.js) : la fenêtre tient dans la partie visible, boutons compris. */
+:root[data-keyboard] .modal { padding-top: calc(18px + var(--ep-view-top, 0px)); padding-bottom: calc(18px + var(--ep-keyboard, 0px)); }
+:root[data-keyboard] .modal-content { max-height: calc(100dvh - var(--ep-view-top, 0px) - var(--ep-keyboard, 0px) - 36px); }
+:root[data-keyboard] .app-dialog { max-height: calc(100dvh - var(--ep-view-top, 0px) - var(--ep-keyboard, 0px) - 24px); margin-bottom: calc(12px + var(--ep-keyboard, 0px)); }
+@media (max-width: 600px) {
+    :root[data-keyboard] .modal { padding-top: var(--ep-view-top, 0px); padding-bottom: var(--ep-keyboard, 0px); }
+    /* Appli installée : la fenêtre reste sous l'heure, et le clavier couvre déjà la barre du bas de l'iPhone. */
+    :root[data-keyboard] .modal-content { max-height: calc(100dvh - var(--ep-view-top, 0px) - var(--ep-keyboard, 0px) - env(safe-area-inset-top, 0px) - 12px); }
+    :root[data-keyboard] .modal:not(#modal-choose-type, #modal-choose-info-type) > .modal-content > .modal-buttons:last-of-type { padding-bottom: 14px; }
+    :root[data-keyboard] .app-dialog { margin-bottom: var(--ep-keyboard, 0px); }
+    /* La feuille continue derrière le clavier : sinon un bout de la page se voyait entre les deux. */
+    :root[data-keyboard] .modal-content { box-shadow: 0 100vh 0 0 var(--ep-surface); }
+    /* Quand Safari décale l'écran, il ne dessine rien sous la fenêtre : la page s'efface, on ne la voit plus derrière le clavier. */
+    :root[data-keyboard]:has(.modal.active), :root[data-keyboard] body:has(.modal.active) { background: var(--ep-surface); }
+    :root[data-keyboard] body:has(.modal.active) #main-content { visibility: hidden; }
+}
+:root[data-keyboard="serre"] .modal-content { scroll-padding: 8px 0; }
+:root[data-keyboard="serre"] .modal:not(#modal-vol, #modal-choose-type, #modal-choose-info-type) > .modal-content > .modal-buttons:last-of-type { position: static; }
+/* Téléphone couché : le contenu ne passe plus sous l'encoche (les pages ont déjà 16 à 32 px de marge), et une fenêtre ne
+   dépasse plus de la partie visible. */
+.page {
+    padding-left: max(0px, calc(env(safe-area-inset-left, 0px) - clamp(16px, 3vw, 32px)));
+    padding-right: max(0px, calc(env(safe-area-inset-right, 0px) - clamp(16px, 3vw, 32px)));
+}
+@media (min-width: 601px) { .modal-content { max-height: min(88vh, 860px, calc(100dvh - 36px)); } }
+@media (min-width: 601px) and (max-height: 480px) {
+    .modal { padding-block: 8px; }
+    .modal-content { max-height: calc(100dvh - 16px); }
+    :root[data-keyboard] .modal { padding-top: calc(4px + var(--ep-view-top, 0px)); padding-bottom: calc(4px + var(--ep-keyboard, 0px)); }
+    :root[data-keyboard] .modal-content { max-height: calc(100dvh - var(--ep-view-top, 0px) - var(--ep-keyboard, 0px) - 8px); }
+}
+/* Notes : deux à trois lignes visibles, texte décollé du bord (la règle des champs d'une ligne gagnait). */
+:is(#vol-paste-text, #billet-notes, #transport-notes, #info-desc) { min-height: 88px !important; padding: 10px 12px !important; line-height: 1.45; }
+/* Safari agrandit toute la page quand on touche un champ de moins de 16 px. */
+@media (max-width: 1079px), (pointer: coarse) { #page-programme .itinerary-route-mode { font-size: 16px; } }
+
+/* ==========================================================================
+   Photos et fichiers joints (js/pieces.js)
+   ========================================================================== */
+.piece-editor { display: flex; flex-direction: column; gap: 10px; margin: 0 0 14px; }
+.modal .piece-editor-title { margin: 0; color: var(--ep-ink-2); font-size: 13px; font-weight: 600; }
+.piece-editor-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.piece-editor-list[hidden], .piece-list[hidden], .piece-mark[hidden], #piece-view-image[hidden], .piece-open[hidden] { display: none; }
+.piece-editor-item { display: flex; align-items: center; gap: 12px; padding: 6px 0 6px 6px; border: 1px solid var(--ep-line); border-radius: 12px; }
+.piece-thumb { flex: none; display: grid; place-items: center; width: 44px; height: 44px; overflow: hidden; border-radius: 8px; color: var(--ep-accent-text); background: var(--ep-accent-soft); }
+.piece-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.piece-editor-name { display: flex; flex: 1; flex-direction: column; min-width: 0; color: var(--ep-ink); font-size: 15px; overflow-wrap: anywhere; }
+.piece-editor-name small { color: var(--ep-ink-2); font-size: 13px; }
+.piece-remove { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 999px; color: var(--ep-ink-2); background: none; }
+.piece-remove:hover { color: var(--ep-danger); background: var(--ep-fill); }
+.piece-editor-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.piece-pick, .piece-open { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; max-width: 100%; padding: 0 16px; border: 0; border-radius: 999px; color: var(--ep-accent-text); background: var(--ep-accent-soft); font-size: 14px; font-weight: 600; text-decoration: none; }
+.piece-pick { flex: 1 1 auto; }
+.piece-pick:disabled { opacity: .55; }
+.piece-open span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* À la souris, « Prendre en photo » n'ouvrirait que le choix d'un fichier. */
+@media not all and (pointer: coarse) { .piece-pick.is-camera { display: none; } }
+.modal .piece-editor-help { margin: 0; color: var(--ep-ink-2); font-size: 13px; line-height: 1.4; }
+.modal .piece-editor-error { margin: 0; color: var(--ep-danger); font-size: 13px; font-weight: 600; }
+.piece-editor-error:empty { display: none; }
+.piece-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; }
+.flight-meta-pill + .piece-list, .flight-detail-segment + .piece-list { margin-top: 14px; }
+.piece-mark { flex: none; color: var(--ep-accent-text); font-size: 13px; }
+/* Fond blanc, même en sombre : un code-barres se lit mieux. */
+#piece-view-image { display: block; width: 100%; height: auto; border-radius: 12px; background: #FFFFFF; }
+
+/* ==========================================================================
+   Comme une application (demande de Mohamed, 19/12/2026)
+   Téléphone et tablette : plus de barre en haut. « + » et Réglages sont posés sur la ligne du titre de la page, sans
+   hauteur en plus ; ils défilent avec elle. Le nom du séjour est sur sa carte, où l'on peut aussi en changer.
+   ========================================================================== */
+.hero-switch-trip { display: none; }
+@media (max-width: 1079px) {
+    #main-content { position: relative; padding-top: env(safe-area-inset-top, 0px); }
+    .app-topbar {
+        position: absolute;
+        top: 0;
+        right: 0;
+        left: auto;
+        width: auto;
+        min-height: 0;
+        padding: calc(10px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 0 0;
+        border: 0;
+        background: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+    .app-topbar-context { display: none; }
+    .app-topbar-actions { gap: 0; }
+    /* 36 px à l'œil, 44 px au doigt : le bord transparent compte dans la zone à toucher. */
+    .app-topbar :is(.app-topbar-add, .app-topbar-settings) {
+        display: inline-grid;
+        place-items: center;
+        width: 44px;
+        min-width: 44px;
+        height: 44px;
+        min-height: 44px;
+        padding: 0;
+        border: 4px solid transparent;
+        border-radius: 999px;
+        background-clip: padding-box;
+        box-shadow: none;
+        font-size: 15px;
+    }
+    /* L'heure et la batterie restent lisibles quand la page défile dessous. */
+    body::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 39;
+        height: env(safe-area-inset-top, 0px);
+        background: var(--ep-bar);
+        backdrop-filter: saturate(180%) blur(20px);
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
+        pointer-events: none;
+    }
+    /* Titres alignés sur les boutons, et jamais dessous. */
+    #page-accueil.active { padding-top: 10px; }
+    .page :is(.page-header h1, .settings-hero-copy h1), #page-accueil .dashboard-intro h1 { padding-right: 92px; }
+    #page-checklist .prep-header-layout .prep-eyebrow { display: none; }
+    #page-checklist .prep-header-layout { align-items: start; }
+    body[data-page="settings"] .app-topbar .app-topbar-settings { background-clip: padding-box; }
+    /* La page commence par son contenu : pas de phrase d'explication sous le titre. */
+    :is(#page-programme, #page-infos) > .page-header > p, #page-checklist .prep-heading-copy > p, #page-settings .settings-hero-copy > p { display: none; }
+    #page-checklist .prep-progress-bottom span { max-width: none; }
+    #page-checklist #checklist-progress-caption { flex: 1 1 100%; white-space: nowrap; }
+    #page-budget .budget-header-actions .live-rate { justify-content: flex-start; width: 100%; }
+    /* Trois repères de l'accueil : sans le vide du bas. */
+    #page-accueil .dashboard-stat { min-height: 64px; }
+    .hero-switch-trip:not([hidden]) {
+        grid-column: 1;
+        grid-row: 1;
+        align-self: start;
+        justify-self: start;
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 44px;
+        margin: 7px 0 0 7px;
+        padding: 0 12px;
+        border: 7px solid transparent;
+        border-radius: 999px;
+        color: #4A3BC4;
+        background: #FFFFFF;
+        background-clip: padding-box;
+        font-size: 13px;
+        font-weight: 600;
+    }
+}
+
+/* Déjà connecté sur cet appareil : le logo seul pendant l'ouverture, puis l'appli. La page de connexion complète revient
+   dès que le formulaire est nécessaire ; un message (hors connexion, erreur) reste toujours visible. */
+.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) .auth-gate-card { display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 100%; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) .auth-gate-content { position: fixed; top: calc(50vh + 110px); right: 0; left: 0; padding: 0 24px; text-align: center; }
+.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) :is(.auth-gate-visual, .auth-gate-eyebrow, .auth-gate-description, .auth-gate-benefits, .auth-gate-or, .auth-gate-legal, .auth-demo-link) { display: none; }
+.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) #auth-gate-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) .auth-gate-brand { position: fixed; top: calc(50vh - 76px); left: 50%; display: flex; flex-direction: column; align-items: center; gap: 14px; transform: translateX(-50%); }
+.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) .auth-gate-brand .brand-mark { width: 104px; height: 104px; border-radius: 24px; font-size: 44px; }
+.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) .auth-gate-brand .brand-type { font-size: 22px; }
+/* Même place que sur l'image d'ouverture (js/pwa.js). Les messages d'attente n'apparaissent que si cela dure ; une
+   erreur se voit tout de suite. */
+.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) :is(.auth-gate-loading, .auth-gate-status:not([data-state="error"])) { animation: launch-message .3s ease 2.5s both; }
+@keyframes launch-message { from { opacity: 0; } to { opacity: 1; } }
+
+/* ==========================================================================
+   Photo de l'écran de connexion, au choix (js/photo-connexion.js)
+   --login-photo est posée sur <html> quand la photo de l'appareil est lue ;
+   en attendant, un fond uni (jamais le Fuji, puis la photo).
+   ========================================================================== */
+.login-photo-preview { flex: none; width: 56px; height: 56px; border-radius: 10px; background: url("../images/fuji-sakura.webp") center 42% / cover no-repeat; }
+.has-login-photo .login-photo-preview { background: var(--login-photo, none) center / cover no-repeat, var(--ep-accent-soft); }
+.has-login-photo .auth-gate-visual {
+    background:
+        linear-gradient(180deg, rgba(40, 24, 120, 0) 45%, rgba(40, 24, 120, .22) 100%),
+        var(--login-photo, none) center / cover no-repeat,
+        var(--ep-accent-soft);
+}
+.login-photo-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.login-photo-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; color: var(--ep-accent-text); background: var(--ep-accent-soft); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.login-photo-actions button[hidden] { display: none; }
+.login-photo-actions button:disabled { opacity: .55; }
+/* Sur la photo : 34 px à l'œil, 44 px au doigt (bordure transparente), lisible sur toute image. */
+.auth-gate-visual .login-photo-actions { position: absolute; right: 8px; bottom: 5px; left: 8px; gap: 0; }
+.auth-gate-visual .login-photo-actions button { border: 5px solid transparent; padding: 0 12px; color: #FFFFFF; background: rgba(20, 14, 50, .62); background-clip: padding-box; font-size: 13px; }
+.auth-gate-visual .login-photo-actions button:hover { background-color: rgba(20, 14, 50, .78); }
+/* Téléphone, photo déjà choisie : les icônes suffisent, la photo reste dégagée (le nom reste lu à voix haute). */
+@media (max-width: 860px) {
+    .has-login-photo .auth-gate-visual .login-photo-actions button { width: 44px; padding: 0; }
+    .has-login-photo .auth-gate-visual .login-photo-actions button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+#page-settings .settings-login-photo .settings-row-copy { flex: 1; }
+@media (max-width: 600px) {
+    #page-settings .settings-login-photo { flex-wrap: wrap; }
+    #page-settings .settings-login-photo .settings-row-copy { flex: 1 1 0; }
+    #page-settings .settings-login-photo .login-photo-actions { flex: 1 0 100%; justify-content: flex-start; padding-left: 70px; }
+}
+
+/* ==========================================================================
+   Rien ne défile sur les côtés (demande de Mohamed, 19/12/2026)
+   Pages et fenêtres défilent seulement de haut en bas : ce qui ne tient pas
+   passe à la ligne. overflow-y: auto seul rend aussi l'axe horizontal
+   défilable : un champ invisible qui dépassait suffisait à faire glisser la
+   fenêtre dans Safari. Tout nouveau conteneur défilant suit cette règle.
+   ========================================================================== */
+:is(.modal, .modal-content, .modal-scroll-body, .app-dialog, .auth-gate) { overflow-x: hidden; }
+/* Safari donne aux champs date et heure une largeur minimale à lui (jusqu'à 131 px), même avec width: 100 %. */
+input:is([type="date"], [type="time"]) { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
+input::-webkit-date-and-time-value { margin: 0; text-align: left; }
+/* Un mot ou un lien très long se coupe au lieu d'élargir sa carte. */
+:is(.modal-content, .app-dialog, #main-content) :is(h1, h2, h3, h4, p, strong, small, label, .checklist-label, .itinerary-activity-text) { overflow-wrap: anywhere; }
+:is(.checklist-label, .itinerary-activity-text) { min-width: 0; }
+#page-programme .itinerary-city-card strong { max-width: 100%; white-space: normal; }
+#page-checklist .checklist-selector-btn { flex: 0 1 auto; max-width: 100%; text-align: left; }
+#page-checklist .checklist-selector-btn > span { min-width: 0; overflow-wrap: anywhere; }
+#page-checklist .selector-label { flex-basis: 100%; }
+/* Très petit téléphone : un gros montant passe sur deux lignes au lieu de pousser ses voisins. */
+@media (max-width: 359px) { #page-budget .budget-stat { padding-inline: 4px; } #page-budget .budget-stat-value { max-width: 100%; white-space: normal; overflow-wrap: anywhere; } }
+@media (max-width: 359px) {
+    .budget-breakdown-list li { column-gap: 6px; }
+    .budget-breakdown-list li > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
+    .budget-breakdown-list li strong { font-size: 13px; }
 }

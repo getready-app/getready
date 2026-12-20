@@ -3,42 +3,71 @@
 //  - index.html (la coquille de l'appli) : réseau d'abord, secours sur le cache
 //    si hors-ligne, pour toujours servir la dernière version en priorité.
 //  - images/manifest : cache d'abord, car ils changent rarement.
-//  - tout le reste (Firebase, CDN Font Awesome, APIs météo/change/maps) : on ne
-//    touche pas, laissé au réseau normal.
+//  - les fichiers du site (scripts, styles, icônes Font Awesome et SDK
+//    Firebase hébergés dans vendor/, images appelées par la page, les styles ou les scripts) : précachés
+//    à l'installation, sous l'adresse exacte demandée (paramètre ?v= compris),
+//    puis servis depuis le cache. tests/service-worker.test.mjs le vérifie.
+//  - les autres origines (serveurs de Firebase, APIs météo/change/maps) : on ne touche pas,
+//    laissé au réseau normal.
 // CACHE_VERSION doit être incrémenté à chaque modification de ce fichier pour
 // forcer le nettoyage de l'ancien cache.
-const CACHE_VERSION = 'v165';
+const CACHE_VERSION = 'v240';
 const CACHE_NAME = `cap-commun-cache-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
     './',
     './index.html',
     './manifest.json',
-    './css/app.css?v=28',
-    './css/styles.css',
-    './css/getready-shell.css',
-    './css/epure.css',
-    './css/epure-force.css',
-    './js/app.js',
-    './js/firebase-sync.js',
-    './js/flight-api-config.js',
-    './js/currency.js',
-    './js/pwa.js',
+    './confidentialite.html',
+    './css/confidentialite.css',
+    './css/app.css?v=180',
+    './css/base.css?v=180',
+    './css/epure.css?v=180',
+    './css/epure-force.css?v=180',
+    // Icônes (E1) : la feuille de Font Awesome et toutes ses polices woff2 (solid et regular sont utilisées ;
+    // brands et v4compatibility, légères, sont gardées pour qu'une icône ajoutée plus tard marche aussi hors ligne).
+    './vendor/fontawesome-free-6.4.0/css/all.min.css',
+    './vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2',
+    './vendor/fontawesome-free-6.4.0/webfonts/fa-regular-400.woff2',
+    './vendor/fontawesome-free-6.4.0/webfonts/fa-brands-400.woff2',
+    './vendor/fontawesome-free-6.4.0/webfonts/fa-v4compatibility.woff2',
+    // Connexion et enregistrement en ligne : sans ces trois fichiers, l'appli ne s'ouvrirait pas tout de suite hors ligne.
+    './vendor/firebase-10.12.2/firebase-app.js',
+    './vendor/firebase-10.12.2/firebase-auth.js',
+    './vendor/firebase-10.12.2/firebase-firestore.js',
+    // Même adresse que dans index.html : sans le ?v=, le cache ne la retrouvait pas (M6).
+    './js/app.js?v=180',
+    './js/dialogs.js?v=180',
+    './js/firebase-sync.js?v=180',
+    './js/focus.js?v=180',
+    './js/pieces.js?v=180',
+    './js/photo-connexion.js?v=180',
+    './js/flight-api-config.js?v=180',
+    './js/currency.js?v=180',
+    './js/pwa.js?v=180',
     './images/cap-commun.svg?v=3',
     './images/getready-maskable.svg?v=3',
     './images/icon-192.png?v=3',
     './images/icon-512.png?v=3',
     './images/icon-512-maskable.png?v=3',
-    './images/travel/lisbon.jpg',
-    './images/travel/tokyo.jpg',
-    './images/travel/coast.jpg',
-    './images/travel/journey.jpg'
+    './images/travel/lisbon.webp',
+    './images/travel/lisbon-mini.webp',
+    './images/travel/tokyo.webp',
+    './images/travel/tokyo-mini.webp',
+    './images/travel/coast.webp',
+    './images/travel/coast-mini.webp',
+    './images/travel/journey.webp',
+    './images/travel/journey-mini.webp',
+    // Fond du bandeau de l'écran de connexion (css/epure.css).
+    './images/fuji-sakura.webp'
 ];
 
 self.addEventListener('install', event => {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then(cache => cache.addAll(PRECACHE_URLS))
+            // cache: 'reload' : chaque fichier vient du réseau, jamais d'une ancienne copie du cache HTTP du
+            // navigateur (sinon une nouvelle version pouvait garder d'anciens styles ou scripts).
+            .then(cache => cache.addAll(PRECACHE_URLS.map(url => new Request(url, { cache: 'reload' }))))
             .then(() => self.skipWaiting())
     );
 });
@@ -62,10 +91,15 @@ self.addEventListener('fetch', event => {
 
     if (isShell) {
         event.respondWith(
-            fetch(req)
+            // no-cache : GitHub laisse la page 10 minutes dans le cache du navigateur. Juste après une mise en ligne, l'ancienne
+            // page y aurait demandé les nouveaux scripts.
+            fetch(req, { cache: 'no-cache' })
                 .then(res => {
-                    const clone = res.clone();
-                    caches.open(CACHE_NAME).then(cache => cache.put(req, clone));
+                    // Seules les réponses réussies sont gardées (une page d'erreur ne remplace jamais la coquille, M6).
+                    if (res.ok) {
+                        const clone = res.clone();
+                        caches.open(CACHE_NAME).then(cache => cache.put(req, clone));
+                    }
                     return res;
                 })
                 .catch(() => caches.match(req).then(cached => cached || caches.match('./index.html')))
@@ -75,8 +109,10 @@ self.addEventListener('fetch', event => {
 
     event.respondWith(
         caches.match(req).then(cached => cached || fetch(req).then(res => {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(req, clone));
+            if (res.ok) {
+                const clone = res.clone();
+                caches.open(CACHE_NAME).then(cache => cache.put(req, clone));
+            }
             return res;
         }))
     );

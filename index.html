@@ -2,9 +2,21 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <!-- Protection dans le navigateur (CSP, F2) : seuls les scripts du site tournent, et la page ne peut contacter que les
+         adresses de cette liste. Une nouvelle adresse dans le code s'ajoute ici (tests/protection-navigateur.test.mjs).
+         « sha256-… » est l'empreinte du petit script ci-dessous : elle change si on le modifie. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YlUu+FNl+xOc2RZTzjVmRmKOv2GOXbn8QBNhD25ztA0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.open-meteo.com https://open.er-api.com https://cap-commun-flight-search.cap-commun-flight-search.workers.dev; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'none'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <script>document.documentElement.classList.add('auth-required');</script>
+    <script>
+        document.documentElement.classList.add('auth-required');
+        // Appareil déjà utilisé : pendant la connexion automatique, on montre seulement le logo, comme une application.
+        try { if (localStorage.getItem('getready_local_data_context') && !/[?&]invite=/.test(location.search)) document.documentElement.classList.add('is-returning'); } catch {}
+        // Photo de connexion choisie sur cet appareil (js/photo-connexion.js) : le Fuji ne s'affiche pas en attendant.
+        try { if (localStorage.getItem('getready_login_photo')) document.documentElement.classList.add('has-login-photo'); } catch {}
+    </script>
     <title>GetReady — Organise ton prochain voyage</title>
+    <meta name="description" content="Prépare ton voyage : itinéraire jour par jour, préparatifs, budget partagé et réservations, seul ou à plusieurs.">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="GetReady">
@@ -14,20 +26,31 @@
     <link rel="icon" type="image/svg+xml" href="images/cap-commun.svg?v=3">
     <link rel="alternate icon" type="image/png" href="images/icon-192.png?v=3">
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Fond de l'appli dès la première image : sans lui, un écran blanc passait avant l'arrivée des styles. Même ordre de
+         couches que la feuille principale : les vrais styles gardent la main. -->
+    <style>@layer epure-force, legacy, epure; @layer legacy { html { background: #F5F5FA; } @media (prefers-color-scheme: dark) { html { background: #0B0B0F; } } }</style>
 
-    <link rel="stylesheet" href="css/app.css?v=28">
+    <!-- Font Awesome Free 6.4.0 hébergé dans le projet (E1) : les icônes restent visibles hors connexion. -->
+    <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="css/app.css?v=180">
 </head>
 <body>
 
     <section class="auth-gate" id="auth-gate" aria-labelledby="auth-gate-title">
         <div class="auth-gate-card">
-            <div class="auth-gate-visual" aria-hidden="true"></div>
+            <div class="auth-gate-visual">
+                <div class="login-photo-actions">
+                    <button type="button" data-login-photo-reset data-action="resetLoginPhoto" data-action-target hidden><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i><span>Photo d’origine</span></button>
+                    <button type="button" data-login-photo-pick data-action="pickLoginPhoto"><i class="fa-solid fa-camera" aria-hidden="true"></i><span>Changer la photo</span></button>
+                </div>
+            </div>
             <div class="auth-gate-content">
-            <a class="brand-lockup auth-gate-brand" href="#" aria-label="GetReady">
+            <div class="brand-lockup auth-gate-brand" role="img" aria-label="GetReady · Prêt·e à partir ?">
                 <span class="brand-mark"><i class="fa-solid fa-plane" aria-hidden="true"></i></span>
                 <span class="brand-type">GET<span>READY</span><small>PRÊT·E À PARTIR ?</small></span>
-            </a>
+            </div>
             <span class="auth-gate-eyebrow"><i class="fa-solid fa-lock" aria-hidden="true"></i> ESPACE SÉCURISÉ</span>
             <h1 id="auth-gate-title">Bon voyage avec GetReady</h1>
             <p class="auth-gate-description">Connecte-toi pour retrouver tes séjours, du premier plan jusqu’au retour.</p>
@@ -37,25 +60,66 @@
                 <li><span class="auth-benefit-icon is-lavender" aria-hidden="true"><i class="fa-solid fa-user-group"></i></span>Un séjour partagé avec celles et ceux qui partent avec toi</li>
             </ul>
             <div id="auth-gate-loading" class="auth-gate-loading">Préparation de la connexion sécurisée…</div>
-            <div id="auth-gate-form-slot"></div>
+            <div id="auth-gate-form-slot">
+                <p class="auth-gate-status" id="auth-gate-status" role="status" aria-live="polite"></p>
+            </div>
             <p class="auth-gate-or"><span>ou</span></p>
-            <a class="auth-demo-link" href="?demo=newyork">
+            <a class="auth-demo-link" href="?demo=japon">
                 <span class="auth-demo-icon" aria-hidden="true"><i class="fa-solid fa-compass"></i></span>
-                <span><strong>Découvrir GetReady sans créer de compte</strong><small>Explorer la simulation de Noël à New York pour Mohamed et Camille. Budget indicatif, aucune réservation effectuée.</small></span>
+                <span><strong>Découvrir GetReady sans créer de compte</strong><small>Explorer la simulation d’un printemps au Japon : Osaka, Kyoto et Tokyo. Budget indicatif, aucune réservation effectuée.</small></span>
                 <i class="fa-solid fa-arrow-right auth-demo-arrow" aria-hidden="true"></i>
             </a>
-            <p class="auth-gate-status" id="auth-gate-status" role="status" aria-live="polite"></p>
+            <!-- Nouvel onglet : le formulaire commencé et le lien d'invitation restent ouverts. -->
+            <p class="auth-gate-legal"><a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité et mentions légales</a></p>
             </div>
         </div>
     </section>
 
+    <input type="file" id="login-photo-input" accept="image/*" aria-label="Photo de l’écran de connexion" data-action="setLoginPhoto" data-action-event="change" data-action-target hidden>
+
     <a class="skip-link" href="#main-content">Aller au contenu</a>
+
+    <!-- ================= MENU =================
+         Avant le contenu : il est à gauche sur ordinateur. Sur téléphone (barre du bas), placeNavigation() dans app.js
+         le remet après le contenu. -->
+    <nav class="nav-bar" aria-label="Navigation principale">
+        <a class="nav-brand brand-lockup" href="#" data-action="switchDashboardTab" data-action-args='["accueil"]' data-action-prevent-default aria-label="GetReady · Prêt·e à partir ? · accueil">
+            <span class="brand-mark"><i class="fa-solid fa-plane" aria-hidden="true"></i></span>
+            <span class="brand-type">GET<span>READY</span><small>PRÊT·E À PARTIR ?</small></span>
+        </a>
+        <button type="button" class="nav-collapse-button" data-action="toggleSidebar" data-action-event-object aria-label="Réduire le menu" aria-expanded="true"><i class="fa-solid fa-angles-left" aria-hidden="true"></i></button>
+        <button type="button" class="nav-item active" data-tab="accueil" aria-label="Accueil" aria-current="page" data-action="switchTab" data-action-args='["accueil"]' data-action-target>
+            <i class="fa-solid fa-house" aria-hidden="true"></i>
+            <span class="nav-label-wide">Accueil</span><span class="nav-label-compact" aria-hidden="true">Accueil</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="programme" aria-label="Itinéraire" data-action="switchTab" data-action-args='["programme"]' data-action-target>
+            <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+            <span class="nav-label-wide">Itinéraire</span><span class="nav-label-compact" aria-hidden="true">Itinéraire</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="checklist" aria-label="Préparatifs" data-action="switchTab" data-action-args='["checklist"]' data-action-target>
+            <i class="fa-solid fa-square-check" aria-hidden="true"></i>
+            <span class="nav-label-wide">Préparatifs</span><span class="nav-label-compact" aria-hidden="true">Préparatifs</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="budget" aria-label="Budget" data-action="switchTab" data-action-args='["budget"]' data-action-target>
+            <i class="fa-solid fa-wallet" aria-hidden="true"></i>
+            <span class="nav-label-wide">Budget</span><span class="nav-label-compact" aria-hidden="true">Budget</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="infos" aria-label="Carnet" data-action="switchTab" data-action-args='["infos"]' data-action-target>
+            <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+            <span class="nav-label-wide">Carnet</span><span class="nav-label-compact" aria-hidden="true">Carnet</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="settings" aria-label="Réglages" data-action="switchTab" data-action-args='["settings"]' data-action-target>
+            <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+            <span class="nav-label-wide">Réglages</span><span class="nav-label-compact" aria-hidden="true">Réglages</span>
+        </button>
+        <button type="button" class="nav-new-trip" data-action="startNewTrip"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>Nouveau séjour</span></button>
+    </nav>
 
     <main id="main-content">
     <header class="app-topbar" aria-label="Barre d’outils du séjour">
         <div class="app-topbar-context">
             <span class="app-topbar-kicker">GetReady <i class="fa-solid fa-angle-right" aria-hidden="true"></i> séjour actif</span>
-            <button type="button" class="app-topbar-trip" data-action="openTripSwitcherOrEdit" data-switchable="false" aria-label="Modifier le séjour actif" aria-expanded="false">
+            <button type="button" class="app-topbar-trip" id="app-topbar-trip" data-action="openTripSwitcherOrEdit" data-switchable="false" aria-label="Modifier le séjour actif" aria-expanded="false">
                 <span id="app-topbar-trip-title">Mon séjour</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
             </button>
         </div>
@@ -71,7 +135,7 @@
         <div class="home-header">
             <div class="home-header-content">
                 <div class="dashboard-topline">
-                    <a class="brand-lockup" href="#" data-action="switchDashboardTab" data-action-args='["accueil"]' data-action-prevent-default aria-label="GetReady, accueil">
+                    <a class="brand-lockup" href="#" data-action="switchDashboardTab" data-action-args='["accueil"]' data-action-prevent-default aria-label="GetReady · Prêt·e à partir ? · accueil">
                         <span class="brand-mark"><i class="fa-solid fa-plane" aria-hidden="true"></i></span>
                         <span class="brand-type">GET<span>READY</span><small>PRÊT·E À PARTIR ?</small></span>
                     </a>
@@ -90,7 +154,7 @@
                             <div class="trip-title" id="display-trip-title">Mon séjour</div>
                             <div class="trip-dates" id="display-trip-dates">Dates à définir</div>
                         </div>
-                        <div class="trip-primary-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span id="dashboard-main-destination">Destination à ajouter</span></div>
+                        <div class="trip-primary-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span id="dashboard-main-destination">Étape à ajouter</span></div>
                         <div class="trip-context" id="trip-context-label">Séjour à organiser</div>
                         <div class="trip-preparation-progress">
                             <span id="dashboard-main-progress-label">Chargement des préparatifs…</span><strong id="dashboard-main-progress-percent"></strong>
@@ -98,6 +162,7 @@
                         </div>
                         <button type="button" id="dashboard-primary-action" class="hero-primary-cta" data-action="switchDashboardTab" data-action-args='["programme"]'><span id="dashboard-primary-action-label">Explorer l’itinéraire</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
                     </div>
+                    <button type="button" class="hero-switch-trip" id="hero-switch-trip" data-action="openTripSwitcherOrEdit" aria-haspopup="dialog" aria-label="Changer de séjour" hidden><i class="fa-solid fa-right-left" aria-hidden="true"></i> Changer</button>
                     <span class="hero-countdown-badge" id="hero-countdown-badge" role="img" hidden></span>
                     <div class="hero-countdown">
                             <span class="hero-countdown-label">LE GRAND DÉPART DANS</span>
@@ -114,38 +179,21 @@
             </div>
         </div>
 
-        <aside class="dashboard-side-column" aria-label="Calendrier et chronologie du séjour">
-            <section class="dashboard-calendar-panel" aria-labelledby="dashboard-calendar-heading">
-                <div class="dashboard-calendar-heading">
-                    <div><h2 id="dashboard-calendar-heading">Calendrier</h2><strong class="dashboard-calendar-range" id="dashboard-calendar-range">À choisir</strong></div>
-                    <button type="button" class="dashboard-calendar-edit" data-action="openEditTripModal" aria-label="Modifier les dates du séjour"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
-                </div>
-                <div class="dashboard-calendar-nav">
-                    <button type="button" class="dashboard-calendar-arrow" data-action="shiftDashboardCalendar" data-action-args="[-12]" aria-label="Année précédente"><i class="fa-solid fa-angles-left" aria-hidden="true"></i></button>
-                    <button type="button" class="dashboard-calendar-arrow" data-action="shiftDashboardCalendar" data-action-args="[-1]" aria-label="Mois précédent"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-                    <div class="dashboard-calendar-month" id="dashboard-mini-calendar-title" aria-live="polite">Mois du séjour</div>
-                    <button type="button" class="dashboard-calendar-arrow" data-action="shiftDashboardCalendar" data-action-args="[1]" aria-label="Mois suivant"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
-                    <button type="button" class="dashboard-calendar-arrow" data-action="shiftDashboardCalendar" data-action-args="[12]" aria-label="Année suivante"><i class="fa-solid fa-angles-right" aria-hidden="true"></i></button>
-                </div>
-                <div class="dashboard-calendar-weekdays" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
-                <div class="dashboard-mini-calendar" id="dashboard-mini-calendar" role="grid" aria-label="Calendrier : touche le départ puis le retour"></div>
-                <div class="dashboard-calendar-hint"><span id="dashboard-calendar-hint" role="status" aria-live="polite">Touche deux jours pour changer les dates.</span><button type="button" class="dashboard-calendar-cancel" id="dashboard-calendar-cancel" data-action="cancelCalendarPick" hidden>Annuler</button></div>
-            </section>
-
-            <section class="dashboard-upcoming" aria-labelledby="dashboard-upcoming-title">
-                <div class="dashboard-section-heading"><div><span class="dashboard-overline">À VENIR</span><h2 id="dashboard-upcoming-title">À venir</h2></div><div class="dashboard-upcoming-heading-actions"><span id="dashboard-upcoming-status" role="status" aria-live="polite"></span><button type="button" class="dashboard-upcoming-all" id="dashboard-upcoming-all" data-action="switchDashboardTab" data-action-args='["programme"]' aria-label="Voir tout l’itinéraire" hidden>Tout l’itinéraire <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div></div>
-                <div id="today-card-container"></div>
-                <div class="dashboard-upcoming-list" id="dashboard-upcoming-list" aria-busy="false"></div>
-            </section>
-        </aside>
-
         <aside class="demo-banner" id="demo-banner" hidden>
             <span class="demo-banner-icon" aria-hidden="true">✨</span>
-            <div class="demo-banner-copy"><strong>Démo</strong><span>Données fictives, rien n’est réservé.</span></div>
+            <div class="demo-banner-copy"><strong>Démo · Printemps au Japon</strong><span>Données fictives, rien n’est réservé.</span></div>
             <button type="button" class="demo-reset-button" data-action="resetDemoScenario"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Restaurer la démo</button>
         </aside>
 
         <div class="content-container dashboard-content">
+            <section class="no-trip-card" id="no-trip-card" aria-labelledby="no-trip-title" hidden>
+                <span class="no-trip-icon" aria-hidden="true"><i class="fa-solid fa-suitcase-rolling"></i></span>
+                <h2 id="no-trip-title">Prépare ton premier voyage</h2>
+                <p id="no-trip-copy">Donne-lui un nom. Tu ajouteras ensuite les dates, les étapes et le budget.</p>
+                <button type="button" class="ep-btn-primary no-trip-action" data-action="startNewTrip"><i class="fa-solid fa-plus" aria-hidden="true"></i> <span id="no-trip-create-label">Créer mon premier séjour</span></button>
+                <button type="button" class="no-trip-switch" id="no-trip-switch" data-action="openTripSwitcherOrEdit" hidden>Ouvrir un autre séjour</button>
+                <p class="no-trip-invite">Tu as reçu une invitation ? Ouvre le lien envoyé par la personne qui organise le séjour.</p>
+            </section>
             <p class="dashboard-sync-note" id="dashboard-sync-note" role="status" aria-live="polite" hidden></p>
             <section class="first-trip-guide" id="first-trip-guide" aria-labelledby="first-trip-guide-title" hidden>
                 <div class="first-trip-guide-heading">
@@ -161,8 +209,8 @@
                     </li>
                     <li class="first-trip-step">
                         <span class="first-trip-step-number" aria-hidden="true">2</span>
-                        <div><strong>Première destination</strong><span id="first-trip-destination-status">À faire</span></div>
-                        <button type="button" data-action="openItineraryEditor">Ajouter une destination</button>
+                        <div><strong>Première étape</strong><span id="first-trip-destination-status">À faire</span></div>
+                        <button type="button" data-action="openItineraryEditor">Ajouter une étape</button>
                     </li>
                 </ol>
             </section>
@@ -173,9 +221,37 @@
                 <button type="button" class="dashboard-stat" data-action="switchDashboardTab" data-action-args='["programme","day"]'><span class="stat-icon stat-blue"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></span><span class="stat-copy"><small>ACTIVITÉS</small><strong id="dashboard-activities">—</strong><small class="dashboard-stat-detail" id="dashboard-activities-detail">Mise à jour du séjour</small></span><i class="fa-solid fa-arrow-up-right-from-square stat-arrow" aria-hidden="true"></i></button>
             </div>
             <section class="dashboard-budget-card" aria-labelledby="dashboard-budget-title">
-                <div class="dashboard-section-heading"><h2 id="dashboard-budget-title">Budget</h2><button type="button" class="dashboard-upcoming-all" data-action="switchDashboardTab" data-action-args='["budget"]' aria-label="Ouvrir le budget">Détails <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>
+                <div class="dashboard-section-heading"><h2 id="dashboard-budget-title">Budget</h2><button type="button" class="dashboard-upcoming-all" data-action="switchDashboardTab" data-action-args='["budget"]' aria-label="Détails du budget">Détails <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>
                 <div class="dashboard-budget-body" id="dashboard-budget-body"></div>
             </section>
+        </div>
+
+        <aside class="dashboard-side-column" aria-label="Calendrier et chronologie du séjour">
+            <section class="dashboard-calendar-panel" aria-labelledby="dashboard-calendar-heading">
+                <div class="dashboard-calendar-heading">
+                    <div><h2 id="dashboard-calendar-heading">Calendrier</h2><strong class="dashboard-calendar-range" id="dashboard-calendar-range">À choisir</strong></div>
+                    <button type="button" class="dashboard-calendar-edit" data-action="openEditTripModal" aria-label="Modifier les dates du séjour"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+                </div>
+                <div class="dashboard-calendar-nav">
+                    <button type="button" class="dashboard-calendar-arrow" data-action="shiftDashboardCalendar" data-action-args="[-12]" aria-label="Année précédente"><i class="fa-solid fa-angles-left" aria-hidden="true"></i></button>
+                    <button type="button" class="dashboard-calendar-arrow" data-action="shiftDashboardCalendar" data-action-args="[-1]" aria-label="Mois précédent"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+                    <div class="dashboard-calendar-month" id="dashboard-mini-calendar-title" aria-live="polite">Mois du séjour</div>
+                    <button type="button" class="dashboard-calendar-arrow" data-action="shiftDashboardCalendar" data-action-args="[1]" aria-label="Mois suivant"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                    <button type="button" class="dashboard-calendar-arrow" data-action="shiftDashboardCalendar" data-action-args="[12]" aria-label="Année suivante"><i class="fa-solid fa-angles-right" aria-hidden="true"></i></button>
+                </div>
+                <div class="dashboard-calendar-weekdays" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+                <div class="dashboard-mini-calendar" id="dashboard-mini-calendar" role="group" aria-label="Calendrier : choisis le départ puis le retour. Flèches du clavier pour changer de jour."></div>
+                <div class="dashboard-calendar-hint"><span id="dashboard-calendar-hint" role="status" aria-live="polite">Touche deux jours pour changer les dates.</span><button type="button" class="dashboard-calendar-cancel" id="dashboard-calendar-cancel" data-action="cancelCalendarPick" hidden>Annuler</button></div>
+            </section>
+
+            <section class="dashboard-upcoming" aria-labelledby="dashboard-upcoming-title">
+                <div class="dashboard-section-heading"><div><span class="dashboard-overline">À VENIR</span><h2 id="dashboard-upcoming-title">À venir</h2></div><div class="dashboard-upcoming-heading-actions"><span id="dashboard-upcoming-status" role="status" aria-live="polite"></span><button type="button" class="dashboard-upcoming-all" id="dashboard-upcoming-all" data-action="switchDashboardTab" data-action-args='["programme"]' aria-label="Voir tout l’itinéraire" hidden>Tout l’itinéraire <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div></div>
+                <div id="today-card-container"></div>
+                <div class="dashboard-upcoming-list" id="dashboard-upcoming-list" aria-busy="false"></div>
+            </section>
+        </aside>
+
+        <div class="content-container dashboard-content dashboard-content-more">
             <div class="dashboard-home-modules">
                 <section class="dashboard-priorities" aria-labelledby="dashboard-priorities-title">
                     <div class="dashboard-section-heading"><div><span class="dashboard-overline">POUR LA SUITE</span><h2 id="dashboard-priorities-title">À faire</h2></div><span id="dashboard-priority-count" role="status" aria-live="polite"></span></div>
@@ -194,7 +270,7 @@
     <div id="page-programme" class="page">
         <div class="page-header">
             <h1>Itinéraire</h1>
-            <p>Choisis une ville puis une date pour retrouver le planning de ta journée.</p>
+            <p>Choisis une étape, puis une date, pour voir le planning de ta journée.</p>
             <div class="itinerary-calendar-export">
                 <button type="button" class="calendar-export-button" data-action="exportItineraryCalendar"><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i> Ajouter au calendrier</button>
                 <span id="calendar-export-status" role="status" aria-live="polite"></span>
@@ -203,7 +279,7 @@
         <div class="content-container">
             <div class="timeline" id="programme-list"></div>
         </div>
-        <button type="button" class="btn-add-float" data-action="openItineraryEditor" aria-label="Modifier l’itinéraire : ajouter une destination, journée ou activité" title="Modifier l’itinéraire"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+        <button type="button" class="btn-add-float" data-action="openItineraryEditor" aria-label="Modifier l’itinéraire : ajouter une étape, une journée ou une activité" title="Modifier l’itinéraire"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
     </div>
 
     <!-- ================= CHECKLIST ================= -->
@@ -219,7 +295,7 @@
             </div>
         </div>
         <div class="prep-workspace">
-            <div class="checklist-selector-bar" id="checklist-selector-bar" aria-label="Choisir une liste"></div>
+            <div class="checklist-selector-bar" id="checklist-selector-bar" role="group" aria-label="Choisir une liste"></div>
             <div class="prep-tools-row">
                 <label class="prep-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="checklist-search" placeholder="Rechercher un préparatif…" aria-label="Rechercher un préparatif" data-action="setChecklistSearch" data-action-event="input" data-action-target></label>
                 <div class="prep-tools-actions">
@@ -248,36 +324,6 @@
             </div>
         </div>
         <div class="content-container">
-            <div class="card currency-tool">
-                <div class="currency-tool-heading">
-                    <div><span class="eyebrow">CONVERTISSEUR</span><h2>Comparer des devises</h2></div>
-                    <i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i>
-                </div>
-                <label class="currency-amount-label" for="currency-amount">Montant</label>
-                <input type="number" id="currency-amount" value="1" min="0" step="any" inputmode="decimal" aria-label="Montant à convertir" data-action="updateCurrencyConverter" data-action-event="input">
-                <div class="currency-pair">
-                    <label><span>De</span><select id="currency-from" data-action="updateCurrencyConverter" data-action-event="change"></select></label>
-                    <button type="button" class="swap-currencies" data-action="swapCurrencies" aria-label="Inverser les devises"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
-                    <label><span>Vers</span><select id="currency-to" data-action="updateCurrencyConverter" data-action-event="change"></select></label>
-                </div>
-                <div class="currency-result" id="currency-result" aria-live="polite">—</div>
-                <p class="currency-note">Taux indicatifs actualisés chaque jour. Ta banque peut appliquer un autre taux. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Source des taux</a></p>
-            </div>
-
-            <div class="card budget-currency-setting">
-                <label for="budget-base-currency">Devise d'affichage du budget</label>
-                <select id="budget-base-currency" data-action="setBudgetBaseCurrency" data-action-event="change" data-action-value></select>
-                <p>Chaque dépense peut être saisie dans sa devise d'origine.</p>
-            </div>
-
-            <div class="card budget-people-card">
-                <div class="section-title">Qui participe ?</div>
-                <div id="budget-people-list" class="budget-people-list"></div>
-                <div id="budget-people-add-row" class="budget-people-add-row">
-                    <input type="text" id="budget-people-input" placeholder="Ajouter un prénom…" aria-label="Nom du participant" data-action="handleBudgetPersonEnter" data-action-event="keydown" data-action-event-object>
-                    <button type="button" class="budget-people-add-button" data-action="addBudgetPerson"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter</button>
-                </div>
-            </div>
 
             <h2 class="section-title budget-expenses-title">Dépenses</h2>
             <div class="budget-summary-row">
@@ -294,14 +340,10 @@
                     <div class="budget-stat-label">Restant</div>
                 </div>
             </div>
+            <div class="budget-rate-note" id="budget-rate-note" hidden></div>
             <section class="budget-breakdown" id="budget-breakdown" aria-labelledby="budget-breakdown-title" hidden></section>
 
-            <div class="budget-export-row">
-                <button type="button" class="budget-export-button" data-action="exportBudgetCsv"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Exporter les dépenses en CSV</button>
-                <span id="budget-export-status" role="status" aria-live="polite"></span>
-            </div>
-
-            <div class="budget-filter-toolbar" aria-label="Rechercher et filtrer les dépenses">
+            <div class="budget-filter-toolbar" role="group" aria-label="Rechercher et filtrer les dépenses">
                 <label class="budget-search-field"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="budget-search" placeholder="Rechercher une dépense…" aria-label="Rechercher par dépense ou participant" data-budget-filter="query" data-action="updateBudgetFilter" data-action-event="input" data-action-target></label>
                 <button type="button" class="list-filter-toggle" id="budget-filter-toggle" data-action="toggleListFilters" data-action-target aria-expanded="false" aria-controls="budget-filter-options"><i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Filtres</span></button>
                 <div class="list-filter-options" id="budget-filter-options" hidden>
@@ -323,9 +365,48 @@
                 </div>
             </div>
 
+            <div id="expenses-list"></div>
+
+            <div class="budget-export-row">
+                <button type="button" class="budget-export-button" data-action="exportBudgetCsv"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Exporter les dépenses en CSV</button>
+                <span id="budget-export-status" role="status" aria-live="polite"></span>
+            </div>
+
             <div id="budget-split-card"></div>
 
-            <div id="expenses-list"></div>
+            <div class="budget-tools">
+                <div class="budget-tools-column">
+                    <div class="card budget-people-card">
+                        <div class="section-title" id="budget-people-title">Qui participe ?</div>
+                        <div id="budget-people-list" class="budget-people-list" role="group" aria-labelledby="budget-people-title" tabindex="-1"></div>
+                        <div id="budget-people-add-row" class="budget-people-add-row">
+                            <input type="text" id="budget-people-input" placeholder="Ajouter un prénom…" aria-label="Prénom à ajouter" data-action="handleBudgetPersonEnter" data-action-event="keydown" data-action-event-object>
+                            <button type="button" class="budget-people-add-button" data-action="addBudgetPerson"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter</button>
+                        </div>
+                    </div>
+
+                    <div class="card budget-currency-setting">
+                        <label for="budget-base-currency">Devise d'affichage du budget</label>
+                        <select id="budget-base-currency" data-action="setBudgetBaseCurrency" data-action-event="change" data-action-value></select>
+                        <p>Chaque dépense peut être saisie dans sa devise d'origine.</p>
+                    </div>
+                </div>
+                <div class="card currency-tool">
+                    <div class="currency-tool-heading">
+                        <div><span class="eyebrow">CONVERTISSEUR</span><h2>Comparer des devises</h2></div>
+                        <i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i>
+                    </div>
+                    <label class="currency-amount-label" for="currency-amount">Montant</label>
+                    <input type="number" id="currency-amount" value="1" min="0" step="any" inputmode="decimal" aria-label="Montant à convertir" data-action="updateCurrencyConverter" data-action-event="input">
+                    <div class="currency-pair">
+                        <label><span>De</span><select id="currency-from" data-action="updateCurrencyConverter" data-action-event="change"></select></label>
+                        <button type="button" class="swap-currencies" data-action="swapCurrencies" aria-label="Inverser les devises"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+                        <label><span>Vers</span><select id="currency-to" data-action="updateCurrencyConverter" data-action-event="change"></select></label>
+                    </div>
+                    <div class="currency-result" id="currency-result" aria-live="polite">—</div>
+                    <p class="currency-note">Taux indicatifs actualisés chaque jour. Ta banque peut appliquer un autre taux. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Source des taux</a></p>
+                </div>
+            </div>
         </div>
         <button type="button" class="btn-add-float" data-action="openAddBudgetModal" aria-label="Ajouter une dépense" title="Ajouter une dépense"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
     </div>
@@ -345,50 +426,14 @@
             <section class="notebook-travel" data-notebook-panel="vols" aria-labelledby="notebook-flights-title">
                 <h2 class="section-title notebook-section-title" id="notebook-flights-title">Vols</h2>
                 <div id="vols-list"></div>
+                <p class="flight-source">Recherche de vols : données <a href="https://aerodatabox.com" target="_blank" rel="noopener">AeroDataBox</a></p>
                 <h2 class="section-title notebook-section-title">Transports</h2>
                 <div id="transports-list"></div>
                 <button type="button" class="ep-btn-tonal notebook-travel-add" data-action="openModal" data-action-args='["modal-choose-type"]'><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter un vol ou un transport</button>
             </section>
-            <div class="card notebook-map-card" data-notebook-panel="infos">
-                <div class="card-header-row">
-                    <div class="card-title-group">
-                        <div class="card-icon notebook-icon"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i></div>
-                        <div class="card-title">Carte du séjour</div>
-                    </div>
-                </div>
-
-                <div class="input-group">
-                    <label>Hébergement ou point de départ</label>
-                    <select id="map-hotel-select" data-action="updateMapFromHotelSelect" data-action-event="change">
-                        <option value="">-- Choisir une destination --</option>
-                    </select>
-                </div>
-
-                <div class="input-group">
-                    <label>Activité de l’itinéraire (point d’arrivée)</label>
-                    <select id="map-itinerary-select" data-action="updateMapFromItinerarySelect" data-action-event="change">
-                        <option value="">-- Choisir une activité --</option>
-                    </select>
-                </div>
-
-                <div class="notebook-map-frame">
-                <iframe id="map-embed-iframe" title="Carte du séjour" width="100%" height="240" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-                </div>
-                <p class="notebook-map-note">Le trajet s'affiche automatiquement dès que l'hôtel et une destination sont choisis.</p>
-                <p id="map-resolving-hint" class="notebook-map-note is-pending" style="display:none;">Recherche du point exact à partir du lien…</p>
-
-                <a id="map-directions-link" href="#" target="_blank" rel="noopener" class="notebook-directions">
-                    <i class="fa-solid fa-diamond-turn-right" aria-hidden="true"></i> Itinéraire dans Maps
-                </a>
-            </div>
 
             <h2 class="section-title notebook-section-title" data-notebook-panel="reservations">Réservations & billets</h2>
-            <div class="billet-export-row" data-notebook-panel="reservations">
-                <button type="button" class="billet-export-button" data-action="exportBilletsCsv"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Exporter les réservations en CSV</button>
-                <span id="billet-export-status" role="status" aria-live="polite"></span>
-                <span id="billet-share-status" role="status" aria-live="polite"></span>
-            </div>
-            <div class="billet-filter-toolbar" data-notebook-panel="reservations" aria-label="Rechercher et filtrer les réservations">
+            <div class="billet-filter-toolbar" data-notebook-panel="reservations" role="group" aria-label="Rechercher et filtrer les réservations">
                 <label class="billet-search-field"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="billet-search" placeholder="Rechercher une réservation…" aria-label="Rechercher par billet, adresse ou référence" data-action="updateBilletFilter" data-action-event="input" data-action-target data-billet-filter="query"></label>
                 <button type="button" class="list-filter-toggle" id="billet-filter-toggle" data-action="toggleListFilters" data-action-target aria-expanded="false" aria-controls="billet-filter-options"><i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Filtres</span></button>
                 <div class="list-filter-options" id="billet-filter-options" hidden>
@@ -407,9 +452,49 @@
                 <span id="billet-filter-count" role="status" aria-live="polite"></span>
             </div>
             <div id="billets-list" data-notebook-panel="reservations"></div>
+            <button type="button" class="ep-btn-tonal notebook-travel-add" data-notebook-panel="reservations" data-action="openAddBilletModal"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter une réservation</button>
+            <div class="billet-export-row" data-notebook-panel="reservations">
+                <button type="button" class="billet-export-button" data-action="exportBilletsCsv"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Exporter les réservations en CSV</button>
+                <span id="billet-export-status" role="status" aria-live="polite"></span>
+                <span id="billet-share-status" role="status" aria-live="polite"></span>
+            </div>
 
             <h2 class="section-title notebook-section-title notebook-infos-title" data-notebook-panel="infos">Infos utiles</h2>
             <div id="infos-list" data-notebook-panel="infos"></div>
+            <button type="button" class="ep-btn-tonal notebook-travel-add" data-notebook-panel="infos" data-action="openAddInfoModal"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter une info</button>
+
+            <div class="card notebook-map-card" data-notebook-panel="infos">
+                <div class="card-header-row">
+                    <div class="card-title-group">
+                        <div class="card-icon notebook-icon"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i></div>
+                        <div class="card-title">Carte du séjour</div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="map-hotel-select">Hébergement ou point de départ</label>
+                    <select id="map-hotel-select" data-action="updateMapFromHotelSelect" data-action-event="change">
+                        <option value="">Choisir une destination</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="map-itinerary-select">Activité de l’itinéraire (point d’arrivée)</label>
+                    <select id="map-itinerary-select" data-action="updateMapFromItinerarySelect" data-action-event="change">
+                        <option value="">-- Choisir une activité --</option>
+                    </select>
+                </div>
+
+                <div class="notebook-map-frame">
+                <iframe id="map-embed-iframe" hidden title="Carte du séjour" width="100%" height="240" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+                <p class="notebook-map-note">Le trajet s'affiche automatiquement dès que l'hôtel et une destination sont choisis.</p>
+                <p id="map-resolving-hint" class="notebook-map-note is-pending" style="display:none;">Recherche du point exact à partir du lien…</p>
+
+                <a id="map-directions-link" hidden target="_blank" rel="noopener" class="notebook-directions">
+                    <i class="fa-solid fa-diamond-turn-right" aria-hidden="true"></i> Itinéraire dans Maps
+                </a>
+            </div>
         </div>
         <button type="button" class="btn-add-float" data-action="openModal" data-action-args='["modal-choose-info-type"]' aria-label="Ajouter une information ou réservation" title="Ajouter une information ou réservation"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
     </div>
@@ -424,27 +509,31 @@
         </header>
         <div class="settings-content">
             <div class="settings-layout">
+                <!-- Compte et Partager le séjour (js/firebase-sync.js), avant Affichage. -->
+                <aside class="settings-side-column">
+                </aside>
                 <div class="settings-primary-column">
                     <section class="settings-panel" aria-labelledby="settings-theme-title">
-                        <div class="settings-panel-heading"><span class="settings-panel-icon"><i class="fa-solid fa-palette" aria-hidden="true"></i></span><div><span class="settings-kicker">APPARENCE</span><h2 id="settings-theme-title">Affichage</h2><p>Clair, sombre ou automatique, et le rythme des animations.</p></div></div>
+                        <div class="settings-panel-heading"><span class="settings-panel-icon"><i class="fa-solid fa-palette" aria-hidden="true"></i></span><div><span class="settings-kicker">APPARENCE</span><h2 id="settings-theme-title">Affichage</h2><p>Clair, sombre ou automatique, et les animations. Sur cet appareil seulement.</p></div></div>
                         <div class="settings-rows">
                             <div class="settings-row settings-row-stack"><span class="settings-row-label" aria-hidden="true">Mode d’affichage</span><div class="settings-color-mode" role="group" aria-label="Mode d’affichage"><span>Mode d’affichage</span><button type="button" data-color-mode-choice="auto" data-action="setColorMode" data-action-args='["auto"]' aria-pressed="false" aria-label="Automatique, comme ton appareil"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i> Auto</button><button type="button" data-color-mode-choice="light" data-action="setColorMode" data-action-args='["light"]' aria-pressed="false"><i class="fa-solid fa-sun" aria-hidden="true"></i> Clair</button><button type="button" data-color-mode-choice="dark" data-action="setColorMode" data-action-args='["dark"]' aria-pressed="false"><i class="fa-solid fa-moon" aria-hidden="true"></i> Sombre</button></div></div>
                             <div class="settings-row">
                                 <span class="settings-row-copy"><strong id="settings-motion-label">Animations</strong><small id="settings-motion-hint">Activées, elles suivent le réglage de ton appareil.</small></span>
                                 <label class="ep-switch"><input type="checkbox" role="switch" id="settings-motion-switch" aria-labelledby="settings-motion-label" aria-describedby="settings-motion-hint" data-action="toggleMotionPreference" data-action-event="change" data-action-target checked><span class="ep-switch-track" aria-hidden="true"></span></label>
                             </div>
+                            <div class="settings-row settings-login-photo">
+                                <span class="login-photo-preview" aria-hidden="true"></span>
+                                <span class="settings-row-copy"><strong>Photo de l’écran de connexion</strong><small>Gardée sur cet appareil. Toute personne qui ouvre GetReady ici peut la voir.</small></span>
+                                <span class="login-photo-actions">
+                                    <button type="button" data-login-photo-reset data-action="resetLoginPhoto" data-action-target aria-label="Remettre la photo d’origine de l’écran de connexion" hidden>Photo d’origine</button>
+                                    <button type="button" data-login-photo-pick data-action="pickLoginPhoto" aria-label="Changer la photo de l’écran de connexion">Changer</button>
+                                </span>
+                            </div>
                             <button type="button" class="settings-row settings-reset-button" data-action="resetAppearance"><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i><span><strong>Réinitialiser l’affichage</strong><small>Revenir aux préférences par défaut</small></span></button>
                         </div>
                     </section>
                 </div>
 
-                <aside class="settings-side-column">
-
-
-
-
-
-                </aside>
             </div>
             <section class="card trip-backup-card settings-backup-card" id="settings-backups" aria-labelledby="trip-backup-title">
                 <details class="settings-backup-details">
@@ -462,60 +551,31 @@
                     <input class="trip-backup-file" type="file" id="trip-backup-file" accept=".json,application/json" data-action="importTripBackup" data-action-event="change" data-action-target>
                     <label class="trip-backup-button secondary" for="trip-backup-file"><i class="fa-solid fa-upload" aria-hidden="true"></i> Importer une copie</label>
                 </div>
-                <p class="trip-backup-note">Le fichier contient les détails de ton séjour. Garde-le dans un espace privé.</p>
+                <div class="trip-before-import" id="trip-before-import" hidden>
+                    <p id="trip-before-import-label"></p>
+                    <button type="button" class="trip-backup-button secondary" data-action="restoreTripBeforeImport"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Revenir à cette version</button>
+                </div>
+                <p class="trip-backup-note">Le fichier contient les détails de ton séjour. Garde-le dans un espace privé. Les photos et PDF joints n’y sont pas.</p>
                 </details>
                 <p class="trip-backup-feedback" id="trip-backup-feedback" role="status" aria-live="polite"></p>
             </section>
             <p class="settings-local-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> Modifications enregistrées automatiquement</p>
+            <p class="settings-legal"><a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité et mentions légales</a></p>
         </div>
     </div>
 
     </main>
 
-    <!-- ================= NAV BAR ================= -->
-    <nav class="nav-bar" aria-label="Navigation principale">
-        <a class="nav-brand brand-lockup" href="#" data-action="switchDashboardTab" data-action-args='["accueil"]' data-action-prevent-default aria-label="GetReady, accueil">
-            <span class="brand-mark"><i class="fa-solid fa-plane" aria-hidden="true"></i></span>
-            <span class="brand-type">GET<span>READY</span><small>PRÊT·E À PARTIR ?</small></span>
-        </a>
-        <button type="button" class="nav-new-trip" data-action="startNewTrip"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>Nouveau séjour</span></button>
-        <button type="button" class="nav-collapse-button" data-action="toggleSidebar" data-action-event-object aria-label="Réduire le menu" aria-expanded="true"><i class="fa-solid fa-angles-left" aria-hidden="true"></i></button>
-        <button type="button" class="nav-item active" data-tab="accueil" aria-label="Vue d’ensemble" aria-current="page" data-action="switchTab" data-action-args='["accueil"]' data-action-target>
-            <i class="fa-solid fa-house" aria-hidden="true"></i>
-            <span class="nav-label-wide">Vue d'ensemble</span><span class="nav-label-compact" aria-hidden="true">Accueil</span>
-        </button>
-        <button type="button" class="nav-item" data-tab="programme" aria-label="Itinéraire" data-action="switchTab" data-action-args='["programme"]' data-action-target>
-            <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
-            <span class="nav-label-wide">Itinéraire</span><span class="nav-label-compact" aria-hidden="true">Itinéraire</span>
-        </button>
-        <button type="button" class="nav-item" data-tab="checklist" aria-label="Préparatifs" data-action="switchTab" data-action-args='["checklist"]' data-action-target>
-            <i class="fa-solid fa-square-check" aria-hidden="true"></i>
-            <span class="nav-label-wide">Préparatifs</span><span class="nav-label-compact" aria-hidden="true">Préparatifs</span>
-        </button>
-        <button type="button" class="nav-item" data-tab="budget" aria-label="Budget" data-action="switchTab" data-action-args='["budget"]' data-action-target>
-            <i class="fa-solid fa-wallet" aria-hidden="true"></i>
-            <span class="nav-label-wide">Budget</span><span class="nav-label-compact" aria-hidden="true">Budget</span>
-        </button>
-        <button type="button" class="nav-item" data-tab="infos" aria-label="Carnet" data-action="switchTab" data-action-args='["infos"]' data-action-target>
-            <i class="fa-solid fa-book-open" aria-hidden="true"></i>
-            <span class="nav-label-wide">Carnet</span><span class="nav-label-compact" aria-hidden="true">Carnet</span>
-        </button>
-        <button type="button" class="nav-item" data-tab="settings" aria-label="Réglages" data-action="switchTab" data-action-args='["settings"]' data-action-target>
-            <i class="fa-solid fa-sliders" aria-hidden="true"></i>
-            <span class="nav-label-wide">Réglages</span><span class="nav-label-compact" aria-hidden="true">Réglages</span>
-        </button>
-    </nav>
-
     <!-- Bandeau « Supprimé · Annuler » (quelques secondes après une suppression) -->
     <div class="undo-toast" id="undo-toast" role="status" aria-live="polite" hidden>
-        <span class="undo-toast-message"></span>
-        <button type="button" class="undo-toast-button" data-action="undoLastDelete">Annuler</button>
+        <span class="undo-toast-message" id="undo-toast-message"></span>
+        <button type="button" class="undo-toast-button" data-action="undoLastDelete" aria-describedby="undo-toast-message">Annuler</button>
     </div>
 
     <!-- ================= SÉLECTEUR DE SÉJOUR ================= -->
     <div class="modal" id="modal-trip-switcher" role="dialog" aria-modal="true" aria-labelledby="trip-switcher-heading" aria-describedby="trip-switcher-copy">
         <div class="modal-content trip-switcher-dialog">
-            <span class="trip-switcher-eyebrow">TON ESPACE</span>
+            <span class="trip-switcher-eyebrow">Ton espace</span>
             <h3 id="trip-switcher-heading">Changer de séjour</h3>
             <p class="trip-switcher-copy" id="trip-switcher-copy">Choisis le voyage que tu veux ouvrir.</p>
             <div class="trip-switcher-list" id="trip-switcher-list"></div>
@@ -532,11 +592,11 @@
         <div class="modal-content">
             <h3 id="trip-modal-heading">Modifier le séjour</h3>
             <div class="input-group">
-                <label>Nom du voyage ou de l'événement</label>
-                <input type="text" id="edit-trip-title">
+                <label for="edit-trip-title">Nom du voyage ou de l'événement <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <input type="text" id="edit-trip-title" aria-required="true" maxlength="80">
             </div>
             <div class="input-group">
-                <label>Type de séjour</label>
+                <label for="edit-trip-type">Type de séjour</label>
                 <select id="edit-trip-type">
                     <option value="Vacances">Vacances</option>
                     <option value="Week-end">Week-end</option>
@@ -547,7 +607,7 @@
                 </select>
             </div>
             <div class="input-group">
-                <label>Avec qui ?</label>
+                <label for="edit-trip-group">Avec qui ?</label>
                 <select id="edit-trip-group">
                     <option value="Solo">En solo</option>
                     <option value="Couple">En couple</option>
@@ -558,11 +618,11 @@
                 </select>
             </div>
             <div class="input-group">
-                <label>Date de départ</label>
+                <label for="edit-trip-start">Date de départ</label>
                 <input type="date" id="edit-trip-start">
             </div>
             <div class="input-group">
-                <label>Date de retour</label>
+                <label for="edit-trip-end">Date de retour</label>
                 <input type="date" id="edit-trip-end">
             </div>
             <div class="input-group trip-photo-group">
@@ -611,16 +671,17 @@
                     <input type="text" id="vol-lookup-number" placeholder="Ex. : AF1234 ou TP842" autocomplete="off" autocapitalize="characters">
                 </div>
                 <div class="input-group">
-                    <label for="vol-date">Date de départ</label>
+                    <label for="vol-date">Date de départ <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
                     <div class="picker-pair date-picker-pair">
-                        <input type="text" id="vol-date" placeholder="Ex. : 16 avr. ou 16/04/2027" aria-label="Date du vol, à saisir librement" data-action="syncDateText" data-action-event="input" data-action-target data-date-picker="vol-date-picker">
+                        <input type="text" id="vol-date" aria-required="true" placeholder="Ex. : 16 avr. ou 16/04/2027" aria-label="Date du vol, à saisir librement" data-action="syncDateText" data-action-event="input" data-action-target data-date-picker="vol-date-picker">
                         <label class="picker-companion"><span>Choisir</span><input type="date" id="vol-date-picker" data-action="syncDatePicker" data-action-event="change" data-action-target data-date-text="vol-date" aria-label="Choisir une date de vol"></label>
                     </div>
                 </div>
                 <button type="button" class="flight-lookup-submit" id="vol-flight-search" data-action="searchFlightByNumber"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Rechercher le vol</span></button>
                 <p class="flight-lookup-note">Les portes et comptoirs sont parfois publiés près du départ. Les sièges, le PNR et le billet viennent de ta réservation.</p>
+                <p class="flight-lookup-note flight-source">Données de vol : <a href="https://aerodatabox.com" target="_blank" rel="noopener">AeroDataBox</a></p>
                 <div id="vol-lookup-feedback" class="flight-lookup-feedback" role="status" aria-live="polite"></div>
-                <div id="vol-lookup-results" class="flight-lookup-results" aria-label="Résultats de la recherche"></div>
+                <div id="vol-lookup-results" class="flight-lookup-results" role="group" aria-label="Résultats de la recherche"></div>
             </section>
 
             <details class="flight-paste-details">
@@ -634,53 +695,53 @@
             </details>
 
             <div class="input-group">
-                <label>Type de vol</label>
-                <input type="text" id="vol-type" placeholder="Ex: Aller, Retour, Vol interne">
+                <label for="vol-type">Type de vol</label>
+                <input type="text" id="vol-type" placeholder="Ex. : Aller, Retour, Vol interne">
             </div>
             <div class="input-group">
-                <label>Compagnie Aérienne</label>
+                <label for="vol-compagnie">Compagnie aérienne</label>
                 <input type="text" id="vol-compagnie">
             </div>
             <!-- Segment 1 -->
             <h4 class="section-title" style="margin-top: 15px; margin-bottom: 5px;">Segment 1 (Décollage)</h4>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label>Code</label>
-                    <input type="text" id="vol-dep">
+                    <label for="vol-dep">Code de départ <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                    <input type="text" id="vol-dep" aria-required="true">
                 </div>
                 <div class="input-group" style="flex: 2;">
-                    <label>Ville de départ</label>
+                    <label for="vol-dep-city">Ville de départ</label>
                     <input type="text" id="vol-dep-city">
                 </div>
             </div>
             <div class="input-group">
-                <label>Aéroport de départ</label>
+                <label for="vol-dep-airport">Aéroport de départ</label>
                 <input type="text" id="vol-dep-airport" placeholder="Nom de l'aéroport">
             </div>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label>Terminal</label>
+                    <label for="vol-dep-terminal">Terminal de départ</label>
                     <input type="text" id="vol-dep-terminal">
                 </div>
                 <div class="input-group" style="flex: 1;">
-                    <label>Heure</label>
+                    <label>Heure de départ</label>
                     <div class="picker-pair time-picker-pair">
                         <input type="text" id="vol-dep-time" placeholder="09:15" aria-label="Heure de départ, à saisir librement" data-action="syncTimeText" data-action-event="input" data-action-target data-time-picker="vol-dep-time-picker">
                         <label class="picker-companion"><span>Choisir</span><input type="time" id="vol-dep-time-picker" data-action="syncTimePicker" data-action-event="change" data-action-target data-time-text="vol-dep-time" aria-label="Choisir l'heure de départ"></label>
                     </div>
                 </div>
                 <div class="input-group" style="flex: 1;">
-                    <label>Num Vol 1</label>
+                    <label for="vol-num-1">Numéro du vol</label>
                     <input type="text" id="vol-num-1">
                 </div>
             </div>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label>Porte d’embarquement</label>
+                    <label for="vol-dep-gate">Porte d’embarquement</label>
                     <input type="text" id="vol-dep-gate">
                 </div>
                 <div class="input-group" style="flex: 1;">
-                    <label>Comptoir d’enregistrement</label>
+                    <label for="vol-dep-checkin">Comptoir d’enregistrement</label>
                     <input type="text" id="vol-dep-checkin">
                 </div>
             </div>
@@ -689,11 +750,11 @@
             <h4 class="section-title" style="margin-top: 15px; margin-bottom: 5px;">Escale</h4>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label>Code Escale</label>
+                    <label for="vol-layover-code">Code de l’escale</label>
                     <input type="text" id="vol-layover-code">
                 </div>
                 <div class="input-group" style="flex: 2;">
-                    <label>Durée Escale</label>
+                    <label for="vol-layover-duration">Durée de l’escale</label>
                     <input type="text" id="vol-layover-duration">
                 </div>
             </div>
@@ -718,42 +779,42 @@
             <h4 class="section-title" style="margin-top: 15px; margin-bottom: 5px;">Segment 2 (Arrivée finale)</h4>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label>Code Arrivée</label>
-                    <input type="text" id="vol-arr">
+                    <label for="vol-arr">Code d’arrivée <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                    <input type="text" id="vol-arr" aria-required="true">
                 </div>
                 <div class="input-group" style="flex: 2;">
-                    <label>Ville Arrivée</label>
+                    <label for="vol-arr-city">Ville d’arrivée</label>
                     <input type="text" id="vol-arr-city">
                 </div>
             </div>
             <div class="input-group">
-                <label>Aéroport d’arrivée</label>
+                <label for="vol-arr-airport">Aéroport d’arrivée</label>
                 <input type="text" id="vol-arr-airport" placeholder="Nom de l'aéroport">
             </div>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label>Terminal</label>
+                    <label for="vol-arr-terminal">Terminal d’arrivée</label>
                     <input type="text" id="vol-arr-terminal">
                 </div>
                 <div class="input-group" style="flex: 1;">
-                    <label>Heure</label>
+                    <label>Heure d’arrivée</label>
                     <div class="picker-pair time-picker-pair">
                         <input type="text" id="vol-arr-time" placeholder="10:30 ou 10:30 (+1j)" aria-label="Heure d'arrivée, à saisir librement" data-action="syncTimeText" data-action-event="input" data-action-target data-time-picker="vol-arr-time-picker">
                         <label class="picker-companion"><span>Choisir</span><input type="time" id="vol-arr-time-picker" data-action="syncTimePicker" data-action-event="change" data-action-target data-time-text="vol-arr-time" aria-label="Choisir l'heure d'arrivée"></label>
                     </div>
                 </div>
                 <div class="input-group" style="flex: 1;">
-                    <label>Num Vol 2</label>
+                    <label for="vol-num-2">Numéro du 2e vol</label>
                     <input type="text" id="vol-num-2">
                 </div>
             </div>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label>Porte d’arrivée</label>
+                    <label for="vol-arr-gate">Porte d’arrivée</label>
                     <input type="text" id="vol-arr-gate">
                 </div>
                 <div class="input-group" style="flex: 1;">
-                    <label>Tapis à bagages</label>
+                    <label for="vol-arr-baggage">Tapis à bagages</label>
                     <input type="text" id="vol-arr-baggage">
                 </div>
             </div>
@@ -761,28 +822,30 @@
             <!-- Équipement & Privé -->
             <h4 class="section-title" style="margin-top: 15px; margin-bottom: 5px;">Détails & Infos Privées</h4>
             <div class="input-group">
-                <label>Appareil / Avion</label>
-                <input type="text" id="vol-aircraft" placeholder="Ex: Airbus A380 / A350">
+                <label for="vol-aircraft">Avion</label>
+                <input type="text" id="vol-aircraft" placeholder="Ex. : Airbus A380 / A350">
             </div>
             <div class="input-group">
-                <label>Immatriculation de l’appareil</label>
+                <label for="vol-aircraft-registration">Immatriculation de l’appareil</label>
                 <input type="text" id="vol-aircraft-registration" placeholder="Ex. : F-GTXY">
             </div>
             <input type="hidden" id="vol-status">
             <input type="hidden" id="vol-status-updated">
             <input type="hidden" id="vol-data-quality">
             <div class="input-group">
-                <label>Numéro de Siège(s)</label>
-                <input type="text" id="vol-seats" placeholder="Ex: 24A, 24B">
+                <label for="vol-seats">Sièges</label>
+                <input type="text" id="vol-seats" placeholder="Ex. : 24A, 24B">
             </div>
             <div class="input-group">
-                <label>Référence de Réservation (PNR)</label>
-                <input type="text" id="vol-pnr" placeholder="Ex: XY7Z9B">
+                <label for="vol-pnr">Référence de réservation (PNR)</label>
+                <input type="text" id="vol-pnr" placeholder="Ex. : XY7Z9B">
             </div>
             <div class="input-group">
-                <label>Lien du Billet Électronique</label>
-                <input type="text" id="vol-ticket-link" placeholder="Ex: https://...">
+                <label for="vol-ticket-link">Lien du billet électronique</label>
+                <input type="text" id="vol-ticket-link" placeholder="Ex. : https://...">
             </div>
+            <div class="piece-editor" data-piece-editor="vols"></div>
+            <button type="button" class="modal-delete-button" id="vol-delete" data-action="deleteFromEditModal" data-action-args='["vols"]' hidden><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Supprimer ce vol</button>
             </div>
 
             <div class="modal-buttons">
@@ -852,16 +915,16 @@
     <!-- ================= MODAL BILLET (AJOUT / MODIFICATION) ================= -->
     <div class="modal" id="modal-billet" role="dialog" aria-modal="true" aria-labelledby="billet-modal-title">
         <div class="modal-content">
-            <h3 id="billet-modal-title">Ajouter un billet</h3>
+            <h3 id="billet-modal-title">Ajouter une réservation</h3>
             <input type="hidden" id="billet-edit-id" value="">
 
             <div class="input-group">
-                <label>Lieu ou activité</label>
-                <input type="text" id="billet-nom" placeholder="Ex : musée, spectacle, excursion">
+                <label for="billet-nom">Lieu ou activité <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <input type="text" id="billet-nom" aria-required="true" placeholder="Ex. : musée, spectacle, excursion">
             </div>
             <div class="input-group">
-                <label>Adresse / lieu précis (facultatif)</label>
-                <input type="text" id="billet-lieu" placeholder="Ex. : 12 rue de la Paix, Lisbonne">
+                <label for="billet-lieu">Adresse ou lieu précis (facultatif)</label>
+                <input type="text" id="billet-lieu" placeholder="Ex. : 12 rue de la Paix, Paris">
             </div>
             <div class="input-group">
                 <label>Date</label>
@@ -886,18 +949,19 @@
                 </select>
             </div>
             <div class="input-group">
-                <label>Référence / N° de confirmation</label>
-                <input type="text" id="billet-reference" placeholder="Ex: ABC123456">
+                <label for="billet-reference">Référence ou numéro de confirmation</label>
+                <input type="text" id="billet-reference" placeholder="Ex. : ABC123456">
             </div>
             <div class="input-group">
-                <label>Lien du billet (e-mail, appli...)</label>
+                <label for="billet-lien">Lien du billet (e-mail, appli...)</label>
                 <input type="text" id="billet-lien" placeholder="https://...">
             </div>
             <div class="input-group">
-                <label>Notes</label>
-                <textarea id="billet-notes" rows="2" placeholder="Ex: Fast Pass inclus, à retirer au guichet..."></textarea>
+                <label for="billet-notes">Notes</label>
+                <textarea id="billet-notes" rows="2" placeholder="Ex. : Fast Pass inclus, à retirer au guichet..."></textarea>
             </div>
 
+            <div class="piece-editor" data-piece-editor="billets"></div>
             <button type="button" class="modal-delete-button" id="billet-delete" data-action="deleteFromEditModal" data-action-args='["billets"]' hidden><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Supprimer cette réservation</button>
             <div class="modal-buttons">
                 <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-billet"]'>Annuler</button>
@@ -914,7 +978,7 @@
             <input type="hidden" id="transport-edit-id" value="">
 
             <div class="input-group">
-                <label>Mode de transport</label>
+                <label for="transport-type">Mode de transport</label>
                 <select id="transport-type">
                     <option value="Train">Train</option>
                     <option value="Métro">Métro</option>
@@ -925,24 +989,24 @@
                 </select>
             </div>
             <div class="input-group">
-                <label>Nom ou référence (facultatif)</label>
+                <label for="transport-nom">Nom ou référence (facultatif)</label>
                 <input type="text" id="transport-nom" placeholder="Ex. : navette aéroport, métro, bus 42">
             </div>
             <div class="input-group">
-                <label>Date</label>
+                <label>Date <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
                 <div class="picker-pair date-picker-pair">
-                    <input type="text" id="transport-date" placeholder="Ex. : 3 sept. ou 03/09/2027" aria-label="Date du trajet, à saisir librement" data-action="syncDateText" data-action-event="input" data-action-target data-date-picker="transport-date-picker">
+                    <input type="text" id="transport-date" aria-required="true" placeholder="Ex. : 3 sept. ou 03/09/2027" aria-label="Date du trajet, à saisir librement" data-action="syncDateText" data-action-event="input" data-action-target data-date-picker="transport-date-picker">
                     <label class="picker-companion"><span>Choisir</span><input type="date" id="transport-date-picker" data-action="syncDatePicker" data-action-event="change" data-action-target data-date-text="transport-date" aria-label="Choisir la date du trajet"></label>
                 </div>
             </div>
 
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 2;">
-                    <label>Départ</label>
-                    <input type="text" id="transport-dep-gare" placeholder="Ex : adresse ou point de départ">
+                    <label for="transport-dep-gare">Départ <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                    <input type="text" id="transport-dep-gare" aria-required="true" placeholder="Ex. : adresse ou point de départ">
                 </div>
                 <div class="input-group" style="flex: 1;">
-                    <label>Heure</label>
+                    <label>Heure de départ</label>
                     <div class="picker-pair time-picker-pair">
                         <input type="text" id="transport-dep-heure" placeholder="09:15" aria-label="Heure de départ, à saisir librement" data-action="syncTimeText" data-action-event="input" data-action-target data-time-picker="transport-dep-heure-picker">
                         <label class="picker-companion"><span>Choisir</span><input type="time" id="transport-dep-heure-picker" data-action="syncTimePicker" data-action-event="change" data-action-target data-time-text="transport-dep-heure" aria-label="Choisir l'heure de départ"></label>
@@ -950,17 +1014,17 @@
                 </div>
             </div>
             <div class="input-group">
-                <label>Quai, voie ou point de départ (facultatif)</label>
-                <input type="text" id="transport-dep-voie" placeholder="Ex : quai 14, parking P2">
+                <label for="transport-dep-voie">Quai, voie ou point de départ (facultatif)</label>
+                <input type="text" id="transport-dep-voie" placeholder="Ex. : quai 14, parking P2">
             </div>
 
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 2;">
-                    <label>Arrivée</label>
-                    <input type="text" id="transport-arr-gare" placeholder="Ex : adresse ou destination">
+                    <label for="transport-arr-gare">Arrivée <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                    <input type="text" id="transport-arr-gare" aria-required="true" placeholder="Ex. : adresse ou destination">
                 </div>
                 <div class="input-group" style="flex: 1;">
-                    <label>Heure</label>
+                    <label>Heure d’arrivée</label>
                     <div class="picker-pair time-picker-pair">
                         <input type="text" id="transport-arr-heure" placeholder="11:33" aria-label="Heure d'arrivée, à saisir librement" data-action="syncTimeText" data-action-event="input" data-action-target data-time-picker="transport-arr-heure-picker">
                         <label class="picker-companion"><span>Choisir</span><input type="time" id="transport-arr-heure-picker" data-action="syncTimePicker" data-action-event="change" data-action-target data-time-text="transport-arr-heure" aria-label="Choisir l'heure d'arrivée"></label>
@@ -968,19 +1032,21 @@
                 </div>
             </div>
             <div class="input-group">
-                <label>Voie / Quai d'arrivée</label>
-                <input type="text" id="transport-arr-voie" placeholder="Ex: Voie 20">
+                <label for="transport-arr-voie">Quai, voie ou point d’arrivée (facultatif)</label>
+                <input type="text" id="transport-arr-voie" placeholder="Ex. : Voie 20">
             </div>
 
             <div class="input-group">
-                <label>Siège / Voiture</label>
-                <input type="text" id="transport-siege" placeholder="Ex: Voiture 8, Siège 5A">
+                <label for="transport-siege">Voiture et siège (facultatif)</label>
+                <input type="text" id="transport-siege" placeholder="Ex. : Voiture 8, Siège 5A">
             </div>
             <div class="input-group">
-                <label>Notes</label>
+                <label for="transport-notes">Notes</label>
                 <textarea id="transport-notes" rows="2" placeholder="Ex. : billet à acheter, horaires à vérifier"></textarea>
             </div>
 
+            <div class="piece-editor" data-piece-editor="transports"></div>
+            <button type="button" class="modal-delete-button" id="transport-delete" data-action="deleteFromEditModal" data-action-args='["transports"]' hidden><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Supprimer ce trajet</button>
             <div class="modal-buttons">
                 <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-transport"]'>Annuler</button>
                 <button type="button" class="btn-modal save" data-action="saveTransport">Enregistrer</button>
@@ -993,38 +1059,38 @@
     <!-- ================= MODAL PROGRAMME (ÉDITION) ================= -->
     <div class="modal" id="modal-programme" role="dialog" aria-modal="true" aria-labelledby="prog-modal-title">
         <div class="modal-content">
-            <h3 id="prog-modal-title">Ajouter un itinéraire</h3>
+            <h3 id="prog-modal-title">Ajouter une étape</h3>
             <input type="hidden" id="prog-edit-id" value="">
             
             <div class="input-group">
-                <label>Destination ou lieu</label>
-                <input type="text" id="prog-ville" placeholder="Ex : Lisbonne, Alpes, chez des amis">
+                <label for="prog-ville">Ville ou lieu <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <input type="text" id="prog-ville" aria-required="true" placeholder="Ex. : Lisbonne, Alpes, chez des amis">
             </div>
             <div class="input-group">
-                <label>Hébergement ou adresse de référence</label>
-                <input type="text" id="prog-hotel" placeholder="Ex : hôtel, location, salle de réunion">
+                <label for="prog-hotel">Hébergement ou adresse de référence <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <input type="text" id="prog-hotel" aria-required="true" placeholder="Ex. : hôtel, location, salle de réunion">
             </div>
             <div class="picker-fields-row" style="display: flex; gap: 10px;">
                 <div class="input-group" style="flex: 1;">
-                    <label>Date de début</label>
+                    <label>Début <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
                     <div class="picker-pair date-picker-pair">
-                        <input type="text" id="prog-date-start" placeholder="Ex. : 1er sept. ou 01/09/2027" aria-label="Date de début, à saisir librement" data-action="syncDateText" data-action-event="input" data-action-target data-date-picker="prog-date-start-picker">
+                        <input type="text" id="prog-date-start" aria-required="true" placeholder="Ex. : 1er sept. ou 01/09/2027" aria-label="Date de début, à saisir librement" data-action="syncDateText" data-action-event="input" data-action-target data-date-picker="prog-date-start-picker">
                         <label class="picker-companion"><span>Choisir</span><input type="date" id="prog-date-start-picker" data-action="syncDatePicker" data-action-event="change" data-action-target data-date-text="prog-date-start" aria-label="Choisir la date de début"></label>
                     </div>
                 </div>
                 <div class="input-group" style="flex: 1;">
-                    <label>Date de fin</label>
+                    <label>Fin <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
                     <div class="picker-pair date-picker-pair">
-                        <input type="text" id="prog-date-end" placeholder="Ex. : 6 sept. ou 06/09/2027" aria-label="Date de fin, à saisir librement" data-action="syncDateText" data-action-event="input" data-action-target data-date-picker="prog-date-end-picker">
+                        <input type="text" id="prog-date-end" aria-required="true" placeholder="Ex. : 6 sept. ou 06/09/2027" aria-label="Date de fin, à saisir librement" data-action="syncDateText" data-action-event="input" data-action-target data-date-picker="prog-date-end-picker">
                         <label class="picker-companion"><span>Choisir</span><input type="date" id="prog-date-end-picker" data-action="syncDatePicker" data-action-event="change" data-action-target data-date-text="prog-date-end" aria-label="Choisir la date de fin"></label>
                     </div>
                 </div>
             </div>
 
             <div class="input-group">
-                <label>Lien Google Maps</label>
-                <input type="text" id="prog-maps" placeholder="Lien Maps ou coordonnées (ex: 34.9671, 135.7727)">
-                <p style="font-size:0.75rem; color: var(--text-muted); margin-top:6px;">⚠️ Un lien raccourci copié depuis l'appli (maps.app.goo.gl) ne permet pas de retrouver le point exact. Pour un pin précis : appui long sur le lieu dans Google Maps, puis tape les coordonnées affichées en bas pour les copier, et colle-les ici.</p>
+                <label for="prog-maps">Lien Google Maps</label>
+                <input type="text" id="prog-maps" placeholder="Lien Maps ou coordonnées (ex. : 34.9671, 135.7727)">
+                <p class="field-hint"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Un lien court (maps.app.goo.gl) ne donne pas le point exact. Pour le point exact : appui long sur le lieu dans Google Maps, touche les coordonnées affichées en bas pour les copier, puis colle-les ici.</span></p>
             </div>
 
             <div class="modal-buttons">
@@ -1048,25 +1114,25 @@
     <!-- Modal Checklist -->
     <div class="modal" id="modal-checklist" role="dialog" aria-modal="true" aria-labelledby="checklist-modal-heading">
         <div class="modal-content">
-            <h3 id="checklist-modal-heading">Ajouter un élément</h3>
+            <h3 id="checklist-modal-heading">Ajouter un préparatif</h3>
             <div class="input-group">
-                <label>Associer à</label>
+                <label for="check-scope">Associer à</label>
                 <select id="check-scope" data-action="updateChecklistScopeVisibility" data-action-event="change">
-                    <option value="voyage">🧳 Checklist du voyage</option>
+                    <option value="voyage">Tout le séjour</option>
                 </select>
             </div>
             <div class="input-group" id="check-cat-group">
-                <label>Catégorie</label>
+                <label for="check-cat">Catégorie</label>
                 <select id="check-cat">
-                    <option value="ÉLECTRONIQUE">ÉLECTRONIQUE</option>
-                    <option value="VÊTEMENTS">VÊTEMENTS</option>
-                    <option value="ADMINISTRATIF">ADMINISTRATIF</option>
-                    <option value="AUTRE">AUTRE</option>
+                    <option value="ÉLECTRONIQUE">Électronique</option>
+                    <option value="VÊTEMENTS">Vêtements</option>
+                    <option value="ADMINISTRATIF">Administratif</option>
+                    <option value="AUTRE">Autre</option>
                 </select>
             </div>
             <div class="input-group">
-                <label>Nom de l'élément</label>
-                <input type="text" id="check-text" placeholder="Ex. : chargeur, lunettes de soleil">
+                <label for="check-text">Nom du préparatif <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <input type="text" id="check-text" aria-required="true" placeholder="Ex. : chargeur, lunettes de soleil">
             </div>
             <div class="modal-buttons">
                 <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-checklist"]'>Annuler</button>
@@ -1081,15 +1147,15 @@
             <h3 id="budget-modal-title">Ajouter une dépense</h3>
             <input type="hidden" id="bud-edit-id" value="">
             <div class="input-group">
-                <label>Nom de la dépense</label>
-                <input type="text" id="bud-name" placeholder="Ex. : musée, repas, transport">
+                <label for="bud-name">Nom de la dépense <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <input type="text" id="bud-name" aria-required="true" placeholder="Ex. : musée, repas, transport">
             </div>
             <div class="input-group">
-                <label>Montant et devise</label>
-                <div class="budget-amount-row"><input type="number" id="bud-amount" placeholder="Ex : 212" min="0" step="any"><select id="bud-currency" aria-label="Devise de la dépense"></select></div>
+                <label for="bud-amount">Montant et devise <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <div class="budget-amount-row"><input type="number" inputmode="decimal" id="bud-amount" aria-required="true" placeholder="Ex. : 212" min="0" step="any"><select id="bud-currency" aria-label="Devise de la dépense"></select></div>
             </div>
             <div class="input-group">
-                <label>Catégorie</label>
+                <label for="bud-cat">Catégorie</label>
                 <select id="bud-cat">
                     <option value="Transport">🚆 Transport</option>
                     <option value="Hébergement">🏨 Hébergement</option>
@@ -1100,27 +1166,26 @@
                 </select>
             </div>
             <div class="input-group">
-                <label>Payé par</label>
-                <div id="bud-payeurs-picker" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
-                <p id="bud-payeurs-hint" style="display:none; font-size:0.78rem; color:var(--text-muted); margin-top:6px;">Ajoute des prénoms dans le bloc « Qui participe aux dépenses ? » du Budget pour pouvoir les sélectionner ici.</p>
+                <label id="bud-payeurs-label">Payé par</label>
+                <div id="bud-payeurs-picker" role="group" aria-labelledby="bud-payeurs-label" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+                <p id="bud-payeurs-hint" class="picker-empty-hint" style="display:none;">Ajoute des prénoms dans « Qui participe ? », sur la page Budget, pour les choisir ici.</p>
             </div>
             <div class="input-group">
-                <label>Partagé entre</label>
-                <div id="bud-beneficiaires-picker" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
-                <p class="budget-split-hint">Chaque personne reçoit 1 part par défaut. Mets 2 pour une part double, 0,5 pour une demi-part.</p>
-                <p id="bud-beneficiaires-hint" style="display:none; font-size:0.78rem; color:var(--text-muted); margin-top:6px;">Ajoute des participants dans le Budget pour répartir cette dépense.</p>
+                <label id="bud-beneficiaires-label">Partagé entre</label>
+                <div id="bud-beneficiaires-picker" role="group" aria-labelledby="bud-beneficiaires-label" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+                <p class="budget-split-hint" id="bud-split-hint" hidden>Chaque personne reçoit 1 part par défaut. Mets 2 pour une part double, 0,5 pour une demi-part.</p>
+                <p id="bud-beneficiaires-hint" class="picker-empty-hint" style="display:none;">Ajoute des prénoms dans « Qui participe ? », sur la page Budget, pour partager cette dépense.</p>
             </div>
             <div class="input-group">
-                <label>Moyen de paiement</label>
+                <label for="bud-methode">Moyen de paiement</label>
                 <select id="bud-methode">
-                    <option value="">-- Non précisé --</option>
+                    <option value="">Non précisé</option>
                     <option value="Carte bleue">💳 Carte bleue</option>
                     <option value="Espèces">💴 Espèces</option>
                 </select>
             </div>
             <div class="input-group" style="display:flex; align-items:center; gap:10px; margin-bottom:0;">
-                <input type="checkbox" id="bud-paid" style="width:20px; height:20px;">
-                <label style="margin-bottom:0;" for="bud-paid">Déjà payé</label>
+                <label class="check-row"><input type="checkbox" id="bud-paid"><span>Déjà payé</span></label>
             </div>
             <button type="button" class="modal-delete-button" id="bud-delete" data-action="deleteFromEditModal" data-action-args='["budget"]' hidden><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Supprimer cette dépense</button>
             <div class="modal-buttons">
@@ -1136,13 +1201,18 @@
             <h3 id="info-modal-title">Ajouter une info utile</h3>
             <input type="hidden" id="info-edit-id" value="">
             <div class="input-group">
-                <label>Type d'information (Titre)</label>
-                <input type="text" id="info-title" placeholder="Ex. : adresse, billet ou idée à garder">
+                <label for="info-title">Titre <span class="field-required" aria-hidden="true">(obligatoire)</span></label>
+                <input type="text" id="info-title" aria-required="true" placeholder="Ex. : adresse, billet ou idée à garder">
             </div>
             <div class="input-group">
-                <label>Détails / Description</label>
-                <textarea id="info-desc" rows="3" placeholder="Ex : les adresses importantes…"></textarea>
+                <label for="info-desc">Détails</label>
+                <textarea id="info-desc" rows="3" placeholder="Ex. : les adresses importantes…"></textarea>
             </div>
+            <div class="input-group">
+                <label for="info-lien">Lien (facultatif)</label>
+                <input type="text" id="info-lien" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ex. : https://exemple.fr">
+            </div>
+            <div class="piece-editor" data-piece-editor="infos"></div>
             <button type="button" class="modal-delete-button" id="info-delete" data-action="deleteFromEditModal" data-action-args='["infos"]' hidden><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Supprimer cette info</button>
             <div class="modal-buttons">
                 <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-infos"]'>Annuler</button>
@@ -1151,10 +1221,23 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js"></script>
-    <script type="module" src="js/app.js?v=130"></script>
+    <!-- Photo ou fichier joint, en grand -->
+    <div class="modal" id="modal-piece" role="dialog" aria-modal="true" aria-labelledby="piece-view-title">
+        <div class="modal-content">
+            <h3 id="piece-view-title">Fichier joint</h3>
+            <img id="piece-view-image" alt="" hidden>
+            <a id="piece-view-pdf" class="piece-open" target="_blank" rel="noopener" hidden><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span>Ouvrir le PDF</span></a>
+            <div class="modal-buttons">
+                <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-piece"]'>Fermer</button>
+                <button type="button" class="btn-modal save" data-action="sharePiece">Partager une copie</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/flight-api-config.js?v=180"></script>
+    <script type="module" src="js/app.js?v=180"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js"></script>
+    <script src="js/pwa.js?v=180"></script>
 </body>
 </html>

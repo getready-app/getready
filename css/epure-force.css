@@ -150,6 +150,9 @@
 .itinerary-date-card { border: 1px solid var(--ep-line) !important; background: var(--ep-surface) !important; box-shadow: none !important; }
 .itinerary-date-card.is-selected { color: #FFFFFF !important; border-color: transparent !important; background: var(--ep-gradient) !important; box-shadow: 0 4px 12px rgba(99, 82, 224, .28) !important; }
 .itinerary-date-card.is-selected :is(span, strong) { color: #FFFFFF !important; }
+/* Journée hors des dates du séjour ou de l'étape (T6) : contour couleur « attention » (la règle au-dessus impose la
+   bordure avec !important). La journée choisie garde son dégradé ; la note sous son titre le dit. */
+.itinerary-date-card.is-outside:not(.is-selected) { border-color: var(--ep-warning-ink) !important; }
 .itinerary-selected-place { width: auto !important; max-width: 100% !important; overflow: hidden !important; }
 .itinerary-place-map { position: static !important; margin: 0 !important; flex: none !important; }
 @media (max-width: 600px) {
@@ -181,12 +184,12 @@
 #page-checklist .prep-workspace .checklist-selector-btn small { color: var(--ep-ink-2) !important; background: var(--ep-fill) !important; }
 #page-checklist .prep-workspace .checklist-selector-btn.active { color: #FFFFFF !important; border-color: transparent !important; background: var(--ep-gradient) !important; box-shadow: 0 4px 12px rgba(99, 82, 224, .26) !important; }
 #page-checklist .prep-workspace .checklist-selector-btn.active :is(i, small) { color: #FFFFFF !important; }
-#page-checklist .prep-workspace .checklist-selector-btn.active small { background: rgba(255, 255, 255, .22) !important; }
+#page-checklist .prep-workspace .checklist-selector-btn.active small { color: #FFFFFF !important; background: rgba(20, 16, 60, .24) !important; }
 /* Filtres des préparatifs = sélecteur segmenté : l'option choisie passe en violet. */
 .prep-filter-btn { border: 0 !important; color: var(--ep-ink-2) !important; background: transparent !important; box-shadow: none !important; }
 .prep-filter-btn b { color: var(--ep-ink-2) !important; background: none !important; border: 0 !important; }
 .prep-filter-btn.is-active { color: #FFFFFF !important; background: var(--ep-accent) !important; box-shadow: 0 2px 8px rgba(99, 82, 224, .3) !important; }
-.prep-filter-btn.is-active b { color: rgba(255, 255, 255, .85) !important; }
+.prep-filter-btn.is-active b { color: #FFFFFF !important; }
 .prep-category,
 .prep-day-category { border: 0 !important; background: var(--ep-surface) !important; }
 .prep-category-heading,
@@ -203,7 +206,7 @@
 .expense-card-footer { margin: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
 .expense-card .delete-btn { font-size: 13px !important; color: var(--ep-ink-3) !important; background: transparent !important; }
 .expense-paid-pill { border: 0 !important; color: var(--ep-ink) !important; background: var(--ep-fill) !important; }
-.expense-paid-pill.paid { color: var(--ep-success) !important; background: color-mix(in srgb, var(--ep-success) 14%, transparent) !important; }
+.expense-paid-pill.paid { color: var(--ep-success) !important; background: color-mix(in srgb, var(--ep-success) 10%, transparent) !important; }
 .swap-currencies,
 html[data-theme] body[data-page="budget"] #page-budget .swap-currencies { color: var(--ep-ink) !important; background: var(--ep-fill) !important; }
 .currency-tool-heading > i { display: inline-grid !important; place-items: center !important; line-height: 1 !important; color: var(--ep-tile-fg) !important; background: var(--ep-tile-bg) !important; }
@@ -249,9 +252,17 @@ html[data-theme] body[data-page="settings"] #page-settings .settings-hero-copy p
 .btn-modal.cancel:hover { background: var(--ep-fill) !important; }
 #modal-choose-type .modal-buttons:first-of-type .btn-modal,
 #modal-choose-info-type .modal-buttons:first-of-type .btn-modal { color: var(--ep-ink) !important; background: var(--ep-surface-2) !important; box-shadow: inset 0 0 0 1px var(--ep-line) !important; }
-.modal :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select, textarea) { border: 1px solid var(--ep-line-strong) !important; color: var(--ep-ink) !important; background-color: var(--ep-surface) !important; }
-:root[data-color-mode="dark"] .modal :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select, textarea) { background-color: var(--ep-surface-2) !important; }
-.modal :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus { border-color: var(--ep-accent) !important; box-shadow: var(--ep-ring) !important; }
+/* Champs des fenêtres (.modal et fenêtres de l'appli, js/dialogs.js). Les règles :focus et [aria-invalid] répètent
+   les :not() pour être aussi précises que la première, sinon sa propriété border l'emporterait sur border-color. */
+:is(.modal, .app-dialog) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select, textarea) { border: 1px solid var(--ep-line-strong) !important; color: var(--ep-ink) !important; background-color: var(--ep-surface) !important; }
+:root[data-color-mode="dark"] :is(.modal, .app-dialog) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select, textarea) { background-color: var(--ep-surface-2) !important; }
+:is(.modal, .app-dialog) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select, textarea):focus { border-color: var(--ep-focus) !important; box-shadow: var(--ep-ring) !important; }
+:is(.modal, .app-dialog) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select, textarea)[aria-invalid="true"] { border-color: var(--ep-danger) !important; }
+/* Champ non valide hors des fenêtres (T5 : journée ou activité modifiée sur la page Itinéraire) : en mode sombre,
+   l'ancien CSS impose la bordure de tous les champs (!important) et cachait le rouge. */
+:is(input, select, textarea)[aria-invalid="true"] { border-color: var(--ep-danger) !important; }
+/* Champ en erreur et actif : le contour de focus reste visible autour de la bordure rouge (T20). */
+:is(input, select, textarea)[aria-invalid="true"]:focus { box-shadow: var(--ep-ring) !important; }
 .payeur-toggle-chip { border: 0 !important; color: var(--ep-ink) !important; background: var(--ep-fill) !important; }
 .payeur-toggle-chip.selected { color: var(--ep-accent-ink) !important; background: var(--ep-accent) !important; }
 .auth-gate { color: var(--ep-ink) !important; background: var(--ep-bg) !important; }
@@ -264,6 +275,7 @@ html[data-theme] body[data-page="settings"] #page-settings .settings-hero-copy p
 #bud-beneficiaires-picker { flex-direction: column !important; align-items: flex-start !important; }
 .auth-gate-eyebrow i { display: none !important; }
 .billet-link,
+.flight-meta-pill a,
 .info-source-link { color: var(--ep-accent-text) !important; }
 #page-accueil .dashboard-travel-details :is(p, .card-subtitle, .date-badge-month) { color: var(--ep-ink-2) !important; }
 #page-accueil .dashboard-calendar-weekdays span { color: var(--ep-ink-2) !important; }
@@ -277,7 +289,7 @@ html[data-theme] body[data-page="settings"] #page-settings .settings-hero-copy p
 
 /* Confort sur téléphone : boutons dont l'ancienne hauteur était imposée. */
 .brand-type small { text-shadow: none !important; }
-@media (max-width: 1079px) {
+@media (max-width: 1079px), (pointer: coarse) {
     :is(.hero-primary-cta, .checklist-selector-btn, [data-color-mode-choice], .trip-backup-button, #page-infos select) { min-height: 44px !important; }
     .settings-link-button { display: inline-block !important; padding-block: 12px !important; margin-block: -12px !important; }
 }
@@ -332,7 +344,7 @@ html[data-color-mode="dark"] .currency-note a { color: var(--ep-accent-text) !im
 #page-infos .notebook-travel .date-badge-day { color: var(--ep-ink) !important; }
 #page-infos .notebook-travel :is(.card-title, strong, h3, h4) { color: var(--ep-ink) !important; }
 #page-infos .notebook-travel .flight-icon-center { color: var(--ep-accent-text) !important; background: var(--ep-surface) !important; }
-#page-infos .notebook-travel :is(.delete-btn-round, .delete-btn) { color: var(--ep-ink-2) !important; background: var(--ep-fill) !important; border: 0 !important; box-shadow: none !important; }
+#page-infos .notebook-travel .delete-btn { color: var(--ep-ink-2) !important; background: var(--ep-fill) !important; border: 0 !important; box-shadow: none !important; }
 
 /* Réglages en mode sombre : l'ancien CSS imposait un vert-gris aux boutons
    du mode d'affichage et aux vignettes de photo, et un blanc à « Réinitialiser ». */
@@ -340,7 +352,7 @@ html[data-color-mode="dark"] .currency-note a { color: var(--ep-accent-text) !im
 #page-settings .settings-color-mode button[aria-pressed="true"] { background: var(--ep-accent) !important; box-shadow: 0 2px 8px rgba(99, 82, 224, .3) !important; }
 :is(#page-settings, #modal-edit-trip) .settings-background-choice { background: var(--ep-surface-2) !important; }
 :is(#page-settings, #modal-edit-trip) .settings-background-choice.is-selected { background: var(--ep-accent-soft) !important; }
-#page-settings .settings-reset-button strong { color: var(--ep-danger) !important; }
+#page-settings .settings-reset-button strong { color: var(--ep-ink) !important; }
 
 /* Connexion : la carte est centrée quand elle tient à l'écran, et part du
    haut (défilable) quand elle est plus grande ; le centrage strict coupait
@@ -365,9 +377,93 @@ html[data-color-mode="dark"] .currency-note a { color: var(--ep-accent-text) !im
    illisibles en mode sombre (état de synchronisation, libellés). */
 :is(#firebase-account-panel, #firebase-share-panel) :is(label, .cloud-trip-label, .cloud-share-note, .cloud-members-status) { color: var(--ep-ink-2) !important; }
 :is(#firebase-account-panel, #firebase-share-panel) :is(h3, .cloud-account-email) { color: var(--ep-ink) !important; }
-#firebase-account-panel .cloud-sync-status { border-color: transparent !important; color: var(--ep-ink-2) !important; background: var(--ep-fill) !important; }
+/* Gris seulement pour un état neutre (T17) : erreur, réussite et attente ont leur couleur dans epure.css. */
+#firebase-account-panel .cloud-sync-status:not([data-state="error"], [data-state="success"], [data-state="pending"]) { border-color: transparent !important; color: var(--ep-ink-2) !important; background: var(--ep-fill) !important; }
+/* En mode sombre, l'ancien CSS impose le gris à tous les paragraphes des réglages. */
+#page-settings :is(.cloud-sync-status, .trip-backup-feedback)[data-state="error"] { color: var(--ep-danger) !important; }
+#page-settings :is(.cloud-sync-status, .trip-backup-feedback)[data-state="success"] { color: var(--ep-success) !important; }
+#page-settings .cloud-sync-status[data-state="pending"] { color: var(--ep-warning-ink) !important; }
 
 /* Accueil v2 — carte Budget : l'ancien mode sombre forçait tous les <strong>
    en blanc ; on garde la hiérarchie (pourcentages en gris, reste en vert). */
 #page-accueil .dashboard-budget-legend strong { color: var(--ep-ink-2) !important; }
 #page-accueil .dashboard-budget-paid-row span:last-child strong { color: var(--ep-success) !important; }
+
+/* Cartes de vol et de trajet : l'icône garde sa forme ronde, c'est le titre qui passe à la ligne (T29). */
+.notebook-travel .card-icon { flex: none !important; }
+
+/* Onglets du bas (T24) : 11 px, graisse normale. L'ancien CSS imposait 8,3 px et une graisse de 650 à 850. */
+@media (max-width: 1079px) {
+    .nav-item { font-size: 11px !important; font-weight: 500 !important; letter-spacing: 0 !important; }
+    .nav-item.active { font-weight: 600 !important; }
+    .nav-item .nav-label-compact { font-size: inherit !important; font-weight: inherit !important; line-height: 1.2 !important; }
+}
+
+/* Un élément masqué par l'attribut hidden ne s'affiche jamais, quel que soit son display (T10). */
+[hidden] { display: none !important; }
+
+/* Compte sans séjour (T11) : ni faux séjour, ni chiffres vides, ni note qui renvoie aux réglages. */
+.has-no-trip #page-accueil :is(.hero-main, .first-trip-guide, .dashboard-sync-note, .dashboard-stats, .dashboard-budget-card,
+    .dashboard-side-column, .dashboard-calendar-panel, .dashboard-upcoming, .dashboard-content-more),
+.has-no-trip .app-topbar-date { display: none !important; }
+
+/* Un seul fond sombre, sur toutes les pages et jusqu'en bas de l'écran (T66). */
+html[data-color-mode="dark"] :is(body, #main-content, .page:not(#page-accueil)) { background: var(--ep-bg) !important; }
+
+/* « Réinitialiser l'affichage » n'efface rien : pas de rouge, en sombre non plus (T64). */
+#page-settings .settings-reset-button > i { color: var(--ep-accent-text) !important; background: var(--ep-accent-soft) !important; }
+
+/* Menu réduit : le bouton « Développer » est sous la marque, au centre ; la marge lui garde sa place, même à 44 px
+   sur un écran tactile (T26). */
+@media (min-width: 1080px) {
+    body.sidebar-collapsed .nav-brand { margin: 8px 0 46px !important; }
+    body.sidebar-collapsed .nav-collapse-button { top: 70px !important; right: 0 !important; left: 0 !important; margin-inline: auto !important; }
+}
+
+/* Sombre : l'ancien style imposait un bleu-vert aux champs, aux cartes et à quelques textes (T27). Les :where() gardent
+   une précision minimale : toute autre règle de cette couche (champ en erreur, fenêtre, focus…) passe devant. */
+:where(html[data-color-mode="dark"]) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea) { color: var(--ep-ink) !important; border-color: var(--ep-line-strong) !important; background-color: var(--ep-surface-2) !important; }
+:where(html[data-color-mode="dark"]) :where(.budget-search-field, .billet-search-field, .prep-search, .prep-inline-add) > :where(input), :where(html[data-color-mode="dark"]) :where(input[type="file"]) { background-color: transparent !important; }
+:where(html[data-color-mode="dark"]) :where(.card, .expense-card, .budget-stat, .currency-tool, .budget-currency-setting) { border-color: var(--ep-line) !important; background-color: var(--ep-surface) !important; }
+html[data-color-mode="dark"] .itinerary-city-slide { background: none !important; }
+html[data-color-mode="dark"] :is(#dashboard-intro-title, #dashboard-upcoming-title, .currency-result, .settings-color-mode > span, .settings-color-mode > button:not(.is-selected)) { color: var(--ep-ink) !important; }
+html[data-color-mode="dark"] body[data-page="accueil"] .dashboard-stat .stat-copy :is(small, .dashboard-stat-detail) { color: var(--ep-ink-2) !important; }
+html[data-color-mode="dark"] .prep-task.checked .checklist-label { color: var(--ep-ink-3) !important; }
+
+/* Itinéraire, date d'une journée et activité modifiées sur la page : l'ancien style imposait du vert (T27). */
+:where(.itinerary-day-edit, .itinerary-activity-edit) { border-color: var(--ep-line) !important; }
+:where(.itinerary-day-edit, .itinerary-activity-edit) :where(input) { border-color: var(--ep-line-strong) !important; color: var(--ep-ink) !important; }
+:where(.itinerary-day-edit, .itinerary-activity-edit) :where(input:focus) { border-color: var(--ep-focus) !important; }
+
+/* « Début » et « Fin » d'une étape passent l'un sous l'autre quand la date n'aurait plus la place (T28). */
+.picker-fields-row > .input-group { flex: 1 1 170px !important; }
+
+/* Pastille des taux de change : orange en cache, rouge sans taux (T77). */
+#page-budget > .page-header .live-dot[data-state="cache"] { background: var(--ep-warning-ink) !important; }
+#page-budget > .page-header .live-dot[data-state="error"] { background: var(--ep-danger) !important; }
+
+/* Listes déroulantes : Safari (iPhone) ignore la hauteur minimale de sa liste et la dessinait à 28 px au lieu de 44. On
+   dessine nous-mêmes la flèche ; le choix s'ouvre toujours avec la liste de l'appareil. */
+select {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    padding-right: 34px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.2l4 4 4-4' fill='none' stroke='%237C7A8A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 11px center !important;
+    background-size: 16px !important;
+}
+/* Petit écran : flèche plus près du bord, pour lire « CAD · dollar canadien » en entier. */
+@media (max-width: 359px) { .currency-pair select { padding-right: 20px !important; background-position: right 3px center !important; background-size: 14px !important; } }
+/* Téléphone et tablette, sans barre en haut : les titres montent à la hauteur des boutons « + » et Réglages. */
+@media (max-width: 1079px) {
+    .page:not(#page-accueil) > .page-header, #page-checklist > .prep-page-header, #page-settings .settings-hero { padding-top: 16px !important; }
+}
+@media (max-width: 359px) { #page-budget.page:not(#page-accueil) > .page-header h1 { font-size: 22px !important; } }
+/* « + » discret : teinte douce au lieu du dégradé plein. */
+@media (max-width: 1079px) {
+    .app-topbar .app-topbar-add { color: var(--ep-accent-text) !important; background: var(--ep-accent-soft) !important; background-clip: padding-box !important; border: 4px solid transparent !important; box-shadow: none !important; }
+}
+/* Écran d'ouverture quand on est déjà connecté : fond uni, nom d'une seule taille. */
+.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) .auth-gate-card { background: none !important; box-shadow: none !important; }
+.is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) .auth-gate-brand .brand-type span { font-size: inherit !important; letter-spacing: inherit !important; }
