@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (Version 202 en ligne) — durée à pied mise en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **En ligne** : Pull Request n° 34 fusionnée après le « Oui, mets en ligne » de Mohamed. `main` = `d069079`, version `?v=202`, 7 fichiers servis comparés, tous identiques.
+- **Démo publique en ligne** : durées affichées entre des activités placées pour l'essai, et carte, téléphone et ordinateur (24 sur 24). Dans la démo, les activités ne sont pas placées : aucune durée ne s'y voit au départ.
+- **Vrai compte** de Mohamed, sans rien modifier : contenu identique (empreinte).
+- **Pas vérifié** : un vrai téléphone, Android, la justesse hors des villes.
+- **Tests** : `npm test` 792 sur 792. **Versions** : `app.js?v=202`, `app.css?v=202`, service worker `v262`.
+
+### PROCHAINE ÉTAPE
+
+La carte du lot 3 est complète. Choisir la suite avec Mohamed dans `docs/FEUILLE-DE-ROUTE.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Durée à pied) — durée à pied entre deux activités, construite avec des données fictives, à valider par Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

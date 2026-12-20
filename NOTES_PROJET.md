@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Durée à pied).
+> Dernière mise à jour : 20/12/2026 (Version 202 en ligne).
 
 ---
 
@@ -136,7 +136,7 @@
 - **Icône « G » gris dans le simulateur** (20/12) : Vient du simulateur (certificats refusés par `SafariViewService`), pas du site. Pour tester l'icône : servir le site depuis le Mac (`npm run fictif -- --avec-sw`).
 - **Ouverture animée** (20/12) : Appli installée seulement (`display-mode: standalone`). Durée : 2,2 s dans `css/epure.css` (`opening-out`), au moins 2 s demandé par Mohamed (`tests/appli-installee.test.mjs`).
 - **Mode « Aujourd'hui »** (20/12) : `js/aujourdhui.js` et `renderTodayMode` (`js/app.js`), tests `tests/aujourdhui.test.mjs`. Se voit avec le séjour fictif « Hiver à Montréal ». Utilise l'heure du téléphone.
-- **Version en ligne** (20/12) : `main` = `06c8a89`, `?v=200` (20/12/2026), avec la carte du séjour. Règles en ligne : n° 2 (`firestore.rules`).
+- **Version en ligne** (20/12) : `main` = `d069079`, `?v=202` (20/12/2026), avec la carte du séjour. Règles en ligne : n° 2 (`firestore.rules`).
 - **Carte du séjour** (20/12) : `js/carte.js` et la section « CARTE DU SÉJOUR » de `js/app.js`, tests `tests/carte.test.mjs`, outil dans `vendor/maplibre-gl-6.20.0/`. Champ `position` (« lat,lng »). Se voit avec le séjour fictif « Hiver à Montréal ». En ligne depuis le 20/12.
 - **Choix Planning / Carte** (20/12) : calculé par `renderTripMap`, appelé au début de `renderProgramme`. Contrôler la démo publique (`?demo=japon`) avant chaque mise en ligne : elle ne passe pas par `refreshAllUI` à l'ouverture.
 - **Du planning à la carte** (20/12) : `showStageOnMap` (`js/app.js`). La carte Google du Carnet (`refreshMapEmbed`) ne reçoit son adresse que si elle est visible. En ligne depuis le 20/12.
@@ -144,7 +144,8 @@
 - **Contrôles après mise en ligne** (20/12) : démo publique avec et sans animations, puis séjour de Mohamed en lecture seule (empreinte, centre de la carte).
 - **Déplacer une activité** (20/12) : `js/deplacement.js` (calcul et geste) et la section « DÉPLACER UNE ACTIVITÉ » de `js/app.js`, tests `tests/deplacement.test.mjs`. En ligne depuis le 20/12.
 - **Réunir deux versions** (20/12) : une activité ne peut pas se retrouver dans deux étapes après une fusion : sinon, choix demandé (`mergeTripVersions`, test « C1 — activité déplacée par deux personnes »).
-- **Durée à pied** (20/12) : `walkLabel` (`js/carte.js`), réglages mesurés sur 12 trajets en ville. Sur la branche, pas en ligne.
+- **Durée à pied** (20/12) : `walkLabel` (`js/carte.js`), réglages mesurés sur 12 trajets en ville. En ligne depuis le 20/12.
+- **Démo et positions** (20/12) : les 20 activités de la démo publique ne sont pas placées : la carte n'y montre que les étapes, et aucune durée à pied.
 
 ### En cours
 
@@ -184,7 +185,7 @@
 ## 4. Pour reprendre une session
 
 - Dossier : `~/Documents/Moi/ProjetBTS/GetReady` (déplacé en décembre 2026 ; avant : `~/Documents/YnovCampus/ProjetBTS/`, chemin encore cité dans d'anciennes entrées du journal).
-- Branche actuelle : `phase-2-securite` (créée le 19/12 à partir de la fin de `phase-1-design`, qui ne reçoit plus de commits). `main` = `06c8a89` = version en ligne (20/12/2026).
+- Branche actuelle : `phase-2-securite` (créée le 19/12 à partir de la fin de `phase-1-design`, qui ne reçoit plus de commits). `main` = `d069079` = version en ligne (20/12/2026).
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
@@ -397,6 +398,7 @@
 - **20/12/2026 (Version 200 en ligne)** — déplacement des activités mis en ligne ; 791 tests.
 - **20/12/2026 (Temps de trajet : recherche)** — temps de trajet, solutions gratuites comparées, rien de construit ; 791 tests.
 - **20/12/2026 (Durée à pied)** — durée à pied entre deux activités, construite avec des données fictives, à valider par Mohamed ; 792 tests.
+- **20/12/2026 (Version 202 en ligne)** — durée à pied mise en ligne ; 792 tests.
 
 ## 9. En attente de Mohamed
 
