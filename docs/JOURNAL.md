@@ -5,6 +5,27 @@
 
 ---
 
+## 20/12/2026 (M5) — liens Google Maps courts lus par le relais de GetReady, AllOrigins retiré
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Problème** : un lien court (`maps.app.goo.gl`) était envoyé à `api.allorigins.win`, un service public que personne ne contrôle.
+- **Relais** : nouvelle route `/api/map-link` (`flight-api/src/map-link.js`). Il ne contacte que les deux adresses de liens courts de Google, lit seulement l'adresse de redirection et rend des coordonnées, ou l'adresse écrite. Limite à part : 40 liens par personne et par jour, sans rien prendre sur les vols.
+- **Appli** : relais absent, ancien ou en panne, la carte garde la recherche par nom. Aucun appel en démo. Adresse AllOrigins retirée de la règle du navigateur (CSP) et de la page de confidentialité.
+- **Trouvé en route et corrigé** : les coordonnées après « @ » (centre de l'écran) passaient avant celles du lieu ; un lien ajouté dans l'itinéraire n'apparaissait dans la carte du Carnet qu'après un rechargement.
+- **Accord de Mohamed** (20/12, « Oui, continue ») pour préparer ; **rien n'est déployé**. Une seule mise en service pour M4 et M5.
+- **Vérifié** : 766 tests ; relais sur le vrai moteur de Cloudflare (9 sur 9 pour les liens, 16 sur 16 pour les vols), dont deux liens publics lus chez Google ; 17 contrôles retirés un par un, 15 détectés, un supprimé car inutile, un doublé par la gestion d'erreur ; Chrome en 320, 390 et 1280 px.
+- **Pas vérifié** : la réponse de Google depuis les serveurs de Cloudflare (l'essai partait du Mac), les anciens liens `goo.gl/maps` réels.
+- **Tests** : `npm test` 766 sur 766. **Versions** : `app.js?v=175`, `app.css?v=78`, service worker `v235`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** clé Firebase restreinte (guide pour Mohamed), puis bilan avant la mise en ligne. Mohamed : mise en service du relais (`docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`), quota AeroDataBox, adresse de contact, lieu de la base, première publication des règles.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (M4, essai) — relais de vols essayé sur le vrai moteur de Cloudflare
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

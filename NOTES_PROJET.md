@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (M4, essai).
+> Dernière mise à jour : 20/12/2026 (M5).
 
 ---
 
@@ -117,6 +117,7 @@
 - **Page de confidentialité (RGPD)** (20/12) : `confidentialite.html` et `css/confidentialite.css`. Nouveau service ou nouvelle donnée : mettre la page à jour. Avant la mise en ligne : `npm run avant-publication`.
 - **Plafond de recherches de vols (M4)** (20/12) : `flight-api/src/quota.js`, réglages dans `flight-api/wrangler.toml`, tests dans `tests/relais-vols.test.mjs`. Pas déployé. Message visible en mode fictif avec le vol ZZ4290.
 - **Relais de vols essayé sur le moteur de Cloudflare** (20/12) : 16 sur 16 le 20/12 avec `wrangler` 4.176.0, installé hors du projet. Le relais peut être mis en service.
+- **Liens Google Maps courts (M5)** (20/12) : `flight-api/src/map-link.js` et `resolveShortLink` (`js/app.js`), tests dans `tests/relais-liens.test.mjs`. Mode fictif : `https://maps.app.goo.gl/fictif-point` et `…/fictif-adresse`. Pas déployé.
 
 ### En cours
 
@@ -144,7 +145,7 @@
 3. ~~E2 (appli utilisable si Firebase ne répond pas)~~ (fait le 20/12). SDK hébergé avec le site : fait le 20/12. Reste du lot 1f : indicateur de synchronisation, écran « état du service ».
 4. ~~E7 pour un séjour partagé~~ (fait le 20/12 : la version qui n'est pas choisie est gardée).
 5. Dates fiables : dates ISO et fuseaux, migration (lot 1c ; principe accepté le 06/12, accord de Mohamed à demander avant de toucher aux vraies données) ; reconnaître l'ancienne démo « Lisbonne » restée dans d'autres navigateurs (M14).
-6. Sécurité du lot 2 : ~~validation des données (M3), e-mail vérifié (M2)~~ (appli et règles prêtes le 20/12), **2e publication des règles** seulement quand la version qui envoie l'e-mail de vérification est en ligne ; ~~RGPD~~ (suppression et page de confidentialité faites le 20/12) ; Worker de vols (M4 prêt le 20/12, pas déployé ; M5) ; clé Firebase restreinte ; SDK Firebase par npm ; ~~CSP~~ (faite le 20/12).
+6. Sécurité du lot 2 : ~~validation des données (M3), e-mail vérifié (M2)~~ (appli et règles prêtes le 20/12), **2e publication des règles** seulement quand la version qui envoie l'e-mail de vérification est en ligne ; ~~RGPD~~ (suppression et page de confidentialité faites le 20/12) ; ~~Worker de vols (M4, M5)~~ (prêt le 20/12, pas déployé) ; clé Firebase restreinte ; SDK Firebase par npm ; ~~CSP~~ (faite le 20/12).
 7. Envoi sur GitHub et publication (Mohamed). Proposer à Mohamed d'effacer ou non son vrai voyage de l'historique public (c'est lui qui agit sur GitHub).
 
 ### À faire — BTS (en dehors des deux phases)
@@ -160,7 +161,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** `css/app.css` importe les autres CSS sans `?v=`. Après une modification du CSS, le navigateur peut garder l'ancienne version, même après avoir vidé le service worker. Pour vérifier, ouvrir l'autre adresse (http://127.0.0.1:8000 au lieu de http://localhost:8000) ou un autre port.
-- Tests : `npm test` (757 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (766 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -336,10 +337,11 @@
 - **20/12/2026 (RGPD, page)** — page de confidentialité et mentions légales ; 746 tests.
 - **20/12/2026 (M4)** — plafond de recherches sur le relais de vols ; 757 tests.
 - **20/12/2026 (M4, essai)** — relais de vols essayé sur le vrai moteur de Cloudflare ; 757 tests.
+- **20/12/2026 (M5)** — liens Google Maps courts lus par le relais de GetReady, AllOrigins retiré ; 766 tests.
 
 ## 9. En attente de Mohamed
 
-- **Mettre en service la limite de recherches de vols** : `docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`, après avoir lu le quota de l'offre AeroDataBox.
+- **Mettre en service le relais** (limite de recherches de vols, liens Google Maps courts) : `docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`, après avoir lu le quota de l'offre AeroDataBox.
 - **Compléter la page de confidentialité** : adresse e-mail dédiée à GetReady, et lieu de la base (console Firebase, Firestore). Puis `npm run avant-publication`.
 - **Publier les règles corrigées** (`firestore.rules`, E6 et M12) : action de Mohamed dans la console Firebase, en suivant `docs/PUBLIER-LES-REGLES.md`.
 - Téléchargement d'axe, Lighthouse et Playwright.

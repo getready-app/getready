@@ -6,6 +6,8 @@
 const CACHE_MS = 10 * 60 * 1000;
 const CACHE_SIZE = 50;
 const DEFAULTS = { person: 8, day: 20, month: 200 };
+// Liens Google Maps courts : gratuits, mais jamais sans limite.
+export const LINK_LIMITS = { person: 40, day: 400, month: 6000 };
 
 // Réglage absent ou mal écrit : la valeur par défaut, jamais « sans limite ».
 export function readLimits(env) {
@@ -46,8 +48,8 @@ export class FlightQuota {
 
   async fetch(request) {
     await this.ready;
-    const { action, person, key, answer } = await request.json();
-    return Response.json(action === "keep" ? this.keep(key, answer) : await this.ask(person, key));
+    const { action, kind, person, key, answer } = await request.json();
+    return Response.json(action === "keep" ? this.keep(key, answer) : await this.ask(person, key, kind === "link" ? LINK_LIMITS : this.limits));
   }
 
   // Nouveau jour : compteurs à zéro, et nouvelles empreintes, impossibles à relier à celles de la veille.
@@ -61,14 +63,14 @@ export class FlightQuota {
     return this.counts;
   }
 
-  async ask(person, key) {
+  async ask(person, key, limits) {
     const kept = this.answers.get(key);
     if (kept && Date.now() - kept.at < CACHE_MS) return { answer: kept.answer };
     const { day, salt } = this.renew();
     const id = await fingerprint(`${salt}:${person}`);
-    if (this.renew().day !== day) return this.ask(person, key); // minuit vient de passer
+    if (this.renew().day !== day) return this.ask(person, key, limits); // minuit vient de passer
     // À partir d'ici, aucune attente avant d'avoir compté : deux demandes simultanées ne passent pas ensemble.
-    const { counts, limits } = this;
+    const { counts } = this;
     if (counts.monthTotal >= limits.month) return { refused: "month" };
     if (counts.dayTotal >= limits.day) return { refused: "day" };
     if ((counts.people[id] || 0) >= limits.person) return { refused: "person" };

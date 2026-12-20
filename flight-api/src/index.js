@@ -1,3 +1,4 @@
+import { readShortLink, resolveShortLink } from "./map-link.js";
 import { FlightQuota, personFromIp } from "./quota.js";
 
 export { FlightQuota };
@@ -30,8 +31,9 @@ export default {
     }
     if (!allowed.includes(origin)) return respond({ error: "Origine non autorisée." }, 403);
     const url = new URL(request.url);
-    if (request.method !== "POST" || url.pathname !== "/api/flight-search") return respond({ error: "Adresse introuvable." }, 404);
-    if (!env.RAPIDAPI_KEY) return respond({ error: "Le service de recherche n’est pas encore configuré." }, 503);
+    const isMapLink = url.pathname === "/api/map-link";
+    if (request.method !== "POST" || (!isMapLink && url.pathname !== "/api/flight-search")) return respond({ error: "Adresse introuvable." }, 404);
+    if (!isMapLink && !env.RAPIDAPI_KEY) return respond({ error: "Le service de recherche n’est pas encore configuré." }, 503);
 
     if (!env.FLIGHT_QUOTA) return respond({ error: "Le service de recherche n’est pas encore configuré." }, 503);
 
@@ -42,6 +44,7 @@ export default {
       input = JSON.parse(body);
       if (!input || typeof input !== "object") throw new Error("objet attendu");
     } catch { return respond({ error: "Requête invalide." }, 400); }
+    if (isMapLink) return answerMapLink(input, request, env, respond);
     const flightNumber = String(input.flightNumber || "").toUpperCase().replace(/[\s-]+/g, "");
     const date = String(input.date || "");
     if (!/^[A-Z0-9]{3,10}$/.test(flightNumber) || !isSearchableDate(date)) {
@@ -52,7 +55,7 @@ export default {
     const key = `${flightNumber}:${date}`;
     let quota;
     try {
-      quota = await callQuota(env, { action: "ask", person: personFromIp(request.headers.get("CF-Connecting-IP")), key });
+      quota = await callQuota(env, "tous", { action: "ask", person: personFromIp(request.headers.get("CF-Connecting-IP")), key });
     } catch (error) {
       console.error("Flight quota unavailable:", error instanceof Error ? error.message : String(error));
       return respond({ error: "La recherche de vol n’est pas disponible pour le moment. Remplis le vol à la main." }, 503);
@@ -61,7 +64,7 @@ export default {
     if (!quota.allowed) return respond({ error: REFUSALS[quota.refused] || REFUSALS.day }, 429);
     // Une bonne réponse resservie quelques minutes : refaire la même recherche ne consomme rien.
     const answerAndKeep = async answer => {
-      await callQuota(env, { action: "keep", key, answer }).catch(() => {});
+      await callQuota(env, "tous", { action: "keep", key, answer }).catch(() => {});
       return respond(answer);
     };
 
@@ -141,8 +144,25 @@ function isSearchableDate(date) {
   return Number.isFinite(time) && new Date(time).toISOString().startsWith(date) && Math.abs(time - Date.now()) <= 366 * DAY_MS;
 }
 
-async function callQuota(env, message) {
-  const stub = env.FLIGHT_QUOTA.get(env.FLIGHT_QUOTA.idFromName("tous"));
+// Lieu d'un lien court. Compté à part : ces demandes ne prennent rien sur les recherches de vols.
+async function answerMapLink(input, request, env, respond) {
+  const key = readShortLink(input.link);
+  if (!key) return respond({ error: "Ce n’est pas un lien court de Google Maps." }, 400);
+  try {
+    const quota = await callQuota(env, "liens", { action: "ask", kind: "link", person: personFromIp(request.headers.get("CF-Connecting-IP")), key });
+    if (quota.answer) return respond(quota.answer);
+    if (!quota.allowed) return respond({ error: "Trop de liens pour aujourd’hui." }, 429);
+    const answer = { place: await resolveShortLink(key) };
+    await callQuota(env, "liens", { action: "keep", key, answer }).catch(() => {});
+    return respond(answer);
+  } catch (error) {
+    console.error("Map link lookup failed:", error instanceof Error ? error.message : String(error));
+    return respond({ error: "Ce lien ne peut pas être lu pour le moment." }, 502);
+  }
+}
+
+async function callQuota(env, counter, message) {
+  const stub = env.FLIGHT_QUOTA.get(env.FLIGHT_QUOTA.idFromName(counter));
   const response = await stub.fetch("https://quota/", { method: "POST", body: JSON.stringify(message) });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.json();

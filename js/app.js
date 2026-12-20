@@ -2480,6 +2480,11 @@ function switchTab(tabId, el) {
     const nextPage = document.getElementById('page-' + tabId);
     if (!nextPage) return;
     const wasActive = nextPage.classList.contains('active');
+    // La carte du Carnet liste les étapes et les activités : relues ici, sinon un lien ajouté dans l'itinéraire y manquait.
+    if (tabId === 'infos' && !wasActive) {
+        populateHotelMapSelect();
+        populateItineraryMapSelect();
+    }
 
     document.querySelectorAll('.page').forEach(page => {
         page.classList.remove('active');
@@ -5645,14 +5650,13 @@ function buildDirectionsUrl(destination, origin) {
 // coordonnées collées telles quelles (ex: copiées via "Copier les
 // coordonnées" dans l'appli Maps), pour pointer sur le lieu exact plutôt
 // que de re-chercher par son nom. Les liens raccourcis (maps.app.goo.gl)
-// ne contiennent aucune coordonnée exploitable côté client : impossible
-// à éviter sans passer par un serveur qui suit la redirection.
+// ne contiennent aucune coordonnée : voir resolveShortLink.
 function extractLatLng(mapsUrl) {
     if (!mapsUrl) return null;
     const trimmed = String(mapsUrl).trim();
     const patterns = [
+        /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/, // le lieu ; « @ » n'est que le centre de l'écran au moment du partage
         /@(-?\d+\.\d+),(-?\d+\.\d+)/,
-        /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,
         /[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/,
         /^(-?\d{1,3}\.\d+),\s*(-?\d{1,3}\.\d+)$/
     ];
@@ -5704,37 +5708,31 @@ function isShortMapsLink(url) {
     return /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)\//i.test(String(url || '').trim());
 }
 
-// Déplie un lien Google Maps raccourci (maps.app.goo.gl) via un proxy
-// public pour en extraire les coordonnées exactes : le site n'a pas de
-// serveur pour suivre lui-même la redirection (choix volontaire, pas de
-// clé API/facturation Google). Best-effort — si le proxy est indisponible
-// ou trop lent, on reste sur la recherche par nom déjà utilisée.
+// Lieu exact d'un lien Google Maps court, demandé au relais de GetReady (flight-api/src/map-link.js) : des coordonnées, ou
+// l'adresse écrite si Google ne donne qu'elle. Relais absent ou en panne : la carte garde la recherche par nom.
 const resolvedLinkCache = {};
 async function resolveShortLink(url) {
     const key = String(url || '').trim();
-    if (!key) return null;
+    const endpoint = String(window.CAP_COMMUN_FLIGHT_API_URL || '').trim().replace(/\/$/, '');
+    if (!key || !endpoint || DEMO_PREVIEW) return null;
     if (key in resolvedLinkCache) return resolvedLinkCache[key];
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6000);
     try {
-        const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(key)}`;
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 6000);
-        const res = await fetch(proxyUrl, { signal: controller.signal });
-        clearTimeout(timeout);
-        if (!res.ok) throw new Error('proxy error');
-        const data = await res.json();
-        // maps.app.goo.gl est un Firebase Dynamic Link : la redirection finale
-        // n'est pas toujours un simple 3xx HTTP (souvent une page intermédiaire
-        // qui redirige en JS). On essaie donc d'abord l'URL finale suivie par le
-        // proxy, puis en repli on cherche des coordonnées directement dans le
-        // HTML de cette page (souvent présentes dans un lien de secours ou une
-        // balise meta destinée aux robots/navigateurs sans JS).
-        const finalUrl = data && data.status && data.status.url;
-        const coords = extractLatLng(finalUrl) || extractLatLng(data && data.contents);
-        resolvedLinkCache[key] = coords;
-        return coords;
-    } catch (e) {
-        resolvedLinkCache[key] = null;
+        const response = await fetch(`${endpoint}/api/map-link`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ link: key }),
+            signal: controller.signal
+        });
+        if (!response.ok) return null; // pas retenu : un nouvel essai reste possible
+        const { place } = await response.json();
+        resolvedLinkCache[key] = typeof place === 'string' && place.trim() ? place.trim().slice(0, 300) : null;
+        return resolvedLinkCache[key];
+    } catch {
         return null;
+    } finally {
+        clearTimeout(timeout);
     }
 }
 

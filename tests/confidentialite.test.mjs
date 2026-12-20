@@ -13,7 +13,7 @@ test('chaque service que la page d’accueil peut contacter est expliqué : une 
     const regle = index.match(/Content-Security-Policy" content="([^"]+)"/)[1];
     const services = {
         'googleapis.com': 'Google Firebase', 'www.google.com': 'Google Maps', 'maps.google.com': 'Google Maps', 'api.open-meteo.com': 'Open-Meteo',
-        'open.er-api.com': 'ExchangeRate-API', 'workers.dev': 'Cloudflare et AeroDataBox', 'api.allorigins.win': 'AllOrigins'
+        'open.er-api.com': 'ExchangeRate-API', 'workers.dev': 'Cloudflare et AeroDataBox'
     };
     for (const [, hote] of regle.matchAll(/https:\/\/([^\s;]+)/g)) {
         const nom = Object.entries(services).find(([fin]) => hote.endsWith(fin))?.[1];

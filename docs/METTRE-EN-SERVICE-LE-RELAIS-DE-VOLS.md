@@ -1,7 +1,7 @@
-# Mettre en service la limite de recherches de vols — guide pas à pas
+# Mettre en service le relais (vols et liens Google Maps courts) — guide pas à pas
 
 > Préparé le 20/12/2026. **C'est Mohamed qui met en service**, depuis son Mac. Durée : environ 15 minutes. Coût : 0 €.
-> Le site n'a pas besoin de changer : l'ancien et le nouveau marchent avec ce relais.
+> Le site n'a pas besoin de changer : l'ancien et le nouveau marchent avec ce relais. Les liens courts passeront par lui quand le nouveau site sera en ligne.
 > Essayé le 20/12/2026 sur le moteur de Cloudflare, sur le Mac, avec une fausse clé et un fournisseur simulé.
 
 ## Ce que ça change
@@ -11,6 +11,7 @@
 | Une personne | aucune limite | 8 recherches par jour |
 | Tout le monde | aucune limite | 20 par jour, 200 par mois |
 | La même recherche dans les 10 minutes | consomme le quota | gratuite |
+| Lien Google Maps court | lu par AllOrigins, un service public | lu par ton relais, 40 par personne et par jour |
 | Compteur en panne | — | recherche refusée, saisie à la main possible |
 
 Quelqu'un qui abuse peut encore atteindre la limite du jour et priver les autres de recherche jusqu'au lendemain. Il ne peut plus épuiser ton quota du mois en une fois.

@@ -137,6 +137,8 @@ Effet visible à connaître : avec ce refus, Montréal et « Idées pour l'été
 | `ZZ0000` | aucun vol trouvé |
 | `ZZ4290` | limite de recherches atteinte : message du vrai relais |
 | `ZZ9999` | erreur « Service de vol fictif indisponible » |
+
+Liens Google Maps courts, dans le lien d'une activité : `https://maps.app.goo.gl/fictif-point` (coordonnées), `https://maps.app.goo.gl/fictif-adresse` (adresse seule).
 | tout autre numéro | aucun vol trouvé (le vrai service n'est jamais appelé) |
 
 N'importe quelle date marche. Les réponses ont exactement la forme de celles du vrai Worker (`flight-api/src/index.js`).
@@ -161,7 +163,7 @@ npm run fictif -- --aide
 
 1. une balise `<meta name="getready-donnees-fictives">` : sans elle, les faux modules refusent de démarrer ;
 2. une **import map** : une table qui dit au navigateur « quand le code demande `/vendor/firebase-<version>/firebase-auth.js`, charge plutôt `/outils/donnees-fictives/firebase/firebase-auth.mjs` ». La version est lue dans `js/firebase-sync.js` ;
-3. une **CSP** (règle de sécurité du navigateur) : seuls les scripts du site sont permis, et seuls la météo, les taux et les cartes peuvent être joints. Firebase, le Worker de vols et le relais allorigins sont bloqués. Elle s'ajoute à celle du site (`index.html`) : la plus sévère l'emporte. C'est le filet de sécurité si l'import map ne marchait plus ;
+3. une **CSP** (règle de sécurité du navigateur) : seuls les scripts du site sont permis, et seuls la météo, les taux et les cartes peuvent être joints. Firebase et le Worker (vols, liens courts) sont bloqués. Elle s'ajoute à celle du site (`index.html`) : la plus sévère l'emporte. C'est le filet de sécurité si l'import map ne marchait plus ;
 4. le titre « [Données fictives] … » et le bandeau.
 
 Il remplace aussi `js/flight-api-config.js` (la recherche de vol appelle `/__fictif/vols` sur le même serveur, qui répond avec `vols.mjs`) et `sw.js` (version neutre).
