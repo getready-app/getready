@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (Étape 4, terminée) — photo essayée sur le vrai téléphone de Mohamed, contrôles avant publication verts
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Photo** : Mohamed l'a prise et rouverte sur son téléphone, sur son Wi-Fi, avec des données fictives (« Oui, ça marche »). Serveur d'essai arrêté ensuite.
+- **Contrôles avant publication** : `npm test`, émulateur 160 sur 160 dans les deux modes, page de confidentialité complète.
+- **Ce qui deviendra public** (tout l'historique de la branche) relu : aucune clé ni jeton ; la seule adresse personnelle est l'adresse de contact choisie par Mohamed.
+- **Pas fait** : rien n'est envoyé sur GitHub.
+- **Tests** : `npm test` 771 sur 771. **Versions** : `app.js?v=180`, `app.css?v=180`, service worker `v240`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 5 :** Mohamed envoie la branche, ouvre la *Pull Request* et la fusionne (`docs/AVANT-LA-MISE-EN-LIGNE.md`). Puis étape 6.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Étape 4, iPhone simulé) — nouveau site essayé au doigt sur l'iPhone simulé, carte de l'itinéraire corrigée
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
