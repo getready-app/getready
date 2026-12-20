@@ -467,3 +467,41 @@ select {
 /* Écran d'ouverture quand on est déjà connecté : fond uni, nom d'une seule taille. */
 .is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) .auth-gate-card { background: none !important; box-shadow: none !important; }
 .is-returning .auth-gate:not(:has(#cloud-auth-form:not([hidden]))) .auth-gate-brand .brand-type span { font-size: inherit !important; letter-spacing: inherit !important; }
+/* Carnet en PDF (js/carnet-pdf.js) : à l'impression, seulement le document, en noir sur blanc même si l'appli est en mode sombre.
+   Ici et avec !important : l'ancien CSS force des couleurs de texte claires en mode sombre. */
+@media print {
+    @page { margin: 16mm 14mm; }
+    html:has(.has-trip-book), .has-trip-book { display: block !important; position: static !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #FFFFFF !important; color-scheme: light !important; }
+    .has-trip-book > :not(#trip-book) { display: none !important; }
+    /* Appli installée : la bande floue sous l'heure couvrait le titre du document. */
+    html:has(.has-trip-book)::before, html:has(.has-trip-book)::after, .has-trip-book::before, .has-trip-book::after { content: none !important; display: none !important; }
+    .has-trip-book > #trip-book { display: block !important; color: #1C1B22 !important; font: 14px/1.45 var(--ep-font) !important; }
+    #trip-book * { margin: 0 !important; padding: 0 !important; border: 0 !important; color: inherit !important; background: none !important; box-shadow: none !important; font-family: inherit !important; text-transform: none !important; letter-spacing: normal !important; overflow-wrap: anywhere; }
+    #trip-book .book-cover { margin-bottom: 22px !important; padding-bottom: 16px !important; border-bottom: 2px solid #6352E0 !important; }
+    #trip-book .book-brand { color: #5A48D6 !important; font-size: 13px !important; font-weight: 600 !important; }
+    #trip-book h1 { margin: 4px 0 6px !important; font-size: 30px !important; font-weight: 700 !important; line-height: 1.15 !important; }
+    #trip-book .book-example { margin-top: 6px !important; font-weight: 600 !important; }
+    #trip-book .book-stages { margin-top: 12px !important; padding-left: 20px !important; list-style: decimal !important; }
+    #trip-book h2 { margin: 24px 0 10px !important; color: #5A48D6 !important; font-size: 20px !important; font-weight: 700 !important; break-after: avoid; }
+    #trip-book h3 { font-size: 16px !important; font-weight: 700 !important; line-height: 1.3 !important; break-after: avoid; }
+    #trip-book h4 { margin-bottom: 4px !important; font-size: 14px !important; font-weight: 700 !important; break-after: avoid; }
+    #trip-book .book-keep { break-inside: avoid; }
+    #trip-book .book-stage + .book-stage { margin-top: 18px !important; }
+    #trip-book .book-day { margin-top: 10px !important; padding: 8px 0 8px 12px !important; border-left: 2px solid #D9D4F7 !important; break-inside: avoid; }
+    #trip-book ul { list-style: none !important; }
+    #trip-book .book-day li { display: flex !important; gap: 12px !important; padding: 2px 0 !important; }
+    #trip-book .book-time { flex: 0 0 48px !important; font-weight: 600 !important; font-variant-numeric: tabular-nums; }
+    #trip-book .book-what { flex: 1 1 0 !important; min-width: 0 !important; }
+    #trip-book .book-what b { color: #5A48D6 !important; font-weight: 600 !important; }
+    #trip-book a { text-decoration: underline !important; text-decoration-color: #B9B1EF !important; }
+    #trip-book .book-walk, #trip-book .book-empty { color: #5F5D6B !important; font-size: 13px !important; }
+    #trip-book .book-day .book-walk { padding-left: 60px !important; }
+    #trip-book .book-card { margin-bottom: 8px !important; padding: 8px 12px !important; border: 1px solid #DDDBE6 !important; border-radius: 8px !important; break-inside: avoid; }
+    #trip-book .book-card p { white-space: pre-line; }
+    #trip-book .book-budget { width: 100% !important; border-collapse: collapse !important; }
+    #trip-book .book-budget td { padding: 5px 8px 5px 0 !important; border-bottom: 1px solid #DDDBE6 !important; vertical-align: top; }
+    #trip-book .book-budget td:last-child { padding-right: 0 !important; text-align: right !important; white-space: nowrap; }
+    #trip-book .book-budget tr { break-inside: avoid; }
+    #trip-book .book-total td { font-weight: 700 !important; }
+    #trip-book .book-footer { margin-top: 24px !important; padding-top: 10px !important; border-top: 1px solid #DDDBE6 !important; color: #5F5D6B !important; font-size: 13px !important; }
+}

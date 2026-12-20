@@ -7,17 +7,18 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=204';
+} from './currency.js?v=209';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=204';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=204';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=204';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=204';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces } from './carte.js?v=204';
-import { dayAlerts } from './alertes.js?v=204';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=204';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=204';
-import './firebase-sync.js?v=204';
+import { askConfirm, showMessage } from './dialogs.js?v=209';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=209';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=209';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=209';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=209';
+import { dayAlerts } from './alertes.js?v=209';
+import { tripBookHtml } from './carnet-pdf.js?v=209';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=209';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=209';
+import './firebase-sync.js?v=209';
 
 /**
  * Cap Commun — client application module.
@@ -2873,6 +2874,7 @@ function watchKeyboard() {
 }
 
 function closeModal(modalId) {
+    if (modalId === 'modal-book') clearTripBook();
     const modal = document.getElementById(modalId);
     if (!modal) return;
     if (modalId === 'modal-trip-switcher') document.querySelector('.app-topbar-trip')?.setAttribute('aria-expanded', 'false');
@@ -4114,6 +4116,63 @@ function selectItineraryDay(progId, date) {
     selectedItineraryProgrammeId = progId;
     selectedItineraryDayByProgramme[progId] = date;
     renderDestinationDayBar(progId);
+}
+
+// --- CARNET EN PDF (js/carnet-pdf.js) : le document est construit ici, puis la fenêtre d'impression de l'appareil l'enregistre ---
+let titleBeforeBook = '';
+
+function clearTripBook() {
+    document.getElementById('trip-book')?.remove();
+    document.body.classList.remove('has-trip-book');
+    if (titleBeforeBook) document.title = titleBeforeBook;
+    titleBeforeBook = '';
+}
+
+function openTripBook() {
+    clearTripBook();
+    document.getElementById('book-status').textContent = '';
+    const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    document.getElementById('book-how').textContent = isApple
+        ? 'Ensuite, touche le bouton Partager en haut, puis « Enregistrer dans Fichiers ».'
+        : 'Ensuite, choisis « Enregistrer au format PDF » à la place de l’imprimante.';
+    // Nom du fichier PDF. Dès maintenant : au moment d'imprimer, Safari a déjà lu l'ancien titre.
+    titleBeforeBook = document.title;
+    document.title = `Carnet - ${appData.tripTitle || 'Mon séjour'}`;
+    updateTripBookChoices();
+    openModal('modal-book');
+}
+
+// Sans informations privées : les infos utiles (codes, adresses) ne sont pas reprises.
+function updateTripBookChoices() {
+    document.getElementById('book-infos').disabled = document.getElementById('book-private').checked;
+}
+
+function createTripBook() {
+    document.getElementById('trip-book')?.remove();
+    const isChecked = name => document.getElementById(`book-${name}`).checked;
+    const positionOf = activity => parsePosition(activity.position || extractLatLng(activity.lien));
+    const book = document.createElement('div');
+    book.id = 'trip-book';
+    book.innerHTML = tripBookHtml(appData, {
+        show: Object.fromEntries(['travel', 'bookings', 'infos', 'checklist', 'budget'].map(name => [name, isChecked(name)])),
+        isPrivate: isChecked('private'),
+        isExample: DEMO_PREVIEW
+    }, {
+        esc, safeUrl, toDate: value => resolveTripDate(value), sameDay: isSameDay, fullDate: itineraryFullDate, clock: timeToPickerValue, sortKey: timeSortKey, days: sortedItineraryDays,
+        step: (before, after) => walkEstimate(positionOf(before), positionOf(after))?.label || '',
+        category: value => checklistCategoryLabel(checklistCategoryGroup(value)),
+        total: expenses => {
+            const currency = appData.budgetCurrency || 'EUR';
+            const amounts = expenses.map(item => convertCurrency(Number(item.amount ?? item.eur) || 0, item.currency || 'EUR', currency));
+            return amounts.every(amount => Number.isFinite(amount)) ? { amount: amounts.reduce((sum, amount) => sum + amount, 0), currency } : null;
+        }
+    });
+    document.body.append(book);
+    document.body.classList.add('has-trip-book');
+    const status = document.getElementById('book-status');
+    status.textContent = 'Ton carnet est prêt.';
+    try { window.print(); }
+    catch { status.textContent = 'Ce navigateur ne sait pas imprimer. Ouvre GetReady dans Safari ou Chrome, puis réessaie.'; }
 }
 
 // --- DÉPLACER UNE ACTIVITÉ (js/deplacement.js) : poignée à glisser sur une date, ou fenêtre avec toutes les journées ---
@@ -7066,6 +7125,9 @@ const ACTIONS = {
     selectItineraryDestination,
     selectItineraryDay,
     showStageOnMap,
+    openTripBook,
+    updateTripBookChoices,
+    createTripBook,
     openMoveActivity,
     chooseActivityDay,
     changeItineraryRouteMode,
