@@ -49,6 +49,13 @@ test('texte à envoyer : qui doit combien à qui', () => {
     assert.match(settlementText('', 0, [], money), /^Voyage : [\s\S]*équilibrés\.$/);
 });
 
+test('bouton « Ajouter » rond, jusqu’à 1079 px : le texte est caché, jamais débordant', async () => {
+    const css = await readFile(new URL('../css/epure.css', import.meta.url), 'utf8');
+    const round = css.indexOf('.app-topbar :is(.app-topbar-add, .app-topbar-settings) {');
+    const media = css.lastIndexOf('@media', round);
+    assert.match(css.slice(media, round), /^@media \(max-width: 1079px\)[\s\S]*\.app-topbar-add span \{ display: none; \}/);
+});
+
 test('branché : page, fenêtre, hors connexion, confidentialité', async () => {
     const [html, worker, privacy] = await Promise.all(['index.html', 'sw.js', 'confidentialite.html'].map(path => readFile(new URL(`../${path}`, import.meta.url), 'utf8')));
     for (const id of ['trip-review-card', 'page-bilan', 'review-days', 'review-split', 'modal-memory', 'memory-text', 'book-memories']) assert.ok(html.includes(`id="${id}"`), id);
