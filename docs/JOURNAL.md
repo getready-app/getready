@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (Copies du vrai voyage effacées) — à la demande de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui efface les » (20/12), après lui avoir dit que c'était définitif.
+- **Effacé** : dans Chrome sur son Mac, les huit éléments de ce compte et de ce voyage ; le fichier de secours du 6 décembre, hors du dépôt. Contenu vérifié avant, absence vérifiée après. Aucune photo jointe.
+- **Gardé** : réglages d'affichage et taux de change dans Chrome.
+- **Reste** : l'historique public de GitHub (décision à part). Les archives ZIP du code n'ont pas été touchées.
+- **Tests** : `npm test` 868 sur 868. **Versions** : `app.js?v=242`, `app.css?v=242`, service worker `v302`.
+
+### PROCHAINE ÉTAPE
+
+Commencer « Profil » (prénom, devise par défaut, ville de départ) avec l'accord de Mohamed.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Suppression du compte voulue par Mohamed) — décision notée, rien de recréé ni d'effacé
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
