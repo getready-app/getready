@@ -5,6 +5,27 @@
 
 ---
 
+## 20/12/2026 (Durée à pied) — durée à pied entre deux activités, construite avec des données fictives, à valider par Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Choisi par Mohamed** (« Calcul sans Internet »).
+- **Fait** : dans le planning, entre deux activités placées sur la carte, une ligne « environ 10 min à pied ». Au-delà d'une heure, la distance : « environ 20 km, loin à pied ». Si un des deux lieux n'est pas placé, rien ne s'affiche.
+- **Calcul** : `walkLabel` (`js/carte.js`), ligne droite x 1,23 à 4,5 km/h, arrondi à 5 minutes. Rien n'est envoyé, cela marche sans réseau. Voiture, vélo et transports : toujours « Trajet du jour » (Google Maps).
+- **Données** : aucun champ nouveau. Règles Firebase et page de confidentialité inchangées.
+- **Petit défaut ancien corrigé** : sur téléphone, le trait de la frise passait 6 px à côté des points.
+- **Contrôlé** : nouveau parcours à 4 tailles (40 sur 40) ; autres pages et démo (1 002 sur 1 002) ; base simulée 160 sur 160 dans les deux modes.
+- **Pas en ligne. Pas vérifié** : un vrai téléphone, Android, la justesse en montagne ou à la campagne (mesures faites en ville).
+- **Tests** : `npm test` 792 sur 792. **Versions** : `app.js?v=202`, `app.css?v=202`, service worker `v262`.
+
+### PROCHAINE ÉTAPE
+
+Montrer à Mohamed. Avec son « oui » : Pull Request, fusion dans `main`, contrôle de la démo publique et de son séjour. Puis choisir la suite dans `docs/FEUILLE-DE-ROUTE.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Temps de trajet : recherche) — temps de trajet, solutions gratuites comparées, rien de construit
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

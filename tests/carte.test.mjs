@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { formatPosition, MAP_VERSION, mapView, parsePosition, placeSearchUrl, readPlaces, suggestedQuery, tripPlaces } from '../js/carte.js';
+import { formatPosition, MAP_VERSION, mapView, parsePosition, placeSearchUrl, readPlaces, suggestedQuery, tripPlaces, walkLabel } from '../js/carte.js';
 
 const read = file => readFile(new URL(`../${file}`, import.meta.url), 'utf8');
 const trip = [
@@ -64,6 +64,23 @@ test('texte proposé : le nom du lien, sinon un titre débarrassé de ses détai
     assert.equal(suggestedQuery(place), 'Montée au belvédère du mont Royal, Montréal');
     assert.equal(suggestedQuery({ name: 'Dîner · restaurant à choisir', city: 'Marseille' }), 'Dîner, Marseille');
     assert.equal(suggestedQuery({ name: 'Osaka', city: '' }), 'Osaka');
+});
+
+test('trajet à pied : estimé sur l’appareil, jamais plus précis qu’il ne l’est', async () => {
+    const at = parsePosition;
+    // Vrais trajets mesurés le 20/12/2026 : 11, 21, 28 et 59 min.
+    assert.equal(walkLabel(at('45.5046,-73.5561'), at('45.5086,-73.5503')), 'environ 10 min à pied');
+    assert.equal(walkLabel(at('48.8606,2.3376'), at('48.8530,2.3499')), 'environ 20 min à pied');
+    assert.equal(walkLabel(at('34.6687,135.5013'), at('34.6525,135.5063')), 'environ 30 min à pied');
+    assert.equal(walkLabel(at('48.8530,2.3499'), at('48.8867,2.3431')), 'environ 60 min à pied');
+    assert.equal(walkLabel(at('45.50,-73.55'), at('45.50,-73.55')), 'au même endroit');
+    assert.equal(walkLabel(at('45.50,-73.55'), at('45.502,-73.55')), 'moins de 5 min à pied');
+    assert.equal(walkLabel(at('45.4577,-73.7497'), at('45.5046,-73.5561')), 'environ 20 km, loin à pied');
+    assert.equal(walkLabel(at('0,179.999'), at('0,-179.999')), 'moins de 5 min à pied', 'de part et d’autre de la ligne de date');
+    assert.equal(walkLabel(null, at('1,2')), '', 'lieu non placé : rien d’affiché');
+    const source = await read('js/carte.js');
+    const body = source.slice(source.indexOf('export function walkLabel'), source.indexOf('export function mapView'));
+    assert.doesNotMatch(body, /fetch|http/, 'rien n’est envoyé');
 });
 
 test('réponse de la recherche : lisible, sans doublon, et une réponse abîmée ne casse rien', () => {
