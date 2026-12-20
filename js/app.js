@@ -7,24 +7,25 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=238';
+} from './currency.js?v=240';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=238';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=238';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=238';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=238';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=238';
-import { dayAlerts } from './alertes.js?v=238';
-import { tripBookHtml } from './carnet-pdf.js?v=238';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=238';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=238';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=238';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=238';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=238';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=238';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=238';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=238';
-import './firebase-sync.js?v=238';
+import { askConfirm, showMessage } from './dialogs.js?v=240';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=240';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=240';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=240';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=240';
+import { dayAlerts } from './alertes.js?v=240';
+import { tripBookHtml } from './carnet-pdf.js?v=240';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=240';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=240';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=240';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=240';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=240';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=240';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=240';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=240';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=240';
+import './firebase-sync.js?v=240';
 
 /**
  * Cap Commun — client application module.
@@ -983,7 +984,7 @@ function saveToLocalStorage() {
 // Seulement si la liste a vraiment été lue en entier, en ligne, et si rien n'a été saisi sur cet appareil : des données
 // pas encore enregistrées en ligne restent toujours visibles.
 function isBlankTrip(data) {
-    const lists = ['vols', 'programme', 'checklist', 'budget', 'budgetPeople', 'infos', 'transports', 'billets', 'travelDocuments', 'souvenirs'];
+    const lists = ['vols', 'programme', 'checklist', 'budget', 'budgetPeople', 'infos', 'transports', 'billets', 'travelDocuments', 'souvenirs', 'pays'];
     return ['', 'Mon séjour'].includes(String(data?.tripTitle || '').trim())
         && !data?.tripStart && !data?.tripEnd && !data?.preferences?.background && !data?.budgetLimits
         && lists.every(key => !(data?.[key] || []).length)
@@ -1674,6 +1675,7 @@ function refreshAllUI() {
     updateBudgetUI();
     renderInfos();
     renderTravelDocuments();
+    renderCountries();
     renderReviewCard();
     if (document.body.dataset.page === 'bilan') renderTripReview();
     renderBillets();
@@ -2733,7 +2735,10 @@ function switchTab(tabId, el) {
     if (!nextPage) return;
     const wasActive = nextPage.classList.contains('active');
     // La carte du Carnet liste les étapes et les activités : relues ici, sinon un lien ajouté dans l'itinéraire y manquait.
-    if (tabId === 'infos') renderTravelDocuments();
+    if (tabId === 'infos') {
+        renderTravelDocuments();
+        renderCountries();
+    }
     if (tabId === 'infos' && !wasActive) {
         populateHotelMapSelect();
         populateItineraryMapSelect();
@@ -4571,6 +4576,67 @@ function selectItineraryDay(progId, date) {
     selectedItineraryProgrammeId = progId;
     selectedItineraryDayByProgramme[progId] = date;
     renderDestinationDayBar(progId);
+}
+
+// --- PAYS DU VOYAGE (js/pays.js) ---
+// Reconnus dans les étapes tant que la personne n'a rien choisi ; rien n'est enregistré avant « Enregistrer ».
+const shownCountries = () => tripCountries(appData.pays, (appData.programme || []).map(stage => stage.ville));
+
+function renderCountries() {
+    const list = document.getElementById('countries-list');
+    if (!list) return;
+    const codes = shownCountries();
+    const opened = new Set([...list.querySelectorAll('details[open]')].map(item => item.dataset.country));
+    const now = new Date();
+    const start = parsePickerDate(appData.tripStart);
+    const at = start && start > now ? start : now;
+    // Numéro à toucher seulement pendant le voyage : composé d'ailleurs, il appellerait un autre service.
+    const canCall = reviewNow() === 'during';
+    const number = value => (canCall ? `<a href="tel:${esc(value)}">${esc(value)}</a>` : `<strong>${esc(value)}</strong>`);
+    const base = appData.budgetCurrency || 'EUR';
+    const checked = new Date(`${CHECKED}T00:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    list.innerHTML = codes.map(code => {
+        const country = COUNTRIES[code];
+        const times = countryTimes(code, now, at, -at.getTimezoneOffset());
+        const rate = country.currency === base ? null : convertCurrency(1, base, country.currency);
+        const currencyName = new Intl.DisplayNames('fr', { type: 'currency' }).of(country.currency);
+        const row = (icon, label, content) => `<div class="country-row"><dt><i class="fa-solid ${icon}" aria-hidden="true"></i> ${label}</dt><dd>${content}</dd></div>`;
+        return `
+        <details class="notebook-row country-row-item" data-country="${code}"${opened.has(code) || codes.length === 1 ? ' open' : ''}>
+            <summary>
+                <span class="notebook-row-icon is-blue" aria-hidden="true"><i class="fa-solid fa-earth-europe"></i></span>
+                <span class="notebook-row-copy"><strong>${esc(country.name)}</strong><small>Urgences : ${esc([...new Set(country.emergency.map(([, value]) => value))].join(' · '))}</small></span>
+                <i class="fa-solid fa-chevron-down notebook-row-chevron" aria-hidden="true"></i>
+            </summary>
+            <dl class="country-details">
+                ${row('fa-phone', 'Urgences', `<ul class="country-emergency">${country.emergency.map(([label, value]) => `<li><span>${esc(label)}</span>${number(value)}</li>`).join('')}</ul>${country.note ? `<div class="country-note">${esc(country.note)}</div>` : ''}`)}
+                ${row('fa-clock', 'Heure', `<ul class="country-times">${times.map(({ place, clock, offset }) => `<li>${place ? `<span>${esc(place)}</span>` : ''}<strong>${esc(clock)}</strong> <small>${esc(offset)}</small></li>`).join('')}</ul><div class="country-note">Par rapport à l’heure de cet appareil${at === now ? '' : ', au départ du voyage'}.</div>`)}
+                ${row('fa-plug', 'Prises', esc(plugText(country)))}
+                ${row('fa-coins', 'Monnaie', `${esc(currencyName.charAt(0).toLocaleUpperCase('fr-FR') + currencyName.slice(1))} (${esc(country.currency)})${Number.isFinite(rate) && rate > 0 ? `<div class="country-note">${esc(`${formatCurrency(1, base)} ≈ ${formatCurrency(rate, country.currency)}`)}</div>` : ''}`)}
+                ${row('fa-hand-holding-dollar', 'Pourboire', esc(country.tip ? country.tip[0] : 'Pas de source officielle trouvée : demande sur place.'))}
+            </dl>
+            <div class="country-sources">${isOutdated(now) ? '<b>Vérifié il y a plus d’un an : contrôle ces informations avant de partir.</b> ' : ''}Vérifié le ${esc(checked)}. Sources : ${countrySources(country).map(([label, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`).join(', ')}. Prises : Wikipédia et WorldStandards.</div>
+        </details>`;
+    }).join('') || '<div class="documents-empty">Numéros d’urgence, heure locale, prises et monnaie : choisis le pays de ton voyage.</div>';
+    document.getElementById('countries-open').innerHTML = `<i class="fa-solid fa-earth-europe" aria-hidden="true"></i> ${codes.length ? 'Changer les pays' : 'Choisir un pays'}`;
+}
+
+function openCountryChoice() {
+    if (!requireEditor()) return;
+    const codes = shownCountries();
+    document.getElementById('countries-choice').innerHTML = countryNames().map(({ code, name }) => `<label class="book-option"><input type="checkbox" value="${code}"${codes.includes(code) ? ' checked' : ''}><span>${esc(name)}</span></label>`).join('');
+    openModal('modal-countries');
+}
+
+function saveCountryChoice() {
+    if (!requireEditor()) return;
+    const chosen = [...document.querySelectorAll('#countries-choice input')].filter(box => box.checked).map(box => box.value);
+    const before = shownCountries();
+    // L'ordre du voyage est gardé ; les nouveaux viennent après.
+    appData.pays = [...before.filter(code => chosen.includes(code)), ...chosen.filter(code => !before.includes(code))];
+    saveToLocalStorage();
+    renderCountries();
+    closeModal('modal-countries');
 }
 
 // --- BILAN DU VOYAGE ET SOUVENIRS (js/bilan.js) ---
@@ -7593,6 +7659,7 @@ function initializeApp() {
     renderDashboardSummary();
     renderInfos();
     renderTravelDocuments();
+    renderCountries();
     renderReviewCard();
     renderBillets();
     fetchExchangeRate();
@@ -7801,6 +7868,8 @@ function editTripFromSwitcher() {
 // All UI actions are routed through one delegated listener. No HTML expression
 // is evaluated; each action is looked up in this explicit allowlist.
 const ACTIONS = {
+    openCountryChoice,
+    saveCountryChoice,
     openTripReview,
     openMemory,
     saveMemory,

@@ -34,7 +34,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=238">
+    <link rel="stylesheet" href="css/app.css?v=240">
 </head>
 <body>
 
@@ -533,6 +533,10 @@
             <div id="documents-list" data-notebook-panel="infos"></div>
             <div class="documents-margin" id="documents-margin" data-notebook-panel="infos" hidden>Certains pays demandent un passeport encore valable 6 mois après le voyage. Vérifie les règles de ta destination.</div>
             <button type="button" class="ep-btn-tonal notebook-travel-add" data-notebook-panel="infos" data-action="openAddDocument"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter un document</button>
+
+            <h2 class="section-title notebook-section-title notebook-countries-title" data-notebook-panel="infos">Pays du voyage</h2>
+            <div id="countries-list" data-notebook-panel="infos"></div>
+            <button type="button" class="ep-btn-tonal notebook-travel-add" id="countries-open" data-notebook-panel="infos" data-action="openCountryChoice" aria-haspopup="dialog">Choisir un pays</button>
 
             <h2 class="section-title notebook-section-title notebook-infos-title" data-notebook-panel="infos">Infos utiles</h2>
             <div id="infos-list" data-notebook-panel="infos"></div>
@@ -1344,6 +1348,21 @@
         </div>
     </div>
 
+    <div class="modal" id="modal-countries" role="dialog" aria-modal="true" aria-labelledby="countries-heading">
+        <div class="modal-content">
+            <h3 id="countries-heading">Pays du voyage</h3>
+            <fieldset class="book-options">
+                <legend>Les fiches à afficher</legend>
+                <div id="countries-choice"></div>
+            </fieldset>
+            <div class="place-privacy">Ton pays n’y est pas ? Regarde les <a href="https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/" target="_blank" rel="noopener">conseils aux voyageurs de France Diplomatie</a>.</div>
+            <div class="modal-buttons">
+                <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-countries"]'>Annuler</button>
+                <button type="button" class="btn-modal save" data-action="saveCountryChoice">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
     <div class="modal" id="modal-memory" role="dialog" aria-modal="true" aria-labelledby="memory-title">
         <div class="modal-content">
             <h3 id="memory-title">Un souvenir</h3>
@@ -1524,10 +1543,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=238"></script>
-    <script type="module" src="js/app.js?v=238"></script>
+    <script src="js/flight-api-config.js?v=240"></script>
+    <script type="module" src="js/app.js?v=240"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=238"></script>
+    <script src="js/pwa.js?v=240"></script>
 </body>
 </html>
