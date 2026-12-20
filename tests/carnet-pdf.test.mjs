@@ -14,7 +14,7 @@ const trip = {
     tripTitle: 'Essai <b>', tripStart: '2027-05-01', tripEnd: '2027-05-03', budgetPeople: ['Léa', 'Nora'],
     programme: [
         { id: 1, ville: 'Lisbonne', hotel: 'Hôtel Alfama', jours: ['2027-05-01', '2027-05-02'], activites: [
-            { id: 1, date: '2027-05-01', heure: '15:00', texte: 'Tram', lien: 'https://maps.test/a' }, { id: 2, date: '2027-05-01', heure: '10:00', texte: 'Musée', lien: 'javascript:alert(1)' },
+            { id: 1, date: '2027-05-01', heure: '15:00', texte: 'Tram', lien: 'https://maps.test/a' }, { id: 2, date: '2027-05-01', heure: '10:00', heureFin: '11:30', texte: 'Musée', lien: 'javascript:alert(1)' },
             { id: 3, date: '2027-05-09', heure: '', texte: 'Oubliée' }] },
         { id: 2, ville: 'Porto', jours: ['2027-05-02', '2027-05-03'], activites: [] }],
     vols: [{ type: 'Aller', date: '2027-05-01', depTime: '07:00', depCity: 'Paris', dep: 'CDG', arrCity: 'Lisbonne', arr: 'LIS', num1: 'ZZ1', pnr: 'SECRET-VOL', seats: '24A' }],
@@ -34,6 +34,7 @@ test('une journée : activités, vol et réservation dans l’ordre des heures, 
     assert.equal(planning.split('Santa Apolónia').length, 2, 'jour partagé par deux étapes : le train une seule fois');
     assert.match(planning, /Sans journée\|.*Oubliée/, 'activité sans journée : montrée quand même');
     assert.doesNotMatch(book(), /Annulé/);
+    assert.match(planning, /Musée \(jusqu’à 11:30\)/);
 });
 
 test('informations privées masquées : aucune ne reste, nulle part', () => {

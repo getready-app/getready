@@ -16,10 +16,18 @@ export function tripDay(start, end, now) {
 }
 
 // Événements du jour : déjà passés, le prochain, ensuite, et sans heure.
+// Fin en minutes ; après minuit si elle est plus petite que le début. null : pas connue.
+function endOf(clock, clockEnd) {
+    const end = minutesOf(clockEnd);
+    return end === null ? null : end > minutesOf(clock) ? end : end + 1440;
+}
+
 export function dayPlan(items, now) {
     const clock = now.getHours() * 60 + now.getMinutes();
     const timed = items.filter(item => minutesOf(item.clock) !== null).sort((a, b) => minutesOf(a.clock) - minutesOf(b.clock));
-    const index = timed.findIndex(item => minutesOf(item.clock) >= clock - LATE_MINUTES);
+    // Avec une heure de fin, l'activité reste affichée tant qu'elle n'est pas finie.
+    const isOver = item => minutesOf(item.clock) < clock - LATE_MINUTES && !(endOf(item.clock, item.clockEnd) > clock);
+    const index = timed.findIndex(item => !isOver(item));
     return {
         past: index < 0 ? timed : timed.slice(0, index),
         next: index < 0 ? null : timed[index],
@@ -28,8 +36,9 @@ export function dayPlan(items, now) {
     };
 }
 
-export function whenText(clock, now) {
+export function whenText(clock, now, clockEnd = '') {
     const gap = minutesOf(clock) - (now.getHours() * 60 + now.getMinutes());
+    if (gap < 0 && endOf(clock, clockEnd) > minutesOf(clock) - gap) return `En cours, jusqu’à ${clockEnd}`;
     if (gap < 0) return `Prévu il y a ${-gap} min`;
     if (gap === 0) return 'C’est maintenant';
     if (gap < 60) return `Dans ${gap} min`;
