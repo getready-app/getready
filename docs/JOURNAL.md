@@ -5,6 +5,26 @@
 
 ---
 
+## 20/12/2026 (Étape 3) — relais en service : plafonds de recherches et liens Google Maps courts (M4, M5)
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **En service** depuis le 20/12/2026, version `12570786`. Mohamed s'est connecté lui-même à Cloudflare et a donné son accord (« Oui, vas-y ») ; l'agent a envoyé le relais avec `wrangler` 4.176.0.
+- **Vérifié en vrai** : clé toujours enregistrée ; demandes d'un autre site, date impossible et faux lien refusés ; deux liens courts lus depuis Cloudflare (un point exact, une adresse) ; vol AF6 trouvé ; même recherche resservie en moins d'une seconde.
+- **Sur le site en ligne**, dans le Chrome de Mohamed : recherche d'un vol réussie, rien d'enregistré dans son séjour.
+- **Coût des essais** : deux vraies recherches, environ 4 unités sur 400.
+- **Pas de retour à l'ancien relais**. Plafonds dans `flight-api/wrangler.toml`, puis `wrangler deploy`, avec l'accord de Mohamed. `wrangler` reste relié à son compte sur le Mac (autorisation à retirer dans le profil Cloudflare).
+- **Pas vérifié en vrai** : un plafond atteint et la remise à zéro du lendemain (vérifiés par les tests).
+- **Tests** : `npm test` 770 sur 770. **Versions** : `app.js?v=179`, `app.css?v=179`, service worker `v239`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 4 :** essai sur téléphone, dans `docs/AVANT-LA-MISE-EN-LIGNE.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Étape 2, vérifiée) — site en ligne vérifié avec les règles n° 1 et un vrai compte
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
