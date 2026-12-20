@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (Version 253 en ligne) — « Rappels sur l'accueil » mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Accord** : « Oui, mets en ligne » (20/12). Pull Request n° 51, `main` = `927b098`.
+- **Avant** : base simulée 162 sur 162 dans les deux modes, démo essayée sur l'ordinateur.
+- **En ligne** : fichiers identiques à Git (10 sur 10) ; démo publique contrôlée (16 parcours).
+- **Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 890 sur 890. **Versions** : `app.js?v=253`, `app.css?v=253`, service worker `v313`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Propositions : les notifications avec son accord (rappels même appli fermée), ou le hors-ligne complet.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Rappels avant le départ) — Accueil : bloc « À ne pas oublier » (documents, réservations, préparatifs, enregistrement en ligne, dépenses à payer)
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
