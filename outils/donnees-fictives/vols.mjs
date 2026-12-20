@@ -12,9 +12,12 @@
 //   ZZ1234 : 1 résultat, aller Paris → Montréal (déjà dans le séjour « Hiver à Montréal (fictif) ») ;
 //   ZZ1235 : 1 résultat, retour Montréal → Paris ;
 //   ZZ0000 : aucun résultat (message du Worker) ;
+//   ZZ4290 : limite de recherches atteinte (message du Worker) ;
 //   ZZ9999 : erreur 503 « Service de vol fictif indisponible » ;
 //   tout autre numéro : aucun résultat.
 
+// Message du Worker quand une personne a atteint sa limite du jour (repris mot pour mot).
+export const MESSAGE_LIMITE = 'Tu as fait beaucoup de recherches de vol aujourd’hui. Réessaie demain, ou remplis le vol à la main.';
 export const MESSAGE_PANNE = 'Service de vol fictif indisponible';
 
 // Message du Worker quand le fournisseur ne trouve aucun vol (repris mot pour mot).
@@ -84,6 +87,9 @@ export function rechercherVolFictif({ numero, date } = {}) {
     const propre = normaliserNumero(numero);
     if (propre === 'ZZ9999') {
         return { statut: 503, corps: { error: MESSAGE_PANNE } };
+    }
+    if (propre === 'ZZ4290') {
+        return { statut: 429, corps: { error: MESSAGE_LIMITE } };
     }
     if (propre === 'ZZ0000') {
         return { statut: 200, corps: { results: [], message: MESSAGE_AUCUN_VOL } };

@@ -47,7 +47,8 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] CSP (F2, 20/12) : protection dans le navigateur, `index.html`
 - [x] Supprimer ou quitter un séjour, supprimer son compte (RGPD, 20/12) ; droits ajoutés à `docs/firebase/regles-publication-2.rules`, **pas publiés**
 - [x] Page de confidentialité et mentions légales (RGPD, 20/12) ; contact et lieu de la base à compléter
-- [ ] Lot 2 côté sécurité : Worker de vols (M4, M5) ; clé Firebase restreinte ; SDK par npm
+- [x] Plafond de recherches de vols (M4, 20/12) : prêt, **pas déployé**
+- [ ] Lot 2 côté sécurité : Worker de vols (M5) ; clé Firebase restreinte ; SDK par npm
 - [ ] Avant publication : versionner les `@import` de `css/app.css` et les imports de modules (sinon l'ancien service worker sert l'ancien CSS à la première visite) ; ~~message « Invitation laissée de côté » effacé aussitôt~~ (T34, 20/12)
 - [ ] Envoi sur GitHub et publication (Mohamed) ; proposer d'effacer ou non le vrai voyage de l'historique public (décision de Mohamed)
 
@@ -176,7 +177,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Hors ligne complet : IndexedDB (cache local de Firestore et/ou Dexie, choix documenté), file de synchronisation, gestion des conflits, indicateur
 - [ ] Budget avancé : plafonds et alertes, taux datés avec source, remboursements minimisés, bilan CSV/PDF
 - [ ] Préparatifs intelligents (destination, saison, durée, type, météo) et documents de voyage avec dates d'expiration
-- [ ] Remplacer le proxy tiers `allorigins` par une route du Worker (M5) ; limite de débit sur le Worker (M4) — accord de Mohamed (déploiement Cloudflare)
+- [ ] Remplacer le proxy tiers `allorigins` par une route du Worker (M5) ; limite de débit (M4) prête le 20/12 — accord de Mohamed (déploiement Cloudflare)
 
 ## Lot 4 — Groupe · à faire
 

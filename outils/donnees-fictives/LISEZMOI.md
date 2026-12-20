@@ -135,6 +135,7 @@ Effet visible à connaître : avec ce refus, Montréal et « Idées pour l'été
 | `ZZ1234` | 1 vol, Paris → Montréal (« Compagnie fictive (ZZ) ») ; « Choisir » remplit le formulaire |
 | `ZZ1235` | 1 vol, Montréal → Paris (le retour) |
 | `ZZ0000` | aucun vol trouvé |
+| `ZZ4290` | limite de recherches atteinte : message du vrai relais |
 | `ZZ9999` | erreur « Service de vol fictif indisponible » |
 | tout autre numéro | aucun vol trouvé (le vrai service n'est jamais appelé) |
 

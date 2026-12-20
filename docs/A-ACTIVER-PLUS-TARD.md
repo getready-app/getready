@@ -55,8 +55,8 @@
 
 ### 5. Déployer une nouvelle version du Worker de vols — lot 3
 - **Pourquoi :** limiter le débit (audit M4) et remplacer le proxy tiers `allorigins` pour les liens Google Maps courts (audit M5).
-- **Coût :** 0 € avec l'offre gratuite Cloudflare Workers (solution de limite de débit gratuite à confirmer au lot 3).
-- **Commande (préparée) :** `cd flight-api && npx wrangler deploy`.
+- **Coût :** 0 € avec l'offre gratuite Cloudflare Workers (compteur inclus, vérifié le 20/12/2026 dans la documentation).
+- **Limite (M4) prête depuis le 20/12/2026** : à mettre en service par toi, en suivant `docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`. M5 reste à faire.
 
 ### 6. Rappels et notifications push — lot 5
 - **Pourquoi :** envoyer un rappel à l'heure prévue demande un petit serveur.
