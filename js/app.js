@@ -7,21 +7,22 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=221';
+} from './currency.js?v=227';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=221';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=221';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=221';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=221';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=221';
-import { dayAlerts } from './alertes.js?v=221';
-import { tripBookHtml } from './carnet-pdf.js?v=221';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=221';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=221';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=221';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=221';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=221';
-import './firebase-sync.js?v=221';
+import { askConfirm, showMessage } from './dialogs.js?v=227';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=227';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=227';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=227';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=227';
+import { dayAlerts } from './alertes.js?v=227';
+import { tripBookHtml } from './carnet-pdf.js?v=227';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=227';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=227';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=227';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=227';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=227';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=227';
+import './firebase-sync.js?v=227';
 
 /**
  * Cap Commun — client application module.
@@ -979,7 +980,7 @@ function saveToLocalStorage() {
 // Seulement si la liste a vraiment été lue en entier, en ligne, et si rien n'a été saisi sur cet appareil : des données
 // pas encore enregistrées en ligne restent toujours visibles.
 function isBlankTrip(data) {
-    const lists = ['vols', 'programme', 'checklist', 'budget', 'budgetPeople', 'infos', 'transports', 'billets'];
+    const lists = ['vols', 'programme', 'checklist', 'budget', 'budgetPeople', 'infos', 'transports', 'billets', 'travelDocuments'];
     return ['', 'Mon séjour'].includes(String(data?.tripTitle || '').trim())
         && !data?.tripStart && !data?.tripEnd && !data?.preferences?.background && !data?.budgetLimits
         && lists.every(key => !(data?.[key] || []).length)
@@ -1669,6 +1670,7 @@ function refreshAllUI() {
     renderChecklist();
     updateBudgetUI();
     renderInfos();
+    renderTravelDocuments();
     renderBillets();
     renderDashboardSummary();
     renderNoTripState();
@@ -2123,6 +2125,19 @@ function renderDashboardPriorities() {
 
     const tickets = sortBillets((appData.billets || []).filter(item => getBilletStatus(item) === 'a-reserver'), 'date');
     const pending = [];
+    // Un document qui expire passe avant tout : le refaire peut prendre des semaines.
+    const documents = rowsToCheck(travelDocumentRows());
+    if (documents.length) {
+        const others = documents.length - 1;
+        pending.push({
+            icon: documents[0].icon,
+            type: 'Document',
+            title: documents[0].title,
+            detail: documents[0].text + (others ? ` · ${others} autre${others > 1 ? 's' : ''} à vérifier` : ''),
+            action: 'switchDashboardTab',
+            args: ['infos', 'documents']
+        });
+    }
     if (tickets.length) {
         const first = tickets[0];
         pending.push({
@@ -2688,6 +2703,7 @@ function switchDashboardTab(tabId, itineraryFocus = null) {
         }));
         return;
     }
+    if (tabId === 'infos' && itineraryFocus === 'documents') switchNotebookTab('infos');
     const pageNavigationBehavior = window.matchMedia('(max-width: 1079px)').matches ? 'auto' : behavior;
     window.scrollTo({ top: 0, behavior: pageNavigationBehavior });
 }
@@ -2712,6 +2728,7 @@ function switchTab(tabId, el) {
     if (!nextPage) return;
     const wasActive = nextPage.classList.contains('active');
     // La carte du Carnet liste les étapes et les activités : relues ici, sinon un lien ajouté dans l'itinéraire y manquait.
+    if (tabId === 'infos') renderTravelDocuments();
     if (tabId === 'infos' && !wasActive) {
         populateHotelMapSelect();
         populateItineraryMapSelect();
@@ -6374,6 +6391,87 @@ function openEditInfoModal(id) {
     openModal('modal-infos');
 }
 
+// --- DOCUMENTS DE VOYAGE (js/documents-voyage.js) ---
+// Type, personne et date de fin de validité. Jamais le numéro : le formulaire le refuse.
+function travelDocumentRows() {
+    const day = value => dateToPickerValue(parsePickerDate(value));
+    return documentRows(appData.travelDocuments, { start: day(appData.tripStart), end: day(appData.tripEnd) }, dateToPickerValue(new Date()));
+}
+
+function renderTravelDocuments() {
+    const list = document.getElementById('documents-list');
+    if (!list) return;
+    const rows = travelDocumentRows();
+    const marks = { alert: 'fa-triangle-exclamation', warn: 'fa-triangle-exclamation', ok: 'fa-circle-check' };
+    list.innerHTML = rows.map(({ doc, title, icon, level, text }) => {
+        const until = isExpiryDay(doc.expire) ? `Jusqu’au ${parsePickerDate(doc.expire).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}` : '';
+        return `
+        <button type="button" class="notebook-row document-row is-${level}" ${actionAttrs('openEditDocument', [doc.id])} aria-haspopup="dialog">
+            <span class="notebook-row-icon is-blue" aria-hidden="true"><i class="fa-solid ${icon}"></i></span>
+            <span class="notebook-row-copy"><strong>${esc(title)}</strong>${until ? `<small>${esc(until)}</small>` : ''}${text ? `<span class="document-state">${marks[level] ? `<i class="fa-solid ${marks[level]}" aria-hidden="true"></i> ` : ''}${esc(text)}</span>` : ''}</span>
+            <i class="fa-solid fa-chevron-right notebook-row-chevron" aria-hidden="true"></i>
+        </button>`;
+    }).join('') || '<div class="documents-empty">Note la date de fin de ton passeport ou de ton visa : GetReady te prévient s’il expire avant la fin du voyage.</div>';
+    document.getElementById('documents-margin').hidden = !rows.some(row => row.isMargin);
+}
+
+function openDocumentForm(doc = null) {
+    document.getElementById('document-modal-title').textContent = doc ? 'Modifier le document' : 'Ajouter un document';
+    document.getElementById('document-edit-id').value = doc?.id ?? '';
+    const type = document.getElementById('document-type');
+    type.innerHTML = DOCUMENT_TYPES.map(([key, label]) => `<option value="${key}">${esc(label)}</option>`).join('');
+    type.value = DOCUMENT_TYPES.some(([key]) => key === doc?.type) ? doc.type : doc ? 'autre' : 'passeport';
+    for (const [field, value] of [['name', doc?.nom], ['who', doc?.qui], ['expiry', doc?.expire]]) {
+        const input = document.getElementById(`document-${field}`);
+        input.value = value || '';
+        clearFieldError(input);
+    }
+    document.getElementById('document-people').innerHTML = (appData.budgetPeople || []).map(name => `<option value="${esc(name)}"></option>`).join('');
+    setEditModalDeleteVisible('travelDocuments', Boolean(doc));
+    updateDocumentForm();
+    openModal('modal-document');
+}
+
+function openAddDocument() {
+    if (requireEditor()) openDocumentForm();
+}
+
+function openEditDocument(id) {
+    const doc = (appData.travelDocuments || []).find(item => item.id === id);
+    if (doc) openDocumentForm(doc);
+}
+
+function updateDocumentForm() {
+    document.getElementById('document-name-group').hidden = document.getElementById('document-type').value !== 'autre';
+    const expiry = document.getElementById('document-expiry');
+    expiry.classList.toggle('is-empty', !expiry.value);
+}
+
+function saveTravelDocument() {
+    if (!requireEditor()) return;
+    const [typeInput, nameInput, whoInput, expiryInput] = ['type', 'name', 'who', 'expiry'].map(field => document.getElementById(`document-${field}`));
+    const type = typeInput.value;
+    const nom = type === 'autre' ? nameInput.value.trim() : '';
+    const qui = whoInput.value.trim();
+    const expire = expiryInput.value;
+    const noNumber = value => (looksLikeNumber(value) ? 'N’écris pas le numéro du document ici.' : '');
+    if (reportFieldErrors([
+        [nameInput, type === 'autre' && !nom ? 'Indique le nom du document.' : noNumber(nom)],
+        [whoInput, noNumber(qui)],
+        [expiryInput, !expire ? 'Indique la date de fin de validité.' : isExpiryDay(expire) ? '' : 'Vérifie l’année.']
+    ])) return;
+    const editId = document.getElementById('document-edit-id').value;
+    const documents = Array.isArray(appData.travelDocuments) ? appData.travelDocuments : (appData.travelDocuments = []);
+    const index = editId ? documents.findIndex(item => String(item.id) === editId) : -1;
+    const doc = { id: editId ? Number(editId) : newItemId(), type, ...(nom ? { nom } : {}), ...(qui ? { qui } : {}), expire };
+    // Supprimé par quelqu'un d'autre pendant la modification : ce qui vient d'être saisi est gardé.
+    if (index < 0) documents.push(doc);
+    else documents[index] = doc;
+    saveToLocalStorage();
+    refreshAfterCategoryChange('travelDocuments');
+    closeModal('modal-document');
+}
+
 // --- CARTE & ADRESSES (sans clé API — iframe Google Maps publique) ---
 let mapOrigin = '';
 let mapOriginLink = '';
@@ -6903,6 +7001,10 @@ function refreshAfterCategoryChange(category) {
     if (category === 'checklist') renderChecklist();
     if (category === 'budget') updateBudgetUI();
     if (category === 'infos') renderInfos();
+    if (category === 'travelDocuments') {
+        renderTravelDocuments();
+        renderDashboardSummary();
+    }
     if (category === 'billets') {
         renderBillets();
         renderDashboardSummary();
@@ -6914,7 +7016,7 @@ function deleteItem(category, id) {
     const item = (appData[category] || []).find(entry => entry.id === id);
     if (!item) return;
     const keys = category === 'programme' ? ['programme', 'checklistsJour'] : [category];
-    deleteWithUndo(deletedLabel(item, 'Supprimé : élément'), keys, () => {
+    deleteWithUndo(category === 'travelDocuments' ? `Supprimé : « ${documentTitle(item)} »` : deletedLabel(item, 'Supprimé : élément'), keys, () => {
         appData[category] = appData[category].filter(entry => entry.id !== id);
         if (category === 'programme') {
             // La liste de préparatifs propre à cette étape part avec elle.
@@ -7236,6 +7338,7 @@ function initializeApp() {
     updateBudgetUI();
     renderDashboardSummary();
     renderInfos();
+    renderTravelDocuments();
     renderBillets();
     fetchExchangeRate();
     animatePageEntrance(document.getElementById('page-accueil'));
@@ -7362,6 +7465,7 @@ const EDIT_MODAL_DELETE = {
     budget: { modal: 'modal-budget', input: 'bud-edit-id', button: 'bud-delete' },
     billets: { modal: 'modal-billet', input: 'billet-edit-id', button: 'billet-delete' },
     infos: { modal: 'modal-infos', input: 'info-edit-id', button: 'info-delete' },
+    travelDocuments: { modal: 'modal-document', input: 'document-edit-id', button: 'document-delete' },
     // Vols et trajets (choix de Mohamed, 19/12/2026) : rangés par position, sans identifiant pour les vols.
     vols: { modal: 'modal-vol', input: 'vol-edit-index', button: 'vol-delete', removeAt: deleteVol },
     transports: { modal: 'modal-transport', input: 'transport-edit-id', button: 'transport-delete', removeAt: deleteTransport }
@@ -7441,6 +7545,10 @@ function editTripFromSwitcher() {
 // All UI actions are routed through one delegated listener. No HTML expression
 // is evaluated; each action is looked up in this explicit allowlist.
 const ACTIONS = {
+    openAddDocument,
+    openEditDocument,
+    updateDocumentForm,
+    saveTravelDocument,
     setItineraryView,
     filterTripMap,
     openPlaceModal,
@@ -7665,6 +7773,9 @@ for (const eventType of ['click', 'change', 'input', 'keydown']) {
         }
         if ((control.dataset.actionEvent || 'click') !== event.type) return;
         if (event.type === 'click') {
+            // Double appui sur « Enregistrer » : la fenêtre qui se ferme (220 ms) ne doit pas enregistrer une seconde fois.
+            const modal = control.closest('.modal');
+            if (modal && (!modal.classList.contains('active') || modal.classList.contains('is-closing'))) return;
             const nestedInteractive = origin.closest('a, button, input, select, textarea, [contenteditable="true"]');
             if (nestedInteractive && nestedInteractive !== control && control.contains(nestedInteractive) && !nestedInteractive.hasAttribute('data-action')) return;
         }

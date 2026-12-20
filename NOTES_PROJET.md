@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Version 221 en ligne).
+> Dernière mise à jour : 20/12/2026 (Documents de voyage).
 
 ---
 
@@ -159,6 +159,7 @@
 - **À essayer sur le vrai iPhone** (20/12) : carte, déplacement, durées à pied, alertes, carnet en PDF, heure de fin, création guidée, plafonds : en ligne le 20/12, essayés seulement dans Chrome et sur l'iPhone simulé.
 - **Page « Mes séjours »** (20/12) : `js/mes-sejours.js`, section « PAGE « MES SÉJOURS » » de `js/app.js`, `window.getReadyTrips` dans `js/firebase-sync.js`, tests `tests/page-sejours.test.mjs`, parcours `sejours`. Sur la branche, pas en ligne.
 - **Version 221 en ligne** (20/12) : « Mes séjours », archiver et dupliquer mis en ligne ; 832 tests.
+- **Documents de voyage** (20/12) : `js/documents-voyage.js`, section « DOCUMENTS DE VOYAGE » de `js/app.js`, champ `travelDocuments`, tests `tests/documents-voyage.test.mjs`, parcours `documents` et `double` (double appui). Sur la branche, pas en ligne.
 
 ### En cours
 
@@ -202,7 +203,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (832 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (842 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -425,6 +426,7 @@
 - **20/12/2026 (Version 218 en ligne)** — plafonds du budget mis en ligne ; 824 tests.
 - **20/12/2026 (Mes séjours)** — page « Mes séjours », archiver et dupliquer, construits avec des données fictives, à valider par Mohamed ; 832 tests.
 - **20/12/2026 (Version 221 en ligne)** — « Mes séjours » mis en ligne avec l'accord de Mohamed ; 832 tests.
+- **20/12/2026 (Documents de voyage)** — dates de fin de validité et alertes, construits avec des données fictives, à valider par Mohamed ; 842 tests.
 
 ## 9. En attente de Mohamed
 

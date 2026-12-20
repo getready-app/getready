@@ -2759,6 +2759,17 @@ test('C1 — activité déplacée par deux personnes : jamais perdue, jamais en 
     }
 });
 
+test('documents de voyage : deux personnes ajoutent chacune le premier, les deux sont gardés ; même document changé : choix', async () => {
+    const add = (id, expire = '2031-01-01') => trip => { trip.travelDocuments = [...(trip.travelDocuments || []).filter(doc => doc.id !== id), { id, type: 'passeport', expire }]; };
+    assert.deepEqual((await merge(add(1), add(2))).travelDocuments.map(doc => doc.id).sort(), [1, 2]);
+    const base = { ...structuredClone(TRIP), travelDocuments: [{ id: 1, type: 'passeport', expire: '2030-01-01' }, { id: 2, type: 'visa', expire: '2030-01-01' }] };
+    const drop = trip => { trip.travelDocuments = trip.travelDocuments.filter(doc => doc.id !== 2); };
+    const { mergeTripVersions } = (await mergeHarness).__syncTestHooks;
+    const changed = edit => { const trip = structuredClone(base); edit(trip); return trip; };
+    assert.deepEqual(plain(mergeTripVersions(base, changed(add(1)), changed(drop))).travelDocuments, [{ id: 1, type: 'passeport', expire: '2031-01-01' }]);
+    assert.equal(mergeTripVersions(base, changed(add(1)), changed(add(1, '2032-01-01'))), null);
+});
+
 test('C1 — archivage : deux membres rangent le même séjour en même temps, sans question', async () => {
     const archive = key => trip => { trip.archivedBy = { ...trip.archivedBy, [key]: true }; };
     assert.deepEqual((await merge(archive('a'), archive('b'))).archivedBy, { a: true, b: true });
