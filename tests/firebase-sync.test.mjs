@@ -2741,6 +2741,24 @@ const changed = change => { const trip = structuredClone(TRIP); change(trip); re
 const mergeHarness = makeHarness();
 const merge = async (mine, theirs, base = TRIP) => plain((await mergeHarness).__syncTestHooks.mergeTripVersions(base, changed(mine), changed(theirs)));
 
+test('C1 — activité déplacée par deux personnes : jamais perdue, jamais en double', async () => {
+    const base = structuredClone(TRIP);
+    base.programme.push({ id: 11, ville: 'Porto', jours: ['3 mai'], activites: [] }, { id: 12, ville: 'Braga', jours: ['4 mai'], activites: [] });
+    const hooks = (await mergeHarness).__syncTestHooks;
+    const version = change => { const trip = structuredClone(base); change(trip.programme); return trip; };
+    const to = (index, date) => version(stages => { const [activity] = stages[0].activites.splice(0, 1); stages[index].activites.push({ ...activity, date }); });
+    const sameStage = version(stages => { stages[0].activites[0].date = '2 mai'; });
+    const renamed = version(stages => { stages[0].activites[0].texte = 'Tram 28'; });
+    for (const [mine, theirs] of [[to(1, '3 mai'), to(2, '4 mai')], [to(1, '3 mai'), sameStage], [to(1, '3 mai'), renamed], [sameStage, renamed]]) {
+        assert.equal(hooks.mergeTripVersions(base, mine, theirs), null, 'la personne choisit');
+        assert.equal(hooks.mergeTripVersions(base, theirs, mine), null);
+    }
+    for (const theirs of [to(1, '3 mai'), base]) {
+        const result = plain(hooks.mergeTripVersions(base, to(1, '3 mai'), theirs));
+        assert.deepEqual(result.programme.map(stage => stage.activites.length), [0, 1, 0]);
+    }
+});
+
 test('C1 — réunir : chacun a touché à une chose différente, tout est gardé', async () => {
     const mine = trip => {
         trip.checklist[0].checked = true;

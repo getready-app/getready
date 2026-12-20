@@ -11,7 +11,7 @@
 //    laissé au réseau normal.
 // CACHE_VERSION doit être incrémenté à chaque modification de ce fichier pour
 // forcer le nettoyage de l'ancien cache.
-const CACHE_VERSION = 'v259';
+const CACHE_VERSION = 'v260';
 const CACHE_NAME = `cap-commun-cache-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
@@ -20,10 +20,10 @@ const PRECACHE_URLS = [
     './manifest.json',
     './confidentialite.html',
     './css/confidentialite.css',
-    './css/app.css?v=199',
-    './css/base.css?v=199',
-    './css/epure.css?v=199',
-    './css/epure-force.css?v=199',
+    './css/app.css?v=200',
+    './css/base.css?v=200',
+    './css/epure.css?v=200',
+    './css/epure-force.css?v=200',
     // Icônes (E1) : la feuille de Font Awesome et toutes ses polices woff2 (solid et regular sont utilisées ;
     // brands et v4compatibility, légères, sont gardées pour qu'une icône ajoutée plus tard marche aussi hors ligne).
     './vendor/fontawesome-free-6.4.0/css/all.min.css',
@@ -36,18 +36,18 @@ const PRECACHE_URLS = [
     './vendor/firebase-10.12.2/firebase-auth.js',
     './vendor/firebase-10.12.2/firebase-firestore.js',
     // Même adresse que dans index.html : sans le ?v=, le cache ne la retrouvait pas (M6).
-    './js/app.js?v=199',
-    './js/aujourdhui.js?v=199',
-    './js/carte.js?v=199',
-    './js/deplacement.js?v=199',
-    './js/dialogs.js?v=199',
-    './js/firebase-sync.js?v=199',
-    './js/focus.js?v=199',
-    './js/pieces.js?v=199',
-    './js/photo-connexion.js?v=199',
-    './js/flight-api-config.js?v=199',
-    './js/currency.js?v=199',
-    './js/pwa.js?v=199',
+    './js/app.js?v=200',
+    './js/aujourdhui.js?v=200',
+    './js/carte.js?v=200',
+    './js/deplacement.js?v=200',
+    './js/dialogs.js?v=200',
+    './js/firebase-sync.js?v=200',
+    './js/focus.js?v=200',
+    './js/pieces.js?v=200',
+    './js/photo-connexion.js?v=200',
+    './js/flight-api-config.js?v=200',
+    './js/currency.js?v=200',
+    './js/pwa.js?v=200',
     './images/cap-commun.svg?v=3',
     './images/getready-maskable.svg?v=3',
     './images/icon-192.png?v=3',
