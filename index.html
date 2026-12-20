@@ -5,7 +5,7 @@
     <!-- Protection dans le navigateur (CSP, F2) : seuls les scripts du site tournent, et la page ne peut contacter que les
          adresses de cette liste. Une nouvelle adresse dans le code s'ajoute ici (tests/protection-navigateur.test.mjs).
          « sha256-… » est l'empreinte du petit script ci-dessous : elle change si on le modifie. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YlUu+FNl+xOc2RZTzjVmRmKOv2GOXbn8QBNhD25ztA0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.open-meteo.com https://open.er-api.com https://cap-commun-flight-search.cap-commun-flight-search.workers.dev; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YlUu+FNl+xOc2RZTzjVmRmKOv2GOXbn8QBNhD25ztA0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.open-meteo.com https://tiles.openfreemap.org https://photon.komoot.io https://open.er-api.com https://cap-commun-flight-search.cap-commun-flight-search.workers.dev; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'none'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <script>
         document.documentElement.classList.add('auth-required');
@@ -34,7 +34,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=187">
+    <link rel="stylesheet" href="css/app.css?v=193">
 </head>
 <body>
 
@@ -285,6 +285,20 @@
             </div>
         </div>
         <div class="content-container">
+            <div class="itinerary-view-switch" id="itinerary-view-switch" role="group" aria-label="Affichage de l’itinéraire" hidden>
+                <button type="button" id="itinerary-view-list" data-action="setItineraryView" data-action-args='["list"]' aria-pressed="true"><i class="fa-solid fa-list-ul" aria-hidden="true"></i> Planning</button>
+                <button type="button" id="itinerary-view-map" data-action="setItineraryView" data-action-args='["map"]' aria-pressed="false"><i class="fa-solid fa-map" aria-hidden="true"></i> Carte</button>
+            </div>
+            <section class="trip-map-panel" id="trip-map-panel" aria-label="Carte du séjour" hidden>
+                <label class="trip-map-filter"><span>Afficher</span><select id="trip-map-filter" data-action="filterTripMap" data-action-event="change" data-action-value></select></label>
+                <div class="trip-map-picking" id="trip-map-picking" role="status" hidden><span>Touche l’endroit de <strong id="trip-map-picking-name"></strong> sur la carte.</span><button type="button" class="ep-btn-secondary trip-map-button" data-action="cancelPlaceByHand">Annuler</button></div>
+                <div class="trip-map-frame">
+                    <div class="trip-map" id="trip-map"></div>
+                    <div class="trip-map-cover"><p id="trip-map-message" role="status"></p><button type="button" class="ep-btn-secondary trip-map-button" id="trip-map-retry" data-action="setItineraryView" data-action-args='["map"]' hidden>Réessayer</button></div>
+                </div>
+                <div class="trip-map-selected" id="trip-map-selected" aria-live="polite" hidden></div>
+                <details class="trip-map-missing" id="trip-map-missing" open hidden><summary><span id="trip-map-missing-count"></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><ul id="trip-map-missing-list"></ul></details>
+            </section>
             <div class="timeline" id="programme-list"></div>
         </div>
         <button type="button" class="btn-add-float" data-action="openItineraryEditor" aria-label="Modifier l’itinéraire : ajouter une étape, une journée ou une activité" title="Modifier l’itinéraire"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
@@ -1230,6 +1244,25 @@
     </div>
 
     <!-- Photo ou fichier joint, en grand -->
+    <div class="modal" id="modal-place" role="dialog" aria-modal="true" aria-labelledby="place-modal-title">
+        <div class="modal-content">
+            <h3 id="place-modal-title">Placer sur la carte</h3>
+            <p class="place-modal-name" id="place-modal-name"></p>
+            <div class="input-group">
+                <label for="place-query">Nom du lieu</label>
+                <input type="search" id="place-query" maxlength="200" autocomplete="off" enterkeyhint="search" aria-describedby="place-privacy">
+                <p class="place-privacy" id="place-privacy">Quand tu touches « Chercher », seuls ce texte et la région de l’étape sont envoyés au service Photon (OpenStreetMap).</p>
+            </div>
+            <button type="button" class="ep-btn-primary trip-map-button place-search" data-action="searchPlace"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Chercher</button>
+            <p class="place-status" id="place-status" role="status" aria-live="polite"></p>
+            <ul class="place-results" id="place-results"></ul>
+            <div class="modal-buttons">
+                <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-place"]'>Annuler</button>
+                <button type="button" class="btn-modal cancel" data-action="placeByHand">Placer à la main</button>
+            </div>
+        </div>
+    </div>
+
     <div class="modal" id="modal-address" role="dialog" aria-modal="true" aria-labelledby="address-view-title">
         <div class="modal-content">
             <h3 id="address-view-title">Adresse à montrer</h3>
@@ -1252,10 +1285,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=187"></script>
-    <script type="module" src="js/app.js?v=187"></script>
+    <script src="js/flight-api-config.js?v=193"></script>
+    <script type="module" src="js/app.js?v=193"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=187"></script>
+    <script src="js/pwa.js?v=193"></script>
 </body>
 </html>

@@ -132,7 +132,7 @@ test('preparerPage : la CSP vient après l’import map et le script en ligne ex
 test('preparerPage : la CSP n’autorise que les scripts du site et les services gratuits prévus', () => {
     const { texte, directives } = lireCsp(pagePreparee());
     assert.deepEqual(directives.get('script-src'), ["'self'"], 'script-src vaut exactement \'self\'');
-    assert.deepEqual(new Set(directives.get('connect-src')), new Set(["'self'", 'https://api.open-meteo.com', 'https://open.er-api.com']));
+    assert.deepEqual(new Set(directives.get('connect-src')), new Set(["'self'", 'https://api.open-meteo.com', 'https://tiles.openfreemap.org', 'https://photon.komoot.io', 'https://open.er-api.com']));
     assert.deepEqual(new Set(directives.get('frame-src')), new Set(['https://www.google.com', 'https://maps.google.com']));
     for (const interdit of ['gstatic', 'googleapis', 'firebaseio', 'firebase', 'workers.dev', 'allorigins', 'rapidapi', "'unsafe-inline'", "'unsafe-eval'", ' * ', 'http:']) {
         assert.ok(!texte.includes(interdit), `la CSP ne doit pas contenir ${interdit}`);

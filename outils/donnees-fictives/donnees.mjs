@@ -221,15 +221,16 @@ function sejourMontreal(jour) {
         ],
         programme: [
             {
+                // position : lieux publics, pour la carte du séjour. Le belvédère n'en a pas : il reste « à placer ».
                 // Coordonnées dans le lien : la météo du jour et la carte marchent sans connaître le nom de la ville.
                 id: 3201, ville: 'Montréal', hotel: 'Plateau-Mont-Royal · appartement fictif', dateStart: c(-2), dateEnd: c(5),
                 maps: 'https://maps.google.com/?q=45.5017,-73.5673', jours: joursEntre(jour, -2, 5),
                 activites: [
-                    { id: 32011, date: c(-2), heure: '14:00', texte: 'Arrivée à Montréal-Trudeau · navette 747 vers le centre', lien: carte('Aéroport Montréal-Trudeau') },
-                    { id: 32012, date: c(-1), heure: '10:00', texte: 'Vieux-Montréal et basilique Notre-Dame', lien: carte('Basilique Notre-Dame de Montréal') },
-                    { id: 32013, date: c(0), heure: '09:30', texte: 'Patin à glace au Vieux-Port', lien: carte('Patinoire du Vieux-Port de Montréal') },
+                    { id: 32011, date: c(-2), heure: '14:00', texte: 'Arrivée à Montréal-Trudeau · navette 747 vers le centre', lien: carte('Aéroport Montréal-Trudeau'), position: '45.45770,-73.74970' },
+                    { id: 32012, date: c(-1), heure: '10:00', texte: 'Vieux-Montréal et basilique Notre-Dame', lien: carte('Basilique Notre-Dame de Montréal'), position: '45.50460,-73.55610' },
+                    { id: 32013, date: c(0), heure: '09:30', texte: 'Patin à glace au Vieux-Port', lien: carte('Patinoire du Vieux-Port de Montréal'), position: '45.50860,-73.55030' },
                     { id: 32014, date: c(0), heure: '14:00', texte: 'Montée au belvédère du mont Royal (prévoir des crampons)', lien: carte('Belvédère Kondiaronk') },
-                    { id: 32015, date: c(1), heure: '11:00', texte: 'Marché Jean-Talon', lien: carte('Marché Jean-Talon') },
+                    { id: 32015, date: c(1), heure: '11:00', texte: 'Marché Jean-Talon', lien: carte('Marché Jean-Talon'), position: '45.53630,-73.61460' },
                     { id: 32016, date: c(3), heure: '19:00', texte: 'Match de hockey (billet fictif)', lien: '' },
                     { id: 32017, date: c(5), heure: '15:00', texte: 'Départ vers l’aéroport', lien: '' }
                 ]
