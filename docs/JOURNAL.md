@@ -5,6 +5,28 @@
 
 ---
 
+## 20/12/2026 (Modèles de séjour) — six modèles dans « Nouveau séjour », construits avec des données fictives, à valider par Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Choisi par Mohamed** (« Oui, commence »).
+- **Fait** : menu facultatif « Partir d'un modèle » sur le premier écran. Le modèle règle le type et le groupe (modifiables), et propose au dernier écran des préparatifs, des dépenses à chiffrer et des fiches du Carnet, tous à décocher si besoin. Sans modèle, rien ne change.
+- **Dépenses** : créées à 0, non payées, affichées « À chiffrer » au lieu de « 0,00 € » dans la page Budget. Jamais de montant inventé.
+- **Vie privée** : aucune fiche ne demande une information de santé, car le Carnet est visible par toutes les personnes du séjour (test).
+- **Voyage scolaire** : type « Autre » et groupe « En équipe » ; pas de nouveau type, pour ne pas changer les données.
+- **Données** : mêmes formes que les éléments saisis à la main, aucun champ nouveau. Règles Firebase inchangées.
+- **Contrôlé** : nouveau parcours à 4 tailles (88 sur 88), jusqu'au séjour créé ; douze autres parcours du site ; base simulée 162 sur 162 dans les deux modes ; Safari sur l'iPhone simulé (choix du modèle ; la création elle-même n'y a pas été refaite). Deux modèles renommés « Séjour… » : la fenêtre ne dit jamais « voyage ».
+- **Pas en ligne. Pas vérifié** : un vrai téléphone, Android.
+- **Tests** : `npm test` 868 sur 868. **Versions** : `app.js?v=242`, `app.css?v=242`, service worker `v302`.
+
+### PROCHAINE ÉTAPE
+
+Montrer à Mohamed. Avec son « oui » : mise en ligne habituelle. Ne créer aucun séjour dans son vrai compte.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 240 en ligne) — « Pays du voyage » mis en ligne avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
