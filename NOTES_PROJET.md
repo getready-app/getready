@@ -354,7 +354,6 @@
 **Tout est dans l'ordre dans `docs/AVANT-LA-MISE-EN-LIGNE.md`.**
 
 - **Mettre en service le relais** (limite de recherches de vols, liens Google Maps courts) : `docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`. Offre RapidAPI confirmée le 20/12 (« BASIC »).
-- **Relire la page de confidentialité** (complète depuis le 20/12), publiée à son nom.
 - **Publier les règles corrigées** (`firestore.rules`, E6 et M12) : action de Mohamed dans la console Firebase, en suivant `docs/PUBLIER-LES-REGLES.md`.
 - Téléchargement d'axe, Lighthouse et Playwright.
 - Copie du dossier GetReady sur une clé USB ou un disque externe ; retrouver l'ancienne sauvegarde `GetReady-SAUVEGARDE`.

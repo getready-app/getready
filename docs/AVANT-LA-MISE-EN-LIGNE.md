@@ -14,7 +14,7 @@ Les règles n° 1 et le relais marchent avec l'ancien site **et** avec le nouvea
 - [x] Lieu de la base : `nam5`, aux États-Unis (lu le 20/12, écrit sur la page).
 - [x] Offre de vols confirmée le 20/12 : « BASIC », 400 unités par mois, 2 par recherche. Plafond réglé à 180 recherches.
 - [x] `confidentialite.html` complétée le 20/12.
-- [ ] **Toi :** relis la page de confidentialité, publiée à ton nom.
+- [x] Page de confidentialité relue et validée par Mohamed le 20/12.
 - [x] `npm run avant-publication` répond « Page de confidentialité complète. »
 
 ## Étape 2 — Publier les règles n° 1 (15 min)
