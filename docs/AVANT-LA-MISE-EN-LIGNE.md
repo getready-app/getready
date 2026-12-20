@@ -19,7 +19,7 @@ Les règles n° 1 et le relais marchent avec l'ancien site **et** avec le nouvea
 
 ## Étape 2 — Publier les règles n° 1 (15 min)
 
-- [ ] **Toi :** suis `docs/PUBLIER-LES-REGLES.md`, sections 1 à 3.
+- [x] Règles n° 1 publiées par Mohamed le 20/12 à 4 h 23, texte en ligne vérifié.
 - [ ] Ton séjour principal s'ouvre toujours sur le site en ligne.
 
 ## Étape 3 — Mettre le relais en service (15 min)
