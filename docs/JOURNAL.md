@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (Version 209 en ligne) — carnet de voyage en PDF mis en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **En ligne** : Pull Request n° 36 fusionnée après le « Oui, mets en ligne » de Mohamed. `main` = `4b11d6d`, version `?v=209`, 9 fichiers servis comparés, tous identiques.
+- **Démo publique en ligne** : carnet créé, annoncé comme un exemple, vrai PDF de plusieurs pages, et carte (28 sur 28).
+- **Vrai compte** de Mohamed : carnet créé dans la page sans imprimer, puis retiré ; toutes les étapes présentes, contenu du séjour identique (empreinte). Son carnet est court : seules 2 journées existent, les autres étapes n'en ont pas.
+- **Pas vérifié** : un vrai téléphone, Android, Firefox, une vraie imprimante.
+- **Tests** : `npm test` 805 sur 805. **Versions** : `app.js?v=209`, `app.css?v=209`, service worker `v269`.
+
+### PROCHAINE ÉTAPE
+
+Avec l'accord de Mohamed : heure de fin facultative d'une activité, pour signaler les vrais chevauchements.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Carnet en PDF) — carnet de voyage en PDF construit avec des données fictives, à valider par Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
