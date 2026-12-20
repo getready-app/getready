@@ -1,5 +1,5 @@
 // Harnais de bout en bout de la synchronisation : le VRAI js/firebase-sync.js, le VRAI SDK Firestore (paquet npm
-// firebase 13.4.0 ; le site charge la 10.12.2 depuis gstatic) et l'émulateur Firestore. Seul le navigateur est
+// firebase 13.4.0 ; le site charge la 10.12.2 depuis vendor/) et l'émulateur Firestore. Seul le navigateur est
 // simulé (window, document, localStorage), comme dans tests/firebase-sync.test.mjs ; app.js n'est pas chargé.
 //
 // Chargement du script :
@@ -21,7 +21,7 @@ import * as firestore from 'firebase/firestore';
 
 const SOURCE_PATH = process.env.GETREADY_SYNC_SOURCE || fileURLToPath(new URL('../../../js/firebase-sync.js', import.meta.url));
 
-// Même chaîne que tests/firebase-sync.test.mjs (l. 7) : le démarrage navigateur (SDK chargé depuis gstatic, configuration
+// Même chaîne que tests/firebase-sync.test.mjs (l. 7) : le démarrage navigateur (SDK chargé depuis vendor/, configuration
 // du vrai projet getready-77e40) est retiré. Le test fournit lui-même le SDK et la base de l'émulateur (configure).
 const BOOTSTRAP = "\nif (isDemoPreviewUrl(window.location.href)) {\n    // The demo uses isolated local data and never needs an account or Firebase.\n    setAuthGate('open');\n} else {\n    createAccountPanel();\n    setAuthGate('loading');\n    initializeFirebase();\n}";
 

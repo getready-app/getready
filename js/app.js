@@ -2279,7 +2279,8 @@ function renderDashboardSyncNotice(state, message = '') {
     dashboardSyncState = ['loading', 'saving', 'pending', 'error'].includes(state) ? state : 'ready';
     const note = document.getElementById('dashboard-sync-note');
     if (!note || DEMO_PREVIEW) return;
-    if (state === 'loading') {
+    // « checking » : le séjour de l'appareil est déjà affiché, seule la vérification en ligne est en cours.
+    if (state === 'loading' || state === 'checking') {
         note.hidden = false;
         note.dataset.state = 'loading';
         note.setAttribute('aria-busy', 'true');

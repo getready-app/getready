@@ -59,7 +59,7 @@ test('js/firebase-sync.js garde son chemin vers le vrai Firebase', async () => {
     const source = await lire('js/firebase-sync.js');
     assert.match(source, /projectId:\s*["']getready-77e40["']/);
     assert.match(source, /^const FIREBASE_VERSION = '\d+\.\d+\.\d+';$/m);
-    assert.match(source, /^const FIREBASE_BASE = `https:\/\/www\.gstatic\.com\/firebasejs\/\$\{FIREBASE_VERSION\}`;$/m);
+    assert.match(source, /^const FIREBASE_BASE = `\.\.\/vendor\/firebase-\$\{FIREBASE_VERSION\}`;$/m);
     // Les trois chargements du SDK, et aucun autre import() : sinon l'import map du serveur local
     // ne couvrirait plus tout, et il faudrait revoir outils/donnees-fictives/serveur.mjs.
     const imports = [...source.matchAll(/import\(([^)]*)\)/g)].map(m => m[1]);

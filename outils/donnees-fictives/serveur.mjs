@@ -4,8 +4,8 @@
 // http://127.0.0.1:8010, mais branché sur une fausse base Firebase gardée dans le navigateur.
 // Lancement : npm run fictif   (mode d'emploi : outils/donnees-fictives/LISEZMOI.md)
 //
-// Comment : js/firebase-sync.js charge le SDK Firebase avec import(), depuis des adresses
-// https://www.gstatic.com/firebasejs/<version>/firebase-….js. Dans la page qu'il sert, et SEULEMENT là,
+// Comment : js/firebase-sync.js charge le SDK Firebase avec import(), depuis le dossier du site
+// vendor/firebase-<version>/. Dans la page qu'il sert, et SEULEMENT là,
 // ce serveur ajoute une « import map » : une petite table qui dit au navigateur « quand le code demande
 // telle adresse, charge plutôt tel fichier ». Les 3 adresses du SDK mènent ainsi aux faux modules de
 // outils/donnees-fictives/firebase/. Aucun fichier du site n'est modifié.
@@ -14,8 +14,9 @@
 // - il écoute seulement sur 127.0.0.1 (l'ordinateur lui-même, jamais le réseau Wi-Fi), sauf avec --telephone :
 //   mode d'essai éteint par défaut, sur l'adresse Wi-Fi privée, avec un lien à code secret et un arrêt au bout de 2 h ;
 // - il refuse les ports du vrai mode : 8000, 5500 et ceux autorisés par le Worker de vols ;
-// - il ajoute une règle de sécurité du navigateur (CSP) : si l'import map ne marchait pas, le vrai SDK
-//   serait bloqué et l'appli afficherait « Connexion impossible pour le moment » (elle échoue « fermée ») ;
+// - il ne sert jamais le vrai SDK (vendor/firebase-…) : à la place, un module qui s'arrête avec une erreur. Si
+//   l'import map ne marchait pas, l'appli afficherait « Connexion impossible pour le moment » (elle échoue « fermée ») ;
+// - il ajoute une règle de sécurité du navigateur (CSP) : scripts de ce site seulement, aucun appel vers Firebase ;
 // - il ne sert que les fichiers du dépôt : jamais « .. », un fichier caché (.git, .env…), node_modules,
 //   ni un fichier rangé à côté du dépôt (comme la vraie copie de sauvegarde du voyage) ;
 // - le vrai sw.js et la vraie configuration du Worker ne sont jamais servis, quelle que soit la façon d'écrire
@@ -52,7 +53,8 @@ export const PREFIXE_TITRE = '[Données fictives]';
 export const URL_VOLS_FICTIFS = '/__fictif/vols';
 export const CHEMIN_REINITIALISER = '/__fictif/reinitialiser';
 
-const BASE_GSTATIC = 'https://www.gstatic.com/firebasejs/';
+// Dossier du vrai SDK, hébergé avec le site. Le numéro de version vient après.
+const BASE_SDK = '/vendor/firebase-';
 // Pour chaque fichier du SDK demandé par js/firebase-sync.js : le faux module qui le remplace.
 export const FAUX_MODULES = Object.freeze({
     'firebase-app.js': '/outils/donnees-fictives/firebase/firebase-app.mjs',
@@ -97,8 +99,8 @@ export function lireVersionFirebase(source) {
     if (!version) {
         throw new Error('FIREBASE_VERSION introuvable dans js/firebase-sync.js : impossible de savoir quelles adresses du SDK remplacer.');
     }
-    if (!/^const FIREBASE_BASE = `https:\/\/www\.gstatic\.com\/firebasejs\/\$\{FIREBASE_VERSION\}`;/m.test(texte)) {
-        throw new Error('FIREBASE_BASE ne vaut plus https://www.gstatic.com/firebasejs/${FIREBASE_VERSION} dans js/firebase-sync.js : le mode fictif doit être revu.');
+    if (!/^const FIREBASE_BASE = `\.\.\/vendor\/firebase-\$\{FIREBASE_VERSION\}`;/m.test(texte)) {
+        throw new Error('FIREBASE_BASE ne vaut plus ../vendor/firebase-${FIREBASE_VERSION} dans js/firebase-sync.js : le mode fictif doit être revu.');
     }
     for (const fichier of Object.keys(FAUX_MODULES)) {
         if (!texte.includes('import(`${FIREBASE_BASE}/' + fichier + '`)')) {
@@ -108,20 +110,20 @@ export function lireVersionFirebase(source) {
     return version;
 }
 
-// L'import map : adresse gstatic du vrai SDK -> faux module servi par ce serveur.
+// L'import map : adresse du vrai SDK (vendor/) -> faux module servi par ce serveur.
 export function construireImportMap(versionFirebase) {
     if (!/^\d+\.\d+\.\d+$/.test(String(versionFirebase ?? ''))) {
         throw new Error('FIREBASE_VERSION manquante ou mal écrite : impossible de construire l’import map.');
     }
     const imports = {};
     for (const [fichier, fauxModule] of Object.entries(FAUX_MODULES)) {
-        imports[`${BASE_GSTATIC}${versionFirebase}/${fichier}`] = fauxModule;
+        imports[`${BASE_SDK}${versionFirebase}/${fichier}`] = fauxModule;
     }
     return { imports };
 }
 
 // La règle de sécurité du navigateur (Content Security Policy).
-// - script-src 'self' : seulement les scripts de ce site (donc jamais le vrai SDK sur gstatic) ;
+// - script-src 'self' : seulement les scripts de ce site (le vrai SDK en fait partie : c'est servirFichier qui ne le donne jamais) ;
 // - connect-src : appels autorisés = ce site + météo (Open-Meteo) + taux de change (open.er-api.com).
 //   Firebase, le Worker de vols et le relais allorigins ne sont PAS dans la liste : ils sont bloqués ;
 // - frame-src : cartes Google intégrées (iframes construites par js/app.js).
@@ -247,6 +249,11 @@ window.CAP_COMMUN_FLIGHT_API_URL = '${URL_VOLS_FICTIFS}';
 // Remplace sw.js (sauf avec --avec-sw) : pendant le travail de design, on veut toujours la dernière
 // version des fichiers. Ce service worker vide les caches de cette adresse, se désinscrit et recharge
 // les onglets qu'un ancien service worker contrôlait encore.
+// Le vrai SDK Firebase n'est jamais servi : ce module s'arrête tout de suite avec une erreur.
+const SDK_REFUSE = `// Servi par outils/donnees-fictives/serveur.mjs à la place du vrai SDK (mode données fictives).
+throw new Error('Mode données fictives : le vrai SDK est refusé.');
+`;
+
 const SW_NEUTRE = `// Service worker neutre du mode données fictives (servi par outils/donnees-fictives/serveur.mjs).
 // Il vide les caches de cette adresse, se désinscrit et recharge les onglets qu'un ancien service
 // worker contrôlait. Pour essayer le vrai sw.js : npm run fictif -- --avec-sw
@@ -414,6 +421,10 @@ async function servirFichier(res, contexte, segments, finitParBarre) {
     if (reel === path.join(contexte.racine, 'sw.js') && !contexte.reglages.avecSw) {
         return envoyer(res, 200, TYPES['.js'], SW_NEUTRE);
     }
+    // Le vrai SDK (vendor/firebase-…) ne sort jamais, quelle que soit la façon d'écrire l'adresse. Réponse 200, pour
+    // que le vrai sw.js (--avec-sw) puisse quand même s'installer.
+    const [dossier, sousDossier = ''] = path.relative(contexte.racine, reel).toLowerCase().split(path.sep);
+    if (dossier === 'vendor' && sousDossier.startsWith('firebase-')) return envoyer(res, 200, TYPES['.js'], SDK_REFUSE);
     const infos = await stat(reel);
     if (!infos.isFile()) return envoyerTexte(res, 404, 'Fichier introuvable.');
     return envoyer(res, 200, type, await readFile(reel));

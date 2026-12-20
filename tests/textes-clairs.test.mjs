@@ -48,6 +48,18 @@ test('note de l’accueil : la phrase de la situation, et pas de renvoi vers Ré
     assert.match(note.innerHTML, /^Tes modifications ont été refusées en ligne\./);
 });
 
+test('séjour déjà sur l’appareil : l’accueil montre ses chiffres pendant la vérification en ligne, sans « Chargement… »', () => {
+    const note = { hidden: true, dataset: {}, setAttribute() {}, textContent: '' };
+    const context = vm.createContext({ DEMO_PREVIEW: false, document: { getElementById: () => note }, renderDashboardSummary() {}, dashboardSyncState: '' });
+    vm.runInContext(body(app, 'renderDashboardSyncNotice'), context);
+    vm.runInContext("renderDashboardSyncNotice('loading')", context);
+    assert.equal(context.dashboardSyncState, 'loading', 'rien à montrer : on attend');
+    vm.runInContext("renderDashboardSyncNotice('checking')", context);
+    assert.equal(context.dashboardSyncState, 'ready');
+    assert.deepEqual([note.hidden, note.textContent], [false, 'Mise à jour des informations du séjour…']);
+    assert.match(sync, /if \(savedDraft \|\| restoredFromCache\) setSyncStatus\('Vérification du séjour en ligne…', 'checking'\);/);
+});
+
 test('un lien d’invitation change le texte de connexion (T98)', () => {
     for (const [href, expected] of [['https://exemple.test/?invite=abc', /invité·e.*adresse qui a reçu l’invitation/], ['https://exemple.test/', /retrouver tes séjours/]]) {
         const text = vm.runInNewContext(`${body(sync, 'isInviteLink')}${body(sync, 'signInDescription')}signInDescription()`, { URL, window: { location: { href } } });

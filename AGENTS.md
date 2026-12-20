@@ -45,12 +45,13 @@ Site statique, HTML + CSS + JavaScript natif en modules ES, **sans build ni dép
 |---|---|
 | `index.html` (1 160 lignes) | Pages `#page-accueil`, `#page-programme`, `#page-checklist`, `#page-budget`, `#page-infos`, `#page-settings`, écran de connexion `#auth-gate`, 13 fenêtres `div.modal[role=dialog]` |
 | `js/app.js` (5 738 lignes) | Tout le reste : données (`appData`), rendu des pages, dates, budget, exports, démos, actions |
-| `js/firebase-sync.js` (1 323 lignes) | Connexion, synchronisation `onSnapshot`, séjours multiples, invitations, panneau Compte. SDK Firebase 10.12.2 chargé depuis gstatic |
+| `js/firebase-sync.js` (1 323 lignes) | Connexion, synchronisation `onSnapshot`, séjours multiples, invitations, panneau Compte. SDK Firebase 10.12.2 chargé depuis `vendor/firebase-10.12.2/` |
 | `outils/donnees-fictives/` | Mode données fictives (phase 1, décision 0002) : faux SDK Firebase branché par une import map, données inventées, serveur local sur 127.0.0.1:8010. Jamais chargé par le site publié (tests de sécurité). |
 | `js/dialogs.js` | Fenêtres de l'appli (`askConfirm`, `askText`, `showMessage`, élément `<dialog>`) à la place de `confirm` / `prompt` / `alert` (M9) |
 | `js/currency.js` | Taux de change (open.er-api.com, cache) et convertisseur |
 | `js/flight-api-config.js` + `flight-api/` | URL du Worker de vols ; le Worker (`src/index.js`) garde la clé RapidAPI en secret |
 | `js/pwa.js`, `sw.js`, `manifest.json` | PWA ; `sw.js` : page en réseau d'abord, reste en cache d'abord, externe non mis en cache. Le précache doit contenir **l'adresse exacte** que demande `index.html` (`js/app.js?v=…`, `css/app.css?v=…` : changer le `?v=` aux deux endroits) et chaque fichier doit exister (casse comprise), y compris les images appelées par les CSS et les scripts : `tests/service-worker.test.mjs` le vérifie |
+| `vendor/firebase-10.12.2/` | SDK Firebase hébergé avec le site (ouverture sans réseau), Apache 2.0. Seule l'adresse de `firebase-app.js` a changé ; empreintes vérifiées par `tests/firebase-heberge.test.mjs`. Ne jamais modifier à la main (voir son `LISEZMOI.md`) |
 | `vendor/fontawesome-free-6.4.0/` | Font Awesome Free 6.4.0 hébergé dans le projet (E1, icônes hors connexion) : `css/all.min.css`, 4 polices `woff2`, `LICENSE.txt` (icônes CC BY 4.0, polices OFL 1.1, code MIT). Fichiers identiques au paquet npm officiel, empreintes figées dans `tests/icons.test.mjs` : ne jamais les modifier (une autre version = un autre dossier) |
 | `css/app.css` | Point d'entrée : `@layer epure-force, legacy, epure;` puis `@import` des 4 fichiers |
 | `css/epure.css` | Design system actuel (jetons `--ep-*`) |

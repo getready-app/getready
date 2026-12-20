@@ -5,6 +5,27 @@
 
 ---
 
+## 20/12/2026 (SDK Firebase hébergé (lot 1f)) — Firebase rangé avec le site, ouverture sans réseau
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Accord de Mohamed** (20/12, « Oui, télécharge ») : trois fichiers officiels 10.12.2 de `www.gstatic.com` (690 Ko, 0 €) dans `vendor/firebase-10.12.2/`, avec la licence Apache 2.0 et leurs empreintes.
+- **Seule modification** : `firebase-auth.js` et `firebase-firestore.js` chargent `./firebase-app.js` au lieu de l'adresse de Google. `tests/firebase-heberge.test.mjs` vérifie que rien d'autre n'a changé.
+- **Hors connexion** : `sw.js` garde ces fichiers sur l'appareil. L'accueil montre tout de suite le séjour de l'appareil pendant la vérification en ligne (état `checking`), au lieu de « Chargement… ».
+- **Corrigé aussi** : une modification faite après une ouverture sans réseau affiche « tes modifications partiront au retour du réseau ».
+- **Mode fictif** : le vrai SDK étant maintenant dans le dossier du site, la CSP ne suffisait plus. Le serveur fictif ne le donne jamais : un module qui s'arrête avec une erreur le remplace.
+- **Vérifié** : 720 tests ; émulateur 94 sur 94 dans les deux modes ; parcours Chrome ; vrai SDK de `vendor/` avec l'émulateur, Internet bloqué puis tout coupé : séjour ouvert en 2 à 3 secondes, ajout envoyé tout seul au retour, appli fermée après une déconnexion.
+- **Pas vérifié** : vrai téléphone, vrai compte, réseau qui ne répond pas avec le vrai SDK (l'ouverture après 6 secondes n'est vérifiée qu'avec une lenteur simulée). La toute première ouverture demande toujours une connexion.
+- **Tests** : `npm test` 720 sur 720. **Versions** : `app.js?v=169`, `app.css?v=76`, service worker `v228`.
+
+### PROCHAINE ÉTAPE
+
+**Phase 2 :** e-mail vérifié (M2), contrôle des données dans les règles (M3), puis CSP. Publication des règles par Mohamed : `docs/PUBLIER-LES-REGLES.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (E7, F5, E2) — protection des données : copie avant de remplacer, identifiants uniques, appli ouverte sans le service en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

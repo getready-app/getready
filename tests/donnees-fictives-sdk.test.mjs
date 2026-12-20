@@ -58,7 +58,7 @@ test('chaque fonction du SDK appelée par js/firebase-sync.js existe dans le fau
         return typeof modules[module][fonction] !== 'function';
     });
     assert.deepEqual(manquants, [], 'fonctions à ajouter au faux SDK (par exemple runTransaction en phase 2)');
-    // Le chargement du SDK passe par trois import() vers gstatic, que l'import map du serveur redirige.
+    // Le chargement du SDK passe par trois import() vers vendor/, que l'import map du serveur redirige.
     assert.equal([...syncSource.matchAll(/import\(`\$\{FIREBASE_BASE\}\/firebase-(app|auth|firestore)\.js`\)/g)].length, 3);
 });
 

@@ -3,15 +3,15 @@
 //  - index.html (la coquille de l'appli) : réseau d'abord, secours sur le cache
 //    si hors-ligne, pour toujours servir la dernière version en priorité.
 //  - images/manifest : cache d'abord, car ils changent rarement.
-//  - les fichiers du site (scripts, styles, icônes Font Awesome hébergées dans
-//    vendor/, images appelées par la page, les styles ou les scripts) : précachés
+//  - les fichiers du site (scripts, styles, icônes Font Awesome et SDK
+//    Firebase hébergés dans vendor/, images appelées par la page, les styles ou les scripts) : précachés
 //    à l'installation, sous l'adresse exacte demandée (paramètre ?v= compris),
 //    puis servis depuis le cache. tests/service-worker.test.mjs le vérifie.
-//  - les autres origines (Firebase, APIs météo/change/maps) : on ne touche pas,
+//  - les autres origines (serveurs de Firebase, APIs météo/change/maps) : on ne touche pas,
 //    laissé au réseau normal.
 // CACHE_VERSION doit être incrémenté à chaque modification de ce fichier pour
 // forcer le nettoyage de l'ancien cache.
-const CACHE_VERSION = 'v227';
+const CACHE_VERSION = 'v228';
 const CACHE_NAME = `cap-commun-cache-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
@@ -29,8 +29,12 @@ const PRECACHE_URLS = [
     './vendor/fontawesome-free-6.4.0/webfonts/fa-regular-400.woff2',
     './vendor/fontawesome-free-6.4.0/webfonts/fa-brands-400.woff2',
     './vendor/fontawesome-free-6.4.0/webfonts/fa-v4compatibility.woff2',
+    // Connexion et enregistrement en ligne : sans ces trois fichiers, l'appli ne s'ouvrirait pas tout de suite hors ligne.
+    './vendor/firebase-10.12.2/firebase-app.js',
+    './vendor/firebase-10.12.2/firebase-auth.js',
+    './vendor/firebase-10.12.2/firebase-firestore.js',
     // Même adresse que dans index.html : sans le ?v=, le cache ne la retrouvait pas (M6).
-    './js/app.js?v=168',
+    './js/app.js?v=169',
     './js/dialogs.js',
     './js/firebase-sync.js',
     './js/focus.js',
