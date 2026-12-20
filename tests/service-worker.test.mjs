@@ -46,8 +46,8 @@ test('l’installation met en cache la coquille et les modules essentiels', asyn
     assert.equal(sw.openedCaches.at(-1), currentCacheName);
     const urls = sw.assetsAdded.map(request => request.url);
     assert.ok(urls.includes('./index.html'));
-    assert.ok(urls.includes('./js/app.js?v=175'));
-    assert.ok(urls.includes('./js/firebase-sync.js'));
+    assert.ok(urls.some(url => /^\.\/js\/app\.js\?v=\d+$/.test(url)));
+    assert.ok(urls.some(url => /^\.\/js\/firebase-sync\.js\?v=\d+$/.test(url)));
     // Icônes hors connexion (E1).
     assert.ok(urls.includes('./vendor/fontawesome-free-6.4.0/css/all.min.css'));
     assert.ok(urls.includes('./vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2'));
@@ -146,7 +146,7 @@ test('chaque fichier du site demandé par index.html est précaché sous la mêm
     const requested = [...html.matchAll(/<(?:link|script)\b[^>]*?\b(?:href|src)="([^"]+)"/g)]
         .map(match => match[1])
         .filter(url => !/^(?:[a-z]+:)?\/\//i.test(url) && !url.startsWith('#'));
-    assert.ok(requested.includes('js/app.js?v=175'), 'la page charge bien app.js avec son ?v=');
+    assert.ok(requested.some(url => /^js\/app\.js\?v=\d+$/.test(url)), 'la page charge bien app.js avec son ?v=');
     const precached = new Set((await precachedUrls()).map(url => url.replace(/^\.\//, '')));
     assert.deepEqual(requested.filter(url => !precached.has(url)), []);
 });
@@ -159,18 +159,21 @@ test('chaque fichier appelé par les feuilles de style et les scripts du site es
         const css = await readFile(new URL(`../css/${name}`, import.meta.url), 'utf8');
         for (const [, address] of css.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) {
             if (/^(?:data:|[a-z]+:|\/\/|#)/i.test(address)) continue;
-            needed.add(new URL(address, `https://getready.example/css/${name}`).pathname.slice(1));
+            const target = new URL(address, `https://getready.example/css/${name}`);
+            needed.add(target.pathname.slice(1) + target.search);
         }
     }
     for (const name of (await readdir(new URL('../js/', import.meta.url))).filter(file => file.endsWith('.js'))) {
         const js = await readFile(new URL(`../js/${name}`, import.meta.url), 'utf8');
         for (const [, path] of js.matchAll(/['"`](images\/[\w./-]+\.(?:jpe?g|png|webp|svg|gif|avif))['"`]/g)) needed.add(path);
-        // Modules importés (import … from './x.js' ou import './x.js') : chargés sans ?v=, depuis js/.
-        for (const [, path] of js.matchAll(/^\s*import\s+(?:[^'"]*?\s+from\s+)?['"](\.\/[\w./-]+\.js)['"]/gm)) {
-            needed.add(new URL(path, 'https://getready.example/js/').pathname.slice(1));
+        // Modules importés (import … from './x.js' ou import './x.js') : chargés avec leur ?v=, depuis js/.
+        for (const [, path] of js.matchAll(/^\s*import\s+(?:[^'"]*?\s+from\s+)?['"](\.\/[\w./-]+\.js(?:\?v=\d+)?)['"]/gm)) {
+            const target = new URL(path, 'https://getready.example/js/');
+            needed.add(target.pathname.slice(1) + target.search);
         }
     }
-    assert.ok(needed.has('images/fuji-sakura.webp') && needed.has('css/epure.css') && needed.has('js/dialogs.js') && needed.has('js/firebase-sync.js'),
+    const isNeeded = start => [...needed].some(address => address.startsWith(start));
+    assert.ok(['images/fuji-sakura.webp', 'css/epure.css?v=', 'js/dialogs.js?v=', 'js/firebase-sync.js?v='].every(isNeeded),
         'les adresses des feuilles, des images et des modules sont bien lues');
     assert.deepEqual([...needed].filter(path => !precached.has(path)), []);
 });
