@@ -66,6 +66,8 @@ test('branché : accueil, actions connues, hors connexion, pas de taille de text
     assert.match(app, /if \(tabId === 'infos' && itineraryFocus === 'vols'\) switchNotebookTab\('vols'\);/);
     assert.match(worker, /'\.\/js\/rappels\.js\?v=\d+'/);
     assert.doesNotMatch((await readFile(new URL('../js/rappels.js', import.meta.url), 'utf8')), /fetch\(|localStorage/);
-    const block = css.slice(css.indexOf('Accueil : « À ne pas oublier »'));
+    const start = css.indexOf('Accueil : « À ne pas oublier »');
+    const next = css.indexOf('/* ====', start + 100);
+    const block = css.slice(start, next > 0 ? next : undefined);
     assert.deepEqual([...new Set(block.match(/font-size: (\d+)px/g))].sort(), ['font-size: 13px', 'font-size: 15px']);
 });

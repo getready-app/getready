@@ -903,6 +903,30 @@ test('hors ligne complet — déconnexion avec « Effacer aussi mes séjours » 
     await attendreQue('copies effacées', () => !AUTRES.some(([proprietaire, sejour]) => lea.localStorage.getItem(COPIE(proprietaire, sejour))), lea);
 });
 
+// --- Votes du groupe (20/12/2026) : deux bulletins posés en même temps sont réunis, sans question ---
+
+test('votes — Léa et Yanis votent au même moment sur la Bretagne : les deux bulletins arrivent en ligne, sans question', async () => {
+    const navigateur = creerNavigateur();
+    const lea = await connecterLea(navigateur);
+    const vote = { id: 'vote-diner', question: 'Dîner du samedi (fictif)', options: [{ id: 'a', texte: 'Crêperie du port' }, { id: 'b', texte: 'Fruits de mer' }], at: '2026-12-20T10:00:00.000Z' };
+    lea.modifier({ votes: [vote], voteBallots: [] });
+    await attendreQue('vote en ligne', () => enLigne(lea, 'userTrips/fictif-lea').votes?.length === 1, lea);
+    const yanis = await ouvrirOnglet(navigateur, { adresse: 'http://127.0.0.1:8010/?fictif-compte=yanis' });
+    await attendreQue('Yanis connecté', () => yanis.sejoursPublies()?.trips.length === 2 && !yanis.sejoursPublies().loading, yanis);
+    await yanis.app.changerSejour('fictif-lea', 'legacy');
+    await attendreQue('vote reçu chez Yanis', () => yanis.app.etat().syncReady && yanis.fenetre.appData.votes?.length === 1, yanis);
+    const [cleLea, cleYanis] = [lea, yanis].map(onglet => onglet.fenetre.getReadyTrips.archiveKey());
+    assert.ok(cleLea && cleYanis && cleLea !== cleYanis, 'une empreinte par compte');
+    assert.doesNotMatch(cleLea + cleYanis, /lea|yanis|@/, 'ni nom ni adresse');
+    const bulletin = (cle, option) => ({ id: `vote-diner:${cle}`, vote: 'vote-diner', voter: cle, option });
+    lea.modifier({ voteBallots: [...(lea.fenetre.appData.voteBallots || []), bulletin(cleLea, 'a')] });
+    yanis.modifier({ voteBallots: [...(yanis.fenetre.appData.voteBallots || []), bulletin(cleYanis, 'b')] });
+    await attendreQue('les deux bulletins en ligne', () => enLigne(lea, 'userTrips/fictif-lea').voteBallots?.length === 2, lea, 8000);
+    assert.deepEqual(enLigne(lea, 'userTrips/fictif-lea').voteBallots.map(item => item.option).sort(), ['a', 'b']);
+    await attendreQue('Léa voit les deux', () => lea.fenetre.appData.voteBallots?.length === 2, lea, 8000);
+    for (const onglet of [lea, yanis]) assert.equal(onglet.messages.some(message => /Deux versions|Choisis/.test(message)), false, 'aucune question');
+});
+
 test('Jules : le séjour partagé dont le document n’existe plus est signalé', async () => {
     const onglet = await ouvrirOnglet(creerNavigateur(), { adresse: 'http://127.0.0.1:8010/?fictif-compte=jules' });
     await onglet.attendreMessage('Ce séjour partagé n’existe plus.');

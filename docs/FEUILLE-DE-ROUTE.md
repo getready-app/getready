@@ -192,7 +192,8 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 ## Lot 4 — Groupe · à faire
 
 - [ ] Rôle lecteur, lien de partage en lecture seule sans compte
-- [ ] Sondages de groupe (dates, destinations, activités) avec votes, liste d'envies à glisser dans l'itinéraire
+- [x] Sondages de groupe avec votes : onglet « Votes » du Carnet (dates, destinations, activités…), un bulletin par compte, totaux seulement, égalité jamais tranchée à la place du groupe (20/12, sur la branche, pas en ligne)
+- [ ] Liste d'envies à glisser dans l'itinéraire
 - [ ] Commentaires et réactions sur les idées
 - [ ] Historique des modifications (qui, quoi, quand), présence en temps réel
 

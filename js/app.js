@@ -8,29 +8,30 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=254';
+} from './currency.js?v=258';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=254';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=254';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=254';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=254';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=254';
-import { dayAlerts } from './alertes.js?v=254';
-import { tripReminders } from './rappels.js?v=254';
-import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=254';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=254';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=254';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=254';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=254';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=254';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=254';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=254';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=254';
-import { readProfile, writeProfile } from './profil.js?v=254';
-import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=254';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=254';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=254';
-import './firebase-sync.js?v=254';
+import { askConfirm, showMessage } from './dialogs.js?v=258';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=258';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=258';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=258';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=258';
+import { dayAlerts } from './alertes.js?v=258';
+import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=258';
+import { tripReminders } from './rappels.js?v=258';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=258';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=258';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=258';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=258';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=258';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=258';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=258';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=258';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=258';
+import { readProfile, writeProfile } from './profil.js?v=258';
+import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=258';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=258';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=258';
+import './firebase-sync.js?v=258';
 
 /**
  * Cap Commun — client application module.
@@ -1729,6 +1730,7 @@ function refreshAllUI() {
     renderChecklist();
     updateBudgetUI();
     renderInfos();
+    renderVotes();
     renderTravelDocuments();
     renderCountries();
     renderReviewCard();
@@ -1851,7 +1853,8 @@ function renderDashboardReminders() {
         bookings: (appData.billets || []).filter(item => getBilletStatus(item) === 'a-reserver').map(item => ({ name: item.nom || 'Réservation', day: day(item.date) })),
         checklist: getDashboardChecklistProgress(appData),
         flights: (appData.vols || []).map(item => ({ name: item.num1 ? `Vol ${item.num1}` : `Vol ${[item.depCity || item.dep, item.arrCity || item.arr].filter(Boolean).join(' → ')}`.trim(), day: day(item.date), time: timeToPickerValue(item.depTime) })),
-        unpaid: (appData.budget || []).filter(item => !item.paid && Number(item.amount ?? item.eur) > 0).length
+        unpaid: (appData.budget || []).filter(item => !item.paid && Number(item.amount ?? item.eur) > 0).length,
+        votes: waitingVotes(appData.votes, appData.voteBallots, currentVoter())
     }, shortDayLabel);
     section.hidden = !reminders.length;
     list.innerHTML = reminders.map(item => `<li><button type="button" class="reminder-row is-${item.level}" ${actionAttrs(item.action, item.args)}>
@@ -2793,6 +2796,7 @@ function switchDashboardTab(tabId, itineraryFocus = null) {
     }
     if (tabId === 'infos' && itineraryFocus === 'documents') switchNotebookTab('infos');
     if (tabId === 'infos' && itineraryFocus === 'vols') switchNotebookTab('vols');
+    if (tabId === 'infos' && itineraryFocus === 'votes') switchNotebookTab('votes');
     const pageNavigationBehavior = window.matchMedia('(max-width: 1079px)').matches ? 'auto' : behavior;
     window.scrollTo({ top: 0, behavior: pageNavigationBehavior });
 }
@@ -6925,6 +6929,150 @@ function openEditInfoModal(id) {
     openModal('modal-infos');
 }
 
+// --- VOTES DU GROUPE (js/votes.js) ---
+// Chaque compte vote pour lui-même : son empreinte (jamais son nom ni son adresse). Démo : un seul votant, sur cet appareil.
+function currentVoter() {
+    return DEMO_PREVIEW ? 'demo' : (window.getReadyTrips?.archiveKey?.() || '');
+}
+
+function voteCardHtml(vote, voter) {
+    const result = voteResults(vote, appData.voteBallots, voter);
+    const canVote = Boolean(voter) && !result.isClosed;
+    const winner = result.rows.find(row => String(row.id) === String(result.winner));
+    const plural = (count, word) => `${count} ${word}${count > 1 ? 's' : ''}`;
+    const state = result.isClosed ? `Terminé · choisi : ${winner?.texte || '—'}` : `Ouvert · ${plural(result.total, 'réponse')}`;
+    const options = result.rows.map(row => {
+        const isWinner = result.isClosed && String(row.id) === String(result.winner);
+        const label = `${row.texte} : ${plural(row.count, 'voix')}${row.isMine ? ', ton choix' : ''}${isWinner ? ', choix gardé' : ''}`;
+        return `<li><button type="button" class="vote-option${row.isMine ? ' is-mine' : ''}${isWinner ? ' is-winner' : ''}" ${canVote ? actionAttrs('castVote', [vote.id, row.id]) : 'disabled'} aria-pressed="${row.isMine}" aria-label="${esc(label)}">
+            <span class="vote-bar" style="width: ${row.percent}%" aria-hidden="true"></span>
+            <span class="vote-option-text">${isWinner ? '<i class="fa-solid fa-trophy" aria-hidden="true"></i> ' : row.isMine ? '<i class="fa-solid fa-check" aria-hidden="true"></i> ' : ''}${esc(row.texte)}</span>
+            <span class="vote-option-count" aria-hidden="true">${row.count} · ${row.percent} %</span></button></li>`;
+    }).join('');
+    const actions = [
+        result.mine !== null && !result.isClosed ? `<button type="button" class="vote-action" ${actionAttrs('removeMyVote', [vote.id])}>Retirer mon vote</button>` : '',
+        `<button type="button" class="vote-action" ${actionAttrs('toggleVoteClosed', [vote.id])}>${result.isClosed ? 'Rouvrir le vote' : 'Terminer le vote'}</button>`,
+        `<button type="button" class="vote-action is-danger" ${actionAttrs('deleteVote', [vote.id])}>Supprimer</button>`
+    ].join('');
+    return `<article class="vote-card${result.isClosed ? ' is-closed' : ''}" data-vote-id="${esc(vote.id)}">
+        <div class="vote-head"><h3>${esc(vote.question)}</h3><span class="vote-state">${esc(state)}</span></div>
+        ${voter ? '' : '<div class="vote-note">Connecte-toi pour voter.</div>'}
+        <ul class="vote-options">${options}</ul>
+        <div class="vote-actions">${actions}</div>
+    </article>`;
+}
+
+function renderVotes() {
+    const list = document.getElementById('votes-list');
+    if (!list) return;
+    const votes = (appData.votes || []).filter(vote => vote && Array.isArray(vote.options));
+    const voter = currentVoter();
+    // Ouverts d'abord, puis les plus récents.
+    const sorted = votes.slice().sort((a, b) => Number(Boolean(a.closed)) - Number(Boolean(b.closed)) || String(b.at || '').localeCompare(String(a.at || '')));
+    list.innerHTML = sorted.length ? sorted.map(vote => voteCardHtml(vote, voter)).join('')
+        : '<div class="empty-state votes-empty"><span class="empty-state-icon"><i class="fa-solid fa-square-poll-vertical" aria-hidden="true"></i></span><h3>Pas encore de vote</h3><div>Propose un choix au groupe : un restaurant, une activité, une date.</div></div>';
+}
+
+function voteOptionFieldHtml(index, value = '') {
+    return `<div class="input-group vote-option-field"><label for="vote-option-${index}">Choix ${index + 1}</label><input type="text" id="vote-option-${index}" maxlength="${VOTE_LIMITS.option}" value="${esc(value)}" placeholder="${index ? 'Ex. : fruits de mer' : 'Ex. : crêperie du port'}"></div>`;
+}
+
+function voteOptionInputs() {
+    return [...document.querySelectorAll('#vote-options-fields input')];
+}
+
+function openAddVoteModal() {
+    if (!requireEditor()) return;
+    const question = document.getElementById('vote-question');
+    question.value = '';
+    clearFieldError(question); // message d'un essai précédent
+    document.getElementById('vote-options-fields').innerHTML = [0, 1].map(index => voteOptionFieldHtml(index)).join('');
+    document.getElementById('vote-option-add').hidden = false;
+    openModal('modal-vote');
+}
+
+function addVoteOptionField() {
+    const inputs = voteOptionInputs();
+    if (inputs.length >= VOTE_LIMITS.maxOptions) return;
+    document.getElementById('vote-options-fields').insertAdjacentHTML('beforeend', voteOptionFieldHtml(inputs.length));
+    document.getElementById('vote-option-add').hidden = inputs.length + 1 >= VOTE_LIMITS.maxOptions;
+    document.getElementById(`vote-option-${inputs.length}`)?.focus();
+}
+
+function saveVote() {
+    if (!requireEditor()) return;
+    const question = document.getElementById('vote-question');
+    const inputs = voteOptionInputs();
+    const draft = cleanVoteDraft({ question: question.value, options: inputs.map(input => input.value) });
+    if (draft.error) {
+        const target = draft.field === 'question' ? question : (inputs.find(input => !input.value.trim()) || inputs[0]);
+        reportFieldErrors([[target, draft.error]]);
+        return;
+    }
+    appData.votes = [...(appData.votes || []), { id: newItemId(), question: draft.question, options: draft.options.map(texte => ({ id: newItemId(), texte })), at: new Date().toISOString() }];
+    saveToLocalStorage();
+    renderVotes();
+    renderDashboardSummary();
+    closeModal('modal-vote');
+}
+
+function findVote(voteId) {
+    return (appData.votes || []).find(vote => String(vote?.id) === String(voteId));
+}
+
+function castVote(voteId, optionId) {
+    const vote = findVote(voteId);
+    const voter = currentVoter();
+    if (!vote || !voter || vote.closed || !requireEditor()) return;
+    appData.voteBallots = castBallot(appData.voteBallots, vote, voter, optionId);
+    saveToLocalStorage();
+    renderVotes();
+    renderDashboardSummary();
+}
+
+function removeMyVote(voteId) {
+    const vote = findVote(voteId);
+    const voter = currentVoter();
+    if (!vote || !voter || vote.closed || !requireEditor()) return;
+    appData.voteBallots = removeBallot(appData.voteBallots, vote, voter);
+    saveToLocalStorage();
+    renderVotes();
+    renderDashboardSummary();
+}
+
+async function toggleVoteClosed(voteId) {
+    const vote = findVote(voteId);
+    if (!vote || !requireEditor()) return;
+    let next;
+    if (vote.closed) {
+        const { closed, ...open } = vote;
+        next = open;
+    } else {
+        const done = closeVote(vote, appData.voteBallots, new Date().toISOString());
+        if (done.error) {
+            await showMessage({ title: 'Pas encore possible', message: done.error });
+            return;
+        }
+        next = done.vote;
+    }
+    appData.votes = (appData.votes || []).map(item => (String(item?.id) === String(voteId) ? next : item));
+    saveToLocalStorage();
+    renderVotes();
+    renderDashboardSummary();
+}
+
+async function deleteVote(voteId) {
+    const vote = findVote(voteId);
+    if (!vote || !requireEditor()) return;
+    const isSure = await askConfirm({ title: 'Supprimer ce vote ?', message: `« ${vote.question} » et les réponses de tout le groupe seront effacés.`, confirmLabel: 'Supprimer', cancelLabel: 'Garder' });
+    if (!isSure || !findVote(voteId)) return;
+    appData.votes = (appData.votes || []).filter(item => String(item?.id) !== String(voteId));
+    appData.voteBallots = (appData.voteBallots || []).filter(ballot => String(ballot?.vote) !== String(voteId));
+    saveToLocalStorage();
+    renderVotes();
+    renderDashboardSummary();
+}
+
 // --- DOCUMENTS DE VOYAGE (js/documents-voyage.js) ---
 // Type, personne et date de fin de validité. Jamais le numéro : le formulaire le refuse.
 function travelDocumentRows() {
@@ -7873,6 +8021,7 @@ function initializeApp() {
     updateBudgetUI();
     renderDashboardSummary();
     renderInfos();
+    renderVotes();
     renderTravelDocuments();
     renderCountries();
     renderReviewCard();
@@ -8064,7 +8213,7 @@ function syncFilterToggle(toggleId, activeCount) {
 
 // Carnet : trois rubriques (réservations, vols et transports, infos utiles)
 // affichées une à la fois, comme les onglets segmentés de la référence.
-const NOTEBOOK_TABS = ['reservations', 'vols', 'infos'];
+const NOTEBOOK_TABS = ['reservations', 'vols', 'infos', 'votes'];
 
 function switchNotebookTab(tab) {
     const next = NOTEBOOK_TABS.includes(tab) ? tab : 'reservations';
@@ -8242,6 +8391,13 @@ const ACTIONS = {
     toggleBudgetPaid,
     saveBudget,
     openAddInfoModal,
+    openAddVoteModal,
+    addVoteOptionField,
+    saveVote,
+    castVote,
+    removeMyVote,
+    toggleVoteClosed,
+    deleteVote,
     openEditInfoModal,
     openAddBilletModal,
     openEditBilletModal,
