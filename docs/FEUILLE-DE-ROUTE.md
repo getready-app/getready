@@ -164,7 +164,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Règles Firestore testées à l'émulateur, validation des types et tailles, moindre privilège (M3, 20/12)
 - [x] Vérification de l'adresse e-mail exigée pour accepter une invitation (M2, 20/12) : appli et règles en ligne le 20/12
 - [ ] Premiers écrans en Vue 3 (îlots) selon 0001
-- [x] Profil : prénom, devise par défaut, ville de départ (20/12, sur la branche, pas en ligne ; la langue viendra avec le lot « Langues »)
+- [x] Profil : prénom, devise par défaut, ville de départ (20/12, en ligne ; la langue viendra avec le lot « Langues »)
 - [x] Assistant de création de séjour en 3 étapes (où et quand → avec qui → type), aussi au premier lancement (20/12, en ligne)
 - [x] Modèles de séjour (week-end, famille, road trip, pro, événement, scolaire) qui pré-remplissent budget, préparatifs, carnet (20/12, en ligne)
 - [x] « Mes séjours » complet (photo, progression, prochaine échéance, statut, archivage) (20/12, en ligne)
