@@ -33,14 +33,14 @@ Les règles n° 1 et le relais marchent avec l'ancien site **et** avec le nouvea
 
 - [x] Ouvrir un séjour, ajouter une activité, une dépense, un préparatif (iPhone simulé, 20/12).
 - [x] Joindre un PDF, le rouvrir après un rechargement (iPhone simulé, 20/12).
-- [ ] **Toi, sur ton vrai téléphone :** prendre une photo, la joindre, la rouvrir.
+- [x] Sur le vrai téléphone de Mohamed : prendre une photo, la joindre, la rouvrir (20/12).
 - [x] Le clavier ne cache pas le champ ; rien ne défile sur le côté (iPhone simulé et Chrome, 20/12).
 
 ## Étape 5 — Mettre le nouveau site en ligne (10 min)
 
 Le dépôt est public : ces travaux, les notes et le journal le deviennent aussi. Contrôle du 20/12 : aucun mot de passe, aucune clé secrète, aucune adresse e-mail nouvelle.
 
-- [ ] **L'agent :** `npm test` et l'émulateur sont verts, `git status` est vide.
+- [x] **L'agent :** `npm test` et l'émulateur sont verts, `git status` est vide (20/12).
 - [ ] **Toi :** envoie la branche.
 
 ```bash
