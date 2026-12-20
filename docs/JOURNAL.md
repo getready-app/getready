@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (Étape 7, préparée) — texte de l'e-mail corrigé en ligne, séjour de Mohamed compatible avec les règles n° 2
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **En ligne** : Pull Request n° 26 fusionnée après le « Oui, mets en ligne » de Mohamed. `main` = `ae9787b`, version `?v=181`, 18 fichiers servis comparés, tous identiques.
+- **Vrai compte** : séjour ouvert avec la version 181, « Séjour à jour ».
+- **Règles n° 2 face à ses vraies données**, en lecture seule : son seul séjour (le principal) passe tous les contrôles M3 ; une seule fiche de membre, la sienne.
+- **Limite** : contrôle refait en JavaScript dans la page, pas par Firebase. Les séjours d'autres comptes éventuels n'ont pas été lus.
+- **Tests** : `npm test` 772 sur 772. **Versions** : `app.js?v=181`, `app.css?v=181`, service worker `v241`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 7 :** publier `docs/firebase/regles-publication-2.rules` après le « oui » de Mohamed, relire les règles en ligne, vérifier son séjour, puis essayer une invitation avec le compte de test.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Étape 6, e-mail confirmé) — e-mail de confirmation essayé en vrai, texte du site corrigé
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

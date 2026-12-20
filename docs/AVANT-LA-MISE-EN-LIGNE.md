@@ -68,7 +68,7 @@ git push -u origin phase-2-securite
 
 Seulement quand l'e-mail de confirmation de l'étape 6 a marché.
 
-- [ ] **L'agent :** vérifier avec toi que tes vrais séjours passent les nouveaux contrôles, sans rien modifier.
+- [x] **L'agent :** ton séjour passe les nouveaux contrôles, vérifié sans rien modifier (20/12).
 - [ ] **Toi :** même méthode qu'à l'étape 2, avec `docs/firebase/regles-publication-2.rules`.
 - [ ] Le compte de test accepte une invitation, quitte le séjour, puis supprime son compte.
 
