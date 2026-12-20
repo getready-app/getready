@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Carnet en PDF).
+> Dernière mise à jour : 20/12/2026 (Heure de fin).
 
 ---
 
@@ -136,7 +136,7 @@
 - **Icône « G » gris dans le simulateur** (20/12) : Vient du simulateur (certificats refusés par `SafariViewService`), pas du site. Pour tester l'icône : servir le site depuis le Mac (`npm run fictif -- --avec-sw`).
 - **Ouverture animée** (20/12) : Appli installée seulement (`display-mode: standalone`). Durée : 2,2 s dans `css/epure.css` (`opening-out`), au moins 2 s demandé par Mohamed (`tests/appli-installee.test.mjs`).
 - **Mode « Aujourd'hui »** (20/12) : `js/aujourdhui.js` et `renderTodayMode` (`js/app.js`), tests `tests/aujourdhui.test.mjs`. Se voit avec le séjour fictif « Hiver à Montréal ». Utilise l'heure du téléphone.
-- **Version en ligne** (20/12) : `main` = `dad91e2`, `?v=204` (20/12/2026), avec la carte du séjour. Règles en ligne : n° 2 (`firestore.rules`).
+- **Version en ligne** (20/12) : `main` = `4b11d6d`, `?v=209` (20/12/2026), avec la carte du séjour. Règles en ligne : n° 2 (`firestore.rules`).
 - **Carte du séjour** (20/12) : `js/carte.js` et la section « CARTE DU SÉJOUR » de `js/app.js`, tests `tests/carte.test.mjs`, outil dans `vendor/maplibre-gl-6.20.0/`. Champ `position` (« lat,lng »). Se voit avec le séjour fictif « Hiver à Montréal ». En ligne depuis le 20/12.
 - **Choix Planning / Carte** (20/12) : calculé par `renderTripMap`, appelé au début de `renderProgramme`. Contrôler la démo publique (`?demo=japon`) avant chaque mise en ligne : elle ne passe pas par `refreshAllUI` à l'ouverture.
 - **Du planning à la carte** (20/12) : `showStageOnMap` (`js/app.js`). La carte Google du Carnet (`refreshMapEmbed`) ne reçoit son adresse que si elle est visible. En ligne depuis le 20/12.
@@ -148,7 +148,10 @@
 - **Démo et positions** (20/12) : les 20 activités de la démo publique ne sont pas placées : la carte n'y montre que les étapes, et aucune durée à pied.
 - **Alertes du planning** (20/12) : `js/alertes.js`, tests `tests/alertes.test.mjs`. En ligne depuis le 20/12.
 - **Comparaison des fichiers en ligne** (20/12) : GitHub Pages peut répondre 503 juste après une mise en ligne : refaire la comparaison avant de conclure.
-- **Carnet en PDF** (20/12) : `js/carnet-pdf.js`, section « CARNET EN PDF » de `js/app.js`, styles d'impression à la fin de `css/epure-force.css`, tests `tests/carnet-pdf.test.mjs`. Tout élément fixe ajouté au `body` doit être caché à l'impression. Sur la branche, pas en ligne.
+- **Carnet en PDF** (20/12) : `js/carnet-pdf.js`, section « CARNET EN PDF » de `js/app.js`, styles d'impression à la fin de `css/epure-force.css`, tests `tests/carnet-pdf.test.mjs`. Tout élément fixe ajouté au `body` doit être caché à l'impression. En ligne depuis le 20/12.
+- **Essayer le carnet en PDF sans imprimer** (20/12) : remplacer `window.print` par une fonction vide dans la page, puis regarder `#trip-book`.
+- **Modifier le vrai séjour** (20/12) : copie d'abord dans le navigateur de Mohamed, modification avec les fonctions du site, puis comparaison avec le serveur. Toujours avec son « oui ».
+- **Heure de fin** (20/12) : champ `heureFin`, facultatif. `activityEndError`, `activityTimeLabel` (`js/app.js`), `js/alertes.js`, `js/aujourdhui.js`, tests `tests/heure-de-fin.test.mjs`. Sur la branche, pas en ligne.
 
 ### En cours
 
@@ -188,11 +191,11 @@
 ## 4. Pour reprendre une session
 
 - Dossier : `~/Documents/Moi/ProjetBTS/GetReady` (déplacé en décembre 2026 ; avant : `~/Documents/YnovCampus/ProjetBTS/`, chemin encore cité dans d'anciennes entrées du journal).
-- Branche actuelle : `phase-2-securite` (créée le 19/12 à partir de la fin de `phase-1-design`, qui ne reçoit plus de commits). `main` = `dad91e2` = version en ligne (20/12/2026).
+- Branche actuelle : `phase-2-securite` (créée le 19/12 à partir de la fin de `phase-1-design`, qui ne reçoit plus de commits). `main` = `4b11d6d` = version en ligne (20/12/2026).
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (805 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (811 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -405,6 +408,9 @@
 - **20/12/2026 (Alertes du planning)** — alertes du planning construites avec des données fictives, à valider par Mohamed ; 797 tests.
 - **20/12/2026 (Version 204 en ligne)** — alertes du planning mises en ligne ; 797 tests.
 - **20/12/2026 (Carnet en PDF)** — carnet de voyage en PDF construit avec des données fictives, à valider par Mohamed ; 805 tests.
+- **20/12/2026 (Version 209 en ligne)** — carnet de voyage en PDF mis en ligne ; 805 tests.
+- **20/12/2026 (Journées ajoutées)** — journées manquantes ajoutées au séjour de Mohamed, avec son accord ; 805 tests.
+- **20/12/2026 (Heure de fin)** — heure de fin facultative d'une activité, construite avec des données fictives, à valider par Mohamed ; 811 tests.
 
 ## 9. En attente de Mohamed
 

@@ -5,6 +5,64 @@
 
 ---
 
+## 20/12/2026 (Heure de fin) — heure de fin facultative d'une activité, construite avec des données fictives, à valider par Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Choisi par Mohamed** (« Oui, commence »).
+- **Fait** : un champ « Fin », facultatif, quand on ajoute ou modifie une activité. Le planning montre « 10:00 – 12:00 ». Une fin avant le début est refusée ; une soirée peut finir après minuit (22:00 – 01:00).
+- **Alertes plus justes** : « commence avant la fin de « Musée » », même si une activité plus ancienne n'est pas finie. Le temps de trajet se compte depuis la fin quand elle est connue.
+- **Aussi** : vraie durée dans le calendrier exporté (une heure sinon), « En cours, jusqu'à 12:30 » dans le mode « Aujourd'hui », « (jusqu'à 11:30) » dans le carnet en PDF.
+- **Données** : un champ nouveau, `heureFin`, sur une activité. Absent si la fin n'est pas remplie : les séjours existants ne changent pas. Règles Firebase inchangées.
+- **Contrôlé** : nouveau parcours à 4 tailles (68 sur 68), autres pages et démo, base simulée 160 sur 160 dans les deux modes. Dernier réglage ensuite : largeur des heures dans le formulaire de modification, revérifiée sur les pages concernées.
+- **Pas en ligne. Pas vérifié** : un vrai téléphone, Android, l'import du fichier dans un vrai calendrier.
+- **Tests** : `npm test` 811 sur 811. **Versions** : `app.js?v=212`, `app.css?v=212`, service worker `v272`.
+
+### PROCHAINE ÉTAPE
+
+Montrer à Mohamed. Avec son « oui » : base simulée une dernière fois, Pull Request, fusion dans `main`, contrôle de la démo publique et de son séjour.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Journées ajoutées) — journées manquantes ajoutées au séjour de Mohamed, avec son accord
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Accord de Mohamed** : « Oui, ajoute-les ».
+- **Fait dans son vrai séjour**, depuis son navigateur, avec la fonction du site (`addManagedDay`) : 12 journées vides, 5 pour la deuxième étape et 7 pour la troisième, d'après leurs dates.
+- **Contrôlé sur le serveur** : seules les listes de journées de ces deux étapes ont changé ; le reste du séjour est identique à la copie prise juste avant. Cette copie, gardée dans son navigateur, est retirée après le contrôle.
+- **À savoir** : le fichier `GetReady-copie-2026-12-20.zip` contient le code du site, pas les séjours. Pour une copie d'un séjour : Réglages, export.
+- **Remarque** : une journée du voyage, entre la première et la deuxième étape, n'appartient à aucune étape. Dit à Mohamed, rien changé.
+- **Tests** : `npm test` 805 sur 805. **Versions** : `app.js?v=209`, `app.css?v=209`, service worker `v269`.
+
+### PROCHAINE ÉTAPE
+
+Avec l'accord de Mohamed : heure de fin facultative d'une activité, pour signaler les vrais chevauchements.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Version 209 en ligne) — carnet de voyage en PDF mis en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **En ligne** : Pull Request n° 36 fusionnée après le « Oui, mets en ligne » de Mohamed. `main` = `4b11d6d`, version `?v=209`, 9 fichiers servis comparés, tous identiques.
+- **Démo publique en ligne** : carnet créé, annoncé comme un exemple, vrai PDF de plusieurs pages, et carte (28 sur 28).
+- **Vrai compte** de Mohamed : carnet créé dans la page sans imprimer, puis retiré ; toutes les étapes présentes, contenu du séjour identique (empreinte). Son carnet est court : seules 2 journées existent, les autres étapes n'en ont pas.
+- **Pas vérifié** : un vrai téléphone, Android, Firefox, une vraie imprimante.
+- **Tests** : `npm test` 805 sur 805. **Versions** : `app.js?v=209`, `app.css?v=209`, service worker `v269`.
+
+### PROCHAINE ÉTAPE
+
+Avec l'accord de Mohamed : heure de fin facultative d'une activité, pour signaler les vrais chevauchements.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Carnet en PDF) — carnet de voyage en PDF construit avec des données fictives, à valider par Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

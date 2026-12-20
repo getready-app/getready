@@ -25,6 +25,17 @@ test('jour du séjour : premier et dernier jour compris, rien avant ni après', 
     assert.deepEqual(tripDay(new Date(2027, 2, 27), new Date(2027, 2, 30), new Date(2027, 2, 29)), { day: 3, total: 4 });
 });
 
+test('avec une heure de fin, l’activité reste affichée jusqu’à la fin', () => {
+    const musee = { ...item('10:00', 'Musée'), clockEnd: '12:30' };
+    const soir = { ...item('22:00', 'Concert'), clockEnd: '01:00' };
+    assert.equal(dayPlan([musee, item('14:00')], at(12, 29)).next.label, 'Musée');
+    assert.equal(dayPlan([musee, item('14:00')], at(12, 30)).next.label, '14:00');
+    assert.equal(dayPlan([soir], at(23, 50)).next.label, 'Concert');
+    assert.equal(whenText('10:00', at(12), '12:30'), 'En cours, jusqu’à 12:30');
+    assert.equal(whenText('10:00', at(9, 30), '12:30'), 'Dans 30 min');
+    assert.equal(whenText('10:00', at(10, 5)), 'Prévu il y a 5 min');
+});
+
 test('le prochain rendez-vous reste affiché pendant un petit retard, puis laisse la place au suivant', () => {
     const items = [item('19:30'), item('09:30'), item('14:00'), item('', 'Musée')];
     const labels = plan => ({ past: plan.past.map(x => x.label), next: plan.next?.label ?? null, later: plan.later.map(x => x.label), untimed: plan.untimed.map(x => x.label) });
