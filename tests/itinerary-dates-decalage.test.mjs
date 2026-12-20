@@ -116,7 +116,7 @@ function setup(appData = bretagne(), { answer = true, duringQuestion = null } = 
         saveToLocalStorage() { calls.saved += 1; },
         renderProgramme() { calls.renders += 1; },
         renderItineraryEditor() {}, renderDashboardSummary() {}, buildChecklistSelector() {}, updateCountdown() {}, renderDashboardMiniCalendar() {},
-        mapsOpenLink: () => '', buildDayDirectionsUrl: () => '', extractLatLng: () => null,
+        mapsOpenLink: () => '', buildDayDirectionsUrl: () => '', extractLatLng: () => null, parsePosition: () => null, walkLabel: () => '',
         closeModal(id) { calls.closed.push(id); },
         async askConfirm(options) {
             calls.questions.push(options);

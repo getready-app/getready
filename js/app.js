@@ -7,16 +7,16 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=200';
+} from './currency.js?v=202';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=200';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=200';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=200';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=200';
-import { createTripMap, formatPosition, mapView, searchPlaces, suggestedQuery, tripPlaces } from './carte.js?v=200';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=200';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=200';
-import './firebase-sync.js?v=200';
+import { askConfirm, showMessage } from './dialogs.js?v=202';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=202';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=202';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=202';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkLabel } from './carte.js?v=202';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=202';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=202';
+import './firebase-sync.js?v=202';
 
 /**
  * Cap Commun — client application module.
@@ -4609,7 +4609,8 @@ function renderDestinationDayBar(progId) {
     let selectedDayActivities = [];
     if (selectedDate) {
         selectedDayActivities = (prog.activites || []).filter(activity => activity.date === selectedDate).sort((a, b) => timeSortKey(a.heure).localeCompare(timeSortKey(b.heure)));
-        selectedDayActivities.forEach(activity => {
+        const positionOf = activity => parsePosition(activity?.position || extractLatLng(activity?.lien));
+        selectedDayActivities.forEach((activity, index) => {
             if (editingActivite === activity.id) {
                 activitiesHtml += `
                     <div class="itinerary-activity-edit">
@@ -4626,8 +4627,9 @@ function renderDestinationDayBar(progId) {
                 return;
             }
             const activityMapUrl = mapsOpenLink(activity.lien);
+            const walk = index ? walkLabel(positionOf(selectedDayActivities[index - 1]), positionOf(activity)) : '';
             // Toucher l'activité la montre sur la carte du séjour ; une seule icône ouvre Google Maps.
-            activitiesHtml += `
+            activitiesHtml += `${walk ? `<p class="itinerary-walk"><i class="fa-solid fa-person-walking" aria-hidden="true"></i>${esc(walk)}</p>` : ''}
                 <article class="itinerary-activity">
                     <button type="button" class="itinerary-activity-main" ${actionAttrs('showStageOnMap', [progId, activity.id])} data-itinerary-map-activity="${esc(activity.id)}" title="Voir sur la carte">
                         <time class="itinerary-activity-time">${esc(activity.heure || '—')}</time>
