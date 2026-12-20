@@ -5,6 +5,28 @@
 
 ---
 
+## 20/12/2026 (Plafonds du budget) — plafonds du budget construits avec des données fictives, à valider par Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Choisi par Mohamed** (« Oui, commence »).
+- **Fait** : dans Budget, une carte « Plafonds » : un montant pour tout le séjour, un par catégorie, tous facultatifs. Une barre par plafond, avec « reste 45 € » ou « dépassé de 20 € ». Avertissement à partir de 80 %. Sur l'accueil, l'alerte la plus importante, qui ouvre le budget.
+- **Règles** : toutes les dépenses prévues comptent, payées ou non. Rien n'est bloqué. Les catégories peuvent dépasser le séjour entier : c'est dit dans la fenêtre.
+- **Devises** : les plafonds gardent leur devise et sont convertis à l'affichage. Taux manquant : gardés, jamais comparés à tort ; les dépenses non comptées sont annoncées.
+- **Données** : un champ nouveau, `budgetLimits`, absent s'il n'y a aucun plafond. Règles Firebase inchangées (un champ inconnu est accepté). Partage : gardé avec les changements de l'autre personne ; changé par les deux, la personne choisit.
+- **Trouvé sur les images et corrigé** : barres de 44 px qui cachaient le texte. Le parcours contrôle maintenant leur hauteur et les chevauchements.
+- **Contrôlé** : nouveau parcours à 4 tailles (88 sur 88), autres pages, base simulée 160 sur 160 dans les deux modes.
+- **Pas en ligne. Pas vérifié** : Safari, un vrai téléphone, Android.
+- **Tests** : `npm test` 824 sur 824. **Versions** : `app.js?v=218`, `app.css?v=218`, service worker `v278`.
+
+### PROCHAINE ÉTAPE
+
+Montrer à Mohamed. Avec son « oui » : base simulée une dernière fois, Pull Request, fusion dans `main`, contrôle de la démo publique et de son séjour.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 216 en ligne) — création guidée d'un séjour mise en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

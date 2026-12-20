@@ -7,19 +7,20 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=216';
+} from './currency.js?v=218';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=216';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=216';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=216';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=216';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=216';
-import { dayAlerts } from './alertes.js?v=216';
-import { tripBookHtml } from './carnet-pdf.js?v=216';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=216';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=216';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=216';
-import './firebase-sync.js?v=216';
+import { askConfirm, showMessage } from './dialogs.js?v=218';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=218';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=218';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=218';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=218';
+import { dayAlerts } from './alertes.js?v=218';
+import { tripBookHtml } from './carnet-pdf.js?v=218';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=218';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=218';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=218';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=218';
+import './firebase-sync.js?v=218';
 
 /**
  * Cap Commun — client application module.
@@ -979,7 +980,7 @@ function saveToLocalStorage() {
 function isBlankTrip(data) {
     const lists = ['vols', 'programme', 'checklist', 'budget', 'budgetPeople', 'infos', 'transports', 'billets'];
     return ['', 'Mon séjour'].includes(String(data?.tripTitle || '').trim())
-        && !data?.tripStart && !data?.tripEnd && !data?.preferences?.background
+        && !data?.tripStart && !data?.tripEnd && !data?.preferences?.background && !data?.budgetLimits
         && lists.every(key => !(data?.[key] || []).length)
         && Object.values(data?.checklistsJour || {}).every(items => !(items || []).length);
 }
@@ -1903,6 +1904,7 @@ function renderDashboardBudgetCard(isLoading) {
             </div>`;
         return;
     }
+    const alerts = limitAlerts(limitRows(convertLimits(appData.budgetLimits, baseCurrency, convertCurrency), total, totalsByCategory));
     const shown = rows.slice(0, 3);
     const others = rows.slice(3).reduce((sum, row) => sum + row.value, 0);
     const legend = shown.map(row => `<li><span class="budget-breakdown-dot" style="background:${row.color}" aria-hidden="true"></span><span>${esc(row.category)}</span><strong>${row.percent} %</strong></li>`);
@@ -1925,6 +1927,7 @@ function renderDashboardBudgetCard(isLoading) {
         <div class="dashboard-budget-paid">
             <div class="dashboard-budget-paid-row"><span>Payé <strong>${esc(rounded(paid, baseCurrency))}</strong></span><span>Reste <strong>${esc(rounded(remaining, baseCurrency))}</strong></span></div>
             <span class="ep-progress dashboard-budget-progress" role="progressbar" aria-label="Part du budget déjà payée" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${paidPercent}" aria-valuetext="${paidPercent} % payé"><span style="width:${paidPercent}%"></span></span>
+            ${alerts.length ? `<button type="button" class="dashboard-budget-alert is-${alerts[0].state}" ${actionAttrs('switchDashboardTab', ['budget'])}><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${esc(alertText(alerts[0], value => formatCurrency(value, baseCurrency)))}${alerts.length > 1 ? `<small>et ${alerts.length - 1} autre${alerts.length > 2 ? 's' : ''} plafond${alerts.length > 2 ? 's' : ''} à surveiller</small>` : ''}</span></button>` : ''}
             ${unconvertedCurrencies.length ? `<div class="dashboard-budget-note">Total partiel : ${esc(describeUnconvertedExpenses(unconvertedCurrencies, 'comptée'))}.</div>` : ''}
         </div>`;
 }
@@ -5606,6 +5609,7 @@ function updateBudgetUI() {
 
     syncFilterToggle('budget-filter-toggle', ['category', 'status'].filter(key => currentBudgetFilters[key] !== 'all').length);
     renderBudgetBreakdown(totalsByCategory, total, baseCurrency);
+    renderBudgetLimits(totalsByCategory, total, baseCurrency, unconvertedCurrencies);
     const plannedElement = document.getElementById('budget-total-planned');
     if (plannedElement) plannedElement.innerText = formatCurrency(total, baseCurrency);
     document.getElementById('budget-total-paid').innerText = formatCurrency(paid, baseCurrency);
@@ -5634,6 +5638,62 @@ const BUDGET_CHART_COLORS = {
 
 // « Où part le budget » : un anneau et la liste des catégories,
 // de la plus grosse à la plus petite (toutes dépenses, filtres ignorés).
+// --- PLAFONDS (js/plafonds.js) ---
+function renderBudgetLimits(totalsByCategory, total, baseCurrency, unconverted) {
+    const section = document.getElementById('budget-limits');
+    if (!section) return;
+    const money = value => formatCurrency(value, baseCurrency);
+    const hasLimits = Boolean(appData.budgetLimits);
+    const rows = limitRows(convertLimits(appData.budgetLimits, baseCurrency, convertCurrency), total, totalsByCategory);
+    const list = rows.map(row => `
+        <li class="budget-limit is-${row.state}">
+            <div class="budget-limit-top"><span class="budget-limit-name">${esc(row.name || 'Tout le séjour')}</span><span>${esc(money(row.spent))} sur ${esc(money(row.limit))}</span></div>
+            <span class="ep-progress budget-limit-bar" role="progressbar" aria-label="${esc(`Plafond, ${row.name || 'tout le séjour'}`)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(row.percent, 100)}" aria-valuetext="${esc(`${row.percent} %, ${limitText(row, money)}`)}"><span style="width:${Math.min(row.percent, 100)}%"></span></span>
+            <div class="budget-limit-left">${row.state === 'ok' ? '' : '<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> '}${esc(limitText(row, money))}</div>
+        </li>`).join('');
+    section.innerHTML = `
+        <div class="budget-limits-heading"><h3 id="budget-limits-title">Plafonds</h3><button type="button" class="ep-btn-tonal budget-limits-edit" data-action="openBudgetLimits">${hasLimits ? 'Modifier' : 'Fixer un plafond'}</button></div>
+        ${rows.length ? `<ul class="budget-limits-list">${list}</ul>${unconverted.length ? `<div class="budget-limits-empty">Attention : ${esc(describeUnconvertedExpenses(unconverted, 'comptée'))}.</div>` : ''}` : `<div class="budget-limits-empty">${hasLimits ? 'Taux de change indisponible : tes plafonds sont gardés, mais on ne peut pas les comparer pour le moment.' : 'Un montant à ne pas dépasser, pour tout le séjour ou par catégorie. On te prévient quand tu t’en approches.'}</div>`}`;
+}
+
+// Devise de la fenêtre : celle de l'affichage, ou celle des plafonds si le taux manque, pour ne jamais les fausser.
+let limitsCurrency = 'EUR';
+
+function openBudgetLimits() {
+    const baseCurrency = appData.budgetCurrency || 'EUR';
+    const converted = convertLimits(appData.budgetLimits, baseCurrency, convertCurrency);
+    const limits = converted || appData.budgetLimits || {};
+    limitsCurrency = appData.budgetLimits && !converted ? appData.budgetLimits.currency || 'EUR' : baseCurrency;
+    document.getElementById('limits-fields').innerHTML = [['', 'Tout le séjour'], ...LIMIT_CATEGORIES.map(name => [name, name])].map(([name, label], index) => `
+        <div class="input-group limit-field${index ? '' : ' is-total'}"><label for="limit-${index}">${esc(label)}</label><span class="limit-input"><input type="number" inputmode="decimal" min="0" step="any" id="limit-${index}" data-limit="${esc(name)}" value="${esc((index ? limits.categories?.[name] : limits.total) ?? '')}" placeholder="Aucun" data-action="updateBudgetLimitsNote" data-action-event="input"><span aria-hidden="true">${esc(budgetCurrencySymbol(limitsCurrency))}</span></span></div>`).join('');
+    updateBudgetLimitsNote();
+    openModal('modal-limits');
+}
+
+const budgetLimitInputs = () => [...document.querySelectorAll('#limits-fields input')];
+
+function readBudgetLimits() {
+    const value = input => (input.value.trim() === '' ? null : Number(input.value));
+    const [total, ...categories] = budgetLimitInputs();
+    return { total: value(total), categories: Object.fromEntries(categories.map(input => [input.dataset.limit, value(input)])) };
+}
+
+function updateBudgetLimitsNote() {
+    const sum = categoriesOverTotal(readBudgetLimits());
+    document.getElementById('limits-note').textContent = sum ? `À savoir : tes catégories font ${formatCurrency(sum, limitsCurrency)}, plus que le plafond du séjour.` : '';
+}
+
+function saveBudgetLimits() {
+    if (!requireEditor()) return;
+    if (reportFieldErrors(budgetLimitInputs().map(input => [input, input.validity?.badInput || (input.value.trim() !== '' && !(Number(input.value) > 0)) ? 'Indique un montant au-dessus de 0, ou laisse vide.' : '']))) return;
+    const limits = cleanLimits(readBudgetLimits(), limitsCurrency);
+    if (limits) appData.budgetLimits = limits;
+    else delete appData.budgetLimits;
+    saveToLocalStorage();
+    updateBudgetUI();
+    closeModal('modal-limits');
+}
+
 function renderBudgetBreakdown(totalsByCategory, total, baseCurrency) {
     const section = document.getElementById('budget-breakdown');
     if (!section) return;
@@ -7312,6 +7372,9 @@ const ACTIONS = {
     selectItineraryDay,
     showStageOnMap,
     openTripBook,
+    openBudgetLimits,
+    updateBudgetLimitsNote,
+    saveBudgetLimits,
     renderTripWizardTasks,
     setTripWizardStop,
     addTripWizardStop,

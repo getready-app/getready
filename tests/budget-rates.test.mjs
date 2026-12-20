@@ -264,7 +264,7 @@ function renderDashboardCard(appData, rates) {
         actionAttrs: () => ''
     });
     const cardSource = slice(appSource, '// --- CARTE BUDGET DE L\'ACCUEIL ---', '\n// --- CALENDRIER DE L\'ACCUEIL ---');
-    vm.runInContext(`let rates = ${JSON.stringify(rates)};\n${conversionSource}\n${escSource}\n${budgetHelpersSource}\n${budgetPageSource}\n${cardSource}\nrenderDashboardBudgetCard(false);`, context);
+    vm.runInContext(`let rates = ${JSON.stringify(rates)};\n${conversionSource}\n${escSource}\n${budgetHelpersSource}\n${budgetPageSource}\n${cardSource}\nrenderDashboardBudgetCard(false);`, Object.assign(context, { convertLimits: () => null, limitRows: () => [], limitAlerts: () => [] }));
     return { html: body.innerHTML, text: String(body.innerHTML).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() };
 }
 
