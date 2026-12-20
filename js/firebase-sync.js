@@ -120,7 +120,7 @@ function createAccountPanel() {
             <p class="cloud-account-email" id="cloud-account-email"></p>
             <div class="cloud-sync-choice cloud-email-check" id="cloud-email-check" hidden>
                 <p id="cloud-email-check-copy" tabindex="-1"></p>
-                <button class="cloud-action-button is-primary" id="cloud-email-check-done" type="button" hidden>J’ai touché le lien</button>
+                <button class="cloud-action-button is-primary" id="cloud-email-check-done" type="button" hidden>J’ai confirmé mon adresse</button>
                 <button class="cloud-action-button" id="cloud-email-check-send" type="button">Recevoir l’e-mail</button>
                 <p class="cloud-share-status" id="cloud-email-check-status" role="status"></p>
             </div>
@@ -416,7 +416,7 @@ function renderEmailCheck(user = activeUser) {
     box.hidden = !isUnconfirmed;
     if (!isUnconfirmed) return;
     document.getElementById('cloud-email-check-copy').textContent = wasSent
-        ? `E-mail envoyé à ${user.email}. Touche le lien qu’il contient, puis reviens ici. Pense à regarder dans les indésirables.`
+        ? `E-mail envoyé à ${user.email}. Touche le lien qu’il contient, puis «\u00a0Terminer la validation\u00a0», et reviens ici. Pense à regarder dans les indésirables.`
         : 'Ton adresse e-mail n’est pas encore confirmée. Il faut la confirmer pour rejoindre le séjour de quelqu’un d’autre.';
     document.getElementById('cloud-email-check-done').hidden = !wasSent;
     document.getElementById('cloud-email-check-send').textContent = wasSent ? 'Renvoyer l’e-mail' : 'Recevoir l’e-mail';
@@ -478,7 +478,7 @@ async function recheckEmail(asked = false) {
     }
     if (activeUser !== user) return;
     if (!isConfirmed) {
-        if (asked) setEmailCheckStatus('Pas encore confirmée. Touche le lien reçu par e-mail, puis réessaie.', 'error');
+        if (asked) setEmailCheckStatus('Pas encore confirmée. Touche le lien reçu par e-mail, puis «\u00a0Terminer la validation\u00a0».', 'error');
         return;
     }
     const hadFocus = document.getElementById('cloud-email-check')?.contains?.(document.activeElement);
@@ -1480,7 +1480,7 @@ async function showConfirmEmailNotice() {
             return;
         }
     }
-    await showMessageDialog({ title, message: `Un e-mail est parti à ${user.email}. Touche le lien qu’il contient, puis reviens ici : l’invitation s’ouvrira. Pense à regarder dans les indésirables.` });
+    await showMessageDialog({ title, message: `Un e-mail est parti à ${user.email}. Touche le lien qu’il contient, puis «\u00a0Terminer la validation\u00a0», et reviens ici : l’invitation s’ouvrira. Pense à regarder dans les indésirables.` });
 }
 
 async function showInviteNotice(notice, hasTrips) {

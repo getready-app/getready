@@ -887,3 +887,10 @@ test('garde : sans la balise meta, sur un autre hôte ou avec ?fictif-panne=sdk,
         assert.ok(onglet.erreursConsole.some(ligne => /Initialisation Firebase impossible/.test(ligne)));
     }
 });
+
+test('e-mail de confirmation : le site annonce aussi « Terminer la validation », demandé par la page de Firebase', async () => {
+    const source = await readFile(new URL('../js/firebase-sync.js', import.meta.url), 'utf8');
+    const consignes = source.match(/Touche le lien [^`']*/g) || [];
+    assert.equal(consignes.length, 3);
+    for (const consigne of consignes) assert.match(consigne, /Terminer la validation/);
+});

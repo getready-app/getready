@@ -5,6 +5,23 @@
 
 ---
 
+## 20/12/2026 (Étape 6, e-mail confirmé) — e-mail de confirmation essayé en vrai, texte du site corrigé
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Essayé en vrai** : e-mail reçu par Mohamed, adresse du compte de test confirmée (Firebase : `emailVerified` à vrai), message « Adresse confirmée » affiché par le site.
+- **Défaut trouvé** : toucher le lien ne suffit pas, la page de Firebase demande encore « Terminer la validation ». Le site ne le disait pas, et Mohamed s'est cru confirmé deux fois.
+- **Corrigé** dans `js/firebase-sync.js` : les trois phrases citent « Terminer la validation » ; le bouton dit « J'ai confirmé mon adresse ». **Pas encore en ligne** : attend une nouvelle fusion.
+- **Tests** : `npm test` 772 sur 772. **Versions** : `app.js?v=181`, `app.css?v=181`, service worker `v241`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne :** avec le « oui » de Mohamed, fusionner ce texte corrigé. Puis étape 7 : vérifier ses séjours face aux règles n° 2, et les publier.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Étape 6, compte de test) — compte de test créé, séjour créé puis supprimé sur le site en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

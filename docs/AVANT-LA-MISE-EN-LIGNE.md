@@ -59,7 +59,7 @@ git push -u origin phase-2-securite
 
 - [x] Sur un appareil **déjà utilisé** : ton séjour s'ouvre sans te reconnecter, avec le nouvel aspect (20/12).
 - [x] Modifie un préparatif, recharge : la modification est gardée (20/12).
-- [ ] Crée un **compte de test** avec une autre adresse à toi : l'e-mail de confirmation arrive (regarde les indésirables), en français, et son lien marche.
+- [x] **Compte de test** créé avec une autre adresse : l'e-mail de confirmation arrive et son lien marche, avec « Terminer la validation » (20/12).
 - [ ] Mode avion : l'appli s'ouvre avec ton séjour. (La démo du site en ligne s'ouvre sans réseau, 20/12.)
 - [ ] Sur l'iPhone, ajoute le site à l'écran d'accueil et ouvre-le.
 - [x] Avec le compte de test : crée un séjour, puis supprime-le (20/12).
