@@ -43,14 +43,14 @@ export function tripBookHtml(trip, { show, isPrivate = false, isExample = false,
     const line = item => {
         const href = item.activity && safeUrl(item.activity.lien);
         const text = esc(item.text);
-        return `<li><span class="book-time">${esc(time(item.time) || '—')}</span><span class="book-what">${item.tag ? `<b>${esc(item.tag)}</b> ` : ''}${href ? `<a href="${href}">${text}</a>` : text}</span></li>`;
+        return `<li><span class="book-time">${esc(time(item.time) || '—')}</span><span class="book-what">${item.tag ? `<b>${esc(item.tag)}</b> ` : ''}${href ? `<a href="${href}">${text}</a>` : text}${item.end ? ` ${esc(`(jusqu’à ${time(item.end)})`)}` : ''}</span></li>`;
     };
     const dayHtml = (stage, date) => {
         const day = toDate(date);
         const others = dated.filter(item => !placed.has(item) && day && toDate(item.date) && sameDay(toDate(item.date), day));
         others.forEach(item => placed.add(item));
         const items = [
-            ...(stage.activites || []).filter(activity => activity.date === date).map(activity => ({ activity, time: activity.heure, text: activity.texte || 'Activité' })),
+            ...(stage.activites || []).filter(activity => activity.date === date).map(activity => ({ activity, time: activity.heure, end: activity.heureFin, text: activity.texte || 'Activité' })),
             ...others
         ].sort((a, b) => sortKey(a.time).localeCompare(sortKey(b.time)));
         const rows = items.map((item, index) => {

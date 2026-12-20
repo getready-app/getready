@@ -5,6 +5,27 @@
 
 ---
 
+## 20/12/2026 (Heure de fin) — heure de fin facultative d'une activité, construite avec des données fictives, à valider par Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Choisi par Mohamed** (« Oui, commence »).
+- **Fait** : un champ « Fin », facultatif, quand on ajoute ou modifie une activité. Le planning montre « 10:00 – 12:00 ». Une fin avant le début est refusée ; une soirée peut finir après minuit (22:00 – 01:00).
+- **Alertes plus justes** : « commence avant la fin de « Musée » », même si une activité plus ancienne n'est pas finie. Le temps de trajet se compte depuis la fin quand elle est connue.
+- **Aussi** : vraie durée dans le calendrier exporté (une heure sinon), « En cours, jusqu'à 12:30 » dans le mode « Aujourd'hui », « (jusqu'à 11:30) » dans le carnet en PDF.
+- **Données** : un champ nouveau, `heureFin`, sur une activité. Absent si la fin n'est pas remplie : les séjours existants ne changent pas. Règles Firebase inchangées.
+- **Contrôlé** : nouveau parcours à 4 tailles (68 sur 68), autres pages et démo, base simulée 160 sur 160 dans les deux modes. Dernier réglage ensuite : largeur des heures dans le formulaire de modification, revérifiée sur les pages concernées.
+- **Pas en ligne. Pas vérifié** : un vrai téléphone, Android, l'import du fichier dans un vrai calendrier.
+- **Tests** : `npm test` 811 sur 811. **Versions** : `app.js?v=212`, `app.css?v=212`, service worker `v272`.
+
+### PROCHAINE ÉTAPE
+
+Montrer à Mohamed. Avec son « oui » : base simulée une dernière fois, Pull Request, fusion dans `main`, contrôle de la démo publique et de son séjour.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Journées ajoutées) — journées manquantes ajoutées au séjour de Mohamed, avec son accord
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
