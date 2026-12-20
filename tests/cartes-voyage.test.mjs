@@ -4,8 +4,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
+import * as fuseaux from '../js/fuseaux.js';
 
 const appSource = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
+const travelHelpers = appSource.slice(appSource.indexOf('// --- FUSEAUX DES VOLS'), appSource.indexOf('function buildVolDetailHtml('));
 function body(name) {
     const start = appSource.indexOf(`function ${name}(`);
     assert.ok(start >= 0, name);
@@ -60,10 +62,11 @@ function setup(expanded) {
             transports: [{ type: 'Train', train: 'Train fictif', depStation: 'Paris Montparnasse', arrStation: 'Saint-Malo' }]
         },
         expandedVols: { 0: expanded }, expandedTransports: { 0: expanded }, transportIcons: {}, FLIGHT_STATUS_LABELS: {},
+        ...fuseaux, resolveTripDate: () => null, dateToPickerValue: () => '', timeToPickerValue: value => value || '',
         piecesHtml: () => '', pieceMarkHtml: () => '', dateBadgeHtml: () => '', safeUrl: () => '',
         document: { getElementById: id => lists[id], querySelector: () => card }
     });
-    vm.runInContext(['esc', 'actionAttrs', 'travelCardToggleHtml', 'terminalLabel', 'buildVolDetailHtml', 'buildTransportDetailHtml', 'renderVols', 'renderTransports', 'toggleVolExpand', 'toggleTransportExpand'].map(body).join('\n'), context);
+    vm.runInContext(['esc', 'actionAttrs', 'travelCardToggleHtml', 'terminalLabel', 'buildVolDetailHtml', 'buildTransportDetailHtml', 'renderVols', 'renderTransports', 'toggleVolExpand', 'toggleTransportExpand'].map(body).concat(travelHelpers).join('\n'), context);
     return { lists, attributes, run: code => vm.runInContext(code, context) };
 }
 

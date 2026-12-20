@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
+import * as fuseaux from '../js/fuseaux.js';
 
 const appSource = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
 
@@ -25,6 +26,7 @@ const itineraryFullDate = slice('function itineraryFullDate(', '\n// Affiche les
 const datesBetween = slice('function itineraryDatesBetween(', '\n// --- Nouvelles dates d\'une étape ou du séjour (T6) ---');
 const calendarSource = [
     slice('const BILLET_STATUS_LABELS = Object.freeze({', '\nfunction renderBillets()'),
+    slice('// --- FUSEAUX DES VOLS', 'function buildVolDetailHtml('),
     slice('function escapeICalendarText(', '\nfunction exportItineraryCalendar('),
     slice('function exportItineraryCalendar() {', '\nfunction exportTripBackup(')
 ].join('\n');
@@ -78,7 +80,7 @@ test('l’export du calendrier (.ics) place les dates sans année à venir, pas 
         billets: [{ id: 33, nom: 'Musée', date: '2 août' }]
     };
     run(`${calendarSource}\nexportItineraryCalendar();`, appData, {
-        TextEncoder,
+        TextEncoder, ...fuseaux,
         Blob: class { constructor(parts) { this.content = parts.join(''); } },
         URL: { createObjectURL(blob) { downloaded = blob.content; return 'blob:calendrier'; }, revokeObjectURL() {} },
         document: {
