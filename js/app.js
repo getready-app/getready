@@ -7,15 +7,16 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=197';
+} from './currency.js?v=199';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=197';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=197';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=197';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=197';
-import { createTripMap, formatPosition, mapView, searchPlaces, suggestedQuery, tripPlaces } from './carte.js?v=197';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=197';
-import './firebase-sync.js?v=197';
+import { askConfirm, showMessage } from './dialogs.js?v=199';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=199';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=199';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=199';
+import { createTripMap, formatPosition, mapView, searchPlaces, suggestedQuery, tripPlaces } from './carte.js?v=199';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=199';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=199';
+import './firebase-sync.js?v=199';
 
 /**
  * Cap Commun — client application module.
@@ -4114,6 +4115,68 @@ function selectItineraryDay(progId, date) {
     renderDestinationDayBar(progId);
 }
 
+// --- DÉPLACER UNE ACTIVITÉ (js/deplacement.js) : poignée à glisser sur une date, ou fenêtre avec toutes les journées ---
+let movingActivity = null; // { stageId, activityId }
+
+function shortDayLabel(date) {
+    const parsed = resolveTripDate(date);
+    return parsed ? parsed.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }) : String(date);
+}
+
+function openMoveActivity(progId, activityId) {
+    if (!requireEditor()) return;
+    const stage = appData.programme.find(item => String(item.id) === String(progId));
+    const activity = stage?.activites?.find(item => String(item.id) === String(activityId));
+    if (!activity) return;
+    movingActivity = { stageId: stage.id, activityId: activity.id };
+    document.getElementById('move-activity-name').textContent = [activity.texte, activity.heure].filter(Boolean).join(' · ');
+    const stages = appData.programme.filter(item => item.jours?.length);
+    const isOnlyDay = stages.length === 1 && stages[0].jours.length === 1;
+    document.getElementById('move-activity-hint').textContent = isOnlyDay ? 'Ce séjour n’a qu’une journée. Ajoute d’abord une journée à ton étape.' : 'Choisis la nouvelle journée. L’heure ne change pas.';
+    document.getElementById('move-activity-days').innerHTML = stages.map(item => `
+        <div class="move-stage" role="group" aria-label="${esc(item.ville || 'Étape')}">${stages.length > 1 ? `<h4>${esc(item.ville || 'Étape')}</h4>` : ''}<div class="move-days">${sortedItineraryDays(item).map(date => {
+            const isCurrent = item === stage && date === activity.date;
+            const count = (item.activites || []).filter(entry => entry.date === date).length;
+            return `<button type="button" class="move-day" ${actionAttrs('chooseActivityDay', [item.id, date])} aria-label="${esc(`${itineraryFullDate(date)}, ${pluralActivities(count)}${isCurrent ? ', journée actuelle' : ''}`)}"${isCurrent ? ' disabled' : ''}>${esc(shortDayLabel(date))}</button>`;
+        }).join('')}</div></div>`).join('');
+    openModal('modal-move');
+}
+
+function chooseActivityDay(toStageId, date) {
+    const moving = movingActivity;
+    if (!moving) return;
+    moveActivity(moving.stageId, moving.activityId, toStageId, date);
+    // L'activité a quitté la journée affichée : le focus revient sur la date choisie dans le planning.
+    const modal = document.getElementById('modal-move');
+    modal.returnFocusElement = document.querySelector('.itinerary-date-card.is-selected') || modal.returnFocusElement;
+    closeModal('modal-move');
+}
+
+function moveActivity(fromStageId, activityId, toStageId, date) {
+    if (!requireEditor()) return;
+    movingActivity = null;
+    const place = { fromStageId, activityId, toStageId, date };
+    // Essai sur une copie : activité supprimée ou journée retirée entre-temps, ou même journée, rien n'est enregistré.
+    if (!moveActivityTo(JSON.parse(JSON.stringify(appData.programme || [])), place)) return;
+    const name = String(appData.programme.flatMap(stage => stage.activites || []).find(item => String(item.id) === String(activityId))?.texte || 'Activité').trim();
+    deleteWithUndo(`Déplacé au ${shortDayLabel(date)} : « ${name.length > 40 ? `${name.slice(0, 39)}…` : name} »`, ['programme'], () => moveActivityTo(appData.programme, place), refreshItineraryViews);
+}
+
+document.addEventListener('pointerdown', event => {
+    const handle = event.target.closest?.('.itinerary-activity-move');
+    if (!handle) return;
+    const [stageId, activityId] = JSON.parse(handle.dataset.actionArgs);
+    const row = handle.closest('.itinerary-activity');
+    startActivityDrag(event, {
+        label: row.querySelector('.itinerary-activity-text').textContent,
+        findTarget: (x, y) => document.elementFromPoint(x, y)?.closest('.itinerary-date-card:not(.is-selected)') || null,
+        onStart: () => row.classList.add('is-moving'),
+        onDrop: card => moveActivity(stageId, activityId, ...JSON.parse(card.dataset.actionArgs))
+    });
+    window.addEventListener('pointerup', () => row.classList.remove('is-moving'), { once: true });
+    window.addEventListener('pointercancel', () => row.classList.remove('is-moving'), { once: true });
+});
+
 // Du planning à la carte du séjour, cadrée sur l'étape. L'activité touchée y est choisie ; sans position, on propose de la placer.
 function showStageOnMap(progId, activityId = '') {
     const key = activityId ? `activity:${activityId}` : `stage:${progId}`;
@@ -4573,6 +4636,7 @@ function renderDestinationDayBar(progId) {
                         <span class="itinerary-activity-text">${esc(activity.texte)}</span>
                     </button>
                     ${activityMapUrl ? `<a href="${activityMapUrl}" target="_blank" rel="noopener" class="activity-link-btn" aria-label="${esc(`Ouvrir « ${activity.texte} » dans Google Maps`)}" title="Ouvrir dans Google Maps"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>` : ''}
+                    <button type="button" class="itinerary-activity-move" ${actionAttrs('openMoveActivity', [progId, activity.id])} aria-label="${esc(`Déplacer « ${activity.texte} » à un autre jour`)}" title="Déplacer : touche, ou fais glisser sur une date"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button>
                 </article>
             `;
         });
@@ -6993,6 +7057,8 @@ const ACTIONS = {
     selectItineraryDestination,
     selectItineraryDay,
     showStageOnMap,
+    openMoveActivity,
+    chooseActivityDay,
     changeItineraryRouteMode,
     selectManagedDestination,
     selectManagedDay,
