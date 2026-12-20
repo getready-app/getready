@@ -11,7 +11,7 @@
 //    laissé au réseau normal.
 // CACHE_VERSION doit être incrémenté à chaque modification de ce fichier pour
 // forcer le nettoyage de l'ancien cache.
-const CACHE_VERSION = 'v264';
+const CACHE_VERSION = 'v269';
 const CACHE_NAME = `cap-commun-cache-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
@@ -20,10 +20,10 @@ const PRECACHE_URLS = [
     './manifest.json',
     './confidentialite.html',
     './css/confidentialite.css',
-    './css/app.css?v=204',
-    './css/base.css?v=204',
-    './css/epure.css?v=204',
-    './css/epure-force.css?v=204',
+    './css/app.css?v=209',
+    './css/base.css?v=209',
+    './css/epure.css?v=209',
+    './css/epure-force.css?v=209',
     // Icônes (E1) : la feuille de Font Awesome et toutes ses polices woff2 (solid et regular sont utilisées ;
     // brands et v4compatibility, légères, sont gardées pour qu'une icône ajoutée plus tard marche aussi hors ligne).
     './vendor/fontawesome-free-6.4.0/css/all.min.css',
@@ -36,19 +36,20 @@ const PRECACHE_URLS = [
     './vendor/firebase-10.12.2/firebase-auth.js',
     './vendor/firebase-10.12.2/firebase-firestore.js',
     // Même adresse que dans index.html : sans le ?v=, le cache ne la retrouvait pas (M6).
-    './js/app.js?v=204',
-    './js/aujourdhui.js?v=204',
-    './js/carte.js?v=204',
-    './js/alertes.js?v=204',
-    './js/deplacement.js?v=204',
-    './js/dialogs.js?v=204',
-    './js/firebase-sync.js?v=204',
-    './js/focus.js?v=204',
-    './js/pieces.js?v=204',
-    './js/photo-connexion.js?v=204',
-    './js/flight-api-config.js?v=204',
-    './js/currency.js?v=204',
-    './js/pwa.js?v=204',
+    './js/app.js?v=209',
+    './js/aujourdhui.js?v=209',
+    './js/carte.js?v=209',
+    './js/alertes.js?v=209',
+    './js/carnet-pdf.js?v=209',
+    './js/deplacement.js?v=209',
+    './js/dialogs.js?v=209',
+    './js/firebase-sync.js?v=209',
+    './js/focus.js?v=209',
+    './js/pieces.js?v=209',
+    './js/photo-connexion.js?v=209',
+    './js/flight-api-config.js?v=209',
+    './js/currency.js?v=209',
+    './js/pwa.js?v=209',
     './images/cap-commun.svg?v=3',
     './images/getready-maskable.svg?v=3',
     './images/icon-192.png?v=3',

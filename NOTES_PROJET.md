@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Version 204 en ligne).
+> Dernière mise à jour : 20/12/2026 (Carnet en PDF).
 
 ---
 
@@ -148,6 +148,7 @@
 - **Démo et positions** (20/12) : les 20 activités de la démo publique ne sont pas placées : la carte n'y montre que les étapes, et aucune durée à pied.
 - **Alertes du planning** (20/12) : `js/alertes.js`, tests `tests/alertes.test.mjs`. En ligne depuis le 20/12.
 - **Comparaison des fichiers en ligne** (20/12) : GitHub Pages peut répondre 503 juste après une mise en ligne : refaire la comparaison avant de conclure.
+- **Carnet en PDF** (20/12) : `js/carnet-pdf.js`, section « CARNET EN PDF » de `js/app.js`, styles d'impression à la fin de `css/epure-force.css`, tests `tests/carnet-pdf.test.mjs`. Tout élément fixe ajouté au `body` doit être caché à l'impression. Sur la branche, pas en ligne.
 
 ### En cours
 
@@ -191,7 +192,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (797 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (805 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -403,6 +404,7 @@
 - **20/12/2026 (Version 202 en ligne)** — durée à pied mise en ligne ; 792 tests.
 - **20/12/2026 (Alertes du planning)** — alertes du planning construites avec des données fictives, à valider par Mohamed ; 797 tests.
 - **20/12/2026 (Version 204 en ligne)** — alertes du planning mises en ligne ; 797 tests.
+- **20/12/2026 (Carnet en PDF)** — carnet de voyage en PDF construit avec des données fictives, à valider par Mohamed ; 805 tests.
 
 ## 9. En attente de Mohamed
 
