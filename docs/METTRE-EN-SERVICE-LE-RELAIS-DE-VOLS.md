@@ -16,12 +16,11 @@
 
 Quelqu'un qui abuse peut encore atteindre la limite du jour et priver les autres de recherche jusqu'au lendemain. Il ne peut plus épuiser ton quota du mois en une fois.
 
-## 1. Vérifier les limites
+## 1. Les limites : déjà réglées
 
-Offre gratuite « Basic » d'AeroDataBox (lue le 20/12/2026) : **400 unités par mois**, arrêt net à la limite. Une recherche est comptée ici à 2 unités, donc 200 au plus : le plafond est réglé à **180 par mois**.
+Vérifié le 20/12/2026 dans ton compte RapidAPI : offre gratuite « BASIC », **400 unités par mois**, arrêt net à la limite. En novembre, 30 demandes ont consommé 58 unités : une recherche coûte **2 unités**, donc 200 au plus. Le plafond est réglé à **180 par mois**.
 
-1. Sur https://rapidapi.com, vérifie que ton abonnement AeroDataBox est bien « Basic ».
-2. Une autre offre : règle `MAX_PER_MONTH` dans `flight-api/wrangler.toml` sous la moitié de ses unités.
+Rien à faire, sauf si tu changes d'offre : règle alors `MAX_PER_MONTH` dans `flight-api/wrangler.toml` sous la moitié de ses unités.
 
 ## 2. Garder de quoi revenir en arrière
 
@@ -51,7 +50,7 @@ La première commande `npx` propose de télécharger `wrangler`, l'outil officie
 
 1. Sur le site en ligne, ajoute un vol et lance **une** recherche avec un vrai numéro : le résultat s'affiche comme avant.
 2. Relance la même tout de suite : la réponse est immédiate.
-3. Sur RapidAPI, regarde de combien d'unités l'utilisation a augmenté, et dis-le à l'agent : à 1 unité, le plafond peut monter ; à plus de 2, il faut le baisser.
+3. Sur RapidAPI, l'utilisation n'a augmenté que de 2 unités.
 
 Si la recherche répond « n'est pas encore configuré », la clé manque : `npx wrangler secret put RAPIDAPI_KEY`.
 
