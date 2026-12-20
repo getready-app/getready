@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { tripBookHtml } from '../js/carnet-pdf.js';
+import { budgetReportHtml, tripBookHtml } from '../js/carnet-pdf.js';
 
 const toDate = value => (/^\d{4}-\d\d-\d\d$/.test(value || '') ? new Date(`${value}T12:00:00`) : null);
 const helpers = {
@@ -58,9 +58,40 @@ test('le lien d’un billet n’est jamais écrit : il peut ouvrir le billet', (
     assert.doesNotMatch(book(), /SECRET-LIEN/);
 });
 
-test('total du budget : annoncé comme manquant si un taux de change manque', () => {
-    assert.match(texts(book()), /Total\|80,00/);
-    assert.match(tripBookHtml(trip, { show: all }, { ...helpers, total: () => null }), /Total non calculé : il manque un taux de change/);
+// Bilan du budget (20/12/2026) : chiffres de la page Budget, passés tels quels ; un taux manquant est dit, pas caché.
+const summary = (extra = {}) => ({
+    baseCurrency: 'EUR', total: 80, paid: 80, converted: [80], totalsByCategory: { Hébergement: 80 }, paidByPerson: { Léa: 80 }, sharedByPerson: { Léa: 40, Nora: 40 },
+    settlements: [{ from: 'Nora', to: 'Léa', amount: 40 }], partialNote: '', splitNote: '', unpaidNote: '', isForeign: false, ...extra
+});
+const flat = html => texts(html).replace(/[\u00a0\u202f]/g, ' ');
+
+test('carnet, rubrique Budget : résumé, catégories, soldes, qui doit quoi, détail', () => {
+    const text = flat(tripBookHtml(trip, { show: all, summary: summary() }, helpers)).split('|Budget|')[1];
+    for (const part of ['Total prévu|80,00 €', 'Reste à payer|0,00 €', 'Hébergement|80,00 €|100 %', 'Léa|80,00 €|40,00 €|+40,00 €', 'Nora|0,00 €|40,00 €|-40,00 €', 'Nora| doit |40,00 €| à |Léa', 'Hôtel|Autre · payé|80,00 €'])
+        assert.ok(text.includes(part), part);
+    assert.doesNotMatch(tripBookHtml(trip, { show: { ...all, budget: false }, summary: summary() }, helpers), /Total prévu/);
+    assert.doesNotMatch(tripBookHtml(trip, { show: all }, helpers), /Total prévu/, 'sans chiffres de la page : rien d’inventé');
+});
+
+test('taux manquant : total partiel et remboursements à recalculer, jamais une dette affirmée', () => {
+    const html = tripBookHtml({ ...trip, budget: [...trip.budget, { nom: 'Musée', amount: 4000, currency: 'JPY', paid: true }] }, { show: all, summary: summary({ converted: [80, null],
+        partialNote: '1 dépense en ¥ n’est pas comptée (taux indisponible)', splitNote: '1 dépense payée en ¥ n’est pas convertie (taux indisponible)' }) }, helpers);
+    assert.match(html, /class="book-warning">Total partiel : 1 dépense en ¥/);
+    assert.match(html, /class="book-warning">Remboursements à recalculer/);
+    assert.doesNotMatch(html, /book-debts|Solde/);
+    assert.match(flat(html), /Musée\|Autre · payé\|4 000 JPY \(taux indisponible\)|Musée\|Autre · payé\|4 000 ¥ \(taux indisponible\)/);
+});
+
+test('« Bilan en PDF » : le budget seul, avec couverture et pied de page, texte échappé', () => {
+    const html = budgetReportHtml({ ...trip, budget: [{ nom: '<img>', amount: 80, currency: 'EUR', paid: true, payeurs: ['Léa'] }] }, { summary: summary(), isExample: true, today: new Date(2027, 3, 1) }, helpers);
+    assert.match(html, /GetReady · Bilan du budget/);
+    assert.match(html, /Voyage d’exemple/);
+    assert.doesNotMatch(html, /Planning|Vols et trajets|SECRET/);
+    assert.match(html, /&#60;img&#62;/);
+    assert.match(flat(html), /payé · par Léa/);
+    assert.match(html, /ne se met pas à jour : refais-le après une nouvelle dépense/);
+    const alone = flat(budgetReportHtml({ ...trip, budgetPeople: ['Léa'] }, { summary: summary({ settlements: [] }) }, helpers));
+    assert.match(alone, /deux participants/);
 });
 
 test('rubriques décochées : absentes aussi du planning', () => {
@@ -92,4 +123,10 @@ test('branché : trois boutons, fenêtre, impression seule, hors connexion', asy
     assert.match(worker, /'\.\/js\/carnet-pdf\.js\?v=\d+'/);
     assert.match(css, /\.has-trip-book::before, \.has-trip-book::after \{ content: none !important;/, 'appli installée : rien par-dessus le titre');
     assert.match(css, /@media print \{[\s\S]*\.has-trip-book > :not\(#trip-book\) \{ display: none !important; \}/);
+    // Bilan seul : page Budget et bilan du voyage, retiré après l'impression, titre = nom du fichier.
+    assert.match(page, /data-action="createBudgetReport"><i class="fa-solid fa-file-pdf" aria-hidden="true"><\/i> Exporter le bilan en PDF/);
+    assert.match(app, /actionAttrs\('createBudgetReport', \['review-export-status'\]\)/);
+    assert.match(app, /addEventListener\('afterprint', \(\) => \{ if \(document\.getElementById\('trip-book'\) === book\) clearTripBook\(\); \}, \{ once: true \}\)/);
+    assert.match(app, /document\.title = `Bilan - \$\{appData\.tripTitle/);
+    assert.match(app, /\n    createBudgetReport,\n/);
 });

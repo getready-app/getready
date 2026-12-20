@@ -8,28 +8,28 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=251';
+} from './currency.js?v=252';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=251';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=251';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=251';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=251';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=251';
-import { dayAlerts } from './alertes.js?v=251';
-import { tripBookHtml } from './carnet-pdf.js?v=251';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=251';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=251';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=251';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=251';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=251';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=251';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=251';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=251';
-import { readProfile, writeProfile } from './profil.js?v=251';
-import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=251';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=251';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=251';
-import './firebase-sync.js?v=251';
+import { askConfirm, showMessage } from './dialogs.js?v=252';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=252';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=252';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=252';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=252';
+import { dayAlerts } from './alertes.js?v=252';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=252';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=252';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=252';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=252';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=252';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=252';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=252';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=252';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=252';
+import { readProfile, writeProfile } from './profil.js?v=252';
+import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=252';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=252';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=252';
+import './firebase-sync.js?v=252';
 
 /**
  * Cap Commun — client application module.
@@ -1465,7 +1465,7 @@ function buildBudgetCsv(expenses, people, summary = null) {
 }
 
 // Mêmes chiffres que la page Budget. Appelé aussi depuis le bilan du voyage, avec sa propre ligne d'état.
-function budgetCsvSummary() {
+function budgetExportSummary() {
     if (!budgetResult) updateBudgetUI();
     const { baseCurrency, unconvertedCurrencies, unconvertedSplit } = budgetResult;
     return {
@@ -1485,7 +1485,7 @@ function exportBudgetCsv(statusId = 'budget-export-status') {
         return;
     }
     try {
-        const blob = new Blob([buildBudgetCsv(appData.budget, appData.budgetPeople, budgetCsvSummary())], { type: 'text/csv;charset=utf-8' });
+        const blob = new Blob([buildBudgetCsv(appData.budget, appData.budgetPeople, budgetExportSummary())], { type: 'text/csv;charset=utf-8' });
         const objectUrl = URL.createObjectURL(blob);
         const link = document.createElement('a');
         const safeTitle = String(appData.tripTitle || 'sejour').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -4881,6 +4881,7 @@ function renderReviewMoney(dayCount) {
     split.innerHTML = `<h2>Qui doit quoi</h2>${result}${unpaid ? `<div class="review-note">${esc(unpaid)}</div>` : ''}
         ${isForeign && settlements.length && !isPartial ? '<div class="review-note">Calculé avec les taux de change du moment : les montants peuvent bouger un peu.</div>' : ''}
         <div class="review-export">${settlements.length && !isPartial ? `<button type="button" class="ep-btn-tonal" data-action="shareSettlements"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Envoyer aux autres</button>` : ''}
+            <button type="button" class="ep-btn-tonal" ${actionAttrs('createBudgetReport', ['review-export-status'])}><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Bilan en PDF</button>
             <button type="button" class="ep-btn-tonal" ${actionAttrs('exportBudgetCsv', ['review-export-status'])}><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Bilan en CSV</button>
             <span class="review-note" id="review-export-status" role="status" aria-live="polite"></span></div>`;
 }
@@ -4949,11 +4950,12 @@ function clearTripBook() {
     titleBeforeBook = '';
 }
 
+const isAppleDevice = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
 function openTripBook() {
     clearTripBook();
     document.getElementById('book-status').textContent = '';
-    const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    document.getElementById('book-how').textContent = isApple
+    document.getElementById('book-how').textContent = isAppleDevice()
         ? 'Ensuite, touche le bouton Partager en haut, puis « Enregistrer dans Fichiers ».'
         : 'Ensuite, choisis « Enregistrer au format PDF » à la place de l’imprimante.';
     // Nom du fichier PDF. Dès maintenant : au moment d'imprimer, Safari a déjà lu l'ancien titre.
@@ -4979,18 +4981,14 @@ function createTripBook() {
     book.id = 'trip-book';
     book.innerHTML = tripBookHtml(appData, {
         show: Object.fromEntries(['travel', 'bookings', 'infos', 'checklist', 'budget', 'memories'].map(name => [name, isChecked(name)])),
+        summary: appData.budget?.length ? budgetExportSummary() : null,
         isPrivate: isChecked('private'),
         isExample: DEMO_PREVIEW
     }, {
         esc, safeUrl, toDate: value => resolveTripDate(value), sameDay: isSameDay, fullDate: itineraryFullDate, clock: timeToPickerValue, sortKey: timeSortKey, days: sortedItineraryDays,
         step: (before, after) => walkEstimate(positionOf(before), positionOf(after))?.label || '',
         arrival: item => { const times = 'depStation' in item ? transportTimes(item) : flightTimes(item); return !times ? '' : [times.when, times.hasShift && `heure locale, ${times.offset}`].filter(Boolean).join(', '); },
-        category: value => checklistCategoryLabel(checklistCategoryGroup(value)),
-        total: expenses => {
-            const currency = appData.budgetCurrency || 'EUR';
-            const amounts = expenses.map(item => convertCurrency(Number(item.amount ?? item.eur) || 0, item.currency || 'EUR', currency));
-            return amounts.every(amount => Number.isFinite(amount)) ? { amount: amounts.reduce((sum, amount) => sum + amount, 0), currency } : null;
-        }
+        category: value => checklistCategoryLabel(checklistCategoryGroup(value))
     });
     document.body.append(book);
     document.body.classList.add('has-trip-book');
@@ -4998,6 +4996,27 @@ function createTripBook() {
     status.textContent = 'Ton carnet est prêt.';
     try { window.print(); }
     catch { status.textContent = 'Ce navigateur ne sait pas imprimer. Ouvre GetReady dans Safari ou Chrome, puis réessaie.'; }
+}
+
+// Bilan du budget seul, sans fenêtre de choix (page Budget et bilan du voyage). Retiré après l'impression.
+function createBudgetReport(statusId = 'budget-export-status') {
+    const status = document.getElementById(statusId);
+    if (!appData.budget.length) {
+        if (status) status.textContent = 'Ajoute une dépense pour créer le bilan.';
+        return;
+    }
+    clearTripBook();
+    titleBeforeBook = document.title;
+    document.title = `Bilan - ${appData.tripTitle || 'Mon séjour'}`;
+    const book = document.createElement('div');
+    book.id = 'trip-book';
+    book.innerHTML = budgetReportHtml(appData, { summary: budgetExportSummary(), isExample: DEMO_PREVIEW }, { esc, toDate: value => resolveTripDate(value), sameDay: isSameDay, fullDate: itineraryFullDate });
+    document.body.append(book);
+    document.body.classList.add('has-trip-book');
+    window.addEventListener('afterprint', () => { if (document.getElementById('trip-book') === book) clearTripBook(); }, { once: true });
+    if (status) status.textContent = isAppleDevice() ? 'Bilan prêt : touche Partager, puis « Enregistrer dans Fichiers ».' : 'Bilan prêt : choisis « Enregistrer au format PDF » à la place de l’imprimante.';
+    try { window.print(); }
+    catch { if (status) status.textContent = 'Ce navigateur ne sait pas imprimer. Ouvre GetReady dans Safari ou Chrome, puis réessaie.'; }
 }
 
 // --- DÉPLACER UNE ACTIVITÉ (js/deplacement.js) : poignée à glisser sur une date, ou fenêtre avec toutes les journées ---
@@ -8149,6 +8168,7 @@ const ACTIONS = {
     nextTripWizardStep,
     updateTripBookChoices,
     createTripBook,
+    createBudgetReport,
     openMoveActivity,
     chooseActivityDay,
     changeItineraryRouteMode,

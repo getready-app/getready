@@ -504,5 +504,13 @@ select {
     #trip-book .book-budget td:last-child { padding-right: 0 !important; text-align: right !important; white-space: nowrap; }
     #trip-book .book-budget tr { break-inside: avoid; }
     #trip-book .book-total td { font-weight: 700 !important; }
+    /* Bilan du budget (carnet et « Bilan en PDF ») */
+    #trip-book .book-subtitle { margin: 16px 0 6px !important; }
+    #trip-book .book-budget th { padding: 0 8px 5px 0 !important; border-bottom: 1px solid #B9B1EF !important; color: #5F5D6B !important; font-size: 13px !important; font-weight: 600 !important; text-align: left !important; }
+    #trip-book .book-budget .book-num { padding-right: 0 !important; padding-left: 8px !important; text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #trip-book .book-note { margin-top: 6px !important; color: #5F5D6B !important; font-size: 13px !important; }
+    #trip-book .book-warning { margin-top: 6px !important; color: #8A4B00 !important; font-weight: 600 !important; }
+    #trip-book .book-debts { margin-top: 8px !important; }
+    #trip-book .book-debts li { padding: 4px 0 !important; font-size: 15px !important; }
     #trip-book .book-footer { margin-top: 24px !important; padding-top: 10px !important; border-top: 1px solid #DDDBE6 !important; color: #5F5D6B !important; font-size: 13px !important; }
 }
