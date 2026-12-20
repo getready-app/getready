@@ -34,7 +34,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=177">
+    <link rel="stylesheet" href="css/app.css?v=178">
 </head>
 <body>
 
@@ -426,6 +426,7 @@
             <section class="notebook-travel" data-notebook-panel="vols" aria-labelledby="notebook-flights-title">
                 <h2 class="section-title notebook-section-title" id="notebook-flights-title">Vols</h2>
                 <div id="vols-list"></div>
+                <p class="flight-source">Recherche de vols : données <a href="https://aerodatabox.com" target="_blank" rel="noopener">AeroDataBox</a></p>
                 <h2 class="section-title notebook-section-title">Transports</h2>
                 <div id="transports-list"></div>
                 <button type="button" class="ep-btn-tonal notebook-travel-add" data-action="openModal" data-action-args='["modal-choose-type"]'><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter un vol ou un transport</button>
@@ -678,6 +679,7 @@
                 </div>
                 <button type="button" class="flight-lookup-submit" id="vol-flight-search" data-action="searchFlightByNumber"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Rechercher le vol</span></button>
                 <p class="flight-lookup-note">Les portes et comptoirs sont parfois publiés près du départ. Les sièges, le PNR et le billet viennent de ta réservation.</p>
+                <p class="flight-lookup-note flight-source">Données de vol : <a href="https://aerodatabox.com" target="_blank" rel="noopener">AeroDataBox</a></p>
                 <div id="vol-lookup-feedback" class="flight-lookup-feedback" role="status" aria-live="polite"></div>
                 <div id="vol-lookup-results" class="flight-lookup-results" role="group" aria-label="Résultats de la recherche"></div>
             </section>
@@ -1232,10 +1234,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=177"></script>
-    <script type="module" src="js/app.js?v=177"></script>
+    <script src="js/flight-api-config.js?v=178"></script>
+    <script type="module" src="js/app.js?v=178"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=177"></script>
+    <script src="js/pwa.js?v=178"></script>
 </body>
 </html>

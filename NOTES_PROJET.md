@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Étape 1).
+> Dernière mise à jour : 20/12/2026 (Étape 1, vols).
 
 ---
 
@@ -120,6 +120,7 @@
 - **Liens Google Maps courts (M5)** (20/12) : `flight-api/src/map-link.js` et `resolveShortLink` (`js/app.js`), tests dans `tests/relais-liens.test.mjs`. Mode fictif : `https://maps.app.goo.gl/fictif-point` et `…/fictif-adresse`. Pas déployé.
 - **Mise en ligne** (20/12) : Ordre et vérifications dans `docs/AVANT-LA-MISE-EN-LIGNE.md`. Après tout changement du site : `npm run versions` (un seul numéro partout, testé par `tests/versions.test.mjs`).
 - **Lieu de la base** (20/12) : `nam5` (États-Unis). Écrit sur la page de confidentialité.
+- **Offre de vols** (20/12) : AeroDataBox Basic : 400 unités par mois, source obligatoire (`.flight-source`), usage non commercial seulement. `MAX_PER_MONTH = "180"`.
 
 ### En cours
 
@@ -163,7 +164,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (769 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (770 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : `notre-voyage-au-japon-cap-commun.json` (copie de secours du vrai voyage, données personnelles : **jamais dans Git**), le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -342,12 +343,13 @@
 - **20/12/2026 (M5)** — liens Google Maps courts lus par le relais de GetReady, AllOrigins retiré ; 766 tests.
 - **20/12/2026 (Bilan)** — liste avant la mise en ligne, et passage de l'ancien au nouveau site sans mélange ; 769 tests.
 - **20/12/2026 (Étape 1)** — mise en ligne, étape 1 : copie du projet et lieu de la base ; 769 tests.
+- **20/12/2026 (Étape 1, vols)** — quota de l'offre de vols, plafond ajusté et source citée ; 770 tests.
 
 ## 9. En attente de Mohamed
 
 **Tout est dans l'ordre dans `docs/AVANT-LA-MISE-EN-LIGNE.md`.**
 
-- **Mettre en service le relais** (limite de recherches de vols, liens Google Maps courts) : `docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`, après avoir lu le quota de l'offre AeroDataBox.
+- **Mettre en service le relais** (limite de recherches de vols, liens Google Maps courts) : `docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`, après avoir confirmé l'offre RapidAPI (« Basic »).
 - **Compléter la page de confidentialité** : adresse e-mail dédiée à GetReady. Lieu de la base : `nam5` (États-Unis), écrit le 20/12. Puis `npm run avant-publication`.
 - **Publier les règles corrigées** (`firestore.rules`, E6 et M12) : action de Mohamed dans la console Firebase, en suivant `docs/PUBLIER-LES-REGLES.md`.
 - Téléchargement d'axe, Lighthouse et Playwright.

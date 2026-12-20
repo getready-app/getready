@@ -7,13 +7,13 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=177';
+} from './currency.js?v=178';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=177';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=177';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=177';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=177';
-import './firebase-sync.js?v=177';
+import { askConfirm, showMessage } from './dialogs.js?v=178';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=178';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=178';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=178';
+import './firebase-sync.js?v=178';
 
 /**
  * Cap Commun — client application module.
@@ -6459,6 +6459,8 @@ function initializeApp() {
         if (document.body.dataset.page === 'accueil') applyAppearancePreferences();
     });
     if (DEMO_PREVIEW) {
+        // Vols inventés : ne pas les attribuer à un vrai fournisseur.
+        document.querySelectorAll('.flight-source').forEach(line => { line.hidden = true; });
         document.body.classList.add('demo-preview');
         document.getElementById('demo-banner')?.removeAttribute('hidden');
         // La démo n'est jamais enregistrée en ligne : on ne le laisse pas croire (Réglages → Copie de secours).

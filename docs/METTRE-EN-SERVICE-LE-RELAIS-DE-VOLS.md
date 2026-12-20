@@ -9,17 +9,19 @@
 | | Aujourd'hui | Après |
 |---|---|---|
 | Une personne | aucune limite | 8 recherches par jour |
-| Tout le monde | aucune limite | 20 par jour, 200 par mois |
+| Tout le monde | aucune limite | 20 par jour, 180 par mois |
 | La même recherche dans les 10 minutes | consomme le quota | gratuite |
 | Lien Google Maps court | lu par AllOrigins, un service public | lu par ton relais, 40 par personne et par jour |
 | Compteur en panne | — | recherche refusée, saisie à la main possible |
 
 Quelqu'un qui abuse peut encore atteindre la limite du jour et priver les autres de recherche jusqu'au lendemain. Il ne peut plus épuiser ton quota du mois en une fois.
 
-## 1. Choisir les limites
+## 1. Vérifier les limites
 
-1. Sur https://rapidapi.com, ouvre ton abonnement **AeroDataBox** et note le quota de ton offre, par mois, et ce que coûte une recherche de vol (certaines offres comptent en « unités »).
-2. Dans `flight-api/wrangler.toml`, règle `MAX_PER_MONTH` **sous** ce quota. Exemple : 600 unités à 2 unités par recherche → 300 au plus.
+Offre gratuite « Basic » d'AeroDataBox (lue le 20/12/2026) : **400 unités par mois**, arrêt net à la limite. Une recherche est comptée ici à 2 unités, donc 200 au plus : le plafond est réglé à **180 par mois**.
+
+1. Sur https://rapidapi.com, vérifie que ton abonnement AeroDataBox est bien « Basic ».
+2. Une autre offre : règle `MAX_PER_MONTH` dans `flight-api/wrangler.toml` sous la moitié de ses unités.
 
 ## 2. Garder de quoi revenir en arrière
 
@@ -49,7 +51,7 @@ La première commande `npx` propose de télécharger `wrangler`, l'outil officie
 
 1. Sur le site en ligne, ajoute un vol et lance **une** recherche avec un vrai numéro : le résultat s'affiche comme avant.
 2. Relance la même tout de suite : la réponse est immédiate.
-3. Sur RapidAPI, l'utilisation n'a augmenté que d'une recherche.
+3. Sur RapidAPI, regarde de combien d'unités l'utilisation a augmenté, et dis-le à l'agent : à 1 unité, le plafond peut monter ; à plus de 2, il faut le baisser.
 
 Si la recherche répond « n'est pas encore configuré », la clé manque : `npx wrangler secret put RAPIDAPI_KEY`.
 
