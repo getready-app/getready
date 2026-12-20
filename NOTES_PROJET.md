@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Version 249 en ligne).
+> Dernière mise à jour : 20/12/2026 (Bilan des dépenses en CSV).
 
 ---
 
@@ -178,6 +178,7 @@
 - **Version 245 en ligne** (20/12) : profil (prénom, devise, ville de départ) mis en ligne ; 872 tests.
 - **Fuseaux horaires visibles** (20/12) : `js/fuseaux.js` : heures locales, décalage, jour d'arrivée et durée réelle des vols et trajets ; rien n'est deviné.
 - **Version 249 en ligne** (20/12) : fuseaux horaires des vols et trajets mis en ligne ; 877 tests.
+- **Bilan des dépenses en CSV** (20/12) : l'export CSV du budget contient le bilan complet (totaux, catégories, soldes, qui doit quoi), mêmes chiffres que la page ; pas en ligne.
 
 ### En cours
 
@@ -221,7 +222,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (877 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (881 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -463,6 +464,7 @@
 - **20/12/2026 (Version 245 en ligne)** — « Profil » mis en ligne avec l'accord de Mohamed ; 872 tests.
 - **20/12/2026 (Fuseaux horaires visibles)** — Vols et trajets entre deux pays : heures locales, décalage, jour d'arrivée et durée réelle ; 877 tests.
 - **20/12/2026 (Version 249 en ligne)** — « Fuseaux horaires visibles » mis en ligne avec l'accord de Mohamed ; 877 tests.
+- **20/12/2026 (Bilan des dépenses en CSV)** — L'export CSV du budget devient un vrai bilan : montants convertis, totaux, catégories, soldes, qui doit quoi ; 881 tests.
 
 ## 9. En attente de Mohamed
 

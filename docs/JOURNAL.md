@@ -5,6 +5,29 @@
 
 ---
 
+## 20/12/2026 (Bilan des dépenses en CSV) — L'export CSV du budget devient un vrai bilan : montants convertis, totaux, catégories, soldes, qui doit quoi
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui commence » (20/12). Pas en ligne.
+- **Constat** : un export CSV existait déjà, mais seulement la liste brute des dépenses. Il est complété au lieu d'en créer un deuxième.
+- **Le fichier** : chaque dépense avec son montant dans la devise du séjour, puis une ligne vide et le bilan : total prévu, déjà payé, reste à payer ; part de chaque catégorie ; pour chaque personne ce qu'elle a payé, sa part et son solde ; qui doit quoi.
+- **Mêmes chiffres que la page Budget** : le fichier lit `budgetResult`, jamais un second calcul. Essai avec un taux inventé (1,5 $CA pour 1 €) : « Nora doit 97,32 € à Léa » sur la page et dans le fichier (97,33 à la main : la page arrondit chaque dépense au centime avant de la partager).
+- **Taux manquant** : « taux indisponible » pour la dépense, « Total partiel » et « Remboursements à recalculer » au lieu d'un chiffre faux.
+- **Où** : bouton « Exporter le bilan en CSV » (page Budget, ancien « Exporter les dépenses en CSV ») et nouveau bouton « Bilan en CSV » dans le bilan du voyage, sous « Qui doit quoi ».
+- **Tableur** : virgule décimale, nombres sans apostrophe (même négatifs), formules toujours neutralisées dans les textes.
+- **Essais** : nouveau parcours (92 contrôles à 320, 390, 820 et 1 280 px, clair et sombre : sans taux, avec un taux inventé, devise inconnue, démo), les 22 autres parcours, la démo (12 contrôles), Safari sur l'iPhone simulé ; base simulée 162 sur 162 dans les deux modes.
+- **Pas vérifié** : l'ouverture du fichier dans un vrai tableur (Excel, Numbers, LibreOffice), un vrai téléphone, Android.
+- **Tests** : `npm test` 881 sur 881. **Versions** : `app.js?v=251`, `app.css?v=251`, service worker `v311`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut mettre en ligne le bilan des dépenses en CSV.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 249 en ligne) — « Fuseaux horaires visibles » mis en ligne avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

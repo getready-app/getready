@@ -8,28 +8,28 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=249';
+} from './currency.js?v=251';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=249';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=249';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=249';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=249';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=249';
-import { dayAlerts } from './alertes.js?v=249';
-import { tripBookHtml } from './carnet-pdf.js?v=249';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=249';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=249';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=249';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=249';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=249';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=249';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=249';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=249';
-import { readProfile, writeProfile } from './profil.js?v=249';
-import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=249';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=249';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=249';
-import './firebase-sync.js?v=249';
+import { askConfirm, showMessage } from './dialogs.js?v=251';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=251';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=251';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=251';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=251';
+import { dayAlerts } from './alertes.js?v=251';
+import { tripBookHtml } from './carnet-pdf.js?v=251';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=251';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=251';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=251';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=251';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=251';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=251';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=251';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=251';
+import { readProfile, writeProfile } from './profil.js?v=251';
+import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=251';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=251';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=251';
+import './firebase-sync.js?v=251';
 
 /**
  * Cap Commun — client application module.
@@ -1410,9 +1410,39 @@ function escapeCsvCell(value, protectFormula = true) {
     return `"${text.replace(/"/g, '""')}"`;
 }
 
-function buildBudgetCsv(expenses, people) {
-    const headers = ['Dépense', 'Montant', 'Devise', 'Catégorie', 'Statut', 'Payé par', 'Partagé entre', 'Parts', 'Moyen de paiement'];
-    const rows = expenses.map(expense => {
+// Nombre pour un tableur français : virgule décimale, sans espace ni symbole, « - » pour un négatif.
+const csvAmount = (value, digits = 20) => (Number.isFinite(value) ? new Intl.NumberFormat('fr-FR', { useGrouping: false, maximumFractionDigits: digits }).format(value) : '');
+
+// Bilan sous la liste : les chiffres de la page Budget (budgetResult), jamais un second calcul.
+// Total partiel ou remboursements incertains : on le dit au lieu d'écrire un chiffre faux (T3).
+function budgetSummaryCsvRows(summary, people) {
+    const { baseCurrency: base, total, paid, totalsByCategory, paidByPerson, sharedByPerson, settlements, partialNote, splitNote, unpaidNote, isForeign } = summary;
+    const digits = Math.round(Math.log10(summary.minorUnits || 100));
+    const money = value => csvAmount(Math.round(value * 10 ** digits) / 10 ** digits, digits);
+    const participants = [...new Set(people || [])];
+    const rows = [[], ['Bilan du budget', `Montants en ${base}`], ['Total prévu', money(total)], ['Déjà payé', money(paid)], ['Reste à payer', money(total - paid)]];
+    if (partialNote) rows.push(['Attention', `Total partiel : ${partialNote}.`]);
+    const categories = Object.entries(totalsByCategory).filter(([, value]) => value > 0).sort((a, b) => b[1] - a[1]);
+    if (categories.length) rows.push([], ['Par catégorie', `Montant (${base})`, 'Part du total'], ...categories.map(([name, value]) => [name, money(value), `${total > 0 ? Math.round(value / total * 100) : 0} %`]));
+    rows.push([], ['Qui doit quoi']);
+    if (participants.length < 2) rows.push(['Ajoute au moins deux participants dans Budget pour savoir qui doit quoi.']);
+    else if (splitNote) rows.push(['Attention', `Remboursements à recalculer : ${splitNote}.`]);
+    else {
+        rows.push(['Personne', `A payé (${base})`, `Sa part (${base})`, 'Solde (+ à recevoir, - à rendre)'],
+            ...participants.map(name => [name, money(paidByPerson[name] || 0), money(sharedByPerson[name] || 0), money((paidByPerson[name] || 0) - (sharedByPerson[name] || 0))]));
+        rows.push([]);
+        if (settlements.length) rows.push(['De', 'À', `Montant (${base})`], ...settlements.map(({ from, to, amount }) => [from, to, money(amount)]));
+        else rows.push([paid > 0 ? 'Les comptes sont équilibrés : personne ne doit rien.' : 'Aucune dépense payée pour l’instant.']);
+        if (isForeign && settlements.length) rows.push(['Note', 'Calculé avec les taux de change du moment : les montants peuvent bouger un peu.']);
+    }
+    if (unpaidNote) rows.push(['Note', unpaidNote]);
+    return rows.map(row => row.map(cell => escapeCsvCell(cell, !/^-?\d+(,\d+)?$/.test(cell))));
+}
+
+// summary (facultatif) : ajoute le montant converti de chaque dépense et le bilan dessous.
+function buildBudgetCsv(expenses, people, summary = null) {
+    const headers = ['Dépense', 'Montant', 'Devise', ...(summary ? [`Montant en ${summary.baseCurrency}`] : []), 'Catégorie', 'Statut', 'Payé par', 'Partagé entre', 'Parts', 'Moyen de paiement'];
+    const rows = expenses.map((expense, index) => {
         const amount = Number(expense.amount ?? expense.eur);
         const beneficiaries = Array.isArray(expense.beneficiaires) ? expense.beneficiaires : (Array.isArray(people) ? people : []);
         const parts = beneficiaries.map(name => `${name}: ${getValidBudgetShare(expense.parts?.[name])}`).join(', ');
@@ -1421,6 +1451,7 @@ function buildBudgetCsv(expenses, people) {
             escapeCsvCell(expense.nom),
             escapeCsvCell(Number.isFinite(amount) ? new Intl.NumberFormat('fr-FR', { useGrouping: false, maximumFractionDigits: 20 }).format(amount) : '', false),
             escapeCsvCell(expense.currency || 'EUR'),
+            ...(summary ? [escapeCsvCell(summary.converted[index] === null ? 'taux indisponible' : csvAmount(summary.converted[index], 2), false)] : []),
             escapeCsvCell(expense.categorie || 'Autre'),
             escapeCsvCell(expense.paid ? 'Payée' : 'À payer'),
             escapeCsvCell(payers.join(', ')),
@@ -1429,17 +1460,32 @@ function buildBudgetCsv(expenses, people) {
             escapeCsvCell(expense.methode || '')
         ];
     });
-    return `\uFEFF${[headers, ...rows].map(row => row.join(';')).join('\r\n')}\r\n`;
+    const all = [headers.map(cell => escapeCsvCell(cell)), ...rows, ...(summary ? budgetSummaryCsvRows(summary, people) : [])];
+    return `\uFEFF${all.map(row => row.join(';')).join('\r\n')}\r\n`;
 }
 
-function exportBudgetCsv() {
-    const status = document.getElementById('budget-export-status');
+// Mêmes chiffres que la page Budget. Appelé aussi depuis le bilan du voyage, avec sa propre ligne d'état.
+function budgetCsvSummary() {
+    if (!budgetResult) updateBudgetUI();
+    const { baseCurrency, unconvertedCurrencies, unconvertedSplit } = budgetResult;
+    return {
+        ...budgetResult,
+        minorUnits: currencyMinorUnits(baseCurrency),
+        partialNote: unconvertedCurrencies.length ? describeUnconvertedExpenses(unconvertedCurrencies, 'comptée') : '',
+        splitNote: unconvertedSplit.currencies.length ? describeUnconvertedExpenses(unconvertedSplit.currencies, 'convertie', 'payée') : '',
+        unpaidNote: unpaidNote(appData.budget.filter(expense => !expense.paid).length),
+        isForeign: appData.budget.some(expense => (expense.currency || 'EUR') !== baseCurrency)
+    };
+}
+
+function exportBudgetCsv(statusId = 'budget-export-status') {
+    const status = document.getElementById(statusId);
     if (!appData.budget.length) {
         if (status) status.textContent = 'Ajoute une dépense pour créer un fichier CSV.';
         return;
     }
     try {
-        const blob = new Blob([buildBudgetCsv(appData.budget, appData.budgetPeople)], { type: 'text/csv;charset=utf-8' });
+        const blob = new Blob([buildBudgetCsv(appData.budget, appData.budgetPeople, budgetCsvSummary())], { type: 'text/csv;charset=utf-8' });
         const objectUrl = URL.createObjectURL(blob);
         const link = document.createElement('a');
         const safeTitle = String(appData.tripTitle || 'sejour').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -1450,7 +1496,7 @@ function exportBudgetCsv() {
         link.click();
         link.remove();
         setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-        if (status) status.textContent = `${appData.budget.length} dépense${appData.budget.length > 1 ? 's exportées' : ' exportée'} au format CSV.`;
+        if (status) status.textContent = `Bilan exporté : ${appData.budget.length} dépense${appData.budget.length > 1 ? 's' : ''}, totaux et remboursements.`;
     } catch {
         if (status) status.textContent = 'Le téléchargement a échoué. Réessaie depuis un autre navigateur.';
     }
@@ -4834,7 +4880,9 @@ function renderReviewMoney(dayCount) {
                 : expenses.some(expense => expense.paid) ? '<div class="review-note">Les comptes sont équilibrés : personne ne doit rien.</div>' : '';
     split.innerHTML = `<h2>Qui doit quoi</h2>${result}${unpaid ? `<div class="review-note">${esc(unpaid)}</div>` : ''}
         ${isForeign && settlements.length && !isPartial ? '<div class="review-note">Calculé avec les taux de change du moment : les montants peuvent bouger un peu.</div>' : ''}
-        ${settlements.length && !isPartial ? `<button type="button" class="ep-btn-tonal" data-action="shareSettlements"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Envoyer aux autres</button>` : ''}`;
+        <div class="review-export">${settlements.length && !isPartial ? `<button type="button" class="ep-btn-tonal" data-action="shareSettlements"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Envoyer aux autres</button>` : ''}
+            <button type="button" class="ep-btn-tonal" ${actionAttrs('exportBudgetCsv', ['review-export-status'])}><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Bilan en CSV</button>
+            <span class="review-note" id="review-export-status" role="status" aria-live="polite"></span></div>`;
 }
 
 async function shareSettlements() {
@@ -6137,6 +6185,7 @@ function updateBudgetUI() {
     let total = 0, paid = 0;
     const paidByPerson = {};
     const sharedByPerson = {};
+    const converted = []; // montant de chaque dépense dans la devise du séjour, null si taux inconnu (export CSV)
     const minorUnits = currencyMinorUnits(baseCurrency);
     let visibleExpenseCount = 0;
     const totalsByCategory = {};
@@ -6149,22 +6198,23 @@ function updateBudgetUI() {
     appData.budget.forEach(exp => {
         const amount = Number(exp.amount ?? exp.eur) || 0;
         const currency = exp.currency || 'EUR';
-        const converted = convertCurrency(amount, currency, baseCurrency);
+        const convertedAmount = convertCurrency(amount, currency, baseCurrency);
+        converted.push(convertedAmount);
         const payeurs = exp.payeurs || [];
-        if (converted !== null) {
-            total += converted;
+        if (convertedAmount !== null) {
+            total += convertedAmount;
             const categoryKey = budgetCategoryTiles[exp.categorie] ? exp.categorie : 'Autre';
-            totalsByCategory[categoryKey] = (totalsByCategory[categoryKey] || 0) + converted;
+            totalsByCategory[categoryKey] = (totalsByCategory[categoryKey] || 0) + convertedAmount;
         } else {
             unconvertedCurrencies.push(currency);
             if (exp.paid) addUnconvertedAdvance(exp, amount, currency, unconvertedSplit);
         }
-        if (exp.paid && converted !== null) {
-            paid += converted;
+        if (exp.paid && convertedAmount !== null) {
+            paid += convertedAmount;
             const knownPayeurs = [...new Set(payeurs.filter(name => appData.budgetPeople.includes(name)))];
             const knownBeneficiaires = getBudgetBeneficiaries(exp, appData.budgetPeople);
             if (knownPayeurs.length && knownBeneficiaires.length) {
-                const expenseUnits = Math.round(converted * minorUnits);
+                const expenseUnits = Math.round(convertedAmount * minorUnits);
                 const payerShares = allocateBudgetMinorUnits(expenseUnits, knownPayeurs);
                 const beneficiaryShares = allocateBudgetMinorUnits(expenseUnits, knownBeneficiaires, getBudgetShareWeights(exp, knownBeneficiaires));
                 Object.entries(payerShares).forEach(([name, part]) => { paidByPerson[name] = (paidByPerson[name] || 0) + part / minorUnits; });
@@ -6180,9 +6230,9 @@ function updateBudgetUI() {
         // La catégorie, qui paie et comment tiennent sur la ligne du dessous ;
         // le montant n'est répété que s'il est converti depuis une autre devise.
         const details = [cat, exp.paid ? 'payé' : 'à payer', payeurs.length ? `par ${payeurs.join(' + ')}` : '', exp.methode || ''].filter(Boolean).join(' · ');
-        const convertedNote = converted === null
+        const convertedNote = convertedAmount === null
             ? 'conversion indisponible'
-            : currency !== baseCurrency ? `≈ ${formatCurrency(converted, baseCurrency)}` : '';
+            : currency !== baseCurrency ? `≈ ${formatCurrency(convertedAmount, baseCurrency)}` : '';
         const amountLabel = !amount && !exp.paid ? 'À chiffrer' : formatCurrency(amount, currency);
         html += `
             <div class="expense-row${exp.paid ? ' is-paid' : ''}">
@@ -6220,7 +6270,7 @@ function updateBudgetUI() {
     const settlements = calculateBudgetSettlements(paidByPerson, sharedByPerson, appData.budgetPeople, baseCurrency);
     renderBudgetSplit(paidByPerson, settlements, unconvertedSplit);
     // Les mêmes chiffres servent au bilan du voyage : jamais deux calculs différents.
-    budgetResult = { total, baseCurrency, totalsByCategory, settlements, unconvertedCurrencies, unconvertedSplit };
+    budgetResult = { total, paid, baseCurrency, totalsByCategory, settlements, unconvertedCurrencies, unconvertedSplit, paidByPerson, sharedByPerson, converted };
     renderBudgetPeopleManageList();
     renderBudgetPeoplePicker();
     renderDashboardSummary();
