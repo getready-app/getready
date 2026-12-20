@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (Étape 1, offre) — offre de vols confirmée et coût réel d'une recherche
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **Offre** : « BASIC », active depuis le 4/11/2026, lue dans le compte RapidAPI de Mohamed (il s'est connecté lui-même ; lecture seule).
+- **Coût réel** : du 4/11 au 4/12, 30 demandes ont consommé 58 unités sur 400, soit 2 unités par recherche. Le plafond de 180 recherches par mois est confirmé.
+- **À savoir** : le mois de RapidAPI commence le 4, celui du relais le 1er. Au pire, le quota s'arrête avant le plafond : la recherche répond alors par une erreur, sans frais de dépassement sur les unités.
+- **Vérifié** : 770 tests. Aucun changement du code.
+- **Tests** : `npm test` 770 sur 770. **Versions** : `app.js?v=178`, `app.css?v=178`, service worker `v238`.
+
+### PROCHAINE ÉTAPE
+
+**Mise en ligne, étape 1 :** adresse de contact (Mohamed), relecture de la page de confidentialité, copie du projet sur une clé USB. Suite dans `docs/AVANT-LA-MISE-EN-LIGNE.md`.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Étape 1, vols) — quota de l'offre de vols, plafond ajusté et source citée
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

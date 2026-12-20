@@ -12,7 +12,7 @@ Les règles n° 1 et le relais marchent avec l'ancien site **et** avec le nouvea
 - [ ] **Toi :** glisse `GetReady-copie-2026-12-20.zip` (à côté du dossier GetReady) sur une clé USB ou un disque externe. Copie contrôlée le 20/12, mais encore sur le Mac.
 - [ ] **Toi :** crée une adresse e-mail gratuite réservée à GetReady.
 - [x] Lieu de la base : `nam5`, aux États-Unis (lu le 20/12, écrit sur la page).
-- [ ] **Toi :** sur RapidAPI, vérifie que ton offre AeroDataBox est bien « Basic » (400 unités par mois). Plafond réglé à 180 recherches.
+- [x] Offre de vols confirmée le 20/12 : « BASIC », 400 unités par mois, 2 par recherche. Plafond réglé à 180 recherches.
 - [ ] **L'agent :** avec l'adresse de contact, compléter `confidentialite.html`.
 - [ ] **Toi :** relis la page de confidentialité, publiée à ton nom.
 - [ ] `npm run avant-publication` répond « Page de confidentialité complète. »
