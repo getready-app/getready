@@ -298,7 +298,7 @@ body.reduce-motion *, body.reduce-motion ::before, body.reduce-motion ::after { 
     .auth-gate #cloud-auth-form.auth-view-transition { animation-timing-function: ease; animation-delay: 0s; animation-direction: normal; animation-fill-mode: none; animation-play-state: running; animation-name: none; animation-timeline: auto; animation-range: normal; }
 }
 html.auth-required, html.auth-required body { min-height: 100%; overflow: hidden; }
-html.auth-required body > :not(#auth-gate):not(#app-dialog) { visibility: hidden !important; pointer-events: none !important; }
+html.auth-required body > :not(#auth-gate):not(#app-dialog):not(.opening) { visibility: hidden !important; pointer-events: none !important; }
 html.auth-required #auth-gate { visibility: visible !important; pointer-events: auto !important; }
 .auth-gate { position: fixed; inset: 0px; z-index: 10000; display: grid; place-items: center; overflow: auto; padding: max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom)); background: radial-gradient(at 12% 12%, rgba(255, 211, 148, 0.42), transparent 34%), radial-gradient(at 90% 82%, rgba(157, 216, 210, 0.42), transparent 38%), linear-gradient(145deg, rgb(247, 248, 242) 0%, rgb(237, 244, 242) 52%, rgb(247, 243, 236) 100%); color: rgb(34, 49, 59); }
 .auth-gate-card { backdrop-filter: blur(20px); animation: 0.45s cubic-bezier(0.2, 0.75, 0.25, 1) 0s 1 normal both running auth-gate-arrive; -webkit-backdrop-filter: blur(20px); }

@@ -9,21 +9,22 @@ const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const [pwa, html, css, server, app] = await Promise.all(['js/pwa.js', 'index.html', 'css/epure.css', 'outils/donnees-fictives/serveur.mjs', 'js/app.js'].map(read));
 
 async function open({ userAgent, standalone = false, platform = 'iPhone', maxTouchPoints = 5 }) {
-    const links = [], canvases = [], loads = [];
+    const links = [], canvases = [], loads = [], classes = [];
     const context = new Proxy({}, { get: (target, name) => (name in target ? target[name] : () => {}), set: (target, name, value) => ((target[name] = value), true) });
     const run = vm.createContext({
         navigator: { userAgent, standalone, platform, maxTouchPoints },
-        screen: { width: 402, height: 874 }, setTimeout: resolve => resolve(),
+        screen: { width: 402, height: 874 }, setTimeout: resolve => resolve(), requestAnimationFrame: paint => paint(),
         window: { devicePixelRatio: 3, addEventListener: (name, handler) => name === 'load' && loads.push(handler) },
         Image: class { decode() { return Promise.resolve(); } },
         document: {
+            documentElement: { classList: { add: name => classes.push(name) } },
             head: { append: link => links.push(link) },
             createElement: tag => (tag === 'canvas' ? (canvases.push({ getContext: () => context, toDataURL: () => 'data:image/png;base64,x' }), canvases.at(-1)) : {})
         }
     });
     vm.runInContext(pwa, run);
     for (const load of loads) await load();
-    return { links, canvases };
+    return { links, canvases, classes };
 }
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) Safari/604.1';
 
@@ -87,4 +88,24 @@ test('déjà connecté : le logo seul pendant l’ouverture, jamais avec une inv
 test('clavier ouvert dans l’appli installée : la fenêtre ne passe pas sous l’heure, sans vide sous les boutons', () => {
     assert.match(css, /:root\[data-keyboard\] \.modal-content \{ max-height: calc\(100dvh - var\(--ep-view-top, 0px\) - var\(--ep-keyboard, 0px\) - env\(safe-area-inset-top, 0px\) - 12px\); \}/);
     assert.match(css, /:root\[data-keyboard\] \.modal:not\([^)]*\) > \.modal-content > \.modal-buttons:last-of-type \{ padding-bottom: 14px; \}/);
+});
+
+test('appli installée : ouverture animée d’au moins 2 secondes, jamais dans un navigateur, et rien ne l’attend', async () => {
+    assert.match(html, /<div class="opening" aria-hidden="true">/);
+    assert.doesNotMatch(app + await read('js/firebase-sync.js'), /\bopening-/, 'l’appli ne dépend pas de l’animation');
+    assert.deepEqual((await open({ userAgent: IPHONE, standalone: true })).classes, ['opening-started'], 'navigateur ancien : elle démarre quand même');
+    assert.match(pwa, /getEntriesByName\('first-contentful-paint'\)/, 'elle attend que le logo soit affiché');
+    const safety = Number(css.match(/\.opening \{ position: fixed;[^}]*animation: opening-safety \.4s ease (\d+)s both;/)[1]);
+    assert.ok(safety > 3 && safety <= 8, 'sans signal, elle s’efface seule');
+    const start = css.indexOf('.opening { display: none; }');
+    const media = css.indexOf('@media (display-mode: standalone) {', start);
+    assert.ok(start > 0 && media > start && media - start < 60, 'cachée partout, montrée seulement dans l’appli installée');
+    const [, duration, delay] = css.match(/animation: opening-out ([\d.]+)s ease ([\d.]+)s both;/).map(Number);
+    assert.ok(delay >= 2 && delay + duration <= 3, `visible ${delay} s, effacée en ${duration} s`);
+    assert.match(css, /@keyframes opening-out \{ to \{ opacity: 0; visibility: hidden; \} \}/, 'ne bloque plus l’écran ensuite');
+    for (const [, frames] of css.matchAll(/@keyframes opening-\w+ \{([\s\S]*?)\n?\}\n/g)) assert.doesNotMatch(frames, /\b(top|left|width|height|margin|filter)\s*:/, 'transform et opacity seulement');
+    assert.match(css, /prefers-reduced-motion: reduce\) \{ \.opening-started \.opening [^}]*animation: none;/);
+    // Tant que la connexion n'est pas faite, le reste de la page est caché : pas l'ouverture.
+    assert.match(await read('css/base.css'), /html\.auth-required body > :not\(#auth-gate\):not\(#app-dialog\):not\(\.opening\) \{ visibility: hidden !important;/);
+    assert.match(css, /\.auth-gate-card \{[^}]*backdrop-filter: none;[^}]*animation: none; \}/, 'logo d’attente à la même place');
 });
