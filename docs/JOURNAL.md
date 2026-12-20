@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (Version 187 en ligne) — mode « Aujourd'hui » mis en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.
+
+### Ce qui a été fait
+
+- **En ligne** : Pull Request n° 28 fusionnée après le « Oui, mets en ligne » de Mohamed. `main` = `89b41a1`, version `?v=187`, 19 fichiers servis comparés, tous identiques.
+- **Mode « Aujourd'hui » sur le site en ligne** : affiché avec la démo du Japon, horloge simulée au 30 mars 2027, téléphone et ordinateur.
+- **Vrai compte** de Mohamed, sans rien modifier : séjour ouvert, contenu identique (empreinte), mode « Aujourd'hui » absent car le voyage est terminé, comme prévu.
+- **Pas vérifié** : un vrai séjour en cours, un appel depuis un vrai téléphone.
+- **Tests** : `npm test` 781 sur 781. **Versions** : `app.js?v=187`, `app.css?v=187`, service worker `v247`.
+
+### PROCHAINE ÉTAPE
+
+Choisir la suite avec Mohamed dans `docs/FEUILLE-DE-ROUTE.md` (il avait aussi regardé la carte interactive).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Mode Aujourd'hui) — mode « Aujourd'hui » construit avec des données fictives, à valider par Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Un commit local, rien d'envoyé.

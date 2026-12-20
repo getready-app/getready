@@ -175,7 +175,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 
 - [ ] Itinéraire interactif sur carte libre (MapLibre + OpenFreeMap / OpenStreetMap), glisser-déposer entre les jours, temps de trajet estimés
 - [ ] Alertes de conflits (chevauchements, journée surchargée), fuseaux horaires visibles
-- [ ] Mode « Aujourd'hui » (**prêt en local le 20/12, à valider par Mohamed**) : prochain rendez-vous, trajet, billet à présenter, météo, adresse à montrer au taxi, boutons Itinéraire et Appeler, dépense en un geste
+- [x] Mode « Aujourd'hui » (en ligne le 20/12) : prochain rendez-vous, trajet, billet à présenter, météo, adresse à montrer au taxi, boutons Itinéraire et Appeler, dépense en un geste
 - [ ] Hors ligne complet : IndexedDB (cache local de Firestore et/ou Dexie, choix documenté), file de synchronisation, gestion des conflits, indicateur
 - [ ] Budget avancé : plafonds et alertes, taux datés avec source, remboursements minimisés, bilan CSV/PDF
 - [ ] Préparatifs intelligents (destination, saison, durée, type, météo) et documents de voyage avec dates d'expiration
