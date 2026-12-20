@@ -5,6 +5,24 @@
 
 ---
 
+## 20/12/2026 (Compte de Mohamed supprimé, séjour en ligne absent) — constat en lecture seule, rien de modifié
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Mohamed** : « J'ai supprimé un compte » (20/12). Cela explique la déconnexion vue en version 242 : ce n'est pas la mise en ligne.
+- **Constat** (console Firebase, en lecture seule) : le compte qui contenait son vrai séjour n'existe plus, et la collection `userTrips` est vide. Il reste un seul compte, créé en novembre, sans séjour.
+- **Copie restante** : le séjour complet est encore dans le stockage de Chrome sur son Mac (`628b372cd5d2`). Une copie plus ancienne du 6 décembre, sans les journées, est hors du dépôt.
+- **ATTENTION** : ne pas effacer les données du site dans ce Chrome, et ne pas y ouvrir un autre compte, avant d'avoir mis cette copie à l'abri avec l'accord de Mohamed.
+- **Tests** : `npm test` 868 sur 868. **Versions** : `app.js?v=242`, `app.css?v=242`, service worker `v302`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut garder le voyage. Si oui : copie de secours dans un fichier hors de Git, nouveau compte créé par lui, puis import. Si c'était voulu : ne rien recréer.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Version 242 en ligne) — modèles de séjour mis en ligne avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
