@@ -49,7 +49,8 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Page de confidentialité et mentions légales (RGPD, 20/12) ; contact et lieu de la base à compléter
 - [x] Plafond de recherches de vols (M4) : en service le 20/12
 - [x] Liens Google Maps courts par le relais, AllOrigins retiré (M5) : relais en service le 20/12, utilisé dès la mise en ligne du nouveau site
-- [ ] Lot 2 côté sécurité : clé Firebase restreinte ; SDK par npm
+- [x] Clé Firebase restreinte aux sites du projet (21/12, avec l'accord de Mohamed)
+- [ ] Lot 2 côté sécurité : SDK par npm
 - [x] Avant publication : versionner les `@import` de `css/app.css` et les imports de modules (sinon l'ancien service worker sert l'ancien CSS à la première visite) ; ~~message « Invitation laissée de côté » effacé aussitôt~~ (T34, 20/12)
 - [x] Envoi sur GitHub et publication (20/12 ; l'agent envoie, fusion après le « oui » de Mohamed)
 - [ ] Décision de Mohamed : effacer ou non son vrai voyage de l'historique public

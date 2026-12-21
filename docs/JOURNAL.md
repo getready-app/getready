@@ -5,6 +5,26 @@
 
 ---
 
+## 21/12/2026 (Clé Firebase restreinte) — Clé Firebase du site restreinte aux sites du projet, avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Clé Firebase restreinte », puis « Oui, restreins » (21/12).
+- **Avant** (lu, sans rien changer) : clé « Browser key (auto created by Firebase) » limitée à 27 services Firebase, mais acceptée depuis **n'importe quel site** (essai depuis `pirate.example` : 200).
+- **Fait** (outil Firebase du Mac déjà connecté, API officielle des clés Google ; aucune valeur de clé affichée ; réglage d'avant gardé dans `~/Documents/Moi/ProjetBTS/cle-firebase-reglage-avant.json`) : sites autorisés `https://getready-app.github.io/*`, `https://getready-77e40.firebaseapp.com/*` (liens de confirmation), `http://localhost:8000/*`, `http://127.0.0.1:8000/*`, `http://localhost:5500/*`, `http://127.0.0.1:5500/*` ; 27 services inchangés ; valeur de la clé inchangée.
+- **Écart corrigé** : le premier réglage (`localhost:*`, `127.0.0.1:*`) refusait le Mac (Google n'accepte pas l'étoile à la place du port) : remplacé par les ports utilisés, plus restrictif, même but.
+- **Vérifié** (après 30 s) : acceptés : le site, la page des liens de confirmation, localhost:8000, 127.0.0.1:8000, localhost:5500 ; refusés (403) : localhost:9999, `pirate.example`, `getready-app.github.io.pirate.example`. Site en ligne : connexion, lien de lecture (vrai Firebase), carte, Mes séjours sans écart.
+- **Revenir en arrière** : remettre le réglage d'avant (sans liste de sites).
+- **Tests** : `npm test` 957 sur 957. **Versions** : `app.js?v=284`, `app.css?v=284`, service worker `v344`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Version 284 en ligne) — « Glisser plus facile » (barre des journées en bas) mis en ligne avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
