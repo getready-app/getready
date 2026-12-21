@@ -5813,3 +5813,12 @@ body.read-link-view .app-topbar-trip > i { display: none !important; }
 @media (max-width: 1079px) { .read-link-state { margin-top: 64px; } }
 .cloud-read-link { display: grid; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--ep-line); }
 .cloud-read-link h3 { margin: 0; color: var(--ep-ink); font-size: 16px; font-weight: 700; }
+
+/* Rappels sur cet appareil (js/notifications.js) */
+.push-status { margin: 4px 0 8px; color: var(--ep-ink); font-size: 15px; line-height: 1.45; }
+.push-next { display: grid; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+.push-next[hidden] { display: none; }
+.push-next li { padding: 10px 12px; border-radius: 12px; color: var(--ep-ink-2); background: var(--ep-surface-2); font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.push-next strong { color: var(--ep-ink); font-weight: 600; }
+.push-toggle { min-height: 44px; padding: 0 18px; }
+.push-toggle[hidden] { display: none; }
