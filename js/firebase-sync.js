@@ -369,7 +369,9 @@ function clearTripMembers(message) {
 function setSyncStatus(message, state = '') {
     setStatus(message, state === 'offline' ? 'pending' : state === 'checking' ? 'loading' : state);
     if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
-        window.dispatchEvent(new CustomEvent('getready:sync-status', { detail: { state, message } }));
+        // pending : des modifications du séjour ouvert attendent d'être envoyées (pastille d'état, js/app.js).
+        const pending = Boolean(activeSyncContext && pendingCloudSaves.has(activeSyncContext.key));
+        window.dispatchEvent(new CustomEvent('getready:sync-status', { detail: { state, message, pending } }));
     }
 }
 
@@ -3401,6 +3403,8 @@ async function initializeFirebase() {
 }
 
 window.addEventListener('online', retryPendingSaveOnReconnect);
+// « Réessayer maintenant » dans la fenêtre de la pastille d'état (js/app.js).
+window.addEventListener('getready:sync-retry', retryPendingSaveOnReconnect);
 // Retour de la boîte mail : « focus » sur ordinateur, « visibilitychange » sur téléphone.
 window.addEventListener('focus', () => { void recheckEmail(); });
 document.addEventListener?.('visibilitychange', () => { if (document.visibilityState === 'visible') void recheckEmail(); });

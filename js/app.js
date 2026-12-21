@@ -8,34 +8,34 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=289';
+} from './currency.js?v=291';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, askText, showMessage } from './dialogs.js?v=289';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=289';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=289';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=289';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=289';
-import { dayAlerts } from './alertes.js?v=289';
-import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=289';
-import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=289';
-import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=289';
-import { tripReminders } from './rappels.js?v=289';
-import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=289';
-import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=289';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=289';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=289';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=289';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=289';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=289';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=289';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=289';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=289';
-import { readProfile, writeProfile } from './profil.js?v=289';
-import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=289';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=289';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=289';
-import './lien-lecture.js?v=289'; // avant firebase-sync.js : window.getReadyReadLinks
-import './firebase-sync.js?v=289';
+import { askConfirm, askText, showMessage } from './dialogs.js?v=291';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=291';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=291';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=291';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=291';
+import { dayAlerts } from './alertes.js?v=291';
+import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=291';
+import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=291';
+import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=291';
+import { tripReminders } from './rappels.js?v=291';
+import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=291';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=291';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=291';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=291';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=291';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=291';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=291';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=291';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=291';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=291';
+import { readProfile, writeProfile } from './profil.js?v=291';
+import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=291';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=291';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=291';
+import './lien-lecture.js?v=291'; // avant firebase-sync.js : window.getReadyReadLinks
+import './firebase-sync.js?v=291';
 
 /**
  * Cap Commun — client application module.
@@ -2574,6 +2574,88 @@ window.addEventListener('getready:trips', event => {
 });
 // Ces affichages se refont tout seuls (synchronisation, liste des séjours) : la personne garde sa place (T18).
 window.addEventListener('getready:sync-status', event => { keepFocus(() => { renderDashboardSyncNotice(event.detail?.state || '', event.detail?.message || ''); renderNoTripState(); }); void refreshPieces({ onlyIfTripChanged: true }); });
+
+// Pastille d'état de la synchronisation (lot 1f, demande de Mohamed du 21/12/2026) : toujours visible dans la barre
+// d'outils, sur toutes les pages ; un toucher ouvre la phrase complète, et « Réessayer maintenant » quand des
+// modifications attendent. La démo le dit : rien n'y est envoyé.
+const SYNC_PILL = {
+    ready: { icon: 'fa-circle-check', label: 'Enregistré', title: 'Tout est enregistré', text: 'Tes modifications sont enregistrées en ligne et gardées sur cet appareil.' },
+    current: { icon: 'fa-circle-check', label: 'À jour', title: 'Séjour à jour', text: 'Tu vois la dernière version du séjour.' },
+    sending: { icon: 'fa-arrows-rotate', label: 'Envoi…', title: 'Envoi en cours', text: 'Tes modifications partent en ligne.' },
+    checking: { icon: 'fa-arrows-rotate', label: 'Mise à jour…', title: 'Mise à jour en cours', text: 'Le séjour est comparé à la version en ligne.' },
+    offline: { icon: 'fa-cloud', label: 'Hors ligne', title: 'Hors connexion', text: 'Pas de réseau pour le moment. Tu peux continuer : tout est gardé sur cet appareil.' },
+    waiting: { icon: 'fa-cloud-arrow-up', label: 'En attente', title: 'Modifications en attente', text: 'Hors connexion : tes modifications partiront au retour du réseau.' },
+    attention: { icon: 'fa-triangle-exclamation', label: 'À vérifier', title: 'À vérifier', text: 'Le séjour n’est pas à jour avec la version en ligne.' },
+    demo: { icon: 'fa-flask', label: 'Démo', title: 'Démo', text: 'Données fictives : rien n’est envoyé ni enregistré en ligne.' }
+};
+let syncPill = { state: DEMO_PREVIEW ? 'demo' : 'ready', message: '', pending: false };
+let syncPillTrouble = false; // hors ligne ou à vérifier depuis le dernier « Enregistré » : son retour est annoncé
+
+function syncPillState(state, message, pending) {
+    if (DEMO_PREVIEW) return 'demo';
+    if (state === 'saving') return 'sending';
+    if (state === 'loading' || state === 'checking') return 'checking';
+    if (state === 'offline' || (state === 'pending' && /^Hors connexion/.test(message))) return pending ? 'waiting' : 'offline';
+    if (state === 'pending' || state === 'error') return 'attention';
+    if (window.navigator?.onLine === false) return pending ? 'waiting' : 'offline';
+    return 'ready';
+}
+
+function renderSyncPill(next) {
+    const button = document.getElementById('app-sync-pill');
+    if (!button) return;
+    const previous = syncPill.state;
+    syncPill = { ...syncPill, ...next };
+    const shown = syncPill.state === 'ready' && isReadOnlyTrip ? 'current' : syncPill.state;
+    const pill = SYNC_PILL[shown];
+    button.hidden = Boolean(typeof READ_LINK_VIEW !== 'undefined' && READ_LINK_VIEW);
+    button.dataset.state = shown;
+    button.querySelector('i').className = `fa-solid ${pill.icon}`;
+    button.querySelector('.app-sync-pill-label').textContent = pill.label;
+    button.setAttribute('aria-label', `${pill.label} · état de l’enregistrement`);
+    button.setAttribute('aria-busy', String(shown === 'sending' || shown === 'checking'));
+    // Lu une fois, seulement quand l'état change vraiment : pas à chaque enregistrement réussi.
+    const live = document.getElementById('app-sync-live');
+    if (live && previous !== syncPill.state) {
+        if (['offline', 'waiting', 'attention'].includes(syncPill.state)) {
+            syncPillTrouble = true;
+            live.textContent = syncPill.message || pill.text;
+        } else if (syncPill.state === 'ready' && syncPillTrouble) {
+            syncPillTrouble = false;
+            live.textContent = 'Connexion revenue : tout est enregistré.';
+        }
+    }
+}
+
+async function openSyncStatus() {
+    const shown = syncPill.state === 'ready' && isReadOnlyTrip ? 'current' : syncPill.state;
+    const pill = SYNC_PILL[shown];
+    const message = ['sending', 'checking', 'waiting', 'attention'].includes(shown) && syncPill.message ? syncPill.message : pill.text;
+    const safe = ['offline', 'waiting', 'attention'].includes(shown) ? ' Rien n’est perdu : tes données restent sur cet appareil.' : '';
+    const full = `${message}${safe && !message.includes('Rien n’est perdu') ? safe : ''}`;
+    if (shown === 'waiting') {
+        if (await askConfirm({ title: pill.title, message: full, confirmLabel: 'Réessayer maintenant', cancelLabel: 'Fermer' })) {
+            window.dispatchEvent(new CustomEvent('getready:sync-retry'));
+        }
+        return;
+    }
+    if (shown === 'attention') {
+        if (await askConfirm({ title: pill.title, message: full, confirmLabel: 'Voir les réglages', cancelLabel: 'Fermer' })) switchDashboardTab('settings');
+        return;
+    }
+    await showMessage({ title: pill.title, message: full });
+}
+
+window.addEventListener('getready:sync-status', event => {
+    const { state = '', message = '', pending = false } = event.detail || {};
+    renderSyncPill({ state: syncPillState(state, message, pending), message, pending });
+});
+window.addEventListener('offline', () => {
+    if (['ready', 'checking', 'sending'].includes(syncPill.state)) renderSyncPill({ state: syncPill.pending ? 'waiting' : 'offline', message: '' });
+});
+window.addEventListener('online', () => {
+    if (syncPill.state === 'offline') renderSyncPill({ state: 'ready', message: '' });
+});
 
 function openDashboardTrip(ownerUid, tripId) {
     const select = document.getElementById('cloud-trip-select');
@@ -8577,6 +8659,7 @@ function watchNavigationPlace() {
 document.addEventListener('DOMContentLoaded', watchNavigationPlace, { once: true });
 document.addEventListener('DOMContentLoaded', watchKeyboard, { once: true });
 document.addEventListener('DOMContentLoaded', initializeApp, { once: true });
+document.addEventListener('DOMContentLoaded', () => renderSyncPill({ state: syncPillState('', '', false) }), { once: true });
 
 function actionAttrs(action, args = [], options = {}) {
     const attributes = [
@@ -8802,6 +8885,7 @@ const ACTIONS = {
     switchTab,
     openDashboardReservations,
     openTripSwitcherOrEdit,
+    openSyncStatus,
     startNewTrip,
     resetDemoScenario,
     openEditTripModal,
@@ -8974,7 +9058,7 @@ const READ_ONLY_ACTIONS = new Set([
     'saveProfile', 'chooseTripModel', 'openTripReview', 'shareSettlements', 'setItineraryView', 'filterTripMap',
     'showStayAddress', 'updateCurrencyConverter', 'swapCurrencies', 'setColorMode', 'toggleSidebar',
     'setMotionPreference', 'toggleMotionPreference', 'resetAppearance', 'syncDateText', 'syncDatePicker', 'syncTimeText',
-    'syncTimePicker', 'switchDashboardTab', 'switchTab', 'openDashboardReservations', 'openTripSwitcherOrEdit',
+    'syncTimePicker', 'switchDashboardTab', 'switchTab', 'openDashboardReservations', 'openTripSwitcherOrEdit', 'openSyncStatus',
     'startNewTrip', 'resetDemoScenario', 'closeModal', 'shiftDashboardCalendar', 'pickCalendarDate', 'cancelCalendarPick',
     'toggleListFilters', 'switchNotebookTab', 'updateMapFromHotelSelect', 'updateMapFromItinerarySelect',
     'toggleVolExpand', 'toggleTransportExpand', 'openDashboardTrip', 'openDashboardChecklist', 'openDashboardActivity',
@@ -9014,6 +9098,7 @@ function setReadOnlyTrip(value) {
     const note = document.getElementById('read-only-note');
     if (note) note.hidden = !next;
     if (document.getElementById('modal-comments')?.classList.contains('active')) renderComments();
+    renderSyncPill({});
 }
 
 // Page d'un lien de lecture : état de la lecture (js/firebase-sync.js), puis le séjour en lecture seule.
