@@ -1,6 +1,6 @@
 # Publier les nouvelles règles d'accès — guide pas à pas
 
-> **Règles n° 4 (lien de lecture sans compte), préparées le 21/12/2026, pas encore publiées.** Les n° 3 (rôle lecteur) sont en ligne depuis le 21/12/2026 ; les n° 1 et n° 2 l'avaient été le 20/12/2026.
+> **Règles n° 4 (lien de lecture sans compte), publiées le 21/12/2026** avec l'accord de Mohamed (« Oui, publie les règles »). Les n° 3 (rôle lecteur) sont en ligne depuis le 21/12/2026 ; les n° 1 et n° 2 l'avaient été le 20/12/2026.
 > Publier demande l'accord de Mohamed à chaque fois. Durée : environ 15 minutes. Coût : 0 €.
 > Les règles décident qui peut lire et modifier les séjours. Les publier ne change ni les séjours, ni les comptes, ni le site.
 
@@ -89,7 +89,7 @@ Dis à l'agent : « les règles sont publiées », avec ce que tu as vu à l'ét
 - **Règles n° 1** (20/12/2026) : un deuxième séjour, et une invitation qui n'ouvre que son séjour. Copie : `docs/firebase/regles-publiees-2026-12-20.rules`.
 - **Règles n° 2** (20/12/2026) : adresse confirmée pour accepter une invitation (M2), contenu contrôlé (M3), droit d'effacer ses données (RGPD). Copie : `docs/firebase/regles-n2-publiees-2026-12-20.rules`.
 - **Règles n° 3** (publiées le 21/12/2026) : rôle lecteur. Copie : `docs/firebase/regles-n3-publiees-2026-12-21.rules`. Publiées avec l'outil Firebase du Mac (déjà connecté), car l'extension Chrome ne répondait pas : copie des règles en ligne lue d'abord (identique aux n° 2), puis `firebase deploy --only firestore:rules`, puis règles en ligne relues (identiques au fichier).
-- **Règles n° 4** (préparées le 21/12/2026) : lien de lecture sans compte. C'est le fichier `firestore.rules`.
+- **Règles n° 4** (publiées le 21/12/2026) : lien de lecture sans compte. C'est le fichier `firestore.rules`. Même méthode que les n° 3 : copie des règles en ligne (identique aux n° 3), publication avec l'outil Firebase du Mac, relecture (identique au fichier) ; sans compte, un lien inconnu et la liste des liens sont refusés (403).
 - Ce que les règles ne font pas : empêcher deux personnes d'écraser leurs modifications (C1). C'est dans le code de l'appli.
 
 ## Pour l'expliquer à l'oral

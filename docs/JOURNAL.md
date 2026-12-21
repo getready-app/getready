@@ -5,6 +5,25 @@
 
 ---
 
+## 21/12/2026 (Règles n° 4 publiées) — Règles Firebase n° 4 (lien de lecture sans compte) publiées avec l'accord de Mohamed ; le site n'est pas encore en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, publie les règles » (21/12).
+- **Avant** : règles en ligne lues et gardées dans `~/Documents/Moi/ProjetBTS/regles-firebase-avant.txt` (hors du dépôt) : identiques aux règles n° 3.
+- **Publié** : avec l'outil Firebase du Mac, déjà connecté (aucune connexion faite à sa place, aucune clé affichée) : fichier vérifié sans erreur, mis en service (21/12, 09 h 23 UTC). Règles en ligne relues : identiques à `firestore.rules`.
+- **Après** : site en ligne (version 271) : connexion, carte, Mes séjours et commentaires en démo, sans écart. Sur le vrai Firebase, sans compte : un lien inconnu et la liste des liens sont refusés (403).
+- **Pas vérifié** : un vrai lien créé en ligne (le site qui le crée n'est pas encore en ligne). Retour en arrière : règles n° 3 (`docs/firebase/regles-n3-publiees-2026-12-21.rules`).
+- **Tests** : `npm test` 932 sur 932. **Versions** : `app.js?v=276`, `app.css?v=276`, service worker `v336`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut mettre le site en ligne (lien de lecture).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Lien de lecture sans compte) — Lien de lecture sans compte : copie choisie, mise à jour automatique, valable jusqu'à 30 jours après le séjour ; règles n° 4 prêtes, pas publiées
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
