@@ -5799,3 +5799,17 @@ body.is-read-only :is(.wishlist-add, .comments-add, .budget-people-add-row, .pre
 .cloud-invite-role legend { margin-bottom: 4px; padding: 0; color: var(--ep-ink-2); font-size: 14px; }
 .cloud-invite-role label { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ep-ink); font-size: 15px; cursor: pointer; }
 .cloud-invite-role input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--ep-accent); }
+
+/* Page ouverte par un lien de lecture : pas de compte, donc ni Réglages, ni Mes séjours, ni nouveau séjour.
+   Tant que le séjour n'est pas lu (ou s'il ne l'est pas), seul le message s'affiche. */
+body.read-link-view :is(.nav-item[data-tab="settings"], .nav-item[data-tab="sejours"], .nav-new-trip, .app-topbar-settings, .app-topbar-edit) { display: none !important; }
+body.read-link-view:not([data-read-link="ready"]) :is(.page, #read-only-note) { display: none !important; }
+body.read-link-view .app-topbar-trip { pointer-events: none; }
+body.read-link-view .app-topbar-trip > i { display: none !important; }
+.read-link-state { margin: 24px max(16px, 3vw); padding: 24px; border-radius: var(--ep-radius); color: var(--ep-ink); background: var(--ep-surface); box-shadow: var(--ep-shadow); }
+.read-link-state[hidden] { display: none; }
+.read-link-state h2 { margin: 0; color: var(--ep-ink); font-size: 20px; font-weight: 700; }
+.read-link-state div:not(:empty) { margin-top: 8px; color: var(--ep-ink-2); font-size: 15px; line-height: 1.5; }
+@media (max-width: 1079px) { .read-link-state { margin-top: 64px; } }
+.cloud-read-link { display: grid; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--ep-line); }
+.cloud-read-link h3 { margin: 0; color: var(--ep-ink); font-size: 16px; font-weight: 700; }

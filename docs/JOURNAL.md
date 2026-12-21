@@ -5,6 +5,27 @@
 
 ---
 
+## 21/12/2026 (Lien de lecture sans compte) — Lien de lecture sans compte : copie choisie, mise à jour automatique, valable jusqu'à 30 jours après le séjour ; règles n° 4 prêtes, pas publiées
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Lien sans compte » (21/12). Choix de Mohamed : itinéraire et carte, vols et trajets, préparatifs, budget ; jusqu'à 30 jours après la fin du séjour ; mise à jour automatique. Pas en ligne.
+- **Règles n° 4** (`firestore.rules`) : collection `readLinks` ; lecture sans compte avec le jeton exact et avant la fin, jamais de liste ; seules les parties choisies acceptées ; créée et coupée par l'organisateur, mise à jour par qui peut modifier (jamais un lecteur). Les n° 3 sont gardées (`docs/firebase/regles-n3-publiees-2026-12-21.rules`) ; un test vérifie que le n° 4 n'ajoute que le bloc du lien.
+- **Appli** : Réglages, « Lien de lecture sans compte » : créer, copier, couper (avec question). La copie (`js/lien-lecture.js`) retire aussi PNR, places et notes. Elle suit chaque enregistrement réussi, sans jamais recréer un lien coupé ; supprimée avec le séjour. Page `?lien=…` : sans compte, en lecture seule, rien gardé ni envoyé, ni Réglages ni Mes séjours ; messages « Ce lien ne montre plus rien » et « Impossible d'ouvrir le séjour pour le moment ».
+- **Confidentialité** : rubrique « Le lien de lecture ». Décision : `docs/decisions/0005-lien-de-lecture.md`.
+- **Corrigé pendant les essais** : le nom du séjour disparaissait de la barre du haut (ordinateur) sur la page du lien ; une panne du service aurait affiché « lien coupé ».
+- **Essais** : 932 tests ; base simulée 175/175 (deux modes, 5 nouveaux essais) ; le site en ligne (version 271) avec les règles n° 4 : 170/170 ; parcours du lien 132/132 (320, 390 sombre, 820, 1280 sombre).
+- **Pas vérifié** : sur un vrai téléphone ; avec les vraies règles en ligne (pas publiées).
+- **Tests** : `npm test` 932 sur 932. **Versions** : `app.js?v=276`, `app.css?v=276`, service worker `v336`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed son accord pour publier les règles n° 4, puis pour mettre le site en ligne.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Version 271 en ligne) — « Rôle lecteur » mis en ligne avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

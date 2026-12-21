@@ -197,6 +197,17 @@ function createAccountPanel() {
                     <button class="cloud-action-button" id="cloud-copy-invite" type="button">Copier le lien</button>
                 </div>
                 <div class="cloud-share-status" id="cloud-invite-status" role="status"></div>
+                <div class="cloud-read-link" id="cloud-read-link">
+                    <h3 id="cloud-read-link-title">Lien de lecture sans compte</h3>
+                    <p class="cloud-share-note">Toute personne qui a ce lien voit le séjour, sans compte et sans rien pouvoir modifier : itinéraire et carte, vols et trajets, préparatifs, budget. Jamais les pièces jointes, les codes de réservation, les réservations du carnet, les infos utiles ni les commentaires. Il suit tes modifications, et s’arrête 30 jours après la fin du séjour.</p>
+                    <button class="cloud-action-button" id="cloud-read-link-create" type="button">Créer un lien de lecture</button>
+                    <div class="cloud-invite-result" id="cloud-read-link-result" hidden>
+                        <input id="cloud-read-link-url" type="url" readonly aria-label="Lien de lecture">
+                        <button class="cloud-action-button" id="cloud-read-link-copy" type="button">Copier le lien</button>
+                    </div>
+                    <button class="cloud-text-button is-danger" id="cloud-read-link-cut" type="button" hidden>Couper le lien</button>
+                    <div class="cloud-share-status" id="cloud-read-link-status" role="status"></div>
+                </div>
                 <div class="cloud-members">
                     <div class="cloud-members-heading">
                         <h3 id="cloud-members-title">Personnes qui partagent ce séjour</h3>
@@ -254,6 +265,9 @@ function createAccountPanel() {
     inPanels('#cloud-copy-invite').addEventListener('click', copyInviteLink);
     inPanels('#cloud-invite-email').addEventListener('input', () => setInviteStatus(''));
     inPanels('#cloud-members-refresh').addEventListener('click', () => loadTripMembers());
+    inPanels('#cloud-read-link-create').addEventListener('click', event => { void createReadLink(event.currentTarget); });
+    inPanels('#cloud-read-link-copy').addEventListener('click', copyReadLink);
+    inPanels('#cloud-read-link-cut').addEventListener('click', event => { void cutReadLink(event.currentTarget); });
     inPanels('#cloud-members-list').addEventListener('click', event => {
         const roleButton = event.target.closest('button[data-role-uid]');
         if (roleButton) return void changeMemberRole(roleButton.dataset.roleUid, roleButton.dataset.nextRole, roleButton);
@@ -337,6 +351,8 @@ function resetShareToolsForTrip(tripKey) {
     const editorChoice = document.getElementById('cloud-invite-role-editor');
     if (editorChoice) editorChoice.checked = true;
     setInviteStatus('');
+    setShareStatus('cloud-read-link-status', '');
+    renderReadLink();
     setShareStatus('cloud-members-feedback', '');
     clearTripMembers('La liste apparaîtra ici.');
 }
@@ -426,7 +442,9 @@ function focusHeading(heading) {
     heading.focus({ preventScroll: true });
 }
 
+// Page sans compte : la démo, ou un lien de lecture (?lien=…), dont la copie est lue sans se connecter.
 function isDemoPreviewUrl(href) {
+    if (readLinkTokenOf(href)) return true;
     try {
         // La démo Japon, et les anciens liens des démos retirées qui y mènent.
         return ['japon', 'lisbonne', 'newyork'].includes(new URL(href).searchParams.get('demo'));
@@ -711,6 +729,132 @@ async function changeMemberRole(memberUid, nextRole, button = null) {
             : 'Impossible de changer le rôle. Vérifie la connexion puis réessaie : rien n’a changé.', 'error');
         console.error('Changement de rôle impossible :', error);
     }
+}
+
+// ---------- Lien de lecture sans compte (règles n° 4, js/lien-lecture.js) ----------
+// Le jeton est rangé dans le séjour (lienLecture), avec l'identité du séjour : chaque personne qui peut modifier met
+// la copie à jour après ses enregistrements. Une sauvegarde réimportée dans un autre séjour ne touche jamais ce lien.
+// Calculs : js/lien-lecture.js, chargé par app.js avant ce module (window.getReadyReadLinks).
+const readLinkTools = () => window.getReadyReadLinks || null;
+const isLinkToken = value => /^[0-9a-f]{32}$/.test(String(value || ''));
+const readLinkRef = id => firestoreSdk.doc(db, 'readLinks', id);
+const readLinkOf = (data, context) => {
+    const link = data?.lienLecture;
+    return isLinkToken(link?.id) && link.ownerUid === context?.ownerUid && (link.tripId || LEGACY_TRIP_ID) === context?.tripId ? link : null;
+};
+const readLinkDocument = (context, data) => ({
+    ownerUid: context.ownerUid,
+    tripId: context.tripId,
+    data: readLinkTools().linkCopy(data),
+    updatedAt: firestoreSdk.serverTimestamp(),
+    expiresAt: firestoreSdk.Timestamp.fromDate(readLinkTools().linkExpiry(data?.tripEnd))
+});
+
+function renderReadLink() {
+    const context = activeSyncContext;
+    const link = readLinkOf(window.appData, context);
+    const create = document.getElementById('cloud-read-link-create');
+    const result = document.getElementById('cloud-read-link-result');
+    const cut = document.getElementById('cloud-read-link-cut');
+    if (!create || !result || !cut) return;
+    create.hidden = Boolean(link);
+    result.hidden = !link;
+    cut.hidden = !link;
+    const input = document.getElementById('cloud-read-link-url');
+    if (input) input.value = link && readLinkTools() ? readLinkTools().linkUrl(window.location.href, link.id) : '';
+}
+
+// Enregistre le séjour avec (ou sans) le lien, comme une modification ordinaire de l'écran.
+function saveTripWithLink(link) {
+    const data = JSON.parse(JSON.stringify(window.appData || {}));
+    if (link) data.lienLecture = link;
+    else delete data.lienLecture;
+    window.appData = data;
+    window.saveTripFromSync?.();
+    renderReadLink();
+}
+
+async function createReadLink(button = null) {
+    const context = activeSyncContext;
+    if (!context || context.userUid !== context.ownerUid || !isCurrentSyncContext(context) || !readLinkTools()) return;
+    if (!canErase()) return setShareStatus('cloud-read-link-status', 'Il faut une connexion pour créer le lien. Réessaie quand le réseau est revenu.', 'error');
+    if (button) button.disabled = true;
+    try {
+        const id = readLinkTools().newLinkToken();
+        await firestoreSdk.setDoc(readLinkRef(id), readLinkDocument(context, window.appData));
+        if (!isCurrentSyncContext(context)) return;
+        saveTripWithLink({ id, ownerUid: context.ownerUid, tripId: context.tripId });
+        setShareStatus('cloud-read-link-status', 'Lien de lecture créé. Envoie-le seulement aux personnes à qui tu veux montrer le séjour.', 'success');
+        document.getElementById('cloud-read-link-copy')?.focus();
+    } catch (error) {
+        if (isCurrentSyncContext(context)) setShareStatus('cloud-read-link-status', error?.code === 'permission-denied'
+            ? 'Pas encore possible : les nouvelles règles d’accès ne sont pas publiées. Rien n’a changé.'
+            : 'Impossible de créer le lien. Vérifie la connexion puis réessaie : rien n’a changé.', 'error');
+        console.error('Création du lien de lecture impossible :', error);
+    } finally {
+        if (button) button.disabled = false;
+    }
+}
+
+async function copyReadLink() {
+    const input = document.getElementById('cloud-read-link-url');
+    if (!input?.value) return;
+    try {
+        await navigator.clipboard.writeText(input.value);
+        setShareStatus('cloud-read-link-status', 'Lien copié.', 'success');
+    } catch {
+        input.focus();
+        input.select();
+        setShareStatus('cloud-read-link-status', 'Lien sélectionné : copie-le puis envoie-le.', 'ready');
+    }
+}
+
+async function cutReadLink(button = null) {
+    const context = activeSyncContext;
+    const link = readLinkOf(window.appData, context);
+    if (!link || context.userUid !== context.ownerUid || !isCurrentSyncContext(context)) return;
+    if (!canErase()) return setShareStatus('cloud-read-link-status', 'Il faut une connexion pour couper le lien. Réessaie quand le réseau est revenu.', 'error');
+    const confirmed = await askConfirmDialog({
+        title: 'Couper le lien de lecture\u00a0?',
+        message: 'Les personnes qui l’ont ne verront plus le séjour. Tu pourras créer un nouveau lien, différent.',
+        confirmLabel: 'Couper le lien',
+        danger: true
+    });
+    if (!confirmed || !isCurrentSyncContext(context)) return;
+    if (button) button.disabled = true;
+    try {
+        await firestoreSdk.deleteDoc(readLinkRef(link.id));
+        if (!isCurrentSyncContext(context)) return;
+        saveTripWithLink(null);
+        setShareStatus('cloud-read-link-status', 'Lien coupé : il ne montre plus rien.', 'success');
+        document.getElementById('cloud-read-link-create')?.focus();
+    } catch (error) {
+        if (isCurrentSyncContext(context)) setShareStatus('cloud-read-link-status', 'Impossible de couper le lien. Vérifie la connexion puis réessaie : il marche encore.', 'error');
+        console.error('Coupure du lien de lecture impossible :', error);
+    } finally {
+        if (button) button.disabled = false;
+    }
+}
+
+// Après un enregistrement réussi : la copie suit, si elle existe encore (un lien coupé n'est jamais recréé).
+const readLinkTimers = new Map();
+function refreshReadLink(context, data) {
+    const link = readLinkOf(data, context);
+    if (!link || !firestoreSdk || !readLinkTools() || isDeviceOnly || tripRole(context.ownerUid, context.tripId) === 'viewer') return;
+    clearTimeout(readLinkTimers.get(link.id));
+    readLinkTimers.set(link.id, setTimeout(async () => {
+        readLinkTimers.delete(link.id);
+        try {
+            await firestoreSdk.runTransaction(db, async transaction => {
+                const ref = readLinkRef(link.id);
+                const current = await transaction.get(ref);
+                if (!current.exists()) return;
+                transaction.set(ref, readLinkDocument(context, data));
+            });
+        } catch (error) {
+            logSyncProblem('Copie du lien de lecture pas mise à jour :', error);
+        }
+    }, 1500));
 }
 
 async function removeTripMember(memberUid, button = null) {
@@ -1376,6 +1520,7 @@ function enqueueCloudWrite(context, data, isStillValid = () => isCurrentSyncCont
 // saisie plus récente reçoivent aussi les changements des autres.
 function adoptWrittenVersion(context, outcome, sentJson) {
     lastKnownServerJson.set(context.key, outcome.json);
+    try { refreshReadLink(context, JSON.parse(outcome.json)); } catch { /* copie du lien : au prochain enregistrement */ }
     const queued = pendingCloudSaves.get(context.key);
     const hasNewerEdit = !!queued && stableJson(queued.data) !== sentJson;
     if (!outcome.merged) {
@@ -1879,11 +2024,15 @@ async function eraseOwnTrip(user, tripId, invites) {
     // Un enregistrement déjà parti se termine d'abord : il ne doit pas recréer le séjour.
     await cloudWriteChains.get(`${user.uid}:${tripId}`)?.catch(() => {});
     const members = await readTripMembers(trip, { needsServer: true });
+    // Lien de lecture du séjour : supprimé avec lui, sinon la copie resterait lisible jusqu'à son expiration.
+    const saved = await firestoreSdk.getDoc(tripDocumentRef(user.uid, tripId)).catch(() => null);
+    const link = readLinkOf(saved?.exists?.() ? saved.data()?.data : null, trip);
     const inviteIds = new Set([...members.map(member => member.inviteId), ...invites.filter(invite => invite.tripId === tripId).map(invite => invite.id)].filter(Boolean));
     // Le séjour en dernier : coupée avant, la suppression peut être relancée depuis la liste des séjours.
     await eraseDocs([
         ...[...inviteIds].map(id => firestoreSdk.doc(db, 'tripInvites', id)),
         ...members.filter(member => member.uid !== user.uid).map(member => tripMemberRef(user.uid, tripId, member.uid)),
+        ...(link ? [readLinkRef(link.id)] : []),
         tripDocumentRef(user.uid, tripId)
     ]);
 }
@@ -2784,6 +2933,7 @@ function applyRemoteData(data, context = activeSyncContext) {
         if (window.ensureDataShape) window.ensureDataShape();
         if (window.migrateLegacyProgramme) window.migrateLegacyProgramme();
         if (window.refreshAllUI) window.refreshAllUI();
+        renderReadLink();
         localStorage.setItem('voyage_data', JSON.stringify(window.appData));
         localStorage.setItem('voyage_japon_data', JSON.stringify(window.appData));
         if (context) {
@@ -3164,16 +3314,20 @@ function openFromDevice(selection = null) {
     return true;
 }
 
+function loadFirebaseSdk() {
+    return Promise.all([
+        import(`${FIREBASE_BASE}/firebase-app.js`),
+        import(`${FIREBASE_BASE}/firebase-auth.js`),
+        import(`${FIREBASE_BASE}/firebase-firestore.js`)
+    ]);
+}
+
 async function initializeFirebase() {
     createAccountPanel();
     clearTimeout(retryFirebaseTimer);
     if (!isDeviceOnly) openFromDeviceTimer = setTimeout(() => { openFromDevice(); }, OPEN_FROM_DEVICE_AFTER_MS);
     try {
-        const [appSdk, loadedAuthSdk, loadedFirestoreSdk] = await Promise.all([
-            import(`${FIREBASE_BASE}/firebase-app.js`),
-            import(`${FIREBASE_BASE}/firebase-auth.js`),
-            import(`${FIREBASE_BASE}/firebase-firestore.js`)
-        ]);
+        const [appSdk, loadedAuthSdk, loadedFirestoreSdk] = await loadFirebaseSdk();
         authSdk = loadedAuthSdk;
         firestoreSdk = loadedFirestoreSdk;
         const app = appSdk.initializeApp(firebaseConfig);
@@ -3210,6 +3364,42 @@ document.addEventListener?.('visibilitychange', () => { if (document.visibilityS
 window.addEventListener('offline', () => {
     if (activeSyncContext && syncReady && pendingCloudSaves.has(activeSyncContext.key)) setSyncStatus(OFFLINE_SAVE_MESSAGE, 'offline');
 });
+
+// Lien de lecture (?lien=…) : la copie est lue une fois, sans compte ; rien n'est enregistré, ni en ligne ni sur l'appareil.
+function readLinkTokenOf(href) {
+    try {
+        const token = new URL(href).searchParams.get('lien');
+        return /^[0-9a-f]{32}$/.test(String(token || '')) ? token : null;
+    } catch {
+        return null;
+    }
+}
+
+async function openReadLinkView(token) {
+    const announce = (state, detail = {}) => window.dispatchEvent(new CustomEvent('getready:read-link', { detail: { state, ...detail } }));
+    announce('loading');
+    try {
+        const [appSdk, , loadedFirestoreSdk] = await loadFirebaseSdk();
+        firestoreSdk = loadedFirestoreSdk;
+        db = firestoreSdk.getFirestore(appSdk.initializeApp(firebaseConfig));
+        const snapshot = await firestoreSdk.getDoc(readLinkRef(token));
+        const link = snapshot.exists() ? snapshot.data() : null;
+        if (!link?.data) return announce('missing');
+        window.appData = JSON.parse(JSON.stringify(link.data));
+        if (window.ensureDataShape) window.ensureDataShape();
+        if (window.migrateLegacyProgramme) window.migrateLegacyProgramme();
+        announce('ready', { expiresAt: link.expiresAt?.toDate?.()?.toISOString?.() || '' });
+        if (window.refreshAllUI) window.refreshAllUI();
+    } catch (error) {
+        // Coupé ou expiré : les règles refusent la lecture. Autre chose (réseau, service) : on peut réessayer.
+        const refused = error?.code === 'permission-denied';
+        announce(refused ? 'missing' : 'offline');
+        if (!refused) console.warn('Lien de lecture pas ouvert pour le moment :', error);
+    }
+}
+
+const READ_LINK_TOKEN = readLinkTokenOf(window.location.href);
+if (READ_LINK_TOKEN) void openReadLinkView(READ_LINK_TOKEN);
 
 if (isDemoPreviewUrl(window.location.href)) {
     // The demo uses isolated local data and never needs an account or Firebase.
