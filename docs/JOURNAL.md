@@ -15,7 +15,7 @@
 - **Avant** : 977 tests ; base simulée 175/175 (deux modes) ; parcours « pastille » 82/82 et tous les parcours sur les deux versions.
 - **Fait** : demande de fusion n° 67, vérification automatique au vert ; fusion (`main` = `c8c58ce`) ; nouvelle version servie en moins de 2 minutes ; 56 fichiers sur 56 identiques.
 - **En ligne** : pastille « Démo » à l'ordinateur, cachée au téléphone dans la démo (nouveau contrôle, 10/10) ; connexion, lien de lecture, carte (deux contrôles), service worker, commentaires, envies, votes, Mes séjours, profil, idées sans écart.
-- **Pas essayé en ligne** : la pastille avec un vrai compte (hors ligne, en attente) ; essayée avec les comptes inventés sur les deux versions.
+- **Vrai compte** : essayée par Mohamed sur son téléphone en mode avion (hors ligne, en attente, retour du réseau) : « ça marche » (21/12) ; essayée aussi avec les comptes inventés sur les deux versions.
 - **Tests** : `npm test` 977 sur 977. **Versions** : `app.js?v=291`, `app.css?v=291`, service worker `v351`.
 
 ### PROCHAINE ÉTAPE
