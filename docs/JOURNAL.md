@@ -5,6 +5,27 @@
 
 ---
 
+## 21/12/2026 (Vite, étape 1) — Vite : version construite du site (dist/), vérifiée par tous les parcours ; site publié inchangé
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Passage à Vite », puis « Oui, commence » (21/12). Étape 1 seulement : rien ne change en ligne (GitHub publie toujours `main` tel quel).
+- **Installé** : Vite 8.4.5 (outil de travail, version exacte ; 34 Mo). Pas vite-plugin-pwa : un petit module maison fabrique la liste du service worker.
+- **`vite.config.mjs`** : `npm run build` → `dist/` ; index et confidentialité fondus et compressés (`assets/`, noms à empreinte) ; Lightning CSS pour fondre les `@import … layer()` de `css/app.css` (ordre des couches vérifié) ; « ?v= » des @import retirés dans la construction seulement ; recopiés tels quels : Firebase et MapLibre de `vendor/`, la licence de Font Awesome (et sa mention remise en tête des styles), `images/`, `manifest.json` (gardé à la racine), les deux scripts classiques, `sw.js` avec une liste hors ligne refaite (ce qui existe tel quel + `assets/`) et un numéro de cache à empreinte. `npm run dev` : le site tel quel sur localhost:8000, sans erreur.
+- **Serveur de test** : option `--construit` (sert `dist/`, le faux Firebase et les données inventées restant dans le dépôt).
+- **Essais** : 966 tests (dont `tests/construction.test.mjs`) ; **les 21 parcours sur la version construite** sans écart (hors ligne avec le service worker généré, lecteur, lien, rappels, glisser, axe 0 défaut) ; vérifié qu'ils ont bien tourné sur `dist/`.
+- **Rapidité** (Lighthouse téléphone, en local sans compression) : connexion 62 → 65 (interactif 12,3 s → 8,7 s), démo 64 → 70 (12,6 s → 8,1 s) ; JavaScript 916 → 457 Ko. Fiche : `docs/mesures/2026-12-21-accessibilite-rapidite.md`.
+- **Reste (étape 2, accord de Mohamed)** : publier la version construite (GitHub Actions et réglage Pages).
+- **Tests** : `npm test` 966 sur 966. **Versions** : `app.js?v=285`, `app.css?v=285`, service worker `v345`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut préparer l'étape 2 (bascule de la publication).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Version 285 en ligne) — Corrections d'accessibilité (0 défaut axe) mises en ligne avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

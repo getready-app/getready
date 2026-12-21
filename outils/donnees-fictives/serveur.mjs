@@ -402,7 +402,9 @@ async function lirePagePreparee(contexte) {
     const html = await readFile(path.join(racine, 'index.html'), 'utf8');
     let versionFirebase;
     if (!reglages.sansImportmap) {
-        versionFirebase = lireVersionFirebase(await readFile(path.join(racine, 'js', 'firebase-sync.js'), 'utf8'));
+        // Version construite : js/firebase-sync.js est fondu dans dist/assets/ ; la version se lit dans le code source.
+        const source = await readFile(path.join(racine, 'js', 'firebase-sync.js'), 'utf8').catch(() => readFile(path.join(RACINE_DEPOT, 'js', 'firebase-sync.js'), 'utf8'));
+        versionFirebase = lireVersionFirebase(source);
     }
     return preparerPage(html, { versionFirebase, sansExterne: reglages.sansExterne, sansImportmap: reglages.sansImportmap, telephone: contexte.telephone?.hote });
 }
@@ -414,8 +416,12 @@ async function servirFichier(res, contexte, segments, finitParBarre) {
     // « /sw.js/ » : une barre finale désigne un dossier. Comme un serveur ordinaire, on ne sert pas le fichier
     // (sinon path.resolve retirerait la barre et servirait le fichier sous un autre nom).
     if (finitParBarre) return envoyerTexte(res, 404, 'Fichier introuvable.');
-    const demande = path.resolve(contexte.racine, ...segments);
-    if (!estDansLeDepot(contexte.racine, demande)) return envoyerTexte(res, 403, 'Chemin refusé.');
+    // Version construite (--construit) : le faux Firebase et les données inventées (outils/donnees-fictives/) restent
+    // dans le dépôt ; servis de là, comme en mode normal.
+    const fictif = contexte.construit && segments[0] === 'outils' && segments[1] === 'donnees-fictives';
+    const base = fictif ? path.join(contexte.depot, 'outils', 'donnees-fictives') : contexte.racine;
+    const demande = path.resolve(base, ...(fictif ? segments.slice(2) : segments));
+    if (!estDansLeDepot(base, demande)) return envoyerTexte(res, 403, 'Chemin refusé.');
     let reel;
     try {
         // realpath suit les liens symboliques : un lien qui sortirait du dépôt est refusé juste après.
@@ -423,7 +429,7 @@ async function servirFichier(res, contexte, segments, finitParBarre) {
     } catch {
         return envoyerTexte(res, 404, 'Fichier introuvable.');
     }
-    if (!estDansLeDepot(contexte.racine, reel)) return envoyerTexte(res, 403, 'Chemin refusé.');
+    if (!estDansLeDepot(base, reel)) return envoyerTexte(res, 403, 'Chemin refusé.');
     // Remplacements décidés sur le VRAI fichier visé (chemin rendu par realpath), et pas sur le texte de l'adresse.
     // Le disque du Mac ignore les majuscules et ramène certains caractères spéciaux à des lettres simples
     // (« ſw.js » ou « ﬂight-api-config.js » désignent sw.js et flight-api-config.js) ; un lien peut aussi pointer
@@ -557,10 +563,13 @@ async function traiterRequete(req, res, contexte) {
 // Renvoie { serveur, port, url, fermer() }. Refuse de démarrer (promesse rejetée) si le port est interdit,
 // ou si FIREBASE_VERSION est introuvable.
 export async function creerServeur({ port = PORT_PAR_DEFAUT, racine = RACINE_DEPOT, options = {} } = {}) {
-    const racineReelle = await realpath(racine);
+    // --construit : la version construite (« npm run build » → dist/), avec les mêmes données fictives.
+    const racineReelle = await realpath(options.construit && racine === RACINE_DEPOT ? path.join(RACINE_DEPOT, 'dist') : racine);
     let wrangler;
     try {
-        wrangler = await readFile(path.join(racineReelle, 'flight-api', 'wrangler.toml'), 'utf8');
+        // dist/ n'a pas flight-api/ : la configuration du relais se lit alors dans le dépôt.
+        wrangler = await readFile(path.join(racineReelle, 'flight-api', 'wrangler.toml'), 'utf8')
+            .catch(() => readFile(path.join(RACINE_DEPOT, 'flight-api', 'wrangler.toml'), 'utf8'));
     } catch {
         throw new Error('flight-api/wrangler.toml introuvable : impossible de vérifier les ports interdits.');
     }
@@ -569,6 +578,8 @@ export async function creerServeur({ port = PORT_PAR_DEFAUT, racine = RACINE_DEP
 
     const contexte = {
         racine: racineReelle,
+        construit: Boolean(options.construit),
+        depot: await realpath(RACINE_DEPOT),
         reglages: {
             sansExterne: Boolean(options.sansExterne),
             sansImportmap: Boolean(options.sansImportmap),
@@ -627,6 +638,7 @@ Options :
                      (« Connexion impossible pour le moment », aucune requête vers le vrai Firebase)
   --telephone        essai sur un téléphone du même Wi-Fi (chez soi) : lien à code secret, arrêt après 2 heures
   --avec-sw          sert le vrai sw.js (par défaut, un service worker neutre vide les caches)
+  --construit        sert la version construite (dist/, après « npm run build »)
   --aide             affiche cette aide`;
 
 // Lit les options de la ligne de commande (« npm run fictif -- --port 8011 --sans-externe »).
@@ -637,6 +649,7 @@ export function lireArguments(argv = []) {
         if (argument === '--sans-externe') options.sansExterne = true;
         else if (argument === '--sans-importmap') options.sansImportmap = true;
         else if (argument === '--avec-sw') options.avecSw = true;
+        else if (argument === '--construit') options.construit = true;
         else if (argument === '--telephone') options.telephone = true;
         else if (argument === '--aide' || argument === '--help' || argument === '-h') options.aide = true;
         else if (argument === '--port' || argument.startsWith('--port=')) {
