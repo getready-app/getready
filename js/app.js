@@ -8,32 +8,32 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=268';
+} from './currency.js?v=271';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, askText, showMessage } from './dialogs.js?v=268';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=268';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=268';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=268';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=268';
-import { dayAlerts } from './alertes.js?v=268';
-import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=268';
-import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=268';
-import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=268';
-import { tripReminders } from './rappels.js?v=268';
-import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=268';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=268';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=268';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=268';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=268';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=268';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=268';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=268';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=268';
-import { readProfile, writeProfile } from './profil.js?v=268';
-import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=268';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=268';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=268';
-import './firebase-sync.js?v=268';
+import { askConfirm, askText, showMessage } from './dialogs.js?v=271';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=271';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=271';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=271';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=271';
+import { dayAlerts } from './alertes.js?v=271';
+import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=271';
+import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=271';
+import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=271';
+import { tripReminders } from './rappels.js?v=271';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=271';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=271';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=271';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=271';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=271';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=271';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=271';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=271';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=271';
+import { readProfile, writeProfile } from './profil.js?v=271';
+import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=271';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=271';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=271';
+import './firebase-sync.js?v=271';
 
 /**
  * Cap Commun — client application module.
@@ -912,8 +912,20 @@ configurePieces({
 // L'édition est toujours disponible. Aucun compte éditeur n'est requis.
 window.isEditor = true;
 
+// Rôle lecteur (js/firebase-sync.js, règles n° 3) : le séjour ouvert se voit, sans rien modifier.
+let isReadOnlyTrip = false;
+
 function requireEditor() {
-    return true;
+    if (!isReadOnlyTrip) return true;
+    showReadOnlyMessage();
+    return false;
+}
+
+function showReadOnlyMessage() {
+    void window.getReadyDialogs?.showMessage?.({
+        title: 'Lecture seule',
+        message: 'Tu peux tout voir dans ce séjour, sans le modifier. Pour modifier, demande à la personne qui l’organise de te passer en « Peut modifier ».'
+    });
 }
 
 // Migre l'ancien format (une entrée par jour) vers le nouveau format
@@ -2464,7 +2476,7 @@ function renderDashboardTrips({ trips = [], selected = null, complete = true, si
         const endDate = formatTripDate(trip.tripEnd, { day: 'numeric', month: 'short', year: 'numeric' });
         const dates = startDate && endDate ? tripRangeLabel(startDate, endDate, trip.tripStart === trip.tripEnd) : 'Dates à définir';
         const destination = trip.destination ? `<span><i class="fa-solid fa-location-dot" aria-hidden="true"></i>${esc(trip.destination)}</span>` : '';
-        const accessLabel = trip.demo ? 'Démonstration locale' : trip.isOwner ? 'Créé par toi' : 'Séjour partagé';
+        const accessLabel = trip.demo ? 'Démonstration locale' : trip.isOwner ? 'Créé par toi' : trip.role === 'viewer' ? 'Séjour partagé · lecture seule' : 'Séjour partagé';
         const staticCard = trip.demo || isSelected;
         const tag = staticCard ? 'article' : 'button type="button" data-action="openDashboardTrip"';
         const actionArgs = staticCard ? '' : `data-action-args='${args}'`;
@@ -2519,6 +2531,7 @@ function renderDashboardSyncNotice(state, message = '') {
 }
 
 window.addEventListener('getready:trips', event => {
+    setReadOnlyTrip(event.detail?.readOnly);
     keepFocus(() => { renderDashboardTrips(event.detail); renderNoTripState(); renderTripsPage(); });
     if (event.detail?.loading) renderDashboardSyncNotice('loading');
     if (event.detail?.signedOut) renderDashboardSyncNotice('');
@@ -2585,7 +2598,7 @@ function tripCardHtml({ trip, when, group }) {
         <li class="trip-card${isOpen ? ' is-current' : ''}">
             <div class="trip-card-photo" style="background-image:url(${(TRAVEL_BACKGROUNDS[background] || TRAVEL_BACKGROUNDS.journey).mini})" aria-hidden="true"></div>
             <div class="trip-card-body">
-                <div class="trip-card-tags"><span class="trip-card-when">${esc(when)}</span>${isOpen ? '<span class="trip-card-tag">Ouvert</span>' : ''}${trip.isOwner === false ? '<span class="trip-card-tag is-shared">Partagé avec toi</span>' : ''}</div>
+                <div class="trip-card-tags"><span class="trip-card-when">${esc(when)}</span>${isOpen ? '<span class="trip-card-tag">Ouvert</span>' : ''}${trip.isOwner === false ? `<span class="trip-card-tag is-shared">${trip.role === 'viewer' ? 'Partagé · lecture seule' : 'Partagé avec toi'}</span>` : ''}</div>
                 <h3>${esc(name)}</h3>
                 ${dates || trip.destination ? `<div class="trip-card-details">${esc([dates, trip.destination].filter(Boolean).join(' · '))}</div>` : ''}
                 ${total ? `<div class="trip-card-progress"><span>Préparatifs</span><span>${done} sur ${total}</span></div><span class="ep-progress trip-card-bar" role="progressbar" aria-label="${esc(`Préparatifs de « ${name} »`)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><span style="width:${percent}%"></span></span>` : ''}
@@ -2703,7 +2716,7 @@ function renderTripSwitcher() {
         const start = formatDate(trip.tripStart, { day: 'numeric', month: 'short' });
         const end = formatDate(trip.tripEnd, { day: 'numeric', month: 'short', year: 'numeric' });
         const dateLabel = start && end ? tripRangeLabel(start, end, trip.tripStart === trip.tripEnd) : start || end || 'Dates à définir';
-        const details = [trip.isOwner === false ? 'Séjour partagé' : '', dateLabel, trip.destination].filter(Boolean).join(' · ');
+        const details = [trip.isOwner === false ? (trip.role === 'viewer' ? 'Partagé · lecture seule' : 'Séjour partagé') : '', dateLabel, trip.destination].filter(Boolean).join(' · ');
         const args = esc(JSON.stringify([trip.ownerUid, tripId]));
         const tag = isCurrent ? 'article' : `button type="button" data-action="openDashboardTrip" data-action-args='${args}'`;
         return `<${tag} class="trip-switcher-option${isCurrent ? ' is-current' : ''}"${isCurrent ? ' aria-current="true"' : ''}>
@@ -3296,6 +3309,7 @@ function getFirstTripSetupState(data) {
 function openEditTripModal() {
     // Sans séjour, « modifier » le séjour vide de l'écran ne l'enregistrerait pas en ligne : on en crée un vrai.
     if (hasNoTrip()) { void startNewTrip(); return; }
+    if (!requireEditor()) return;
     pendingTravelBackground = null;
     markTravelBackground(appData.preferences?.background || 'auto');
     document.getElementById('edit-trip-title').value = appData.tripTitle;
@@ -5109,7 +5123,7 @@ function moveActivity(fromStageId, activityId, toStageId, date) {
 
 document.addEventListener('pointerdown', event => {
     const handle = event.target.closest?.('.itinerary-activity-move');
-    if (!handle) return;
+    if (!handle || isReadOnlyTrip) return;
     const [stageId, activityId] = JSON.parse(handle.dataset.actionArgs);
     const row = handle.closest('.itinerary-activity');
     startActivityDrag(event, {
@@ -6993,7 +7007,7 @@ function renderComments() {
     </li>`).join('') : '<li class="comments-empty">Pas encore de message. Écris le premier.</li>';
     // Sans prénom (un compte créé avec une adresse e-mail n'a pas de nom) : « Un membre », jamais l'adresse.
     const unnamed = !DEMO_PREVIEW && commentAuthor() === 'Un membre';
-    document.getElementById('comments-who').textContent = voter
+    document.getElementById('comments-who').textContent = isReadOnlyTrip ? 'Lecture seule : tu peux lire les messages, sans en écrire.' : voter
         ? `Signé « ${commentAuthor()} »${DEMO_PREVIEW ? ' (démo)' : ''}.${unnamed ? ' Ajoute ton prénom dans Réglages, « Profil », pour signer de ton prénom.' : ''}${names.length ? ` 👍 : ${names.join(', ')}.` : ''}`
         : 'Connecte-toi pour écrire un message.';
 }
@@ -7160,7 +7174,7 @@ function openVoteFromWishes() {
 
 document.addEventListener('pointerdown', event => {
     const handle = event.target.closest?.('.wish-drag');
-    if (!handle) return;
+    if (!handle || isReadOnlyTrip) return;
     const wish = findWish(handle.dataset.wishId);
     const row = handle.closest('.wish-item');
     if (!wish || !row) return;
@@ -8685,9 +8699,58 @@ const ACTIONS = {
     resetLoginPhoto,
 };
 
+// --- LECTURE SEULE ---
+// Seules ces actions restent permises : elles ne modifient pas le séjour ouvert (regarder, trier, exporter, réglages de
+// l'appareil, créer ou copier un séjour à soi, ranger le séjour pour soi). Toute autre action, même ajoutée plus tard,
+// est refusée et son bouton caché.
+const READ_ONLY_ACTIONS = new Set([
+    'saveProfile', 'chooseTripModel', 'openTripReview', 'shareSettlements', 'setItineraryView', 'filterTripMap',
+    'showStayAddress', 'updateCurrencyConverter', 'swapCurrencies', 'setColorMode', 'toggleSidebar',
+    'setMotionPreference', 'toggleMotionPreference', 'resetAppearance', 'syncDateText', 'syncDatePicker', 'syncTimeText',
+    'syncTimePicker', 'switchDashboardTab', 'switchTab', 'openDashboardReservations', 'openTripSwitcherOrEdit',
+    'startNewTrip', 'resetDemoScenario', 'closeModal', 'shiftDashboardCalendar', 'pickCalendarDate', 'cancelCalendarPick',
+    'toggleListFilters', 'switchNotebookTab', 'updateMapFromHotelSelect', 'updateMapFromItinerarySelect',
+    'toggleVolExpand', 'toggleTransportExpand', 'openDashboardTrip', 'openDashboardChecklist', 'openDashboardActivity',
+    'selectItineraryDestination', 'selectItineraryDay', 'showStageOnMap', 'openTripBook', 'showTripsPage',
+    'openTripFromPage', 'toggleTripArchive', 'openCopyTrip', 'createTripCopy', 'renderTripWizardTasks',
+    'setTripWizardStop', 'addTripWizardStop', 'removeTripWizardStop', 'updateTripWizardDates', 'toggleTripWizardTask',
+    'toggleAllTripWizardTasks', 'previousTripWizardStep', 'nextTripWizardStep', 'updateTripBookChoices',
+    'createTripBook', 'createBudgetReport', 'changeItineraryRouteMode', 'switchChecklistScope', 'switchChecklistFilter',
+    'setChecklistSearch', 'resetChecklistFilters', 'toggleChecklistCategory', 'updateBudgetFilter', 'resetBudgetFilters',
+    'openComments', 'updateBilletFilter', 'resetBilletFilters', 'shareBillet', 'sortBillets', 'exportBilletsCsv',
+    'exportTripBackup', 'exportItineraryCalendar', 'exportBudgetCsv', 'openPiece', 'sharePiece', 'pickLoginPhoto',
+    'setLoginPhoto', 'resetLoginPhoto'
+]);
+
+// Les boutons des actions refusées sont cachés ; les cases et listes restent visibles (on voit ce qui est coché),
+// sans réagir. Règle écrite ici, à partir de la liste : une action ajoutée plus tard est cachée d'office.
+(function addReadOnlyStyles() {
+    const blocked = Object.keys(ACTIONS).filter(name => !READ_ONLY_ACTIONS.has(name)).map(name => `[data-action="${name}"]`).join(', ');
+    const style = document.createElement('style');
+    style.id = 'read-only-styles';
+    style.textContent = `body.is-read-only :is(${blocked}):not(input, select, textarea) { display: none !important; }
+body.is-read-only :is(${blocked}):is(input, select, textarea) { pointer-events: none; }`;
+    document.head.append(style);
+})();
+
+function setReadOnlyTrip(value) {
+    const next = Boolean(value) && !DEMO_PREVIEW;
+    if (next === isReadOnlyTrip) return;
+    isReadOnlyTrip = next;
+    document.body.classList.toggle('is-read-only', next);
+    const note = document.getElementById('read-only-note');
+    if (note) note.hidden = !next;
+    if (document.getElementById('modal-comments')?.classList.contains('active')) renderComments();
+}
+
 function dispatchAction(event, control) {
     const handler = ACTIONS[control.dataset.action];
     if (typeof handler !== 'function') return;
+    if (isReadOnlyTrip && !READ_ONLY_ACTIONS.has(control.dataset.action)) {
+        if (control.type === 'checkbox' || control.type === 'radio') control.checked = !control.checked;
+        if (event.type === 'click' || event.type === 'change' || (event.type === 'keydown' && event.key === 'Enter')) showReadOnlyMessage();
+        return;
+    }
 
     let args = [];
     try { args = JSON.parse(control.dataset.actionArgs || '[]'); }

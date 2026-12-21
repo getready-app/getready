@@ -1,22 +1,22 @@
 # Publier les nouvelles règles d'accès — guide pas à pas
 
-> **Règles n° 1, puis n° 2, publiées le 20/12/2026.** Ce guide resservira pour un changement de règles.
-> Préparé le 19/12/2026 pour les règles n° 1. Publier demande l'accord de Mohamed à chaque fois. Durée : environ 15 minutes. Coût : 0 €.
+> **Règles n° 3 (rôle lecteur), publiées le 21/12/2026** avec l'accord de Mohamed (« Oui, publie les règles »). Les n° 1 puis n° 2 l'avaient été le 20/12/2026.
+> Publier demande l'accord de Mohamed à chaque fois. Durée : environ 15 minutes. Coût : 0 €.
 > Les règles décident qui peut lire et modifier les séjours. Les publier ne change ni les séjours, ni les comptes, ni le site.
 
 ## Ce que ça change
 
-| | Aujourd'hui en ligne (règles du 14/11) | Après |
+| | Aujourd'hui en ligne (règles n° 2) | Après (règles n° 3) |
 |---|---|---|
-| Ton séjour principal et ses membres | marche | marche pareil |
-| Créer un deuxième séjour | refusé | marche |
-| Inviter quelqu'un à un deuxième séjour | impossible | marche, et l'invitation n'ouvre **que** ce séjour |
-| Retirer une personne dont l'invitation a déjà disparu | échoue | marche |
+| Organisateur, personnes déjà invitées | peuvent modifier | **pareil** (une fiche sans rôle compte comme « Peut modifier ») |
+| Invitation « Seulement le voir » | refusée | marche : la personne voit tout, sans rien enregistrer |
+| Passer quelqu'un de « Peut modifier » à « Peut seulement voir », et inversement | impossible | l'organisateur seulement, et rien d'autre ne change dans la fiche |
+| Lecteur qui range le séjour dans « Mes séjours » | — | permis : c'est la seule chose qu'il peut écrire |
 | Visiteur sans compte | rien | rien |
 
-**La faille, précisément.** Une invitation à un séjour ouvrait aussi le séjour principal. Avec les règles publiées aujourd'hui, l'appli ne peut pas créer de deuxième séjour, donc pas d'invitation de ce type : en pratique, le risque actuel est faible. C'est en publiant les règles du 17/11 sans correction que la faille se serait vraiment ouverte. Les nouvelles règles ajoutent les séjours multiples **et** la correction.
+**Ordre conseillé : publier les règles d'abord, le site ensuite.** Le site en ligne aujourd'hui marche avec les règles n° 3 (essayé, voir plus bas). Le nouveau site marche aussi avec les règles n° 2, mais sans le rôle lecteur : une invitation « Seulement le voir » serait refusée, avec un message.
 
-**Vérifié à l'émulateur**, sur le Mac, sans toucher à Firebase : les nouvelles règles, avec l'appli en développement **et** avec le code du site en ligne (version du 26/11).
+**Vérifié à l'émulateur**, sur le Mac, sans toucher à Firebase : les nouvelles règles avec l'appli en développement (170 essais, deux modes), **et** avec le code du site en ligne.
 
 ## Avant de commencer
 
@@ -34,10 +34,10 @@
 (LC_CTYPE=UTF-8 pbpaste; echo) > ~/Documents/Moi/ProjetBTS/regles-firebase-avant.txt
 ```
 
-5. Compare-la avec la version attendue :
+5. Compare-la avec la version attendue (les règles n° 2) :
 
 ```bash
-diff -wB ~/Documents/Moi/ProjetBTS/regles-firebase-avant.txt ~/Documents/Moi/ProjetBTS/GetReady/docs/firebase/regles-publiees-2026-11-14.rules && echo "IDENTIQUE"
+diff -wB ~/Documents/Moi/ProjetBTS/regles-firebase-avant.txt ~/Documents/Moi/ProjetBTS/GetReady/docs/firebase/regles-n2-publiees-2026-12-20.rules && echo "IDENTIQUE"
 ```
 
 - **« IDENTIQUE »** s'affiche : continue.
@@ -54,7 +54,7 @@ LC_CTYPE=UTF-8 pbcopy < ~/Documents/Moi/ProjetBTS/GetReady/firestore.rules
 2. Dans la console, clique dans le texte des règles, puis `Cmd + A` et `Cmd + V` : l'ancien texte est remplacé en entier.
 3. Vérifie trois choses :
    - la première ligne est `rules_version = '2';` ;
-   - il y a **209 lignes** (une de plus, vide, ne gêne pas) ;
+   - il y a **231 lignes** (une de plus, vide, ne gêne pas) ;
    - aucune erreur n'est signalée en rouge.
 4. Clique sur **Publier** (*Publish*).
 
@@ -64,42 +64,34 @@ Firebase annonce jusqu'à **1 minute** pour les nouvelles demandes, et jusqu'à 
 
 Attends une minute, puis **recharge** https://getready-app.github.io/getready/ en étant connecté.
 
-1. **Ton séjour principal s'ouvre**, avec ses informations.
-2. **Accueil, « Mes séjours »** : la mention « Liste partielle » a disparu. Avec un seul séjour, toute la section disparaît : c'est normal.
-3. **Une petite modification** (coche puis décoche un préparatif), puis recharge : elle est gardée.
-4. **Réglages → « Partager le séjour » → « Actualiser »** : tu reconnais toutes les personnes de la liste. Quelqu'un que tu ne reconnais pas : bouton « Retirer ».
-5. **Si quelqu'un partage ton séjour**, demande-lui de recharger et de vérifier qu'il le voit toujours.
-
-N'essaie pas de créer un séjour « pour voir » : le site en ligne ne sait pas encore supprimer un séjour (la version préparée sur le Mac, oui).
+1. **Ton séjour s'ouvre**, avec ses informations.
+2. **Une petite modification** (coche puis décoche un préparatif), puis recharge : elle est gardée.
+3. **Réglages → « Partager le séjour » → « Actualiser »** : la liste des personnes s'affiche comme avant.
+4. **Si quelqu'un partage ton séjour**, demande-lui de recharger et de vérifier qu'il peut toujours le modifier.
 
 ## 4. Revenir en arrière, si besoin
 
 Si ton séjour ne s'ouvre plus, ou si une modification est refusée **après 10 minutes et un rechargement** :
 
 ```bash
-LC_CTYPE=UTF-8 pbcopy < ~/Documents/Moi/ProjetBTS/regles-firebase-avant.txt
+LC_CTYPE=UTF-8 pbcopy < ~/Documents/Moi/ProjetBTS/GetReady/docs/firebase/regles-n2-publiees-2026-12-20.rules
 ```
 
-Puis, dans la console : `Cmd + A`, `Cmd + V`, **Publier**. Tes séjours ne sont pas effacés. Un deuxième séjour créé entre-temps serait seulement inaccessible, jusqu'à la prochaine publication des nouvelles règles.
+Puis, dans la console : `Cmd + A`, `Cmd + V`, **Publier**. Tes séjours ne sont pas effacés. Une personne déjà passée en « Peut seulement voir » pourrait de nouveau modifier, jusqu'à la prochaine publication des règles n° 3.
 
 ## Après
 
-Dis à l'agent : « les règles sont publiées », avec ce que tu as vu à l'étape 3. Il le notera et passera à la suite.
+Dis à l'agent : « les règles sont publiées », avec ce que tu as vu à l'étape 3. Il le notera, puis proposera de mettre le site en ligne.
 
-## Ce que ces règles ne font pas encore
+## Historique
 
-- Vérifier que la personne possède vraiment son adresse e-mail (M2) : en ligne avec la 2e publication (ci-dessous).
-- Contrôler le contenu et la taille de ce qui est enregistré (M3) : en ligne avec la 2e publication.
-- Empêcher deux personnes d'écraser leurs modifications (C1) : c'est dans le code de l'appli, pas dans les règles.
-
-## La 2e publication (adresse confirmée, contenu contrôlé, droit d'effacer ses données)
-
-**En ligne depuis le 20/12/2026** : c'est le fichier `firestore.rules`. Publiée après la mise en ligne du nouveau site et un vrai e-mail de confirmation.
-
-**En cas de problème :** remettre les règles n° 1, gardées dans `docs/firebase/regles-publiees-2026-12-20.rules`. Le site marche avec les deux. Avec les n° 1, une adresse non confirmée suffit de nouveau pour une invitation.
+- **Règles n° 1** (20/12/2026) : un deuxième séjour, et une invitation qui n'ouvre que son séjour. Copie : `docs/firebase/regles-publiees-2026-12-20.rules`.
+- **Règles n° 2** (20/12/2026) : adresse confirmée pour accepter une invitation (M2), contenu contrôlé (M3), droit d'effacer ses données (RGPD). Copie : `docs/firebase/regles-n2-publiees-2026-12-20.rules`.
+- **Règles n° 3** (publiées le 21/12/2026) : rôle lecteur. C'est le fichier `firestore.rules`. Publiées avec l'outil Firebase du Mac (déjà connecté), car l'extension Chrome ne répondait pas : copie des règles en ligne lue d'abord (identique aux n° 2), puis `firebase deploy --only firestore:rules`, puis règles en ligne relues (identiques au fichier).
+- Ce que les règles ne font pas : empêcher deux personnes d'écraser leurs modifications (C1). C'est dans le code de l'appli.
 
 ## Pour l'expliquer à l'oral
 
-« Les règles Firestore sont vérifiées par le serveur à chaque lecture et à chaque écriture : même quelqu'un qui modifie le code du site dans son navigateur ne peut pas les contourner. J'ai trouvé une faille dans mes invitations, je l'ai reproduite par des tests, corrigée, puis j'ai vérifié que l'ancienne version du site marchait toujours avant de publier. »
+« Les règles Firestore sont vérifiées par le serveur à chaque lecture et à chaque écriture : même quelqu'un qui modifie le code du site dans son navigateur ne peut pas les contourner. Pour le rôle lecteur, cacher les boutons ne suffit pas : ce sont les règles qui refusent l'écriture. Je l'ai prouvé par des tests (le lecteur voit, mais chaque tentative d'écriture est refusée), puis j'ai vérifié que l'ancienne version du site marchait toujours avant de publier. »
 
 Sources : https://firebase.google.com/docs/firestore/security/get-started · https://firebase.google.com/docs/rules/manage-deploy
