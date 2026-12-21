@@ -5,6 +5,23 @@
 
 ---
 
+## 21/12/2026 (Défauts axe corrigés) — Les 3 défauts trouvés par axe corrigés : nouvelle mesure, 0 défaut ; pas encore en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, corrige » (21/12).
+- **Corrigé** : noms des boutons « Lecture seule » / « Autoriser à modifier » (membres) et « Auto » (mode d'affichage) qui commencent par leur texte visible (WCAG 2.5.3) ; « Choisis ta journée » en titre de niveau 2, même apparence ; lien « Aller au contenu » dans une zone de navigation « Accès rapide », toujours en premier.
+- **Essais** : 962 tests (dont `tests/accessibilite-axe.test.mjs`) ; nouvelle mesure axe : 0 défaut (390 et 1280 px, clair et sombre) ; parcours lecteur, appli, envies, barre, aujourd'hui, accueil sans écart.
+- **Tests** : `npm test` 962 sur 962. **Versions** : `app.js?v=285`, `app.css?v=285`, service worker `v345`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut la mise en ligne.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Mesure accessibilité) — Mesure de l'accessibilité et de la rapidité (Lighthouse, axe) : accessibilité 100, trois petits défauts axe
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

@@ -1375,7 +1375,7 @@ body.reduce-motion * { transition: none; animation: none; }
 .itinerary-plan-heading > div > span::first-letter,
 .itinerary-place-overline::first-letter { text-transform: uppercase; }
 .itinerary-route-heading h2,
-.itinerary-section-title h3,
+.itinerary-section-title :is(h2, h3),
 .itinerary-plan-heading h3 {
     margin: 0;
     color: var(--ep-ink);
@@ -4249,7 +4249,7 @@ input[type="radio"] { accent-color: var(--ep-accent); width: 20px; height: 20px;
 #page-programme .itinerary-city-dates { color: var(--ep-ink-2); font-size: 12px; font-weight: 500; white-space: nowrap; }
 
 #page-programme .itinerary-section-title { align-items: center; margin: 0 0 8px; }
-#page-programme .itinerary-section-title h3 { color: var(--ep-ink-2); font-size: 14px; font-weight: 600; letter-spacing: 0; }
+#page-programme .itinerary-section-title :is(h2, h3) { color: var(--ep-ink-2); font-size: 14px; font-weight: 600; letter-spacing: 0; }
 #page-programme .itinerary-date-rail { gap: 8px; margin: 0; padding: 2px 0 12px; }
 /* position: relative garde le texte masqué « N activités » dans la carte : sinon il élargit toute la page (T13). */
 #page-programme .itinerary-date-card {
@@ -5232,7 +5232,7 @@ body.has-no-trip[data-page="accueil"] #main-content.is-trip-waiting::after { dis
 /* Titres : section 20 px, carte 17 px, sous-partie 15 px */
 .page :is(h2.section-title, .dashboard-section-heading h2) { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
 .page :is(.card, .settings-panel, .settings-backup-card, .budget-breakdown, .dashboard-budget-card, .dashboard-calendar-panel, .currency-tool, .itinerary-day-plan) :is(h2, h3, .section-title) { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
-#page-programme .itinerary-section-title h3 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+#page-programme .itinerary-section-title :is(h2, h3) { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
 .modal :is(h4, .section-title) { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
 #page-settings #cloud-members-title { font-size: 15px; font-weight: 600; }
 

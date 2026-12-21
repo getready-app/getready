@@ -34,7 +34,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=284">
+    <link rel="stylesheet" href="css/app.css?v=285">
 </head>
 <body>
 
@@ -84,7 +84,7 @@
 
     <input type="file" id="login-photo-input" accept="image/*" aria-label="Photo de l’écran de connexion" data-action="setLoginPhoto" data-action-event="change" data-action-target hidden>
 
-    <a class="skip-link" href="#main-content">Aller au contenu</a>
+    <nav class="skip-nav" aria-label="Accès rapide"><a class="skip-link" href="#main-content">Aller au contenu</a></nav>
 
     <!-- ================= MENU =================
          Avant le contenu : il est à gauche sur ordinateur. Sur téléphone (barre du bas), placeNavigation() dans app.js
@@ -637,7 +637,7 @@
                     <section class="settings-panel" aria-labelledby="settings-theme-title">
                         <div class="settings-panel-heading"><span class="settings-panel-icon"><i class="fa-solid fa-palette" aria-hidden="true"></i></span><div><span class="settings-kicker">APPARENCE</span><h2 id="settings-theme-title">Affichage</h2><p>Clair, sombre ou automatique, et les animations. Sur cet appareil seulement.</p></div></div>
                         <div class="settings-rows">
-                            <div class="settings-row settings-row-stack"><span class="settings-row-label" aria-hidden="true">Mode d’affichage</span><div class="settings-color-mode" role="group" aria-label="Mode d’affichage"><span>Mode d’affichage</span><button type="button" data-color-mode-choice="auto" data-action="setColorMode" data-action-args='["auto"]' aria-pressed="false" aria-label="Automatique, comme ton appareil"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i> Auto</button><button type="button" data-color-mode-choice="light" data-action="setColorMode" data-action-args='["light"]' aria-pressed="false"><i class="fa-solid fa-sun" aria-hidden="true"></i> Clair</button><button type="button" data-color-mode-choice="dark" data-action="setColorMode" data-action-args='["dark"]' aria-pressed="false"><i class="fa-solid fa-moon" aria-hidden="true"></i> Sombre</button></div></div>
+                            <div class="settings-row settings-row-stack"><span class="settings-row-label" aria-hidden="true">Mode d’affichage</span><div class="settings-color-mode" role="group" aria-label="Mode d’affichage"><span>Mode d’affichage</span><button type="button" data-color-mode-choice="auto" data-action="setColorMode" data-action-args='["auto"]' aria-pressed="false" aria-label="Auto, comme ton appareil"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i> Auto</button><button type="button" data-color-mode-choice="light" data-action="setColorMode" data-action-args='["light"]' aria-pressed="false"><i class="fa-solid fa-sun" aria-hidden="true"></i> Clair</button><button type="button" data-color-mode-choice="dark" data-action="setColorMode" data-action-args='["dark"]' aria-pressed="false"><i class="fa-solid fa-moon" aria-hidden="true"></i> Sombre</button></div></div>
                             <div class="settings-row">
                                 <span class="settings-row-copy"><strong id="settings-motion-label">Animations</strong><small id="settings-motion-hint">Activées, elles suivent le réglage de ton appareil.</small></span>
                                 <label class="ep-switch"><input type="checkbox" role="switch" id="settings-motion-switch" aria-labelledby="settings-motion-label" aria-describedby="settings-motion-hint" data-action="toggleMotionPreference" data-action-event="change" data-action-target checked><span class="ep-switch-track" aria-hidden="true"></span></label>
@@ -1632,10 +1632,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=284"></script>
-    <script type="module" src="js/app.js?v=284"></script>
+    <script src="js/flight-api-config.js?v=285"></script>
+    <script type="module" src="js/app.js?v=285"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=284"></script>
+    <script src="js/pwa.js?v=285"></script>
 </body>
 </html>

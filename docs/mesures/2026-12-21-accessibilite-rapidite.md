@@ -22,3 +22,10 @@ Mesuré sur : connexion, accueil, itinéraire, préparatifs, budget, carnet (cha
 | sérieux | `label-content-name-mismatch` (WCAG 2.5.3) | Réglages : bouton « Lecture seule » d'un membre ; bouton « Auto » du mode d'affichage | Le nom lu par un lecteur d'écran ne contient pas le texte visible : une personne qui commande à la voix (« Touche Auto ») ne peut pas l'activer. |
 | modéré | `heading-order` | Itinéraire : « Choisis ta journée » | Un titre de niveau 3 suit un titre de niveau 1 : un niveau sauté. |
 | modéré | `region` | Toutes les pages : lien « Aller au contenu » | Le lien d'évitement est hors de toute zone de la page. |
+
+## Corrigé le même jour (« Oui, corrige »)
+
+- Bouton d'un membre : nom « Lecture seule : … » ou « Autoriser à modifier : … » ; bouton du mode d'affichage : « Auto, comme ton appareil ».
+- « Choisis ta journée » en titre de niveau 2 (même apparence).
+- Lien « Aller au contenu » dans une zone de navigation « Accès rapide ».
+- **Nouvelle mesure axe : 0 défaut** sur tous les écrans (390 et 1280 px, clair et sombre). Test `tests/accessibilite-axe.test.mjs` pour qu'ils ne reviennent pas.
