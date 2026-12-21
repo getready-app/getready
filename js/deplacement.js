@@ -18,14 +18,39 @@ export function moveActivityTo(programme, { fromStageId, activityId, toStageId, 
 const START_DISTANCE = 6;  // en dessous, c'est un toucher
 const EDGE = 110;          // près du haut ou du bas de l'écran, la page défile, sauf si le doigt est déjà sur une date
 
+// Barre des journées, en bas de l'écran pendant le geste (essai Android du 21/12 : sur un petit écran, les journées
+// arrivaient au ras de la barre d'adresse). days : [{ args, weekday, day, month }] ; args : data-action-args de la journée.
+function dropBar(days) {
+    if (!days?.length) return null;
+    const bar = document.createElement('div');
+    bar.className = 'drop-bar';
+    bar.setAttribute('aria-hidden', 'true'); // au clavier et au lecteur d'écran : le bouton « Placer » ou « Déplacer »
+    const title = Object.assign(document.createElement('div'), { className: 'drop-bar-title', textContent: 'Lâche sur une journée' });
+    const list = Object.assign(document.createElement('div'), { className: 'drop-bar-days' });
+    for (const item of days) {
+        const chip = Object.assign(document.createElement('div'), { className: 'drop-bar-day' });
+        chip.dataset.actionArgs = item.args;
+        for (const [className, text] of [['drop-bar-weekday', item.weekday], ['drop-bar-number', item.day], ['drop-bar-month', item.month]]) {
+            chip.append(Object.assign(document.createElement('span'), { className, textContent: text || '' }));
+        }
+        list.append(chip);
+    }
+    bar.append(title, list);
+    return bar;
+}
+
 // handle : la poignée touchée. findTarget(x, y) : la journée sous le doigt, ou null. onDrop(target) : lâché dessus.
-export function startActivityDrag(event, { label, findTarget, onStart, onDrop }) {
+// dropDays() : journées de la barre du bas (facultatif).
+export function startActivityDrag(event, { label, findTarget, onStart, onDrop, dropDays }) {
     if (event.button || event.isPrimary === false) return;
     const { clientX: startX, clientY: startY, pointerId } = event;
     const listening = new AbortController();
     const options = { signal: listening.signal };
     let ghost = null;
+    let bar = null;
     let target = null;
+    // Une journée de la barre du bas, ou à défaut une carte de la page.
+    const pick = (px, py) => document.elementFromPoint(px, py)?.closest('.drop-bar-day') || findTarget(px, py);
     let x = startX;
     let y = startY;
 
@@ -37,7 +62,7 @@ export function startActivityDrag(event, { label, findTarget, onStart, onDrop })
     };
     const follow = () => {
         ghost.style.transform = `translate(${Math.max(8, Math.min(x - 24, window.innerWidth - ghost.offsetWidth - 8))}px, ${y - ghost.offsetHeight - 14}px)`;
-        mark(findTarget(x, y));
+        mark(pick(x, y));
     };
     const scroll = () => {
         if (listening.signal.aborted) return;
@@ -49,6 +74,7 @@ export function startActivityDrag(event, { label, findTarget, onStart, onDrop })
         listening.abort();
         mark(null);
         ghost?.remove();
+        bar?.remove();
         document.body.classList.remove('is-dragging-activity');
     };
 
@@ -62,13 +88,15 @@ export function startActivityDrag(event, { label, findTarget, onStart, onDrop })
             document.body.append(ghost);
             document.body.classList.add('is-dragging-activity');
             onStart?.();
+            bar = dropBar(dropDays?.());
+            if (bar) document.body.append(bar);
             requestAnimationFrame(scroll);
         }
         follow();
     }, options);
     window.addEventListener('pointerup', up => {
         if (up.pointerId !== pointerId) return;
-        const dropped = ghost && findTarget(up.clientX, up.clientY);
+        const dropped = ghost && pick(up.clientX, up.clientY);
         if (ghost) {
             // Le clic qui suit un glissement n'ouvre pas la fenêtre.
             const swallow = click => { click.preventDefault(); click.stopImmediatePropagation(); };

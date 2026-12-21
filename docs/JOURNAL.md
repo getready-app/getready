@@ -5,6 +5,24 @@
 
 ---
 
+## 21/12/2026 (Glisser plus facile) — Glisser une envie ou une activité : barre des journées en bas de l'écran pendant le geste ; pas encore en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, améliore-le » (21/12), après l'essai Android (sur un petit écran, les journées arrivaient au ras de la barre d'adresse).
+- **Quoi** (`js/deplacement.js`) : dès que le glisser commence, une barre « Lâche sur une journée » apparaît en bas, au-dessus du menu (près du pouce), avec les mêmes journées que les cartes visées (envie : toutes ; activité : toutes sauf celle affichée) ; la journée sous le doigt s'allume ; lâcher dessus fait la même chose que sur la carte du haut ; la barre disparaît à la fin. Ordinateur : centrée sous le contenu. Clavier et lecteur d'écran : « Placer » et « Déplacer », inchangés (barre cachée pour eux).
+- **Essais** : 957 tests ; parcours `glisser-barre` 40/40 (320, 390 sombre, 820, 1280 sombre : envie placée, activité déplacée, barre au-dessus du menu, journées de 44 px au moins, rien ne dépasse) ; 9 parcours liés sans écart ; **Android simulé, vrai geste du doigt** : barre apparue, « jeu. 21 janv. » allumée, envie placée, « Placée au … ».
+- **Remarque** : Chrome Android a montré ses écrans sur la publicité ; refusé (« No thanks »), puis « Got it ».
+- **Tests** : `npm test` 957 sur 957. **Versions** : `app.js?v=284`, `app.css?v=284`, service worker `v344`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut la mise en ligne.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Essai sur Android) — Essai dans le vrai Chrome d'Android (téléphone simulé) : pages, glisser au doigt, mode avion, installable, et première vraie notification de bout en bout
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

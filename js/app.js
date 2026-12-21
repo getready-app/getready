@@ -8,34 +8,34 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=282';
+} from './currency.js?v=284';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, askText, showMessage } from './dialogs.js?v=282';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=282';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=282';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=282';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=282';
-import { dayAlerts } from './alertes.js?v=282';
-import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=282';
-import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=282';
-import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=282';
-import { tripReminders } from './rappels.js?v=282';
-import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=282';
-import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=282';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=282';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=282';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=282';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=282';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=282';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=282';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=282';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=282';
-import { readProfile, writeProfile } from './profil.js?v=282';
-import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=282';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=282';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=282';
-import './lien-lecture.js?v=282'; // avant firebase-sync.js : window.getReadyReadLinks
-import './firebase-sync.js?v=282';
+import { askConfirm, askText, showMessage } from './dialogs.js?v=284';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=284';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=284';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=284';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=284';
+import { dayAlerts } from './alertes.js?v=284';
+import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=284';
+import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=284';
+import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=284';
+import { tripReminders } from './rappels.js?v=284';
+import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=284';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=284';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=284';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=284';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=284';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=284';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=284';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=284';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=284';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=284';
+import { readProfile, writeProfile } from './profil.js?v=284';
+import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=284';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=284';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=284';
+import './lien-lecture.js?v=284'; // avant firebase-sync.js : window.getReadyReadLinks
+import './firebase-sync.js?v=284';
 
 /**
  * Cap Commun — client application module.
@@ -5157,6 +5157,20 @@ function moveActivity(fromStageId, activityId, toStageId, date) {
     deleteWithUndo(`Déplacé au ${shortDayLabel(date)} : « ${name.length > 40 ? `${name.slice(0, 39)}…` : name} »`, ['programme'], () => moveActivityTo(appData.programme, place), refreshItineraryViews);
 }
 
+// Journées de la barre du bas pendant un glisser (js/deplacement.js) : les mêmes que les cartes visées, au-dessus du menu.
+function dropBarDays(selector) {
+    const nav = document.querySelector('.nav-bar');
+    const box = nav?.getBoundingClientRect();
+    const navHeight = box && getComputedStyle(nav).position === 'fixed' && box.top > window.innerHeight / 2 ? window.innerHeight - box.top : 0;
+    document.documentElement.style.setProperty('--drop-bar-bottom', `${Math.round(navHeight) + 10}px`);
+    return [...document.querySelectorAll(`#page-programme ${selector}`)].map(card => ({
+        args: card.dataset.actionArgs,
+        weekday: card.querySelector('.itinerary-date-weekday')?.textContent.trim() || '',
+        day: card.querySelector('.itinerary-date-main strong')?.textContent.trim() || '',
+        month: card.querySelector('.itinerary-date-main span')?.textContent.trim() || ''
+    })).filter(day => day.args);
+}
+
 document.addEventListener('pointerdown', event => {
     const handle = event.target.closest?.('.itinerary-activity-move');
     if (!handle || isReadOnlyTrip) return;
@@ -5165,6 +5179,7 @@ document.addEventListener('pointerdown', event => {
     startActivityDrag(event, {
         label: row.querySelector('.itinerary-activity-text').textContent,
         findTarget: (x, y) => document.elementFromPoint(x, y)?.closest('.itinerary-date-card:not(.is-selected)') || null,
+        dropDays: () => dropBarDays('.itinerary-date-card:not(.is-selected)'),
         onStart: () => row.classList.add('is-moving'),
         onDrop: card => moveActivity(stageId, activityId, ...JSON.parse(card.dataset.actionArgs))
     });
@@ -7427,6 +7442,7 @@ document.addEventListener('pointerdown', event => {
     startActivityDrag(event, {
         label: wish.texte,
         findTarget: (x, y) => document.elementFromPoint(x, y)?.closest('.itinerary-date-card') || null,
+        dropDays: () => dropBarDays('.itinerary-date-card'),
         onStart: () => row.classList.add('is-moving'),
         onDrop: card => placeWishOn(wish.id, ...JSON.parse(card.dataset.actionArgs))
     });

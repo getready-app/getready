@@ -40,3 +40,18 @@ test('la poignée marche aussi sans glisser, et le déplacement peut être annul
     assert.match(worker, /'\.\/js\/deplacement\.js\?v=\d+'/);
     assert.match(css, /\.itinerary-activity-move \{[^}]*touch-action: none;/, 'sinon le doigt fait défiler la page');
 });
+
+test('barre des journées en bas pendant un glisser (petits écrans) : mêmes journées que les cartes, lâcher dessus suffit', async () => {
+    const [drag, app, css] = await Promise.all(['js/deplacement.js', 'js/app.js', 'css/epure.css'].map(name => readFile(new URL(`../${name}`, import.meta.url), 'utf8')));
+    // La journée sous le doigt : d'abord la barre, sinon la carte de la page ; au lâcher, la même règle.
+    assert.match(drag, /const pick = \(px, py\) => document\.elementFromPoint\(px, py\)\?\.closest\('\.drop-bar-day'\) \|\| findTarget\(px, py\);/);
+    assert.match(drag, /const dropped = ghost && pick\(up\.clientX, up\.clientY\);/);
+    assert.match(drag, /bar\?\.remove\(\);/);
+    assert.match(drag, /bar\.setAttribute\('aria-hidden', 'true'\);/);
+    // Envie : toutes les journées ; activité : toutes sauf celle affichée (comme les cartes visées).
+    assert.match(app, /dropDays: \(\) => dropBarDays\('\.itinerary-date-card:not\(\.is-selected\)'\),/);
+    assert.match(app, /dropDays: \(\) => dropBarDays\('\.itinerary-date-card'\),/);
+    // Au-dessus du menu du bas, journées assez grandes pour le doigt.
+    assert.match(css, /\.drop-bar \{ position: fixed;[^}]*bottom: var\(--drop-bar-bottom, 16px\)/);
+    assert.match(css, /\.drop-bar-day \{[^}]*min-width: 56px; min-height: 56px;/);
+});
