@@ -16,6 +16,14 @@ const RETRY_MS = 2 * 60 * 60 * 1000;
 const FORGET_IDLE_MS = 120 * DAY_MS;
 
 export const isDeviceId = value => /^[0-9a-f]{32}$/.test(String(value || ""));
+// Code du canal du groupe (rangé dans le séjour, connu de ses seuls membres) : le relais n'en garde qu'une empreinte.
+export const isChannelToken = value => /^[0-9a-f]{32}$/.test(String(value || ""));
+export async function channelHash(token) {
+  const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`canal:${token}`)));
+  return [...bytes.slice(0, 16)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+// Messages du groupe : 60 par jour et par canal au plus (un ancien membre qui garderait le code ne peut pas inonder).
+export const CHANNEL_PER_DAY = 60;
 export const isTripKey = value => /^[0-9a-f]{16,64}$/.test(String(value || ""));
 
 function decodedLength(value) {
@@ -60,25 +68,29 @@ export class PushReminders {
     const now = Number.isFinite(message.now) ? message.now : Date.now();
     if (message.action === "save") return Response.json(await this.save(message, now));
     if (message.action === "forget") return Response.json(await this.forget(message.deviceId));
+    if (message.action === "notify") return Response.json(await this.notify(message, now));
     if (message.action === "due") return Response.json(await this.due(now));
     return Response.json({ error: "action inconnue" }, { status: 400 });
   }
 
-  async save({ deviceId, subscription, tripKey, reminders }, now) {
+  async save({ deviceId, subscription, tripKey, reminders, channel = null }, now) {
     const storage = this.ctx.storage;
     const key = `appareil:${deviceId}`;
     const device = await storage.get(key);
     const trips = { ...(device?.trips || {}) };
+    const channels = { ...(device?.channels || {}) };
     if (reminders.length) trips[tripKey] = reminders;
     else delete trips[tripKey];
-    if (Object.keys(trips).length > REMINDER_LIMITS.tripsPerDevice) return { refused: "trips" };
+    if (channel) channels[tripKey] = channel;
+    else delete channels[tripKey];
+    if (new Set([...Object.keys(trips), ...Object.keys(channels)]).size > REMINDER_LIMITS.tripsPerDevice) return { refused: "trips" };
     if (!device) {
       const count = (await storage.get("nombre")) || 0;
       if (count >= REMINDER_LIMITS.devices) return { refused: "full" };
       await storage.put("nombre", count + 1);
     }
-    await storage.put(key, { subscription, trips, updatedAt: now });
-    return { saved: reminders.length };
+    await storage.put(key, { subscription, trips, channels, updatedAt: now });
+    return { saved: reminders.length, group: Boolean(channel) };
   }
 
   async forget(deviceId) {
@@ -89,6 +101,33 @@ export class PushReminders {
       await storage.put("nombre", Math.max(0, ((await storage.get("nombre")) || 1) - 1));
     }
     return { forgotten: true };
+  }
+
+  // Activité du groupe : envoyée tout de suite aux autres appareils du canal, jamais gardée.
+  async notify({ channel, from = "", title, body }, now) {
+    const vapid = { publicKey: this.env.VAPID_PUBLIC_KEY, privateKey: this.env.VAPID_PRIVATE_KEY, subject: this.env.VAPID_SUBJECT };
+    if (!vapid.publicKey || !vapid.privateKey || !vapid.subject) return { skipped: "pas de clé" };
+    const storage = this.ctx.storage;
+    const day = new Date(now).toISOString().slice(0, 10);
+    const counter = (await storage.get(`canal:${channel}`)) || {};
+    const count = counter.day === day ? counter.count : 0;
+    if (count >= CHANNEL_PER_DAY) return { refused: "channel" };
+    await storage.put(`canal:${channel}`, { day, count: count + 1 });
+    const devices = await storage.list({ prefix: "appareil:" });
+    let sent = 0;
+    for (const [key, device] of devices) {
+      const deviceId = key.slice("appareil:".length);
+      if (deviceId === from || !Object.values(device.channels || {}).includes(channel)) continue;
+      let status = 0;
+      try {
+        status = await sendPush(device.subscription, { title, body, tag: `groupe-${channel.slice(0, 8)}` }, vapid, { now, ttl: 24 * 3600 });
+      } catch (error) {
+        console.error("Envoi au groupe impossible :", error instanceof Error ? error.message : String(error));
+      }
+      if (status === 404 || status === 410) await this.forget(deviceId);
+      else if (status >= 200 && status < 300) sent += 1;
+    }
+    return { sent };
   }
 
   async due(now) {
@@ -125,7 +164,7 @@ export class PushReminders {
         if (keep.length) device.trips[tripKey] = keep;
         else delete device.trips[tripKey];
       }
-      const idle = !Object.keys(device.trips || {}).length && now - (device.updatedAt || 0) > FORGET_IDLE_MS;
+      const idle = !Object.keys(device.trips || {}).length && !Object.keys(device.channels || {}).length && now - (device.updatedAt || 0) > FORGET_IDLE_MS;
       if (gone || idle) {
         await this.forget(key.slice("appareil:".length));
         result.forgotten += 1;

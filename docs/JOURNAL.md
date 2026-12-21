@@ -5,6 +5,64 @@
 
 ---
 
+## 21/12/2026 (Relais du groupe en service) — Relais Cloudflare mis à jour pour l'activité du groupe, avec l'accord de Mohamed ; le site n'est pas encore en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, le relais » (21/12).
+- **Publié** : `wrangler deploy` (mêmes clés), tâche `*/15` toujours en place ; 36 tests du relais avant.
+- **Vérifié en ligne** : préflight 204, autre site 403, vol mal formé 400 (aucune recherche décomptée), lien non Google 400, rappels mal formés 400 ; appareil d'essai : rappels (200), canal d'essai (200, `group: true`), message de groupe (200, envoyé à 0 : celui qui prévient est exclu), message mal formé 400, oubli (200).
+- **Constaté** : juste après la publication, l'objet des rappels a gardé l'ancien code environ une minute (première vérification : 502 sur le message de groupe) ; une minute plus tard, tout a répondu.
+- **Compatibilité** : le site en ligne (version 280) n'envoie pas de canal ; le relais l'accepte comme avant.
+- **Tests** : `npm test` 956 sur 956. **Versions** : `app.js?v=282`, `app.css?v=282`, service worker `v342`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut mettre le site en ligne (activité du groupe).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 21/12/2026 (Activité du groupe) — Notifications de l'activité du groupe (vote, commentaire sans son texte, envie, activité au planning) par un canal du groupe ; relais et site pas encore à jour
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Activité du groupe » (21/12). Choix de Mohamed : vote, commentaire, envie, activité ajoutée au planning ; pour un commentaire, jamais le texte. Pas en service, pas en ligne.
+- **Relais** (`flight-api/src/rappels.js`, `index.js`) : chaque appareil inscrit garde, par séjour, l'empreinte du code du canal (jamais le code) ; `notify` envoie tout de suite aux autres appareils du canal (jamais celui qui prévient), sans rien garder ; 60 messages par jour et par groupe ; mal formé : 400.
+- **Appli** : `groupEvents` repère ce qui vient d'être ajouté sur l'appareil (une version reçue d'ailleurs, une modification, un déplacement ou plus de 3 ajouts d'un coup ne préviennent personne) ; phrase « Léa a ajouté une envie : Phare », « Léa a commenté « Kayak » » ; case « Aussi l'activité du groupe » (cochée d'office) ; code `canalNotif` créé par la première personne inscrite qui peut modifier, changé quand l'organisateur retire quelqu'un, même code gardé si deux le créent en même temps ; jamais dans un lien de lecture ; jamais par un lecteur.
+- **Confidentialité** : bloc Réglages et page complétés. Décision : `docs/decisions/0006-rappels-telephone.md` (2e partie).
+- **Essais** : tests du relais 9/9 (dont 2 du groupe), tests de l'appli ; parcours `push-groupe` 26/26 (envie, vote, commentaire sans texte, activité, version reçue, gros ajout, modification, case décochée).
+- **Pas vérifié** : un vrai envoi entre deux vrais téléphones (relais et site pas encore à jour).
+- **Tests** : `npm test` 956 sur 956. **Versions** : `app.js?v=282`, `app.css?v=282`, service worker `v342`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed son accord pour mettre à jour le relais, puis pour mettre le site en ligne.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 21/12/2026 (Version 280 en ligne) — « Rappels du séjour sur le téléphone » mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (21/12), après la mise à jour du relais.
+- **Avant** : 951 tests ; base simulée 175/175 (deux modes) ; parcours des rappels 64/64 et hors ligne 26/26 ; règles en ligne inchangées (n° 4).
+- **Publié** : demande de fusion n° 58, fusionnée ; `main` = `44dca46`, `?v=280`.
+- **Après** : 12 fichiers sur 12 identiques en ligne (dont `sw.js` et la clé publique) ; sur le vrai site : connexion, carte, commentaires, envies, votes, Mes séjours, profil, idées et lien inconnu, sans écart.
+- **Pas vérifié** : un vrai rappel reçu sur un vrai téléphone (à faire par Mohamed : Réglages, « Recevoir les rappels sur cet appareil » ; sur iPhone, d'abord l'écran d'accueil).
+- **Tests** : `npm test` 951 sur 951. **Versions** : `app.js?v=280`, `app.css?v=280`, service worker `v340`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Propositions : notifications de l'activité du groupe (2e partie), ou son propre essai sur son téléphone.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Relais des rappels en service) — Relais Cloudflare mis à jour avec l'accord de Mohamed : clés des rappels créées, envoi toutes les 15 minutes ; le site n'est pas encore en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

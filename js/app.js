@@ -8,34 +8,34 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=280';
+} from './currency.js?v=282';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, askText, showMessage } from './dialogs.js?v=280';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=280';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=280';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=280';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=280';
-import { dayAlerts } from './alertes.js?v=280';
-import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=280';
-import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=280';
-import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=280';
-import { tripReminders } from './rappels.js?v=280';
-import { keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=280';
-import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=280';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=280';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=280';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=280';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=280';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=280';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=280';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=280';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=280';
-import { readProfile, writeProfile } from './profil.js?v=280';
-import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=280';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=280';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=280';
-import './lien-lecture.js?v=280'; // avant firebase-sync.js : window.getReadyReadLinks
-import './firebase-sync.js?v=280';
+import { askConfirm, askText, showMessage } from './dialogs.js?v=282';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=282';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=282';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=282';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=282';
+import { dayAlerts } from './alertes.js?v=282';
+import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=282';
+import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=282';
+import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=282';
+import { tripReminders } from './rappels.js?v=282';
+import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=282';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=282';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=282';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=282';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=282';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=282';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=282';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=282';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=282';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=282';
+import { readProfile, writeProfile } from './profil.js?v=282';
+import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=282';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=282';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=282';
+import './lien-lecture.js?v=282'; // avant firebase-sync.js : window.getReadyReadLinks
+import './firebase-sync.js?v=282';
 
 /**
  * Cap Commun — client application module.
@@ -1006,6 +1006,7 @@ function saveToLocalStorage() {
     if (!document.getElementById('main-content')?.classList?.contains('is-trip-waiting')) refreshOpenTripEntry();
     renderNoTripState();
     if (typeof schedulePushSync === 'function') schedulePushSync();
+    if (typeof notifyGroupOfAdditions === 'function') notifyGroupOfAdditions();
 }
 
 // Compte sans séjour (T11) : l'accueil ne montre que « Créer mon premier séjour », pas un faux séjour « Mon séjour ».
@@ -1771,6 +1772,12 @@ function refreshAllUI() {
 }
 // Appelé aussi quand une version arrive d'un autre appareil : la personne garde sa place (T18).
 window.refreshAllUI = () => { keepFocus(() => { refreshAllUI(); refreshOpenTripEntry(); }); };
+// Version reçue d'ailleurs (ou autre séjour) : ce qu'elle contient n'est jamais annoncé au groupe par cet appareil.
+const refreshFromSync = window.refreshAllUI;
+window.refreshAllUI = () => {
+    refreshFromSync();
+    if (typeof markGroupSeen === 'function') markGroupSeen();
+};
 // Version reçue d'ailleurs, ou autre séjour ouvert : les rappels du téléphone suivent (js/notifications.js).
 window.addEventListener('getready:trips', () => { if (typeof renderPushPanel === 'function') renderPushPanel(); });
 // js/firebase-sync.js (lien de lecture créé ou coupé) : enregistré comme une modification de l'écran.
@@ -7053,9 +7060,10 @@ async function syncPushReminders({ force = false } = {}) {
     const subscription = (await pushSubscription(true)).toJSON();
     const tripKey = await pushTripKey();
     const reminders = currentPushReminders();
-    const fingerprint = JSON.stringify([subscription.endpoint, reminders]);
+    const channelToken = state.groupe !== false ? groupChannel(true) : null;
+    const fingerprint = JSON.stringify([subscription.endpoint, reminders, channelToken]);
     if (!force && state.sent?.[tripKey] === fingerprint) return;
-    await postReminders({ action: 'save', deviceId: state.deviceId, subscription: { endpoint: subscription.endpoint, keys: subscription.keys }, tripKey, reminders });
+    await postReminders({ action: 'save', deviceId: state.deviceId, subscription: { endpoint: subscription.endpoint, keys: subscription.keys }, tripKey, reminders, channelToken });
     const latest = readPushState(owner);
     if (owner === profileOwner && latest?.deviceId === state.deviceId) writePushState(owner, { ...latest, sent: { ...(latest.sent || {}), [tripKey]: fingerprint } });
 }
@@ -7092,7 +7100,7 @@ async function togglePushReminders() {
                 message = permission === 'denied' ? '' : 'Rien n’a changé : il faut autoriser les notifications pour recevoir les rappels.';
                 return;
             }
-            writePushState(profileOwner, { deviceId: newDeviceId(), sent: {} });
+            writePushState(profileOwner, { deviceId: newDeviceId(), sent: {}, groupe: true });
             try {
                 await syncPushReminders({ force: true });
                 message = 'Rappels activés sur cet appareil.';
@@ -7110,6 +7118,52 @@ async function togglePushReminders() {
         pushBusy = false;
         renderPushPanel(message);
     }
+}
+
+// ---------- Activité du groupe ----------
+// Code du canal, rangé dans le séjour (connu de ses seuls membres) ; créé par la première personne qui s'inscrit et peut
+// modifier le séjour ; changé quand l'organisateur retire quelqu'un. Jamais dans la copie d'un lien de lecture.
+// Dès le démarrage : ce que l'écran montre déjà n'est jamais annoncé comme nouveau.
+let groupSeen = groupItemKeys(appData);
+
+function groupChannel(createIfMissing) {
+    if (isChannelToken(appData.canalNotif)) return appData.canalNotif;
+    if (!createIfMissing || isReadOnlyTrip || hasNoTrip()) return null;
+    appData = { ...appData, canalNotif: newDeviceId() };
+    saveToLocalStorage();
+    return appData.canalNotif;
+}
+
+function markGroupSeen() {
+    groupSeen = groupItemKeys(appData);
+}
+
+window.rotateGroupChannel = () => {
+    if (!isChannelToken(appData.canalNotif) || isReadOnlyTrip) return;
+    appData = { ...appData, canalNotif: newDeviceId() };
+    saveToLocalStorage();
+};
+
+function notifyGroupOfAdditions() {
+    const events = groupEvents(appData, groupSeen, { me: commentAuthor(), voter: currentVoter(), label: shortDayLabel });
+    groupSeen = groupItemKeys(appData);
+    const channelToken = appData.canalNotif;
+    if (!events.length || events.length > GROUP_EVENTS_MAX || !pushAvailable() || isReadOnlyTrip || !isChannelToken(channelToken) || !pushRelay() || navigator.onLine === false) return;
+    const title = String(appData.tripTitle || 'Ton séjour').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Ton séjour';
+    const deviceId = readPushState()?.deviceId;
+    events.forEach(body => {
+        void postReminders({ action: 'notify', channelToken, title, body, ...(deviceId ? { deviceId } : {}) })
+            .catch(error => console.warn('Groupe pas prévenu :', error));
+    });
+}
+
+function togglePushGroup(control) {
+    const checked = control?.checked === true;
+    const state = readPushState();
+    if (!state?.deviceId) return;
+    writePushState(profileOwner, { ...state, groupe: Boolean(checked), sent: {} });
+    void syncPushReminders({ force: true }).catch(error => console.warn('Activité du groupe pas mise à jour :', error));
+    renderPushPanel(checked ? 'Tu seras prévenu de l’activité du groupe.' : 'Tu ne seras plus prévenu de l’activité du groupe.');
 }
 
 function renderPushPanel(feedback) {
@@ -7138,6 +7192,11 @@ function renderPushPanel(feedback) {
         const at = new Date(item.at);
         return `<li><strong>${esc(shortDayLabel(dateToPickerValue(at)))}, ${at.getHours()}\u00a0h</strong> · ${esc(item.title)}</li>`;
     }).join('') : '<li>Aucun rappel à venir pour ce séjour.</li>';
+    const group = document.getElementById('push-group');
+    if (group) {
+        group.closest('.check-row').hidden = !enabled || !ready;
+        group.checked = readPushState()?.groupe !== false;
+    }
     if (feedback !== undefined) document.getElementById('push-feedback').textContent = feedback;
 }
 
@@ -8843,6 +8902,7 @@ const ACTIONS = {
     openAddVoteModal,
     openComments,
     togglePushReminders,
+    togglePushGroup,
     sendComment,
     handleCommentEnter,
     deleteComment,
@@ -8907,12 +8967,12 @@ const READ_ONLY_ACTIONS = new Set([
     'setChecklistSearch', 'resetChecklistFilters', 'toggleChecklistCategory', 'updateBudgetFilter', 'resetBudgetFilters',
     'openComments', 'updateBilletFilter', 'resetBilletFilters', 'shareBillet', 'sortBillets', 'exportBilletsCsv',
     'exportTripBackup', 'exportItineraryCalendar', 'exportBudgetCsv', 'openPiece', 'sharePiece', 'pickLoginPhoto',
-    'setLoginPhoto', 'resetLoginPhoto', 'togglePushReminders'
+    'setLoginPhoto', 'resetLoginPhoto', 'togglePushReminders', 'togglePushGroup'
 ]);
 
 // Page d'un lien de lecture : pas de compte, donc ni autres séjours, ni copie, ni nouveau séjour.
 const READ_LINK_BLOCKED = new Set(['startNewTrip', 'showTripsPage', 'openTripFromPage', 'openDashboardTrip', 'toggleTripArchive',
-    'openCopyTrip', 'createTripCopy', 'openTripSwitcherOrEdit', 'resetDemoScenario', 'chooseTripModel', 'togglePushReminders']);
+    'openCopyTrip', 'createTripCopy', 'openTripSwitcherOrEdit', 'resetDemoScenario', 'chooseTripModel', 'togglePushReminders', 'togglePushGroup']);
 
 // Les boutons des actions refusées sont cachés ; les cases et listes restent visibles (on voit ce qui est coché),
 // sans réagir. Règle écrite ici, à partir de la liste : une action ajoutée plus tard est cachée d'office.

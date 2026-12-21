@@ -34,7 +34,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=280">
+    <link rel="stylesheet" href="css/app.css?v=282">
 </head>
 <body>
 
@@ -628,9 +628,10 @@
                         <div class="settings-panel-heading"><span class="settings-panel-icon"><i class="fa-solid fa-bell" aria-hidden="true"></i></span><div><h2 id="push-title">Rappels sur cet appareil</h2><p>Même appli fermée : départ, vols, réservations à faire. Envoyés à 9&nbsp;h.</p></div></div>
                         <div class="push-status" id="push-status" role="status" aria-live="polite"></div>
                         <ul class="push-next" id="push-next" aria-label="Prochains rappels" hidden></ul>
+                        <label class="check-row push-group" hidden><input type="checkbox" id="push-group" data-action="togglePushGroup" data-action-event="change" data-action-target> Aussi l’activité du groupe : votes, commentaires, envies, planning</label>
                         <button type="button" class="ep-btn-tonal push-toggle" id="push-toggle" data-action="togglePushReminders" hidden></button>
                         <div class="place-status" id="push-feedback" role="status" aria-live="polite"></div>
-                        <div class="place-privacy">Avec ton accord, sur cet appareil seulement. L’heure, le titre et la phrase de chaque rappel sont confiés au relais de GetReady (Cloudflare) jusqu’à leur envoi, sans ton nom ni ton adresse e-mail. Les rappels d’un séjour se mettent à jour quand tu l’ouvres sur cet appareil.</div>
+                        <div class="place-privacy">Avec ton accord, sur cet appareil seulement. L’heure, le titre et la phrase de chaque rappel sont confiés au relais de GetReady (Cloudflare) jusqu’à leur envoi, sans ton nom ni ton adresse e-mail. Les rappels d’un séjour se mettent à jour quand tu l’ouvres sur cet appareil. L’activité du groupe (« Léa a ajouté une envie : Phare ») passe par le relais sans y être gardée, et jamais le texte d’un commentaire.</div>
                     </section>
                     <button type="button" class="settings-trips-link" data-action="showTripsPage"><i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i><span><strong>Mes séjours</strong><small>Ouvrir, dupliquer ou archiver un séjour</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
                     <section class="settings-panel" aria-labelledby="settings-theme-title">
@@ -1631,10 +1632,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=280"></script>
-    <script type="module" src="js/app.js?v=280"></script>
+    <script src="js/flight-api-config.js?v=282"></script>
+    <script type="module" src="js/app.js?v=282"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=280"></script>
+    <script src="js/pwa.js?v=282"></script>
 </body>
 </html>
