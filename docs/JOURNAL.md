@@ -5,6 +5,66 @@
 
 ---
 
+## 21/12/2026 (Commentaires) — Commentaires et 👍 sur les idées du groupe : envies, votes, et l'activité née d'une envie placée
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, commence » (21/12), après l'explication. Pas en ligne.
+- **Quoi** : bulle 💬 sur chaque envie et chaque vote (« Commentaires (n) »), et sur une activité seulement si elle a déjà des messages (envie placée : ses messages la suivent). Fenêtre : messages du plus ancien au plus récent, « il y a 5 min », Entrée pour envoyer, 👍 « Je suis partant·e » (un par personne), corbeille seulement sur ses propres messages, « Supprimé : … » avec Annuler.
+- **Prénom** : celui du profil, sinon celui du compte ; un compte créé avec une adresse e-mail n'a pas de nom : « Un membre » et une invitation à ajouter son prénom. Jamais l'adresse. Démo : « Toi ».
+- **Données** : liste `commentaires` du séjour, réunie élément par élément (TRIP_LISTS) : deux personnes qui écrivent en même temps gardent leurs deux messages ; un 👍 a un identifiant fixe par personne et par idée (pas de doublon). Envie ou vote supprimé : ses messages partent avec. Règles Firebase inchangées.
+- **Confidentialité** : rubrique « Les commentaires » (prénom visible des membres, supprimer les siens).
+- **Corrigé pendant les essais** : erreur « Écris ton message » restée après un envoi réussi ; 👍 activé pas coloré (la règle commune des boutons tonals compte un identifiant).
+- **Essais** : 915 tests ; parcours commentaires 100/100 (320, 390 sombre, 820, 1280 sombre ; rien ne dépasse), envies, votes et budget sans écart ; base simulée 163/163 dans les deux modes.
+- **Pas vérifié** : sur l'iPhone simulé et sur un vrai téléphone ; pas de notification quand quelqu'un écrit (prévu ainsi).
+- **Tests** : `npm test` 915 sur 915. **Versions** : `app.js?v=268`, `app.css?v=268`, service worker `v328`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut la mise en ligne.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 21/12/2026 (Essai sur l'iPhone simulé) — Envies glissées au doigt, vote à deux comptes, hors ligne sur deux séjours : essayés dans Safari (iPhone simulé), comptes inventés
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « tu peux faire un test sur l'iphone qui est à droite » (21/12). Serveur d'essai, comptes inventés Léa et Yanis ; aucun vrai compte utilisé.
+- **Envies** : « Phare » tapé au clavier de l'iPhone, poignée glissée au doigt sur « Jeu. 21 » : placée dans cette journée (« — » pour l'heure), message « Placée au jeu. 21 janv. » avec Annuler.
+- **Vote à deux** : Léa crée « Soir » (Port, Plage) et vote Port ; Yanis voit le rappel « 1 vote du groupe attend ta réponse », vote Plage : « 2 réponses », 50 % chacun ; « Terminer » refusé pour égalité, message clair.
+- **Hors ligne** (Firebase en panne sur le téléphone) : les 2 séjours de Yanis proposés ; « Vue » ajouté à Marseille, « Kayak » à la Bretagne ; au retour, les deux sont arrivés dans la base (vus depuis le compte de Léa), sans question.
+- **Remarque** : juste après un changement de compte dans le même onglet (Léa puis Yanis), l'ouverture sans Firebase est restée sur l'écran de connexion ; refaite proprement, elle marche. Probablement la règle existante « après une déconnexion, l'appli reste fermée sans réseau » (non vérifié).
+- **Pas vérifié** : le vrai mode avion d'un vrai téléphone (le réseau du Mac n'a pas été coupé, pour garder le contrôle à distance), un vrai compte, Android.
+- **Tests** : `npm test` 907 sur 907. **Versions** : `app.js?v=265`, `app.css?v=265`, service worker `v325`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Propositions : commentaires sur les idées, ou son propre essai en mode avion sur son iPhone.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 21/12/2026 (Version 265 en ligne) — « Liste d'envies » mise en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Accord** : « Oui, mets en ligne » (nuit du 20 au 21/12). Pull Request n° 54, `main` = `6064119`.
+- **Avant** : base simulée 163 sur 163 dans les deux modes, démo essayée sur l'ordinateur.
+- **En ligne** : fichiers identiques à Git (12 sur 12) ; démo publique contrôlée (18 parcours, dont les envies) ; vraie page de connexion sans erreur ; page de confidentialité qui mentionne les envies.
+- **Pas vérifié** : glisser au doigt sur un vrai téléphone, un vrai séjour partagé en ligne, Android.
+- **Tests** : `npm test` 907 sur 907. **Versions** : `app.js?v=265`, `app.css?v=265`, service worker `v325`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Propositions : essai sur son vrai iPhone (mode avion, votes, envies), ou commentaires et réactions sur les idées.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Liste d'envies) — Itinéraire : liste d'envies du groupe, à placer dans une journée (bouton ou glisser) ou à mettre au vote
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
