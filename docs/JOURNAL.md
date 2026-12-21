@@ -5,6 +5,25 @@
 
 ---
 
+## 21/12/2026 (Index Firestore) — Index Firestore versionné : `firestore.indexes.json` déclaré dans `firebase.json`, avec l'accord de Mohamed ; rien n'a changé en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Index Firestore », puis « Oui, garde-le » (21/12).
+- **Lu en ligne** (`firebase firestore:indexes`, lecture seule) : aucun index composé ; un réglage de champ : `members.uid`, dont l'index « groupe de collections » qui sert à retrouver tous les séjours d'un compte (`collectionGroup('members')`, `uid ==`).
+- **Fait** : `firestore.indexes.json`, copie exacte (comparée : identique) ; `firebase.json` déclare `"indexes": "firestore.indexes.json"` ; test `tests/index-firestore.test.mjs`.
+- **Essais** : 959 tests ; base simulée 175/175 (deux modes) ; répétition à blanc de la publication des index (`--dry-run`) sans remarque. Rien publié : le fichier est identique à ce qui existe.
+- **À quoi ça sert** : recréer l'index à l'identique en une commande (`firebase deploy --only firestore:indexes`) s'il disparaissait.
+- **Tests** : `npm test` 959 sur 959. **Versions** : `app.js?v=284`, `app.css?v=284`, service worker `v344`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Clé Firebase restreinte) — Clé Firebase du site restreinte aux sites du projet, avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
