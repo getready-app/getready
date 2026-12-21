@@ -29,3 +29,16 @@ Mesuré sur : connexion, accueil, itinéraire, préparatifs, budget, carnet (cha
 - « Choisis ta journée » en titre de niveau 2 (même apparence).
 - Lien « Aller au contenu » dans une zone de navigation « Accès rapide ».
 - **Nouvelle mesure axe : 0 défaut** sur tous les écrans (390 et 1280 px, clair et sombre). Test `tests/accessibilite-axe.test.mjs` pour qu'ils ne reviennent pas.
+
+## Version construite (Vite, lot 1a étape 1) — même jour
+
+Mesure Lighthouse (téléphone), servie en local **sans compression** (python http.server), même machine, même moment :
+
+| Page | Version | Rapidité | 1er affichage | Interactif | Transféré |
+|---|---|---|---|---|---|
+| Connexion | telle quelle | 62 | 5,0 s | 12,3 s | 2 638 Ko |
+| Connexion | construite | 65 | 4,1 s | 8,7 s | 2 080 Ko |
+| Démo | telle quelle | 64 | 5,0 s | 12,6 s | 2 048 Ko |
+| Démo | construite | 70 | 4,1 s | 8,1 s | 1 490 Ko |
+
+JavaScript : 916 Ko → 457 Ko (146 Ko compressé) ; styles : 580 Ko → 463 Ko (83 Ko compressé). Reste lourd : Firebase (675 Ko, déjà compressé à la source ; à réduire avec Firebase installé par npm), les styles. Accessibilité : 100 ; axe : 0 défaut sur la version construite.
