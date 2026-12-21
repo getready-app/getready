@@ -5825,3 +5825,18 @@ body.read-link-view .app-topbar-trip > i { display: none !important; }
 .push-group { margin: 0 0 12px; color: var(--ep-ink); font-size: 15px; line-height: 1.4; }
 .push-group[hidden] { display: none; }
 .push-group input[type="checkbox"] { flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; accent-color: var(--ep-accent); }
+
+/* Barre des journées pendant un glisser (js/deplacement.js) : en bas, au-dessus du menu, près du pouce. */
+.drop-bar { position: fixed; z-index: 1250; right: max(12px, env(safe-area-inset-right, 0px)); bottom: var(--drop-bar-bottom, 16px); left: max(12px, env(safe-area-inset-left, 0px)); padding: 10px 12px 12px; border-radius: var(--ep-radius); color: var(--ep-ink); background: var(--ep-surface); box-shadow: 0 10px 40px rgba(15, 15, 40, .28); pointer-events: auto; }
+.drop-bar-title { margin-bottom: 8px; color: var(--ep-ink-2); font-size: 13px; font-weight: 600; text-align: center; }
+.drop-bar-days { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.drop-bar-day { display: grid; justify-items: center; min-width: 56px; min-height: 56px; padding: 6px 8px; border-radius: 14px; color: var(--ep-ink); background: var(--ep-surface-2); line-height: 1.15; }
+.drop-bar-weekday, .drop-bar-month { color: var(--ep-ink-2); font-size: 13px; }
+.drop-bar-number { font-size: 17px; font-weight: 700; }
+.drop-bar-day.is-drop-target { color: var(--ep-accent-ink); background: var(--ep-accent); }
+.drop-bar-day.is-drop-target :is(.drop-bar-weekday, .drop-bar-month) { color: inherit; }
+/* Ordinateur : centrée sur le contenu, à droite du menu latéral (ouvert ou replié). */
+@media (min-width: 1080px) {
+    .drop-bar { right: auto; left: calc(50% + var(--ep-sidebar) / 2); max-width: 640px; transform: translateX(-50%); }
+    body.sidebar-collapsed .drop-bar { left: calc(50% + var(--ep-sidebar-collapsed) / 2); }
+}
