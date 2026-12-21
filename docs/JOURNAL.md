@@ -5,6 +5,26 @@
 
 ---
 
+## 21/12/2026 (Vite, étape 2 préparée) — Publication de la version construite préparée (GitHub Actions) ; passage et retour en arrière essayés ; rien de basculé
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, prépare-la » (21/12).
+- **Lu** (lecture seule) : GitHub Pages publie aujourd'hui `main` tel quel (mode « legacy ») ; Actions permis ; environnement `github-pages` présent.
+- **`.github/workflows/publier.yml`** : demande de fusion vers `main` → `npm ci`, tests, construction (rien publié) ; fusion dans `main` → la même chose puis publication de `dist/` (`deploy-pages`), droits de Pages limités à cette étape. Test `tests/publication.test.mjs`. Aucun test ne dépend du Mac.
+- **Essayé** (même adresse, comptes inventés, vrai service worker) : **passage** de l'ancienne version à la construite : toujours connectée, même séjour, nouveau service worker, ancien cache effacé ; **retour en arrière** : pareil dans l'autre sens.
+- **Guide** : `docs/PUBLIER-LA-VERSION-CONSTRUITE.md` (étapes, commande de bascule `build_type=workflow`, commande de retour).
+- **Reste** : avec l'accord de Mohamed, demande de fusion (vérification automatique au vert), bascule du réglage Pages, fusion, vérifications.
+- **Tests** : `npm test` 969 sur 969. **Versions** : `app.js?v=285`, `app.css?v=285`, service worker `v345`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed son accord pour la bascule.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Vite, étape 1) — Vite : version construite du site (dist/), vérifiée par tous les parcours ; site publié inchangé
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
