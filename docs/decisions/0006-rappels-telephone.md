@@ -1,6 +1,6 @@
 # 0006 — Rappels sur le téléphone : un relais Cloudflare, sans bibliothèque, sans Firebase payant
 
-- **Statut :** préparée le 21/12/2026, à la demande de Mohamed (« Notifications », puis « Rappels du séjour » et « Activité du groupe », rappels d'abord). Relais mis à jour le 21/12/2026 avec son accord (clés créées, envoi toutes les 15 minutes) ; le site n'est pas encore en ligne.
+- **Statut :** préparée le 21/12/2026, à la demande de Mohamed (« Notifications », puis « Rappels du séjour » et « Activité du groupe », rappels d'abord). Relais mis à jour le 21/12/2026 (clés créées, envoi toutes les 15 minutes), puis site en ligne le même jour (Pull Request n° 58, version 280), avec son accord.
 - **Contexte :** une notification qui arrive appli fermée demande un serveur qui l'envoie. Les Cloud Functions de Firebase exigent l'offre payante Blaze : écartées (budget 0 €). Le relais Cloudflare des vols existe déjà, gratuit, avec des tâches programmées (Cron Triggers) et des objets durables.
 
 ## Choix
@@ -16,10 +16,19 @@
 ## Limites connues
 
 - Les rappels d'un séjour se mettent à jour quand on l'ouvre sur l'appareil (pas pour un séjour jamais rouvert).
-- Pas encore l'activité du groupe (étape suivante).
+- Activité du groupe : voir ci-dessous.
 
 ## Essais
 
 - `tests/relais-push.test.mjs` (chiffrement, signature, adresses), `tests/relais-rappels.test.mjs` (relais, tâche programmée, refus, limites), `tests/notifications.test.mjs` (calcul, service worker, branchement).
 - Parcours `push` sur le serveur de test (abonnement du navigateur et relais simulés) : activer, contenu envoyé, mise à jour, rien de renvoyé sans changement, autre séjour, arrêter, déconnexion, démo.
 - Répétition à blanc de la mise à jour du relais (`wrangler deploy --dry-run`).
+
+## Activité du groupe (2e partie, préparée le 21/12/2026)
+
+- **Choix de Mohamed** : prévenir d'un nouveau vote, d'un nouveau commentaire (sans son texte, « a commenté »), d'une nouvelle envie et d'une activité ajoutée au planning.
+- **Repérage** (`groupEvents`, `js/notifications.js`) : ce qui n'existait pas avant une modification faite sur l'appareil. Une version reçue d'ailleurs ne prévient jamais ; une modification ou un déplacement non plus ; plus de 3 ajouts d'un coup (importation) : personne n'est prévenu.
+- **Canal du groupe** : un code (`canalNotif`, 128 bits) rangé dans le séjour, connu de ses seuls membres, jamais dans la copie d'un lien. Le relais n'en garde qu'une empreinte ; pour prévenir le groupe, on envoie le code. Créé par la première personne inscrite qui peut modifier le séjour ; changé quand l'organisateur retire quelqu'un ; deux créations simultanées donnent le même code partout (le plus petit). 60 messages par jour et par groupe au plus.
+- **Message** : envoyé tout de suite aux autres appareils inscrits du canal (jamais celui qui prévient), jamais gardé. Chaque personne peut décocher « Aussi l'activité du groupe ».
+- **Pourquoi un code plutôt qu'une vérification du compte** : vérifier le jeton Firebase dans le relais demanderait de lire Firestore depuis Cloudflare ; le code suffit pour un groupe d'amis, avec la limite par jour et le changement de code au retrait d'un membre.
+- **Essais** : `tests/relais-rappels.test.mjs` (canal, exclusion, mauvais code, limite, désabonné), `tests/notifications.test.mjs` (repérage, fusion du code, branchement), parcours `push-groupe`.

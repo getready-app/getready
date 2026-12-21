@@ -1,6 +1,6 @@
 import { readShortLink, resolveShortLink } from "./map-link.js";
 import { FlightQuota, personFromIp } from "./quota.js";
-import { cleanReminders, cleanSubscription, isDeviceId, isTripKey, PushReminders } from "./rappels.js";
+import { channelHash, cleanReminders, cleanSubscription, isChannelToken, isDeviceId, isTripKey, PushReminders } from "./rappels.js";
 
 export { FlightQuota, PushReminders };
 
@@ -176,27 +176,41 @@ async function answerMapLink(input, request, env, respond) {
 // Rappels du séjour (src/rappels.js) : enregistrer ceux d'un séjour pour cet appareil, ou oublier l'appareil.
 async function answerReminders(input, request, env, respond) {
   if (!env.PUSH_REMINDERS || !env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return respond({ error: "Les rappels ne sont pas encore en service." }, 503);
-  if (!isDeviceId(input.deviceId)) return respond({ error: "Appareil inconnu." }, 400);
   const now = Date.now();
   let message;
-  if (input.action === "forget") {
+  if (input.action === "notify") {
+    // Prévenir le groupe : le code du canal prouve qu'on en fait partie. L'appareil qui prévient (s'il est inscrit) est exclu.
+    const title = typeof input.title === "string" ? input.title.replace(/\s+/g, " ").trim() : "";
+    const body = typeof input.body === "string" ? input.body.replace(/\s+/g, " ").trim() : "";
+    if (!isChannelToken(input.channelToken) || !title || title.length > 80 || body.length > 200 || (input.deviceId && !isDeviceId(input.deviceId))) {
+      return respond({ error: "Message invalide." }, 400);
+    }
+    message = { action: "notify", channel: await channelHash(input.channelToken), from: input.deviceId || "", title, body, now };
+  } else if (!isDeviceId(input.deviceId)) {
+    return respond({ error: "Appareil inconnu." }, 400);
+  } else if (input.action === "forget") {
     message = { action: "forget", deviceId: input.deviceId };
   } else if (input.action === "save") {
     const subscription = cleanSubscription(input.subscription);
     const reminders = cleanReminders(input.reminders, now);
     if (!subscription || !isTripKey(input.tripKey) || !reminders) return respond({ error: "Rappels invalides." }, 400);
-    message = { action: "save", deviceId: input.deviceId, subscription, tripKey: input.tripKey, reminders, now };
+    if (input.channelToken !== undefined && input.channelToken !== null && !isChannelToken(input.channelToken)) return respond({ error: "Rappels invalides." }, 400);
+    const channel = input.channelToken ? await channelHash(input.channelToken) : null;
+    message = { action: "save", deviceId: input.deviceId, subscription, tripKey: input.tripKey, reminders, channel, now };
   } else {
     return respond({ error: "Requête invalide." }, 400);
   }
   try {
     // Oublier un appareil n'est jamais refusé : sinon des rappels continueraient d'arriver.
-    if (message.action === "save") {
+    if (message.action !== "forget") {
       const quota = await callQuota(env, "rappels", { action: "ask", kind: "push", person: personFromIp(request.headers.get("CF-Connecting-IP")), key: `rappel:${crypto.randomUUID()}` });
       if (!quota.allowed) return respond({ error: "Trop de demandes aujourd’hui. Réessaie demain." }, 429);
     }
     const answer = await callReminders(env, message);
-    if (answer.refused) return respond({ error: answer.refused === "trips" ? "Trop de séjours avec des rappels sur cet appareil." : "Le service de rappels est complet pour le moment." }, 429);
+    if (answer.refused) {
+      const refusals = { trips: "Trop de séjours avec des rappels sur cet appareil.", channel: "Le groupe a reçu beaucoup de messages aujourd’hui.", full: "Le service de rappels est complet pour le moment." };
+      return respond({ error: refusals[answer.refused] || refusals.full }, 429);
+    }
     return respond(answer);
   } catch (error) {
     console.error("Reminders unavailable:", error instanceof Error ? error.message : String(error));

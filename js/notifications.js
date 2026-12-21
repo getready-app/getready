@@ -52,6 +52,47 @@ export function pushReminders({ title = '', start = '', checklist = { total: 0, 
     return list.sort((a, b) => a.at.localeCompare(b.at)).slice(0, MAX);
 }
 
+// ---------- Activité du groupe (choix de Mohamed : vote, commentaire, envie, activité au planning) ----------
+// Repères de tout ce qui existe dans le séjour : ce qui n'y était pas est un ajout. Un commentaire n'est jamais cité.
+export function groupItemKeys(data) {
+    const keys = new Set();
+    const each = (list, kind) => (Array.isArray(list) ? list : []).forEach(item => { if (item?.id !== undefined && item?.id !== null) keys.add(`${kind}:${item.id}`); });
+    each(data?.votes, 'vote');
+    each(data?.envies, 'envie');
+    each((data?.commentaires || []).filter(item => item?.type === 'texte'), 'commentaire');
+    (Array.isArray(data?.programme) ? data.programme : []).forEach(stage => each(stage?.activites, 'activite'));
+    return keys;
+}
+
+// me : prénom de la personne ; voter : son empreinte (ses commentaires seulement) ; label(jour) : « jeu. 21 janv. ».
+export function groupEvents(data, seen, { me = 'Un membre', voter = '', label = day => day } = {}) {
+    const who = cut(me, 30) || 'Un membre';
+    const events = [];
+    const fresh = (kind, item) => item?.id !== undefined && item?.id !== null && !seen.has(`${kind}:${item.id}`);
+    (data?.votes || []).filter(item => fresh('vote', item)).forEach(item => events.push(`${who} a lancé un vote : ${cut(item.question, 80)}`));
+    (data?.envies || []).filter(item => fresh('envie', item)).forEach(item => events.push(`${who} a ajouté une envie : ${cut(item.texte, 80)}`));
+    (data?.programme || []).forEach(stage => (stage?.activites || []).filter(item => fresh('activite', item)).forEach(item => {
+        events.push(`${who} a ajouté « ${cut(item.texte, 70)} » au planning${/^\d{4}-\d\d-\d\d$/.test(item.date || '') ? ` (${label(item.date)})` : ''}`);
+    }));
+    // Commentaire : seulement « a commenté », jamais le message (choix de Mohamed).
+    const named = cible => {
+        const [kind, id] = String(cible || '').split(':');
+        const same = item => String(item?.id) === id;
+        if (kind === 'envie') return (data?.envies || []).find(same)?.texte;
+        if (kind === 'vote') return (data?.votes || []).find(same)?.question;
+        return (data?.programme || []).flatMap(stage => stage?.activites || []).find(same)?.texte;
+    };
+    (data?.commentaires || []).filter(item => item?.type === 'texte' && item.voter === voter && fresh('commentaire', item)).forEach(item => {
+        const target = named(item.cible);
+        events.push(`${who} a commenté${target ? ` « ${cut(target, 70)} »` : ''}`);
+    });
+    return events.map(text => cut(text, 200));
+}
+
+// Plus de 3 ajouts d'un coup (importation, séjour créé d'un modèle) : personne n'est prévenu.
+export const GROUP_EVENTS_MAX = 3;
+export const isChannelToken = value => /^[0-9a-f]{32}$/.test(String(value || ''));
+
 // Ce que l'appareil sait faire. standalone : appli ouverte depuis l'écran d'accueil (exigé sur iPhone).
 export function pushSupport({ hasServiceWorker, hasPushManager, hasNotification, isIos, isStandalone, permission }) {
     if (isIos && !isStandalone) return 'ios-home';
