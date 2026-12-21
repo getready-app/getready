@@ -5,7 +5,7 @@ import { createECDH, createHmac, createDecipheriv } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import relais, { FlightQuota, PushReminders } from '../flight-api/src/index.js';
-import { cleanReminders, REMINDER_LIMITS } from '../flight-api/src/rappels.js';
+import { CHANNEL_PER_DAY, channelHash, cleanReminders, REMINDER_LIMITS } from '../flight-api/src/rappels.js';
 import { fromBase64Url, toBase64Url } from '../flight-api/src/webpush.js';
 
 const ORIGINE = 'https://getready-app.github.io';
@@ -94,9 +94,9 @@ test('enregistrer puis envoyer à l’heure : chiffré pour ce téléphone, puis
     try {
         const tel = telephone();
         const reponse = await r.demander({ action: 'save', deviceId: APPAREIL, subscription: tel.subscription, tripKey: SEJOUR, reminders: [rappel(0.00002, 'Bientôt'), rappel(30, 'Plus tard')] });
-        assert.deepEqual(reponse, { statut: 200, saved: 2 });
+        assert.deepEqual(reponse, { statut: 200, saved: 2, group: false });
         const garde = r.rappels().get(`appareil:${APPAREIL}`);
-        assert.deepEqual(Object.keys(garde), ['subscription', 'trips', 'updatedAt'], 'rien d’autre n’est gardé');
+        assert.deepEqual(Object.keys(garde), ['subscription', 'trips', 'channels', 'updatedAt'], 'rien d’autre n’est gardé');
         await new Promise(resolve => setTimeout(resolve, 120));
         await r.tache();
         assert.equal(r.envois.length, 1);
@@ -191,4 +191,56 @@ test('wrangler.toml : objet des rappels, migration, tâche toutes les 15 minutes
     assert.match(toml, /\[triggers\]\ncrons = \["\*\/15 \* \* \* \*"\]/);
     assert.match(toml, /VAPID_SUBJECT = "https:\/\/getready-app\.github\.io\/getready\/"/);
     assert.doesNotMatch(toml, /^\s*VAPID_PRIVATE_KEY\s*=/m, 'la clé privée n’est jamais écrite dans le fichier');
+});
+
+test('activité du groupe : les autres appareils du canal reçoivent, ni celui qui prévient, ni un autre groupe', async () => {
+    const r = await ouvrir();
+    try {
+        const CANAL = '1'.repeat(32);
+        const lea = telephone('https://fcm.googleapis.com/fcm/send/lea');
+        const yanis = telephone('https://web.push.apple.com/yanis');
+        const autre = telephone('https://fcm.googleapis.com/fcm/send/autre-groupe');
+        const inscrire = (id, tel, canal) => r.demander({ action: 'save', deviceId: id, subscription: tel.subscription, tripKey: id.replace(/./g, 'c'), reminders: [], channelToken: canal });
+        assert.deepEqual(await inscrire('a'.repeat(32), lea, CANAL), { statut: 200, saved: 0, group: true });
+        await inscrire('b'.repeat(32), yanis, CANAL);
+        await inscrire('d'.repeat(32), autre, '2'.repeat(32));
+        const garde = r.rappels().get(`appareil:${'a'.repeat(32)}`);
+        assert.equal(Object.values(garde.channels)[0], await channelHash(CANAL));
+        assert.ok(!JSON.stringify(garde).includes(CANAL), 'le code du canal n’est jamais gardé, seulement son empreinte');
+        const reponse = await r.demander({ action: 'notify', deviceId: 'a'.repeat(32), channelToken: CANAL, title: 'Road trip en Bretagne', body: 'Léa a lancé un vote : Soir' });
+        assert.deepEqual(reponse, { statut: 200, sent: 1 });
+        assert.deepEqual(r.envois.map(e => e.adresse), [yanis.subscription.endpoint]);
+        assert.deepEqual(lire(Buffer.from(r.envois[0].options.body), yanis), { title: 'Road trip en Bretagne', body: 'Léa a lancé un vote : Soir', tag: `groupe-${(await channelHash(CANAL)).slice(0, 8)}` });
+        // Sans appareil (personne qui n'a pas activé les notifications) : tous les inscrits du canal reçoivent.
+        assert.deepEqual(await r.demander({ action: 'notify', channelToken: CANAL, title: 'x', body: '' }), { statut: 200, sent: 2 });
+        // Mauvais code : personne ne reçoit ; rien n'est gardé du message.
+        assert.deepEqual(await r.demander({ action: 'notify', channelToken: '3'.repeat(32), title: 'x', body: '' }), { statut: 200, sent: 0 });
+        assert.ok(![...r.rappels().values()].some(v => JSON.stringify(v).includes('lancé un vote')));
+        // Quitter le groupe (canal retiré) : plus rien.
+        await r.demander({ action: 'save', deviceId: 'b'.repeat(32), subscription: yanis.subscription, tripKey: 'b'.repeat(32).replace(/./g, 'c'), reminders: [], channelToken: null });
+        const avant = r.envois.length;
+        await r.demander({ action: 'notify', deviceId: 'a'.repeat(32), channelToken: CANAL, title: 'x', body: '' });
+        assert.equal(r.envois.length, avant);
+    } finally { r.fermer(); }
+});
+
+test('activité du groupe : messages mal formés refusés ; 60 par jour et par groupe ; appareil désabonné oublié', async () => {
+    let statut = 201;
+    const r = await ouvrir({ statut: () => statut });
+    try {
+        const CANAL = '4'.repeat(32);
+        const tel = telephone();
+        for (const bad of [{ channelToken: 'court', title: 'x' }, { channelToken: CANAL, title: '' }, { channelToken: CANAL, title: 'x'.repeat(81) }, { channelToken: CANAL, title: 'x', body: 'y'.repeat(201) }, { channelToken: CANAL, title: 'x', deviceId: 'pas-un-appareil' }]) {
+            assert.equal((await r.demander({ action: 'notify', ...bad })).statut, 400, JSON.stringify(bad).slice(0, 60));
+        }
+        assert.equal((await r.demander({ action: 'save', deviceId: 'a'.repeat(32), subscription: tel.subscription, tripKey: SEJOUR, reminders: [], channelToken: 'pas-un-code' })).statut, 400);
+        await r.demander({ action: 'save', deviceId: 'a'.repeat(32), subscription: tel.subscription, tripKey: SEJOUR, reminders: [], channelToken: CANAL });
+        for (let i = 0; i < CHANNEL_PER_DAY; i += 1) assert.equal((await r.demander({ action: 'notify', channelToken: CANAL, title: `n° ${i}` }, { ip: `198.51.100.${i % 50}` })).statut, 200);
+        assert.equal((await r.demander({ action: 'notify', channelToken: CANAL, title: 'de trop' })).statut, 429);
+        statut = 410;
+        await r.demander({ action: 'notify', channelToken: '5'.repeat(32), title: 'autre groupe' });
+        await r.demander({ action: 'save', deviceId: 'b'.repeat(32), subscription: tel.subscription, tripKey: SEJOUR, reminders: [], channelToken: '6'.repeat(32) });
+        await r.demander({ action: 'notify', channelToken: '6'.repeat(32), title: 'désabonné' });
+        assert.equal(r.rappels().get(`appareil:${'b'.repeat(32)}`), undefined);
+    } finally { r.fermer(); }
 });

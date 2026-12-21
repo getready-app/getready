@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
-import { keyBytes, newDeviceId, pushReminders, pushSupport, reminderTime } from '../js/notifications.js';
+import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport, reminderTime } from '../js/notifications.js';
 import { cleanReminders } from '../flight-api/src/rappels.js';
 
 const lire = name => readFile(new URL(`../${name}`, import.meta.url), 'utf8');
@@ -105,4 +105,57 @@ test('branché : bloc Réglages, accord demandé, oubli au changement de compte,
     assert.match(worker, /'\.\/js\/notifications\.js\?v=\d+'/);
     assert.match(config, /window\.GETREADY_PUSH_PUBLIC_KEY = '[\w-]*';/);
     assert.match(privacy, /Les rappels sur ton téléphone/);
+});
+
+test('activité du groupe : seulement ce qui vient d’être ajouté ; un commentaire n’est jamais cité', () => {
+    const before = {
+        votes: [{ id: 1, question: 'Plage ?' }], envies: [{ id: 2, texte: 'Kayak' }], commentaires: [{ id: 3, type: 'texte', voter: 'moi', texte: 'ancien', cible: 'envie:2' }],
+        programme: [{ id: 10, activites: [{ id: 11, texte: 'Remparts', date: '2027-01-20' }] }]
+    };
+    const seen = groupItemKeys(before);
+    assert.deepEqual([...seen].sort(), ['activite:11', 'commentaire:3', 'envie:2', 'vote:1']);
+    const after = {
+        ...before,
+        votes: [...before.votes, { id: 4, question: 'Soir' }],
+        envies: [...before.envies, { id: 5, texte: 'Phare' }],
+        commentaires: [...before.commentaires, { id: 6, type: 'texte', voter: 'moi', texte: 'Il faut réserver la veille, code 1234', cible: 'envie:2' },
+            { id: 7, type: 'texte', voter: 'autre', texte: 'pas de moi', cible: 'envie:2' }, { id: 'pouce:envie:2:moi', type: 'pouce', voter: 'moi', cible: 'envie:2' }],
+        programme: [{ id: 10, activites: [...before.programme[0].activites, { id: 12, texte: 'Phare du Grand Jardin', date: '2027-01-21' }] }]
+    };
+    const events = groupEvents(after, seen, { me: 'Léa', voter: 'moi', label: day => `«${day}»` });
+    assert.deepEqual(events, [
+        'Léa a lancé un vote : Soir',
+        'Léa a ajouté une envie : Phare',
+        'Léa a ajouté « Phare du Grand Jardin » au planning («2027-01-21»)',
+        'Léa a commenté « Kayak »'
+    ]);
+    assert.ok(!events.join(' ').includes('réserver') && !events.join(' ').includes('1234'), 'jamais le message');
+    assert.deepEqual(groupEvents(after, groupItemKeys(after), { me: 'Léa', voter: 'moi' }), [], 'rien de neuf');
+    // Activité déplacée ou modifiée (même repère) : rien.
+    const moved = { ...after, programme: [{ id: 10, activites: [{ id: 11, texte: 'Remparts (modifié)', date: '2027-01-22' }] }] };
+    assert.deepEqual(groupEvents(moved, groupItemKeys(after), { me: 'Léa', voter: 'moi' }), []);
+    assert.equal(GROUP_EVENTS_MAX, 3);
+    assert.ok(isChannelToken('a'.repeat(32)) && !isChannelToken('A'.repeat(32)) && !isChannelToken('court'));
+    assert.ok(groupEvents({ envies: [{ id: 9, texte: 'x'.repeat(500) }] }, new Set(), { me: 'y'.repeat(100) })[0].length <= 200);
+});
+
+test('code du canal créé deux fois en même temps : le même gardé partout, sans question', async () => {
+    const source = await lire('js/firebase-sync.js');
+    const start = source.indexOf('// ---------- Réunir deux versions d\'un séjour (C1) ----------');
+    const merge = vm.runInNewContext(`${source.slice(start, source.indexOf('\nfunction isUntouchedLocalTrip(', start))}\nmergeTripVersions`, {});
+    const base = { tripTitle: 'Bretagne' };
+    const one = merge(base, { ...base, canalNotif: 'b'.repeat(32) }, { ...base, canalNotif: 'a'.repeat(32) });
+    const two = merge(base, { ...base, canalNotif: 'a'.repeat(32) }, { ...base, canalNotif: 'b'.repeat(32) });
+    assert.equal(one.canalNotif, 'a'.repeat(32));
+    assert.equal(two.canalNotif, 'a'.repeat(32));
+    assert.equal(merge({ ...base, canalNotif: 'c'.repeat(32) }, { ...base, canalNotif: 'd'.repeat(32) }, { ...base, canalNotif: 'c'.repeat(32) }).canalNotif, 'd'.repeat(32), 'changé d’un seul côté : gardé');
+});
+
+test('activité du groupe branchée : après chaque modification ici, jamais pour une version reçue ; jamais un lecteur ; code changé quand on retire quelqu’un ; jamais dans un lien', async () => {
+    const [app, sync, lien] = await Promise.all(['js/app.js', 'js/firebase-sync.js', 'js/lien-lecture.js'].map(lire));
+    assert.match(app, /if \(typeof notifyGroupOfAdditions === 'function'\) notifyGroupOfAdditions\(\);\n\}/);
+    assert.match(app, /window\.refreshAllUI = \(\) => \{\n {4}refreshFromSync\(\);\n {4}if \(typeof markGroupSeen === 'function'\) markGroupSeen\(\);\n\};/);
+    assert.match(app, /events\.length > GROUP_EVENTS_MAX \|\| !pushAvailable\(\) \|\| isReadOnlyTrip/);
+    assert.match(sync, /window\.rotateGroupChannel\?\.\(\);\n {8}setShareStatus\('cloud-members-feedback', inviteRevoked/);
+    assert.doesNotMatch(lien, /canalNotif/);
 });

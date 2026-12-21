@@ -888,6 +888,7 @@ async function removeTripMember(memberUid, button = null) {
         }
         await firestoreSdk.deleteDoc(memberRef);
         if (!isCurrentSyncContext(context)) return;
+        window.rotateGroupChannel?.();
         setShareStatus('cloud-members-feedback', inviteRevoked
             ? 'Accès au séjour retiré et lien utilisé invalidé.'
             : 'Accès au séjour retiré.', 'success');
@@ -1627,6 +1628,10 @@ function mergeTripVersions(base, mine, theirs) {
             if (key === 'preferences') return mergeObject(before, ours, others, mergeValue);
             // Une marque par personne : deux membres peuvent archiver en même temps.
             if (key === 'archivedBy') return mergeObject(before || {}, ours || {}, others || {}, mergeValue);
+            // Canal des notifications du groupe : créé deux fois en même temps, le même est gardé partout (le plus petit).
+            if (key === 'canalNotif') {
+                try { return mergeValue(before, ours, others); } catch { return [ours, others].filter(value => typeof value === 'string').sort()[0] ?? ours; }
+            }
             return mergeValue(before, ours, others);
         });
         // Même activité déplacée par les deux vers deux étapes différentes : elle apparaîtrait deux fois.

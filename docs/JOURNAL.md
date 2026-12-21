@@ -5,6 +5,26 @@
 
 ---
 
+## 21/12/2026 (Activité du groupe) — Notifications de l'activité du groupe (vote, commentaire sans son texte, envie, activité au planning) par un canal du groupe ; relais et site pas encore à jour
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Activité du groupe » (21/12). Choix de Mohamed : vote, commentaire, envie, activité ajoutée au planning ; pour un commentaire, jamais le texte. Pas en service, pas en ligne.
+- **Relais** (`flight-api/src/rappels.js`, `index.js`) : chaque appareil inscrit garde, par séjour, l'empreinte du code du canal (jamais le code) ; `notify` envoie tout de suite aux autres appareils du canal (jamais celui qui prévient), sans rien garder ; 60 messages par jour et par groupe ; mal formé : 400.
+- **Appli** : `groupEvents` repère ce qui vient d'être ajouté sur l'appareil (une version reçue d'ailleurs, une modification, un déplacement ou plus de 3 ajouts d'un coup ne préviennent personne) ; phrase « Léa a ajouté une envie : Phare », « Léa a commenté « Kayak » » ; case « Aussi l'activité du groupe » (cochée d'office) ; code `canalNotif` créé par la première personne inscrite qui peut modifier, changé quand l'organisateur retire quelqu'un, même code gardé si deux le créent en même temps ; jamais dans un lien de lecture ; jamais par un lecteur.
+- **Confidentialité** : bloc Réglages et page complétés. Décision : `docs/decisions/0006-rappels-telephone.md` (2e partie).
+- **Essais** : tests du relais 9/9 (dont 2 du groupe), tests de l'appli ; parcours `push-groupe` 26/26 (envie, vote, commentaire sans texte, activité, version reçue, gros ajout, modification, case décochée).
+- **Pas vérifié** : un vrai envoi entre deux vrais téléphones (relais et site pas encore à jour).
+- **Tests** : `npm test` 956 sur 956. **Versions** : `app.js?v=282`, `app.css?v=282`, service worker `v342`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed son accord pour mettre à jour le relais, puis pour mettre le site en ligne.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Version 280 en ligne) — « Rappels du séjour sur le téléphone » mis en ligne avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
