@@ -5,6 +5,25 @@
 
 ---
 
+## 21/12/2026 (Version 282 en ligne) — « Activité du groupe » mise en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (21/12), après la mise à jour du relais.
+- **Avant** : 956 tests ; base simulée 175/175 (deux modes) ; parcours du groupe 26/26 et rappels 64/64 ; règles en ligne inchangées (n° 4).
+- **Publié** : demande de fusion n° 59, fusionnée ; `main` = `0cba65f`, `?v=282`.
+- **Après** : 12 fichiers sur 12 identiques en ligne ; sur le vrai site : connexion, carte, commentaires, envies, votes, Mes séjours, profil, idées et lien inconnu, sans écart.
+- **Pas vérifié** : un vrai message entre deux vrais téléphones (deux comptes membres du même séjour, notifications activées sur chacun).
+- **Tests** : `npm test` 956 sur 956. **Versions** : `app.js?v=282`, `app.css?v=282`, service worker `v342`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Propositions : son essai réel sur deux téléphones, ou la suite de la feuille de route.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Relais du groupe en service) — Relais Cloudflare mis à jour pour l'activité du groupe, avec l'accord de Mohamed ; le site n'est pas encore en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
