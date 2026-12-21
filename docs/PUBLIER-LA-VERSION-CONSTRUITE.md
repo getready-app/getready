@@ -25,10 +25,21 @@
    `gh api -X PUT repos/getready-app/getready/pages -f build_type=workflow`
    (le site reste en ligne tel quel, sans nouvelle publication, jusqu'à l'étape 3).
 3. Fusionner : l'automatisation construit et publie `dist/` (environ 2 minutes).
-4. Vérifier : la page charge `./assets/index-….js` ; les contrôles du site en ligne ; Lighthouse.
+4. Vérifier : la page charge `./assets/index-….js` ; **chaque fichier identique à la construction du Mac** ; les contrôles du site en ligne, **dont la carte** ; Lighthouse.
+
+Avant l'étape 1 : vérifier aussi la carte sur la version construite servie en local (`dist/`, vraies cartes).
 
 ## Revenir en arrière
 
 Remettre la source sur la branche `main` :
 `gh api -X PUT repos/getready-app/getready/pages -f build_type=legacy -f "source[branch]=main" -f "source[path]=/"`
+Puis demander une publication (changer la source ne republie pas) :
+`gh api -X POST repos/getready-app/getready/pages/builds`
 Le site redevient celui des fichiers tels quels (le code marche toujours sans construction) ; les téléphones repassent d'eux-mêmes à l'ancien service worker (essayé).
+
+## Première bascule (21/12/2026) : retour en arrière
+
+- Demande de fusion n° 62 : vérification automatique au vert ; source Pages passée sur « GitHub Actions » ; fusion ; version construite publiée en 2 minutes ; 55 fichiers sur 56 identiques à la construction du Mac (le 56e : `.DS_Store` du Mac, exclu depuis).
+- **Carte de la démo cassée en ligne** : Vite avait remplacé l'import de MapLibre (`js/carte.js`, chemin variable) par un aiguillage vers une liste vide. Les parcours sur le Mac ne vérifiaient pas l'affichage de la carte sur la version construite.
+- **Retour en arrière** (source remise sur `main`, puis publication demandée : `gh api -X POST repos/getready-app/getready/pages/builds`, nécessaire car changer la source ne republie pas) : carte revenue ; environ 15 minutes de carte cassée.
+- **Corrigé** : `/* @vite-ignore */` sur cet import ; la construction s'arrête désormais si un tel aiguillage apparaît ; contrôle de la carte sur la version construite (vraies cartes, en local) ajouté aux vérifications.

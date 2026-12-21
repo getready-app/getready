@@ -59,3 +59,17 @@ test('serveur de test : --construit sert dist/, le faux Firebase et les données
     assert.match(serveur, /options\.construit && racine === RACINE_DEPOT \? path\.join\(RACINE_DEPOT, 'dist'\) : racine/);
     assert.match(serveur, /const fictif = contexte\.construit && segments\[0\] === 'outils' && segments\[1\] === 'donnees-fictives';/);
 });
+
+test('carte : l’import de MapLibre reste tel quel dans la version construite ; garde-fou à la construction', async () => {
+    const carte = await readFile(new URL('../js/carte.js', import.meta.url), 'utf8');
+    assert.match(carte, /import\(\/\* @vite-ignore \*\/ `\.\.\/\$\{MAP_FOLDER\}\/maplibre-gl\.mjs`\)/);
+    const { verifierImportsVariables } = await import('../vite.config.mjs');
+    const dist = await mkdtemp(path.join(tmpdir(), 'getready-dist-'));
+    try {
+        await mkdir(path.join(dist, 'assets'));
+        await writeFile(path.join(dist, 'assets', 'bon.js'), 'import(`../${x}/a.mjs`)');
+        await verifierImportsVariables(dist);
+        await writeFile(path.join(dist, 'assets', 'mauvais.js'), 'reject(new Error("Unknown variable dynamic import: x"))');
+        await assert.rejects(verifierImportsVariables(dist), /mauvais\.js : import à chemin variable/);
+    } finally { await rm(dist, { recursive: true, force: true }); }
+});
