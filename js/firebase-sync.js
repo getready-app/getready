@@ -1310,7 +1310,7 @@ function adoptWrittenVersion(context, outcome, sentJson) {
 // base : version dont les deux sont parties. Ce qu'une seule personne a changé est gardé. Si les deux ont changé la même
 // chose, ou si le résultat n'aurait pas de sens, la fonction renvoie null et la personne choisit : on ne devine jamais.
 const MERGE_CONFLICT = {};
-const TRIP_LISTS = ['vols', 'checklist', 'budget', 'infos', 'transports', 'billets', 'travelDocuments', 'souvenirs', 'votes', 'voteBallots', 'envies'];
+const TRIP_LISTS = ['vols', 'checklist', 'budget', 'infos', 'transports', 'billets', 'travelDocuments', 'souvenirs', 'votes', 'voteBallots', 'envies', 'commentaires'];
 const itemKey = item => (item && typeof item === 'object' && item.id !== undefined && item.id !== null ? String(item.id) : undefined);
 const textKey = item => (typeof item === 'string' ? item : undefined);
 const sameValue = (a, b) => stableJson(a) === stableJson(b);

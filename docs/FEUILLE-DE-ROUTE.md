@@ -193,8 +193,8 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 
 - [ ] Rôle lecteur, lien de partage en lecture seule sans compte
 - [x] Sondages de groupe avec votes : onglet « Votes » du Carnet (dates, destinations, activités…), un bulletin par compte, totaux seulement, égalité jamais tranchée à la place du groupe (20/12, en ligne)
-- [x] Liste d'envies à glisser dans l'itinéraire : « Envies du groupe », placer (bouton) ou glisser sur une date, mettre au vote (20/12, sur la branche, pas en ligne)
-- [ ] Commentaires et réactions sur les idées
+- [x] Liste d'envies à glisser dans l'itinéraire : « Envies du groupe », placer (bouton) ou glisser sur une date, mettre au vote (en ligne le 21/12)
+- [x] Commentaires et réactions sur les idées : bulle sur les envies et les votes (et sur l'activité née d'une envie placée), messages signés du prénom, 👍 « Je suis partant·e » (pas encore en ligne)
 - [ ] Historique des modifications (qui, quoi, quand), présence en temps réel
 
 ## Lot 5 — Effet waouh · à faire
