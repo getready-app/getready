@@ -5,6 +5,25 @@
 
 ---
 
+## 21/12/2026 (Version 284 en ligne) — « Glisser plus facile » (barre des journées en bas) mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (21/12).
+- **Avant** : 957 tests ; base simulée 175/175 (deux modes) ; parcours de la barre 40/40 et envies 78/78 ; règles et relais inchangés.
+- **Publié** : demande de fusion n° 60, fusionnée ; `main` = `a28417d`, `?v=284`.
+- **Après** : 10 fichiers sur 10 identiques en ligne ; sur le vrai site : connexion, carte, envies, commentaires, votes, Mes séjours, profil, idées et lien inconnu, sans écart.
+- **Pas vérifié** : la barre sur un vrai téléphone (essayée au doigt sur Android simulé).
+- **Tests** : `npm test` 957 sur 957. **Versions** : `app.js?v=284`, `app.css?v=284`, service worker `v344`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Glisser plus facile) — Glisser une envie ou une activité : barre des journées en bas de l'écran pendant le geste ; pas encore en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
