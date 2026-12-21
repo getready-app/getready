@@ -33,7 +33,7 @@ test('le contrôle est central : toute action hors liste est refusée, même une
     // Glisser une activité ou une envie : jamais en lecture seule.
     assert.equal(app.match(/if \(!handle \|\| isReadOnlyTrip\) return;/g).length, 2);
     // La démo n'est jamais en lecture seule.
-    assert.match(app, /const next = Boolean\(value\) && !DEMO_PREVIEW;/);
+    assert.match(app, /const next = \(typeof READ_LINK_VIEW !== 'undefined' && READ_LINK_VIEW\) \|\| \(Boolean\(value\) && !DEMO_PREVIEW\);/);
 });
 
 test('ce qui sert à modifier est caché ; la bande « Lecture seule » existe', () => {

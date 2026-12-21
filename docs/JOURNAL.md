@@ -5,6 +5,65 @@
 
 ---
 
+## 21/12/2026 (Règles n° 4 publiées) — Règles Firebase n° 4 (lien de lecture sans compte) publiées avec l'accord de Mohamed ; le site n'est pas encore en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, publie les règles » (21/12).
+- **Avant** : règles en ligne lues et gardées dans `~/Documents/Moi/ProjetBTS/regles-firebase-avant.txt` (hors du dépôt) : identiques aux règles n° 3.
+- **Publié** : avec l'outil Firebase du Mac, déjà connecté (aucune connexion faite à sa place, aucune clé affichée) : fichier vérifié sans erreur, mis en service (21/12, 09 h 23 UTC). Règles en ligne relues : identiques à `firestore.rules`.
+- **Après** : site en ligne (version 271) : connexion, carte, Mes séjours et commentaires en démo, sans écart. Sur le vrai Firebase, sans compte : un lien inconnu et la liste des liens sont refusés (403).
+- **Pas vérifié** : un vrai lien créé en ligne (le site qui le crée n'est pas encore en ligne). Retour en arrière : règles n° 3 (`docs/firebase/regles-n3-publiees-2026-12-21.rules`).
+- **Tests** : `npm test` 932 sur 932. **Versions** : `app.js?v=276`, `app.css?v=276`, service worker `v336`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut mettre le site en ligne (lien de lecture).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 21/12/2026 (Lien de lecture sans compte) — Lien de lecture sans compte : copie choisie, mise à jour automatique, valable jusqu'à 30 jours après le séjour ; règles n° 4 prêtes, pas publiées
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Lien sans compte » (21/12). Choix de Mohamed : itinéraire et carte, vols et trajets, préparatifs, budget ; jusqu'à 30 jours après la fin du séjour ; mise à jour automatique. Pas en ligne.
+- **Règles n° 4** (`firestore.rules`) : collection `readLinks` ; lecture sans compte avec le jeton exact et avant la fin, jamais de liste ; seules les parties choisies acceptées ; créée et coupée par l'organisateur, mise à jour par qui peut modifier (jamais un lecteur). Les n° 3 sont gardées (`docs/firebase/regles-n3-publiees-2026-12-21.rules`) ; un test vérifie que le n° 4 n'ajoute que le bloc du lien.
+- **Appli** : Réglages, « Lien de lecture sans compte » : créer, copier, couper (avec question). La copie (`js/lien-lecture.js`) retire aussi PNR, places et notes. Elle suit chaque enregistrement réussi, sans jamais recréer un lien coupé ; supprimée avec le séjour. Page `?lien=…` : sans compte, en lecture seule, rien gardé ni envoyé, ni Réglages ni Mes séjours ; messages « Ce lien ne montre plus rien » et « Impossible d'ouvrir le séjour pour le moment ».
+- **Confidentialité** : rubrique « Le lien de lecture ». Décision : `docs/decisions/0005-lien-de-lecture.md`.
+- **Corrigé pendant les essais** : le nom du séjour disparaissait de la barre du haut (ordinateur) sur la page du lien ; une panne du service aurait affiché « lien coupé ».
+- **Essais** : 932 tests ; base simulée 175/175 (deux modes, 5 nouveaux essais) ; le site en ligne (version 271) avec les règles n° 4 : 170/170 ; parcours du lien 132/132 (320, 390 sombre, 820, 1280 sombre).
+- **Pas vérifié** : sur un vrai téléphone ; avec les vraies règles en ligne (pas publiées).
+- **Tests** : `npm test` 932 sur 932. **Versions** : `app.js?v=276`, `app.css?v=276`, service worker `v336`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed son accord pour publier les règles n° 4, puis pour mettre le site en ligne.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 21/12/2026 (Version 271 en ligne) — « Rôle lecteur » mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (21/12), après la publication des règles n° 3.
+- **Avant** : règles en ligne relues, identiques à `firestore.rules` ; 925 tests ; base simulée 170/170 (deux modes) ; parcours lecteur 120/120 et commentaires 100/100.
+- **Publié** : demande de fusion n° 56, fusionnée ; `main` = `f1ff0e3`, `?v=271`.
+- **Après** : 11 fichiers sur 11 identiques en ligne ; sur le vrai site : connexion, carte, commentaires, envies, votes, Mes séjours, profil et idées en démo, sans écart.
+- **Pas vérifié** : le rôle lecteur avec de vrais comptes sur le site en ligne (il n'y en a plus) ; un vrai téléphone.
+- **Tests** : `npm test` 925 sur 925. **Versions** : `app.js?v=271`, `app.css?v=271`, service worker `v331`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Propositions : lien de partage sans compte (partie 2), ou notifications avec consentement.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Règles n° 3 publiées) — Règles Firebase n° 3 (rôle lecteur) publiées avec l'accord de Mohamed ; le site n'est pas encore en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

@@ -23,9 +23,9 @@ test('règles n° 2 (publiées le 20/12) : celles de la 1re publication, plus l�
     assert.equal(deuxieme.match(/ \/\/ RGPD$/gm).length, 3, 'effacer sa fiche de membre (deux endroits), lister ses invitations');
 });
 
-test('règles n° 3 : celles du n° 2, plus le rôle lecteur, rien d’autre (aucune nouvelle autorisation)', async () => {
+test('règles n° 3 (publiées le 21/12) : celles du n° 2, plus le rôle lecteur, rien d’autre (aucune nouvelle autorisation)', async () => {
     const deuxieme = (await lire('docs/firebase/regles-n2-publiees-2026-12-20.rules')).split('\n');
-    const troisieme = (await lire('firestore.rules')).split('\n');
+    const troisieme = (await lire('docs/firebase/regles-n3-publiees-2026-12-21.rules')).split('\n');
     const retirees = deuxieme.filter(ligne => !troisieme.includes(ligne));
     const ajoutees = troisieme.filter(ligne => !deuxieme.includes(ligne));
     // Seules les lignes sur les rôles, l'invitation et le droit de modifier changent.
@@ -37,10 +37,23 @@ test('règles n° 3 : celles du n° 2, plus le rôle lecteur, rien d’autre (au
     assert.equal(troisieme.join('\n').match(/ \/\/ M3/g).length, deuxieme.join('\n').match(/ \/\/ M3/g).length);
 });
 
+test('règles n° 4 : celles du n° 3, plus le seul bloc du lien de lecture', async () => {
+    const troisieme = await lire('docs/firebase/regles-n3-publiees-2026-12-21.rules');
+    const quatrieme = await lire('firestore.rules');
+    const bloc = /\n\n {4}\/\/ --- Lien de lecture sans compte \(règles n° 4\) ---[\s\S]*?\/\/ --- fin lien de lecture ---/;
+    assert.match(quatrieme, bloc);
+    assert.equal(quatrieme.replace(bloc, ''), troisieme);
+    // Dans le bloc : une seule lecture sans compte (get), jamais de liste.
+    const texte = quatrieme.match(bloc)[0];
+    assert.equal(texte.match(/allow get:/g).length, 1);
+    assert.match(texte, /allow list: if false;/);
+    assert.doesNotMatch(texte, /allow (?:create|update|delete): if (?!signedIn\(\))/);
+});
+
 test('le guide publie firestore.rules, et dit quel fichier remettre en cas de problème', async () => {
     const guide = await lire('docs/PUBLIER-LES-REGLES.md');
     assert.match(guide, /pbcopy < \S+\/firestore\.rules/);
-    assert.match(guide, /pbcopy < \S+\/docs\/firebase\/regles-n2-publiees-2026-12-20\.rules/, 'retour en arrière : les règles n° 2');
+    assert.match(guide, /pbcopy < \S+\/docs\/firebase\/regles-n3-publiees-2026-12-21\.rules/, 'retour en arrière : les règles en ligne avant (n° 3)');
     assert.match(guide, new RegExp(`il y a \\*\\*${(await lire('firestore.rules')).trimEnd().split('\n').length} lignes\\*\\*`), 'nombre de lignes juste');
     assert.doesNotMatch(guide, /regles-publication-2/);
 });
