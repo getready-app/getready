@@ -34,7 +34,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=271">
+    <link rel="stylesheet" href="css/app.css?v=276">
 </head>
 <body>
 
@@ -141,6 +141,7 @@
             <button type="button" class="app-topbar-settings" data-action="switchDashboardTab" data-action-args='["settings"]' aria-label="Réglages" title="Réglages"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
         </div>
     </header>
+    <section class="read-link-state" id="read-link-state" role="status" hidden><h2></h2><div></div></section>
     <div class="read-only-note" id="read-only-note" role="status" hidden><i class="fa-solid fa-eye" aria-hidden="true"></i><span><strong>Lecture seule.</strong> Tu vois tout le séjour, sans pouvoir le modifier.</span></div>
     <!-- ================= TABLEAU DE BORD ================= -->
     <div id="page-accueil" class="page active">
@@ -1622,10 +1623,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=271"></script>
-    <script type="module" src="js/app.js?v=271"></script>
+    <script src="js/flight-api-config.js?v=276"></script>
+    <script type="module" src="js/app.js?v=276"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=271"></script>
+    <script src="js/pwa.js?v=276"></script>
 </body>
 </html>

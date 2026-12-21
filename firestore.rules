@@ -227,5 +227,46 @@ service cloud.firestore {
       // Invitation déjà absente : rien à supprimer, on accepte. Sinon « Retirer » une personne échouait (M12).
       allow delete: if signedIn() && (resource == null || resource.data.ownerUid == request.auth.uid);
     }
+
+    // --- Lien de lecture sans compte (règles n° 4) ---
+    // readLinks/{jeton} : copie d'un séjour (js/lien-lecture.js), lisible sans compte par qui connaît le jeton, jusqu'à
+    // expiresAt. Jamais listée. Créée et coupée par l'organisateur ; mise à jour aussi par qui peut modifier le séjour.
+    // Seules les parties choisies par Mohamed sont acceptées.
+    function isValidReadLink(link) {
+      return link.keys().hasOnly(['ownerUid', 'tripId', 'data', 'updatedAt', 'expiresAt'])
+        && link.ownerUid is string
+        && link.tripId is string && link.tripId.size() <= 200
+        && link.updatedAt == request.time
+        && link.expiresAt is timestamp
+        && link.expiresAt > request.time
+        && link.expiresAt < request.time + duration.value(800, 'd')
+        && isValidTripData(link.data)
+        && link.data.keys().hasOnly(['tripTitle', 'tripStart', 'tripEnd', 'tripType', 'tripGroup', 'budgetCurrency',
+          'budgetPeople', 'budgetLimits', 'budget', 'programme', 'vols', 'transports', 'checklist', 'checklistsJour', 'preferences']);
+    }
+    function canUpdateReadLink(ownerUid, tripId) {
+      return request.auth.uid == ownerUid
+        || (tripId == 'legacy'
+          && canEditAsMember(/databases/$(database)/documents/userTrips/$(ownerUid)/members/$(request.auth.uid)))
+        || (tripId != 'legacy'
+          && canEditAsMember(/databases/$(database)/documents/userTrips/$(ownerUid)/trips/$(tripId)/members/$(request.auth.uid)));
+    }
+
+    match /readLinks/{linkId} {
+      allow get: if resource.data.expiresAt is timestamp && resource.data.expiresAt > request.time;
+      allow list: if false;
+      allow create: if signedIn()
+                    && linkId.matches('[0-9a-f]{32}')
+                    && request.resource.data.ownerUid == request.auth.uid
+                    && isValidReadLink(request.resource.data);
+      allow update: if signedIn()
+                    && request.resource.data.ownerUid == resource.data.ownerUid
+                    && request.resource.data.tripId == resource.data.tripId
+                    && canUpdateReadLink(resource.data.ownerUid, resource.data.tripId)
+                    && isValidReadLink(request.resource.data);
+      // Lien déjà absent (coupé ailleurs) : rien à supprimer, on accepte ; la suppression d'un séjour ne bloque pas.
+      allow delete: if signedIn() && (resource == null || request.auth.uid == resource.data.ownerUid);
+    }
+    // --- fin lien de lecture ---
   }
 }

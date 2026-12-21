@@ -8,32 +8,33 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=271';
+} from './currency.js?v=276';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, askText, showMessage } from './dialogs.js?v=271';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=271';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=271';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=271';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=271';
-import { dayAlerts } from './alertes.js?v=271';
-import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=271';
-import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=271';
-import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=271';
-import { tripReminders } from './rappels.js?v=271';
-import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=271';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=271';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=271';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=271';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=271';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=271';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=271';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=271';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=271';
-import { readProfile, writeProfile } from './profil.js?v=271';
-import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=271';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=271';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=271';
-import './firebase-sync.js?v=271';
+import { askConfirm, askText, showMessage } from './dialogs.js?v=276';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=276';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=276';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=276';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=276';
+import { dayAlerts } from './alertes.js?v=276';
+import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=276';
+import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=276';
+import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=276';
+import { tripReminders } from './rappels.js?v=276';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=276';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=276';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=276';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=276';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=276';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=276';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=276';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=276';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=276';
+import { readProfile, writeProfile } from './profil.js?v=276';
+import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=276';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=276';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=276';
+import './lien-lecture.js?v=276'; // avant firebase-sync.js : window.getReadyReadLinks
+import './firebase-sync.js?v=276';
 
 /**
  * Cap Commun — client application module.
@@ -674,6 +675,9 @@ if (DEMO_PREVIEW && demoUrl.searchParams.get('demo') !== DEMO_SCENARIO) {
     window.history.replaceState(window.history.state, '', demoUrl);
 }
 const RESET_DEMO_PREVIEW = DEMO_PREVIEW && demoUrl.searchParams.get('reset') === '1';
+// Lien de lecture sans compte (?lien=…, js/lien-lecture.js) : le séjour d'un autre, lu une fois, en lecture seule.
+// Rien n'est gardé ni envoyé ; les séjours de cet appareil ne sont jamais montrés à la place.
+const READ_LINK_VIEW = !DEMO_PREVIEW && /^[0-9a-f]{32}$/.test(demoUrl.searchParams.get('lien') || '');
 if (RESET_DEMO_PREVIEW) {
     localStorage.removeItem(DEMO_STORAGE_KEYS[DEMO_SCENARIO]);
     demoUrl.searchParams.delete('reset');
@@ -787,7 +791,7 @@ const japanDemoData = {
     ]
 };
 
-const STORAGE_KEY = DEMO_PREVIEW ? DEMO_STORAGE_KEYS[DEMO_SCENARIO] : 'voyage_data';
+const STORAGE_KEY = DEMO_PREVIEW ? DEMO_STORAGE_KEYS[DEMO_SCENARIO] : READ_LINK_VIEW ? 'getready_read_link_view' : 'voyage_data';
 function createEmptyTripData() {
     return {
         tripTitle: 'Mon séjour',
@@ -827,7 +831,7 @@ function createInitialTripData(isDemoPreview, savedData, demoSeed = japanDemoDat
     return isDemoPreview ? JSON.parse(JSON.stringify(demoSeed)) : createEmptyTripData();
 }
 
-const savedTripData = localStorage.getItem(STORAGE_KEY)
+const savedTripData = READ_LINK_VIEW ? null : localStorage.getItem(STORAGE_KEY)
     || (!DEMO_PREVIEW ? localStorage.getItem('voyage_japon_data') : null);
 let appData = createInitialTripData(DEMO_PREVIEW, savedTripData, japanDemoData);
 Object.defineProperty(window, 'appData', { configurable: true, get: () => appData, set: value => { appData = value; } });
@@ -875,6 +879,7 @@ configureCurrency({
 // sur l'appareil. Pendant un changement de séjour, les deux repères diffèrent : on ne montre alors aucun fichier.
 function pieceScope() {
     if (DEMO_PREVIEW) return `demo:${DEMO_SCENARIO}`;
+    if (typeof READ_LINK_VIEW !== 'undefined' && READ_LINK_VIEW) return 'lien:lecture'; // aucune pièce jointe : elles restent sur l'appareil de leur auteur
     try {
         const [owner, trip] = JSON.parse(currentTripMark() || '[]');
         const context = localStorage.getItem('getready_local_data_context') || '';
@@ -984,6 +989,7 @@ migrateLegacyProgramme();
 window.migrateLegacyProgramme = migrateLegacyProgramme;
 
 function saveToLocalStorage() {
+    if (typeof READ_LINK_VIEW !== 'undefined' && READ_LINK_VIEW) return; // lecture par lien : rien n'est gardé ni envoyé
     // Toute nouvelle modification rend caduque l'annulation de la dernière suppression.
     if (typeof hideUndoToast === 'function') hideUndoToast();
     if (typeof clearExportMessages === 'function') clearExportMessages();
@@ -1014,6 +1020,7 @@ function isBlankTrip(data) {
 function hasNoTrip() {
     const { trips, complete, signedOut, loading, missing } = dashboardTripsSnapshot;
     // Séjour partagé qui n'existe plus (T1) : le serveur l'a confirmé, même si la personne a d'autres séjours.
+    if (typeof READ_LINK_VIEW !== 'undefined' && READ_LINK_VIEW) return false;
     if (missing) return !DEMO_PREVIEW && !signedOut && !loading && isBlankTrip(appData);
     return !DEMO_PREVIEW && navigator.onLine !== false && complete && !signedOut && !loading && !trips.length && isBlankTrip(appData);
 }
@@ -1757,6 +1764,8 @@ function refreshAllUI() {
 }
 // Appelé aussi quand une version arrive d'un autre appareil : la personne garde sa place (T18).
 window.refreshAllUI = () => { keepFocus(() => { refreshAllUI(); refreshOpenTripEntry(); }); };
+// js/firebase-sync.js (lien de lecture créé ou coupé) : enregistré comme une modification de l'écran.
+window.saveTripFromSync = () => { saveToLocalStorage(); };
 
 // Do not leave the previous account or trip visible while its cloud document
 // is being loaded. The sync layer restores a matching local draft when one exists.
@@ -2413,7 +2422,8 @@ function updateTripButtonLabel() {
     const tripButton = document.getElementById('app-topbar-trip');
     if (!tripButton) return;
     const shownTitle = document.getElementById('app-topbar-trip-title')?.textContent?.trim() || 'Mon séjour';
-    const action = tripButton.dataset.switchable === 'true' ? 'changer de séjour actif' : hasNoTrip() ? 'créer un séjour' : 'modifier le séjour actif';
+    const action = typeof READ_LINK_VIEW !== 'undefined' && READ_LINK_VIEW ? 'séjour partagé par lien, en lecture seule'
+        : tripButton.dataset.switchable === 'true' ? 'changer de séjour actif' : hasNoTrip() ? 'créer un séjour' : 'modifier le séjour actif';
     tripButton.setAttribute('aria-label', `${shownTitle} · ${action}`);
 }
 
@@ -8722,19 +8732,25 @@ const READ_ONLY_ACTIONS = new Set([
     'setLoginPhoto', 'resetLoginPhoto'
 ]);
 
+// Page d'un lien de lecture : pas de compte, donc ni autres séjours, ni copie, ni nouveau séjour.
+const READ_LINK_BLOCKED = new Set(['startNewTrip', 'showTripsPage', 'openTripFromPage', 'openDashboardTrip', 'toggleTripArchive',
+    'openCopyTrip', 'createTripCopy', 'openTripSwitcherOrEdit', 'resetDemoScenario', 'chooseTripModel']);
+
 // Les boutons des actions refusées sont cachés ; les cases et listes restent visibles (on voit ce qui est coché),
 // sans réagir. Règle écrite ici, à partir de la liste : une action ajoutée plus tard est cachée d'office.
 (function addReadOnlyStyles() {
     const blocked = Object.keys(ACTIONS).filter(name => !READ_ONLY_ACTIONS.has(name)).map(name => `[data-action="${name}"]`).join(', ');
     const style = document.createElement('style');
     style.id = 'read-only-styles';
+    const linkBlocked = [...READ_LINK_BLOCKED].map(name => `[data-action="${name}"]`).join(', ');
     style.textContent = `body.is-read-only :is(${blocked}):not(input, select, textarea) { display: none !important; }
-body.is-read-only :is(${blocked}):is(input, select, textarea) { pointer-events: none; }`;
+body.is-read-only :is(${blocked}):is(input, select, textarea) { pointer-events: none; }
+body.read-link-view :is(${linkBlocked}):not(.app-topbar-trip) { display: none !important; }`;
     document.head.append(style);
 })();
 
 function setReadOnlyTrip(value) {
-    const next = Boolean(value) && !DEMO_PREVIEW;
+    const next = (typeof READ_LINK_VIEW !== 'undefined' && READ_LINK_VIEW) || (Boolean(value) && !DEMO_PREVIEW);
     if (next === isReadOnlyTrip) return;
     isReadOnlyTrip = next;
     document.body.classList.toggle('is-read-only', next);
@@ -8743,9 +8759,44 @@ function setReadOnlyTrip(value) {
     if (document.getElementById('modal-comments')?.classList.contains('active')) renderComments();
 }
 
+// Page d'un lien de lecture : état de la lecture (js/firebase-sync.js), puis le séjour en lecture seule.
+const READ_LINK_MESSAGES = {
+    loading: ['Ouverture du séjour partagé…', ''],
+    missing: ['Ce lien ne montre plus rien', 'La personne qui organise le séjour l’a coupé, ou il a expiré (30 jours après la fin du séjour). Demande-lui un nouveau lien.'],
+    offline: ['Impossible d’ouvrir le séjour pour le moment', 'Il faut Internet pour ouvrir un séjour partagé par lien. Vérifie ta connexion, puis recharge la page.']
+};
+if (READ_LINK_VIEW) {
+    document.body.classList.add('read-link-view');
+    document.body.dataset.readLink = 'loading';
+    const text = document.querySelector('#read-only-note span');
+    if (text) text.innerHTML = '<strong>Séjour partagé par lien.</strong> Tu le vois sans compte, sans pouvoir le modifier.';
+    setReadOnlyTrip(true);
+    // Le nom du séjour reste en haut, sans rien ouvrir (pas d'autres séjours sans compte).
+    document.getElementById('app-topbar-trip')?.setAttribute('aria-disabled', 'true');
+    window.addEventListener('getready:read-link', event => {
+        const state = event.detail?.state || 'missing';
+        document.body.dataset.readLink = state;
+        const box = document.getElementById('read-link-state');
+        const [title, message] = READ_LINK_MESSAGES[state] || ['', ''];
+        if (box) {
+            box.hidden = state === 'ready';
+            box.querySelector('h2').textContent = title;
+            box.querySelector('div').textContent = message;
+        }
+        if (state === 'ready') {
+            renderDashboardTrips({
+                trips: [{ ownerUid: 'lien', tripId: 'lien', title: appData.tripTitle, tripStart: appData.tripStart, tripEnd: appData.tripEnd, destination: appData.programme?.[0]?.ville || '', isOwner: false, role: 'viewer' }],
+                selected: { ownerUid: 'lien', tripId: 'lien' },
+                complete: true
+            });
+        }
+    });
+}
+
 function dispatchAction(event, control) {
     const handler = ACTIONS[control.dataset.action];
     if (typeof handler !== 'function') return;
+    if ((typeof READ_LINK_VIEW !== 'undefined' && READ_LINK_VIEW) && READ_LINK_BLOCKED.has(control.dataset.action)) return;
     if (isReadOnlyTrip && !READ_ONLY_ACTIONS.has(control.dataset.action)) {
         if (control.type === 'checkbox' || control.type === 'radio') control.checked = !control.checked;
         if (event.type === 'click' || event.type === 'change' || (event.type === 'keydown' && event.key === 'Enter')) showReadOnlyMessage();

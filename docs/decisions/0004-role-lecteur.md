@@ -1,6 +1,6 @@
 # 0004 — Rôle lecteur : bloqué par les règles, caché par l'appli
 
-- **Statut :** préparée le 21/12/2026, à la demande de Mohamed (« Rôle lecteur », puis « Oui, partie 1 »). Règles n° 3 publiées le 21/12/2026 avec son accord ; le site n'est pas encore en ligne.
+- **Statut :** préparée le 21/12/2026, à la demande de Mohamed (« Rôle lecteur », puis « Oui, partie 1 »). Règles n° 3 publiées le 21/12/2026, puis site en ligne le même jour (Pull Request n° 56, version 271), avec son accord.
 - **Contexte :** la feuille de route demandait « Rôle lecteur, lien de partage en lecture seule sans compte ». Mohamed a choisi de faire d'abord le rôle lecteur avec compte (partie 1) ; le lien sans compte (partie 2) viendra après, avec ses propres choix de vie privée.
 
 ## Choix
