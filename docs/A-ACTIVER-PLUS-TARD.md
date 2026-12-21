@@ -50,6 +50,7 @@
 - **Facultatif :** console Firebase → *Authentication* → *Templates* → changer le nom de l'expéditeur ou le texte de l'e-mail.
 
 ### 4. Restreindre la clé web Firebase — lot 2 ou 6
+- **Fait le 21/12/2026** avec l'accord de Mohamed : sites autorisés de la clé « Browser key (auto created by Firebase) » : `https://getready-app.github.io/*`, `https://getready-77e40.firebaseapp.com/*`, `http://localhost:8000/*`, `http://127.0.0.1:8000/*`, `http://localhost:5500/*`, `http://127.0.0.1:5500/*` ; les 27 services gardés. Google refuse l'étoile à la place du port (`localhost:*`). Réglage d'avant gardé hors du dépôt : `~/Documents/Moi/ProjetBTS/cle-firebase-reglage-avant.json`.
 - **Pourquoi :** la clé `apiKey` du site est publique par nature, mais on peut limiter les sites autorisés à l'utiliser.
 - **Coût :** 0 €.
 - **Étapes (à faire ensemble pour ne pas casser la connexion) :** Google Cloud Console du projet `getready-77e40` → *API et services* → *Identifiants* → clé du navigateur → restrictions par site web (domaine GitHub Pages, domaine `firebaseapp.com` du projet, `localhost` pour le développement).
