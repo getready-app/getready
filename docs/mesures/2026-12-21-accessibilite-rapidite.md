@@ -91,3 +91,5 @@ La note bouge peu : le premier affichage ne dépendait pas de Firestore. Le gain
 Vérifié : 971 tests (dont : l'écran de connexion ne demande que app et auth, Firestore arrive une fois connecté) ; base simulée 175/175 (deux modes) ; les 23 parcours sur les deux versions (46 sur 46).
 
 **En ligne** (`main` = `7d181b9`, page de connexion, Lighthouse, 3 mesures) : téléphone **89 à 90** (avant : 85 à 88), ordinateur 88 ; Firestore non chargé ; poids du site 641 Ko au téléphone ; accessibilité, bonnes pratiques, référencement 100.
+
+**Vraie connexion** : Mohamed s'est connecté à son compte sur son téléphone, sur le site en ligne (`main` = `7d181b9`) : « ça marche » (21/12/2026).
