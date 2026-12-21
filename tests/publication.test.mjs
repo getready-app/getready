@@ -21,7 +21,23 @@ test('construire : installation exacte, tests, construction, puis dist/ envoyé'
 test('publier : jamais pour une demande de fusion, seulement main, droits de Pages limités à cette étape', () => {
     const publier = flux.slice(flux.indexOf('  publier:'));
     assert.match(publier, /if: github\.event_name != 'pull_request' && github\.ref == 'refs\/heads\/main'/);
-    assert.match(publier, /needs: construire/);
+    assert.match(publier, /needs: \[construire, base-simulee, parcours\]/, 'publié seulement si tout passe');
     assert.match(publier, /permissions:\n {6}pages: write\n {6}id-token: write/);
     assert.match(publier, /uses: actions\/deploy-pages@v4/);
+});
+
+test('base simulée : Java 21, firebase-tools figé, émulateur dans les deux modes', () => {
+    const base = flux.slice(flux.indexOf('  base-simulee:'), flux.indexOf('  parcours:'));
+    assert.match(base, /uses: actions\/setup-java@v4\n {8}with:\n {10}distribution: temurin\n {10}java-version: 21/);
+    assert.match(base, /run: npm install --global firebase-tools@\d+\.\d+\.\d+\n/);
+    assert.ok(base.indexOf('run: npm run test:emulator\n') > 0 && base.indexOf('run: npm run test:emulator:eager') > 0);
+});
+
+test('parcours : site tel quel et version construite, tous les parcours, captures gardées en cas d’échec', () => {
+    const parcours = flux.slice(flux.indexOf('  parcours:'), flux.indexOf('  publier:'));
+    assert.match(parcours, /version: \[tel-quel, construit\]/);
+    assert.match(parcours, /fail-fast: false/);
+    assert.match(parcours, /run: npm run build\n {8}if: matrix\.version == 'construit'/);
+    assert.match(parcours, /run: node tests\/navigateur\/lancer\.mjs\n/, 'tous les parcours, sans liste à tenir');
+    assert.match(parcours, /uses: actions\/upload-artifact@v4\n {8}if: failure\(\)/);
 });
