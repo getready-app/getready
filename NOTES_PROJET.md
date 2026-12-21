@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 21/12/2026 (Index Firestore).
+> Dernière mise à jour : 21/12/2026 (Mesure accessibilité).
 
 ---
 
@@ -210,6 +210,7 @@
 - **Version 284 en ligne** (21/12) : « Glisser plus facile » mis en ligne avec l'accord de Mohamed ; 957 tests.
 - **Clé Firebase restreinte** (21/12) : aux sites du projet, avec l'accord de Mohamed ; site accepté, autres sites refusés.
 - **Index Firestore** (21/12) : versionné dans le projet, identique à l'index en ligne ; rien publié.
+- **Mesure accessibilité** (21/12) : Lighthouse : accessibilité 100 partout ; axe : 3 petits défauts, aucun de contraste.
 
 ### En cours
 
@@ -527,6 +528,7 @@
 - **21/12/2026 (Version 284 en ligne)** — « Glisser plus facile » (barre des journées en bas) mis en ligne avec l'accord de Mohamed ; 957 tests.
 - **21/12/2026 (Clé Firebase restreinte)** — Clé Firebase du site restreinte aux sites du projet, avec l'accord de Mohamed ; 957 tests.
 - **21/12/2026 (Index Firestore)** — Index Firestore versionné : `firestore.indexes.json` déclaré dans `firebase.json`, avec l'accord de Mohamed ; rien n'a changé en ligne ; 959 tests.
+- **21/12/2026 (Mesure accessibilité)** — Mesure de l'accessibilité et de la rapidité (Lighthouse, axe) : accessibilité 100, trois petits défauts axe ; 959 tests.
 
 ## 9. En attente de Mohamed
 
