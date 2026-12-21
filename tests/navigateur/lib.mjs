@@ -12,8 +12,9 @@ const libre=()=>new Promise(r=>{const s=createServer();s.listen(0,'127.0.0.1',()
 export const REPO=fileURLToPath(new URL('../../',import.meta.url)).replace(/\/$/,'');
 const CHROME=process.env.CHROME||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'google-chrome');
 const CAPTURES=process.env.CAPTURES||path.join(tmpdir(),'getready-captures');
-// Sur les machines de GitHub (Linux), Chrome n'a pas de bac à sable utilisable.
-const SANS_BAC=process.env.CI?['--no-sandbox']:[];
+// Sur les machines de GitHub (Linux) : pas de bac à sable utilisable, et pas de carte graphique : la carte (WebGL)
+// est dessinée par le processeur (SwiftShader).
+const SANS_BAC=process.env.CI?['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']:[];
 export const until=async(f,what,ms=45000)=>{const t=Date.now();for(;;){try{const v=await f();if(v)return v;}catch{} if(Date.now()-t>ms)throw Error('délai : '+what);await new Promise(r=>setTimeout(r,60));}};
 export async function lancer(url,{tailles=[[375,812,true],[1280,800,false]],repo=REPO,tag='apres',options=['--sans-externe'],ensemble=2}={},travail){
   if(process.env.CONSTRUIT&&!options.includes('--construit'))options=[...options,'--construit'];
