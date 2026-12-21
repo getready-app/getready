@@ -5,6 +5,25 @@
 
 ---
 
+## 21/12/2026 (Vérification automatique) — GitHub vérifie aussi la base simulée et les 23 parcours dans Chrome, sur les deux versions ; publication seulement si tout passe
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Vérif automatique » (21/12).
+- **Fait** : `.github/workflows/publier.yml` : travaux `base-simulee` (Java 21, firebase-tools 15.37.0, émulateur dans les deux modes) et `parcours` (tel quel et construit, captures gardées 7 jours en cas d'échec) ; `publier` attend les trois. Les 23 parcours rejoignent le projet (`tests/navigateur/`, jusqu'ici seulement sur le Mac) : `lib.mjs` portable, `lancer.mjs`, `LISEZMOI.md`, `npm run test:navigateur` (et `:construit`).
+- **Réglé sur les machines de GitHub (Linux)** : carte dessinée par le processeur (SwiftShader) ; police Inter installée ; les contrôles de largeur de texte (titre sur une ligne, devise entière) ne comptent que sur un Mac (la police SF Pro ne peut pas être installée ailleurs) ; le pouce des commentaires est attendu jusqu'à 3 s.
+- **Résultat sur GitHub** (demande de fusion n° 68) : tests, construction, base simulée, 23 parcours sur 23 (tel quel) et 23 sur 23 (construit). Sur le Mac : 979 tests, parcours modifiés relancés sans écart.
+- **Reste** : fusion (accord de Mohamed) ; option : rendre la vérification obligatoire avant toute fusion (réglage GitHub, accord de Mohamed).
+- **Tests** : `npm test` 979 sur 979. **Versions** : `app.js?v=291`, `app.css?v=291`, service worker `v351`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed son accord pour la fusion.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Pastille d'état en ligne) — Pastille d'état de la synchronisation en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
