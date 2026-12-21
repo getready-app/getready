@@ -1,0 +1,27 @@
+# Mettre en service les rappels sur le téléphone
+
+> Préparé le 21/12/2026. Chaque étape qui publie demande l'accord de Mohamed. Coût : 0 € (offre gratuite Cloudflare Workers).
+
+## 1. Créer les clés et mettre à jour le relais (avec l'accord de Mohamed)
+
+1. Créer une paire de clés de notification (P-256) sur le Mac.
+2. Envoyer **la clé privée** directement au relais, sans l'afficher ni l'écrire dans un fichier :
+   `wrangler secret put VAPID_PRIVATE_KEY` (la valeur arrive par l'entrée standard).
+3. Écrire **la clé publique** dans `flight-api/wrangler.toml` (`VAPID_PUBLIC_KEY`) et dans `js/flight-api-config.js` (`GETREADY_PUSH_PUBLIC_KEY`).
+4. Publier le relais : `wrangler deploy` depuis `flight-api/`. Il ajoute l'objet des rappels (migration `v2`) et la tâche toutes les 15 minutes.
+5. Vérifier : la recherche de vol et les liens courts marchent comme avant ; `/api/reminders` répond (une demande mal formée est refusée avec 400).
+
+## 2. Mettre le site en ligne (avec l'accord de Mohamed)
+
+Comme d'habitude (demande de fusion vers `main`). Le bloc « Rappels sur cet appareil » apparaît dans Réglages.
+
+## 3. Essai sur un vrai téléphone
+
+- Android ou ordinateur : Réglages, « Recevoir les rappels sur cet appareil », accepter.
+- iPhone : d'abord Partager, « Sur l'écran d'accueil », puis ouvrir GetReady depuis son icône.
+
+## Revenir en arrière
+
+- Relais : `wrangler rollback` revient à la version précédente. Les rappels gardés ne partent alors plus, rien d'autre ne change.
+- Site : remettre la version précédente de `main`.
+- Clé privée perdue ou exposée : en créer une nouvelle paire ; chaque appareil devra réactiver les rappels.

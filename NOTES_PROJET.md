@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 21/12/2026 (Version 276 en ligne).
+> Dernière mise à jour : 21/12/2026 (Rappels sur le téléphone).
 
 ---
 
@@ -199,6 +199,7 @@
 - **Lien de lecture sans compte** (21/12) : copie choisie, mise à jour automatique, 30 jours après le séjour ; règles n° 4 prêtes, pas publiées ; 932 tests.
 - **Règles n° 4 publiées** (21/12) : lien de lecture sans compte, avec l'accord de Mohamed ; règles en ligne relues identiques ; site pas encore en ligne.
 - **Version 276 en ligne** (21/12) : « Lien de lecture sans compte » mis en ligne avec l'accord de Mohamed ; 932 tests.
+- **Rappels sur le téléphone** (21/12) : relais Cloudflare (chiffrement vérifié avec la RFC 8291) et bloc Réglages ; pas encore en service ; 951 tests.
 
 ### En cours
 
@@ -242,7 +243,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (932 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (951 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -505,6 +506,7 @@
 - **21/12/2026 (Lien de lecture sans compte)** — Lien de lecture sans compte : copie choisie, mise à jour automatique, valable jusqu'à 30 jours après le séjour ; règles n° 4 prêtes, pas publiées ; 932 tests.
 - **21/12/2026 (Règles n° 4 publiées)** — Règles Firebase n° 4 (lien de lecture sans compte) publiées avec l'accord de Mohamed ; le site n'est pas encore en ligne ; 932 tests.
 - **21/12/2026 (Version 276 en ligne)** — « Lien de lecture sans compte » mis en ligne avec l'accord de Mohamed ; 932 tests.
+- **21/12/2026 (Rappels sur le téléphone)** — Rappels du séjour sur le téléphone, même appli fermée : relais Cloudflare (chiffrement RFC 8291, tâche toutes les 15 minutes), bloc Réglages ; pas encore en service ; 951 tests.
 
 ## 9. En attente de Mohamed
 
