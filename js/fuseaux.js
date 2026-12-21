@@ -1,7 +1,7 @@
 // Fuseaux horaires des vols et des trajets : décalage, jour d'arrivée et durée réelle. Calculés sur l'appareil.
 // RÈGLE : un lieu qui n'est pas reconnu, ou qui peut en désigner deux, ne donne rien. On ne devine jamais une heure.
 // Codes d'aéroport vérifiés le 20/12/2026 avec deux bases publiques (OpenFlights, mwgg/Airports) : docs/JOURNAL.md.
-import { COUNTRIES, ELSEWHERE, offsetLabel, plain, zoneOffset } from './pays.js?v=284';
+import { COUNTRIES, ELSEWHERE, offsetLabel, plain, zoneOffset } from './pays.js?v=285';
 
 const AIRPORTS = {
     'Europe/Paris': 'CDG ORY BVA LYS MRS NCE TLS BOD NTE LIL SXB MPL RNS BES BIA AJA',

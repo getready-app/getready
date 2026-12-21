@@ -5,6 +5,99 @@
 
 ---
 
+## 21/12/2026 (Défauts axe corrigés) — Les 3 défauts trouvés par axe corrigés : nouvelle mesure, 0 défaut ; pas encore en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, corrige » (21/12).
+- **Corrigé** : noms des boutons « Lecture seule » / « Autoriser à modifier » (membres) et « Auto » (mode d'affichage) qui commencent par leur texte visible (WCAG 2.5.3) ; « Choisis ta journée » en titre de niveau 2, même apparence ; lien « Aller au contenu » dans une zone de navigation « Accès rapide », toujours en premier.
+- **Essais** : 962 tests (dont `tests/accessibilite-axe.test.mjs`) ; nouvelle mesure axe : 0 défaut (390 et 1280 px, clair et sombre) ; parcours lecteur, appli, envies, barre, aujourd'hui, accueil sans écart.
+- **Tests** : `npm test` 962 sur 962. **Versions** : `app.js?v=285`, `app.css?v=285`, service worker `v345`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut la mise en ligne.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 21/12/2026 (Mesure accessibilité) — Mesure de l'accessibilité et de la rapidité (Lighthouse, axe) : accessibilité 100, trois petits défauts axe
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Mesure accessibilité », puis « Oui, télécharge » (21/12). Lighthouse 13.9.1 et axe-core 4.14.1 téléchargés depuis npm dans un dossier de travail hors du projet (93 Mo, sans script d'installation).
+- **Lighthouse, site en ligne** : connexion et démo, téléphone et ordinateur : accessibilité 100, bonnes pratiques 100, référencement 100 ; rapidité 74 à 99 (frein : JavaScript non compressé, réglé plus tard par Vite).
+- **axe, écrans connectés** (serveur de test, 390 et 1280 px, clair et sombre) : aucun défaut de contraste ; 3 défauts : nom de deux boutons des Réglages sans le texte visible (« Lecture seule », « Auto ») — sérieux ; titre « Choisis ta journée » en niveau 3 après un niveau 1 — modéré ; lien « Aller au contenu » hors des zones de la page — modéré.
+- **Fiche** : `docs/mesures/2026-12-21-accessibilite-rapidite.md`.
+- **Tests** : `npm test` 959 sur 959. **Versions** : `app.js?v=284`, `app.css?v=284`, service worker `v344`.
+
+### PROCHAINE ÉTAPE
+
+Proposer à Mohamed de corriger les 3 défauts.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 21/12/2026 (Index Firestore) — Index Firestore versionné : `firestore.indexes.json` déclaré dans `firebase.json`, avec l'accord de Mohamed ; rien n'a changé en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Index Firestore », puis « Oui, garde-le » (21/12).
+- **Lu en ligne** (`firebase firestore:indexes`, lecture seule) : aucun index composé ; un réglage de champ : `members.uid`, dont l'index « groupe de collections » qui sert à retrouver tous les séjours d'un compte (`collectionGroup('members')`, `uid ==`).
+- **Fait** : `firestore.indexes.json`, copie exacte (comparée : identique) ; `firebase.json` déclare `"indexes": "firestore.indexes.json"` ; test `tests/index-firestore.test.mjs`.
+- **Essais** : 959 tests ; base simulée 175/175 (deux modes) ; répétition à blanc de la publication des index (`--dry-run`) sans remarque. Rien publié : le fichier est identique à ce qui existe.
+- **À quoi ça sert** : recréer l'index à l'identique en une commande (`firebase deploy --only firestore:indexes`) s'il disparaissait.
+- **Tests** : `npm test` 959 sur 959. **Versions** : `app.js?v=284`, `app.css?v=284`, service worker `v344`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 21/12/2026 (Clé Firebase restreinte) — Clé Firebase du site restreinte aux sites du projet, avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Clé Firebase restreinte », puis « Oui, restreins » (21/12).
+- **Avant** (lu, sans rien changer) : clé « Browser key (auto created by Firebase) » limitée à 27 services Firebase, mais acceptée depuis **n'importe quel site** (essai depuis `pirate.example` : 200).
+- **Fait** (outil Firebase du Mac déjà connecté, API officielle des clés Google ; aucune valeur de clé affichée ; réglage d'avant gardé dans `~/Documents/Moi/ProjetBTS/cle-firebase-reglage-avant.json`) : sites autorisés `https://getready-app.github.io/*`, `https://getready-77e40.firebaseapp.com/*` (liens de confirmation), `http://localhost:8000/*`, `http://127.0.0.1:8000/*`, `http://localhost:5500/*`, `http://127.0.0.1:5500/*` ; 27 services inchangés ; valeur de la clé inchangée.
+- **Écart corrigé** : le premier réglage (`localhost:*`, `127.0.0.1:*`) refusait le Mac (Google n'accepte pas l'étoile à la place du port) : remplacé par les ports utilisés, plus restrictif, même but.
+- **Vérifié** (après 30 s) : acceptés : le site, la page des liens de confirmation, localhost:8000, 127.0.0.1:8000, localhost:5500 ; refusés (403) : localhost:9999, `pirate.example`, `getready-app.github.io.pirate.example`. Site en ligne : connexion, lien de lecture (vrai Firebase), carte, Mes séjours sans écart.
+- **Revenir en arrière** : remettre le réglage d'avant (sans liste de sites).
+- **Tests** : `npm test` 957 sur 957. **Versions** : `app.js?v=284`, `app.css?v=284`, service worker `v344`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 21/12/2026 (Version 284 en ligne) — « Glisser plus facile » (barre des journées en bas) mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (21/12).
+- **Avant** : 957 tests ; base simulée 175/175 (deux modes) ; parcours de la barre 40/40 et envies 78/78 ; règles et relais inchangés.
+- **Publié** : demande de fusion n° 60, fusionnée ; `main` = `a28417d`, `?v=284`.
+- **Après** : 10 fichiers sur 10 identiques en ligne ; sur le vrai site : connexion, carte, envies, commentaires, votes, Mes séjours, profil, idées et lien inconnu, sans écart.
+- **Pas vérifié** : la barre sur un vrai téléphone (essayée au doigt sur Android simulé).
+- **Tests** : `npm test` 957 sur 957. **Versions** : `app.js?v=284`, `app.css?v=284`, service worker `v344`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Glisser plus facile) — Glisser une envie ou une activité : barre des journées en bas de l'écran pendant le geste ; pas encore en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

@@ -23,7 +23,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Page bloquée derrière les 13 autres fenêtres (F1, lot 1e) : fait avec `inert` (T74, 19/12), sans réécriture en `<dialog>` ; à confirmer avec Mohamed
 - [x] Design unifié (19/12) : une seule échelle, contrastes, et l'ancien style remplacé par un seul fichier, `css/base.css` (331 → 131 Ko). Reste du lot 1d : réduire Font Awesome aux icônes utilisées
 - [x] (19/12) Copie de sauvegarde automatique avant l'import d'un fichier, avec retour à la version d'avant (partie locale de E7 ; reprend l'idée « sauvegarde horodatée » ci-dessous)
-- [ ] Nouvelle mesure axe et Lighthouse (E3, E4), ~~meta description (F4)~~ (faite le 19/12) ; téléchargement à faire accepter par Mohamed
+- [x] Nouvelle mesure axe et Lighthouse (E3, E4) faite le 21/12 : accessibilité 100 (Lighthouse), 3 petits défauts axe (`docs/mesures/2026-12-21-accessibilite-rapidite.md`) ; ~~meta description (F4)~~ (faite le 19/12)
 - [x] Site ajouté à l'écran d'accueil essayé sur l'iPhone simulé (19/12) : plus de barre en haut sur téléphone, écran d'ouverture, clavier corrigé
 - [ ] Essai sur de vrais téléphones, appli installée : iPhone fait le 20/12 ; Android **simulé** fait le 21/12 (Pixel 7, Android 15, Chrome 124 : pages, glisser au doigt, mode avion, installable, vraie notification de bout en bout) ; reste un vrai téléphone Android
 - [x] **Validation de la phase 1 par Mohamed** (19/12). Reportés, pas faits : mesures axe et Lighthouse, parcours Playwright (téléchargements à faire accepter par Mohamed), essai sur de vrais téléphones, icônes Font Awesome réduites à celles utilisées
@@ -49,7 +49,8 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Page de confidentialité et mentions légales (RGPD, 20/12) ; contact et lieu de la base à compléter
 - [x] Plafond de recherches de vols (M4) : en service le 20/12
 - [x] Liens Google Maps courts par le relais, AllOrigins retiré (M5) : relais en service le 20/12, utilisé dès la mise en ligne du nouveau site
-- [ ] Lot 2 côté sécurité : clé Firebase restreinte ; SDK par npm
+- [x] Clé Firebase restreinte aux sites du projet (21/12, avec l'accord de Mohamed)
+- [ ] Lot 2 côté sécurité : SDK par npm
 - [x] Avant publication : versionner les `@import` de `css/app.css` et les imports de modules (sinon l'ancien service worker sert l'ancien CSS à la première visite) ; ~~message « Invitation laissée de côté » effacé aussitôt~~ (T34, 20/12)
 - [x] Envoi sur GitHub et publication (20/12 ; l'agent envoie, fusion après le « oui » de Mohamed)
 - [ ] Décision de Mohamed : effacer ou non son vrai voyage de l'historique public
@@ -76,7 +77,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] **Liste des séjours cassée en ligne** (E5), partie index : exemption `members.uid` (groupe de collections) créée et construite le 06/12/2026 ; l'erreur d'index a disparu en ligne
 - [x] Règles publiées comparées le 06/12/2026 : version du 14/11 (= commit `2ad28e8`), sans le bloc des séjours multiples (`db7765b`, 17/11)
 - [x] Publier les règles corrigées et testées (après l'étape 4 du lot 0.5) — action de Mohamed ; fera disparaître l'erreur de permission (E5)
-- [ ] Ajouter `firestore.indexes.json` et le déclarer dans `firebase.json` pour versionner l'index — avec accord (configuration Firebase)
+- [x] `firestore.indexes.json` (copie exacte de l'index en ligne : membres par compte, groupe de collections) déclaré dans `firebase.json` — 21/12, avec l'accord de Mohamed ; rien publié (identique)
 - [x] M14 chez Mohamed : l'ancienne démo « Lisbonne entre copines 🌞 » retirée de son navigateur et son voyage au Japon remis en ligne (06/12/2026, avec son accord ; copie `notre-voyage-au-japon-cap-commun.json` à côté du dossier GetReady)
 - [ ] M14 ailleurs : reconnaître cette ancienne démo dans les autres navigateurs (titre, « EXEMPLES FICTIFS ») et proposer de l'effacer, sans jamais l'envoyer en ligne (lot 1c)
 - [x] Transfert sur GitHub : fait le 20/12
