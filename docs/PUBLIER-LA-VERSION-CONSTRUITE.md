@@ -1,6 +1,6 @@
 # Publier la version construite (Vite) — bascule de GitHub Pages
 
-> Préparé le 21/12/2026 (lot 1a, étape 2). **Pas encore fait.** Chaque étape qui publie ou change un réglage demande l'accord de Mohamed. Coût : 0 € (GitHub Actions gratuit pour un dépôt public).
+> Préparé le 21/12/2026 (lot 1a, étape 2). **Fait le 21/12/2026** (deuxième bascule, demande de fusion n° 63 ; voir la fin). Chaque étape qui publie ou change un réglage demande l'accord de Mohamed. Coût : 0 € (GitHub Actions gratuit pour un dépôt public).
 
 ## Ce qui change
 
@@ -43,3 +43,11 @@ Le site redevient celui des fichiers tels quels (le code marche toujours sans co
 - **Carte de la démo cassée en ligne** : Vite avait remplacé l'import de MapLibre (`js/carte.js`, chemin variable) par un aiguillage vers une liste vide. Les parcours sur le Mac ne vérifiaient pas l'affichage de la carte sur la version construite.
 - **Retour en arrière** (source remise sur `main`, puis publication demandée : `gh api -X POST repos/getready-app/getready/pages/builds`, nécessaire car changer la source ne republie pas) : carte revenue ; environ 15 minutes de carte cassée.
 - **Corrigé** : `/* @vite-ignore */` sur cet import ; la construction s'arrête désormais si un tel aiguillage apparaît ; contrôle de la carte sur la version construite (vraies cartes, en local) ajouté aux vérifications.
+
+## Deuxième bascule (21/12/2026) : faite
+
+- Demande de fusion n° 63 (carte corrigée) : vérification automatique au vert ; source Pages sur « GitHub Actions » ; fusion (`main` = `64d5c4b`) ; version construite servie en 90 secondes.
+- **54 fichiers sur 54 identiques** à la construction du Mac.
+- En ligne : **carte de la démo affichée** (3 étapes, une quarantaine de morceaux de carte ; 14/14 sur deux tailles d'écran) ; connexion, commentaires, envies, votes, Mes séjours, profil, idées, lien de lecture sans écart ; **service worker installé dans Chrome** (38 fichiers gardés hors ligne, cache `b9479baf13c1d`).
+- Lighthouse en ligne (téléphone / ordinateur) : connexion 82 / 88, démo 72 / 99 ; accessibilité, bonnes pratiques, référencement 100 partout.
+- Le navigateur intégré à l'application Claude refuse d'installer un service worker (sur l'ancienne version aussi) : limite de ce navigateur, pas du site.

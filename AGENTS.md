@@ -39,7 +39,7 @@ Architecture cible : `docs/decisions/0001-architecture.md`.
 
 ## Architecture actuelle (06/12/2026, avant le lot 1)
 
-Site statique, HTML + CSS + JavaScript natif en modules ES. **Le site publié (GitHub Pages, branche `main`) n'a pas de build et ne charge aucun paquet npm** : le code doit toujours marcher tel quel. Depuis le 21/12/2026 (lot 1a, étape 1), Vite fabrique aussi une **version construite** (`npm run build` → `dist/`, ignoré par Git, pas encore publiée) : JavaScript et CSS fondus et compressés, service worker à liste générée (`vite.config.mjs`).
+Site statique, HTML + CSS + JavaScript natif en modules ES. **Le site ne charge aucun paquet npm, et le code doit toujours marcher tel quel** (retour en arrière possible). Depuis le 21/12/2026, **GitHub Pages publie la version construite** : à chaque fusion dans `main`, GitHub Actions (`.github/workflows/publier.yml`) lance les tests puis Vite (`npm run build` → `dist/`, ignoré par Git) : JavaScript et CSS fondus et compressés, service worker à liste générée (`vite.config.mjs`). Un `import()` à chemin variable doit porter `/* @vite-ignore */`, sinon la construction s'arrête. Bascule et retour en arrière : `docs/PUBLIER-LA-VERSION-CONSTRUITE.md`.
 
 | Fichier | Rôle |
 |---|---|

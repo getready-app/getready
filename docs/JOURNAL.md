@@ -5,6 +5,27 @@
 
 ---
 
+## 21/12/2026 (Bascule Vite faite) — La version construite est en ligne (GitHub Actions), carte comprise
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, refais-la » (21/12).
+- **Avant** : 970 tests ; base simulée 175/175 (deux modes) ; sur la version construite : appli 188, hors ligne 26, lien 132, lecteur 120, carte (choix 10, animée 8), axe 12 ; vraie carte sur la version construite en local 14/14.
+- **Fait** : demande de fusion n° 63, vérification automatique au vert ; source Pages sur « GitHub Actions » ; fusion (`main` = `64d5c4b`) ; version construite servie en 90 secondes ; 54 fichiers sur 54 identiques.
+- **En ligne** : carte de la démo 14/14 ; connexion, commentaires, envies, votes, Mes séjours, profil, idées, lien de lecture sans écart ; service worker installé dans Chrome (38 fichiers, cache `b9479baf13c1d`).
+- **Lighthouse en ligne** (téléphone / ordinateur) : connexion 82 / 88, démo 72 / 99 ; accessibilité, bonnes pratiques, référencement 100.
+- **Remarque** : le navigateur intégré de l'application Claude refuse d'installer un service worker, sur l'ancienne version aussi : limite de ce navigateur.
+- **Retour en arrière possible** : `docs/PUBLIER-LA-VERSION-CONSTRUITE.md`.
+- **Tests** : `npm test` 970 sur 970. **Versions** : `app.js?v=286`, `app.css?v=286`, service worker `v346`.
+
+### PROCHAINE ÉTAPE
+
+Lot suivant de la feuille de route, avec l'accord de Mohamed.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Bascule Vite : retour en arrière) — Première bascule sur la version construite : carte de la démo cassée en ligne, retour en arrière en 15 minutes, cause corrigée ; à refaire avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
