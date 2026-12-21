@@ -5,6 +5,25 @@
 
 ---
 
+## 21/12/2026 (Version 268 en ligne) — « Commentaires » mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (21/12).
+- **Avant** : règles Firebase inchangées, 915 tests, base simulée 163/163 (deux modes), parcours commentaires 100/100 (démo comprise).
+- **Publié** : demande de fusion n° 55, fusionnée ; `main` = `09f7179`, `?v=268`.
+- **Après** : 12 fichiers sur 12 identiques en ligne ; sur le vrai site : commentaires en démo 14/14 (signé « Toi », 👍, la bulle suit l'envie placée), envies, votes, idées, profil, carte et page de connexion sans écart.
+- **Pas vérifié** : avec deux vrais comptes sur le site en ligne, sur un vrai téléphone.
+- **Tests** : `npm test` 915 sur 915. **Versions** : `app.js?v=268`, `app.css?v=268`, service worker `v328`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Propositions : rôle lecteur (lien en lecture seule), ou notifications avec consentement.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Commentaires) — Commentaires et 👍 sur les idées du groupe : envies, votes, et l'activité née d'une envie placée
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
