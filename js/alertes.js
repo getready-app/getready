@@ -1,5 +1,5 @@
 // Alertes d'une journée du planning. L'heure de fin est facultative : on ne signale que ce qui est sûr.
-import { walkEstimate } from './carte.js?v=284';
+import { walkEstimate } from './carte.js?v=285';
 
 const BUSY_ACTIVITIES = 7;
 const BUSY_WALK = 120;     // minutes de marche dans la journée
