@@ -1,6 +1,6 @@
 # 0006 — Rappels sur le téléphone : un relais Cloudflare, sans bibliothèque, sans Firebase payant
 
-- **Statut :** préparée le 21/12/2026, à la demande de Mohamed (« Notifications », puis « Rappels du séjour » et « Activité du groupe », rappels d'abord). Relais mis à jour le 21/12/2026 avec son accord (clés créées, envoi toutes les 15 minutes) ; le site n'est pas encore en ligne.
+- **Statut :** préparée le 21/12/2026, à la demande de Mohamed (« Notifications », puis « Rappels du séjour » et « Activité du groupe », rappels d'abord). Relais mis à jour le 21/12/2026 (clés créées, envoi toutes les 15 minutes), puis site en ligne le même jour (Pull Request n° 58, version 280), avec son accord.
 - **Contexte :** une notification qui arrive appli fermée demande un serveur qui l'envoie. Les Cloud Functions de Firebase exigent l'offre payante Blaze : écartées (budget 0 €). Le relais Cloudflare des vols existe déjà, gratuit, avec des tâches programmées (Cron Triggers) et des objets durables.
 
 ## Choix
