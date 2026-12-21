@@ -5,6 +5,25 @@
 
 ---
 
+## 21/12/2026 (Version 271 en ligne) — « Rôle lecteur » mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (21/12), après la publication des règles n° 3.
+- **Avant** : règles en ligne relues, identiques à `firestore.rules` ; 925 tests ; base simulée 170/170 (deux modes) ; parcours lecteur 120/120 et commentaires 100/100.
+- **Publié** : demande de fusion n° 56, fusionnée ; `main` = `f1ff0e3`, `?v=271`.
+- **Après** : 11 fichiers sur 11 identiques en ligne ; sur le vrai site : connexion, carte, commentaires, envies, votes, Mes séjours, profil et idées en démo, sans écart.
+- **Pas vérifié** : le rôle lecteur avec de vrais comptes sur le site en ligne (il n'y en a plus) ; un vrai téléphone.
+- **Tests** : `npm test` 925 sur 925. **Versions** : `app.js?v=271`, `app.css?v=271`, service worker `v331`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Propositions : lien de partage sans compte (partie 2), ou notifications avec consentement.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Règles n° 3 publiées) — Règles Firebase n° 3 (rôle lecteur) publiées avec l'accord de Mohamed ; le site n'est pas encore en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
