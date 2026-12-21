@@ -63,3 +63,12 @@ En ligne, le réseau réel ajoute un délai : les notes seront un peu plus basse
 **Vérifié** : téléphone (390 px) → `tokyo-moyen.webp` seule chargée ; ordinateur (1 280 px) → `tokyo.webp` ; icônes affichées ; parcours accueil, appli, hors ligne, séjours, nouveau séjour, carte, axe sur les deux versions ; 971 tests.
 
 **Pistes suivantes** (plus lourdes) : ne garder que les icônes utilisées (police réduite ou icônes SVG, lot 1d ; outil à télécharger) ; charger Firestore seulement une fois connecté ; découper le code par page.
+
+**En ligne** (21/12/2026, `main` = `efda149`, Lighthouse, 3 mesures) :
+
+| Page | Téléphone avant | Téléphone après | Ordinateur après |
+|---|---|---|---|
+| Démo | 72 à 75 | 81 (3 fois) | 99 à 100 |
+| Connexion | 82 à 84 | 85 à 88 | 88 |
+
+Accessibilité, bonnes pratiques, référencement : 100. Dans ces mesures en ligne, environ 250 Ko de requêtes à adresse illisible (dont un script de 171 Ko compté comme bloquant) ne viennent pas du site : la page servie par GitHub est identique octet pour octet à la construction, quel que soit le navigateur annoncé. Les notes en ligne sont donc un peu pessimistes.

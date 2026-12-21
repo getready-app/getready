@@ -5,6 +5,26 @@
 
 ---
 
+## 21/12/2026 (Vitesse sur téléphone en ligne) — Photo d'accueil moyenne et police non préchargée mises en ligne ; démo 72-75 → 81, connexion 82-84 → 85-88 sur téléphone
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (21/12).
+- **Avant** : 971 tests ; base simulée 175/175 (deux modes) ; parcours sur la version construite (lien, lecteur, envies, votes, budget, carnet, documents, carte animée) ; réglage Pages toujours sur GitHub Actions.
+- **Fait** : demande de fusion n° 64, vérification automatique au vert ; fusion (`main` = `efda149`) ; nouvelle version servie en 90 secondes ; 58 fichiers sur 58 identiques.
+- **En ligne** : connexion, carte (deux contrôles), service worker (42 fichiers), commentaires, envies, votes, Mes séjours, profil, idées, lien de lecture sans écart ; téléphone → photo moyenne, ordinateur → grande ; icônes affichées.
+- **Lighthouse en ligne** (3 mesures) : téléphone démo 81, connexion 85 à 88 ; ordinateur démo 99-100, connexion 88 ; accessibilité, bonnes pratiques, référencement 100.
+- **Remarque** : environ 250 Ko de requêtes illisibles dans les mesures en ligne ne viennent pas du site (page servie identique à la construction) ; notes en ligne un peu pessimistes.
+- **Tests** : `npm test` 971 sur 971. **Versions** : `app.js?v=287`, `app.css?v=287`, service worker `v347`.
+
+### PROCHAINE ÉTAPE
+
+Pistes suivantes de vitesse avec l'accord de Mohamed (icônes utilisées seulement, Firestore après connexion, code découpé).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Vitesse sur téléphone) — Photo d'accueil allégée sur téléphone et police d'icônes plus préchargée : démo 78 → 92-98, connexion 77 → 91 (local)
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
