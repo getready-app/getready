@@ -158,7 +158,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Mode hors connexion complet de la coquille : bandeau, modifications en attente visibles, nouvelle tentative (suite de E2)
 - [ ] Indicateur de synchronisation toujours visible
 - [ ] SDK Firebase via npm (évaluer son cache local persistant avant Dexie), `meta description` (F4) ; CSP (F2) : faite le 20/12
-- [ ] Lighthouse mobile ≥ 90 partout, ≥ 95 accessibilité (E3, E4) — accessibilité 100 ; vitesse en ligne au 21/12 : démo 81, connexion 85-88 (local avec compression : 92-98 et 91) ; pistes : icônes utilisées seulement, Firestore après connexion, code découpé par page
+- [ ] Lighthouse mobile ≥ 90 partout, ≥ 95 accessibilité (E3, E4) — accessibilité 100 ; vitesse en ligne au 21/12 : démo 81, connexion 89-90 (local avec compression : 92-98 et 91-92) ; Firestore après connexion fait ; icônes réduites à celles utilisées faites le 21/12 (local : démo 95-98, connexion 95) ; piste restante : code découpé par page
 
 ## Lot 2 — Socle produit · à faire
 

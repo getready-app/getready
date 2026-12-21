@@ -49,9 +49,9 @@ test('l’installation met en cache la coquille et les modules essentiels', asyn
     assert.ok(urls.some(url => /^\.\/js\/app\.js\?v=\d+$/.test(url)));
     assert.ok(urls.some(url => /^\.\/js\/firebase-sync\.js\?v=\d+$/.test(url)));
     // Icônes hors connexion (E1).
-    assert.ok(urls.includes('./vendor/fontawesome-free-6.4.0/css/all.min.css'));
-    assert.ok(urls.includes('./vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2'));
-    assert.ok(urls.includes('./vendor/fontawesome-free-6.4.0/webfonts/fa-regular-400.woff2'));
+    assert.ok(urls.includes('./vendor/icones-getready/icones.css'));
+    assert.ok(urls.includes('./vendor/icones-getready/icones-pleines.woff2'));
+    assert.ok(urls.includes('./vendor/icones-getready/icones-contour.woff2'));
     assert.ok(sw.assetsAdded.every(request => request.cache === 'reload'), 'fichiers frais du réseau, jamais du cache HTTP');
 });
 

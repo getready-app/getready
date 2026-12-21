@@ -5,6 +5,44 @@
 
 ---
 
+## 21/12/2026 (Icônes réduites) — Font Awesome réduit aux 101 icônes utilisées : environ 160 à 180 Ko de moins par page, connexion à 95 en local
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Icônes utilisées » puis « Oui, télécharge » (21/12) : fonttools 4.69.1 et brotli 1.2.1 (PyPI, MIT), installés dans un dossier à part, hors du projet.
+- **Fait** : `outils/icones/reduire-icones.py` → `vendor/icones-getready/` (feuille réduite, polices pleines 150 → 9 Ko et contour 25 → 3,5 Ko, liste) ; polices renommées « GetReady Icones » (SIL OFL, nom réservé « Font Awesome ») ; licence gardée ; `index.html`, `sw.js` (40 fichiers), `css/base.css`, `vite.config.mjs` mis à jour.
+- **Problèmes réglés** : lecture du woff2 « contour » (table loca avec une entrée de bourrage) ; cadres des icônes recalculés qui décalaient 19 icônes d'un quart de pixel (gardés tels quels).
+- **Vérifié** : Chrome dessine les 101 icônes exactement comme avant, dans les deux polices ; 974 tests (test ajouté : toute icône du code doit être dans la version réduite) ; 46 parcours sur 46.
+- **Mesuré** (local, compression, 5 mesures) : démo 595 → 438 Ko, note 89-98 → 95-98 ; connexion 635 → 457 Ko, note 81-93 → 95 (5 fois).
+- **Tests** : `npm test` 974 sur 974. **Versions** : `app.js?v=289`, `app.css?v=289`, service worker `v349`.
+
+### PROCHAINE ÉTAPE
+
+Mise en ligne avec l'accord de Mohamed.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 21/12/2026 (Firestore après connexion en ligne) — Firestore chargé seulement quand il sert, en ligne : connexion au téléphone 89-90
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (21/12).
+- **Fait** : demande de fusion n° 65, vérification automatique au vert ; fusion (`main` = `7d181b9`) ; nouvelle version servie en 2 minutes ; 58 fichiers sur 58 identiques.
+- **En ligne** : écran de connexion sans Firestore (contrôle ajouté, 6/6) ; lien de lecture, carte (deux contrôles), service worker, commentaires, envies, votes, Mes séjours, profil, idées sans écart.
+- **Lighthouse en ligne** (page de connexion, 3 mesures) : téléphone 89-90 (avant 85-88), ordinateur 88 ; accessibilité, bonnes pratiques, référencement 100.
+- **Vraie connexion** : essayée par Mohamed sur son téléphone, sur le site en ligne : « ça marche » (21/12) ; essayée aussi avec les comptes inventés sur les deux versions.
+- **Tests** : `npm test` 971 sur 971. **Versions** : `app.js?v=288`, `app.css?v=288`, service worker `v348`.
+
+### PROCHAINE ÉTAPE
+
+Pistes suivantes de vitesse avec l'accord de Mohamed (icônes utilisées seulement, code découpé).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Firestore après connexion) — Firestore chargé seulement quand il sert : page de connexion 109 Ko plus légère, prête environ 1 s plus tôt
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

@@ -16,7 +16,7 @@ import { defineConfig } from 'vite';
 const RACINE = path.dirname(new URL(import.meta.url).pathname);
 const SORTIE = path.join(RACINE, 'dist');
 // Font Awesome est réuni dans les styles construits (polices comprises) : seule sa licence est recopiée.
-const RECOPIES = ['vendor/firebase-10.12.2', 'vendor/maplibre-gl-6.20.0', 'vendor/fontawesome-free-6.4.0/LICENSE.txt', 'images', 'manifest.json',
+const RECOPIES = ['vendor/firebase-10.12.2', 'vendor/maplibre-gl-6.20.0', 'vendor/icones-getready/LICENSE.txt', 'images', 'manifest.json',
     'js/flight-api-config.js', 'js/pwa.js', 'sw.js'];
 
 async function fichiers(dossier) {
@@ -64,7 +64,7 @@ function recopier() {
                 throw new Error('index.html construit : lien du manifeste introuvable');
             }
             // La compression retire les commentaires : la mention de licence de Font Awesome est remise en tête des styles.
-            const licence = (await readFile(path.join(RACINE, 'vendor/fontawesome-free-6.4.0/css/all.min.css'), 'utf8')).match(/^\/\*![\s\S]*?\*\//)?.[0];
+            const licence = (await readFile(path.join(RACINE, 'vendor/icones-getready/icones.css'), 'utf8')).match(/^\/\*![\s\S]*?\*\//)?.[0];
             if (!licence) throw new Error('Font Awesome : mention de licence introuvable');
             for (const fichier of (await readdir(path.join(SORTIE, 'assets'))).filter(nom => /^index-.*\.css$/.test(nom))) {
                 const chemin = path.join(SORTIE, 'assets', fichier);
