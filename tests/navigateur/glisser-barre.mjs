@@ -1,0 +1,33 @@
+import { lancer } from './lib.mjs';
+// Barre des journées pendant un glisser : apparaît en bas (au-dessus du menu), mêmes journées que les cartes visées ;
+// une envie lâchée dessus est placée ; une activité y est déplacée ; la barre disparaît ; rien ne dépasse.
+await lancer(import.meta.url,{tailles:[[320,640,false],[390,844,true],[820,1180,false],[1280,800,true]],ensemble:2,tag:'glisser-barre'},async c=>{const {js,v,until,pause,send}=c;
+ const souris=async(type,x,y)=>send('Input.dispatchMouseEvent',{type,x,y,button:'left',buttons:type==='mouseReleased'?0:1,clickCount:type==='mouseMoved'?0:1,pointerType:'mouse'});
+ const centre=sel=>js(`(()=>{const e=${sel};e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()`);
+ await c.entrer('lea','Bretagne');await c.onglet('programme');await pause(200);
+ await js(`(()=>{const i=document.getElementById('wish-input');i.value='Barre du bas';i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))})()`);
+ await until(()=>js(`[...document.querySelectorAll('#wishlist-items .wish-item')].some(r=>/Barre du bas/.test(r.textContent))`),'envie');
+ const poignee=await centre(`[...document.querySelectorAll('#wishlist-items .wish-item')].find(r=>/Barre du bas/.test(r.textContent)).querySelector('.wish-drag')`);
+ const cartes=await js(`[...document.querySelectorAll('#page-programme .itinerary-date-card')].length`);
+ await souris('mousePressed',...poignee);await souris('mouseMoved',poignee[0],poignee[1]-20);await pause(150);
+ const barre=await js(`(()=>{const b=document.querySelector('.drop-bar');if(!b)return null;const r=b.getBoundingClientRect();const nav=document.querySelector('.nav-bar').getBoundingClientRect();return {jours:b.querySelectorAll('.drop-bar-day').length,premier:b.querySelector('.drop-bar-day')?.textContent,bas:r.bottom,navHaut:nav.top,gauche:r.left,droite:r.right,largeur:innerWidth,touche:[...b.querySelectorAll('.drop-bar-day')].every(d=>{const k=d.getBoundingClientRect();return k.width>=44&&k.height>=44&&k.left>=r.left-.5&&k.right<=r.right+.5})}})()`);
+ v('envie : la barre apparaît avec toutes les journées de l’étape',!!barre&&barre.jours===cartes,barre);
+ v('barre au-dessus du menu, dans l’écran, journées de 44 px au moins',!!barre&&(innerWidthOk=>innerWidthOk)(barre.gauche>=0&&barre.droite<=barre.largeur)&&(barre.navHaut<barre.largeur*0||barre.bas<=barre.navHaut+.5||c.w>=1080)&&barre.touche,barre);
+ await c.shot('barre');
+ const jour=await js(`(()=>{const d=document.querySelectorAll('.drop-bar-day')[1];const r=d.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,JSON.parse(d.dataset.actionArgs)[1]]})()`);
+ await souris('mouseMoved',jour[0],jour[1]);await pause(150);
+ v('journée de la barre sous le doigt : en surbrillance',await js(`document.querySelectorAll('.drop-bar-day')[1].classList.contains('is-drop-target')`));
+ await souris('mouseReleased',jour[0],jour[1]);await pause(500);
+ v('envie lâchée sur la barre : placée ce jour-là',await js(`appData.programme.some(s=>(s.activites||[]).some(a=>a.texte==='Barre du bas'&&a.date===${JSON.stringify(jour[2])}))&&!(appData.envies||[]).some(e=>e.texte==='Barre du bas')`),jour[2]);
+ v('la barre disparaît à la fin du geste',await js(`!document.querySelector('.drop-bar')`));
+ // Une activité : la journée choisie n'est pas proposée.
+ await js(`document.querySelectorAll('#page-programme .itinerary-date-card')[0].click()`);await pause(300);
+ const act=await centre(`document.querySelector('#page-programme .itinerary-activity .itinerary-activity-move')`);
+ const nom=await js(`document.querySelector('#page-programme .itinerary-activity .itinerary-activity-text').textContent`);
+ await souris('mousePressed',...act);await souris('mouseMoved',act[0],act[1]-20);await pause(150);
+ v('activité : barre sans la journée affichée',await js(`document.querySelectorAll('.drop-bar-day').length===document.querySelectorAll('#page-programme .itinerary-date-card:not(.is-selected)').length`));
+ const autre=await js(`(()=>{const d=document.querySelectorAll('.drop-bar-day')[0];const r=d.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,JSON.parse(d.dataset.actionArgs)[1]]})()`);
+ await souris('mouseMoved',autre[0],autre[1]);await pause(100);await souris('mouseReleased',autre[0],autre[1]);await pause(500);
+ v('activité lâchée sur la barre : déplacée, avec « Déplacé au … »',await js(`appData.programme.some(s=>(s.activites||[]).some(a=>a.texte===${JSON.stringify(nom)}&&a.date===${JSON.stringify(autre[2])}))`)&&/Déplacé au/.test(await js('document.body.innerText')),{nom,date:autre[2]});
+ v('rien ne dépasse',await c.debord());
+});
