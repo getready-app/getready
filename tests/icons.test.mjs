@@ -51,11 +51,12 @@ test('la page charge les icônes depuis le projet, et aucune feuille ni aucun sc
         .map(match => match[1])
         .filter(url => /^(?:[a-z]+:)?\/\//i.test(url));
     assert.deepEqual(external, []);
-    assert.match(html, /<link rel="stylesheet" href="vendor\/fontawesome-free-6\.4\.0\/css\/all\.min\.css">/);
+    // Depuis le 21/12/2026, la page charge Font Awesome réduit aux icônes utilisées (tests/icones-reduites.test.mjs).
+    assert.match(html, /<link rel="stylesheet" href="vendor\/icones-getready\/icones\.css">/);
     // Plus de préchargement de la police (21/12/2026) : sur téléphone, ses 150 Ko passaient avant la feuille de style et la
     // photo d'accueil ; la police reste demandée dès que la feuille l'utilise (mesuré avec Lighthouse).
     assert.doesNotMatch(html, /rel="preload"[^>]*fa-solid-900/);
-    assert.ok(html.indexOf('fontawesome-free-6.4.0/css/all.min.css') < html.indexOf('css/app.css'),
+    assert.ok(html.indexOf('icones-getready/icones.css') < html.indexOf('css/app.css'),
         'Font Awesome reste chargé avant les feuilles de l’appli, hors couches, comme avant');
 });
 
@@ -71,12 +72,11 @@ test('la feuille de Font Awesome ne demande que des polices présentes dans le p
     assert.ok([...css.matchAll(/src:url\(([^)]+)\)/g)].every(match => match[1].endsWith('.woff2')));
 });
 
-test('le service worker garde la feuille et toutes les polices de Font Awesome', async () => {
-    // Toutes les polices woff2 : une icône ajoutée plus tard (brands, ancien nom FontAwesome…) marche aussi hors
-    // ligne, sans dépendre d’une détection des familles utilisées.
+test('le service worker garde la feuille et les polices d’icônes réduites', async () => {
+    // Une icône ajoutée sans relancer outils/icones/reduire-icones.py fait échouer tests/icones-reduites.test.mjs.
     const precached = new Set(await precachedUrls());
-    assert.ok(precached.has('./vendor/fontawesome-free-6.4.0/css/all.min.css'));
-    const fonts = (await readdir(new URL('webfonts/', vendor))).filter(name => name.endsWith('.woff2'));
-    assert.equal(fonts.length, 4);
-    assert.deepEqual(fonts.filter(name => !precached.has(`./vendor/fontawesome-free-6.4.0/webfonts/${name}`)), []);
+    for (const fichier of ['icones.css', 'icones-pleines.woff2', 'icones-contour.woff2']) {
+        assert.ok(precached.has(`./vendor/icones-getready/${fichier}`), fichier);
+    }
+    assert.ok(![...precached].some(url => url.includes('fontawesome-free')), 'plus de Font Awesome complet hors ligne');
 });

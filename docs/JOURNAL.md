@@ -5,6 +5,25 @@
 
 ---
 
+## 21/12/2026 (Icônes réduites) — Font Awesome réduit aux 101 icônes utilisées : environ 160 à 180 Ko de moins par page, connexion à 95 en local
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Icônes utilisées » puis « Oui, télécharge » (21/12) : fonttools 4.69.1 et brotli 1.2.1 (PyPI, MIT), installés dans un dossier à part, hors du projet.
+- **Fait** : `outils/icones/reduire-icones.py` → `vendor/icones-getready/` (feuille réduite, polices pleines 150 → 9 Ko et contour 25 → 3,5 Ko, liste) ; polices renommées « GetReady Icones » (SIL OFL, nom réservé « Font Awesome ») ; licence gardée ; `index.html`, `sw.js` (40 fichiers), `css/base.css`, `vite.config.mjs` mis à jour.
+- **Problèmes réglés** : lecture du woff2 « contour » (table loca avec une entrée de bourrage) ; cadres des icônes recalculés qui décalaient 19 icônes d'un quart de pixel (gardés tels quels).
+- **Vérifié** : Chrome dessine les 101 icônes exactement comme avant, dans les deux polices ; 974 tests (test ajouté : toute icône du code doit être dans la version réduite) ; 46 parcours sur 46.
+- **Mesuré** (local, compression, 5 mesures) : démo 595 → 438 Ko, note 89-98 → 95-98 ; connexion 635 → 457 Ko, note 81-93 → 95 (5 fois).
+- **Tests** : `npm test` 974 sur 974. **Versions** : `app.js?v=289`, `app.css?v=289`, service worker `v349`.
+
+### PROCHAINE ÉTAPE
+
+Mise en ligne avec l'accord de Mohamed.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Firestore après connexion en ligne) — Firestore chargé seulement quand il sert, en ligne : connexion au téléphone 89-90
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

@@ -60,7 +60,7 @@ body { overflow-x: hidden; }
 .details-link { display: inline-block; margin-top: 10px; font-weight: 600; text-decoration: none; cursor: pointer; }
 .checklist-item { position: relative; }
 .checkbox-round { outline: none; display: flex; align-items: center; justify-content: center; }
-.checkbox-round:checked::after { content: ""; font-family: "Font Awesome 5 Free"; font-weight: 900; color: white; font-size: 0.7rem; }
+.checkbox-round:checked::after { content: ""; font-family: "GetReady Icones"; font-weight: 900; color: white; font-size: 0.7rem; }
 .checklist-label { flex-grow: 1; }
 .live-rate { font-weight: 600; }
 .live-dot { display: inline-block; }

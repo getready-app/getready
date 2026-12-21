@@ -93,3 +93,18 @@ Vérifié : 971 tests (dont : l'écran de connexion ne demande que app et auth, 
 **En ligne** (`main` = `7d181b9`, page de connexion, Lighthouse, 3 mesures) : téléphone **89 à 90** (avant : 85 à 88), ordinateur 88 ; Firestore non chargé ; poids du site 641 Ko au téléphone ; accessibilité, bonnes pratiques, référencement 100.
 
 **Vraie connexion** : Mohamed s'est connecté à son compte sur son téléphone, sur le site en ligne (`main` = `7d181b9`) : « ça marche » (21/12/2026).
+
+## Icônes réduites à celles utilisées (21/12/2026)
+
+`outils/icones/reduire-icones.py` (fonttools 4.69.1 et brotli 1.2.1, téléchargés avec l'accord de Mohamed et installés à part, hors du projet) réduit Font Awesome Free aux 101 icônes utilisées (sur 2 452) : `vendor/icones-getready/`. Polices renommées « GetReady Icones » (SIL OFL : « Font Awesome » est un nom réservé). Chaque icône est dessinée par Chrome exactement comme avant (101/101, pixel pour pixel, dans les deux polices).
+
+Version construite en local avec compression, téléphone simulé, 5 mesures (note / premier affichage / plus grand élément / poids) :
+
+| Page | Avant | Après |
+|---|---|---|
+| Démo | 89 à 98 / 1,5-1,7 s / 2,3-3,3 s / 595 Ko | 95 à 98 / 1,4-1,5 s / 2,3-2,8 s / 438 Ko |
+| Connexion | 81 à 93 / 1,5-1,7 s / 2,9-4,7 s / 635 Ko | 95 (5 fois) / 1,4-1,5 s / 2,6-2,7 s / 457 Ko |
+
+Hors connexion : 40 fichiers au lieu de 42 (les polices des marques et de compatibilité, jamais utilisées, ne sont plus téléchargées à l'installation).
+
+Vérifié : 974 tests (dont `tests/icones-reduites.test.mjs` : toute icône écrite dans le code doit être dans la version réduite) ; les 23 parcours sur les deux versions (46/46).
