@@ -1,0 +1,46 @@
+import { lancer } from './lib.mjs';
+await lancer(import.meta.url,{tailles:[[320,640,false],[390,780,true],[820,1180,false],[1280,800,false]],tag:'piece'},async c=>{const {js,v,w}=c;await c.entrer('lea','Bretagne');
+ // un vrai PNG, un vrai JPEG 4000 px, un vrai petit PDF, un faux
+ await js(`window.mk=async(kind)=>{if(kind==='pdf')return new File(['%PDF-1.4\\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj trailer<</Root 1 0 R>>'],'Carte embarquement.pdf',{type:'application/pdf'});if(kind==='faux')return new File(['bonjour'],'x.docx',{type:'application/msword'});const n=kind==='grand'?4000:600,k=document.createElement('canvas');k.width=n;k.height=n/2;const x=k.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,n,n);x.fillStyle='#000';for(let i=0;i<n;i+=n/40)x.fillRect(i,n/10,n/90,n/4);const b=await new Promise(r=>k.toBlob(r,kind==='grand'?'image/jpeg':'image/png'));return new File([b],kind==='grand'?'IMG_0412.JPG':'Billet papier.png',{type:b.type})};
+  window.mettre=async(kinds,which='file')=>{const i=document.querySelector('.modal.active [data-piece-input="'+which+'"]'),d=new DataTransfer();for(const k of kinds)d.items.add(await mk(k));i.files=d.files;i.dispatchEvent(new Event('change',{bubbles:true}))};
+  window.lignes=()=>[...document.querySelectorAll('.modal.active .piece-editor-item')].map(e=>e.querySelector('.piece-editor-name').childNodes[0].textContent);
+  window.pret=()=>!document.querySelector('.modal.active .piece-editor-name small');
+  window.base=()=>new Promise(r=>{const q=indexedDB.open('getready-pieces');q.onsuccess=()=>{const t=q.result.transaction(['pieces','contents']);const a=t.objectStore('pieces').getAll(),b=t.objectStore('contents').getAllKeys();t.oncomplete=()=>{q.result.close();r({p:a.result,n:b.result.length})}}})`);
+ const KEY=await js(`localStorage.getItem('getready_local_data_context')`);await c.onglet('infos');await c.act('openAddBilletModal');await c.until(()=>c.active('modal-billet'),'billet');await c.pause(120);
+ v('bloc présent, vide',await js(`!!document.querySelector('#modal-billet .piece-pick')&&lignes().length===0`));
+ v('boutons 44 px',await js(`[...document.querySelectorAll('#modal-billet .piece-pick')].filter(e=>e.getClientRects().length).every(e=>e.getBoundingClientRect().height>=44)`));
+ await js(`document.getElementById('billet-nom').value='Vol papier'`);await js(`mettre(['png','grand','pdf'])`);await c.until(()=>js('lignes().length===3&&pret()'),'préparés');
+ v('trois lignes nommées',await js(`lignes().join()==='Billet papier,Photo,Carte embarquement'`),await js('lignes()'));
+ await c.until(()=>js(`document.querySelectorAll('.modal.active .piece-thumb img').length===2`),'miniatures');v('miniatures des images',true);
+ await js(`mettre(['faux'])`);await c.until(()=>js(`/Choisis une image ou un PDF/.test(document.querySelector('.modal.active .piece-editor-error').textContent)`),'refus');v('fichier refusé, expliqué',await js('lignes().length===3'));
+ await js(`document.querySelector('#modal-billet .piece-editor').scrollIntoView({block:'center'})`);await c.shot('edition');v('pas de débordement',await js(`(()=>{const m=document.querySelector('#modal-billet .modal-content');return m.scrollWidth<=m.clientWidth})()`));
+ v('rien d’écrit avant Enregistrer',(await js('base()')).p.length===0);
+ await c.clic('#modal-billet .btn-modal.save');await c.until(async()=>(await js('base()')).p.length===3,'gardés');const b=await js('base()');
+ v('3 fichiers, bon séjour',b.n===3&&b.p.every(p=>p.scope===KEY),b.p.map(p=>p.scope));
+ v('photo réduite, PDF intact',b.p.find(p=>p.name==='Photo').type==='image/jpeg'&&b.p.find(p=>p.name==='Photo').size<900000,b.p.map(p=>[p.name,p.type,p.size]));
+ const id=await js(`appData.billets.find(b=>b.nom==='Vol papier').id`);v('données du séjour sans fichier',await js(`!/Carte embarquement|pieces|data:/.test(JSON.stringify(appData))`));
+ v('trombone et boutons',await js(`(()=>{const l=document.querySelector('[data-pieces="billets:${id}"]');return !l.hidden&&l.children.length===3&&!document.querySelector('[data-piece-mark="billets:${id}"]').hidden&&[...document.querySelectorAll('[data-piece-mark]')].filter(m=>!m.hidden).length===1})()`));
+ await js(`document.querySelector('[data-pieces="billets:${id}"]').closest('details').open=true`);await c.pause(80);await c.shot('carte');v('page sans débordement',await c.debord());
+ await c.clic('[data-pieces="billets:'+id+'"] .piece-open:nth-child(2)');await c.until(()=>c.active('modal-piece'),'voir');await c.until(()=>js(`document.getElementById('piece-view-image').naturalWidth>0`),'image');v('photo en grand, 2400 px',await js(`document.getElementById('piece-view-image').naturalWidth===2400`));await c.shot('voir');await c.fermer('modal-piece');
+ await c.clic('[data-pieces="billets:'+id+'"] .piece-open:nth-child(3)');await c.until(()=>c.active('modal-piece'),'pdf');v('PDF : lien pour l’ouvrir',await js(`(()=>{const a=document.getElementById('piece-view-pdf');return !a.hidden&&a.href.startsWith('blob:')&&document.getElementById('piece-view-image').hidden})()`));await c.fermer('modal-piece');
+ // Annuler : rien ne change
+ await c.act('openEditBilletModal',[id]);await c.pause(120);v('modifier : les trois sont là',await js('lignes().length===3'));await js(`document.querySelector('.modal.active .piece-remove').click()`);v('retiré à l’écran',await js('lignes().length===2'));await c.fermer('modal-billet');v('Annuler : toujours trois',(await js('base()')).p.length===3);
+ await c.act('openEditBilletModal',[id]);await c.pause(120);await js(`document.querySelector('.modal.active .piece-remove').click()`);await c.clic('#modal-billet .btn-modal.save');await c.until(async()=>(await js('base()')).p.length===2,'retiré');v('Enregistrer : retiré pour de bon',(await js('base()')).n===2);
+ // 5 au plus
+ await c.act('openEditBilletModal',[id]);await c.pause(120);await js(`mettre(['png','png','png','png'])`);await c.until(()=>js('lignes().length===5&&pret()'),'cinq');v('5 au plus, dit et bloqué',await js(`/5 fichiers au maximum/.test(document.querySelector('.modal.active .piece-editor-error').textContent)&&document.querySelector('.modal.active .piece-pick').disabled`));await c.fermer('modal-billet');
+ // supprimer puis Annuler
+ await c.act('openEditBilletModal',[id]);await c.pause(100);await js(`document.getElementById('billet-delete').click()`);await c.until(()=>js(`!appData.billets.some(b=>b.id===${id})`),'supprimée');await js(`document.querySelector('.undo-toast-button').click()`);await c.pause(200);v('suppression annulée : fichiers retrouvés',await js(`document.querySelector('[data-pieces="billets:${id}"]').children.length===2`));
+ // recharger
+ await c.recharger();await c.until(()=>js(`document.querySelector('[data-pieces="billets:${id}"]')?.children.length===2`),'après rechargement');v('toujours là après rechargement',true);
+ // info : lien + photo
+ await js(`window.mettre||0`);await c.onglet('infos');await c.act('openAddInfoModal');await c.until(()=>c.active('modal-infos'),'info');await js(`document.getElementById('info-title').value='Musée';document.getElementById('info-lien').value='pas un lien'`);await js(`document.querySelector('#modal-infos .save').click()`);await c.pause(80);v('lien non valide : dit sous le champ',await js(`document.getElementById('info-lien').getAttribute('aria-invalid')==='true'`)&&await c.active('modal-infos'));
+ await js(`document.getElementById('info-lien').value='exemple.fr/billets'`);await js(`document.querySelector('#modal-infos .save').click()`);await c.until(async()=>!await c.active('modal-infos'),'info gardée');v('bouton Ouvrir le lien',await js(`[...document.querySelectorAll('#infos-list .billet-link')].some(a=>a.href==='https://exemple.fr/billets')`));
+ // autre séjour, puis autre compte : rien
+ await c.choisir('Montréal');await c.onglet('infos');await c.pause(250);v('autre séjour : aucun fichier',await js(`[...document.querySelectorAll('[data-pieces]')].every(l=>l.hidden)`));
+ await c.act('openEditVolModal',[0]);await c.pause(150);
+ await js(`(async()=>{const i=document.querySelector('.modal.active [data-piece-input="file"]'),d=new DataTransfer();d.items.add(new File(['%PDF-1.4 x'],'Vol retour.pdf',{type:'application/pdf'}));i.files=d.files;i.dispatchEvent(new Event('change',{bubbles:true}))})()`);await c.pause(150);await js(`document.querySelector('#modal-vol .save').click()`);await c.pause(500);
+ v('vol : identifiant créé, fichier relié',await js(`(()=>{const id=appData.vols[0].id;return !!id&&!document.querySelector('[data-piece-mark="vols:'+id+'"]').hidden})()`));
+ await js(`document.querySelector('[data-vol-index="0"] .travel-card-toggle').click()`);await c.pause(100);v('bouton dans la carte du vol',await js(`document.querySelector('[data-vol-index="0"] .piece-open span').textContent==='Vol retour'`));
+ await c.act('switchNotebookTab',['vols']);await js(`document.querySelector('[data-vol-index="0"] .piece-list').scrollIntoView({block:'center'})`);await c.shot('vol');
+ await c.choisir('Bretagne');await c.onglet('infos');await c.until(()=>js(`document.querySelector('[data-pieces="billets:${id}"]')?.children.length===2`),'retour');v('retour au premier séjour : retrouvés',true);
+});

@@ -1,0 +1,22 @@
+import { lancer } from './lib.mjs';
+await lancer(import.meta.url,{tailles:[[390,780,false],[1280,800,true],[320,640,true],[820,1100,false]],tag:'t1'},async c=>{const {js,v}=c;
+ const carte=()=>js(`(()=>{const k=document.getElementById('no-trip-card'),r=k.getBoundingClientRect(),b=k.querySelector('.no-trip-action').getBoundingClientRect();return {vue:!k.hidden&&r.height>0,titre:k.querySelector('h2').textContent,texte:k.innerText,autre:document.getElementById('no-trip-switch').getClientRects().length>0,inerte:document.getElementById('page-accueil').inert,haut:Math.round(b.top),bas:Math.round(b.bottom),dessus:document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)?.closest('.no-trip-action')!=null,pastille:getComputedStyle(document.getElementById('main-content'),'::before').display}})()`);
+ const nommer=async nom=>{await c.until(()=>c.active('modal-new-trip'),'fenêtre du nom');await js(`document.getElementById('new-trip-title').value=${JSON.stringify(nom)}`);for(let i=0;i<3;i++){await js(`document.getElementById('new-trip-next').click()`);await c.pause(60);}await c.until(()=>js(`appData.tripTitle===${JSON.stringify(nom)}&&document.getElementById('cloud-sync-status').dataset.state==='success'`),'ouvert '+nom);await c.pause(150);};
+ const trips=()=>js(`[...document.getElementById('cloud-trip-select').options].map(o=>o.textContent)`);
+ // Jules : seul séjour supprimé, sur un appareil neuf
+ await c.ecranConnexion();await c.seConnecter('jules');await c.until(async()=>(await carte()).vue,'carte');let k=await carte();
+ v('Jules : l’accueil dit que le séjour n’existe plus',k.titre==='Ce séjour n’existe plus'&&!k.inerte&&!k.autre&&k.pastille==='none',k);v('bouton visible et touchable',k.dessus&&k.bas<=c.h,k);v('pas de débordement',await c.debord());await c.shot('jules');
+ await c.onglet('budget');v('les autres pages sont bloquées avec un message',await js(`document.getElementById('page-budget').inert&&/n’existe plus/.test(document.getElementById('main-content').dataset.tripScreen)`));await c.shot('jules-budget');
+ await c.onglet('settings');v('Réglages : pas de bouton pour le recréer',await js(`document.getElementById('cloud-upload-local').getClientRects().length===0&&/n’existe plus/.test(document.getElementById('cloud-sync-choice-copy').textContent)`));await js(`document.getElementById('firebase-account-panel').scrollIntoView()`);await c.shot('jules-reglages');
+ await c.onglet('accueil');await c.clic('.no-trip-action');await nommer('Voyage de Jules');k=await carte();
+ v('Jules : son séjour est créé et ouvert',!k.vue&&await js(`!document.getElementById('main-content').classList.contains('is-trip-waiting')&&!document.getElementById('page-budget').inert`),await trips());
+ await c.recharger();await c.until(()=>js(`appData.tripTitle==='Voyage de Jules'&&document.getElementById('cloud-trip-select').options.length===2&&document.getElementById('cloud-sync-status').dataset.state==='success'`),'retrouvé');v('après rechargement : toujours là',true);
+ // Retour sur le séjour disparu : l'autre séjour est proposé
+ await js(`(()=>{const s=document.getElementById('cloud-trip-select');s.value=[...s.options].find(o=>!o.textContent.includes('Voyage de Jules')).value;s.dispatchEvent(new Event('change',{bubbles:true}))})()`);await c.until(async()=>(await carte()).vue,'carte 2');k=await carte();v('deux séjours : « Ouvrir un autre séjour » proposé',k.autre,k);await c.shot('jules-deux');
+ await c.clic('#no-trip-switch');v('la liste des séjours s’ouvre',await c.active('modal-trip-switcher'));await js(`[...document.querySelectorAll('#trip-switcher-list button')].find(b=>b.textContent.includes('Voyage de Jules')).click()`);await c.until(()=>js(`appData.tripTitle==='Voyage de Jules'`),'rouvert');v('on revient sur son séjour',!(await carte()).vue);
+ // Léa, depuis le séjour de Yanis
+ await c.entrer('lea','Marseille');const avant=(await trips()).length;await c.act('startNewTrip');await nommer('Escapade de Léa');const t=await trips();v('Léa, depuis le séjour de Yanis : le sien est créé',t.length===avant+1&&t.includes('Escapade de Léa'),t);
+ await c.choisir('Marseille');v('le séjour de Yanis n’a pas changé',await js(`appData.programme.length>0`));
+ // Compte sans séjour : inchangé
+ await c.ecranConnexion();await c.seConnecter('sami');await c.until(async()=>(await carte()).vue,'sami');k=await carte();v('Sami : toujours « Prépare ton premier voyage »',k.titre==='Prépare ton premier voyage'&&!k.autre,k);
+});

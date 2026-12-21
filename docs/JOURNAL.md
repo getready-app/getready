@@ -5,6 +5,44 @@
 
 ---
 
+## 21/12/2026 (Vérification automatique) — GitHub vérifie aussi la base simulée et les 23 parcours dans Chrome, sur les deux versions ; publication seulement si tout passe
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Vérif automatique » (21/12).
+- **Fait** : `.github/workflows/publier.yml` : travaux `base-simulee` (Java 21, firebase-tools 15.37.0, émulateur dans les deux modes) et `parcours` (tel quel et construit, captures gardées 7 jours en cas d'échec) ; `publier` attend les trois. Les 23 parcours rejoignent le projet (`tests/navigateur/`, jusqu'ici seulement sur le Mac) : `lib.mjs` portable, `lancer.mjs`, `LISEZMOI.md`, `npm run test:navigateur` (et `:construit`).
+- **Réglé sur les machines de GitHub (Linux)** : carte dessinée par le processeur (SwiftShader) ; police Inter installée ; les contrôles de largeur de texte (titre sur une ligne, devise entière) ne comptent que sur un Mac (la police SF Pro ne peut pas être installée ailleurs) ; le pouce des commentaires est attendu jusqu'à 3 s.
+- **Résultat sur GitHub** (demande de fusion n° 68) : tests, construction, base simulée, 23 parcours sur 23 (tel quel) et 23 sur 23 (construit). Sur le Mac : 979 tests, parcours modifiés relancés sans écart.
+- **Reste** : fusion (accord de Mohamed) ; option : rendre la vérification obligatoire avant toute fusion (réglage GitHub, accord de Mohamed).
+- **Tests** : `npm test` 979 sur 979. **Versions** : `app.js?v=291`, `app.css?v=291`, service worker `v351`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed son accord pour la fusion.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 21/12/2026 (Pastille d'état en ligne) — Pastille d'état de la synchronisation en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (21/12).
+- **Avant** : 977 tests ; base simulée 175/175 (deux modes) ; parcours « pastille » 82/82 et tous les parcours sur les deux versions.
+- **Fait** : demande de fusion n° 67, vérification automatique au vert ; fusion (`main` = `c8c58ce`) ; nouvelle version servie en moins de 2 minutes ; 56 fichiers sur 56 identiques.
+- **En ligne** : pastille « Démo » à l'ordinateur, cachée au téléphone dans la démo (nouveau contrôle, 10/10) ; connexion, lien de lecture, carte (deux contrôles), service worker, commentaires, envies, votes, Mes séjours, profil, idées sans écart.
+- **Vrai compte** : essayée par Mohamed sur son téléphone en mode avion (hors ligne, en attente, retour du réseau) : « ça marche » (21/12) ; essayée aussi avec les comptes inventés sur les deux versions.
+- **Tests** : `npm test` 977 sur 977. **Versions** : `app.js?v=291`, `app.css?v=291`, service worker `v351`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed d'essayer la pastille avec son compte (mode avion), puis la suite de la feuille de route.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Pastille d'état de la synchro) — Pastille d'état de la synchronisation : Enregistré, Envoi…, Hors ligne, En attente, À vérifier, Démo ; fenêtre avec « Réessayer maintenant »
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
