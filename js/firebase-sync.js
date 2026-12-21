@@ -3322,9 +3322,48 @@ function openFromDevice(selection = null) {
 function loadFirebaseSdk() {
     return Promise.all([
         import(`${FIREBASE_BASE}/firebase-app.js`),
-        import(`${FIREBASE_BASE}/firebase-auth.js`),
-        import(`${FIREBASE_BASE}/firebase-firestore.js`)
+        import(`${FIREBASE_BASE}/firebase-auth.js`)
     ]);
+}
+
+// Vitesse sur téléphone (21/12/2026) : Firestore (environ 110 Ko compressés) n'est plus chargé avec la page de connexion,
+// seulement quand il sert : une personne connectée, un lien de lecture, ou dès qu'on touche au formulaire de connexion
+// (préchargement, pour ne pas attendre après « Se connecter »).
+let firebaseApp = null;
+let firestoreLoading = null;
+function loadFirestoreSdk() {
+    return import(`${FIREBASE_BASE}/firebase-firestore.js`);
+}
+function ensureFirestore() {
+    if (firestoreSdk && db) return Promise.resolve();
+    firestoreLoading ??= loadFirestoreSdk().then(loaded => {
+        firestoreSdk = loaded;
+        db = firestoreSdk.getFirestore(firebaseApp);
+    }).catch(error => {
+        firestoreLoading = null;
+        throw error;
+    });
+    return firestoreLoading;
+}
+function preloadFirestore() {
+    if (firebaseApp) ensureFirestore().catch(() => { /* réessayé à la connexion */ });
+}
+let authStateOrder = Promise.resolve();
+// Les changements de compte sont traités dans l'ordre où Firebase les annonce, une fois Firestore prêt s'il faut.
+function onAuthUser(user) {
+    authStateOrder = authStateOrder
+        .then(() => (user ? ensureFirestore() : null))
+        .then(() => { void handleUserState(user); }, error => {
+            if (isDeviceOnly || openFromDevice()) {
+                logSyncProblem('Service injoignable, appli ouverte avec les données de l’appareil :', Object.assign(error, { code: error?.code || 'unavailable' }));
+                clearTimeout(retryFirebaseTimer);
+                retryFirebaseTimer = setTimeout(() => { if (auth?.currentUser?.uid === user.uid) onAuthUser(user); }, RETRY_FIREBASE_MS);
+                return;
+            }
+            setAuthGate('login');
+            setSyncStatus('Connexion impossible pour le moment. Vérifie ta connexion Internet, puis recharge la page.', 'error');
+            console.error('Chargement de Firestore impossible :', error);
+        });
 }
 
 async function initializeFirebase() {
@@ -3332,20 +3371,20 @@ async function initializeFirebase() {
     clearTimeout(retryFirebaseTimer);
     if (!isDeviceOnly) openFromDeviceTimer = setTimeout(() => { openFromDevice(); }, OPEN_FROM_DEVICE_AFTER_MS);
     try {
-        const [appSdk, loadedAuthSdk, loadedFirestoreSdk] = await loadFirebaseSdk();
+        const [appSdk, loadedAuthSdk] = await loadFirebaseSdk();
         authSdk = loadedAuthSdk;
-        firestoreSdk = loadedFirestoreSdk;
         const app = appSdk.initializeApp(firebaseConfig);
+        firebaseApp = app;
         // Comme getAuth, avec la même mémoire de connexion, mais sans les fenêtres de connexion Google, inutiles ici : sur
         // iPhone et Safari, elles chargeaient un script de Google avant d'ouvrir l'appli, et la page le bloque (F2).
         auth = authSdk.initializeAuth(app, {
             persistence: [authSdk.indexedDBLocalPersistence, authSdk.browserLocalPersistence, authSdk.browserSessionPersistence]
         });
         auth.languageCode = 'fr'; // e-mails de confirmation et de mot de passe en français
-        db = firestoreSdk.getFirestore(app);
         const loading = document.getElementById('auth-gate-loading');
         if (loading) loading.hidden = true;
-        authSdk.onAuthStateChanged(auth, user => { void handleUserState(user); });
+        for (const type of ['focusin', 'pointerdown']) document.getElementById('cloud-auth-form')?.addEventListener(type, preloadFirestore, { once: true });
+        authSdk.onAuthStateChanged(auth, onAuthUser);
     } catch (error) {
         const loading = document.getElementById('auth-gate-loading');
         if (loading) loading.hidden = true;
@@ -3384,9 +3423,9 @@ async function openReadLinkView(token) {
     const announce = (state, detail = {}) => window.dispatchEvent(new CustomEvent('getready:read-link', { detail: { state, ...detail } }));
     announce('loading');
     try {
-        const [appSdk, , loadedFirestoreSdk] = await loadFirebaseSdk();
-        firestoreSdk = loadedFirestoreSdk;
-        db = firestoreSdk.getFirestore(appSdk.initializeApp(firebaseConfig));
+        const [appSdk] = await loadFirebaseSdk();
+        firebaseApp ??= appSdk.initializeApp(firebaseConfig);
+        await ensureFirestore();
         const snapshot = await firestoreSdk.getDoc(readLinkRef(token));
         const link = snapshot.exists() ? snapshot.data() : null;
         if (!link?.data) return announce('missing');

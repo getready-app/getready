@@ -5,6 +5,44 @@
 
 ---
 
+## 21/12/2026 (Firestore après connexion) — Firestore chargé seulement quand il sert : page de connexion 109 Ko plus légère, prête environ 1 s plus tôt
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, Firestore après » (21/12), puis « Oui, mets en ligne ».
+- **Changé** (`js/firebase-sync.js`) : démarrage avec app et auth seulement ; `ensureFirestore()` charge Firestore pour une personne connectée, un lien de lecture, ou dès qu'on touche au formulaire (préchargement) ; changements de compte traités dans l'ordre ; en cas d'échec, ouverture avec les données de l'appareil et nouvel essai toutes les 30 s.
+- **Tests** : 971 (contrôles ajoutés : seuls app et auth à l'écran de connexion, Firestore une fois connecté ; essai « échec fermé » adapté) ; base simulée 175/175 (deux modes) ; 23 parcours sur les deux versions (46/46).
+- **Mesuré** (local, compression, 5 mesures) : note 90-94 → 91-92 ; interactif 3,6-4,6 s → 3,5-3,7 s ; poids 744 → 635 Ko.
+- **Tests** : `npm test` 971 sur 971. **Versions** : `app.js?v=288`, `app.css?v=288`, service worker `v348`.
+
+### PROCHAINE ÉTAPE
+
+Mise en ligne, puis mesure en ligne.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 21/12/2026 (Vitesse sur téléphone en ligne) — Photo d'accueil moyenne et police non préchargée mises en ligne ; démo 72-75 → 81, connexion 82-84 → 85-88 sur téléphone
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (21/12).
+- **Avant** : 971 tests ; base simulée 175/175 (deux modes) ; parcours sur la version construite (lien, lecteur, envies, votes, budget, carnet, documents, carte animée) ; réglage Pages toujours sur GitHub Actions.
+- **Fait** : demande de fusion n° 64, vérification automatique au vert ; fusion (`main` = `efda149`) ; nouvelle version servie en 90 secondes ; 58 fichiers sur 58 identiques.
+- **En ligne** : connexion, carte (deux contrôles), service worker (42 fichiers), commentaires, envies, votes, Mes séjours, profil, idées, lien de lecture sans écart ; téléphone → photo moyenne, ordinateur → grande ; icônes affichées.
+- **Lighthouse en ligne** (3 mesures) : téléphone démo 81, connexion 85 à 88 ; ordinateur démo 99-100, connexion 88 ; accessibilité, bonnes pratiques, référencement 100.
+- **Remarque** : environ 250 Ko de requêtes illisibles dans les mesures en ligne ne viennent pas du site (page servie identique à la construction) ; notes en ligne un peu pessimistes.
+- **Tests** : `npm test` 971 sur 971. **Versions** : `app.js?v=287`, `app.css?v=287`, service worker `v347`.
+
+### PROCHAINE ÉTAPE
+
+Pistes suivantes de vitesse avec l'accord de Mohamed (icônes utilisées seulement, Firestore après connexion, code découpé).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Vitesse sur téléphone) — Photo d'accueil allégée sur téléphone et police d'icônes plus préchargée : démo 78 → 92-98, connexion 77 → 91 (local)
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
