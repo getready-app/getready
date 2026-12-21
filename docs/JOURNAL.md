@@ -5,6 +5,27 @@
 
 ---
 
+## 21/12/2026 (Bascule Vite : retour en arrière) — Première bascule sur la version construite : carte de la démo cassée en ligne, retour en arrière en 15 minutes, cause corrigée ; à refaire avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, bascule » (21/12).
+- **Fait** : demande de fusion n° 62, vérification automatique au vert (tests et construction chez GitHub) ; source Pages sur « GitHub Actions » ; fusion (`main` = `56c8f04`) ; publication automatique en 2 minutes ; 55 fichiers sur 56 identiques (le 56e : `.DS_Store` du Mac).
+- **En ligne** : connexion, commentaires, envies, votes, Mes séjours, profil, idées, lien de lecture sans écart ; Lighthouse téléphone : connexion 84 (avant 81), démo 75 (avant 74) ; accessibilité, bonnes pratiques, référencement 100. **Mais la carte de la démo ne s'affichait plus.**
+- **Cause** : Vite avait remplacé l'import de MapLibre de `js/carte.js` (chemin variable) par un aiguillage vers une liste vide ; mes parcours sur la version construite ne vérifiaient pas l'affichage de la carte.
+- **Retour en arrière** : source remise sur `main` (« legacy »), puis publication demandée (changer la source ne republie pas) ; site tel quel de nouveau servi, carte revenue (14/14) ; environ 15 minutes de carte cassée.
+- **Corrigé** (branche) : `/* @vite-ignore */` sur l'import ; la construction s'arrête si un tel aiguillage apparaît ; `.DS_Store` exclu ; carte vérifiée sur la version construite en local avec les vraies cartes (14/14) ; parcours de la carte sur les deux versions ; 970 tests. Guide complété.
+- **Reste** : refaire la bascule, avec l'accord de Mohamed.
+- **Tests** : `npm test` 970 sur 970. **Versions** : `app.js?v=286`, `app.css?v=286`, service worker `v346`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed son accord pour refaire la bascule.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Vite, étape 2 préparée) — Publication de la version construite préparée (GitHub Actions) ; passage et retour en arrière essayés ; rien de basculé
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

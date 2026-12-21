@@ -51,7 +51,8 @@ function recopier() {
         name: 'getready-recopier',
         apply: 'build',
         async closeBundle() {
-            for (const element of RECOPIES) await cp(path.join(RACINE, element), path.join(SORTIE, element), { recursive: true });
+            // Sans les fichiers cachés (.DS_Store de macOS, etc.).
+            for (const element of RECOPIES) await cp(path.join(RACINE, element), path.join(SORTIE, element), { recursive: true, filter: source => !path.basename(source).startsWith('.') });
             // Le manifeste reste à la racine : ses chemins (icônes, page de départ) sont relatifs à lui.
             const page = path.join(SORTIE, 'index.html');
             const html = await readFile(page, 'utf8');
@@ -103,12 +104,24 @@ export async function preparerServiceWorker(sortie = SORTIE) {
     return { liste, version };
 }
 
+// Garde-fou (21/12/2026) : Vite remplace un « import(`…${variable}…`) » qu'il ne sait pas lire par un aiguillage vers
+// une liste de fichiers ; vide, il échoue toujours (la carte était cassée en ligne). Ces imports doivent porter
+// « /* @vite-ignore */ » ; sinon, la construction s'arrête ici.
+export async function verifierImportsVariables(sortie = SORTIE) {
+    for (const fichier of (await fichiers(path.join(sortie, 'assets'))).filter(chemin => chemin.endsWith('.js'))) {
+        if ((await readFile(fichier, 'utf8')).includes('Unknown variable dynamic import')) {
+            throw new Error(`${path.basename(fichier)} : import à chemin variable remplacé par Vite (ajouter /* @vite-ignore */)`);
+        }
+    }
+}
+
 function serviceWorker() {
     return {
         name: 'getready-service-worker',
         apply: 'build',
         enforce: 'post',
         async closeBundle() {
+            await verifierImportsVariables();
             const { liste, version } = await preparerServiceWorker();
             this.info?.(`sw.js : ${liste.length} fichiers gardés hors ligne, cache ${version}`);
         }

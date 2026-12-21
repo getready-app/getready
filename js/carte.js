@@ -111,7 +111,8 @@ let library = null;
 function loadLibrary() {
     library ??= new Promise((resolve, reject) => {
         const styles = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `${MAP_FOLDER}/maplibre-gl.css` });
-        styles.addEventListener('load', () => import(`../${MAP_FOLDER}/maplibre-gl.mjs`).then(resolve, reject));
+        // @vite-ignore : sans lui, la version construite remplaçait cet import par une liste vide (carte cassée en ligne, 21/12).
+        styles.addEventListener('load', () => import(/* @vite-ignore */ `../${MAP_FOLDER}/maplibre-gl.mjs`).then(resolve, reject));
         styles.addEventListener('error', () => reject(new Error('Styles de la carte indisponibles')));
         document.head.append(styles);
     }).catch(error => {
