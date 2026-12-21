@@ -1,6 +1,8 @@
 # Publication de la version construite (lot 1a, étape 2 ; docs/decisions/0001-architecture.md, règle 2).
-# - Demande de fusion vers main : tests et construction seulement (vérification, rien n'est publié).
-# - Fusion dans main (ou lancement à la main) : tests, construction, puis publication de dist/ sur GitHub Pages.
+# - Demande de fusion vers main : vérification seulement (rien n'est publié) : tests, construction, base simulée
+#   (émulateur Firestore, deux modes) et parcours dans Chrome (site tel quel et version construite).
+# - Fusion dans main (ou lancement à la main) : les mêmes vérifications, puis publication de dist/ sur GitHub Pages
+#   seulement si toutes passent.
 #   Ne marche qu'une fois « Settings → Pages → Source » sur « GitHub Actions » (accord de Mohamed, docs/PUBLIER-LA-VERSION-CONSTRUITE.md).
 name: Publier le site
 
@@ -35,10 +37,57 @@ jobs:
         with:
           path: dist
 
+  base-simulee:
+    # Règles Firestore et synchronisation contre l'émulateur (projet de démonstration, aucun compte ni clé).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm install --global firebase-tools@15.37.0
+      - run: npm run test:emulator
+      - run: npm run test:emulator:eager
+
+  parcours:
+    # Les parcours de tests/navigateur dans Chrome, avec les données inventées (rien ne part sur Internet).
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [tel-quel, construit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Inter, dans la liste des polices du site : des largeurs de texte proches de celles du Mac et de l'iPhone.
+      - run: sudo apt-get update -q && sudo apt-get install -y -q fonts-inter
+      - run: npm run build
+        if: matrix.version == 'construit'
+      - run: node tests/navigateur/lancer.mjs
+        env:
+          CONSTRUIT: ${{ matrix.version == 'construit' && '1' || '' }}
+          CAPTURES: ${{ runner.temp }}/captures
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: captures-${{ matrix.version }}
+          path: ${{ runner.temp }}/captures
+          retention-days: 7
+
   publier:
-    # Seulement sur main : une demande de fusion ne publie jamais.
+    # Seulement sur main : une demande de fusion ne publie jamais. Toutes les vérifications doivent passer.
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: construire
+    needs: [construire, base-simulee, parcours]
     runs-on: ubuntu-latest
     permissions:
       pages: write

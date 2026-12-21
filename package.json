@@ -9,6 +9,8 @@
     "test": "node --test tests/*.test.mjs",
     "test:emulator": "firebase emulators:exec --only firestore --project demo-getready \"node --test tests/emulator/*.test.mjs\"",
     "test:emulator:eager": "GETREADY_FIRESTORE_GC=eager firebase emulators:exec --only firestore --project demo-getready \"node --test tests/emulator/*.test.mjs\"",
+    "test:navigateur": "node tests/navigateur/lancer.mjs",
+    "test:navigateur:construit": "CONSTRUIT=1 node tests/navigateur/lancer.mjs",
     "versions": "node outils/versions.mjs",
     "avant-publication": "node outils/avant-publication.mjs",
     "emulator": "firebase emulators:start --only firestore --project demo-getready",
