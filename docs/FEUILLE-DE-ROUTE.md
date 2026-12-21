@@ -25,7 +25,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] (19/12) Copie de sauvegarde automatique avant l'import d'un fichier, avec retour à la version d'avant (partie locale de E7 ; reprend l'idée « sauvegarde horodatée » ci-dessous)
 - [ ] Nouvelle mesure axe et Lighthouse (E3, E4), ~~meta description (F4)~~ (faite le 19/12) ; téléchargement à faire accepter par Mohamed
 - [x] Site ajouté à l'écran d'accueil essayé sur l'iPhone simulé (19/12) : plus de barre en haut sur téléphone, écran d'ouverture, clavier corrigé
-- [ ] Essai sur de vrais téléphones, appli installée : iPhone fait le 20/12 ; reste Android
+- [ ] Essai sur de vrais téléphones, appli installée : iPhone fait le 20/12 ; Android **simulé** fait le 21/12 (Pixel 7, Android 15, Chrome 124 : pages, glisser au doigt, mode avion, installable, vraie notification de bout en bout) ; reste un vrai téléphone Android
 - [x] **Validation de la phase 1 par Mohamed** (19/12). Reportés, pas faits : mesures axe et Lighthouse, parcours Playwright (téléchargements à faire accepter par Mohamed), essai sur de vrais téléphones, icônes Font Awesome réduites à celles utilisées
 - [x] Choix de la suite (19/12) : **phase 2 d'abord**, puis les nouvelles fonctionnalités (lots 2 à 7)
 
@@ -204,7 +204,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Documents hors ligne : photo, image ou PDF joint à une réservation, un vol, un trajet ou une info (demande de Mohamed, 19/12 ; `js/pieces.js`), stocké dans l'appareil ; stockage en ligne et partage : voir `A-ACTIVER-PLUS-TARD.md`
 - [x] Rappels sur l'accueil (« À ne pas oublier ») : document, réservation à faire, préparatifs, enregistrement en ligne, dépense à régler (20/12, en ligne)
 - [x] Rappels du séjour sur le téléphone, avec consentement, même appli fermée : départ, vols, réservations à faire ; relais Cloudflare et site en ligne le 21/12
-- [x] Notifications de l'activité du groupe (nouveau vote, commentaire sans son texte, envie, activité au planning), avec consentement ; canal du groupe ; relais mis à jour le 21/12 (site pas encore en ligne)
+- [x] Notifications de l'activité du groupe (nouveau vote, commentaire sans son texte, envie, activité au planning), avec consentement ; canal du groupe ; relais et site en ligne le 21/12
 - [x] Carnet de voyage imprimable / PDF (20/12, en ligne)
 - [ ] Abonnement calendrier (flux ICS mis à jour)
 - [x] Infos pratiques par destination (urgences, prises, monnaie, pourboires, décalage) avec sources datées, 25 pays (20/12, en ligne)
