@@ -1,6 +1,6 @@
 # 0005 — Lien de lecture sans compte : une copie choisie, lisible par qui a le lien
 
-- **Statut :** préparée le 21/12/2026, à la demande de Mohamed (« Lien sans compte », puis ses choix). Pas encore en ligne : les règles n° 4 demandent sa publication (guide `docs/PUBLIER-LES-REGLES.md`), puis le site.
+- **Statut :** préparée le 21/12/2026, à la demande de Mohamed (« Lien sans compte », puis ses choix). Règles n° 4 publiées le 21/12/2026 avec son accord ; le site n'est pas encore en ligne.
 - **Choix de Mohamed :** la copie montre l'itinéraire et la carte, les vols et trajets, les préparatifs et le budget ; elle reste valable jusqu'à 30 jours après la fin du séjour ; elle suit automatiquement les modifications.
 
 ## Choix techniques
