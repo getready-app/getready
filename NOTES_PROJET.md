@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 20/12/2026 (Liste d'envies).
+> Dernière mise à jour : 21/12/2026 (Version 265 en ligne).
 
 ---
 
@@ -136,7 +136,7 @@
 - **Icône « G » gris dans le simulateur** (20/12) : Vient du simulateur (certificats refusés par `SafariViewService`), pas du site. Pour tester l'icône : servir le site depuis le Mac (`npm run fictif -- --avec-sw`).
 - **Ouverture animée** (20/12) : Appli installée seulement (`display-mode: standalone`). Durée : 2,2 s dans `css/epure.css` (`opening-out`), au moins 2 s demandé par Mohamed (`tests/appli-installee.test.mjs`).
 - **Mode « Aujourd'hui »** (20/12) : `js/aujourdhui.js` et `renderTodayMode` (`js/app.js`), tests `tests/aujourdhui.test.mjs`. Se voit avec le séjour fictif « Hiver à Montréal ». Utilise l'heure du téléphone.
-- **Version en ligne** (20/12) : `main` = `04d5da6`, `?v=258` (20/12/2026), avec la carte du séjour. Règles en ligne : n° 2 (`firestore.rules`).
+- **Version en ligne** (20/12) : `main` = `6064119`, `?v=265` (20/12/2026), avec la carte du séjour. Règles en ligne : n° 2 (`firestore.rules`).
 - **Carte du séjour** (20/12) : `js/carte.js` et la section « CARTE DU SÉJOUR » de `js/app.js`, tests `tests/carte.test.mjs`, outil dans `vendor/maplibre-gl-6.20.0/`. Champ `position` (« lat,lng »). Se voit avec le séjour fictif « Hiver à Montréal ». En ligne depuis le 20/12.
 - **Choix Planning / Carte** (20/12) : calculé par `renderTripMap`, appelé au début de `renderProgramme`. Contrôler la démo publique (`?demo=japon`) avant chaque mise en ligne : elle ne passe pas par `refreshAllUI` à l'ouverture.
 - **Du planning à la carte** (20/12) : `showStageOnMap` (`js/app.js`). La carte Google du Carnet (`refreshMapEmbed`) ne reçoit son adresse que si elle est visible. En ligne depuis le 20/12.
@@ -188,7 +188,8 @@
 - **Version 254 en ligne** (20/12) : hors ligne complet mis en ligne ; 895 tests.
 - **Votes en groupe** (20/12) : onglet « Votes » du Carnet, un bulletin par compte, totaux seulement.
 - **Version 258 en ligne** (20/12) : votes du groupe mis en ligne ; 902 tests.
-- **Liste d'envies** (20/12) : section « Envies du groupe » de l'itinéraire, placer ou glisser dans une journée, mettre au vote ; pas en ligne.
+- **Liste d'envies** (20/12) : section « Envies du groupe » de l'itinéraire, placer ou glisser dans une journée, mettre au vote.
+- **Version 265 en ligne** (21/12) : liste d'envies mise en ligne ; 907 tests.
 
 ### En cours
 
@@ -228,7 +229,7 @@
 ## 4. Pour reprendre une session
 
 - Dossier : `~/Documents/Moi/ProjetBTS/GetReady` (déplacé en décembre 2026 ; avant : `~/Documents/YnovCampus/ProjetBTS/`, chemin encore cité dans d'anciennes entrées du journal).
-- Branche actuelle : `phase-2-securite` (créée le 19/12 à partir de la fin de `phase-1-design`, qui ne reçoit plus de commits). `main` = `04d5da6` = version en ligne (20/12/2026).
+- Branche actuelle : `phase-2-securite` (créée le 19/12 à partir de la fin de `phase-1-design`, qui ne reçoit plus de commits). `main` = `6064119` = version en ligne (20/12/2026).
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
@@ -485,6 +486,7 @@
 - **20/12/2026 (Votes en groupe)** — Carnet : votes du groupe (question, 2 à 6 choix, un bulletin par compte, totaux seulement) ; 902 tests.
 - **20/12/2026 (Version 258 en ligne)** — « Votes du groupe » mis en ligne avec l'accord de Mohamed ; 902 tests.
 - **20/12/2026 (Liste d'envies)** — Itinéraire : liste d'envies du groupe, à placer dans une journée (bouton ou glisser) ou à mettre au vote ; 907 tests.
+- **21/12/2026 (Version 265 en ligne)** — « Liste d'envies » mise en ligne avec l'accord de Mohamed ; 907 tests.
 
 ## 9. En attente de Mohamed
 
