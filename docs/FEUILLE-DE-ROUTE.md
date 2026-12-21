@@ -77,7 +77,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] **Liste des séjours cassée en ligne** (E5), partie index : exemption `members.uid` (groupe de collections) créée et construite le 06/12/2026 ; l'erreur d'index a disparu en ligne
 - [x] Règles publiées comparées le 06/12/2026 : version du 14/11 (= commit `2ad28e8`), sans le bloc des séjours multiples (`db7765b`, 17/11)
 - [x] Publier les règles corrigées et testées (après l'étape 4 du lot 0.5) — action de Mohamed ; fera disparaître l'erreur de permission (E5)
-- [ ] Ajouter `firestore.indexes.json` et le déclarer dans `firebase.json` pour versionner l'index — avec accord (configuration Firebase)
+- [x] `firestore.indexes.json` (copie exacte de l'index en ligne : membres par compte, groupe de collections) déclaré dans `firebase.json` — 21/12, avec l'accord de Mohamed ; rien publié (identique)
 - [x] M14 chez Mohamed : l'ancienne démo « Lisbonne entre copines 🌞 » retirée de son navigateur et son voyage au Japon remis en ligne (06/12/2026, avec son accord ; copie `notre-voyage-au-japon-cap-commun.json` à côté du dossier GetReady)
 - [ ] M14 ailleurs : reconnaître cette ancienne démo dans les autres navigateurs (titre, « EXEMPLES FICTIFS ») et proposer de l'effacer, sans jamais l'envoyer en ligne (lot 1c)
 - [x] Transfert sur GitHub : fait le 20/12
