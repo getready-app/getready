@@ -34,7 +34,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=258">
+    <link rel="stylesheet" href="css/app.css?v=265">
 </head>
 <body>
 
@@ -313,6 +313,15 @@
                 <details class="trip-map-missing" id="trip-map-missing" open hidden><summary><span id="trip-map-missing-count"></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><ul id="trip-map-missing-list"></ul></details>
             </section>
             <div class="timeline" id="programme-list"></div>
+            <section class="wishlist" id="wishlist" aria-labelledby="wishlist-title">
+                <div class="wishlist-head"><h2 id="wishlist-title">Envies du groupe</h2><button type="button" class="ep-btn-tonal wishlist-vote" id="wishlist-vote" data-action="openVoteFromWishes" hidden><i class="fa-solid fa-square-poll-vertical" aria-hidden="true"></i> Mettre au vote</button></div>
+                <p class="wishlist-intro">Note les idées de chacun, sans date. Ensuite, touche « Placer », ou glisse-les sur une journée.</p>
+                <div class="wishlist-add">
+                    <input type="text" id="wish-input" maxlength="120" placeholder="Ex. : goûter un kouign-amann" aria-label="Nouvelle envie" data-action="handleWishEnter" data-action-event="keydown" data-action-event-object>
+                    <button type="button" class="ep-btn-tonal wish-add-button" data-action="addWish"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter</button>
+                </div>
+                <ul class="wishlist-items" id="wishlist-items"></ul>
+            </section>
         </div>
         <button type="button" class="btn-add-float" data-action="openItineraryEditor" aria-label="Modifier l’itinéraire : ajouter une étape, une journée ou une activité" title="Modifier l’itinéraire"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
     </div>
@@ -1596,10 +1605,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=258"></script>
-    <script type="module" src="js/app.js?v=258"></script>
+    <script src="js/flight-api-config.js?v=265"></script>
+    <script type="module" src="js/app.js?v=265"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=258"></script>
+    <script src="js/pwa.js?v=265"></script>
 </body>
 </html>

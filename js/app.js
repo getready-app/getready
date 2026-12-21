@@ -8,30 +8,31 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=258';
+} from './currency.js?v=265';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, showMessage } from './dialogs.js?v=258';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=258';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=258';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=258';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=258';
-import { dayAlerts } from './alertes.js?v=258';
-import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=258';
-import { tripReminders } from './rappels.js?v=258';
-import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=258';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=258';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=258';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=258';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=258';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=258';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=258';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=258';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=258';
-import { readProfile, writeProfile } from './profil.js?v=258';
-import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=258';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=258';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=258';
-import './firebase-sync.js?v=258';
+import { askConfirm, askText, showMessage } from './dialogs.js?v=265';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=265';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=265';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=265';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=265';
+import { dayAlerts } from './alertes.js?v=265';
+import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=265';
+import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=265';
+import { tripReminders } from './rappels.js?v=265';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=265';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=265';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=265';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=265';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=265';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=265';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=265';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=265';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=265';
+import { readProfile, writeProfile } from './profil.js?v=265';
+import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=265';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=265';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=265';
+import './firebase-sync.js?v=265';
 
 /**
  * Cap Commun — client application module.
@@ -1731,6 +1732,7 @@ function refreshAllUI() {
     updateBudgetUI();
     renderInfos();
     renderVotes();
+    renderWishlist();
     renderTravelDocuments();
     renderCountries();
     renderReviewCard();
@@ -3737,6 +3739,7 @@ function deletedLabel(item, fallback) {
 
 function refreshItineraryViews() {
     renderProgramme();
+    renderWishlist();
     renderDashboardSummary();
     if (document.getElementById('modal-itinerary-editor')?.classList.contains('active')) renderItineraryEditor();
 }
@@ -5060,6 +5063,7 @@ function shortDayLabel(date) {
 
 function openMoveActivity(progId, activityId) {
     if (!requireEditor()) return;
+    document.getElementById('move-activity-title').textContent = 'Déplacer l’activité';
     const stage = appData.programme.find(item => String(item.id) === String(progId));
     const activity = stage?.activites?.find(item => String(item.id) === String(activityId));
     if (!activity) return;
@@ -5080,6 +5084,11 @@ function openMoveActivity(progId, activityId) {
 function chooseActivityDay(toStageId, date) {
     const moving = movingActivity;
     if (!moving) return;
+    if (moving.wishId !== undefined) {
+        closeModal('modal-move');
+        placeWishOn(moving.wishId, toStageId, date);
+        return;
+    }
     moveActivity(moving.stageId, moving.activityId, toStageId, date);
     // L'activité a quitté la journée affichée : le focus revient sur la date choisie dans le planning.
     const modal = document.getElementById('modal-move');
@@ -6929,6 +6938,130 @@ function openEditInfoModal(id) {
     openModal('modal-infos');
 }
 
+// --- LISTE D'ENVIES (js/envies.js) ---
+// Idées sans date, puis placées dans une journée (bouton « Placer », ou glissées sur une date de l'itinéraire).
+function renderWishlist() {
+    const list = document.getElementById('wishlist-items');
+    if (!list) return;
+    const wishes = (appData.envies || []).filter(wish => wish && wish.texte);
+    const vote = document.getElementById('wishlist-vote');
+    if (vote) vote.hidden = wishes.length < 2;
+    list.innerHTML = wishes.length ? wishes.map(wish => `<li class="wish-item">
+        <span class="wish-drag" data-wish-id="${esc(wish.id)}" aria-hidden="true" title="Glisser sur une journée"><i class="fa-solid fa-grip-vertical"></i></span>
+        <button type="button" class="wish-text" ${actionAttrs('editWish', [wish.id])} aria-label="${esc(`${wish.texte} · modifier`)}">${esc(wish.texte)}</button>
+        <button type="button" class="wish-place" ${actionAttrs('openPlaceWish', [wish.id])} aria-label="${esc(`Placer « ${wish.texte} » dans une journée`)}"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i><span class="wish-place-label"> Placer</span></button>
+        <button type="button" class="wish-delete" ${actionAttrs('deleteWish', [wish.id])} aria-label="${esc(`Supprimer « ${wish.texte} »`)}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
+    </li>`).join('') : '<li class="wishlist-empty">Aucune envie pour l’instant.</li>';
+}
+
+function handleWishEnter(event) {
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        addWish();
+    } else clearFieldError(event.target);
+}
+
+function addWish() {
+    if (!requireEditor()) return;
+    const input = document.getElementById('wish-input');
+    const wish = cleanWish(input.value, appData.envies);
+    if (wish.error) {
+        reportFieldErrors([[input, wish.error]]);
+        return;
+    }
+    appData.envies = [...(appData.envies || []), { id: newItemId(), texte: wish.texte, at: new Date().toISOString() }];
+    input.value = '';
+    clearFieldError(input);
+    saveToLocalStorage();
+    renderWishlist();
+    input.focus();
+}
+
+const findWish = wishId => (appData.envies || []).find(wish => String(wish?.id) === String(wishId));
+const shortText = text => (String(text).length > 40 ? `${String(text).slice(0, 39)}…` : String(text));
+
+async function editWish(wishId) {
+    const wish = findWish(wishId);
+    if (!wish || !requireEditor()) return;
+    const text = await askText({ title: 'Modifier l’envie', label: 'Envie', value: wish.texte, confirmLabel: 'Enregistrer', maxLength: WISH_MAX });
+    if (text === null || !findWish(wishId)) return;
+    const cleaned = cleanWish(text, appData.envies, wishId);
+    if (cleaned.error) {
+        await showMessage({ title: 'Pas enregistré', message: cleaned.error });
+        return;
+    }
+    appData.envies = appData.envies.map(item => (String(item?.id) === String(wishId) ? { ...item, texte: cleaned.texte } : item));
+    saveToLocalStorage();
+    renderWishlist();
+}
+
+function deleteWish(wishId) {
+    const wish = findWish(wishId);
+    if (!wish || !requireEditor()) return;
+    deleteWithUndo(`Supprimé : « ${shortText(wish.texte)} »`, ['envies'], () => {
+        appData.envies = (appData.envies || []).filter(item => String(item?.id) !== String(wishId));
+    }, renderWishlist);
+}
+
+// Même fenêtre que « Déplacer l'activité » : la liste des journées de chaque étape.
+function openPlaceWish(wishId) {
+    const wish = findWish(wishId);
+    if (!wish || !requireEditor()) return;
+    movingActivity = { wishId: wish.id };
+    document.getElementById('move-activity-title').textContent = 'Placer l’envie';
+    document.getElementById('move-activity-name').textContent = wish.texte;
+    const stages = (appData.programme || []).filter(item => item.jours?.length);
+    document.getElementById('move-activity-hint').textContent = stages.length
+        ? 'Choisis la journée. Tu pourras ajouter l’heure ensuite.'
+        : 'Ajoute d’abord une étape et ses journées dans l’itinéraire.';
+    document.getElementById('move-activity-days').innerHTML = stages.map(item => `
+        <div class="move-stage" role="group" aria-label="${esc(item.ville || 'Étape')}">${stages.length > 1 ? `<h4>${esc(item.ville || 'Étape')}</h4>` : ''}<div class="move-days">${sortedItineraryDays(item).map(date => {
+            const count = (item.activites || []).filter(entry => entry.date === date).length;
+            return `<button type="button" class="move-day" ${actionAttrs('chooseActivityDay', [item.id, date])} aria-label="${esc(`${itineraryFullDate(date)}, ${pluralActivities(count)}`)}">${esc(shortDayLabel(date))}</button>`;
+        }).join('')}</div></div>`).join('');
+    openModal('modal-move');
+}
+
+// L'envie devient une activité sans heure de cette journée ; la journée s'affiche dans l'itinéraire. « Annuler » remet tout.
+function placeWishOn(wishId, stageId, date) {
+    movingActivity = null;
+    const wish = findWish(wishId);
+    if (!wish || !requireEditor()) return;
+    const trial = { programme: JSON.parse(JSON.stringify(appData.programme || [])), envies: JSON.parse(JSON.stringify(appData.envies || [])) };
+    if (!placeWish(trial, { wishId, stageId, date }, () => 0)) return;
+    deleteWithUndo(`Placée au ${shortDayLabel(date)} : « ${shortText(wish.texte)} »`, ['programme', 'envies'], () => {
+        placeWish(appData, { wishId, stageId, date }, newItemId);
+        selectedItineraryProgrammeId = (appData.programme || []).find(item => String(item.id) === String(stageId))?.id ?? selectedItineraryProgrammeId;
+        selectedItineraryDayByProgramme[selectedItineraryProgrammeId] = date;
+    }, refreshItineraryViews);
+}
+
+// Mettre au vote : la fenêtre « Nouveau vote », avec les envies comme choix (6 au plus).
+function openVoteFromWishes() {
+    const options = wishesForVote(appData.envies);
+    if (options.length < 2) return;
+    openAddVoteModal();
+    document.getElementById('vote-question').value = 'Quelle envie choisir ?';
+    document.getElementById('vote-options-fields').innerHTML = options.map((text, index) => voteOptionFieldHtml(index, text)).join('');
+    document.getElementById('vote-option-add').hidden = options.length >= VOTE_LIMITS.maxOptions;
+}
+
+document.addEventListener('pointerdown', event => {
+    const handle = event.target.closest?.('.wish-drag');
+    if (!handle) return;
+    const wish = findWish(handle.dataset.wishId);
+    const row = handle.closest('.wish-item');
+    if (!wish || !row) return;
+    startActivityDrag(event, {
+        label: wish.texte,
+        findTarget: (x, y) => document.elementFromPoint(x, y)?.closest('.itinerary-date-card') || null,
+        onStart: () => row.classList.add('is-moving'),
+        onDrop: card => placeWishOn(wish.id, ...JSON.parse(card.dataset.actionArgs))
+    });
+    window.addEventListener('pointerup', () => row.classList.remove('is-moving'), { once: true });
+    window.addEventListener('pointercancel', () => row.classList.remove('is-moving'), { once: true });
+});
+
 // --- VOTES DU GROUPE (js/votes.js) ---
 // Chaque compte vote pour lui-même : son empreinte (jamais son nom ni son adresse). Démo : un seul votant, sur cet appareil.
 function currentVoter() {
@@ -8022,6 +8155,7 @@ function initializeApp() {
     renderDashboardSummary();
     renderInfos();
     renderVotes();
+    renderWishlist();
     renderTravelDocuments();
     renderCountries();
     renderReviewCard();
@@ -8392,6 +8526,12 @@ const ACTIONS = {
     saveBudget,
     openAddInfoModal,
     openAddVoteModal,
+    addWish,
+    handleWishEnter,
+    editWish,
+    deleteWish,
+    openPlaceWish,
+    openVoteFromWishes,
     addVoteOptionField,
     saveVote,
     castVote,
