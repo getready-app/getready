@@ -5,6 +5,26 @@
 
 ---
 
+## 21/12/2026 (Essai sur Android) — Essai dans le vrai Chrome d'Android (téléphone simulé) : pages, glisser au doigt, mode avion, installable, et première vraie notification de bout en bout
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Essai sur Android », puis « Oui, installe » (outils Android de Google, licence acceptée avec son accord) et « Oui, accepte » (conditions de Chrome, sans compte Google ; notifications de Chrome autorisées pour l'essai) (21/12).
+- **Installé** : outils Android de Google par Homebrew (`/opt/homebrew/share/android-commandlinetools`, 3,6 Go) et téléphone simulé `getready-pixel` (Pixel 7, Android 15 avec services Google, `~/.android/avd`, 1,8 Go). Supprimables : `brew uninstall --cask android-commandlinetools`, puis effacer ces deux dossiers.
+- **Serveur de test** (localhost:8010, comptes inventés, vrai sw.js) : connexion de Léa ; accueil, itinéraire, préparatifs, budget, carnet, réglages sans rien qui dépasse ; installable (manifeste lu, aucune erreur) ; service worker actif ; **mode avion** : appli rouverte avec le séjour gardé sur le téléphone.
+- **Glisser au doigt** (vrais gestes Android) : l'envie suit le doigt ; près du haut, la page défile jusqu'aux journées ; posée sur « jeu. 21 janv. » : devenue une activité, « Placée au jeu. 21 janv. ». **À améliorer** : sur ce format, la rangée des journées arrive au ras de la barre d'adresse pendant le glisser ; le geste marche mais demande de la précision (le bouton « Placer » reste simple).
+- **Vraie notification de bout en bout** (site servi au port 8000, sans compte ; le serveur de test refuse ce port pour que les données inventées n'atteignent jamais le relais) : autorisation accordée, abonnement auprès de Google (FCM) avec la vraie clé du relais, inscription à un canal d'essai du vrai relais, message envoyé par le relais (« sent: 1 ») ; Android a affiché « Essai GetReady — Léa a ajouté une envie : Phare (essai) » avec l'icône de GetReady. Ménage : appareil d'essai oublié par le relais, téléphone désabonné.
+- **Pas vérifié** : un vrai téléphone Android ; un rappel à 9 h (tâche programmée) arrivé sur un téléphone.
+- **Tests** : `npm test` 956 sur 956. **Versions** : `app.js?v=282`, `app.css?v=282`, service worker `v342`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Proposition : rendre le glisser plus facile sur petit écran.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Version 282 en ligne) — « Activité du groupe » mise en ligne avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
