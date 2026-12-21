@@ -5,6 +5,24 @@
 
 ---
 
+## 21/12/2026 (Mesure accessibilité) — Mesure de l'accessibilité et de la rapidité (Lighthouse, axe) : accessibilité 100, trois petits défauts axe
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Mesure accessibilité », puis « Oui, télécharge » (21/12). Lighthouse 13.9.1 et axe-core 4.14.1 téléchargés depuis npm dans un dossier de travail hors du projet (93 Mo, sans script d'installation).
+- **Lighthouse, site en ligne** : connexion et démo, téléphone et ordinateur : accessibilité 100, bonnes pratiques 100, référencement 100 ; rapidité 74 à 99 (frein : JavaScript non compressé, réglé plus tard par Vite).
+- **axe, écrans connectés** (serveur de test, 390 et 1280 px, clair et sombre) : aucun défaut de contraste ; 3 défauts : nom de deux boutons des Réglages sans le texte visible (« Lecture seule », « Auto ») — sérieux ; titre « Choisis ta journée » en niveau 3 après un niveau 1 — modéré ; lien « Aller au contenu » hors des zones de la page — modéré.
+- **Fiche** : `docs/mesures/2026-12-21-accessibilite-rapidite.md`.
+- **Tests** : `npm test` 959 sur 959. **Versions** : `app.js?v=284`, `app.css?v=284`, service worker `v344`.
+
+### PROCHAINE ÉTAPE
+
+Proposer à Mohamed de corriger les 3 défauts.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Index Firestore) — Index Firestore versionné : `firestore.indexes.json` déclaré dans `firebase.json`, avec l'accord de Mohamed ; rien n'a changé en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
