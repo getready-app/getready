@@ -5,6 +5,24 @@
 
 ---
 
+## 21/12/2026 (Version 265 en ligne) — « Liste d'envies » mise en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Accord** : « Oui, mets en ligne » (nuit du 20 au 21/12). Pull Request n° 54, `main` = `6064119`.
+- **Avant** : base simulée 163 sur 163 dans les deux modes, démo essayée sur l'ordinateur.
+- **En ligne** : fichiers identiques à Git (12 sur 12) ; démo publique contrôlée (18 parcours, dont les envies) ; vraie page de connexion sans erreur ; page de confidentialité qui mentionne les envies.
+- **Pas vérifié** : glisser au doigt sur un vrai téléphone, un vrai séjour partagé en ligne, Android.
+- **Tests** : `npm test` 907 sur 907. **Versions** : `app.js?v=265`, `app.css?v=265`, service worker `v325`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Propositions : essai sur son vrai iPhone (mode avion, votes, envies), ou commentaires et réactions sur les idées.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Liste d'envies) — Itinéraire : liste d'envies du groupe, à placer dans une journée (bouton ou glisser) ou à mettre au vote
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
