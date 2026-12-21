@@ -5,6 +5,67 @@
 
 ---
 
+## 21/12/2026 (Règles n° 3 publiées) — Règles Firebase n° 3 (rôle lecteur) publiées avec l'accord de Mohamed ; le site n'est pas encore en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, publie les règles » (21/12).
+- **Comment** : l'extension Chrome ne répondait pas ; l'outil Firebase du Mac, déjà connecté au compte de Mohamed, a servi (aucune connexion faite à sa place, aucune clé affichée).
+- **Avant** : règles en ligne lues et gardées dans `~/Documents/Moi/ProjetBTS/regles-firebase-avant.txt` (hors du dépôt) : identiques aux règles n° 2 (publiées le 20/12 à 12 h 31 UTC).
+- **Publié** : `firebase deploy --only firestore:rules` : fichier vérifié sans erreur, puis mis en service (21/12, 03 h 04 UTC). Règles en ligne relues : identiques à `firestore.rules`.
+- **Après** : site en ligne (version 268) : page de connexion, carte, Mes séjours et commentaires en démo, sans écart. Le code du site en ligne avait été essayé avec ces règles : 163/163.
+- **Pas vérifié** : avec un vrai compte sur le site en ligne (il n'y en a plus). Retour en arrière possible : règles n° 2 (`docs/firebase/regles-n2-publiees-2026-12-20.rules`).
+- **Tests** : `npm test` 925 sur 925. **Versions** : `app.js?v=271`, `app.css?v=271`, service worker `v331`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut mettre le site en ligne (rôle lecteur).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 21/12/2026 (Rôle lecteur) — Rôle lecteur (partie 1) : inviter en « Seulement le voir », changer le rôle d'un membre, séjour en lecture seule ; règles n° 3 prêtes, pas publiées
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Rôle lecteur », puis « Oui, partie 1 » (21/12). La partie 2 (lien sans compte) viendra après. Pas en ligne.
+- **Règles n° 3** (`firestore.rules`) : un lecteur lit, toute écriture refusée sauf sa marque « rangé » ; l'invitation fixe le rôle (sans rôle = « Peut modifier ») ; seul l'organisateur change un rôle, rien d'autre dans la fiche. Les n° 2 sont gardées (`docs/firebase/regles-n2-publiees-2026-12-20.rules`) ; un test vérifie que le n° 3 n'ajoute rien d'autre.
+- **Appli** : invitation avec choix « Modifier le séjour » ou « Seulement le voir » ; dans « Personnes qui partagent ce séjour », rôle affiché et bouton « Lecture seule » / « Autoriser à modifier » ; pour un lecteur, bande « Lecture seule », tout ce qui modifie est caché et refusé (liste de ce qui est permis), rien n'est envoyé en ligne, commentaires lisibles sans écrire, « Partagé · lecture seule » dans Mes séjours ; rôle suivi en direct et gardé sur l'appareil pour le hors ligne.
+- **Rangement d'un séjour** : la fiche relue est réécrite à l'identique sauf la marque et la date (ce qu'un lecteur a le droit d'écrire).
+- **Corrigé pendant les essais** : bande sous le bouton Réglages sur téléphone ; adresse e-mail coupée en deux dans la liste des membres ; bande collée au bord sur tablette et ordinateur.
+- **Essais** : 925 tests ; base simulée 170/170 dans les deux modes (7 nouveaux essais du lecteur) ; parcours lecteur 120/120 (320, 390 sombre, 820, 1280 sombre) ; 16 parcours d'avant sans écart ; **le site en ligne (version 268) avec les règles n° 3 : 163/163 dans les deux modes**.
+- **Guide** : `docs/PUBLIER-LES-REGLES.md` réécrit pour les règles n° 3 (231 lignes, retour aux n° 2). Décision : `docs/decisions/0004-role-lecteur.md`.
+- **Pas vérifié** : sur un vrai téléphone ; avec les vraies règles en ligne (pas publiées).
+- **Tests** : `npm test` 925 sur 925. **Versions** : `app.js?v=271`, `app.css?v=271`, service worker `v331`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed son accord pour publier les règles n° 3 (guide pas à pas), puis pour mettre le site en ligne.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 21/12/2026 (Version 268 en ligne) — « Commentaires » mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (21/12).
+- **Avant** : règles Firebase inchangées, 915 tests, base simulée 163/163 (deux modes), parcours commentaires 100/100 (démo comprise).
+- **Publié** : demande de fusion n° 55, fusionnée ; `main` = `09f7179`, `?v=268`.
+- **Après** : 12 fichiers sur 12 identiques en ligne ; sur le vrai site : commentaires en démo 14/14 (signé « Toi », 👍, la bulle suit l'envie placée), envies, votes, idées, profil, carte et page de connexion sans écart.
+- **Pas vérifié** : avec deux vrais comptes sur le site en ligne, sur un vrai téléphone.
+- **Tests** : `npm test` 915 sur 915. **Versions** : `app.js?v=268`, `app.css?v=268`, service worker `v328`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Propositions : rôle lecteur (lien en lecture seule), ou notifications avec consentement.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Commentaires) — Commentaires et 👍 sur les idées du groupe : envies, votes, et l'activité née d'une envie placée
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

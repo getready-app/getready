@@ -191,10 +191,11 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 
 ## Lot 4 — Groupe · à faire
 
-- [ ] Rôle lecteur, lien de partage en lecture seule sans compte
+- [x] Rôle lecteur (avec un compte) : inviter en « Seulement le voir », changer le rôle d'un membre, séjour en lecture seule ; règles n° 3 publiées le 21/12 (site pas encore en ligne)
+- [ ] Lien de partage en lecture seule sans compte
 - [x] Sondages de groupe avec votes : onglet « Votes » du Carnet (dates, destinations, activités…), un bulletin par compte, totaux seulement, égalité jamais tranchée à la place du groupe (20/12, en ligne)
 - [x] Liste d'envies à glisser dans l'itinéraire : « Envies du groupe », placer (bouton) ou glisser sur une date, mettre au vote (en ligne le 21/12)
-- [x] Commentaires et réactions sur les idées : bulle sur les envies et les votes (et sur l'activité née d'une envie placée), messages signés du prénom, 👍 « Je suis partant·e » (pas encore en ligne)
+- [x] Commentaires et réactions sur les idées : bulle sur les envies et les votes (et sur l'activité née d'une envie placée), messages signés du prénom, 👍 « Je suis partant·e » (en ligne le 21/12)
 - [ ] Historique des modifications (qui, quoi, quand), présence en temps réel
 
 ## Lot 5 — Effet waouh · à faire

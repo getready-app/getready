@@ -5776,3 +5776,26 @@ input::-webkit-date-and-time-value { margin: 0; text-align: left; }
 .comments-add > .field-error { order: 3; flex-basis: 100%; }
 .comments-add input { flex: 1 1 0; min-width: 0; width: 0; padding: 0 14px; font-size: 16px; }
 .comment-send { flex: none; min-height: 44px; padding: 0 16px; }
+
+/* ==========================================================================
+   Lecture seule (rôle lecteur) : la bande, et ce qui ne sert qu'à modifier.
+   Les boutons d'actions refusées sont cachés par js/app.js (READ_ONLY_ACTIONS).
+   ========================================================================== */
+.read-only-note { display: flex; align-items: flex-start; gap: 10px; margin: 16px max(16px, 3vw) 0; padding: 12px 16px; border-radius: var(--ep-radius); color: var(--ep-ink); background: var(--ep-accent-soft); font-size: 14px; line-height: 1.45; }
+.read-only-note[hidden] { display: none; }
+.read-only-note i { flex: none; margin-top: 3px; color: var(--ep-accent-text); }
+.read-only-note strong { font-weight: 700; }
+body.is-read-only :is(.wishlist-add, .comments-add, .budget-people-add-row, .prep-day-add-row, .itinerary-plan-empty .ep-btn-tonal) { display: none !important; }
+/* Téléphone : les boutons du haut (Réglages) flottent en haut à droite de la page ; la bande leur laisse la place. */
+@media (max-width: 1079px) {
+    .read-only-note { margin: 10px 64px 0 max(16px, 3vw); }
+}
+
+/* Personnes qui partagent le séjour : le rôle et ses deux boutons passent sous l'adresse quand la place manque. */
+.cloud-member-row { flex-wrap: wrap; }
+.cloud-member-identity { flex: 1 1 160px; }
+.cloud-member-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.cloud-invite-role { display: grid; gap: 4px; margin: 4px 0 8px; padding: 0; border: 0; }
+.cloud-invite-role legend { margin-bottom: 4px; padding: 0; color: var(--ep-ink-2); font-size: 14px; }
+.cloud-invite-role label { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ep-ink); font-size: 15px; cursor: pointer; }
+.cloud-invite-role input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--ep-accent); }
