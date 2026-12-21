@@ -108,3 +108,12 @@ Version construite en local avec compression, téléphone simulé, 5 mesures (no
 Hors connexion : 40 fichiers au lieu de 42 (les polices des marques et de compatibilité, jamais utilisées, ne sont plus téléchargées à l'installation).
 
 Vérifié : 974 tests (dont `tests/icones-reduites.test.mjs` : toute icône écrite dans le code doit être dans la version réduite) ; les 23 parcours sur les deux versions (46/46).
+
+**En ligne** (`main` = `7b5db11`, Lighthouse, 3 mesures ; note / plus grand élément / poids venant du site) :
+
+| Page | Téléphone | Ordinateur |
+|---|---|---|
+| Démo | 82 à 86 / 3,6 s / 443 Ko (avant : 81, 600 Ko environ) | 99 |
+| Connexion | 85 à 89 / 2,8-3,5 s / 463 Ko (avant : 89-90, 641 Ko) | 88 |
+
+Le poids baisse comme prévu (environ 160 à 180 Ko de moins). Les notes en ligne varient d'une mesure à l'autre : temps de réponse de GitHub (89 à 228 ms selon la mesure) et, dans chaque mesure, environ 250 Ko de requêtes illisibles qui ne viennent pas du site (comptées comme bloquantes). Sur ces trois mesures, la note de connexion n'est donc pas comparable à la précédente ; en local, sans ces requêtes, elle passe de 81-93 à 95.

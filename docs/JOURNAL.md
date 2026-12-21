@@ -5,6 +5,25 @@
 
 ---
 
+## 21/12/2026 (Icônes réduites en ligne) — Icônes réduites aux 101 utilisées, en ligne : environ 160 à 180 Ko de moins par page
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (21/12).
+- **Avant** : 974 tests ; base simulée 175/175 (deux modes) ; 46 parcours (faits juste avant).
+- **Fait** : demande de fusion n° 66, vérification automatique au vert ; fusion (`main` = `7b5db11`) ; nouvelle version servie en 2 minutes ; 56 fichiers sur 56 identiques.
+- **En ligne** : connexion (sans Firestore), lien de lecture, carte (deux contrôles), service worker (40 fichiers), commentaires, envies, votes, Mes séjours, profil, idées sans écart ; police « GetReady Icones » utilisée.
+- **Lighthouse en ligne** (3 mesures) : démo téléphone 82-86 (443 Ko), connexion téléphone 85-89 (463 Ko) ; ordinateur 99 et 88 ; accessibilité, bonnes pratiques, référencement 100. Notes en ligne bruitées (temps de réponse de GitHub, requêtes illisibles étrangères au site).
+- **Tests** : `npm test` 974 sur 974. **Versions** : `app.js?v=289`, `app.css?v=289`, service worker `v349`.
+
+### PROCHAINE ÉTAPE
+
+Suite de la feuille de route avec l'accord de Mohamed.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Icônes réduites) — Font Awesome réduit aux 101 icônes utilisées : environ 160 à 180 Ko de moins par page, connexion à 95 en local
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
