@@ -88,4 +88,4 @@ Page de connexion (version construite en local avec compression, téléphone sim
 
 La note bouge peu : le premier affichage ne dépendait pas de Firestore. Le gain : 109 Ko de moins à télécharger et une page prête environ une seconde plus tôt, la plupart du temps.
 
-Vérifié : 972 tests (dont : l'écran de connexion ne demande que app et auth, Firestore arrive une fois connecté) ; base simulée 175/175 (deux modes) ; les 23 parcours sur les deux versions (46 sur 46).
+Vérifié : 971 tests (dont : l'écran de connexion ne demande que app et auth, Firestore arrive une fois connecté) ; base simulée 175/175 (deux modes) ; les 23 parcours sur les deux versions (46 sur 46).
