@@ -5,6 +5,46 @@
 
 ---
 
+## 20/12/2026 (Liste d'envies) — Itinéraire : liste d'envies du groupe, à placer dans une journée (bouton ou glisser) ou à mettre au vote
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Liste d'envies » (20/12). Pas en ligne.
+- **Où** : section « Envies du groupe » sous l'itinéraire. On ajoute une idée sans date (Entrée ou « Ajouter »), doublon refusé. Toucher l'envie pour la modifier, la corbeille pour la supprimer (« Supprimé : … », avec Annuler).
+- **Placer** : bouton « Placer » (même fenêtre que « Déplacer l'activité », titre « Placer l'envie ») ou glisser la poignée sur une date de l'itinéraire (même geste que les activités, la page défile près du bord). L'envie devient une activité sans heure de cette journée, et quitte la liste ; « Annuler » remet tout.
+- **Mettre au vote** (dès 2 envies) : ouvre « Nouveau vote » avec les envies comme choix (6 au plus).
+- **Données** : `envies` dans le séjour, ajoutée à la fusion `TRIP_LISTS` ; page de confidentialité complétée. Règles inchangées.
+- **Corrigé en cours de route** : bouton « Ajouter » de 36 px sur ordinateur ; champ sans le style des autres ; texte serré à 320 px (« Placer » en icône seule sous 420 px) ; dates collées au nombre d'activités dans la fenêtre (vu dans Safari) ; classe du bouton partagée avec le Budget, qui trompait l'essai du Budget (classe propre).
+- **Essais** : 5 tests de calcul et de branchement, parcours de 78 contrôles à 320, 390, 820 et 1 280 px (ajouter avec Entrée, doublon, mettre au vote, placer, annuler, glisser à la souris sur une date, modifier, supprimer, rechargement, démo), les 26 autres parcours, base simulée 163 sur 163 dans les deux modes, Safari sur l'iPhone simulé (envie tapée au clavier de l'iPhone, placée dans une journée, annulée).
+- **Pas vérifié** : glisser au doigt sur un vrai téléphone, Android.
+- **Tests** : `npm test` 907 sur 907. **Versions** : `app.js?v=265`, `app.css?v=265`, service worker `v325`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut mettre en ligne la liste d'envies.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 20/12/2026 (Version 258 en ligne) — « Votes du groupe » mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Accord** : « Oui, mets en ligne » (20/12). Pull Request n° 53, `main` = `04d5da6`.
+- **Avant** : base simulée 163 sur 163 dans les deux modes, démo essayée sur l'ordinateur.
+- **En ligne** : fichiers identiques à Git (13 sur 13) ; démo publique contrôlée (17 parcours, dont les votes) ; vraie page de connexion sans erreur ; page de confidentialité avec la rubrique « Les votes du groupe ».
+- **Pas vérifié** : un vrai vote à plusieurs comptes en ligne, un vrai téléphone, Android.
+- **Tests** : `npm test` 902 sur 902. **Versions** : `app.js?v=258`, `app.css?v=258`, service worker `v318`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Propositions : liste d'envies à glisser dans l'itinéraire, ou essai sur son vrai téléphone (mode avion, votes).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 20/12/2026 (Votes en groupe) — Carnet : votes du groupe (question, 2 à 6 choix, un bulletin par compte, totaux seulement)
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
