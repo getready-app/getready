@@ -13,9 +13,9 @@
 
 - **Demande** : « Oui, Firestore après » (21/12), puis « Oui, mets en ligne ».
 - **Changé** (`js/firebase-sync.js`) : démarrage avec app et auth seulement ; `ensureFirestore()` charge Firestore pour une personne connectée, un lien de lecture, ou dès qu'on touche au formulaire (préchargement) ; changements de compte traités dans l'ordre ; en cas d'échec, ouverture avec les données de l'appareil et nouvel essai toutes les 30 s.
-- **Tests** : 972 (essai ajouté : seuls app et auth à l'écran de connexion, Firestore une fois connecté ; essai « échec fermé » adapté) ; base simulée 175/175 (deux modes) ; 23 parcours sur les deux versions (46/46).
+- **Tests** : 971 (contrôles ajoutés : seuls app et auth à l'écran de connexion, Firestore une fois connecté ; essai « échec fermé » adapté) ; base simulée 175/175 (deux modes) ; 23 parcours sur les deux versions (46/46).
 - **Mesuré** (local, compression, 5 mesures) : note 90-94 → 91-92 ; interactif 3,6-4,6 s → 3,5-3,7 s ; poids 744 → 635 Ko.
-- **Tests** : `npm test` 972 sur 972. **Versions** : `app.js?v=288`, `app.css?v=288`, service worker `v348`.
+- **Tests** : `npm test` 971 sur 971. **Versions** : `app.js?v=288`, `app.css?v=288`, service worker `v348`.
 
 ### PROCHAINE ÉTAPE
 
