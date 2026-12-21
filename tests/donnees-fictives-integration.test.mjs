@@ -320,8 +320,11 @@ test('page servie : chaque adresse du SDK mène, par l’import map, à un faux 
 });
 
 test('bout en bout : le vrai firebase-sync.js démarre avec les modules de la page servie, puis Léa se connecte', async () => {
-    const app = demarrerFirebaseSync(onglet, importerPourOnglet);
+    const demandes = [];
+    const app = demarrerFirebaseSync(onglet, specificateur => { demandes.push(specificateur); return importerPourOnglet(specificateur); });
     await attendreQue('écran de connexion', () => onglet.messages.includes(MESSAGES.deconnecte), onglet);
+    // Vitesse (21/12/2026) : l'écran de connexion n'a demandé que app et auth ; Firestore viendra une fois connecté.
+    assert.deepEqual([...demandes].sort(), ['app', 'auth'].map(ADRESSE_SDK).sort());
     assert.equal(onglet.document.documentElement.dataset.fictif, 'pret', 'signal pour les tests du navigateur');
     assert.equal(onglet.sejoursPublies()?.signedOut, true);
 
@@ -343,6 +346,7 @@ test('bout en bout : le vrai firebase-sync.js démarre avec les modules de la pa
     assert.ok(titres.every(titre => titre.includes('(fictif)')), titres.join(', '));
     assert.ok(titres.includes('Hiver à Montréal (fictif)'));
     assert.equal(app.utilisateur(), 'fictif-lea');
+    assert.ok(demandes.includes(ADRESSE_SDK('firestore')), 'Firestore chargé une fois connecté');
     assert.deepEqual(outil.compteActif(), { uid: 'fictif-lea', email: 'lea@exemple.test' });
 
     // La base et la session sont dans le stockage du navigateur, aux clés prévues (session partagée entre onglets).
@@ -361,7 +365,8 @@ test('bout en bout, sans import map : le serveur refuse le vrai SDK, l’appli �
         return importerCommeLeNavigateur(pageSansImportmap, serveurSansImportmap.url, specificateur);
     });
     await attendreQue('« Connexion impossible pour le moment »', () => navigateur.messages.includes(MESSAGES.indisponible), navigateur);
-    assert.deepEqual(tentatives.sort(), ['app', 'auth', 'firestore'].map(ADRESSE_SDK).sort(), 'les 3 adresses du SDK sont demandées');
+    // Firestore n'est demandé qu'une fois connecté (21/12/2026) : ici, seuls app et auth le sont, et refusés.
+    assert.deepEqual(tentatives.sort(), ['app', 'auth'].map(ADRESSE_SDK).sort(), 'les 2 adresses du SDK du démarrage sont demandées');
     assert.ok(navigateur.erreursConsole.some(ligne => ligne.includes('Initialisation Firebase impossible') && ligne.includes('le vrai SDK est refusé')), navigateur.erreursConsole.join(' | '));
     assert.deepEqual(appelsVersLExterieur, [], 'rien ne part vers l’extérieur');
 });

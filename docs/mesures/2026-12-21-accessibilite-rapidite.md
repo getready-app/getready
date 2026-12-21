@@ -72,3 +72,20 @@ En ligne, le réseau réel ajoute un délai : les notes seront un peu plus basse
 | Connexion | 82 à 84 | 85 à 88 | 88 |
 
 Accessibilité, bonnes pratiques, référencement : 100. Dans ces mesures en ligne, environ 250 Ko de requêtes à adresse illisible (dont un script de 171 Ko compté comme bloquant) ne viennent pas du site : la page servie par GitHub est identique octet pour octet à la construction, quel que soit le navigateur annoncé. Les notes en ligne sont donc un peu pessimistes.
+
+## Firestore chargé seulement quand il sert (21/12/2026)
+
+`js/firebase-sync.js` ne charge plus Firestore avec la page de connexion : seulement pour une personne connectée, pour un lien de lecture, ou dès qu'on touche au formulaire de connexion (préchargement). Les changements de compte restent traités dans l'ordre ; si Firestore ne se charge pas, l'appli s'ouvre avec les données de l'appareil et réessaie toutes les 30 secondes, comme avant.
+
+Page de connexion (version construite en local avec compression, téléphone simulé, 5 mesures) :
+
+| | Avant | Après |
+|---|---|---|
+| Note | 90 à 94 | 91 à 92 |
+| Prête à utiliser (interactif) | 3,6 à 4,6 s | 3,5 à 3,7 s |
+| Poids téléchargé | 744 Ko | 635 Ko |
+| Firestore chargé | oui | non |
+
+La note bouge peu : le premier affichage ne dépendait pas de Firestore. Le gain : 109 Ko de moins à télécharger et une page prête environ une seconde plus tôt, la plupart du temps.
+
+Vérifié : 972 tests (dont : l'écran de connexion ne demande que app et auth, Firestore arrive une fois connecté) ; base simulée 175/175 (deux modes) ; les 23 parcours sur les deux versions (46 sur 46).
