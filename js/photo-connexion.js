@@ -3,8 +3,8 @@
 // l'appareil, pas pour un compte : l'écran de connexion s'affiche avant de savoir qui se connecte.
 // Le repère de localStorage est lu par index.html avant le premier affichage : le Fuji n'apparaît pas une seconde avant
 // la photo choisie.
-import { showMessage } from './dialogs.js?v=276';
-import { preparePhoto } from './pieces.js?v=276';
+import { showMessage } from './dialogs.js?v=279';
+import { preparePhoto } from './pieces.js?v=279';
 
 const DB_NAME = 'getready-apparence';
 const MARK = 'getready_login_photo';

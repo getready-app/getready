@@ -5,6 +5,26 @@
 
 ---
 
+## 21/12/2026 (Rappels sur le téléphone) — Rappels du séjour sur le téléphone, même appli fermée : relais Cloudflare (chiffrement RFC 8291, tâche toutes les 15 minutes), bloc Réglages ; pas encore en service
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Notifications » (21/12). Choix de Mohamed : rappels du séjour et activité du groupe, rappels d'abord. Pas en service, pas en ligne.
+- **Relais** (`flight-api/`) : `src/webpush.js` (chiffrement RFC 8291 et signature VAPID RFC 8292, WebCrypto, sans bibliothèque ; identique à l'exemple officiel de la RFC 8291) ; `src/rappels.js` (objet durable : adresse d'envoi, empreinte du séjour, heure, titre et phrase ; envoi toutes les 15 minutes puis effacement ; seulement les services d'envoi des navigateurs ; limites) ; `/api/reminders` ; `wrangler.toml` : objet `PUSH_REMINDERS` (migration v2), tâche `*/15`, clé publique vide (à créer), clé privée en secret.
+- **Appli** : `js/notifications.js` calcule les rappels (3 jours avant et veille du départ, veille d'un vol, une semaine avant une réservation à faire, à 9 h) avec les mêmes données que « À ne pas oublier » ; bloc « Rappels sur cet appareil » dans Réglages (accord, 3 prochains rappels, arrêter, conseils iPhone) ; mise à jour après chaque modification, seulement si les rappels ont changé ; oubli à l'arrêt, à la déconnexion et au changement de compte ; jamais en démo ni par lien. `sw.js` montre le rappel et rouvre l'appli.
+- **Confidentialité** : rubrique « Les rappels sur ton téléphone ». Décision : `docs/decisions/0006-rappels-telephone.md`. Guide : `docs/METTRE-EN-SERVICE-LES-RAPPELS.md`.
+- **Essais** : 951 tests ; parcours `push` 64/64 (320, 390 sombre, 820, 1280 sombre ; abonnement du navigateur et relais simulés) ; répétition à blanc de la mise à jour du relais (outil Cloudflare déjà sur le Mac, connecté).
+- **Pas vérifié** : un vrai envoi (relais pas mis à jour, clés pas créées) ; un vrai téléphone.
+- **Tests** : `npm test` 951 sur 951. **Versions** : `app.js?v=279`, `app.css?v=279`, service worker `v339`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed son accord pour créer les clés et mettre à jour le relais, puis pour mettre le site en ligne.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Version 276 en ligne) — « Lien de lecture sans compte » mis en ligne avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

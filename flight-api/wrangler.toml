@@ -9,6 +9,10 @@ ALLOWED_ORIGINS = "https://mohamedaiteur-portfolio.github.io,https://getready-ap
 MAX_PER_PERSON_PER_DAY = "8"
 MAX_PER_DAY = "20"
 MAX_PER_MONTH = "180"
+# Rappels du séjour (src/rappels.js). Clé publique des notifications : elle est aussi dans js/flight-api-config.js.
+# La clé privée est un secret du Worker (npx wrangler secret put VAPID_PRIVATE_KEY), jamais écrite ici.
+VAPID_PUBLIC_KEY = ""
+VAPID_SUBJECT = "https://getready-app.github.io/getready/"
 
 # Le compteur des recherches (src/quota.js).
 [[durable_objects.bindings]]
@@ -18,3 +22,16 @@ class_name = "FlightQuota"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["FlightQuota"]
+
+# Rappels du séjour : un objet pour les appareils et leurs rappels (src/rappels.js).
+[[durable_objects.bindings]]
+name = "PUSH_REMINDERS"
+class_name = "PushReminders"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["PushReminders"]
+
+# Toutes les 15 minutes : les rappels arrivés à leur heure partent (gratuit avec Cloudflare Workers).
+[triggers]
+crons = ["*/15 * * * *"]
