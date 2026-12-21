@@ -4,7 +4,7 @@
 
 ## 1. Créer les clés et mettre à jour le relais (avec l'accord de Mohamed) — fait le 21/12/2026
 
-Fait avec l'outil Cloudflare déjà sur le Mac (`wrangler` 4.157.0) : clé privée envoyée par l'entrée standard (« Success! Uploaded secret VAPID_PRIVATE_KEY »), jamais affichée ni écrite ; relais publié avec `schedule: */15 * * * *` ; vérifié : vols et liens courts comme avant, autre site refusé, rappels mal formés refusés, appareil d'essai enregistré puis oublié.
+Fait avec l'outil Cloudflare déjà sur le Mac (`wrangler` 4.157.0) : clé privée envoyée par l'entrée standard (« Success! Uploaded secret VAPID_PRIVATE_KEY »), jamais affichée ni écrite ; relais publié avec `schedule: */15 * * * *` ; vérifié : vols et liens courts comme avant, autre site refusé, rappels mal formés refusés, appareil d'essai enregistré puis oublié ; tâche programmée vue dans le journal du relais à 11 h 30 : « Ok », rien à envoyer.
 
 
 1. Créer une paire de clés de notification (P-256) sur le Mac.
