@@ -126,8 +126,8 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Prettier et ESLint (sans formater `js/` avant 1b), TypeScript strict pour `src/`
 - [ ] Vitest ; l'ancienne suite `node:test` tourne toujours
 - [ ] Playwright : fumée (2 démos × 6 pages × 3 tailles × 2 thèmes), axe avec liste des problèmes connus, 4 parcours démo, hors ligne sur la version construite
-- [ ] GitHub Actions : lint, tests, émulateur, build, Playwright, Lighthouse CI
-- [ ] Workflow de publication GitHub Pages prêt (bascule par Mohamed, voir `A-ACTIVER-PLUS-TARD.md`) — **décision de Mohamed attendue à la fin du 1a**
+- [ ] GitHub Actions : lint, tests, émulateur, build, Playwright, Lighthouse CI — **tests et build faits le 21/12** ; restent lint, émulateur, parcours, Lighthouse
+- [x] Workflow de publication GitHub Pages prêt et activé (accord de Mohamed, bascule faite le 21/12 : `.github/workflows/publier.yml`)
 
 ### 1b — Store central et découpage d'`app.js` · `lot-1b-decoupage` · **à décider**
 - [ ] Fonctions pures dans `src/domain/` (dates, budget, remboursements, exports, filtres, accueil) + tests qui les importent
