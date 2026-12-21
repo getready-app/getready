@@ -11,7 +11,7 @@
 //    laissé au réseau normal.
 // CACHE_VERSION doit être incrémenté à chaque modification de ce fichier pour
 // forcer le nettoyage de l'ancien cache.
-const CACHE_VERSION = 'v336';
+const CACHE_VERSION = 'v340';
 const CACHE_NAME = `cap-commun-cache-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
@@ -20,10 +20,10 @@ const PRECACHE_URLS = [
     './manifest.json',
     './confidentialite.html',
     './css/confidentialite.css',
-    './css/app.css?v=276',
-    './css/base.css?v=276',
-    './css/epure.css?v=276',
-    './css/epure-force.css?v=276',
+    './css/app.css?v=280',
+    './css/base.css?v=280',
+    './css/epure.css?v=280',
+    './css/epure-force.css?v=280',
     // Icônes (E1) : la feuille de Font Awesome et toutes ses polices woff2 (solid et regular sont utilisées ;
     // brands et v4compatibility, légères, sont gardées pour qu'une icône ajoutée plus tard marche aussi hors ligne).
     './vendor/fontawesome-free-6.4.0/css/all.min.css',
@@ -36,35 +36,36 @@ const PRECACHE_URLS = [
     './vendor/firebase-10.12.2/firebase-auth.js',
     './vendor/firebase-10.12.2/firebase-firestore.js',
     // Même adresse que dans index.html : sans le ?v=, le cache ne la retrouvait pas (M6).
-    './js/app.js?v=276',
-    './js/aujourdhui.js?v=276',
-    './js/carte.js?v=276',
-    './js/alertes.js?v=276',
-    './js/carnet-pdf.js?v=276',
-    './js/mes-sejours.js?v=276',
-    './js/documents-voyage.js?v=276',
-    './js/idees-preparatifs.js?v=276',
-    './js/bilan.js?v=276',
-    './js/pays.js?v=276',
-    './js/modeles-sejour.js?v=276',
-    './js/profil.js?v=276',
-    './js/fuseaux.js?v=276',
-    './js/rappels.js?v=276',
-    './js/votes.js?v=276',
-    './js/envies.js?v=276',
-    './js/commentaires.js?v=276',
-    './js/lien-lecture.js?v=276',
-    './js/plafonds.js?v=276',
-    './js/nouveau-sejour.js?v=276',
-    './js/deplacement.js?v=276',
-    './js/dialogs.js?v=276',
-    './js/firebase-sync.js?v=276',
-    './js/focus.js?v=276',
-    './js/pieces.js?v=276',
-    './js/photo-connexion.js?v=276',
-    './js/flight-api-config.js?v=276',
-    './js/currency.js?v=276',
-    './js/pwa.js?v=276',
+    './js/app.js?v=280',
+    './js/aujourdhui.js?v=280',
+    './js/carte.js?v=280',
+    './js/alertes.js?v=280',
+    './js/carnet-pdf.js?v=280',
+    './js/mes-sejours.js?v=280',
+    './js/documents-voyage.js?v=280',
+    './js/idees-preparatifs.js?v=280',
+    './js/bilan.js?v=280',
+    './js/pays.js?v=280',
+    './js/modeles-sejour.js?v=280',
+    './js/profil.js?v=280',
+    './js/fuseaux.js?v=280',
+    './js/rappels.js?v=280',
+    './js/votes.js?v=280',
+    './js/envies.js?v=280',
+    './js/commentaires.js?v=280',
+    './js/lien-lecture.js?v=280',
+    './js/notifications.js?v=280',
+    './js/plafonds.js?v=280',
+    './js/nouveau-sejour.js?v=280',
+    './js/deplacement.js?v=280',
+    './js/dialogs.js?v=280',
+    './js/firebase-sync.js?v=280',
+    './js/focus.js?v=280',
+    './js/pieces.js?v=280',
+    './js/photo-connexion.js?v=280',
+    './js/flight-api-config.js?v=280',
+    './js/currency.js?v=280',
+    './js/pwa.js?v=280',
     './images/cap-commun.svg?v=3',
     './images/getready-maskable.svg?v=3',
     './images/icon-192.png?v=3',
@@ -136,4 +137,31 @@ self.addEventListener('fetch', event => {
             return res;
         }))
     );
+});
+
+// Rappels du séjour (js/notifications.js, relais flight-api/src/rappels.js) : le message arrive chiffré, le navigateur le
+// déchiffre et le donne ici. Chaque message est montré (exigé sur iPhone), avec des textes bornés.
+self.addEventListener('push', event => {
+    let message = {};
+    try { message = event.data ? event.data.json() : {}; } catch { message = {}; }
+    const title = String(message.title || 'GetReady').slice(0, 80);
+    event.waitUntil(self.registration.showNotification(title, {
+        body: String(message.body || '').slice(0, 200),
+        tag: typeof message.tag === 'string' && message.tag ? message.tag : undefined,
+        icon: './images/icon-192.png',
+        badge: './images/icon-192.png',
+        lang: 'fr'
+    }));
+});
+
+// Toucher la notification : l'appli déjà ouverte revient devant, sinon elle s'ouvre.
+self.addEventListener('notificationclick', event => {
+    event.notification.close();
+    event.waitUntil((async () => {
+        const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        const scope = new URL(self.registration.scope).pathname;
+        const open = windows.find(client => new URL(client.url).pathname.startsWith(scope));
+        if (open) return open.focus();
+        return self.clients.openWindow(self.registration.scope);
+    })());
 });

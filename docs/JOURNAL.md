@@ -5,6 +5,66 @@
 
 ---
 
+## 21/12/2026 (Relais des rappels en service) — Relais Cloudflare mis à jour avec l'accord de Mohamed : clés des rappels créées, envoi toutes les 15 minutes ; le site n'est pas encore en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets le relais à jour » (21/12).
+- **Clés** : paire P-256 créée sur le Mac ; clé privée envoyée directement à Cloudflare par l'entrée standard de `wrangler secret put VAPID_PRIVATE_KEY` (« Success! »), jamais affichée ni écrite ; clé publique écrite dans `flight-api/wrangler.toml` et `js/flight-api-config.js` (identiques).
+- **Publié** : `wrangler deploy` (outil déjà sur le Mac, 4.157.0, connecté) : objets FLIGHT_QUOTA et PUSH_REMINDERS, `schedule: */15 * * * *`.
+- **Vérifié en ligne** : préflight 204 ; autre site 403 ; vol mal formé 400 (avant le compteur, aucune recherche décomptée) ; lien qui n'est pas Google Maps 400 ; rappels mal formés 400 ; appareil d'essai enregistré (200) puis oublié (200).
+- **Tâche programmée vue** dans le journal du relais (`wrangler tail`) le 21/12 à 11 h 30 (heure de Paris) : « Ok », `{"sent":0,"late":0,"failed":0,"forgotten":0}` (aucun téléphone inscrit).
+- **Revenir en arrière** : `wrangler rollback`.
+- **Pas vérifié** : un vrai envoi sur un vrai téléphone (le site qui active les rappels n'est pas en ligne).
+- **Tests** : `npm test` 951 sur 951. **Versions** : `app.js?v=280`, `app.css?v=280`, service worker `v340`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut mettre le site en ligne (rappels sur le téléphone).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 21/12/2026 (Rappels sur le téléphone) — Rappels du séjour sur le téléphone, même appli fermée : relais Cloudflare (chiffrement RFC 8291, tâche toutes les 15 minutes), bloc Réglages ; pas encore en service
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Notifications » (21/12). Choix de Mohamed : rappels du séjour et activité du groupe, rappels d'abord. Pas en service, pas en ligne.
+- **Relais** (`flight-api/`) : `src/webpush.js` (chiffrement RFC 8291 et signature VAPID RFC 8292, WebCrypto, sans bibliothèque ; identique à l'exemple officiel de la RFC 8291) ; `src/rappels.js` (objet durable : adresse d'envoi, empreinte du séjour, heure, titre et phrase ; envoi toutes les 15 minutes puis effacement ; seulement les services d'envoi des navigateurs ; limites) ; `/api/reminders` ; `wrangler.toml` : objet `PUSH_REMINDERS` (migration v2), tâche `*/15`, clé publique vide (à créer), clé privée en secret.
+- **Appli** : `js/notifications.js` calcule les rappels (3 jours avant et veille du départ, veille d'un vol, une semaine avant une réservation à faire, à 9 h) avec les mêmes données que « À ne pas oublier » ; bloc « Rappels sur cet appareil » dans Réglages (accord, 3 prochains rappels, arrêter, conseils iPhone) ; mise à jour après chaque modification, seulement si les rappels ont changé ; oubli à l'arrêt, à la déconnexion et au changement de compte ; jamais en démo ni par lien. `sw.js` montre le rappel et rouvre l'appli.
+- **Confidentialité** : rubrique « Les rappels sur ton téléphone ». Décision : `docs/decisions/0006-rappels-telephone.md`. Guide : `docs/METTRE-EN-SERVICE-LES-RAPPELS.md`.
+- **Essais** : 951 tests ; parcours `push` 64/64 (320, 390 sombre, 820, 1280 sombre ; abonnement du navigateur et relais simulés) ; répétition à blanc de la mise à jour du relais (outil Cloudflare déjà sur le Mac, connecté).
+- **Pas vérifié** : un vrai envoi (relais pas mis à jour, clés pas créées) ; un vrai téléphone.
+- **Tests** : `npm test` 951 sur 951. **Versions** : `app.js?v=279`, `app.css?v=279`, service worker `v339`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed son accord pour créer les clés et mettre à jour le relais, puis pour mettre le site en ligne.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 21/12/2026 (Version 276 en ligne) — « Lien de lecture sans compte » mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (21/12), après la publication des règles n° 4.
+- **Avant** : règles en ligne relues, identiques à `firestore.rules` ; 932 tests ; base simulée 175/175 (deux modes) ; parcours du lien 132/132 et lecteur 120/120.
+- **Publié** : demande de fusion n° 57, fusionnée ; `main` = `d65f3ef`, `?v=276`.
+- **Après** : 12 fichiers sur 12 identiques en ligne ; sur le vrai site : connexion, carte, commentaires, envies, votes, Mes séjours, profil et idées en démo, sans écart ; un lien inconnu, sur le vrai Firebase : « Ce lien ne montre plus rien », sans écran de connexion, rien gardé.
+- **Pas vérifié** : un vrai lien créé en ligne avec un vrai compte (il n'y en a plus) ; un vrai téléphone.
+- **Tests** : `npm test` 932 sur 932. **Versions** : `app.js?v=276`, `app.css?v=276`, service worker `v336`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Propositions : notifications avec consentement, ou son propre essai (créer un compte, un séjour, un lien, l'ouvrir sur son téléphone).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Règles n° 4 publiées) — Règles Firebase n° 4 (lien de lecture sans compte) publiées avec l'accord de Mohamed ; le site n'est pas encore en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

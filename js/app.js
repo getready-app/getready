@@ -8,33 +8,34 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=276';
+} from './currency.js?v=280';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, askText, showMessage } from './dialogs.js?v=276';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=276';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=276';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=276';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=276';
-import { dayAlerts } from './alertes.js?v=276';
-import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=276';
-import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=276';
-import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=276';
-import { tripReminders } from './rappels.js?v=276';
-import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=276';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=276';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=276';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=276';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=276';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=276';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=276';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=276';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=276';
-import { readProfile, writeProfile } from './profil.js?v=276';
-import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=276';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=276';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=276';
-import './lien-lecture.js?v=276'; // avant firebase-sync.js : window.getReadyReadLinks
-import './firebase-sync.js?v=276';
+import { askConfirm, askText, showMessage } from './dialogs.js?v=280';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=280';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=280';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=280';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=280';
+import { dayAlerts } from './alertes.js?v=280';
+import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=280';
+import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=280';
+import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=280';
+import { tripReminders } from './rappels.js?v=280';
+import { keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=280';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=280';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=280';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=280';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=280';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=280';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=280';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=280';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=280';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=280';
+import { readProfile, writeProfile } from './profil.js?v=280';
+import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=280';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=280';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=280';
+import './lien-lecture.js?v=280'; // avant firebase-sync.js : window.getReadyReadLinks
+import './firebase-sync.js?v=280';
 
 /**
  * Cap Commun — client application module.
@@ -1004,6 +1005,7 @@ function saveToLocalStorage() {
     // Pendant le chargement d'un autre séjour, l'écran montre un séjour vide d'attente : on ne recopie pas son nom.
     if (!document.getElementById('main-content')?.classList?.contains('is-trip-waiting')) refreshOpenTripEntry();
     renderNoTripState();
+    if (typeof schedulePushSync === 'function') schedulePushSync();
 }
 
 // Compte sans séjour (T11) : l'accueil ne montre que « Créer mon premier séjour », pas un faux séjour « Mon séjour ».
@@ -1761,9 +1763,16 @@ function refreshAllUI() {
     renderDashboardSummary();
     renderNoTripState();
     void refreshPieces();
+    // Rappels du téléphone (js/notifications.js) : ils suivent toute nouvelle version du séjour affiché.
+    if (typeof schedulePushSync === 'function') {
+        renderPushPanel();
+        schedulePushSync();
+    }
 }
 // Appelé aussi quand une version arrive d'un autre appareil : la personne garde sa place (T18).
 window.refreshAllUI = () => { keepFocus(() => { refreshAllUI(); refreshOpenTripEntry(); }); };
+// Version reçue d'ailleurs, ou autre séjour ouvert : les rappels du téléphone suivent (js/notifications.js).
+window.addEventListener('getready:trips', () => { if (typeof renderPushPanel === 'function') renderPushPanel(); });
 // js/firebase-sync.js (lien de lecture créé ou coupé) : enregistré comme une modification de l'écran.
 window.saveTripFromSync = () => { saveToLocalStorage(); };
 
@@ -1861,6 +1870,14 @@ function getNamedTripDestinations(data) {
         .filter(destination => String(destination?.ville || '').trim());
 }
 
+// Réservations encore à faire et vols du séjour, pour « À ne pas oublier » et pour les rappels du téléphone.
+function reminderLists(day) {
+    return {
+        bookings: (appData.billets || []).filter(item => getBilletStatus(item) === 'a-reserver').map(item => ({ name: item.nom || 'Réservation', day: day(item.date) })),
+        flights: (appData.vols || []).map(item => ({ name: item.num1 ? `Vol ${item.num1}` : `Vol ${[item.depCity || item.dep, item.arrCity || item.arr].filter(Boolean).join(' → ')}`.trim(), day: day(item.date), time: timeToPickerValue(item.depTime) }))
+    };
+}
+
 // « À ne pas oublier » (js/rappels.js) : recalculé à chaque mise à jour de l'accueil, avec les mêmes calculs que les pages.
 function renderDashboardReminders() {
     const section = document.getElementById('dashboard-reminders');
@@ -1874,9 +1891,8 @@ function renderDashboardReminders() {
         start: day(appData.tripStart),
         end: day(appData.tripEnd),
         documents: travelDocumentRows(),
-        bookings: (appData.billets || []).filter(item => getBilletStatus(item) === 'a-reserver').map(item => ({ name: item.nom || 'Réservation', day: day(item.date) })),
+        ...reminderLists(day),
         checklist: getDashboardChecklistProgress(appData),
-        flights: (appData.vols || []).map(item => ({ name: item.num1 ? `Vol ${item.num1}` : `Vol ${[item.depCity || item.dep, item.arrCity || item.arr].filter(Boolean).join(' → ')}`.trim(), day: day(item.date), time: timeToPickerValue(item.depTime) })),
         unpaid: (appData.budget || []).filter(item => !item.paid && Number(item.amount ?? item.eur) > 0).length,
         votes: waitingVotes(appData.votes, appData.voteBallots, currentVoter())
     }, shortDayLabel);
@@ -2922,6 +2938,7 @@ function renderDashboardGreeting() {
 const profileField = name => document.getElementById(`profile-${name}`);
 
 function renderProfile() {
+    renderPushPanel();
     const panel = document.getElementById('profile-panel');
     if (!panel) return;
     panel.hidden = !profileOwner;
@@ -2946,7 +2963,9 @@ const usualDeparture = () => (appData.vols?.length || appData.transports?.length
 
 window.addEventListener('getready:user', event => {
     dashboardUserName = String(event.detail?.displayName || '').trim();
+    const previousOwner = profileOwner;
     profileOwner = event.detail?.uid || '';
+    if (previousOwner && previousOwner !== profileOwner) void forgetPushFor(previousOwner);
     document.getElementById('profile-status').textContent = '';
     renderProfile();
     renderDashboardGreeting();
@@ -6964,6 +6983,164 @@ function openEditInfoModal(id) {
     openModal('modal-infos');
 }
 
+// --- RAPPELS SUR CET APPAREIL (js/notifications.js ; relais flight-api/src/rappels.js) ---
+// Avec l'accord de la personne, appareil par appareil et compte par compte. Le relais ne voit ni le compte, ni le séjour :
+// seulement une empreinte du séjour, l'adresse d'envoi du navigateur, et l'heure, le titre et la phrase de chaque rappel.
+const pushRelay = () => String(window.CAP_COMMUN_FLIGHT_API_URL || '').replace(/\/+$/, '');
+const pushPublicKey = () => String(window.GETREADY_PUSH_PUBLIC_KEY || '');
+const pushStorageKey = uid => `getready_push_${encodeURIComponent(uid)}`;
+let pushBusy = false;
+let pushTimer = null;
+
+function readPushState(uid = profileOwner) {
+    try { return uid ? JSON.parse(localStorage.getItem(pushStorageKey(uid))) : null; } catch { return null; }
+}
+
+function writePushState(uid, state) {
+    try {
+        if (state) localStorage.setItem(pushStorageKey(uid), JSON.stringify(state));
+        else localStorage.removeItem(pushStorageKey(uid));
+    } catch { /* stockage refusé : les rappels resteront désactivés */ }
+}
+
+function currentPushSupport() {
+    const agent = navigator.userAgent || '';
+    return pushSupport({
+        hasServiceWorker: 'serviceWorker' in navigator,
+        hasPushManager: 'PushManager' in window,
+        hasNotification: 'Notification' in window,
+        isIos: /iPad|iPhone|iPod/.test(agent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
+        isStandalone: window.matchMedia?.('(display-mode: standalone)')?.matches === true || navigator.standalone === true,
+        permission: window.Notification?.permission
+    });
+}
+
+const pushAvailable = () => !DEMO_PREVIEW && !(typeof READ_LINK_VIEW !== 'undefined' && READ_LINK_VIEW) && Boolean(profileOwner);
+
+async function postReminders(body) {
+    const response = await fetch(`${pushRelay()}/api/reminders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const answer = await response.json().catch(() => ({}));
+    if (!response.ok) throw Object.assign(new Error(answer.error || `HTTP ${response.status}`), { userMessage: answer.error || '' });
+    return answer;
+}
+
+// Empreinte du compte et du séjour : deux séjours ont des rappels séparés, sans que le relais sache lesquels.
+async function pushTripKey() {
+    const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`getready-rappels:${profileOwner}:${currentTripMark() || ''}`)));
+    return [...bytes.slice(0, 16)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function currentPushReminders() {
+    if (hasNoTrip()) return [];
+    const day = value => dateToPickerValue(parsePickerDate(value));
+    return pushReminders({ title: appData.tripTitle, start: day(appData.tripStart), checklist: getDashboardChecklistProgress(appData), ...reminderLists(day) }, new Date(), shortDayLabel);
+}
+
+async function pushSubscription(createIfMissing) {
+    const registration = await navigator.serviceWorker.ready;
+    const existing = await registration.pushManager.getSubscription();
+    if (existing || !createIfMissing) return existing;
+    return registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(pushPublicKey()) });
+}
+
+// Envoie les rappels du séjour ouvert, seulement s'ils ont changé depuis le dernier envoi de cet appareil.
+async function syncPushReminders({ force = false } = {}) {
+    const owner = profileOwner;
+    const state = readPushState(owner);
+    if (!state?.deviceId || !pushAvailable() || !pushRelay() || !pushPublicKey() || navigator.onLine === false) return;
+    if (currentPushSupport() !== 'ok' || window.Notification?.permission !== 'granted') return;
+    if (document.getElementById('main-content')?.classList?.contains('is-trip-waiting')) return; // séjour en chargement
+    const subscription = (await pushSubscription(true)).toJSON();
+    const tripKey = await pushTripKey();
+    const reminders = currentPushReminders();
+    const fingerprint = JSON.stringify([subscription.endpoint, reminders]);
+    if (!force && state.sent?.[tripKey] === fingerprint) return;
+    await postReminders({ action: 'save', deviceId: state.deviceId, subscription: { endpoint: subscription.endpoint, keys: subscription.keys }, tripKey, reminders });
+    const latest = readPushState(owner);
+    if (owner === profileOwner && latest?.deviceId === state.deviceId) writePushState(owner, { ...latest, sent: { ...(latest.sent || {}), [tripKey]: fingerprint } });
+}
+
+function schedulePushSync() {
+    if (!readPushState()?.deviceId) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => { void syncPushReminders().catch(error => console.warn('Rappels pas encore mis à jour :', error)); }, 4000);
+}
+
+async function forgetPushFor(uid) {
+    const state = readPushState(uid);
+    if (!state?.deviceId) return;
+    writePushState(uid, null);
+    try { await postReminders({ action: 'forget', deviceId: state.deviceId }); } catch (error) { console.warn('Rappels pas oubliés par le relais :', error); }
+    try { await (await pushSubscription(false))?.unsubscribe(); } catch { /* déjà désabonné */ }
+}
+
+async function togglePushReminders() {
+    if (pushBusy || !pushAvailable()) return;
+    pushBusy = true;
+    let message = '';
+    renderPushPanel('Un instant…');
+    try {
+        if (readPushState()?.deviceId) {
+            const state = readPushState();
+            await postReminders({ action: 'forget', deviceId: state.deviceId });
+            writePushState(profileOwner, null);
+            try { await (await pushSubscription(false))?.unsubscribe(); } catch { /* déjà désabonné */ }
+            message = 'Rappels arrêtés sur cet appareil.';
+        } else {
+            const permission = await window.Notification.requestPermission();
+            if (permission !== 'granted') {
+                message = permission === 'denied' ? '' : 'Rien n’a changé : il faut autoriser les notifications pour recevoir les rappels.';
+                return;
+            }
+            writePushState(profileOwner, { deviceId: newDeviceId(), sent: {} });
+            try {
+                await syncPushReminders({ force: true });
+                message = 'Rappels activés sur cet appareil.';
+            } catch (error) {
+                writePushState(profileOwner, null);
+                try { await (await pushSubscription(false))?.unsubscribe(); } catch { /* rien à défaire */ }
+                message = error?.userMessage || 'Impossible d’activer les rappels pour le moment. Vérifie ta connexion, puis réessaie.';
+                console.warn('Rappels pas activés :', error);
+            }
+        }
+    } catch (error) {
+        message = error?.userMessage || 'Impossible pour le moment. Vérifie ta connexion, puis réessaie : rien n’a changé.';
+        console.warn('Rappels :', error);
+    } finally {
+        pushBusy = false;
+        renderPushPanel(message);
+    }
+}
+
+function renderPushPanel(feedback) {
+    const panel = document.getElementById('push-panel');
+    if (!panel) return;
+    panel.hidden = !pushAvailable();
+    if (panel.hidden) return;
+    const status = document.getElementById('push-status');
+    const button = document.getElementById('push-toggle');
+    const next = document.getElementById('push-next');
+    const enabled = Boolean(readPushState()?.deviceId);
+    const support = currentPushSupport();
+    const ready = Boolean(pushRelay() && pushPublicKey());
+    const text = !ready ? 'Les rappels ne sont pas encore en service.'
+        : support === 'ios-home' ? 'Sur iPhone, ajoute d’abord GetReady à l’écran d’accueil (bouton Partager, puis « Sur l’écran d’accueil »), puis ouvre-le depuis son icône.'
+        : support === 'unsupported' ? 'Ce navigateur ne reçoit pas les notifications web.'
+        : support === 'denied' ? 'Les notifications de GetReady sont bloquées dans les réglages du navigateur. Autorise-les là, puis reviens ici.'
+        : enabled ? 'Activés sur cet appareil.' : 'Désactivés sur cet appareil.';
+    status.textContent = text;
+    button.hidden = !ready || (support !== 'ok' && !enabled);
+    button.disabled = pushBusy;
+    button.innerHTML = enabled ? '<i class="fa-solid fa-bell-slash" aria-hidden="true"></i> Arrêter les rappels' : '<i class="fa-solid fa-bell" aria-hidden="true"></i> Recevoir les rappels sur cet appareil';
+    const upcoming = enabled && ready ? currentPushReminders().slice(0, 3) : [];
+    next.hidden = !enabled || !ready;
+    next.innerHTML = upcoming.length ? upcoming.map(item => {
+        const at = new Date(item.at);
+        return `<li><strong>${esc(shortDayLabel(dateToPickerValue(at)))}, ${at.getHours()}\u00a0h</strong> · ${esc(item.title)}</li>`;
+    }).join('') : '<li>Aucun rappel à venir pour ce séjour.</li>';
+    if (feedback !== undefined) document.getElementById('push-feedback').textContent = feedback;
+}
+
 // --- COMMENTAIRES ET 👍 (js/commentaires.js) ---
 // Sur les envies et les votes (toujours), et sur l'activité née d'une envie placée (seulement s'il y a déjà des messages).
 let openCommentTarget = '';
@@ -8665,6 +8842,7 @@ const ACTIONS = {
     openAddInfoModal,
     openAddVoteModal,
     openComments,
+    togglePushReminders,
     sendComment,
     handleCommentEnter,
     deleteComment,
@@ -8729,12 +8907,12 @@ const READ_ONLY_ACTIONS = new Set([
     'setChecklistSearch', 'resetChecklistFilters', 'toggleChecklistCategory', 'updateBudgetFilter', 'resetBudgetFilters',
     'openComments', 'updateBilletFilter', 'resetBilletFilters', 'shareBillet', 'sortBillets', 'exportBilletsCsv',
     'exportTripBackup', 'exportItineraryCalendar', 'exportBudgetCsv', 'openPiece', 'sharePiece', 'pickLoginPhoto',
-    'setLoginPhoto', 'resetLoginPhoto'
+    'setLoginPhoto', 'resetLoginPhoto', 'togglePushReminders'
 ]);
 
 // Page d'un lien de lecture : pas de compte, donc ni autres séjours, ni copie, ni nouveau séjour.
 const READ_LINK_BLOCKED = new Set(['startNewTrip', 'showTripsPage', 'openTripFromPage', 'openDashboardTrip', 'toggleTripArchive',
-    'openCopyTrip', 'createTripCopy', 'openTripSwitcherOrEdit', 'resetDemoScenario', 'chooseTripModel']);
+    'openCopyTrip', 'createTripCopy', 'openTripSwitcherOrEdit', 'resetDemoScenario', 'chooseTripModel', 'togglePushReminders']);
 
 // Les boutons des actions refusées sont cachés ; les cases et listes restent visibles (on voit ce qui est coché),
 // sans réagir. Règle écrite ici, à partir de la liste : une action ajoutée plus tard est cachée d'office.

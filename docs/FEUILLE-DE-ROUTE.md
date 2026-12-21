@@ -192,7 +192,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 ## Lot 4 — Groupe · à faire
 
 - [x] Rôle lecteur (avec un compte) : inviter en « Seulement le voir », changer le rôle d'un membre, séjour en lecture seule ; règles n° 3 publiées et site en ligne le 21/12
-- [x] Lien de partage en lecture seule sans compte : copie choisie (itinéraire, vols et trajets, préparatifs, budget), valable jusqu'à 30 jours après le séjour, mise à jour automatique ; règles n° 4 publiées le 21/12 (site pas encore en ligne)
+- [x] Lien de partage en lecture seule sans compte : copie choisie (itinéraire, vols et trajets, préparatifs, budget), valable jusqu'à 30 jours après le séjour, mise à jour automatique ; règles n° 4 publiées et site en ligne le 21/12
 - [x] Sondages de groupe avec votes : onglet « Votes » du Carnet (dates, destinations, activités…), un bulletin par compte, totaux seulement, égalité jamais tranchée à la place du groupe (20/12, en ligne)
 - [x] Liste d'envies à glisser dans l'itinéraire : « Envies du groupe », placer (bouton) ou glisser sur une date, mettre au vote (en ligne le 21/12)
 - [x] Commentaires et réactions sur les idées : bulle sur les envies et les votes (et sur l'activité née d'une envie placée), messages signés du prénom, 👍 « Je suis partant·e » (en ligne le 21/12)
@@ -203,7 +203,8 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Import d'une réservation en collant l'e-mail de confirmation (extraction locale, validation avant enregistrement)
 - [x] Documents hors ligne : photo, image ou PDF joint à une réservation, un vol, un trajet ou une info (demande de Mohamed, 19/12 ; `js/pieces.js`), stocké dans l'appareil ; stockage en ligne et partage : voir `A-ACTIVER-PLUS-TARD.md`
 - [x] Rappels sur l'accueil (« À ne pas oublier ») : document, réservation à faire, préparatifs, enregistrement en ligne, dépense à régler (20/12, en ligne)
-- [ ] Notifications avec consentement, même quand l'appli est fermée
+- [x] Rappels du séjour sur le téléphone, avec consentement, même appli fermée : départ, vols, réservations à faire ; relais Cloudflare mis à jour le 21/12 (site pas encore en ligne)
+- [ ] Notifications de l'activité du groupe (nouveau vote, commentaire, envie), avec consentement
 - [x] Carnet de voyage imprimable / PDF (20/12, en ligne)
 - [ ] Abonnement calendrier (flux ICS mis à jour)
 - [x] Infos pratiques par destination (urgences, prises, monnaie, pourboires, décalage) avec sources datées, 25 pays (20/12, en ligne)

@@ -1,0 +1,25 @@
+# 0006 — Rappels sur le téléphone : un relais Cloudflare, sans bibliothèque, sans Firebase payant
+
+- **Statut :** préparée le 21/12/2026, à la demande de Mohamed (« Notifications », puis « Rappels du séjour » et « Activité du groupe », rappels d'abord). Relais mis à jour le 21/12/2026 avec son accord (clés créées, envoi toutes les 15 minutes) ; le site n'est pas encore en ligne.
+- **Contexte :** une notification qui arrive appli fermée demande un serveur qui l'envoie. Les Cloud Functions de Firebase exigent l'offre payante Blaze : écartées (budget 0 €). Le relais Cloudflare des vols existe déjà, gratuit, avec des tâches programmées (Cron Triggers) et des objets durables.
+
+## Choix
+
+- **L'appareil calcule ses rappels** (`js/notifications.js`) : 3 jours avant et la veille du départ (avec les préparatifs à cocher), la veille d'un vol (avec l'heure), une semaine avant une réservation encore « à réserver » (deux semaines avant le départ pour celles sans date). À 9 h, heure de l'appareil. Mêmes données que « À ne pas oublier ».
+- **Le relais les garde, puis les envoie** (`flight-api/src/rappels.js`) : toutes les 15 minutes, ceux arrivés à leur heure partent et sont effacés. Il ne garde que l'adresse d'envoi du navigateur, une empreinte du séjour (SHA-256 du compte et du séjour, illisible), et l'heure, le titre et la phrase. Ni compte, ni e-mail, ni séjour.
+- **Chiffrement et signature sans bibliothèque** (`flight-api/src/webpush.js`, WebCrypto) : RFC 8291 et RFC 8292. Vérifié avec l'exemple officiel de la RFC 8291 (même message au caractère près) et par un déchiffrement écrit à part.
+- **Garde-fous du relais** : seulement les services d'envoi des navigateurs (Google, Apple, Mozilla, Microsoft) ; 20 rappels par séjour, 30 séjours par appareil, 5 000 appareils ; 120 enregistrements par personne et par jour ; un rappel en retard de plus de 12 heures n'est plus envoyé ; appareil désabonné (404, 410) oublié ; appareil sans rappel depuis 120 jours oublié.
+- **Accord** : appareil par appareil (bouton dans Réglages, puis autorisation du navigateur). Arrêter, se déconnecter ou changer de compte : le relais oublie l'appareil. Jamais en démo, ni sur la page d'un lien de lecture.
+- **iPhone** : seulement si GetReady est ajouté à l'écran d'accueil (exigence d'Apple) ; le bloc l'explique.
+- **Clés** : la clé publique est dans `flight-api/wrangler.toml` et `js/flight-api-config.js` ; la clé privée est un secret du Worker, envoyée directement à Cloudflare, jamais écrite ni affichée.
+
+## Limites connues
+
+- Les rappels d'un séjour se mettent à jour quand on l'ouvre sur l'appareil (pas pour un séjour jamais rouvert).
+- Pas encore l'activité du groupe (étape suivante).
+
+## Essais
+
+- `tests/relais-push.test.mjs` (chiffrement, signature, adresses), `tests/relais-rappels.test.mjs` (relais, tâche programmée, refus, limites), `tests/notifications.test.mjs` (calcul, service worker, branchement).
+- Parcours `push` sur le serveur de test (abonnement du navigateur et relais simulés) : activer, contenu envoyé, mise à jour, rien de renvoyé sans changement, autre séjour, arrêter, déconnexion, démo.
+- Répétition à blanc de la mise à jour du relais (`wrangler deploy --dry-run`).

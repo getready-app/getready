@@ -8,6 +8,8 @@ const CACHE_SIZE = 50;
 const DEFAULTS = { person: 8, day: 20, month: 180 };
 // Liens Google Maps courts : gratuits, mais jamais sans limite.
 export const LINK_LIMITS = { person: 40, day: 400, month: 6000 };
+// Rappels du séjour (src/rappels.js) : un appareil les envoie à chaque modification du séjour ouvert.
+export const PUSH_LIMITS = { person: 120, day: 5000, month: 100000 };
 
 // Réglage absent ou mal écrit : la valeur par défaut, jamais « sans limite ».
 export function readLimits(env) {
@@ -49,7 +51,8 @@ export class FlightQuota {
   async fetch(request) {
     await this.ready;
     const { action, kind, person, key, answer } = await request.json();
-    return Response.json(action === "keep" ? this.keep(key, answer) : await this.ask(person, key, kind === "link" ? LINK_LIMITS : this.limits));
+    const limits = kind === "link" ? LINK_LIMITS : kind === "push" ? PUSH_LIMITS : this.limits;
+    return Response.json(action === "keep" ? this.keep(key, answer) : await this.ask(person, key, limits));
   }
 
   // Nouveau jour : compteurs à zéro, et nouvelles empreintes, impossibles à relier à celles de la veille.
