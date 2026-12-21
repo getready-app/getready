@@ -37,3 +37,15 @@ test('vignettes : petites versions de moins de 20 Ko, utilisées par le choix de
 test('les lourds fichiers .jpg ne sont plus jamais chargés par le site', () => {
     for (const source of [app, base, worker, html, ...sheets]) assert.doesNotMatch(source, /images\/travel\/[\w-]+\.jpe?g/);
 });
+
+test('téléphone : version moyenne (1 200 px, moins de 110 Ko) pour la photo de l’accueil, gardée hors connexion', async () => {
+    for (const name of names) {
+        const moyen = await webp(`images/travel/${name}-moyen.webp`);
+        assert.deepEqual([moyen.width, moyen.height], [1200, 675], name);
+        assert.ok(moyen.size < 110 * 1024, `${name} : ${moyen.size}`);
+        assert.match(app, new RegExp(`${name}: \\{ image: 'images/travel/${name}\\.webp', moyen: 'images/travel/${name}-moyen\\.webp'`));
+        assert.match(worker, new RegExp(`'\\./images/travel/${name}-moyen\\.webp'`));
+    }
+    assert.match(app, /const PHOTO_TELEPHONE = '\(max-width: 700px\)';/);
+    assert.match(app, /matchMedia\?\.\(PHOTO_TELEPHONE\)\.matches \? background\.moyen : background\.image/);
+});
