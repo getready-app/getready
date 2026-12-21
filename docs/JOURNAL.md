@@ -5,6 +5,28 @@
 
 ---
 
+## 21/12/2026 (Commentaires) — Commentaires et 👍 sur les idées du groupe : envies, votes, et l'activité née d'une envie placée
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, commence » (21/12), après l'explication. Pas en ligne.
+- **Quoi** : bulle 💬 sur chaque envie et chaque vote (« Commentaires (n) »), et sur une activité seulement si elle a déjà des messages (envie placée : ses messages la suivent). Fenêtre : messages du plus ancien au plus récent, « il y a 5 min », Entrée pour envoyer, 👍 « Je suis partant·e » (un par personne), corbeille seulement sur ses propres messages, « Supprimé : … » avec Annuler.
+- **Prénom** : celui du profil, sinon celui du compte ; un compte créé avec une adresse e-mail n'a pas de nom : « Un membre » et une invitation à ajouter son prénom. Jamais l'adresse. Démo : « Toi ».
+- **Données** : liste `commentaires` du séjour, réunie élément par élément (TRIP_LISTS) : deux personnes qui écrivent en même temps gardent leurs deux messages ; un 👍 a un identifiant fixe par personne et par idée (pas de doublon). Envie ou vote supprimé : ses messages partent avec. Règles Firebase inchangées.
+- **Confidentialité** : rubrique « Les commentaires » (prénom visible des membres, supprimer les siens).
+- **Corrigé pendant les essais** : erreur « Écris ton message » restée après un envoi réussi ; 👍 activé pas coloré (la règle commune des boutons tonals compte un identifiant).
+- **Essais** : 915 tests ; parcours commentaires 100/100 (320, 390 sombre, 820, 1280 sombre ; rien ne dépasse), envies, votes et budget sans écart ; base simulée 163/163 dans les deux modes.
+- **Pas vérifié** : sur l'iPhone simulé et sur un vrai téléphone ; pas de notification quand quelqu'un écrit (prévu ainsi).
+- **Tests** : `npm test` 915 sur 915. **Versions** : `app.js?v=268`, `app.css?v=268`, service worker `v328`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut la mise en ligne.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Essai sur l'iPhone simulé) — Envies glissées au doigt, vote à deux comptes, hors ligne sur deux séjours : essayés dans Safari (iPhone simulé), comptes inventés
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

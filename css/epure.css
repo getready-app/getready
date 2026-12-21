@@ -3977,7 +3977,7 @@ button[aria-busy="true"]::after {
 
 /* --- Champs de saisie : blancs, bordure fine, anneau violet au focus --- */
 :is(.modal, .app-dialog, .auth-gate, #firebase-account-panel, .budget-filter-select, .billet-status-filter, .billet-sort-filter,
-    .currency-tool, .budget-currency-setting, .budget-people-add-row, .wishlist-add, .notebook-map-card, .prep-day-add-row)
+    .currency-tool, .budget-currency-setting, .budget-people-add-row, .wishlist-add, .comments-add, .notebook-map-card, .prep-day-add-row)
     :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]), select, textarea) {
     min-height: 44px;
     border: 1px solid var(--ep-line-strong);
@@ -3988,7 +3988,7 @@ button[aria-busy="true"]::after {
     transition: border-color .15s ease, box-shadow .15s ease;
 }
 :is(.modal, .app-dialog, .auth-gate, #firebase-account-panel, .budget-filter-select, .billet-status-filter, .billet-sort-filter,
-    .currency-tool, .budget-currency-setting, .budget-people-add-row, .wishlist-add, .notebook-map-card, .prep-day-add-row)
+    .currency-tool, .budget-currency-setting, .budget-people-add-row, .wishlist-add, .comments-add, .notebook-map-card, .prep-day-add-row)
     /* Mêmes :not() que la règle précédente : moins précise, elle perdait et le champ actif n'avait aucun contour (T15). */
     :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]), select, textarea):focus { outline: none; border-color: var(--ep-focus); box-shadow: var(--ep-ring); }
 :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--ep-danger) !important; box-shadow: 0 0 0 4px var(--ep-danger-soft) !important; }
@@ -5752,3 +5752,27 @@ input::-webkit-date-and-time-value { margin: 0; text-align: left; }
 }
 .wish-delete { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 12px; color: var(--ep-ink-2); background: none; cursor: pointer; }
 .wish-delete:hover { color: var(--ep-danger); background: var(--ep-danger-soft); }
+
+/* ==========================================================================
+   Commentaires et 👍 (js/commentaires.js)
+   ========================================================================== */
+.comment-badge { display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: none; min-width: 44px; height: 44px; padding: 0 8px; border: 0; border-radius: 12px; color: var(--ep-ink-2); background: none; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.comment-badge:hover { color: var(--ep-accent-text); background: var(--ep-accent-soft); }
+.comment-badge span { color: var(--ep-accent-text); }
+.comments-thumb { align-self: flex-start; min-height: 44px; margin: 4px 0 12px; padding: 0 16px; }
+/* #modal-comments : la règle commune des boutons tonals compte un identifiant (#expenses-list), il faut l'égaler. */
+#modal-comments .comments-thumb[aria-pressed="true"], #modal-comments .comments-thumb[aria-pressed="true"]:hover:not(:disabled) { color: var(--ep-accent-ink); background: var(--ep-accent); }
+.comments-list { display: flex; flex-direction: column; gap: 8px; max-height: 40vh; margin: 0 0 12px; padding: 0; overflow-y: auto; list-style: none; }
+.comments-empty { color: var(--ep-ink-2); font-size: 14px; }
+.comment-item { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--ep-surface-2); }
+.comment-item.is-mine { background: var(--ep-accent-soft); }
+.comment-body { flex: 1; min-width: 0; }
+.comment-meta { color: var(--ep-ink-2); font-size: 13px; }
+.comment-meta strong { color: var(--ep-ink); font-weight: 600; }
+.comment-text { margin-top: 2px; color: var(--ep-ink); font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.comment-delete { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; margin: -8px -8px -8px 0; border: 0; border-radius: 12px; color: var(--ep-ink-2); background: none; cursor: pointer; }
+.comment-delete:hover { color: var(--ep-danger); background: var(--ep-danger-soft); }
+.comments-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.comments-add > .field-error { order: 3; flex-basis: 100%; }
+.comments-add input { flex: 1 1 0; min-width: 0; width: 0; padding: 0 14px; font-size: 16px; }
+.comment-send { flex: none; min-height: 44px; padding: 0 16px; }
