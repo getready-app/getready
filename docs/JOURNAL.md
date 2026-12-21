@@ -5,6 +5,24 @@
 
 ---
 
+## 21/12/2026 (Firestore après connexion) — Firestore chargé seulement quand il sert : page de connexion 109 Ko plus légère, prête environ 1 s plus tôt
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, Firestore après » (21/12), puis « Oui, mets en ligne ».
+- **Changé** (`js/firebase-sync.js`) : démarrage avec app et auth seulement ; `ensureFirestore()` charge Firestore pour une personne connectée, un lien de lecture, ou dès qu'on touche au formulaire (préchargement) ; changements de compte traités dans l'ordre ; en cas d'échec, ouverture avec les données de l'appareil et nouvel essai toutes les 30 s.
+- **Tests** : 972 (essai ajouté : seuls app et auth à l'écran de connexion, Firestore une fois connecté ; essai « échec fermé » adapté) ; base simulée 175/175 (deux modes) ; 23 parcours sur les deux versions (46/46).
+- **Mesuré** (local, compression, 5 mesures) : note 90-94 → 91-92 ; interactif 3,6-4,6 s → 3,5-3,7 s ; poids 744 → 635 Ko.
+- **Tests** : `npm test` 972 sur 972. **Versions** : `app.js?v=288`, `app.css?v=288`, service worker `v348`.
+
+### PROCHAINE ÉTAPE
+
+Mise en ligne, puis mesure en ligne.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Vitesse sur téléphone en ligne) — Photo d'accueil moyenne et police non préchargée mises en ligne ; démo 72-75 → 81, connexion 82-84 → 85-88 sur téléphone
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
