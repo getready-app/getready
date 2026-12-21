@@ -5,6 +5,24 @@
 
 ---
 
+## 21/12/2026 (Version 285 en ligne) — Corrections d'accessibilité (0 défaut axe) mises en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (21/12).
+- **Avant** : 962 tests ; base simulée 175/175 (deux modes) ; axe 0 défaut (390 et 1280 px, clair et sombre) ; règles et relais inchangés.
+- **Publié** : demande de fusion n° 61, fusionnée ; `main` = `df884bb`, `?v=285`. Avec elle (sans effet sur le site) : `firestore.indexes.json` et `firebase.json`.
+- **Après** : 10 fichiers sur 10 identiques en ligne ; sur le vrai site : connexion, carte, envies, Mes séjours, profil, lien inconnu sans écart ; Lighthouse sur la démo en ligne (téléphone et ordinateur) : accessibilité 100, bonnes pratiques 100, référencement 100.
+- **Tests** : `npm test` 962 sur 962. **Versions** : `app.js?v=285`, `app.css?v=285`, service worker `v345`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Défauts axe corrigés) — Les 3 défauts trouvés par axe corrigés : nouvelle mesure, 0 défaut ; pas encore en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
