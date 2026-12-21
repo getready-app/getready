@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 21/12/2026 (Essai sur Android).
+> Dernière mise à jour : 21/12/2026 (Glisser plus facile).
 
 ---
 
@@ -206,6 +206,7 @@
 - **Relais du groupe en service** (21/12) : mêmes clés ; vols, liens, rappels et message de groupe vérifiés en ligne ; site pas encore en ligne.
 - **Version 282 en ligne** (21/12) : « Activité du groupe » mise en ligne avec l'accord de Mohamed ; 956 tests.
 - **Essai sur Android** (21/12) : Chrome Android simulé : pages, glisser au doigt, mode avion, installable ; première vraie notification de bout en bout reçue.
+- **Glisser plus facile** (21/12) : barre des journées en bas pendant le geste ; essayée au doigt sur Android simulé ; 957 tests.
 
 ### En cours
 
@@ -249,7 +250,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (956 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (957 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -519,6 +520,7 @@
 - **21/12/2026 (Relais du groupe en service)** — Relais Cloudflare mis à jour pour l'activité du groupe, avec l'accord de Mohamed ; le site n'est pas encore en ligne ; 956 tests.
 - **21/12/2026 (Version 282 en ligne)** — « Activité du groupe » mise en ligne avec l'accord de Mohamed ; 956 tests.
 - **21/12/2026 (Essai sur Android)** — Essai dans le vrai Chrome d'Android (téléphone simulé) : pages, glisser au doigt, mode avion, installable, et première vraie notification de bout en bout ; 956 tests.
+- **21/12/2026 (Glisser plus facile)** — Glisser une envie ou une activité : barre des journées en bas de l'écran pendant le geste ; pas encore en ligne ; 957 tests.
 
 ## 9. En attente de Mohamed
 
