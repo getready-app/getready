@@ -258,7 +258,7 @@ test('accueil : carte photo violette avec badge J-, puces séparées et chiffres
     assert.match(appSource, /countdownBadge = `J-\$\{joursAvantDepart\}`;/);
     assert.match(appSource, /countdownBadgeElement\.hidden = !countdownBadge;/);
     assert.match(appSource, /tripContextParts\.map\(part => `<span>\$\{esc\(part\)\}<\/span>`\)\.join\(''\)/);
-    assert.match(appSource, /heroOrbit\.style\.backgroundImage = `var\(--ep-gradient-photo\),url\("\$\{background\.image\}"\)`;/);
+    assert.match(appSource, /heroOrbit\.style\.backgroundImage = `var\(--ep-gradient-photo\),url\("\$\{photo\}"\)`;/);
     assert.match(epure, /#page-accueil \.hero-orbit \{\s*grid-column: 1 \/ -1;\s*grid-row: 1 \/ 5;/);
     assert.match(epure, /#page-accueil \.dashboard-stats \{\s*gap: 1px;/);
     assert.match(force, /#page-accueil \.dashboard-stat :is\(\.stat-icon, \.stat-arrow, \.dashboard-stat-detail\) \{ display: none !important; \}/);
