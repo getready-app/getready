@@ -5,6 +5,25 @@
 
 ---
 
+## 21/12/2026 (Version 280 en ligne) — « Rappels du séjour sur le téléphone » mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (21/12), après la mise à jour du relais.
+- **Avant** : 951 tests ; base simulée 175/175 (deux modes) ; parcours des rappels 64/64 et hors ligne 26/26 ; règles en ligne inchangées (n° 4).
+- **Publié** : demande de fusion n° 58, fusionnée ; `main` = `44dca46`, `?v=280`.
+- **Après** : 12 fichiers sur 12 identiques en ligne (dont `sw.js` et la clé publique) ; sur le vrai site : connexion, carte, commentaires, envies, votes, Mes séjours, profil, idées et lien inconnu, sans écart.
+- **Pas vérifié** : un vrai rappel reçu sur un vrai téléphone (à faire par Mohamed : Réglages, « Recevoir les rappels sur cet appareil » ; sur iPhone, d'abord l'écran d'accueil).
+- **Tests** : `npm test` 951 sur 951. **Versions** : `app.js?v=280`, `app.css?v=280`, service worker `v340`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Propositions : notifications de l'activité du groupe (2e partie), ou son propre essai sur son téléphone.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Relais des rappels en service) — Relais Cloudflare mis à jour avec l'accord de Mohamed : clés des rappels créées, envoi toutes les 15 minutes ; le site n'est pas encore en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
