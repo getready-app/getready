@@ -5,6 +5,27 @@
 
 ---
 
+## 21/12/2026 (Vitesse sur téléphone) — Photo d'accueil allégée sur téléphone et police d'icônes plus préchargée : démo 78 → 92-98, connexion 77 → 91 (local)
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Vitesse sur téléphone » (21/12).
+- **Mesuré** : Lighthouse sur le site en ligne et sur des copies de la version construite servies en local avec compression ; principaux freins : grande photo d'accueil (187 Ko pour un cadre de 330 × 250 points) et police d'icônes préchargée (150 Ko).
+- **Changé** : `images/travel/*-moyen.webp` (1 200 px, 38 à 100 Ko, faites avec Chrome, sans téléchargement) ; `js/app.js` choisit la version moyenne sous 700 px ; `sw.js` garde les deux tailles hors connexion ; `index.html` sans préchargement de la police ; tests mis à jour et ajoutés.
+- **Résultat** (local, 5 mesures) : démo 78 → 92 à 98 ; connexion 77 → 91 ; plus grand élément 5,3 s → 2,3 à 3,2 s.
+- **Vérifié** : photo moyenne au téléphone, grande à l'ordinateur ; icônes affichées ; parcours sur les deux versions ; 971 tests.
+- **Remarque** : dans certains rapports Lighthouse du site en ligne, des requêtes à adresse illisible apparaissent ; elles ne viennent pas du site (absentes en local et dans d'autres mesures).
+- **Reste** : mise en ligne avec l'accord de Mohamed, puis mesure en ligne.
+- **Tests** : `npm test` 971 sur 971. **Versions** : `app.js?v=287`, `app.css?v=287`, service worker `v347`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed son accord pour la mise en ligne.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Bascule Vite faite) — La version construite est en ligne (GitHub Actions), carte comprise
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
