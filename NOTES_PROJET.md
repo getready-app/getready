@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 21/12/2026 (Version 265 en ligne).
+> Dernière mise à jour : 21/12/2026 (Essai sur l'iPhone simulé).
 
 ---
 
@@ -190,6 +190,7 @@
 - **Version 258 en ligne** (20/12) : votes du groupe mis en ligne ; 902 tests.
 - **Liste d'envies** (20/12) : section « Envies du groupe » de l'itinéraire, placer ou glisser dans une journée, mettre au vote.
 - **Version 265 en ligne** (21/12) : liste d'envies mise en ligne ; 907 tests.
+- **Essai sur l'iPhone simulé** (21/12) : envies au doigt, vote à deux comptes, hors ligne sur deux séjours : tout marche (comptes inventés).
 
 ### En cours
 
@@ -487,6 +488,7 @@
 - **20/12/2026 (Version 258 en ligne)** — « Votes du groupe » mis en ligne avec l'accord de Mohamed ; 902 tests.
 - **20/12/2026 (Liste d'envies)** — Itinéraire : liste d'envies du groupe, à placer dans une journée (bouton ou glisser) ou à mettre au vote ; 907 tests.
 - **21/12/2026 (Version 265 en ligne)** — « Liste d'envies » mise en ligne avec l'accord de Mohamed ; 907 tests.
+- **21/12/2026 (Essai sur l'iPhone simulé)** — Envies glissées au doigt, vote à deux comptes, hors ligne sur deux séjours : essayés dans Safari (iPhone simulé), comptes inventés ; 907 tests.
 
 ## 9. En attente de Mohamed
 
