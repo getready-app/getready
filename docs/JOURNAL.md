@@ -5,6 +5,24 @@
 
 ---
 
+## 21/12/2026 (Vérification automatique active) — Vérification automatique fusionnée : la publication attend tests, base simulée et 23 parcours
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, fusionne » (21/12).
+- **Fait** : demande de fusion n° 68 (tout au vert, dernière version vérifiée) fusionnée (`main` = `6168a34`) ; sur `main`, GitHub a refait toutes les vérifications (construction, base simulée, 23 parcours tel quel, 23 construits) puis publié.
+- **En ligne** : 56 fichiers sur 56 identiques à la construction ; pastille, connexion, lien de lecture, carte, service worker sans écart.
+- **Option** : rendre la vérification obligatoire avant toute fusion (réglage du dépôt, accord de Mohamed).
+- **Tests** : `npm test` 979 sur 979. **Versions** : `app.js?v=291`, `app.css?v=291`, service worker `v351`.
+
+### PROCHAINE ÉTAPE
+
+Proposer à Mohamed de rendre la vérification obligatoire, ou la suite de la feuille de route.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Vérification automatique) — GitHub vérifie aussi la base simulée et les 23 parcours dans Chrome, sur les deux versions ; publication seulement si tout passe
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
