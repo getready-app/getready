@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 21/12/2026 (Rappels sur le téléphone).
+> Dernière mise à jour : 21/12/2026 (Relais des rappels en service).
 
 ---
 
@@ -200,6 +200,7 @@
 - **Règles n° 4 publiées** (21/12) : lien de lecture sans compte, avec l'accord de Mohamed ; règles en ligne relues identiques ; site pas encore en ligne.
 - **Version 276 en ligne** (21/12) : « Lien de lecture sans compte » mis en ligne avec l'accord de Mohamed ; 932 tests.
 - **Rappels sur le téléphone** (21/12) : relais Cloudflare (chiffrement vérifié avec la RFC 8291) et bloc Réglages ; pas encore en service ; 951 tests.
+- **Relais des rappels en service** (21/12) : clés créées (privée chez Cloudflare seulement), envoi toutes les 15 minutes ; site pas encore en ligne.
 
 ### En cours
 
@@ -507,6 +508,7 @@
 - **21/12/2026 (Règles n° 4 publiées)** — Règles Firebase n° 4 (lien de lecture sans compte) publiées avec l'accord de Mohamed ; le site n'est pas encore en ligne ; 932 tests.
 - **21/12/2026 (Version 276 en ligne)** — « Lien de lecture sans compte » mis en ligne avec l'accord de Mohamed ; 932 tests.
 - **21/12/2026 (Rappels sur le téléphone)** — Rappels du séjour sur le téléphone, même appli fermée : relais Cloudflare (chiffrement RFC 8291, tâche toutes les 15 minutes), bloc Réglages ; pas encore en service ; 951 tests.
+- **21/12/2026 (Relais des rappels en service)** — Relais Cloudflare mis à jour avec l'accord de Mohamed : clés des rappels créées, envoi toutes les 15 minutes ; le site n'est pas encore en ligne ; 951 tests.
 
 ## 9. En attente de Mohamed
 

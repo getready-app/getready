@@ -11,7 +11,7 @@ MAX_PER_DAY = "20"
 MAX_PER_MONTH = "180"
 # Rappels du séjour (src/rappels.js). Clé publique des notifications : elle est aussi dans js/flight-api-config.js.
 # La clé privée est un secret du Worker (npx wrangler secret put VAPID_PRIVATE_KEY), jamais écrite ici.
-VAPID_PUBLIC_KEY = ""
+VAPID_PUBLIC_KEY = "BFDkyOFCMr_40PNPGwCRPXDwZrZNmJFzGYK8v4PYLroD1RoaY1qSthCCzB6R3PW-DFbtpuzmYOGss1m-ACnyBYo"
 VAPID_SUBJECT = "https://getready-app.github.io/getready/"
 
 # Le compteur des recherches (src/quota.js).

@@ -5,6 +5,26 @@
 
 ---
 
+## 21/12/2026 (Relais des rappels en service) — Relais Cloudflare mis à jour avec l'accord de Mohamed : clés des rappels créées, envoi toutes les 15 minutes ; le site n'est pas encore en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets le relais à jour » (21/12).
+- **Clés** : paire P-256 créée sur le Mac ; clé privée envoyée directement à Cloudflare par l'entrée standard de `wrangler secret put VAPID_PRIVATE_KEY` (« Success! »), jamais affichée ni écrite ; clé publique écrite dans `flight-api/wrangler.toml` et `js/flight-api-config.js` (identiques).
+- **Publié** : `wrangler deploy` (outil déjà sur le Mac, 4.157.0, connecté) : objets FLIGHT_QUOTA et PUSH_REMINDERS, `schedule: */15 * * * *`.
+- **Vérifié en ligne** : préflight 204 ; autre site 403 ; vol mal formé 400 (avant le compteur, aucune recherche décomptée) ; lien qui n'est pas Google Maps 400 ; rappels mal formés 400 ; appareil d'essai enregistré (200) puis oublié (200).
+- **Revenir en arrière** : `wrangler rollback`.
+- **Pas vérifié** : un vrai envoi sur un vrai téléphone (le site qui active les rappels n'est pas en ligne).
+- **Tests** : `npm test` 951 sur 951. **Versions** : `app.js?v=280`, `app.css?v=280`, service worker `v340`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut mettre le site en ligne (rappels sur le téléphone).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Rappels sur le téléphone) — Rappels du séjour sur le téléphone, même appli fermée : relais Cloudflare (chiffrement RFC 8291, tâche toutes les 15 minutes), bloc Réglages ; pas encore en service
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
