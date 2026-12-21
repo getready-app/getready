@@ -5,6 +5,24 @@
 
 ---
 
+## 21/12/2026 (Pastille d'état de la synchro) — Pastille d'état de la synchronisation : Enregistré, Envoi…, Hors ligne, En attente, À vérifier, Démo ; fenêtre avec « Réessayer maintenant »
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « État de la synchro », puis « Oui, construis-la » (21/12).
+- **Fait** : bouton `#app-sync-pill` dans la barre d'outils (`index.html`) ; `js/app.js` : états (`syncPillState`), mot court, icône, couleur, nom lu commençant par le mot affiché, annonce discrète (seulement quand ça se gâte et au retour), fenêtre avec la phrase complète, « Réessayer maintenant » (modifications en attente) ou « Voir les réglages » (à vérifier) ; `js/firebase-sync.js` : `pending` dans `getready:sync-status`, `getready:sync-retry` ; `css/epure.css` ; trois icônes ajoutées aux icônes réduites (104).
+- **Téléphone** : la règle du 19/12 (titres sur une ligne à côté de « + » et Réglages) est gardée : la pastille n'y apparaît que quand quelque chose n'est pas enregistré (hors ligne, en attente, à vérifier) ; la démo y a déjà son bandeau. À l'ordinateur, toujours visible.
+- **Vérifié** : 977 tests (test ajouté) ; nouveau parcours « pastille » 82/82 sur les deux versions (390, 320, 1280 sombre : enregistré, hors ligne, modification en attente, fenêtre, focus rendu, retour du réseau annoncé, modification bien en ligne, démo) ; les 23 autres parcours sur les deux versions (premier passage : seul « appli » ratait, titres sur deux lignes au téléphone, corrigé, puis appli et 7 parcours d'affichage relancés sans écart).
+- **Tests** : `npm test` 977 sur 977. **Versions** : `app.js?v=291`, `app.css?v=291`, service worker `v351`.
+
+### PROCHAINE ÉTAPE
+
+Mise en ligne avec l'accord de Mohamed.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Icônes réduites en ligne) — Icônes réduites aux 101 utilisées, en ligne : environ 160 à 180 Ko de moins par page
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

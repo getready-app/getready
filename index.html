@@ -33,7 +33,7 @@
     <!-- Font Awesome Free 6.4.0 hébergé dans le projet (E1) : les icônes restent visibles hors connexion. -->
     <link rel="stylesheet" href="vendor/icones-getready/icones.css">
 
-    <link rel="stylesheet" href="css/app.css?v=289">
+    <link rel="stylesheet" href="css/app.css?v=291">
 </head>
 <body>
 
@@ -134,6 +134,8 @@
             </button>
         </div>
         <div class="app-topbar-actions">
+            <button type="button" class="app-sync-pill" id="app-sync-pill" data-state="ready" data-action="openSyncStatus" aria-haspopup="dialog" aria-label="Enregistré · état de l’enregistrement"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span class="app-sync-pill-label" id="app-sync-pill-label">Enregistré</span></button>
+            <span class="visually-hidden" id="app-sync-live" role="status" aria-live="polite"></span>
             <span class="app-topbar-date" id="app-topbar-trip-date">Dates à définir</span>
             <button type="button" class="app-topbar-add" data-action="openModal" data-action-args='["modal-quick-add"]' aria-haspopup="dialog" aria-label="Ajouter au séjour" title="Ajouter au séjour"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>Ajouter</span></button>
             <button type="button" class="app-topbar-edit" data-action="openEditTripModal" aria-label="Modifier les informations du séjour" title="Modifier les informations du séjour"><i class="fa-solid fa-sliders" aria-hidden="true"></i></button>
@@ -1631,10 +1633,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=289"></script>
-    <script type="module" src="js/app.js?v=289"></script>
+    <script src="js/flight-api-config.js?v=291"></script>
+    <script type="module" src="js/app.js?v=291"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=289"></script>
+    <script src="js/pwa.js?v=291"></script>
 </body>
 </html>
