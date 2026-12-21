@@ -5,6 +5,25 @@
 
 ---
 
+## 21/12/2026 (Firestore après connexion en ligne) — Firestore chargé seulement quand il sert, en ligne : connexion au téléphone 89-90
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (21/12).
+- **Fait** : demande de fusion n° 65, vérification automatique au vert ; fusion (`main` = `7d181b9`) ; nouvelle version servie en 2 minutes ; 58 fichiers sur 58 identiques.
+- **En ligne** : écran de connexion sans Firestore (contrôle ajouté, 6/6) ; lien de lecture, carte (deux contrôles), service worker, commentaires, envies, votes, Mes séjours, profil, idées sans écart.
+- **Lighthouse en ligne** (page de connexion, 3 mesures) : téléphone 89-90 (avant 85-88), ordinateur 88 ; accessibilité, bonnes pratiques, référencement 100.
+- **Pas essayé en ligne** : une vraie connexion à un compte (pas de connexion à la place de Mohamed) ; essayée avec les comptes inventés sur les deux versions.
+- **Tests** : `npm test` 971 sur 971. **Versions** : `app.js?v=288`, `app.css?v=288`, service worker `v348`.
+
+### PROCHAINE ÉTAPE
+
+Pistes suivantes de vitesse avec l'accord de Mohamed (icônes utilisées seulement, code découpé).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Firestore après connexion) — Firestore chargé seulement quand il sert : page de connexion 109 Ko plus légère, prête environ 1 s plus tôt
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
