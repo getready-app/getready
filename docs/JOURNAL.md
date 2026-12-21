@@ -5,6 +5,28 @@
 
 ---
 
+## 21/12/2026 (Rôle lecteur) — Rôle lecteur (partie 1) : inviter en « Seulement le voir », changer le rôle d'un membre, séjour en lecture seule ; règles n° 3 prêtes, pas publiées
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Rôle lecteur », puis « Oui, partie 1 » (21/12). La partie 2 (lien sans compte) viendra après. Pas en ligne.
+- **Règles n° 3** (`firestore.rules`) : un lecteur lit, toute écriture refusée sauf sa marque « rangé » ; l'invitation fixe le rôle (sans rôle = « Peut modifier ») ; seul l'organisateur change un rôle, rien d'autre dans la fiche. Les n° 2 sont gardées (`docs/firebase/regles-n2-publiees-2026-12-20.rules`) ; un test vérifie que le n° 3 n'ajoute rien d'autre.
+- **Appli** : invitation avec choix « Modifier le séjour » ou « Seulement le voir » ; dans « Personnes qui partagent ce séjour », rôle affiché et bouton « Lecture seule » / « Autoriser à modifier » ; pour un lecteur, bande « Lecture seule », tout ce qui modifie est caché et refusé (liste de ce qui est permis), rien n'est envoyé en ligne, commentaires lisibles sans écrire, « Partagé · lecture seule » dans Mes séjours ; rôle suivi en direct et gardé sur l'appareil pour le hors ligne.
+- **Rangement d'un séjour** : la fiche relue est réécrite à l'identique sauf la marque et la date (ce qu'un lecteur a le droit d'écrire).
+- **Corrigé pendant les essais** : bande sous le bouton Réglages sur téléphone ; adresse e-mail coupée en deux dans la liste des membres ; bande collée au bord sur tablette et ordinateur.
+- **Essais** : 925 tests ; base simulée 170/170 dans les deux modes (7 nouveaux essais du lecteur) ; parcours lecteur 120/120 (320, 390 sombre, 820, 1280 sombre) ; 16 parcours d'avant sans écart ; **le site en ligne (version 268) avec les règles n° 3 : 163/163 dans les deux modes**.
+- **Guide** : `docs/PUBLIER-LES-REGLES.md` réécrit pour les règles n° 3 (231 lignes, retour aux n° 2). Décision : `docs/decisions/0004-role-lecteur.md`.
+- **Pas vérifié** : sur un vrai téléphone ; avec les vraies règles en ligne (pas publiées).
+- **Tests** : `npm test` 925 sur 925. **Versions** : `app.js?v=271`, `app.css?v=271`, service worker `v331`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed son accord pour publier les règles n° 3 (guide pas à pas), puis pour mettre le site en ligne.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Version 268 en ligne) — « Commentaires » mis en ligne avec l'accord de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

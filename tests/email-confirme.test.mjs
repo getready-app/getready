@@ -6,9 +6,9 @@ import vm from 'node:vm';
 
 const lire = chemin => readFile(new URL(`../${chemin}`, import.meta.url), 'utf8');
 
-test('règles en ligne : celles de la 1re publication, plus l’adresse confirmée et le contrôle du contenu et le droit d’effacer ses données, rien d’autre', async () => {
+test('règles n° 2 (publiées le 20/12) : celles de la 1re publication, plus l’adresse confirmée et le contrôle du contenu et le droit d’effacer ses données, rien d’autre', async () => {
     const premiere = await lire('docs/firebase/regles-publiees-2026-12-20.rules');
-    const deuxieme = await lire('firestore.rules');
+    const deuxieme = await lire('docs/firebase/regles-n2-publiees-2026-12-20.rules');
     assert.match(deuxieme, /^rules_version = '2';/);
     assert.doesNotMatch(premiere, /email_verified/);
     const sansM2 = deuxieme
@@ -23,10 +23,25 @@ test('règles en ligne : celles de la 1re publication, plus l’adresse confirm�
     assert.equal(deuxieme.match(/ \/\/ RGPD$/gm).length, 3, 'effacer sa fiche de membre (deux endroits), lister ses invitations');
 });
 
+test('règles n° 3 : celles du n° 2, plus le rôle lecteur, rien d’autre (aucune nouvelle autorisation)', async () => {
+    const deuxieme = (await lire('docs/firebase/regles-n2-publiees-2026-12-20.rules')).split('\n');
+    const troisieme = (await lire('firestore.rules')).split('\n');
+    const retirees = deuxieme.filter(ligne => !troisieme.includes(ligne));
+    const ajoutees = troisieme.filter(ligne => !deuxieme.includes(ligne));
+    // Seules les lignes sur les rôles, l'invitation et le droit de modifier changent.
+    for (const ligne of retirees) assert.match(ligne, /role|hasValid(?:Trip)?Invite\(|affectedKeys\(\)\.size\(\) == 0|allow update: if isTripMember\(ownerUid\)|members\/\$\(request\.auth\.uid\)\)\)$|invite\.keys\(\)/, `ligne retirée : ${ligne}`);
+    for (const ligne of ajoutees) assert.match(ligne, /^\s*$|^\s*\}$|^\s*\/\/|role|viewer|canEditAsMember|onlyArchiveChanged|archivedBy|affectedKeys|request\.auth\.uid == ownerUid$|allow update: if signedIn\(\)$|\|\| \(exists\(|&& onlyArchiveChanged\(\)\)\)$/, `ligne ajoutée : ${ligne}`);
+    // Aucune nouvelle règle « allow », et toujours le même contrôle du contenu.
+    const allows = texte => texte.filter(ligne => /^\s*allow /.test(ligne)).length;
+    assert.equal(allows(troisieme), allows(deuxieme));
+    assert.equal(troisieme.join('\n').match(/ \/\/ M3/g).length, deuxieme.join('\n').match(/ \/\/ M3/g).length);
+});
+
 test('le guide publie firestore.rules, et dit quel fichier remettre en cas de problème', async () => {
     const guide = await lire('docs/PUBLIER-LES-REGLES.md');
     assert.match(guide, /pbcopy < \S+\/firestore\.rules/);
-    assert.match(guide, /regles-publiees-2026-12-20\.rules/);
+    assert.match(guide, /pbcopy < \S+\/docs\/firebase\/regles-n2-publiees-2026-12-20\.rules/, 'retour en arrière : les règles n° 2');
+    assert.match(guide, new RegExp(`il y a \\*\\*${(await lire('firestore.rules')).trimEnd().split('\n').length} lignes\\*\\*`), 'nombre de lignes juste');
     assert.doesNotMatch(guide, /regles-publication-2/);
 });
 

@@ -26,6 +26,8 @@ const LEGACY_TRIP_ID = 'legacy';
 let activeTripId = LEGACY_TRIP_ID;
 let activeTripRef = null;
 let stopTripListener = null;
+// Rôle de la personne dans le séjour ouvert (lecteur ou non), suivi en direct : l'organisateur peut le changer.
+let stopRoleListener = null;
 let syncReady = false;
 let applyingCloudData = false;
 let pendingCloudData = null;
@@ -81,12 +83,59 @@ function publishDashboardTrips(trips, selectedOwnerUid, selectedTripId, complete
         detail: {
             trips: dashboardAccessibleTrips,
             selected: selectedOwnerUid ? { ownerUid: selectedOwnerUid, tripId: selectedTripId || LEGACY_TRIP_ID } : null,
+            // Séjour ouvert en lecture seule (js/app.js cache alors tout ce qui modifie).
+            readOnly: Boolean(selectedOwnerUid) && tripRole(selectedOwnerUid, selectedTripId) === 'viewer',
             missing: Boolean(missingSharedTrip) && missingSharedTrip.ownerUid === selectedOwnerUid && missingSharedTrip.tripId === (selectedTripId || LEGACY_TRIP_ID),
             complete,
             signedOut,
             loading
         }
     }));
+}
+
+// ---------- Rôle lecteur (règles n° 3) ----------
+// owner : organisateur ; editor : peut modifier (aussi une ancienne fiche sans rôle) ; viewer : peut seulement voir.
+// Gardé sur l'appareil pour les lecteurs, pour rester en lecture seule sans réseau ; effacé avec les autres clés du compte.
+const roleOf = (data, isOwner) => (isOwner ? 'owner' : data?.role === 'viewer' ? 'viewer' : 'editor');
+const roleStorageKey = (user, trip) => `getready_trip_role_${encodeURIComponent(user.uid)}_${tripSuffix(trip)}`;
+
+function rememberTripRole(user, trip, role) {
+    try {
+        if (role === 'viewer') localStorage.setItem(roleStorageKey(user, trip), 'viewer');
+        else localStorage.removeItem(roleStorageKey(user, trip));
+    } catch { /* stockage refusé : le rôle sera relu en ligne */ }
+}
+
+function rememberedTripRole(user, trip) {
+    try { return localStorage.getItem(roleStorageKey(user, trip)) === 'viewer' ? 'viewer' : ''; }
+    catch { return ''; }
+}
+
+function tripRole(ownerUid, tripId = LEGACY_TRIP_ID) {
+    if (!activeUser) return '';
+    if (ownerUid === activeUser.uid) return 'owner';
+    const listed = dashboardAccessibleTrips.find(trip => trip.ownerUid === ownerUid && (trip.tripId || LEGACY_TRIP_ID) === (tripId || LEGACY_TRIP_ID));
+    return listed?.role || rememberedTripRole(activeUser, { ownerUid, tripId }) || 'editor';
+}
+
+// Rôle lu en direct (fiche de membre) : la liste et l'écran suivent sans recharger.
+function noteTripRole(user, trip, role) {
+    if (activeUser !== user) return;
+    rememberTripRole(user, trip, role);
+    const same = item => item.ownerUid === trip.ownerUid && (item.tripId || LEGACY_TRIP_ID) === trip.tripId;
+    const before = tripRole(trip.ownerUid, trip.tripId);
+    dashboardAccessibleTrips = dashboardAccessibleTrips.map(item => (same(item) ? { ...item, role } : item));
+    if (before !== role) publishDashboardTrips(dashboardAccessibleTrips, activeOwnerUid, activeTripId, dashboardMembershipsComplete);
+}
+
+function watchOwnRole(user, context) {
+    if (!firestoreSdk?.onSnapshot || context.ownerUid === user.uid || isDeviceOnly) return;
+    try {
+        stopRoleListener = firestoreSdk.onSnapshot(tripMemberRef(context.ownerUid, context.tripId, user.uid), snapshot => {
+            if (!isCurrentSyncContext(context) || !snapshot.exists()) return;
+            noteTripRole(user, { ownerUid: context.ownerUid, tripId: context.tripId }, roleOf(snapshot.data(), false));
+        }, () => { /* fiche illisible : le rôle de la liste reste valable */ });
+    } catch { stopRoleListener = null; }
 }
 
 function createAccountPanel() {
@@ -136,6 +185,11 @@ function createAccountPanel() {
             <div class="cloud-share-tools" id="cloud-share-tools" hidden>
                 <label for="cloud-invite-email">Inviter une personne par e-mail</label>
                 <input id="cloud-invite-email" type="email" autocomplete="off" placeholder="ami@exemple.fr">
+                <fieldset class="cloud-invite-role">
+                    <legend>Elle pourra</legend>
+                    <label><input type="radio" name="cloud-invite-role" id="cloud-invite-role-editor" value="editor" checked> Modifier le séjour</label>
+                    <label><input type="radio" name="cloud-invite-role" id="cloud-invite-role-viewer" value="viewer"> Seulement le voir</label>
+                </fieldset>
                 <p class="cloud-share-note">Elle devra créer ou utiliser son compte avec cette adresse, et la confirmer. Le lien est valable 7 jours.</p>
                 <button class="cloud-action-button is-primary" id="cloud-create-invite" type="button">Créer un lien d’invitation</button>
                 <div class="cloud-invite-result" id="cloud-invite-result" hidden>
@@ -201,6 +255,8 @@ function createAccountPanel() {
     inPanels('#cloud-invite-email').addEventListener('input', () => setInviteStatus(''));
     inPanels('#cloud-members-refresh').addEventListener('click', () => loadTripMembers());
     inPanels('#cloud-members-list').addEventListener('click', event => {
+        const roleButton = event.target.closest('button[data-role-uid]');
+        if (roleButton) return void changeMemberRole(roleButton.dataset.roleUid, roleButton.dataset.nextRole, roleButton);
         const button = event.target.closest('button[data-member-uid]');
         if (button) removeTripMember(button.dataset.memberUid, button);
     });
@@ -278,6 +334,8 @@ function resetShareToolsForTrip(tripKey) {
     }
     const result = document.getElementById('cloud-invite-result');
     if (result) result.hidden = true;
+    const editorChoice = document.getElementById('cloud-invite-role-editor');
+    if (editorChoice) editorChoice.checked = true;
     setInviteStatus('');
     setShareStatus('cloud-members-feedback', '');
     clearTripMembers('La liste apparaîtra ici.');
@@ -563,7 +621,10 @@ function renderTripMembers(members, context) {
     list.innerHTML = visibleMembers.map(member => {
         const isOwner = member.uid === context.ownerUid;
         const label = member.email || `Membre · ${String(member.uid).slice(0, 8)}`;
-        return `<li class="cloud-member-row"><span class="cloud-member-identity"><strong>${escapeHtml(label)}</strong><small>${isOwner ? 'Organisateur' : 'Membre'}</small></span>${isOwner ? '' : `<button class="cloud-text-button is-danger" type="button" data-member-uid="${escapeHtml(member.uid)}" aria-label="Retirer ${escapeHtml(label)} du séjour">Retirer</button>`}</li>`;
+        const isViewer = member.role === 'viewer';
+        const roleLabel = isOwner ? 'Organisateur' : isViewer ? 'Peut seulement voir' : 'Peut modifier';
+        const roleButton = `<button class="cloud-text-button" type="button" data-role-uid="${escapeHtml(member.uid)}" data-next-role="${isViewer ? 'editor' : 'viewer'}" aria-label="${escapeHtml(`${isViewer ? 'Autoriser' : 'Ne plus autoriser'} ${label} à modifier le séjour`)}">${isViewer ? 'Autoriser à modifier' : 'Lecture seule'}</button>`;
+        return `<li class="cloud-member-row"><span class="cloud-member-identity"><strong>${escapeHtml(label)}</strong><small>${roleLabel}</small></span>${isOwner ? '' : `<span class="cloud-member-actions">${roleButton}<button class="cloud-text-button is-danger" type="button" data-member-uid="${escapeHtml(member.uid)}" aria-label="Retirer ${escapeHtml(label)} du séjour">Retirer</button></span>`}</li>`;
     }).join('');
     status.textContent = visibleMembers.length
         ? `${visibleMembers.length} ${visibleMembers.length > 1 ? 'personnes ont' : 'personne a'} accès à ce séjour.`
@@ -581,7 +642,7 @@ async function readTripMembers(context, { needsServer = false } = {}) {
             uid: data.uid || doc.id,
             ownerUid: data.ownerUid,
             email: data.email || '',
-            role: data.role || 'editor',
+            role: roleOf(data, (data.uid || doc.id) === context.ownerUid),
             inviteId: data.inviteId || ''
         });
     });
@@ -619,6 +680,37 @@ function askTextDialog(options) {
     if (dialogs?.askText) return dialogs.askText(options);
     const answer = window.prompt(options.label || options.title || '', options.value || '');
     return Promise.resolve(answer === null ? null : (String(answer).trim() || null));
+}
+
+// Seul l'organisateur, et seul le rôle change (règles n° 3). La fiche est relue puis réécrite à l'identique, sauf le rôle.
+async function changeMemberRole(memberUid, nextRole, button = null) {
+    const context = activeSyncContext;
+    if (!context || context.userUid !== context.ownerUid || memberUid === context.ownerUid || !isCurrentSyncContext(context)) return;
+    if (!['editor', 'viewer'].includes(nextRole)) return;
+    const who = button?.closest?.('.cloud-member-row')?.querySelector?.('strong')?.textContent || 'Cette personne';
+    if (button) button.disabled = true;
+    try {
+        const roleRef = tripMemberRef(context.ownerUid, context.tripId, memberUid);
+        const snapshot = await firestoreSdk.getDoc(roleRef);
+        if (!isCurrentSyncContext(context)) return;
+        if (!snapshot.exists()) {
+            setShareStatus('cloud-members-feedback', 'Cette personne n’avait déjà plus accès à ce séjour.');
+        } else {
+            await firestoreSdk.setDoc(roleRef, { ...snapshot.data(), role: nextRole });
+            if (!isCurrentSyncContext(context)) return;
+            setShareStatus('cloud-members-feedback', nextRole === 'viewer'
+                ? `${who} peut maintenant seulement voir le séjour.`
+                : `${who} peut maintenant modifier le séjour.`, 'success');
+        }
+        await loadTripMembers(context);
+        if (isCurrentSyncContext(context)) [...(document.getElementById('cloud-members-list')?.querySelectorAll('button[data-role-uid]') || [])].find(item => item.dataset.roleUid === memberUid)?.focus();
+    } catch (error) {
+        if (button) button.disabled = false;
+        if (isCurrentSyncContext(context)) setShareStatus('cloud-members-feedback', error?.code === 'permission-denied'
+            ? 'Pas encore possible : les nouvelles règles d’accès ne sont pas publiées. Rien n’a changé.'
+            : 'Impossible de changer le rôle. Vérifie la connexion puis réessaie : rien n’a changé.', 'error');
+        console.error('Changement de rôle impossible :', error);
+    }
 }
 
 async function removeTripMember(memberUid, button = null) {
@@ -1031,6 +1123,10 @@ function markPendingSaveSuperseded(save) {
 }
 
 function invalidateActiveSyncContext() {
+    if (stopRoleListener) {
+        stopRoleListener();
+        stopRoleListener = null;
+    }
     if (activeSyncContext) {
         const queued = pendingCloudSaves.get(activeSyncContext.key);
         if (queued?.timer) {
@@ -1578,6 +1674,7 @@ function tripsOnDevice(user) {
         const data = readPendingSave(keys)?.data || readLocalTripData(keys);
         return data && {
             ownerUid, tripId, title: data.tripTitle || 'Mon séjour', isOwner: ownerUid === user.uid,
+            role: ownerUid === user.uid ? 'owner' : rememberedTripRole(user, { ownerUid, tripId }) || 'editor',
             tripStart: data.tripStart || '', tripEnd: data.tripEnd || '',
             destination: Array.isArray(data.programme) ? (data.programme.find(item => item?.ville)?.ville || '') : '',
             ...(window.summarizeTrip ? { summary: window.summarizeTrip(data), isArchived: data.archivedBy?.[archiveKey(user)] === true } : {})
@@ -1586,7 +1683,7 @@ function tripsOnDevice(user) {
 }
 
 // ---------- Déconnexion et appareil partagé (T102) ----------
-const SIGN_OUT_KEYS = ['getready_local_trip_data_', 'getready_local_trip_synced_', 'getready_pending_cloud_save_', 'getready_cloud_save_archive_'];
+const SIGN_OUT_KEYS = ['getready_local_trip_data_', 'getready_local_trip_synced_', 'getready_pending_cloud_save_', 'getready_cloud_save_archive_', 'getready_trip_role_'];
 
 // Séjours de ce compte gardés sur l'appareil. isSafe : la copie est exactement celle enregistrée en ligne et rien n'attend
 // d'être envoyé. suffix : fin des clés de ce séjour (organisateur, puis séjour).
@@ -1595,9 +1692,14 @@ function tripCopiesOnDevice(user) {
     const copies = new Map();
     for (let i = 0; i < localStorage.length; i += 1) {
         const key = localStorage.key(i);
-        const prefix = [SIGN_OUT_KEYS[0], SIGN_OUT_KEYS[2]].find(start => key?.startsWith(start + account));
+        const prefix = [SIGN_OUT_KEYS[0], SIGN_OUT_KEYS[2], SIGN_OUT_KEYS[4]].find(start => key?.startsWith(start + account));
         if (!prefix) continue;
         const suffix = key.slice(prefix.length + account.length);
+        // Rôle seul (lecteur) : rien à perdre, mais effacé avec le reste.
+        if (prefix === SIGN_OUT_KEYS[4]) {
+            copies.set(suffix, copies.get(suffix) ?? true);
+            continue;
+        }
         let isSafe = false;
         try {
             const saved = JSON.parse(localStorage.getItem(key));
@@ -1618,7 +1720,7 @@ function forgetTripsOnDevice(user, suffixes) {
     const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i));
     for (const suffix of suffixes) {
         for (const key of keys) {
-            if (SIGN_OUT_KEYS.slice(0, 3).some(start => key === start + account + suffix)
+            if ([...SIGN_OUT_KEYS.slice(0, 3), SIGN_OUT_KEYS[4]].some(start => key === start + account + suffix)
                 || isArchiveOf(key, `${SIGN_OUT_KEYS[3]}${account}${suffix}_`)) localStorage.removeItem(key);
         }
         const contextKey = contextKeyOf(suffix);
@@ -1694,10 +1796,11 @@ async function redeemPendingInvite(user) {
         const tripId = invite.tripId || LEGACY_TRIP_ID;
         const memberRef = tripMemberRef(invite.ownerUid, tripId, user.uid);
         const memberSnap = await firestoreSdk.getDoc(memberRef);
+        const role = invite.role === 'viewer' ? 'viewer' : 'editor';
         if (!memberSnap.exists()) {
             const accepted = await askConfirmDialog({
                 title: 'Rejoindre ce séjour ?',
-                message: `Tu vas rejoindre « ${invite.tripTitle || 'ce séjour GetReady'} » avec l’adresse ${user.email}.`,
+                message: `Tu vas rejoindre « ${invite.tripTitle || 'ce séjour GetReady'} » avec l’adresse ${user.email}.${role === 'viewer' ? ' Tu pourras tout voir, sans modifier.' : ''}`,
                 confirmLabel: 'Rejoindre',
                 cancelLabel: 'Pas maintenant'
             });
@@ -1712,7 +1815,7 @@ async function redeemPendingInvite(user) {
                 uid: user.uid,
                 ownerUid: invite.ownerUid,
                 tripId,
-                role: 'editor',
+                role,
                 email: user.email.toLowerCase(),
                 inviteId: token,
                 joinedAt: firestoreSdk.serverTimestamp()
@@ -1978,7 +2081,7 @@ window.getReadyTrips = {
                 if (isArchived) marks[archiveKey(user)] = true;
                 else delete marks[archiveKey(user)];
                 transaction.set(ref, {
-                    ownerUid, tripId, tripTitle: saved.tripTitle || data.tripTitle || 'Séjour GetReady',
+                    ...saved,
                     data: Object.keys(marks).length ? { ...data, archivedBy: marks } : data,
                     updatedAt: firestoreSdk.serverTimestamp()
                 });
@@ -2022,7 +2125,9 @@ async function loadMemberships(user) {
             const segments = member.ref?.path?.split('/') || [];
             const tripId = segments.length >= 6 && segments[2] === 'trips' ? segments[3] : (data.tripId || LEGACY_TRIP_ID);
             const key = `${data.ownerUid}:${tripId}`;
-            tripsByKey.set(key, { ownerUid: data.ownerUid, tripId, title: data.tripTitle || (data.ownerUid === user.uid ? 'Mon séjour' : 'Séjour partagé') });
+            const role = roleOf(data, data.ownerUid === user.uid);
+            rememberTripRole(user, { ownerUid: data.ownerUid, tripId }, role);
+            tripsByKey.set(key, { ownerUid: data.ownerUid, tripId, role, title: data.tripTitle || (data.ownerUid === user.uid ? 'Mon séjour' : 'Séjour partagé') });
         });
     } catch (error) {
         complete = false;
@@ -2062,6 +2167,7 @@ async function loadMemberships(user) {
     const trips = [];
     for (const trip of tripsByKey.values()) {
         const { ownerUid, tripId, title: fallbackTitle } = trip;
+        const role = ownerUid === user.uid ? 'owner' : trip.role || rememberedTripRole(user, trip) || 'editor';
         try {
             const snapshot = await firestoreSdk.getDoc(tripDocumentRef(ownerUid, tripId));
             // Séjour à soi qui n'existe pas, ou plus : une fiche de membre oubliée ne doit pas le faire réapparaître.
@@ -2076,6 +2182,7 @@ async function loadMemberships(user) {
                 tripId,
                 title,
                 isOwner: ownerUid === user.uid,
+                role,
                 tripStart: tripData.tripStart || '',
                 tripEnd: tripData.tripEnd || '',
                 destination: Array.isArray(tripData.programme) ? (tripData.programme.find(item => item?.ville)?.ville || '') : '',
@@ -2084,7 +2191,7 @@ async function loadMemberships(user) {
             });
         } catch {
             complete = false;
-            trips.push({ ownerUid, tripId, title: fallbackTitle, isOwner: ownerUid === user.uid, tripStart: '', tripEnd: '', destination: '' });
+            trips.push({ ownerUid, tripId, title: fallbackTitle, isOwner: ownerUid === user.uid, role, tripStart: '', tripEnd: '', destination: '' });
         }
     }
     // Serveur injoignable : les séjours gardés sur l'appareil restent proposés (hors ligne complet). La liste reste
@@ -2285,6 +2392,7 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
     activeOwnerUid = ownerUid;
     activeTripId = tripId;
     activeSyncContext = makeSyncContext(user, ownerUid, tripId);
+    watchOwnRole(user, activeSyncContext);
     resetShareToolsForTrip(activeSyncContext.key);
     renderDeleteTripButton(dashboardAccessibleTrips, ownerUid, tripId);
     const context = activeSyncContext;
@@ -2909,12 +3017,14 @@ async function createInvite() {
         }
         const token = crypto.randomUUID();
         const inviteRef = firestoreSdk.doc(db, 'tripInvites', token);
+        const isViewer = document.getElementById('cloud-invite-role-viewer')?.checked === true;
         await firestoreSdk.setDoc(inviteRef, {
             ownerUid: activeOwnerUid,
             tripId: activeTripId,
             createdBy: activeUser.uid,
             inviteeEmail: email,
             tripTitle: window.appData?.tripTitle || 'Séjour GetReady',
+            ...(isViewer ? { role: 'viewer' } : {}),
             createdAt: firestoreSdk.serverTimestamp(),
             expiresAt: firestoreSdk.Timestamp.fromDate(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000))
         });
@@ -2926,7 +3036,7 @@ async function createInvite() {
         const result = document.getElementById('cloud-invite-result');
         input.value = inviteUrl.toString();
         result.hidden = false;
-        setInviteStatus(`Invitation créée pour ${email}. Envoie le lien en privé.`, 'success');
+        setInviteStatus(`Invitation ${isViewer ? 'en lecture seule ' : ''}créée pour ${email}. Envoie le lien en privé.`, 'success');
         moveFocusFrom(button, document.getElementById('cloud-copy-invite'));
     } catch (error) {
         if (activeSyncContext?.key === tripKey) setInviteStatus(error?.code === 'permission-denied'
@@ -2966,6 +3076,7 @@ window.saveToCloud = function (data) {
         ? activeContext
         : appDataSyncContext;
     if (!context) return;
+    if (tripRole(context.ownerUid, context.tripId) === 'viewer') return;
 
     let safeData;
     try {

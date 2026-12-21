@@ -21,29 +21,43 @@ service cloud.firestore {
     // Séjour principal (userTrips/{ownerUid}) : seulement avec une invitation faite pour lui, « legacy » ou sans tripId
     // (anciennes invitations). Une invitation à un autre séjour ne l'ouvre pas (E6). On lit l'invitation, jamais le
     // tripId écrit par la personne dans sa propre fiche.
-    function hasValidInvite(ownerUid, inviteId) {
+    function hasValidInvite(ownerUid, inviteId, role) {
       let invitePath = /databases/$(database)/documents/tripInvites/$(inviteId);
       return hasVerifiedEmail()
         && inviteId is string
         && exists(invitePath)
         && get(invitePath).data.ownerUid == ownerUid
         && get(invitePath).data.get('tripId', 'legacy') == 'legacy'
+        && get(invitePath).data.get('role', 'editor') == role
         && get(invitePath).data.inviteeEmail == request.auth.token.email
         && get(invitePath).data.expiresAt is timestamp
         && get(invitePath).data.expiresAt > request.time;
     }
 
-    function hasValidTripInvite(ownerUid, tripId, inviteId) {
+    function hasValidTripInvite(ownerUid, tripId, inviteId, role) {
       let invitePath = /databases/$(database)/documents/tripInvites/$(inviteId);
       return hasVerifiedEmail()
         && inviteId is string
         && exists(invitePath)
         && get(invitePath).data.ownerUid == ownerUid
         && get(invitePath).data.tripId == tripId
+        && get(invitePath).data.get('role', 'editor') == role
         && get(invitePath).data.inviteeEmail == request.auth.token.email
         && get(invitePath).data.expiresAt is timestamp
         && get(invitePath).data.expiresAt > request.time;
     }
+
+    // --- Lecteur (règles n° 3) ---
+    // role « viewer » : voit le séjour, n'y enregistre rien. Une fiche sans rôle (anciens membres) vaut « editor ».
+    function canEditAsMember(memberPath) {
+      return exists(memberPath) && get(memberPath).data.get('role', 'editor') != 'viewer';
+    }
+    // Seule exception : ranger le séjour dans « Mes séjours » (data.archivedBy), rien d'autre ne change.
+    function onlyArchiveChanged() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['data', 'updatedAt'])
+        && request.resource.data.data.diff(resource.data.data).affectedKeys().hasOnly(['archivedBy']);
+    }
+    // --- fin lecteur ---
 
     // --- Contenu accepté (M3) ---
     // Sans ces contrôles, quelqu'un qui contourne l'appli pouvait enregistrer n'importe quoi dans un séjour, et le rendre
@@ -89,7 +103,8 @@ service cloud.firestore {
     }
 
     function isValidInvite(invite) {
-      return invite.keys().hasOnly(['ownerUid', 'tripId', 'createdBy', 'inviteeEmail', 'tripTitle', 'createdAt', 'expiresAt'])
+      return invite.keys().hasOnly(['ownerUid', 'tripId', 'createdBy', 'inviteeEmail', 'tripTitle', 'role', 'createdAt', 'expiresAt'])
+        && invite.get('role', 'editor') in ['editor', 'viewer']
         && invite.inviteeEmail.size() <= 320
         && invite.inviteeEmail.matches('[^@ ]+@[^@ ]+')
         && invite.inviteeEmail == invite.inviteeEmail.lower()
@@ -107,7 +122,10 @@ service cloud.firestore {
                     && request.auth.uid == ownerUid
                     && isValidTrip(request.resource.data, 'legacy') // M3
                     && request.resource.data.ownerUid == ownerUid;
-      allow update: if isTripMember(ownerUid)
+      allow update: if signedIn()
+                    && (request.auth.uid == ownerUid
+                      || canEditAsMember(/databases/$(database)/documents/userTrips/$(ownerUid)/members/$(request.auth.uid))
+                      || (isTripMember(ownerUid) && onlyArchiveChanged()))
                     && isValidTrip(request.resource.data, 'legacy') // M3
                     && request.resource.data.ownerUid == resource.data.ownerUid;
       allow delete: if signedIn() && request.auth.uid == ownerUid;
@@ -122,12 +140,13 @@ service cloud.firestore {
                       && request.resource.data.uid == memberUid
                       && request.resource.data.ownerUid == ownerUid
                       && ((request.resource.data.role == 'owner' && ownerUid == memberUid)
-                        || (request.resource.data.role == 'editor'
-                          && hasValidInvite(ownerUid, request.resource.data.inviteId)));
+                        || (request.resource.data.role in ['editor', 'viewer']
+                          && hasValidInvite(ownerUid, request.resource.data.inviteId, request.resource.data.role)));
         allow update: if signedIn()
                       && request.auth.uid == ownerUid
                       && memberUid != ownerUid
-                      && request.resource.data.diff(resource.data).affectedKeys().size() == 0 // M3
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role']) // M3, lecteur
+                      && request.resource.data.get('role', 'editor') in ['editor', 'viewer']
                       && request.resource.data.uid == resource.data.uid
                       && request.resource.data.ownerUid == ownerUid;
         allow delete: if signedIn() && request.auth.uid == ownerUid && memberUid != ownerUid;
@@ -146,7 +165,9 @@ service cloud.firestore {
                       && request.resource.data.tripId == tripId;
         allow update: if signedIn()
                       && (request.auth.uid == ownerUid
-                        || exists(/databases/$(database)/documents/userTrips/$(ownerUid)/trips/$(tripId)/members/$(request.auth.uid)))
+                        || canEditAsMember(/databases/$(database)/documents/userTrips/$(ownerUid)/trips/$(tripId)/members/$(request.auth.uid))
+                        || (exists(/databases/$(database)/documents/userTrips/$(ownerUid)/trips/$(tripId)/members/$(request.auth.uid))
+                          && onlyArchiveChanged()))
                       && isValidTrip(request.resource.data, tripId) // M3
                       && request.resource.data.ownerUid == resource.data.ownerUid
                       && request.resource.data.tripId == resource.data.tripId;
@@ -163,12 +184,13 @@ service cloud.firestore {
                         && request.resource.data.ownerUid == ownerUid
                         && request.resource.data.tripId == tripId
                         && ((request.resource.data.role == 'owner' && ownerUid == memberUid)
-                          || (request.resource.data.role == 'editor'
-                            && hasValidTripInvite(ownerUid, tripId, request.resource.data.inviteId)));
+                          || (request.resource.data.role in ['editor', 'viewer']
+                            && hasValidTripInvite(ownerUid, tripId, request.resource.data.inviteId, request.resource.data.role)));
           allow update: if signedIn()
                         && request.auth.uid == ownerUid
                         && memberUid != ownerUid
-                        && request.resource.data.diff(resource.data).affectedKeys().size() == 0 // M3
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role']) // M3, lecteur
+                        && request.resource.data.get('role', 'editor') in ['editor', 'viewer']
                         && request.resource.data.uid == resource.data.uid
                         && request.resource.data.ownerUid == ownerUid
                         && request.resource.data.tripId == tripId;
