@@ -21,7 +21,8 @@ await lancer(import.meta.url,{tailles:[[320,640,false],[390,844,true],[820,1180,
  v('après l’envoi : plus d’erreur affichée',await js(`!document.getElementById('comment-input-error')?.textContent&&document.getElementById('comment-input').getAttribute('aria-invalid')!=='true'`));
  v('message envoyé avec Entrée : Léa, à l’instant, champ vidé',(await messages()).length===1&&/^Léa · à l’instant Il faut réserver la veille/.test((await messages())[0])&&await js(`document.getElementById('comment-input').value===''`),await messages());
  await js(`document.getElementById('comments-thumb').click()`);await c.pause(80);
- v('👍 mis : bouton pressé, compté, plein (couleur différente)',await js(`(()=>{const t=document.getElementById('comments-thumb');return t.getAttribute('aria-pressed')==='true'&&/· 1$/.test(t.textContent)&&getComputedStyle(t).backgroundColor===getComputedStyle(document.querySelector('.comment-send')).backgroundColor===false})()`));
+ // Attendu jusqu'à 3 s : les machines de GitHub sont plus lentes que le Mac.
+ v('👍 mis : bouton pressé, compté, plein (couleur différente)',await c.until(()=>js(`(()=>{const t=document.getElementById('comments-thumb');return t.getAttribute('aria-pressed')==='true'&&/· 1$/.test(t.textContent)&&getComputedStyle(t).backgroundColor===getComputedStyle(document.querySelector('.comment-send')).backgroundColor===false})()`),'pouce',3000).catch(()=>false));
  await js(`document.getElementById('comments-thumb').click()`);await c.pause(80);v('👍 retiré',await js(`document.getElementById('comments-thumb').getAttribute('aria-pressed')==='false'&&!(appData.commentaires||[]).some(x=>x.type==='pouce')`));
  await js(`document.getElementById('comments-thumb').click()`);await c.pause(80);
  await c.shot('fenetre');await tient('fenêtre');
