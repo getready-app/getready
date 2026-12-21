@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 21/12/2026 (Bascule Vite : retour en arrière).
+> Dernière mise à jour : 21/12/2026 (Vitesse sur téléphone).
 
 ---
 
@@ -136,7 +136,7 @@
 - **Icône « G » gris dans le simulateur** (20/12) : Vient du simulateur (certificats refusés par `SafariViewService`), pas du site. Pour tester l'icône : servir le site depuis le Mac (`npm run fictif -- --avec-sw`).
 - **Ouverture animée** (20/12) : Appli installée seulement (`display-mode: standalone`). Durée : 2,2 s dans `css/epure.css` (`opening-out`), au moins 2 s demandé par Mohamed (`tests/appli-installee.test.mjs`).
 - **Mode « Aujourd'hui »** (20/12) : `js/aujourdhui.js` et `renderTodayMode` (`js/app.js`), tests `tests/aujourdhui.test.mjs`. Se voit avec le séjour fictif « Hiver à Montréal ». Utilise l'heure du téléphone.
-- **Version en ligne** (21/12) : `main` = `56c8f04` publié **tel quel** (retour en arrière après une première bascule sur la version construite), `?v=285` (21/12/2026), avec la carte du séjour. Règles en ligne : n° 4 (`firestore.rules`, lien de lecture sans compte, publiées le 21/12/2026).
+- **Version en ligne** (21/12) : `main` = `64d5c4b`, **version construite** publiée par GitHub Actions (entrée `assets/index-Bh0ssgqf.js`, cache `b9479baf13c1d`, source `?v=286`) (21/12/2026), avec la carte du séjour. Règles en ligne : n° 4 (`firestore.rules`, lien de lecture sans compte, publiées le 21/12/2026).
 - **Carte du séjour** (20/12) : `js/carte.js` et la section « CARTE DU SÉJOUR » de `js/app.js`, tests `tests/carte.test.mjs`, outil dans `vendor/maplibre-gl-6.20.0/`. Champ `position` (« lat,lng »). Se voit avec le séjour fictif « Hiver à Montréal ». En ligne depuis le 20/12.
 - **Choix Planning / Carte** (20/12) : calculé par `renderTripMap`, appelé au début de `renderProgramme`. Contrôler la démo publique (`?demo=japon`) avant chaque mise en ligne : elle ne passe pas par `refreshAllUI` à l'ouverture.
 - **Du planning à la carte** (20/12) : `showStageOnMap` (`js/app.js`). La carte Google du Carnet (`refreshMapEmbed`) ne reçoit son adresse que si elle est visible. En ligne depuis le 20/12.
@@ -216,6 +216,8 @@
 - **Vite, étape 1** (21/12) : version construite vérifiée par les 21 parcours ; site publié inchangé ; 966 tests.
 - **Vite, étape 2 préparée** (21/12) : automatisation de publication écrite, passage et retour essayés ; rien de basculé.
 - **Bascule Vite : retour en arrière** (21/12) : carte cassée en ligne 15 minutes, retour en arrière, cause corrigée ; bascule à refaire avec accord.
+- **Bascule Vite faite** (21/12) : version construite en ligne par GitHub Actions, carte vérifiée.
+- **Vitesse sur téléphone** (21/12) : photo moyenne et police non préchargée ; démo 92-98, connexion 91 en local ; à mettre en ligne.
 
 ### En cours
 
@@ -255,11 +257,11 @@
 ## 4. Pour reprendre une session
 
 - Dossier : `~/Documents/Moi/ProjetBTS/GetReady` (déplacé en décembre 2026 ; avant : `~/Documents/YnovCampus/ProjetBTS/`, chemin encore cité dans d'anciennes entrées du journal).
-- Branche actuelle : `phase-2-securite` (créée le 19/12 à partir de la fin de `phase-1-design`, qui ne reçoit plus de commits). `main` = `56c8f04` = version en ligne, fichiers tels quels (21/12/2026).
+- Branche actuelle : `phase-2-securite` (créée le 19/12 à partir de la fin de `phase-1-design`, qui ne reçoit plus de commits). `main` = `64d5c4b` = version en ligne, construite par GitHub Actions (21/12/2026).
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (970 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (971 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -539,6 +541,8 @@
 - **21/12/2026 (Vite, étape 1)** — Vite : version construite du site (dist/), vérifiée par tous les parcours ; site publié inchangé ; 966 tests.
 - **21/12/2026 (Vite, étape 2 préparée)** — Publication de la version construite préparée (GitHub Actions) ; passage et retour en arrière essayés ; rien de basculé ; 969 tests.
 - **21/12/2026 (Bascule Vite : retour en arrière)** — Première bascule sur la version construite : carte de la démo cassée en ligne, retour en arrière en 15 minutes, cause corrigée ; à refaire avec l'accord de Mohamed ; 970 tests.
+- **21/12/2026 (Bascule Vite faite)** — La version construite est en ligne (GitHub Actions), carte comprise ; 970 tests.
+- **21/12/2026 (Vitesse sur téléphone)** — Photo d'accueil allégée sur téléphone et police d'icônes plus préchargée : démo 78 → 92-98, connexion 77 → 91 (local) ; 971 tests.
 
 ## 9. En attente de Mohamed
 

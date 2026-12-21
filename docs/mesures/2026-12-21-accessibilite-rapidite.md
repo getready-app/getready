@@ -42,3 +42,24 @@ Mesure Lighthouse (téléphone), servie en local **sans compression** (python ht
 | Démo | construite | 70 | 4,1 s | 8,1 s | 1 490 Ko |
 
 JavaScript : 916 Ko → 457 Ko (146 Ko compressé) ; styles : 580 Ko → 463 Ko (83 Ko compressé). Reste lourd : Firebase (675 Ko, déjà compressé à la source ; à réduire avec Firebase installé par npm), les styles. Accessibilité : 100 ; axe : 0 défaut sur la version construite.
+
+## Vitesse sur téléphone (21/12/2026, après la bascule sur la version construite)
+
+**Ce qui ralentissait** (Lighthouse, téléphone simulé) : la grande photo de l'accueil (`tokyo.webp`, 1 800 px, 187 Ko) pour un cadre d'environ 330 × 250 points ; la police d'icônes (150 Ko) préchargée, qui passait avant la feuille de style et la photo.
+
+**Changé** :
+- version « moyenne » des 4 photos de voyage (1 200 × 675, 38 à 100 Ko), choisie par `js/app.js` quand l'écran mesure 700 px ou moins ; gardée hors connexion avec les grandes (service worker : 42 fichiers) ;
+- plus de préchargement de la police d'icônes (`index.html`) : elle est demandée dès que la feuille de style l'utilise.
+
+**Mesuré** (version construite servie en local avec compression comme GitHub Pages, téléphone simulé, 5 mesures ; note / premier affichage / plus grand élément) :
+
+| Page | Avant | Après |
+|---|---|---|
+| Démo | 78 (4 fois sur 5) / 1,7 s / 5,3 s | 92 à 98 / 1,7 s / 2,3 à 3,2 s |
+| Connexion | 77 (4 fois sur 5) / 1,7 s / 5,7 s | 91 (5 fois sur 5) / 1,7 s / 3,2 s |
+
+En ligne, le réseau réel ajoute un délai : les notes seront un peu plus basses ; à mesurer après la mise en ligne.
+
+**Vérifié** : téléphone (390 px) → `tokyo-moyen.webp` seule chargée ; ordinateur (1 280 px) → `tokyo.webp` ; icônes affichées ; parcours accueil, appli, hors ligne, séjours, nouveau séjour, carte, axe sur les deux versions ; 971 tests.
+
+**Pistes suivantes** (plus lourdes) : ne garder que les icônes utilisées (police réduite ou icônes SVG, lot 1d ; outil à télécharger) ; charger Firestore seulement une fois connecté ; découper le code par page.

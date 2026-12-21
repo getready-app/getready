@@ -8,34 +8,34 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=286';
+} from './currency.js?v=287';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, askText, showMessage } from './dialogs.js?v=286';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=286';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=286';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=286';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=286';
-import { dayAlerts } from './alertes.js?v=286';
-import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=286';
-import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=286';
-import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=286';
-import { tripReminders } from './rappels.js?v=286';
-import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=286';
-import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=286';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=286';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=286';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=286';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=286';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=286';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=286';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=286';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=286';
-import { readProfile, writeProfile } from './profil.js?v=286';
-import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=286';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=286';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=286';
-import './lien-lecture.js?v=286'; // avant firebase-sync.js : window.getReadyReadLinks
-import './firebase-sync.js?v=286';
+import { askConfirm, askText, showMessage } from './dialogs.js?v=287';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=287';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=287';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=287';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=287';
+import { dayAlerts } from './alertes.js?v=287';
+import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=287';
+import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=287';
+import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=287';
+import { tripReminders } from './rappels.js?v=287';
+import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=287';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=287';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=287';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=287';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=287';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=287';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=287';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=287';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=287';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=287';
+import { readProfile, writeProfile } from './profil.js?v=287';
+import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=287';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=287';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=287';
+import './lien-lecture.js?v=287'; // avant firebase-sync.js : window.getReadyReadLinks
+import './firebase-sync.js?v=287';
 
 /**
  * Cap Commun — client application module.
@@ -1078,12 +1078,14 @@ function refreshOpenTripEntry() {
 }
 
 // Photos en WebP (E3) : mêmes dimensions que les originaux .jpg gardés à côté, trois à quatre fois plus légères ; « mini » sert
-// aux petites vignettes du choix de l'image.
+// aux petites vignettes du choix de l'image ; « moyen » (1 200 px, 21/12/2026) à la grande photo de l'accueil sur téléphone,
+// où elle mesure environ 330 × 250 points : quatre fois moins lourde, l'accueil s'affiche plus vite.
+const PHOTO_TELEPHONE = '(max-width: 700px)';
 const TRAVEL_BACKGROUNDS = {
-    lisbon: { image: 'images/travel/lisbon.webp', mini: 'images/travel/lisbon-mini.webp', label: 'Lisbonne' },
-    tokyo: { image: 'images/travel/tokyo.webp', mini: 'images/travel/tokyo-mini.webp', label: 'Tokyo' },
-    coast: { image: 'images/travel/coast.webp', mini: 'images/travel/coast-mini.webp', label: 'une côte ensoleillée' },
-    journey: { image: 'images/travel/journey.webp', mini: 'images/travel/journey-mini.webp', label: 'ta destination' }
+    lisbon: { image: 'images/travel/lisbon.webp', moyen: 'images/travel/lisbon-moyen.webp', mini: 'images/travel/lisbon-mini.webp', label: 'Lisbonne' },
+    tokyo: { image: 'images/travel/tokyo.webp', moyen: 'images/travel/tokyo-moyen.webp', mini: 'images/travel/tokyo-mini.webp', label: 'Tokyo' },
+    coast: { image: 'images/travel/coast.webp', moyen: 'images/travel/coast-moyen.webp', mini: 'images/travel/coast-mini.webp', label: 'une côte ensoleillée' },
+    journey: { image: 'images/travel/journey.webp', moyen: 'images/travel/journey-moyen.webp', mini: 'images/travel/journey-mini.webp', label: 'ta destination' }
 };
 
 function getAutomaticTravelBackground(data = appData) {
@@ -1170,7 +1172,8 @@ function applyAppearancePreferences() {
     const heroOrbit = document.querySelector('.hero-orbit');
     if (heroOrbit && showTravelPhoto) {
         // Voile violet → bleu sur la photo : le titre blanc reste lisible (référence visuelle).
-        heroOrbit.style.backgroundImage = `var(--ep-gradient-photo),url("${background.image}")`;
+        const photo = window.matchMedia?.(PHOTO_TELEPHONE).matches ? background.moyen : background.image;
+        heroOrbit.style.backgroundImage = `var(--ep-gradient-photo),url("${photo}")`;
         heroOrbit.style.backgroundPosition = 'center 65%';
         heroOrbit.style.backgroundSize = 'cover';
     }

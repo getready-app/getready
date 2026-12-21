@@ -52,8 +52,9 @@ test('la page charge les icônes depuis le projet, et aucune feuille ni aucun sc
         .filter(url => /^(?:[a-z]+:)?\/\//i.test(url));
     assert.deepEqual(external, []);
     assert.match(html, /<link rel="stylesheet" href="vendor\/fontawesome-free-6\.4\.0\/css\/all\.min\.css">/);
-    assert.match(html, /<link rel="preload" href="vendor\/fontawesome-free-6\.4\.0\/webfonts\/fa-solid-900\.woff2" as="font" type="font\/woff2" crossorigin>/,
-        'préchargement de la police principale (crossorigin obligatoire pour une police)');
+    // Plus de préchargement de la police (21/12/2026) : sur téléphone, ses 150 Ko passaient avant la feuille de style et la
+    // photo d'accueil ; la police reste demandée dès que la feuille l'utilise (mesuré avec Lighthouse).
+    assert.doesNotMatch(html, /rel="preload"[^>]*fa-solid-900/);
     assert.ok(html.indexOf('fontawesome-free-6.4.0/css/all.min.css') < html.indexOf('css/app.css'),
         'Font Awesome reste chargé avant les feuilles de l’appli, hors couches, comme avant');
 });
