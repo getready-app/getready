@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 21/12/2026 (Activité du groupe).
+> Dernière mise à jour : 21/12/2026 (Relais du groupe en service).
 
 ---
 
@@ -203,6 +203,7 @@
 - **Relais des rappels en service** (21/12) : clés créées (privée chez Cloudflare seulement), envoi toutes les 15 minutes ; site pas encore en ligne.
 - **Version 280 en ligne** (21/12) : « Rappels du séjour sur le téléphone » mis en ligne avec l'accord de Mohamed ; 951 tests.
 - **Activité du groupe** (21/12) : vote, commentaire sans son texte, envie, activité au planning, par un canal du groupe ; relais et site pas encore à jour.
+- **Relais du groupe en service** (21/12) : mêmes clés ; vols, liens, rappels et message de groupe vérifiés en ligne ; site pas encore en ligne.
 
 ### En cours
 
@@ -513,6 +514,7 @@
 - **21/12/2026 (Relais des rappels en service)** — Relais Cloudflare mis à jour avec l'accord de Mohamed : clés des rappels créées, envoi toutes les 15 minutes ; le site n'est pas encore en ligne ; 951 tests.
 - **21/12/2026 (Version 280 en ligne)** — « Rappels du séjour sur le téléphone » mis en ligne avec l'accord de Mohamed ; 951 tests.
 - **21/12/2026 (Activité du groupe)** — Notifications de l'activité du groupe (vote, commentaire sans son texte, envie, activité au planning) par un canal du groupe ; relais et site pas encore à jour ; 956 tests.
+- **21/12/2026 (Relais du groupe en service)** — Relais Cloudflare mis à jour pour l'activité du groupe, avec l'accord de Mohamed ; le site n'est pas encore en ligne ; 956 tests.
 
 ## 9. En attente de Mohamed
 

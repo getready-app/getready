@@ -5,6 +5,25 @@
 
 ---
 
+## 21/12/2026 (Relais du groupe en service) — Relais Cloudflare mis à jour pour l'activité du groupe, avec l'accord de Mohamed ; le site n'est pas encore en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, le relais » (21/12).
+- **Publié** : `wrangler deploy` (mêmes clés), tâche `*/15` toujours en place ; 36 tests du relais avant.
+- **Vérifié en ligne** : préflight 204, autre site 403, vol mal formé 400 (aucune recherche décomptée), lien non Google 400, rappels mal formés 400 ; appareil d'essai : rappels (200), canal d'essai (200, `group: true`), message de groupe (200, envoyé à 0 : celui qui prévient est exclu), message mal formé 400, oubli (200).
+- **Constaté** : juste après la publication, l'objet des rappels a gardé l'ancien code environ une minute (première vérification : 502 sur le message de groupe) ; une minute plus tard, tout a répondu.
+- **Compatibilité** : le site en ligne (version 280) n'envoie pas de canal ; le relais l'accepte comme avant.
+- **Tests** : `npm test` 956 sur 956. **Versions** : `app.js?v=282`, `app.css?v=282`, service worker `v342`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut mettre le site en ligne (activité du groupe).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Activité du groupe) — Notifications de l'activité du groupe (vote, commentaire sans son texte, envie, activité au planning) par un canal du groupe ; relais et site pas encore à jour
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

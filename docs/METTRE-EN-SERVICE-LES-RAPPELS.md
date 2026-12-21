@@ -14,6 +14,10 @@ Fait avec l'outil Cloudflare déjà sur le Mac (`wrangler` 4.157.0) : clé priv�
 4. Publier le relais : `wrangler deploy` depuis `flight-api/`. Il ajoute l'objet des rappels (migration `v2`) et la tâche toutes les 15 minutes.
 5. Vérifier : la recherche de vol et les liens courts marchent comme avant ; `/api/reminders` répond (une demande mal formée est refusée avec 400).
 
+## 1 bis. Activité du groupe : relais mis à jour le 21/12/2026 (avec l'accord de Mohamed)
+
+Mêmes clés. Vérifié : vols et liens comme avant ; appareil d'essai inscrit dans un canal d'essai, message de groupe (envoyé à 0 appareil, celui qui prévient est exclu), message mal formé refusé, appareil oublié. Juste après la publication, l'objet des rappels a gardé l'ancien code environ une minute (première vérification : 502 sur « prévenir le groupe »), puis tout a répondu.
+
 ## 2. Mettre le site en ligne (avec l'accord de Mohamed)
 
 Comme d'habitude (demande de fusion vers `main`). Le bloc « Rappels sur cet appareil » apparaît dans Réglages.
