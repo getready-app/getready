@@ -39,7 +39,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Identifiants en double (F5, 20/12) : `newItemId()`
 - [x] E2 (20/12) : appli ouverte avec les données de l'appareil si le service ne répond pas
 - [x] SDK Firebase hébergé avec le site (20/12), ouverture sans réseau
-- [ ] Indicateur de synchronisation, écran « état du service » (lot 1f)
+- [ ] Indicateur de synchronisation, écran « état du service » (lot 1f) — **pastille d'état faite le 21/12** (reste : écran « état du service »)
 - [x] E7 pour un séjour partagé (20/12) : la version qui n'est pas choisie est gardée
 - [ ] Lot 1c (dates ISO et migration ; à valider : tout en phase 2, ou partie locale en phase 1) ; M14 dans les autres navigateurs
 - [x] M2 (20/12), sans la publication : **2e publication des règles** quand la version qui envoie l'e-mail de vérification est en ligne
@@ -156,9 +156,9 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 
 ### 1f — Résilience et finitions · `lot-1f-resilience` · **phase 2, sauf la vitesse et la meta description : phase 1**
 - [ ] Mode hors connexion complet de la coquille : bandeau, modifications en attente visibles, nouvelle tentative (suite de E2)
-- [ ] Indicateur de synchronisation toujours visible
+- [x] Indicateur de synchronisation toujours visible — pastille d'état, 21/12 (ordinateur : toujours ; téléphone : dès que quelque chose n'est pas enregistré)
 - [ ] SDK Firebase via npm (évaluer son cache local persistant avant Dexie), `meta description` (F4) ; CSP (F2) : faite le 20/12
-- [ ] Lighthouse mobile ≥ 90 partout, ≥ 95 accessibilité (E3, E4) — accessibilité 100 ; vitesse en ligne au 21/12 : démo 81, connexion 89-90 (local avec compression : 92-98 et 91-92) ; Firestore après connexion fait ; icônes réduites à celles utilisées faites le 21/12 (local : démo 95-98, connexion 95) ; piste restante : code découpé par page
+- [ ] Lighthouse mobile ≥ 90 partout, ≥ 95 accessibilité (E3, E4) — accessibilité 100 ; vitesse en ligne au 21/12 : démo 82-86, connexion 85-89 (local avec compression : 95-98 et 95) ; Firestore après connexion fait ; icônes réduites à celles utilisées faites le 21/12 (local : démo 95-98, connexion 95) ; piste restante : code découpé par page
 
 ## Lot 2 — Socle produit · à faire
 
