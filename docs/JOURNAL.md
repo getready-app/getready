@@ -5,6 +5,25 @@
 
 ---
 
+## 21/12/2026 (Version 276 en ligne) — « Lien de lecture sans compte » mis en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (21/12), après la publication des règles n° 4.
+- **Avant** : règles en ligne relues, identiques à `firestore.rules` ; 932 tests ; base simulée 175/175 (deux modes) ; parcours du lien 132/132 et lecteur 120/120.
+- **Publié** : demande de fusion n° 57, fusionnée ; `main` = `d65f3ef`, `?v=276`.
+- **Après** : 12 fichiers sur 12 identiques en ligne ; sur le vrai site : connexion, carte, commentaires, envies, votes, Mes séjours, profil et idées en démo, sans écart ; un lien inconnu, sur le vrai Firebase : « Ce lien ne montre plus rien », sans écran de connexion, rien gardé.
+- **Pas vérifié** : un vrai lien créé en ligne avec un vrai compte (il n'y en a plus) ; un vrai téléphone.
+- **Tests** : `npm test` 932 sur 932. **Versions** : `app.js?v=276`, `app.css?v=276`, service worker `v336`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape. Propositions : notifications avec consentement, ou son propre essai (créer un compte, un séjour, un lien, l'ouvrir sur son téléphone).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Règles n° 4 publiées) — Règles Firebase n° 4 (lien de lecture sans compte) publiées avec l'accord de Mohamed ; le site n'est pas encore en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
