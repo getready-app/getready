@@ -15,6 +15,7 @@
 - **Clés** : paire P-256 créée sur le Mac ; clé privée envoyée directement à Cloudflare par l'entrée standard de `wrangler secret put VAPID_PRIVATE_KEY` (« Success! »), jamais affichée ni écrite ; clé publique écrite dans `flight-api/wrangler.toml` et `js/flight-api-config.js` (identiques).
 - **Publié** : `wrangler deploy` (outil déjà sur le Mac, 4.157.0, connecté) : objets FLIGHT_QUOTA et PUSH_REMINDERS, `schedule: */15 * * * *`.
 - **Vérifié en ligne** : préflight 204 ; autre site 403 ; vol mal formé 400 (avant le compteur, aucune recherche décomptée) ; lien qui n'est pas Google Maps 400 ; rappels mal formés 400 ; appareil d'essai enregistré (200) puis oublié (200).
+- **Tâche programmée vue** dans le journal du relais (`wrangler tail`) le 21/12 à 11 h 30 (heure de Paris) : « Ok », `{"sent":0,"late":0,"failed":0,"forgotten":0}` (aucun téléphone inscrit).
 - **Revenir en arrière** : `wrangler rollback`.
 - **Pas vérifié** : un vrai envoi sur un vrai téléphone (le site qui active les rappels n'est pas en ligne).
 - **Tests** : `npm test` 951 sur 951. **Versions** : `app.js?v=280`, `app.css?v=280`, service worker `v340`.
