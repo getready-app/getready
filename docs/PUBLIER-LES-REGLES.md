@@ -1,6 +1,6 @@
 # Publier les nouvelles règles d'accès — guide pas à pas
 
-> **Règles n° 3 (rôle lecteur), préparées le 21/12/2026, pas encore publiées.** Les n° 1 puis n° 2 ont été publiées le 20/12/2026.
+> **Règles n° 3 (rôle lecteur), publiées le 21/12/2026** avec l'accord de Mohamed (« Oui, publie les règles »). Les n° 1 puis n° 2 l'avaient été le 20/12/2026.
 > Publier demande l'accord de Mohamed à chaque fois. Durée : environ 15 minutes. Coût : 0 €.
 > Les règles décident qui peut lire et modifier les séjours. Les publier ne change ni les séjours, ni les comptes, ni le site.
 
@@ -87,7 +87,7 @@ Dis à l'agent : « les règles sont publiées », avec ce que tu as vu à l'ét
 
 - **Règles n° 1** (20/12/2026) : un deuxième séjour, et une invitation qui n'ouvre que son séjour. Copie : `docs/firebase/regles-publiees-2026-12-20.rules`.
 - **Règles n° 2** (20/12/2026) : adresse confirmée pour accepter une invitation (M2), contenu contrôlé (M3), droit d'effacer ses données (RGPD). Copie : `docs/firebase/regles-n2-publiees-2026-12-20.rules`.
-- **Règles n° 3** (préparées le 21/12/2026) : rôle lecteur. C'est le fichier `firestore.rules`.
+- **Règles n° 3** (publiées le 21/12/2026) : rôle lecteur. C'est le fichier `firestore.rules`. Publiées avec l'outil Firebase du Mac (déjà connecté), car l'extension Chrome ne répondait pas : copie des règles en ligne lue d'abord (identique aux n° 2), puis `firebase deploy --only firestore:rules`, puis règles en ligne relues (identiques au fichier).
 - Ce que les règles ne font pas : empêcher deux personnes d'écraser leurs modifications (C1). C'est dans le code de l'appli.
 
 ## Pour l'expliquer à l'oral

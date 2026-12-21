@@ -5,6 +5,26 @@
 
 ---
 
+## 21/12/2026 (Règles n° 3 publiées) — Règles Firebase n° 3 (rôle lecteur) publiées avec l'accord de Mohamed ; le site n'est pas encore en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, publie les règles » (21/12).
+- **Comment** : l'extension Chrome ne répondait pas ; l'outil Firebase du Mac, déjà connecté au compte de Mohamed, a servi (aucune connexion faite à sa place, aucune clé affichée).
+- **Avant** : règles en ligne lues et gardées dans `~/Documents/Moi/ProjetBTS/regles-firebase-avant.txt` (hors du dépôt) : identiques aux règles n° 2 (publiées le 20/12 à 12 h 31 UTC).
+- **Publié** : `firebase deploy --only firestore:rules` : fichier vérifié sans erreur, puis mis en service (21/12, 03 h 04 UTC). Règles en ligne relues : identiques à `firestore.rules`.
+- **Après** : site en ligne (version 268) : page de connexion, carte, Mes séjours et commentaires en démo, sans écart. Le code du site en ligne avait été essayé avec ces règles : 163/163.
+- **Pas vérifié** : avec un vrai compte sur le site en ligne (il n'y en a plus). Retour en arrière possible : règles n° 2 (`docs/firebase/regles-n2-publiees-2026-12-20.rules`).
+- **Tests** : `npm test` 925 sur 925. **Versions** : `app.js?v=271`, `app.css?v=271`, service worker `v331`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut mettre le site en ligne (rôle lecteur).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Rôle lecteur) — Rôle lecteur (partie 1) : inviter en « Seulement le voir », changer le rôle d'un membre, séjour en lecture seule ; règles n° 3 prêtes, pas publiées
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
