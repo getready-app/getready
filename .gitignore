@@ -12,3 +12,6 @@ flight-api/.wrangler/
 
 # Réglages locaux des agents (Claude Code, etc.) : jamais sur GitHub
 .claude/
+
+# Version construite (npm run build) : jamais dans Git
+dist/

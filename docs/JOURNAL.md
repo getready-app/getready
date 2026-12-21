@@ -5,6 +5,65 @@
 
 ---
 
+## 21/12/2026 (Vite, étape 2 préparée) — Publication de la version construite préparée (GitHub Actions) ; passage et retour en arrière essayés ; rien de basculé
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, prépare-la » (21/12).
+- **Lu** (lecture seule) : GitHub Pages publie aujourd'hui `main` tel quel (mode « legacy ») ; Actions permis ; environnement `github-pages` présent.
+- **`.github/workflows/publier.yml`** : demande de fusion vers `main` → `npm ci`, tests, construction (rien publié) ; fusion dans `main` → la même chose puis publication de `dist/` (`deploy-pages`), droits de Pages limités à cette étape. Test `tests/publication.test.mjs`. Aucun test ne dépend du Mac.
+- **Essayé** (même adresse, comptes inventés, vrai service worker) : **passage** de l'ancienne version à la construite : toujours connectée, même séjour, nouveau service worker, ancien cache effacé ; **retour en arrière** : pareil dans l'autre sens.
+- **Guide** : `docs/PUBLIER-LA-VERSION-CONSTRUITE.md` (étapes, commande de bascule `build_type=workflow`, commande de retour).
+- **Reste** : avec l'accord de Mohamed, demande de fusion (vérification automatique au vert), bascule du réglage Pages, fusion, vérifications.
+- **Tests** : `npm test` 969 sur 969. **Versions** : `app.js?v=285`, `app.css?v=285`, service worker `v345`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed son accord pour la bascule.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 21/12/2026 (Vite, étape 1) — Vite : version construite du site (dist/), vérifiée par tous les parcours ; site publié inchangé
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Passage à Vite », puis « Oui, commence » (21/12). Étape 1 seulement : rien ne change en ligne (GitHub publie toujours `main` tel quel).
+- **Installé** : Vite 8.4.5 (outil de travail, version exacte ; 34 Mo). Pas vite-plugin-pwa : un petit module maison fabrique la liste du service worker.
+- **`vite.config.mjs`** : `npm run build` → `dist/` ; index et confidentialité fondus et compressés (`assets/`, noms à empreinte) ; Lightning CSS pour fondre les `@import … layer()` de `css/app.css` (ordre des couches vérifié) ; « ?v= » des @import retirés dans la construction seulement ; recopiés tels quels : Firebase et MapLibre de `vendor/`, la licence de Font Awesome (et sa mention remise en tête des styles), `images/`, `manifest.json` (gardé à la racine), les deux scripts classiques, `sw.js` avec une liste hors ligne refaite (ce qui existe tel quel + `assets/`) et un numéro de cache à empreinte. `npm run dev` : le site tel quel sur localhost:8000, sans erreur.
+- **Serveur de test** : option `--construit` (sert `dist/`, le faux Firebase et les données inventées restant dans le dépôt).
+- **Essais** : 966 tests (dont `tests/construction.test.mjs`) ; **les 21 parcours sur la version construite** sans écart (hors ligne avec le service worker généré, lecteur, lien, rappels, glisser, axe 0 défaut) ; vérifié qu'ils ont bien tourné sur `dist/`.
+- **Rapidité** (Lighthouse téléphone, en local sans compression) : connexion 62 → 65 (interactif 12,3 s → 8,7 s), démo 64 → 70 (12,6 s → 8,1 s) ; JavaScript 916 → 457 Ko. Fiche : `docs/mesures/2026-12-21-accessibilite-rapidite.md`.
+- **Reste (étape 2, accord de Mohamed)** : publier la version construite (GitHub Actions et réglage Pages).
+- **Tests** : `npm test` 966 sur 966. **Versions** : `app.js?v=285`, `app.css?v=285`, service worker `v345`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed s'il veut préparer l'étape 2 (bascule de la publication).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 21/12/2026 (Version 285 en ligne) — Corrections d'accessibilité (0 défaut axe) mises en ligne avec l'accord de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (21/12).
+- **Avant** : 962 tests ; base simulée 175/175 (deux modes) ; axe 0 défaut (390 et 1280 px, clair et sombre) ; règles et relais inchangés.
+- **Publié** : demande de fusion n° 61, fusionnée ; `main` = `df884bb`, `?v=285`. Avec elle (sans effet sur le site) : `firestore.indexes.json` et `firebase.json`.
+- **Après** : 10 fichiers sur 10 identiques en ligne ; sur le vrai site : connexion, carte, envies, Mes séjours, profil, lien inconnu sans écart ; Lighthouse sur la démo en ligne (téléphone et ordinateur) : accessibilité 100, bonnes pratiques 100, référencement 100.
+- **Tests** : `npm test` 962 sur 962. **Versions** : `app.js?v=285`, `app.css?v=285`, service worker `v345`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed la prochaine étape.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Défauts axe corrigés) — Les 3 défauts trouvés par axe corrigés : nouvelle mesure, 0 défaut ; pas encore en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

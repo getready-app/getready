@@ -125,11 +125,12 @@ test('serveur et vols fictifs : seulement des modules intégrés à Node, aucun 
     }
 });
 
-test('package.json : un seul script ajouté, aucune nouvelle dépendance', async () => {
+test('package.json : le site ne dépend d’aucun paquet ; outils de travail seulement (tests, et Vite pour la construction)', async () => {
     const paquet = JSON.parse(await lire('package.json'));
     assert.equal(paquet.scripts.fictif, 'node outils/donnees-fictives/serveur.mjs');
     assert.equal(paquet.dependencies, undefined, 'le site ne dépend d’aucun paquet');
-    assert.deepEqual(Object.keys(paquet.devDependencies).sort(), ['@firebase/rules-unit-testing', 'firebase']);
+    assert.deepEqual(Object.keys(paquet.devDependencies).sort(), ['@firebase/rules-unit-testing', 'firebase', 'vite']);
+    assert.match(paquet.devDependencies.vite, /^\d+\.\d+\.\d+$/, 'version exacte');
 });
 
 test('mode d’emploi et serveur : aucun vrai prénom, aucune vraie destination', async () => {

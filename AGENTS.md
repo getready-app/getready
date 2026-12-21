@@ -39,7 +39,7 @@ Architecture cible : `docs/decisions/0001-architecture.md`.
 
 ## Architecture actuelle (06/12/2026, avant le lot 1)
 
-Site statique, HTML + CSS + JavaScript natif en modules ES, **sans build ni dépendance npm**.
+Site statique, HTML + CSS + JavaScript natif en modules ES. **Le site publié (GitHub Pages, branche `main`) n'a pas de build et ne charge aucun paquet npm** : le code doit toujours marcher tel quel. Depuis le 21/12/2026 (lot 1a, étape 1), Vite fabrique aussi une **version construite** (`npm run build` → `dist/`, ignoré par Git, pas encore publiée) : JavaScript et CSS fondus et compressés, service worker à liste générée (`vite.config.mjs`).
 
 | Fichier | Rôle |
 |---|---|
@@ -76,6 +76,8 @@ npm test                             # = node --test tests/*.test.mjs (« node -
 npm run test:emulator                # tests à l'émulateur Firestore (démarre, teste, arrête ; ~1 min)
 npm run test:emulator:eager          # les mêmes, cache du SDK vidé dès la fin d'une écoute : les deux doivent passer
 npm run fictif                       # phase 1 : site sur http://127.0.0.1:8010 avec un faux Firebase local (outils/donnees-fictives/LISEZMOI.md)
+npm run build                        # version construite dans dist/ (Vite) ; npm run fictif -- --construit la sert avec les données inventées
+npm run dev                          # Vite sert le site tel quel sur http://localhost:8000 (travail)
 git status && git log -5             # état du dépôt
 ```
 
