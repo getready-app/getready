@@ -9,3 +9,5 @@ Chaque fichier `*.mjs` (sauf `lib.mjs` et `lancer.mjs`) est un parcours : il dé
 Variables : `CHROME` (chemin de Chrome ; par défaut celui du Mac, `google-chrome` ailleurs), `CAPTURES` (dossier des captures d'écran, dossier temporaire par défaut), `CONSTRUIT=1`.
 
 GitHub les lance à chaque demande de fusion (`.github/workflows/publier.yml`) ; une fusion n'est faite que s'ils passent.
+
+Sur une machine qui n'est pas un Mac (dont celles de GitHub, sous Linux), les quelques contrôles de largeur de texte (« le titre tient sur une ligne », « le nom de la devise n'est pas coupé ») sont sautés : ils dépendent de la police du Mac et de l'iPhone (SF Pro), qu'on ne peut pas installer ailleurs. Ils restent vérifiés sur le Mac.

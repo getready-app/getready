@@ -14,6 +14,9 @@ const CHROME=process.env.CHROME||(process.platform==='darwin'?'/Applications/Goo
 const CAPTURES=process.env.CAPTURES||path.join(tmpdir(),'getready-captures');
 // Sur les machines de GitHub (Linux) : pas de bac à sable utilisable, et pas de carte graphique : la carte (WebGL)
 // est dessinée par le processeur (SwiftShader).
+// Les largeurs de texte dépendent des polices : la police du Mac et de l'iPhone (SF Pro) n'existe pas ailleurs (sa
+// licence interdit de l'installer sur Linux). Les contrôles « tient sur une ligne » ne comptent que sur un Mac.
+export const POLICES_DU_MAC=process.platform==='darwin';
 const SANS_BAC=process.env.CI?['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']:[];
 export const until=async(f,what,ms=45000)=>{const t=Date.now();for(;;){try{const v=await f();if(v)return v;}catch{} if(Date.now()-t>ms)throw Error('délai : '+what);await new Promise(r=>setTimeout(r,60));}};
 export async function lancer(url,{tailles=[[375,812,true],[1280,800,false]],repo=REPO,tag='apres',options=['--sans-externe'],ensemble=2}={},travail){
