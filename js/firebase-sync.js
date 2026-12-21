@@ -641,7 +641,7 @@ function renderTripMembers(members, context) {
         const label = member.email || `Membre · ${String(member.uid).slice(0, 8)}`;
         const isViewer = member.role === 'viewer';
         const roleLabel = isOwner ? 'Organisateur' : isViewer ? 'Peut seulement voir' : 'Peut modifier';
-        const roleButton = `<button class="cloud-text-button" type="button" data-role-uid="${escapeHtml(member.uid)}" data-next-role="${isViewer ? 'editor' : 'viewer'}" aria-label="${escapeHtml(`${isViewer ? 'Autoriser' : 'Ne plus autoriser'} ${label} à modifier le séjour`)}">${isViewer ? 'Autoriser à modifier' : 'Lecture seule'}</button>`;
+        const roleButton = `<button class="cloud-text-button" type="button" data-role-uid="${escapeHtml(member.uid)}" data-next-role="${isViewer ? 'editor' : 'viewer'}" aria-label="${escapeHtml(`${isViewer ? 'Autoriser à modifier' : 'Lecture seule'} : ${label}`)}">${isViewer ? 'Autoriser à modifier' : 'Lecture seule'}</button>`;
         return `<li class="cloud-member-row"><span class="cloud-member-identity"><strong>${escapeHtml(label)}</strong><small>${roleLabel}</small></span>${isOwner ? '' : `<span class="cloud-member-actions">${roleButton}<button class="cloud-text-button is-danger" type="button" data-member-uid="${escapeHtml(member.uid)}" aria-label="Retirer ${escapeHtml(label)} du séjour">Retirer</button></span>`}</li>`;
     }).join('');
     status.textContent = visibleMembers.length

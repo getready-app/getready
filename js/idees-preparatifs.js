@@ -1,5 +1,5 @@
 // Idées de préparatifs tirées du séjour. Seulement les calculs : rien n'est envoyé, ni ajouté sans que la personne le demande.
-import { typeTasks } from './nouveau-sejour.js?v=284';
+import { typeTasks } from './nouveau-sejour.js?v=285';
 
 const plain = text => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, '\'').toLowerCase();
 
