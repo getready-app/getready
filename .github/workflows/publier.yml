@@ -69,6 +69,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Inter, dans la liste des polices du site : des largeurs de texte proches de celles du Mac et de l'iPhone.
+      - run: sudo apt-get update -q && sudo apt-get install -y -q fonts-inter
       - run: npm run build
         if: matrix.version == 'construit'
       - run: node tests/navigateur/lancer.mjs

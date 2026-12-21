@@ -37,6 +37,7 @@ test('parcours : site tel quel et version construite, tous les parcours, capture
     const parcours = flux.slice(flux.indexOf('  parcours:'), flux.indexOf('  publier:'));
     assert.match(parcours, /version: \[tel-quel, construit\]/);
     assert.match(parcours, /fail-fast: false/);
+    assert.match(parcours, /apt-get install -y -q fonts-inter/, 'police proche de celle du Mac');
     assert.match(parcours, /run: npm run build\n {8}if: matrix\.version == 'construit'/);
     assert.match(parcours, /run: node tests\/navigateur\/lancer\.mjs\n/, 'tous les parcours, sans liste à tenir');
     assert.match(parcours, /uses: actions\/upload-artifact@v4\n {8}if: failure\(\)/);
