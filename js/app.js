@@ -8,31 +8,32 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=265';
+} from './currency.js?v=268';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, askText, showMessage } from './dialogs.js?v=265';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=265';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=265';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=265';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=265';
-import { dayAlerts } from './alertes.js?v=265';
-import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=265';
-import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=265';
-import { tripReminders } from './rappels.js?v=265';
-import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=265';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=265';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=265';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=265';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=265';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=265';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=265';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=265';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=265';
-import { readProfile, writeProfile } from './profil.js?v=265';
-import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=265';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=265';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=265';
-import './firebase-sync.js?v=265';
+import { askConfirm, askText, showMessage } from './dialogs.js?v=268';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=268';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=268';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=268';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=268';
+import { dayAlerts } from './alertes.js?v=268';
+import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=268';
+import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=268';
+import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=268';
+import { tripReminders } from './rappels.js?v=268';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=268';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=268';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=268';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=268';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=268';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=268';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=268';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=268';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=268';
+import { readProfile, writeProfile } from './profil.js?v=268';
+import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=268';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=268';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=268';
+import './firebase-sync.js?v=268';
 
 /**
  * Cap Commun — client application module.
@@ -5592,6 +5593,7 @@ function renderDestinationDayBar(progId) {
                         <span class="itinerary-activity-tile" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span>
                         <span class="itinerary-activity-text">${esc(activity.texte)}</span>
                     </button>
+                    ${commentBadgeHtml('activite', activity.id, activity.texte, false)}
                     ${activityMapUrl ? `<a href="${activityMapUrl}" target="_blank" rel="noopener" class="activity-link-btn" aria-label="${esc(`Ouvrir « ${activity.texte} » dans Google Maps`)}" title="Ouvrir dans Google Maps"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>` : ''}
                     <button type="button" class="itinerary-activity-move" ${actionAttrs('openMoveActivity', [progId, activity.id])} aria-label="${esc(`Déplacer « ${activity.texte} » à un autre jour`)}" title="Déplacer : touche, ou fais glisser sur une date"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button>
                 </article>
@@ -6938,6 +6940,112 @@ function openEditInfoModal(id) {
     openModal('modal-infos');
 }
 
+// --- COMMENTAIRES ET 👍 (js/commentaires.js) ---
+// Sur les envies et les votes (toujours), et sur l'activité née d'une envie placée (seulement s'il y a déjà des messages).
+let openCommentTarget = '';
+
+function commentAuthor() {
+    if (DEMO_PREVIEW) return 'Toi';
+    return readProfile(profileOwner).prenom || dashboardUserName.split(/\s+/)[0] || 'Un membre';
+}
+
+function commentTargetLabel(cible) {
+    const [kind, id] = String(cible).split(':');
+    const same = item => String(item?.id) === id;
+    if (kind === 'envie') return (appData.envies || []).find(same)?.texte || '';
+    if (kind === 'vote') return (appData.votes || []).find(same)?.question || '';
+    return (appData.programme || []).flatMap(stage => stage.activites || []).find(same)?.texte || '';
+}
+
+// always : bulle même sans message. className : pour l'aligner sur les boutons voisins (votes).
+function commentBadgeHtml(kind, id, label, always, className = '') {
+    const { textes, pouces } = commentCount(appData.commentaires, `${kind}:${id}`);
+    if (!always && !textes && !pouces) return '';
+    const count = [textes && `${textes} message${textes > 1 ? 's' : ''}`, pouces && `${pouces} 👍`].filter(Boolean).join(', ') || 'aucun message';
+    const inside = className ? `<i class="fa-regular fa-comment" aria-hidden="true"></i> Commentaires${textes || pouces ? ` (${textes + pouces})` : ''}`
+        : `<i class="fa-regular fa-comment" aria-hidden="true"></i>${textes || pouces ? `<span>${textes + pouces}</span>` : ''}`;
+    return `<button type="button" class="${className || 'comment-badge'}" ${actionAttrs('openComments', [kind, id])} aria-label="${esc(`Commentaires sur « ${label} » : ${count}`)}">${inside}</button>`;
+}
+
+function openComments(kind, id) {
+    openCommentTarget = `${kind}:${id}`;
+    const input = document.getElementById('comment-input');
+    input.value = '';
+    clearFieldError(input);
+    renderComments();
+    openModal('modal-comments');
+}
+
+function renderComments() {
+    if (!openCommentTarget) return;
+    const voter = currentVoter();
+    const { textes, pouces, mine, names } = commentsOf(appData.commentaires, openCommentTarget, voter);
+    document.getElementById('comments-target').textContent = commentTargetLabel(openCommentTarget) || 'Idée supprimée entre-temps';
+    const thumb = document.getElementById('comments-thumb');
+    thumb.setAttribute('aria-pressed', String(mine));
+    thumb.disabled = !voter;
+    thumb.textContent = `👍 ${mine ? 'Partant·e' : 'Je suis partant·e'}${pouces.length ? ` · ${pouces.length}` : ''}`;
+    thumb.title = names.join(', ');
+    const now = new Date();
+    document.getElementById('comments-list').innerHTML = textes.length ? textes.map(item => `<li class="comment-item${item.isMine ? ' is-mine' : ''}">
+        <div class="comment-body"><div class="comment-meta"><strong>${esc(item.auteur)}</strong>${timeLabel(item.at, now) ? ` · ${esc(timeLabel(item.at, now))}` : ''}</div><div class="comment-text">${esc(item.texte)}</div></div>
+        ${item.isMine ? `<button type="button" class="comment-delete" ${actionAttrs('deleteComment', [item.id])} aria-label="Supprimer mon message"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>` : ''}
+    </li>`).join('') : '<li class="comments-empty">Pas encore de message. Écris le premier.</li>';
+    // Sans prénom (un compte créé avec une adresse e-mail n'a pas de nom) : « Un membre », jamais l'adresse.
+    const unnamed = !DEMO_PREVIEW && commentAuthor() === 'Un membre';
+    document.getElementById('comments-who').textContent = voter
+        ? `Signé « ${commentAuthor()} »${DEMO_PREVIEW ? ' (démo)' : ''}.${unnamed ? ' Ajoute ton prénom dans Réglages, « Profil », pour signer de ton prénom.' : ''}${names.length ? ` 👍 : ${names.join(', ')}.` : ''}`
+        : 'Connecte-toi pour écrire un message.';
+}
+
+function refreshCommentViews() {
+    renderComments();
+    renderWishlist();
+    renderVotes();
+    renderProgramme();
+}
+
+function handleCommentEnter(event) {
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        sendComment();
+    } else clearFieldError(event.target);
+}
+
+function sendComment() {
+    const voter = currentVoter();
+    if (!openCommentTarget || !voter || !requireEditor()) return;
+    const input = document.getElementById('comment-input');
+    const cleaned = cleanComment(input.value);
+    if (cleaned.error) {
+        reportFieldErrors([[input, cleaned.error]]);
+        return;
+    }
+    appData.commentaires = addComment(appData.commentaires, { id: newItemId(), cible: openCommentTarget, texte: cleaned.texte, auteur: commentAuthor(), voter, at: new Date().toISOString() });
+    input.value = '';
+    clearFieldError(input);
+    saveToLocalStorage();
+    refreshCommentViews();
+    input.focus();
+}
+
+function toggleCommentThumb() {
+    const voter = currentVoter();
+    if (!openCommentTarget || !voter || !requireEditor()) return;
+    appData.commentaires = toggleThumb(appData.commentaires, { cible: openCommentTarget, auteur: commentAuthor(), voter, at: new Date().toISOString() });
+    saveToLocalStorage();
+    refreshCommentViews();
+}
+
+function deleteComment(commentId) {
+    const voter = currentVoter();
+    const item = (appData.commentaires || []).find(entry => String(entry?.id) === String(commentId) && entry.voter === voter);
+    if (!item || !requireEditor()) return;
+    deleteWithUndo(`Supprimé : « ${shortText(item.texte)} »`, ['commentaires'], () => {
+        appData.commentaires = removeComment(appData.commentaires, commentId, voter);
+    }, refreshCommentViews);
+}
+
 // --- LISTE D'ENVIES (js/envies.js) ---
 // Idées sans date, puis placées dans une journée (bouton « Placer », ou glissées sur une date de l'itinéraire).
 function renderWishlist() {
@@ -6949,6 +7057,7 @@ function renderWishlist() {
     list.innerHTML = wishes.length ? wishes.map(wish => `<li class="wish-item">
         <span class="wish-drag" data-wish-id="${esc(wish.id)}" aria-hidden="true" title="Glisser sur une journée"><i class="fa-solid fa-grip-vertical"></i></span>
         <button type="button" class="wish-text" ${actionAttrs('editWish', [wish.id])} aria-label="${esc(`${wish.texte} · modifier`)}">${esc(wish.texte)}</button>
+        ${commentBadgeHtml('envie', wish.id, wish.texte, true)}
         <button type="button" class="wish-place" ${actionAttrs('openPlaceWish', [wish.id])} aria-label="${esc(`Placer « ${wish.texte} » dans une journée`)}"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i><span class="wish-place-label"> Placer</span></button>
         <button type="button" class="wish-delete" ${actionAttrs('deleteWish', [wish.id])} aria-label="${esc(`Supprimer « ${wish.texte} »`)}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
     </li>`).join('') : '<li class="wishlist-empty">Aucune envie pour l’instant.</li>';
@@ -6998,8 +7107,9 @@ async function editWish(wishId) {
 function deleteWish(wishId) {
     const wish = findWish(wishId);
     if (!wish || !requireEditor()) return;
-    deleteWithUndo(`Supprimé : « ${shortText(wish.texte)} »`, ['envies'], () => {
+    deleteWithUndo(`Supprimé : « ${shortText(wish.texte)} »`, ['envies', 'commentaires'], () => {
         appData.envies = (appData.envies || []).filter(item => String(item?.id) !== String(wishId));
+        if (appData.commentaires) appData.commentaires = withoutTarget(appData.commentaires, `envie:${wishId}`);
     }, renderWishlist);
 }
 
@@ -7029,8 +7139,10 @@ function placeWishOn(wishId, stageId, date) {
     if (!wish || !requireEditor()) return;
     const trial = { programme: JSON.parse(JSON.stringify(appData.programme || [])), envies: JSON.parse(JSON.stringify(appData.envies || [])) };
     if (!placeWish(trial, { wishId, stageId, date }, () => 0)) return;
-    deleteWithUndo(`Placée au ${shortDayLabel(date)} : « ${shortText(wish.texte)} »`, ['programme', 'envies'], () => {
-        placeWish(appData, { wishId, stageId, date }, newItemId);
+    deleteWithUndo(`Placée au ${shortDayLabel(date)} : « ${shortText(wish.texte)} »`, ['programme', 'envies', 'commentaires'], () => {
+        let activityId = null;
+        placeWish(appData, { wishId, stageId, date }, () => (activityId = newItemId()));
+        if (appData.commentaires && activityId !== null) appData.commentaires = retarget(appData.commentaires, `envie:${wishId}`, `activite:${activityId}`);
         selectedItineraryProgrammeId = (appData.programme || []).find(item => String(item.id) === String(stageId))?.id ?? selectedItineraryProgrammeId;
         selectedItineraryDayByProgramme[selectedItineraryProgrammeId] = date;
     }, refreshItineraryViews);
@@ -7085,6 +7197,7 @@ function voteCardHtml(vote, voter) {
     const actions = [
         result.mine !== null && !result.isClosed ? `<button type="button" class="vote-action" ${actionAttrs('removeMyVote', [vote.id])}>Retirer mon vote</button>` : '',
         `<button type="button" class="vote-action" ${actionAttrs('toggleVoteClosed', [vote.id])}>${result.isClosed ? 'Rouvrir le vote' : 'Terminer le vote'}</button>`,
+        commentBadgeHtml('vote', vote.id, vote.question, true, 'vote-action'),
         `<button type="button" class="vote-action is-danger" ${actionAttrs('deleteVote', [vote.id])}>Supprimer</button>`
     ].join('');
     return `<article class="vote-card${result.isClosed ? ' is-closed' : ''}" data-vote-id="${esc(vote.id)}">
@@ -7201,6 +7314,7 @@ async function deleteVote(voteId) {
     if (!isSure || !findVote(voteId)) return;
     appData.votes = (appData.votes || []).filter(item => String(item?.id) !== String(voteId));
     appData.voteBallots = (appData.voteBallots || []).filter(ballot => String(ballot?.vote) !== String(voteId));
+    if (appData.commentaires) appData.commentaires = withoutTarget(appData.commentaires, `vote:${voteId}`);
     saveToLocalStorage();
     renderVotes();
     renderDashboardSummary();
@@ -8526,6 +8640,11 @@ const ACTIONS = {
     saveBudget,
     openAddInfoModal,
     openAddVoteModal,
+    openComments,
+    sendComment,
+    handleCommentEnter,
+    deleteComment,
+    toggleCommentThumb,
     addWish,
     handleWishEnter,
     editWish,

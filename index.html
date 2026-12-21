@@ -34,7 +34,7 @@
     <link rel="preload" href="vendor/fontawesome-free-6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="vendor/fontawesome-free-6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="css/app.css?v=265">
+    <link rel="stylesheet" href="css/app.css?v=268">
 </head>
 <body>
 
@@ -1366,6 +1366,22 @@
     </div>
 
     <!-- Modal Infos -->
+    <div class="modal" id="modal-comments" role="dialog" aria-modal="true" aria-labelledby="comments-title">
+        <div class="modal-content">
+            <h3 id="comments-title">Commentaires</h3>
+            <p class="place-modal-name" id="comments-target"></p>
+            <button type="button" class="ep-btn-tonal comments-thumb" id="comments-thumb" data-action="toggleCommentThumb" aria-pressed="false"></button>
+            <ul class="comments-list" id="comments-list"></ul>
+            <div class="comments-add">
+                <input type="text" id="comment-input" maxlength="300" placeholder="Écris un message…" aria-label="Ton message" data-action="handleCommentEnter" data-action-event="keydown" data-action-event-object>
+                <button type="button" class="ep-btn-tonal comment-send" data-action="sendComment"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Envoyer</button>
+            </div>
+            <p class="place-privacy" id="comments-who"></p>
+            <div class="modal-buttons">
+                <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-comments"]'>Fermer</button>
+            </div>
+        </div>
+    </div>
     <div class="modal" id="modal-vote" role="dialog" aria-modal="true" aria-labelledby="vote-modal-title">
         <div class="modal-content">
             <h3 id="vote-modal-title">Nouveau vote</h3>
@@ -1605,10 +1621,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=265"></script>
-    <script type="module" src="js/app.js?v=265"></script>
+    <script src="js/flight-api-config.js?v=268"></script>
+    <script type="module" src="js/app.js?v=268"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=265"></script>
+    <script src="js/pwa.js?v=268"></script>
 </body>
 </html>

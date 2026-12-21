@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 21/12/2026 (Essai sur l'iPhone simulé).
+> Dernière mise à jour : 21/12/2026 (Commentaires).
 
 ---
 
@@ -191,6 +191,7 @@
 - **Liste d'envies** (20/12) : section « Envies du groupe » de l'itinéraire, placer ou glisser dans une journée, mettre au vote.
 - **Version 265 en ligne** (21/12) : liste d'envies mise en ligne ; 907 tests.
 - **Essai sur l'iPhone simulé** (21/12) : envies au doigt, vote à deux comptes, hors ligne sur deux séjours : tout marche (comptes inventés).
+- **Commentaires** (21/12) : bulle 💬 et 👍 sur les envies et les votes, messages signés du prénom ; 915 tests.
 
 ### En cours
 
@@ -234,7 +235,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (907 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (915 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -489,6 +490,7 @@
 - **20/12/2026 (Liste d'envies)** — Itinéraire : liste d'envies du groupe, à placer dans une journée (bouton ou glisser) ou à mettre au vote ; 907 tests.
 - **21/12/2026 (Version 265 en ligne)** — « Liste d'envies » mise en ligne avec l'accord de Mohamed ; 907 tests.
 - **21/12/2026 (Essai sur l'iPhone simulé)** — Envies glissées au doigt, vote à deux comptes, hors ligne sur deux séjours : essayés dans Safari (iPhone simulé), comptes inventés ; 907 tests.
+- **21/12/2026 (Commentaires)** — Commentaires et 👍 sur les idées du groupe : envies, votes, et l'activité née d'une envie placée ; 915 tests.
 
 ## 9. En attente de Mohamed
 
