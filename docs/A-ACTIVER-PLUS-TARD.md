@@ -60,6 +60,7 @@
 - **En service depuis le 20/12/2026** : limite de recherches (M4) et liens Google Maps courts (M5). Changer les plafonds : `docs/METTRE-EN-SERVICE-LE-RELAIS-DE-VOLS.md`.
 
 ### 6. Rappels et notifications push — lot 5
+- **En service depuis le 21/12/2026** (relais) : clés créées, envoi toutes les 15 minutes. Guide : `docs/METTRE-EN-SERVICE-LES-RAPPELS.md`.
 - **Pourquoi :** envoyer un rappel à l'heure prévue demande un petit serveur.
 - **Coût :** 0 € prévu avec un Worker Cloudflare déclenché à heure fixe (Cron Triggers) ; les Cloud Functions de Firebase sont écartées car elles exigent l'offre payante Blaze.
 - **Étapes :** créer les clés VAPID (générées localement, stockées en secret du Worker), déployer le Worker.
