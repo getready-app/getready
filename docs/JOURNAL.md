@@ -5,6 +5,23 @@
 
 ---
 
+## 22/12/2026 (État du service) — Réglages : écran « État du service » (enregistrement, connexion, services, sans réseau, version)
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Finir la phase 2 » (22/12).
+- **Fait** : section `#service-panel` des Réglages ; `js/etat-service.js` (phrases, sans accès à la page) et `js/app.js` (faits) : dernière confirmation en ligne, séjours gardés, version et nouvelle version prête (« Recharger la page ») ; « Vérifier maintenant » demande si la base, la connexion au compte et le relais répondent (requêtes vides, sans compte ni adresse de la page) ; « Copier ces informations » pour demander de l'aide, sans donnée personnelle ; accès depuis la pastille ; rien n'est demandé dans la démo.
+- **Vérifié** : 1002 tests ; nouveau parcours « etat-service » 36/36 sur les deux versions ; vrais services essayés depuis la version construite.
+- **Tests** : `npm test` 1002 sur 1002. **Versions** : `app.js?v=295`, `app.css?v=295`, service worker `v355`.
+
+### PROCHAINE ÉTAPE
+
+Demande de fusion, puis mise en ligne avec l'accord de Mohamed ; ensuite, style du code et vitesse sur GitHub.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (Import corrigé en ligne) — Corrections de l'import par e-mail en ligne : date de la visite, billets bilingues, mails Trip.com
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

@@ -8,35 +8,36 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=294';
+} from './currency.js?v=295';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, askText, showMessage } from './dialogs.js?v=294';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=294';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=294';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=294';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=294';
-import { dayAlerts } from './alertes.js?v=294';
-import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=294';
-import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=294';
-import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=294';
-import { tripReminders } from './rappels.js?v=294';
-import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=294';
-import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=294';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=294';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=294';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=294';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=294';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=294';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=294';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=294';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=294';
-import { readProfile, writeProfile } from './profil.js?v=294';
-import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=294';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=294';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=294';
-import { alerteDate, lireConfirmation, TYPES as IMPORT_TYPES } from './import-reservation.js?v=294';
-import './lien-lecture.js?v=294'; // avant firebase-sync.js : window.getReadyReadLinks
-import './firebase-sync.js?v=294';
+import { askConfirm, askText, showMessage } from './dialogs.js?v=295';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=295';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=295';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=295';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=295';
+import { dayAlerts } from './alertes.js?v=295';
+import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=295';
+import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=295';
+import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=295';
+import { tripReminders } from './rappels.js?v=295';
+import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=295';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=295';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=295';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=295';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=295';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=295';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=295';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=295';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=295';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=295';
+import { readProfile, writeProfile } from './profil.js?v=295';
+import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=295';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=295';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=295';
+import { lignesEtat, repond, texteAide } from './etat-service.js?v=295';
+import { alerteDate, lireConfirmation, TYPES as IMPORT_TYPES } from './import-reservation.js?v=295';
+import './lien-lecture.js?v=295'; // avant firebase-sync.js : window.getReadyReadLinks
+import './firebase-sync.js?v=295';
 
 /**
  * Cap Commun — client application module.
@@ -2615,6 +2616,7 @@ function renderSyncPill(next) {
     button.querySelector('.app-sync-pill-label').textContent = pill.label;
     button.setAttribute('aria-label', `${pill.label} · état de l’enregistrement`);
     button.setAttribute('aria-busy', String(shown === 'sending' || shown === 'checking'));
+    renderServicePanel();
     // Lu une fois, seulement quand l'état change vraiment : pas à chaque enregistrement réussi.
     const live = document.getElementById('app-sync-live');
     if (live && previous !== syncPill.state) {
@@ -2644,11 +2646,97 @@ async function openSyncStatus() {
         if (await askConfirm({ title: pill.title, message: full, confirmLabel: 'Voir les réglages', cancelLabel: 'Fermer' })) switchDashboardTab('settings');
         return;
     }
-    await showMessage({ title: pill.title, message: full });
+    if (shown === 'demo') { await showMessage({ title: pill.title, message: full }); return; }
+    if (await askConfirm({ title: pill.title, message: full, confirmLabel: 'État du service', cancelLabel: 'Fermer' })) openServicePanel();
 }
+
+// ---------- État du service (Réglages, lot 1f, 22/12/2026) ----------
+// Les faits sont lus ici, les phrases viennent de js/etat-service.js. Rien n'est demandé aux services sans « Vérifier ».
+let serviceChecks = null;
+let lastSyncOk = 0;
+let newVersionReady = false;
+const appVersion = () => document.querySelector('script[src*="js/pwa.js?v="]')?.getAttribute('src').split('?v=')[1] || '';
+
+function serviceLines() {
+    const shown = syncPill.state === 'ready' && isReadOnlyTrip ? 'current' : syncPill.state;
+    const pill = SYNC_PILL[shown];
+    let sejours = 0;
+    try { sejours = Object.keys(localStorage).filter(key => key.startsWith('getready_local_trip_data_')).length; } catch { /* stockage refusé */ }
+    return lignesEtat({
+        demo: DEMO_PREVIEW, enLigne: window.navigator?.onLine !== false, confirme: lastSyncOk, sejours, services: serviceChecks, version: appVersion(), nouvelle: newVersionReady,
+        horsLigne: Boolean(window.navigator?.serviceWorker?.controller),
+        pastille: { etat: shown, titre: pill.title, phrase: ['waiting', 'attention'].includes(shown) && syncPill.message ? syncPill.message : pill.text }
+    });
+}
+
+function renderServicePanel() {
+    const rows = document.getElementById('service-rows');
+    if (!rows) return;
+    rows.innerHTML = serviceLines().map(({ cle, nom, niveau, valeur, detail }) =>
+        `<div class="service-row" data-service="${cle}" data-level="${niveau}"><dt>${esc(nom)}</dt><dd><strong>${esc(valeur)}</strong>${detail ? `<small>${esc(detail)}</small>` : ''}</dd></div>`).join('');
+    document.getElementById('service-check').hidden = DEMO_PREVIEW;
+    document.getElementById('service-reload').hidden = !newVersionReady;
+}
+
+function openServicePanel() {
+    switchDashboardTab('settings');
+    requestAnimationFrame(() => {
+        const panel = document.getElementById('service-panel');
+        panel?.scrollIntoView({ block: 'center' });
+        panel?.focus({ preventScroll: true });
+    });
+}
+
+async function checkService() {
+    if (DEMO_PREVIEW || serviceChecks === 'encours') return;
+    const feedback = document.getElementById('service-feedback');
+    if (window.navigator?.onLine === false) {
+        serviceChecks = null;
+        renderServicePanel();
+        feedback.textContent = 'Pas de réseau pour le moment : la vérification se fera à son retour.';
+        return;
+    }
+    serviceChecks = 'encours';
+    renderServicePanel();
+    feedback.textContent = '';
+    const demander = (...args) => window.fetch(...args);
+    const relais = String(window.CAP_COMMUN_FLIGHT_API_URL || '').trim();
+    const [base, connexion, repondRelais] = await Promise.all([
+        repond('https://firestore.googleapis.com/', demander),
+        repond('https://identitytoolkit.googleapis.com/', demander),
+        relais ? repond(relais, demander) : true,
+        window.navigator.serviceWorker?.getRegistration?.().then(registration => registration?.update()).catch(() => { /* prochaine ouverture */ })
+    ]);
+    serviceChecks = { base, connexion, relais: repondRelais };
+    renderServicePanel();
+    if (syncPill.pending) window.dispatchEvent(new CustomEvent('getready:sync-retry'));
+    feedback.textContent = base && connexion && repondRelais ? 'Vérifié : tout répond.' : 'Vérifié : un service ne répond pas.';
+}
+
+async function copyServiceInfo() {
+    const feedback = document.getElementById('service-feedback');
+    try {
+        await navigator.clipboard.writeText(texteAide(serviceLines(), { navigateur: navigator.userAgent }));
+        feedback.textContent = 'Copié. Colle ce texte dans ton message.';
+    } catch {
+        feedback.textContent = 'Copie impossible ici. Fais une capture d’écran de cette partie.';
+    }
+}
+
+function reloadForUpdate() { window.location.reload(); }
+
+// Un nouveau service worker prend la main pendant que la page est ouverte : une version plus récente est prête. À la
+// toute première ouverture, il n'y en avait aucun : ce n'est pas une mise à jour.
+if (window.navigator?.serviceWorker?.controller) {
+    window.navigator.serviceWorker.addEventListener('controllerchange', () => { newVersionReady = true; renderServicePanel(); });
+} else {
+    window.navigator?.serviceWorker?.addEventListener?.('controllerchange', () => renderServicePanel(), { once: true });
+}
+for (const type of ['online', 'offline']) window.addEventListener(type, () => { serviceChecks = null; renderServicePanel(); });
 
 window.addEventListener('getready:sync-status', event => {
     const { state = '', message = '', pending = false } = event.detail || {};
+    if (state === 'success') lastSyncOk = Date.now();
     renderSyncPill({ state: syncPillState(state, message, pending), message, pending });
 });
 window.addEventListener('offline', () => {
@@ -8997,6 +9085,9 @@ const ACTIONS = {
     openDashboardReservations,
     openTripSwitcherOrEdit,
     openSyncStatus,
+    checkService,
+    copyServiceInfo,
+    reloadForUpdate,
     lireEmailReservation,
     choisirTypeImport,
     ouvrirImportReservation,
@@ -9173,6 +9264,7 @@ const READ_ONLY_ACTIONS = new Set([
     'showStayAddress', 'updateCurrencyConverter', 'swapCurrencies', 'setColorMode', 'toggleSidebar',
     'setMotionPreference', 'toggleMotionPreference', 'resetAppearance', 'syncDateText', 'syncDatePicker', 'syncTimeText',
     'syncTimePicker', 'switchDashboardTab', 'switchTab', 'openDashboardReservations', 'openTripSwitcherOrEdit', 'openSyncStatus',
+    'checkService', 'copyServiceInfo', 'reloadForUpdate',
     'startNewTrip', 'resetDemoScenario', 'closeModal', 'shiftDashboardCalendar', 'pickCalendarDate', 'cancelCalendarPick',
     'toggleListFilters', 'switchNotebookTab', 'updateMapFromHotelSelect', 'updateMapFromItinerarySelect',
     'toggleVolExpand', 'toggleTransportExpand', 'openDashboardTrip', 'openDashboardChecklist', 'openDashboardActivity',
