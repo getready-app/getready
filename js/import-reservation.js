@@ -32,22 +32,22 @@ const propre = texte => String(texte || '').replace(/[ \t\u00a0\u202f]+/g, ' ').
 const lignes = texte => String(texte || '').split(/\r?\n/).map(propre).filter(Boolean);
 const uniques = liste => liste.filter((valeur, index) => valeur && liste.indexOf(valeur) === index);
 
-// « 16 avril 2027 », « 16 avr. », « April 16, 2027 », « 16/04/2027 », « 2027-04-16 » → { jour, mois, position }.
+// « 16 avril 2027 », « 16 avr. », « April 16, 2027 », « 16/04/2027 », « 2027-04-16 » → { jour, mois, annee, position } (annee 0 si absente).
 export function datesDuTexte(texte) {
     const trouvees = [];
-    const ajouter = (jour, mois, position) => {
-        if (mois >= 0 && mois <= 11 && jour >= 1 && jour <= 31) trouvees.push({ jour, mois, position });
+    const ajouter = (jour, mois, position, annee) => {
+        if (mois >= 0 && mois <= 11 && jour >= 1 && jour <= 31) trouvees.push({ jour, mois, annee: annee < 100 && annee > 0 ? 2000 + annee : annee || 0, position });
     };
     for (const m of String(texte).matchAll(/\b(\d{1,2})(?:er)?\s+([A-Za-zÀ-ÿ]{3,9})\.?(?:\s+(\d{4}))?/g)) {
         const mois = MOIS[simple(m[2])];
-        if (mois !== undefined) ajouter(Number(m[1]), mois, m.index);
+        if (mois !== undefined) ajouter(Number(m[1]), mois, m.index, Number(m[3]));
     }
-    for (const m of String(texte).matchAll(/\b([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+\d{4}\b/g)) {
+    for (const m of String(texte).matchAll(/\b([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/g)) {
         const mois = MOIS[simple(m[1])];
-        if (mois !== undefined) ajouter(Number(m[2]), mois, m.index);
+        if (mois !== undefined) ajouter(Number(m[2]), mois, m.index, Number(m[3]));
     }
-    for (const m of String(texte).matchAll(/\b(\d{4})-(\d{2})-(\d{2})\b/g)) ajouter(Number(m[3]), Number(m[2]) - 1, m.index);
-    for (const m of String(texte).matchAll(/\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/g)) ajouter(Number(m[1]), Number(m[2]) - 1, m.index);
+    for (const m of String(texte).matchAll(/\b(\d{4})-(\d{2})-(\d{2})\b/g)) ajouter(Number(m[3]), Number(m[2]) - 1, m.index, Number(m[1]));
+    for (const m of String(texte).matchAll(/\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/g)) ajouter(Number(m[1]), Number(m[2]) - 1, m.index, Number(m[3]));
     return trouvees.sort((a, b) => a.position - b.position);
 }
 
@@ -97,7 +97,7 @@ function score(texte) {
         train: compte([/\btrain\b/, /\bgare\b|\bstation\b/, /\bvoiture\b|\bcoach\b/, /\bvoie\b|\bplatform\b/,
             new RegExp(`\\b(?:${TRAINS.map(nom => simple(nom)).join('|')})\\b`), /\bplace\s*\d+/]),
         hebergement: compte([/\bhotel\b|\bhôtel\b|auberge|appartement|logement|airbnb|booking\.com|chambre d'hote|ryokan/, /arrivee|check-in|check in/, /depart|check-out|check out/, /\bnuits?\b|\bnights?\b/, /\bchambre\b|\broom\b/]),
-        billet: compte([/\bbillets?\b|\btickets?\b|e-ticket|entree|admission/, /musee|museum|concert|spectacle|visite|exposition|match|parc|excursion|show|tour\b/, /\bseance\b|\bportes?\b|ouverture/])
+        billet: compte([/\bbillets?\b|\btickets?\b|e-ticket|entree|admission/, /musee|museum|concert|spectacle|visite|exposition|match|parc|excursion|show|tour\b|\bentry\b/, /\bseance\b|\bportes?\b|ouverture/, /qr code|guest name|\badulte?s?\b/])
     };
 }
 
@@ -227,13 +227,33 @@ function lireHebergement(texte, liste) {
     };
 }
 
+// Billets asiatiques bilingues (Trip.com, Klook…) : « 京都塔成人票/Kyoto Tower » → « Kyoto Tower ».
+const IDEOGRAMMES = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
+function titreBilingue(liste) {
+    for (const ligne of liste) {
+        const m = ligne.match(/\/\s*([A-Z][A-Za-zÀ-ÿ0-9'’&.\- ]{3,60})$/);
+        if (m && IDEOGRAMMES.test(ligne.slice(0, m.index)) && !/\b(?:number|name|date|price|time|order|guest|address)\b/i.test(m[1])) return propre(m[1]);
+    }
+    return '';
+}
+
+// « … to gain entry.Address: 1-2-3 » puis « Quartier inventé, Kyoto » : adresse en milieu de ligne, coupée en deux.
+function adresseEnLigne(liste) {
+    for (let i = 0; i < liste.length; i++) {
+        const m = liste[i].match(/\b(?:address|adresse)\s*:\s*(.+)$/i);
+        if (m) return propre(/[A-Za-zÀ-ÿ]{3}/.test(m[1]) ? m[1] : `${m[1]} ${liste[i + 1] || ''}`);
+    }
+    return '';
+}
+
 // Billet (musée, concert, visite…) → une réservation du carnet : nom, lieu, date, heure, référence.
 function lireBillet(texte, liste) {
     const champs = { statut: 'confirme' };
     const nom = apres(liste, ['[ée]v[ée]nement', 'event', 'spectacle', 'activit[ée]', 'visite', 'billet pour', 'tickets? for'])
+        || titreBilingue(liste)
         || liste.find(ligne => /(?:mus[ée]e|museum|concert|spectacle|visite|exposition|tour|match|parc|excursion)/i.test(ligne) && ligne.length <= 80 && !/^(?:merci|thank)/i.test(ligne)) || '';
     if (nom) champs.nom = nom;
-    const lieu = apres(liste, ['lieu', 'adresse', 'address', 'venue', 'location', 'rendez-vous', 'point de rendez-vous']);
+    const lieu = apres(liste, ['lieu', 'adresse', 'address', 'venue', 'location', 'rendez-vous', 'point de rendez-vous']) || adresseEnLigne(liste);
     if (lieu) champs.lieu = lieu;
     const dates = datesDuTexte(texte);
     if (dates[0]) champs.date = dateAffichee(dates[0]);
@@ -242,7 +262,9 @@ function lireBillet(texte, liste) {
     const reference = referenceDuTexte(texte);
     if (reference) champs.reference = reference;
     const nombre = texte.match(/\b(\d{1,2})\s*(?:billets?|tickets?|personnes?|adultes?|adults?)\b/i);
-    if (nombre) champs.notes = `${nombre[1]} ${/adult/i.test(nombre[0]) ? 'adulte(s)' : 'billet(s)'}`;
+    const creneau = texte.match(/\b([0-2]?\d:[0-5]\d)\s*[-–]\s*([0-2]?\d:[0-5]\d)\b/);
+    const notes = [nombre && `${nombre[1]} ${/adult/i.test(nombre[0]) ? 'adulte(s)' : 'billet(s)'}`, creneau && `Entrée entre ${creneau[1]} et ${creneau[2]}`].filter(Boolean);
+    if (notes.length) champs.notes = notes.join(' · ');
     return {
         champs,
         resume: [champs.nom, champs.date, champs.heure].filter(Boolean).join(' · '),
@@ -254,6 +276,12 @@ function lireBillet(texte, liste) {
 }
 
 const LECTEURS = { vol: lireVol, train: lireTrain, hebergement: lireHebergement, billet: lireBillet };
+// Date lue hors du séjour (dates ISO ; vide si le séjour n'en a pas) : la phrase à montrer, sinon ''.
+export function alerteDate(jour, debut, fin) {
+    if (!jour || !debut || !fin || (jour >= debut && jour <= fin)) return '';
+    const [annee, mois, numero] = jour.split('-').map(Number);
+    return `Attention : la date lue, le ${numero} ${MOIS_AFFICHES[mois - 1]} ${annee}, est en dehors de ton séjour.`;
+}
 export const TYPES = { vol: 'Vol', train: 'Train', hebergement: 'Hébergement', billet: 'Billet ou activité' };
 
 // Le texte collé → { type, ...lecture } ; type null si rien n'est reconnu. forceType : choisi par la personne.
@@ -268,5 +296,9 @@ export function lireConfirmation(texte, forceType = '') {
         type = valeur >= 2 ? meilleur : null;
     }
     if (!type) return { type: null, champs: {}, resume: '', trouves: [], aVerifier: [], points };
-    return { type, ...LECTEURS[type](brut, lignes(brut)), points };
+    const lecture = LECTEURS[type](brut, lignes(brut));
+    // Le formulaire ne garde que « 12 oct. » : la date complète sert à prévenir si elle tombe hors du séjour.
+    const date = datesDuTexte(brut).find(d => d.annee && dateAffichee(d) === lecture.champs.date);
+    const jour = date ? `${date.annee}-${String(date.mois + 1).padStart(2, '0')}-${String(date.jour).padStart(2, '0')}` : '';
+    return { type, ...lecture, jour, points };
 }

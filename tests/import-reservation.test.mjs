@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { datesDuTexte, heuresDuTexte, lireConfirmation, referenceDuTexte } from '../js/import-reservation.js';
+import { alerteDate, datesDuTexte, heuresDuTexte, lireConfirmation, referenceDuTexte } from '../js/import-reservation.js';
 
 const EMAILS = {
     vol: `Air France — Confirmation de votre réservation
@@ -100,6 +100,52 @@ test('billet : activité, lieu, date, heure « 10h30 », référence, nombre de 
     const r = lireConfirmation(EMAILS.billet);
     assert.equal(r.type, 'billet');
     assert.deepEqual(r.champs, { statut: 'confirme', nom: 'Visite guidée du Mont-Saint-Michel', lieu: 'Mont-Saint-Michel, 50170 Le Mont-Saint-Michel', date: '23 janv.', heure: '10:30', reference: 'MSM-88421', notes: '2 billet(s)' });
+});
+
+// Même présentation que les billets Trip.com (étiquettes sous les valeurs, chinois, japonais, anglais) ; tout est inventé.
+const BILINGUE = `電子票 E-Ticket
+【2027NEW】京都塔(100m)成人票/Kyoto Tower
+100m Adult
+京都タワー 入場券
+订单编号/注文番号
+Order Number
+客人姓名/お客様名前
+Guest Name
+Lea Exemple
+10000000000001 使用日/利用日
+2027-04-07
+時
+Date
+2027040799 17:30-18:00
+SYS D Order
+Number
+1-20000000000000002
+Ticket Number
+0a0a0a0a
+Sale Price
+1000.0 円
+請於京都塔 3 樓出示QR Code後入場。地址：
+Instructions:
+Please present your QR code at the 3rd floor of
+Kyoto Tower to gain entry.Address: 1-2-3
+Quartier inventé, Kyoto
+Trip.com/携程旅行网`;
+
+test('billet bilingue (modèle Trip.com) : nom en lettres latines, adresse coupée en deux, date, créneau ; pas de référence devinée', () => {
+    const r = lireConfirmation(BILINGUE);
+    assert.equal(r.type, 'billet');
+    assert.deepEqual(r.champs, { statut: 'confirme', nom: 'Kyoto Tower', lieu: '1-2-3 Quartier inventé, Kyoto', date: '7 avr.', heure: '17:30', notes: 'Entrée entre 17:30 et 18:00' });
+    assert.equal(r.jour, '2027-04-07');
+});
+
+test('année : gardée dans tous les formats, et date hors du séjour signalée', () => {
+    assert.deepEqual(datesDuTexte('16 avril 2027, April 7, 2028, 2026-10-12, 05/06/27, 3 mai').map(d => d.annee), [2027, 2028, 2026, 2027, 0]);
+    assert.equal(lireConfirmation(EMAILS.vol).jour, '2027-04-16');
+    assert.equal(alerteDate('2026-10-12', '2027-03-29', '2027-04-09'), 'Attention : la date lue, le 12 oct. 2026, est en dehors de ton séjour.');
+    assert.equal(alerteDate('2027-03-29', '2027-03-29', '2027-04-09'), '');
+    assert.equal(alerteDate('2027-04-09', '2027-03-29', '2027-04-09'), '');
+    assert.equal(alerteDate('', '2027-03-29', '2027-04-09'), '');
+    assert.equal(alerteDate('2026-10-12', '', ''), '', 'séjour sans dates : rien à comparer');
 });
 
 test('rien de reconnu : un message ordinaire, un texte vide ; le type peut être imposé par la personne', () => {

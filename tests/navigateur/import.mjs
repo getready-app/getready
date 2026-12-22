@@ -29,6 +29,8 @@ await lancer(import.meta.url,{tailles:[[390,844,false],[1280,800,true]],ensemble
  await c.act('openAddTransportModal');await until(()=>c.active('modal-transport'),'trajet à la main');await c.pause(150);
  v('formulaire rouvert à la main : vide, sans rappel',await js(`!document.querySelector('#modal-transport .import-note')&&document.getElementById('transport-nom').value===''`));
  await c.fermer('modal-transport');
+ r=await coller('E-Ticket\nVisite du phare\nLieu : Phare inventé, Brest\nDate : 12 octobre 2026 à 17h30\n2 billets');
+ v('billet d’une autre année : signalé avec l’année',r.type==='billet'&&/le 12 oct\. 2026, est en dehors de ton séjour/.test(r.resultat),r);v('pas de débordement (alerte)',await c.debord());await c.shot('autre-annee');await c.fermer('modal-import');
  r=await coller('Bonjour, voici les photos de samedi.');
  v('texte sans réservation : dit clairement, type à choisir, bouton inactif',/Je n’ai reconnu ni vol/.test(r.resultat)&&r.type===''&&!r.ouvrable,r);
  await js(`(s=>{s.value='vol';s.dispatchEvent(new Event('change',{bubbles:true}))})(document.getElementById('import-type'))`);await c.pause(150);

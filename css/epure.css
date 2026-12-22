@@ -5906,4 +5906,5 @@ body.read-link-view .app-topbar-trip > i { display: none !important; }
 .import-result[data-state="found"] { background: var(--ep-accent-soft); }
 .import-result[data-state="found"] strong { color: var(--ep-accent-text); }
 .import-result span { color: var(--ep-ink-2); }
+.import-result .import-warning { color: var(--ep-warning-ink); font-weight: 600; }
 .import-note { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; color: var(--ep-accent-text); background: var(--ep-accent-soft); font-size: 14px; font-weight: 600; line-height: 1.4; }
