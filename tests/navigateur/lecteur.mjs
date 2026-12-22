@@ -69,7 +69,7 @@ await lancer(import.meta.url,{tailles:[[320,640,false],[390,844,true],[820,1180,
  // Léa le repasse « Peut modifier » pendant qu'il regarde la Bretagne : l'écran suit, sans recharger.
  await c.choisir('Bretagne');await pause(300);
  v('retour en Bretagne : lecture seule',await js(`document.body.classList.contains('is-read-only')`));
- const changeRole=await js(`(async()=>{const url=new URL('vendor/firebase-10.12.2/firebase-firestore.js',location.href).href;const app=await import(url.replace('firebase-firestore','firebase-app'));const m=await import(url);const db=m.getFirestore(app.initializeApp({}));const ref=m.doc(db,'userTrips','fictif-lea','members','fictif-yanis');const snap=await m.getDoc(ref);await m.setDoc(ref,{...snap.data(),role:'editor'});return true})()`).catch(e=>String(e).slice(0,200));
+ const changeRole=await js(`(async()=>{const url=new URL('vendor/firebase-13.4.0/firebase-firestore.js',location.href).href;const app=await import(url.replace('firebase-firestore','firebase-app'));const m=await import(url);const db=m.getFirestore(app.initializeApp({}));const ref=m.doc(db,'userTrips','fictif-lea','members','fictif-yanis');const snap=await m.getDoc(ref);await m.setDoc(ref,{...snap.data(),role:'editor'});return true})()`).catch(e=>String(e).slice(0,200));
  if(changeRole!==true)c.dit(['changement de rôle impossible depuis la page',changeRole]);
  await until(()=>js(`!document.body.classList.contains('is-read-only')`),'rôle suivi en direct',8000).catch(()=>0);
  v('rôle changé par Léa : la lecture seule disparaît sans recharger',await js(`!document.body.classList.contains('is-read-only')&&document.getElementById('read-only-note').hidden`));

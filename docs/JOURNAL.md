@@ -5,6 +5,27 @@
 
 ---
 
+## 22/12/2026 (Firebase 13.4.0 par npm) — Firebase récent et allégé, fabriqué à partir du paquet npm ; vrai Firebase essayé dans Chrome
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Firebase par npm » (22/12).
+- **Fait** : `outils/firebase/fabriquer.mjs` (Rolldown, déjà là avec Vite) fabrique `vendor/firebase-13.4.0/` à partir du paquet npm : les 30 fonctions utilisées, sans le moteur d'expressions régulières `re2js` des « pipelines » (jamais utilisés), code commun dans `firebase-app.js`. Compressé : 174 → 124 Ko en tout, 63 → 29 Ko pour la page de connexion. Le site marche toujours sans construction. L'ancienne version (10.12.2) est retirée.
+- **Nouvel essai** `npm run test:firebase-reel` (`tests/navigateur-reel/essai.mjs`, `firebase-essai.json`) : le vrai SDK du site dans Chrome, contre les émulateurs de connexion et de base : mauvais mot de passe, connexion, premier séjour, enregistrement, rechargement, deux appareils en direct, déconnexion (9/9) ; aussi sur GitHub, dans `base-simulee`.
+- **Changement de version** : ancienne → nouvelle → ancienne, sur le même appareil : toujours connecté, même séjour (11/11).
+- **Vrais serveurs de Google** (sans compte) : la base répond, un lien inexistant est refusé proprement, page de connexion prête.
+- **Aussi** : le test des rappels avance l'horloge au lieu d'attendre 120 ms (il ratait quand la machine était chargée).
+- **Vérifié** : 1008 tests ; `tests/firebase-heberge.test.mjs` refait la fabrication et compare.
+- **Tests** : `npm test` 1008 sur 1008. **Versions** : `app.js?v=299`, `app.css?v=299`, service worker `v359`.
+
+### PROCHAINE ÉTAPE
+
+Demande de fusion, puis mise en ligne avec l'accord de Mohamed.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (Fenêtres <dialog> en ligne) — Les 28 fenêtres modernisées sont en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

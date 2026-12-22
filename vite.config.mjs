@@ -16,7 +16,7 @@ import { defineConfig } from 'vite';
 const RACINE = path.dirname(new URL(import.meta.url).pathname);
 const SORTIE = path.join(RACINE, 'dist');
 // Font Awesome est réuni dans les styles construits (polices comprises) : seule sa licence est recopiée.
-const RECOPIES = ['vendor/firebase-10.12.2', 'vendor/maplibre-gl-6.20.0', 'vendor/icones-getready/LICENSE.txt', 'images', 'manifest.json',
+const RECOPIES = ['vendor/firebase-13.4.0', 'vendor/maplibre-gl-6.20.0', 'vendor/icones-getready/LICENSE.txt', 'images', 'manifest.json',
     'js/flight-api-config.js', 'js/pwa.js', 'sw.js'];
 
 async function fichiers(dossier) {
