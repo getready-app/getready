@@ -36,7 +36,7 @@ test('la poignée marche aussi sans glisser, et le déplacement peut être annul
     const [app, page, worker, css] = await Promise.all(['js/app.js', 'index.html', 'sw.js', 'css/epure.css'].map(read));
     assert.match(app, /class="itinerary-activity-move" \$\{actionAttrs\('openMoveActivity', \[progId, activity\.id\]\)\} aria-label=/);
     assert.match(app, /deleteWithUndo\(`Déplacé au /);
-    assert.match(page, /id="modal-move" role="dialog" aria-modal="true" aria-labelledby="move-activity-title"/);
+    assert.match(page, /id="modal-move" aria-labelledby="move-activity-title"/);
     assert.match(worker, /'\.\/js\/deplacement\.js\?v=\d+'/);
     assert.match(css, /\.itinerary-activity-move \{[^}]*touch-action: none;/, 'sinon le doigt fait défiler la page');
 });

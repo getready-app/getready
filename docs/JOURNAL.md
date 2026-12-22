@@ -5,6 +5,76 @@
 
 ---
 
+## 22/12/2026 (Fenêtres <dialog> : iPhone simulé) — Fenêtres vérifiées dans Safari (iPhone 18 Pro Max simulé, iOS 27.3)
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Essayé** (démo, version construite) : « Ajouter », puis « Une dépense », clavier ouvert : champ actif, « Annuler / Enregistrer » au-dessus du clavier ; même image que la version en ligne (la bande grise entre la feuille et le clavier existait déjà).
+- **Sur le Mac** : 52 parcours sur 52.
+- **Sur GitHub** : « etat-service » n'attendait que 20 s la préparation du hors connexion (raté une fois) ; 60 s, comme « horsligne ».
+- **Pas essayé** : le geste « retour » d'Android sur un appareil.
+- **Tests** : `npm test` 1007 sur 1007. **Versions** : `app.js?v=298`, `app.css?v=298`, service worker `v358`.
+
+### PROCHAINE ÉTAPE
+
+Mise en ligne avec l'accord de Mohamed.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 22/12/2026 (Fenêtres <dialog>) — Les 28 fenêtres de l'appli sont de vrais <dialog> (lot 1e)
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Finir la phase 2 » (22/12).
+- **Fait** : `index.html` (28 `<dialog class="modal">`, `role` et `aria-modal` devenus inutiles) ; `js/app.js` : `showModal()` à l'ouverture, `close()` dès le début de la fermeture (la classe `is-closing` garde l'animation), « cancel » et « close » (Échap, geste « retour » d'Android) passent par `closeModal` ; bandeau « Supprimé · Annuler » placé dans la fenêtre ouverte ; sans `<dialog>`, l'ancien affichage par classe reste ; `css/base.css` : dimensions remises à zéro. Même apparence.
+- **Vérifié** : 1007 tests ; nouveau parcours « fenetres » 45/45 (les 28 au-dessus de tout, plein écran, focus dedans puis rendu, Échap, touche dehors, croix, Tab, enchaînement, question par-dessus, choix de fichier abandonné, « Annuler ») ; axe 0 défaut.
+- **Tests** : `npm test` 1007 sur 1007. **Versions** : `app.js?v=298`, `app.css?v=298`, service worker `v358`.
+
+### PROCHAINE ÉTAPE
+
+Demande de fusion, essai sur l'iPhone simulé, puis mise en ligne avec l'accord de Mohamed.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 22/12/2026 (Vitesse obligatoire) — Protection de main : la vitesse est la cinquième vérification exigée avant toute fusion
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, obligatoire » (22/12).
+- **Fait** (réglage du dépôt GitHub) : `vitesse` ajoutée à `construire`, `base-simulee`, `parcours (tel-quel)` et `parcours (construit)` ; le reste de la protection est inchangé.
+- **Vérifié** : réglage relu (cinq vérifications, administrateurs compris).
+- **Tests** : `npm test` 1003 sur 1003. **Versions** : `app.js?v=297`, `app.css?v=297`, service worker `v357`.
+
+### PROCHAINE ÉTAPE
+
+Fenêtres au modèle moderne (lot 1e), par petits groupes.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 22/12/2026 (Relecture du code et vitesse actives) — ESLint et Lighthouse actifs avant chaque publication
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (22/12).
+- **Fait** : demande de fusion n° 73, toutes les vérifications au vert (GitHub : démo 98, connexion 95), 50 parcours sur 50 sur le Mac ; fusion (`main` = `a209116`), puis publication après la même vérification complète.
+- **En ligne** : 56 fichiers sur 56 identiques ; les 13 contrôles du vrai site sans écart.
+- **Reste** : `vitesse` bloque la publication, mais pas encore la fusion (protection de `main`, accord de Mohamed).
+- **Tests** : `npm test` 1003 sur 1003. **Versions** : `app.js?v=297`, `app.css?v=297`, service worker `v357`.
+
+### PROCHAINE ÉTAPE
+
+Rendre `vitesse` obligatoire (accord de Mohamed), puis les fenêtres au modèle moderne (lot 1e).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (Relecture du code et vitesse sur GitHub) — ESLint et Lighthouse à chaque demande de fusion et avant chaque publication
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

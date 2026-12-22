@@ -75,7 +75,7 @@ test('deux personnes commentent en même temps : les deux messages sont gardés,
 
 test('branché : fenêtre, actions, hors connexion, confidentialité', async () => {
     const [app, html, worker, privacy] = await Promise.all(['js/app.js', 'index.html', 'sw.js', 'confidentialite.html'].map(name => readFile(new URL(`../${name}`, import.meta.url), 'utf8')));
-    assert.match(html, /<div class="modal" id="modal-comments" role="dialog" aria-modal="true" aria-labelledby="comments-title">/);
+    assert.match(html, /<dialog class="modal" id="modal-comments" aria-labelledby="comments-title">/);
     assert.match(html, /<input type="text" id="comment-input"[^>]*maxlength="300"/);
     for (const action of ['openComments', 'sendComment', 'handleCommentEnter', 'deleteComment', 'toggleCommentThumb']) assert.match(app.slice(app.indexOf('const ACTIONS = {')), new RegExp(`\\n {4}${action},`), action);
     assert.match(worker, /'\.\/js\/commentaires\.js\?v=\d+'/);

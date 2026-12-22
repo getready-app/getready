@@ -152,7 +152,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Contrastes AA (calendrier : jours hors du mois corrigés le 06/12/2026), ~~photos WebP, précache allégé (E3)~~ (fait le 19/12)
 
 ### 1e — Fenêtres `<dialog>` et fin des boîtes natives · `lot-1e-dialogues` · **phase 1**
-- [ ] Composant fenêtre `<dialog>` pour les 13 fenêtres (F1)
+- [x] Fenêtres `<dialog>` : les 28 fenêtres de l'appli (13 au départ), par `openModal` / `closeModal` (F1, 22/12)
 - [x] `askConfirm()` / `askText()` à la place des 9 `prompt` / `confirm` / `alert` ; création de séjour par formulaire (M9)
 - [x] Corrections axe faites en avance le 06/12/2026 (`98c5867`) : 55 champs reliés à leur étiquette, calendrier en groupe de boutons, noms accessibles, zones nommées (E4) — à recontrôler avec axe au lot 1a (Playwright)
 
