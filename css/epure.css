@@ -5328,7 +5328,7 @@ body.has-no-trip[data-page="accueil"] #main-content.is-trip-waiting::after { dis
     :root[data-keyboard] .modal-content { max-height: calc(100dvh - var(--ep-view-top, 0px) - var(--ep-keyboard, 0px) - 8px); }
 }
 /* Notes : deux à trois lignes visibles, texte décollé du bord (la règle des champs d'une ligne gagnait). */
-:is(#vol-paste-text, #billet-notes, #transport-notes, #info-desc, #memory-text) { min-height: 88px !important; padding: 10px 12px !important; line-height: 1.45; }
+:is(#vol-paste-text, #billet-notes, #transport-notes, #info-desc, #memory-text, #import-texte) { min-height: 88px !important; padding: 10px 12px !important; line-height: 1.45; }
 /* Safari agrandit toute la page quand on touche un champ de moins de 16 px. */
 @media (max-width: 1079px), (pointer: coarse) { #page-programme .itinerary-route-mode { font-size: 16px; } }
 
@@ -5895,3 +5895,15 @@ body.read-link-view .app-topbar-trip > i { display: none !important; }
     .app-topbar .app-sync-pill:not(:is([data-state="offline"], [data-state="waiting"], [data-state="attention"])) { display: none; }
     body:has(.app-sync-pill:is([data-state="offline"], [data-state="waiting"], [data-state="attention"]):not([hidden])) :is(.page :is(.page-header h1, .settings-hero-copy h1), #page-accueil .dashboard-intro h1) { padding-right: 136px; }
 }
+
+/* ==========================================================================
+   Coller un e-mail de réservation (lot 5, 22/12/2026)
+   ========================================================================== */
+.import-hint { margin: 0 0 12px; color: var(--ep-ink-2); font-size: 14px; line-height: 1.45; }
+.import-read { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 2px 0 12px; }
+.import-result:empty { display: none; }
+.import-result { display: grid; gap: 4px; margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; color: var(--ep-ink); background: var(--ep-fill); font-size: 14px; line-height: 1.45; }
+.import-result[data-state="found"] { background: var(--ep-accent-soft); }
+.import-result[data-state="found"] strong { color: var(--ep-accent-text); }
+.import-result span { color: var(--ep-ink-2); }
+.import-note { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; color: var(--ep-accent-text); background: var(--ep-accent-soft); font-size: 14px; font-weight: 600; line-height: 1.4; }

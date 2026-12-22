@@ -1,0 +1,37 @@
+import { lancer } from './lib.mjs';
+// Coller un e-mail de réservation (22/12/2026) : depuis « Ajouter », un hôtel devient une réservation, un train un
+// trajet, préremplis ; rien n'est enregistré avant « Enregistrer » ; texte effacé ; texte inconnu : choix du type.
+const HOTEL = `Booking.com — Votre réservation est confirmée\nHôtel Les Mouettes\nAdresse : 5 quai Duguay-Trouin, 35400 Saint-Malo, France\nNuméro de confirmation : 4021.553.118\nArrivée : jeu. 21 janvier 2027 (à partir de 15:00)\nDépart : dim. 24 janvier 2027 (jusqu'à 11:00)\n3 nuits, 1 chambre double`;
+const TRAIN = `SNCF Connect — Votre voyage est confirmé\nRéférence dossier : WXYZAB\nTGV INOUI 8711 — mercredi 20 janvier 2027\nDépart : Paris Montparnasse à 08:07\nArrivée : Saint-Malo à 11:02\nVoiture 12 — Place 45`;
+await lancer(import.meta.url,{tailles:[[390,844,false],[1280,800,true]],ensemble:2,tag:'import'},async c=>{const {js,v,until,dit}=c;
+ await c.entrer('lea','Bretagne');
+ const coller=async texte=>{await c.ouvrir('modal-quick-add');await js(`document.querySelector('[data-action="quickAdd"][data-action-args*="import"]').click()`);await until(()=>c.active('modal-import'),'fenêtre import');
+  await js(`(t=>{const a=document.getElementById('import-texte');a.value=t;a.dispatchEvent(new Event('input',{bubbles:true}))})(${JSON.stringify(texte)})`);await js(`document.querySelector('[data-action="lireEmailReservation"]').click()`);await c.pause(150);
+  return js(`({resultat:document.getElementById('import-result').textContent,type:document.getElementById('import-type').value,ouvrable:!document.getElementById('import-open').disabled})`);};
+ const avant=await js(`({billets:(appData.billets||[]).length,transports:(appData.transports||[]).length})`);
+ let r=await coller(HOTEL);dit(r);
+ v('hôtel reconnu : type, nom, dates, bouton actif',r.type==='hebergement'&&/Hébergement : Hôtel Les Mouettes/.test(r.resultat)&&/arrivée le 21 janv\./.test(r.resultat)&&r.ouvrable,r);
+ v('pas de débordement (fenêtre)',await c.debord());await c.shot('lu');
+ await js(`document.getElementById('import-open').click()`);await until(()=>c.active('modal-billet'),'réservation ouverte');await c.pause(200);
+ const b=await js(`({nom:document.getElementById('billet-nom').value,lieu:document.getElementById('billet-lieu').value,date:document.getElementById('billet-date').value,heure:document.getElementById('billet-heure').value,ref:document.getElementById('billet-reference').value,notes:document.getElementById('billet-notes').value,note:document.querySelector('#modal-billet .import-note')?.textContent||'',texte:document.getElementById('import-texte').value,onglet:document.querySelector('.nav-item.active')?.dataset.tab})`);dit(b);
+ v('réservation préremplie',b.nom==='Hôtel Les Mouettes'&&/Saint-Malo/.test(b.lieu)&&b.date==='21 janv.'&&b.heure==='15:00'&&b.ref==='4021.553.118'&&/Départ : 24 janv\./.test(b.notes),b);
+ v('rappel « Relis avant d’enregistrer » ; texte collé effacé ; carnet ouvert',/Relis avant d’enregistrer/.test(b.note)&&b.texte===''&&b.onglet==='infos',b);
+ v('rien d’enregistré avant « Enregistrer »',await js(`(appData.billets||[]).length===${avant.billets}`));
+ await c.shot('formulaire');
+ await js(`document.querySelector('#modal-billet [data-action="saveBillet"]').click()`);await until(async()=>!await c.active('modal-billet'),'enregistrée');
+ v('enregistrée : une réservation de plus, avec la référence',await js(`(appData.billets||[]).length===${avant.billets+1}&&appData.billets.some(x=>x.nom==='Hôtel Les Mouettes'&&x.reference==='4021.553.118')`));
+ r=await coller(TRAIN);v('train reconnu',r.type==='train'&&/Train : TGV INOUI 8711/.test(r.resultat),r);
+ await js(`document.getElementById('import-open').click()`);await until(()=>c.active('modal-transport'),'trajet ouvert');await c.pause(200);
+ const t=await js(`({type:document.getElementById('transport-type').value,nom:document.getElementById('transport-nom').value,dep:document.getElementById('transport-dep-gare').value,arr:document.getElementById('transport-arr-gare').value,h:document.getElementById('transport-dep-heure').value,siege:document.getElementById('transport-siege').value,date:document.getElementById('transport-date').value})`);dit(t);
+ v('trajet prérempli',t.type==='Train'&&t.nom==='TGV INOUI 8711'&&t.dep==='Paris Montparnasse'&&t.arr==='Saint-Malo'&&t.h==='08:07'&&t.siege==='Voiture 12, place 45'&&t.date==='20 janv.',t);
+ await c.fermer('modal-transport');
+ v('annulé : aucun trajet ajouté',await js(`(appData.transports||[]).length===${avant.transports}`));
+ await c.act('openAddTransportModal');await until(()=>c.active('modal-transport'),'trajet à la main');await c.pause(150);
+ v('formulaire rouvert à la main : vide, sans rappel',await js(`!document.querySelector('#modal-transport .import-note')&&document.getElementById('transport-nom').value===''`));
+ await c.fermer('modal-transport');
+ r=await coller('Bonjour, voici les photos de samedi.');
+ v('texte sans réservation : dit clairement, type à choisir, bouton inactif',/Je n’ai reconnu ni vol/.test(r.resultat)&&r.type===''&&!r.ouvrable,r);
+ await js(`(s=>{s.value='vol';s.dispatchEvent(new Event('change',{bubbles:true}))})(document.getElementById('import-type'))`);await c.pause(150);
+ v('type choisi : bouton actif',await js(`!document.getElementById('import-open').disabled`));
+ await c.fermer('modal-import');
+});
