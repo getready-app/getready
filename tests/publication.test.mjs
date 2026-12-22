@@ -13,7 +13,7 @@ test('déclencheurs : demande de fusion vers main, fusion dans main, lancement �
 
 test('construire : installation exacte, tests, construction, puis dist/ envoyé', () => {
     const etapes = flux.slice(flux.indexOf('  construire:'), flux.indexOf('  publier:'));
-    const ordre = ['actions/checkout@v4', 'actions/setup-node@v4', 'run: npm ci', 'run: npm test', 'run: npm run build', 'actions/upload-pages-artifact@v3'].map(x => etapes.indexOf(x));
+    const ordre = ['actions/checkout@v4', 'actions/setup-node@v4', 'run: npm ci', 'run: npm run lint', 'run: npm test', 'run: npm run build', 'actions/upload-pages-artifact@v3'].map(x => etapes.indexOf(x));
     assert.ok(ordre.every(i => i > 0) && ordre.every((i, k) => k === 0 || i > ordre[k - 1]), String(ordre));
     assert.match(etapes, /path: dist/);
 });
@@ -21,7 +21,7 @@ test('construire : installation exacte, tests, construction, puis dist/ envoyé'
 test('publier : jamais pour une demande de fusion, seulement main, droits de Pages limités à cette étape', () => {
     const publier = flux.slice(flux.indexOf('  publier:'));
     assert.match(publier, /if: github\.event_name != 'pull_request' && github\.ref == 'refs\/heads\/main'/);
-    assert.match(publier, /needs: \[construire, base-simulee, parcours\]/, 'publié seulement si tout passe');
+    assert.match(publier, /needs: \[construire, base-simulee, parcours, vitesse\]/, 'publié seulement si tout passe');
     assert.match(publier, /permissions:\n {6}pages: write\n {6}id-token: write/);
     assert.match(publier, /uses: actions\/deploy-pages@v4/);
 });
@@ -34,11 +34,17 @@ test('base simulée : Java 21, firebase-tools figé, émulateur dans les deux mo
 });
 
 test('parcours : site tel quel et version construite, tous les parcours, captures gardées en cas d’échec', () => {
-    const parcours = flux.slice(flux.indexOf('  parcours:'), flux.indexOf('  publier:'));
+    const parcours = flux.slice(flux.indexOf('  parcours:'), flux.indexOf('  vitesse:'));
     assert.match(parcours, /version: \[tel-quel, construit\]/);
     assert.match(parcours, /fail-fast: false/);
     assert.match(parcours, /apt-get install -y -q fonts-inter/, 'police proche de celle du Mac');
     assert.match(parcours, /run: npm run build\n {8}if: matrix\.version == 'construit'/);
     assert.match(parcours, /run: node tests\/navigateur\/lancer\.mjs\n/, 'tous les parcours, sans liste à tenir');
     assert.match(parcours, /uses: actions\/upload-artifact@v4\n {8}if: failure\(\)/);
+});
+
+test('vitesse : Lighthouse figé, sur la version construite', () => {
+    const vitesse = flux.slice(flux.indexOf('  vitesse:'), flux.indexOf('  publier:'));
+    assert.match(vitesse, /run: npm install --global lighthouse@\d+\.\d+\.\d+\n/);
+    assert.ok(vitesse.indexOf('run: npm run build') > 0 && vitesse.indexOf('run: npm run vitesse') > vitesse.indexOf('run: npm run build'));
 });

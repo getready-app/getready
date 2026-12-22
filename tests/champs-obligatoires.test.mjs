@@ -18,7 +18,7 @@ function slice(startMarker, endMarker) {
 }
 
 const source = [
-    slice('function stripAccents(', '\nfunction tripYear('),
+    slice('function stripAccents(', '\nfunction timeSortKey('),
     slice('let pendingTravelBackground', '\nfunction setTravelBackground('),
     slice('function savePendingTravelBackground(', '\nfunction '),
     slice('function saveTripDates(', '\nfunction closeModal('),

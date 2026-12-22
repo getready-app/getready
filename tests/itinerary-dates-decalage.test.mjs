@@ -27,7 +27,7 @@ function slice(startMarker, endMarker) {
 const source = [
     slice('function esc(', '\n// N\'autorise que les liens http(s)'),
     // Lecture des dates et des heures, message sous un champ (T5).
-    slice('function stripAccents(', '\nfunction tripYear('),
+    slice('function stripAccents(', '\nfunction timeSortKey('),
     // Étapes : journées entre deux dates, enregistrement de l'étape (et ce qui l'entoure).
     slice('function itineraryDatesBetween(', '\nfunction initializeApp('),
     // Séjour : « Modifier le séjour » et calendrier de l'accueil.
@@ -538,7 +538,7 @@ function focusSetup({ editorOpen = false } = {}) {
     });
     vm.runInContext(`let selectedItineraryProgrammeId = null; let editingActivite = null;
         const selectedItineraryDayByProgramme = {};
-        ${slice('function stripAccents(', '\nfunction tripYear(')}
+        ${slice('function stripAccents(', '\nfunction timeSortKey(')}
         ${slice('function deleteWithUndo(', '\nfunction deletedLabel(')}
         ${slice('function editManagedDay(', '\nfunction deleteManagedDay(')}
         ${slice('function deleteDay(', '\nfunction addInlineDayActivite(')}`, context);

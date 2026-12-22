@@ -1,5 +1,5 @@
 import { lancer } from './lib.mjs';
-await lancer(import.meta.url,{tailles:[[375,812,true],[1280,800,false]]},async c=>{const {js,v,w}=c;
+await lancer(import.meta.url,{tailles:[[375,812,true],[1280,800,false]]},async c=>{const {js,v}=c;
   await c.ecranConnexion();v('marque : pas un arrêt de clavier',await js(`(()=>{const e=document.querySelector('.auth-gate-brand');return e.tagName==='DIV'&&e.tabIndex<0&&e.getBoundingClientRect().width>60})()`));await c.shot('a-connexion');
   await c.entrer();await c.onglet('settings');
   const l=await js(`[...document.querySelectorAll('#page-settings :is(.settings-panel,.settings-backup-card)')].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.width)]})`);v('réglages : cartes de même largeur',l.length>=4&&new Set(l.map(String)).size===1,l);await c.shot('a-reglages');

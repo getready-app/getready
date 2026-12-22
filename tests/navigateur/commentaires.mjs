@@ -1,7 +1,6 @@
 import { lancer } from './lib.mjs';
 // Commentaires et 👍 : sur une envie, sur un vote, puis sur l'activité née de l'envie placée. Rien ne dépasse.
 await lancer(import.meta.url,{tailles:[[320,640,false],[390,844,true],[820,1180,false],[1280,800,true]],ensemble:2,tag:'commentaires'},async c=>{const {js,v,until}=c;
- const net=s=>String(s).replace(/[\s\u00a0\u202f]+/g,' ').trim();
  const ajouterEnvie=async t=>{await js(`document.getElementById('wish-input').value=${JSON.stringify(t)}`);await c.clic('#wish-input');await c.touche('Enter');await c.pause(80);};
  const ecrire=async t=>{await js(`document.getElementById('comment-input').value=${JSON.stringify(t)}`);await c.clic('#comment-input');await c.touche('Enter');await c.pause(100);};
  const messages=()=>js(`[...document.querySelectorAll('#comments-list .comment-item')].map(li=>li.innerText.replace(/[\\s\\u00a0\\u202f]+/g,' ').trim())`);
@@ -12,7 +11,7 @@ await lancer(import.meta.url,{tailles:[[320,640,false],[390,844,true],[820,1180,
  v('envie : bulle visible, 44 px, nommée',await js(`(()=>{const b=${bulle};return !!b&&b.getBoundingClientRect().height>=43.5&&/Commentaires sur « Goûter un kouign-amann » : aucun message/.test(b.getAttribute('aria-label'))})()`));
  v('ligne de l’envie : rien ne dépasse',await js(`(()=>{const r=[...document.querySelectorAll('#wishlist-items .wish-item')][0],k=r.getBoundingClientRect();return [...r.children].every(e=>e.getBoundingClientRect().right<=k.right+.5)&&r.querySelector('.wish-text').getBoundingClientRect().width>=60})()`));
  await js(`(${bulle}).click()`);await until(()=>c.active('modal-comments'),'fenêtre');
- v('sans prénom : « Un membre », invitation à l’ajouter, jamais l’adresse',await js(`/^Signé « Un membre »\. Ajoute ton prénom dans Réglages/.test(document.getElementById('comments-who').textContent)&&!/@/.test(document.getElementById('modal-comments').innerText)`),await js(`document.getElementById('comments-who').textContent`));
+ v('sans prénom : « Un membre », invitation à l’ajouter, jamais l’adresse',await js(`/^Signé « Un membre »\\. Ajoute ton prénom dans Réglages/.test(document.getElementById('comments-who').textContent)&&!/@/.test(document.getElementById('modal-comments').innerText)`),await js(`document.getElementById('comments-who').textContent`));
  await c.fermer('modal-comments');await js(`const f=document.getElementById('profile-prenom');f.value='Léa';f.dispatchEvent(new Event('change',{bubbles:true}))`);await js(`(${bulle}).click()`);await until(()=>c.active('modal-comments'),'fenêtre');
  v('fenêtre : idée nommée, vide expliqué, signé « Léa »',await js(`document.getElementById('comments-target').textContent==='Goûter un kouign-amann'&&/Pas encore de message/.test(document.getElementById('comments-list').innerText)&&document.getElementById('comments-who').textContent==='Signé « Léa ».'`),await js(`document.getElementById('comments-who').textContent`));
  await js(`document.getElementById('comment-input').value='   '`);await c.clic('#comment-input');await c.touche('Enter');await c.pause(60);

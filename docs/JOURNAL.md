@@ -5,6 +5,26 @@
 
 ---
 
+## 22/12/2026 (Relecture du code et vitesse sur GitHub) — ESLint et Lighthouse à chaque demande de fusion et avant chaque publication
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, télécharge » (22/12) : ESLint 10.17.0, @eslint/js 10.0.1, globals 17.15.1 (npm, MIT, 78 paquets, 15 Mo), outils de développement seulement.
+- **ESLint** (`eslint.config.mjs`, `npm run lint`) : 195 fichiers, 43 signalements, aucun nom inconnu ni défaut visible ; fonctions et variables jamais utilisées retirées, deux contrôles de parcours resserrés, deux exceptions écrites (caractères de contrôle cherchés exprès). Reste à zéro.
+- **Vitesse** (`outils/vitesse.mjs`, `npm run vitesse`) : version construite compressée, téléphone simulé, médiane de trois mesures ; planchers : accessibilité, bonnes pratiques et référencement 100, vitesse 70 (varie selon la machine), poids 520 Ko (démo) et 540 Ko (connexion). Sur le Mac : démo 98 (448 Ko), connexion 94 (467 Ko).
+- **GitHub** : ESLint dans `construire` (donc déjà obligatoire) ; nouveau travail `vitesse`, attendu par `publier`. Les deux garde-fous essayés avec une erreur volontaire : ils bloquent.
+- **Relais** : un paramètre jamais utilisé retiré dans `flight-api/src/rappels.js`, même comportement, rien à redéployer.
+- **Vérifié** : 1003 tests.
+- **Tests** : `npm test` 1003 sur 1003. **Versions** : `app.js?v=297`, `app.css?v=297`, service worker `v357`.
+
+### PROCHAINE ÉTAPE
+
+Demande de fusion ; proposer de rendre `vitesse` obligatoire (réglage GitHub, accord de Mohamed).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (État du service en ligne) — Écran « État du service » en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

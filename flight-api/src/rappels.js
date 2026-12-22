@@ -39,7 +39,7 @@ export function cleanSubscription(value) {
   return { endpoint, keys: { p256dh, auth } };
 }
 
-const text = (value, max) => (typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "");
+const text = (value) => (typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "");
 
 // null si la liste est refusée en entier (forme ou taille), sinon les rappels gardés, du plus proche au plus lointain.
 export function cleanReminders(list, now) {

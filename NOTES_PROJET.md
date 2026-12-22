@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 22/12/2026 (État du service en ligne).
+> Dernière mise à jour : 22/12/2026 (Relecture du code et vitesse sur GitHub).
 
 ---
 
@@ -236,6 +236,7 @@
 - **Import corrigé en ligne** (22/12) : vrai mail et vrais billets Trip.com lus ; tout vérifié.
 - **État du service** (22/12) : écran fait et vérifié ; mise en ligne avec accord.
 - **État du service en ligne** (22/12) : tout vérifié ; suite : style du code et vitesse sur GitHub.
+- **Relecture du code et vitesse sur GitHub** (22/12) : ESLint à zéro, Lighthouse avec planchers ; mise en ligne avec accord.
 
 ### En cours
 
@@ -279,7 +280,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (1002 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (1003 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -579,6 +580,7 @@
 - **22/12/2026 (Import corrigé en ligne)** — Corrections de l'import par e-mail en ligne : date de la visite, billets bilingues, mails Trip.com ; 995 tests.
 - **22/12/2026 (État du service)** — Réglages : écran « État du service » (enregistrement, connexion, services, sans réseau, version) ; 1002 tests.
 - **22/12/2026 (État du service en ligne)** — Écran « État du service » en ligne ; 1002 tests.
+- **22/12/2026 (Relecture du code et vitesse sur GitHub)** — ESLint et Lighthouse à chaque demande de fusion et avant chaque publication ; 1003 tests.
 
 ## 9. En attente de Mohamed
 
