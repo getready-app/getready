@@ -5,6 +5,61 @@
 
 ---
 
+## 22/12/2026 (Import : date d'envoi jamais prise pour celle du voyage) — Import essayé avec un vrai mail Trip.com : en-têtes de mail écartés, date de visite, nom, adresse entière et référence lus
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Essai** (22/12) : un vrai mail Trip.com de Mohamed (imprimé depuis Gmail), lu sur son Mac seulement ; rien de personnel dans le dépôt (essais avec un lieu, une date et des numéros inventés).
+- **Défaut trouvé** : l'import prenait la date d'envoi du mail au lieu de celle de la visite.
+- **Corrigé** (`js/import-reservation.js`) : en-têtes de messagerie et d'impression écartés, pour tous les types ; date et heure « d'utilisation », « de visite » ou « d'entrée » d'abord ; titre répété, adresse coupée en deux lignes, « N° réservation », nombre « ×2 », créneaux « 17h30-17h59 » et « 17:30~17:59 ».
+- **Vérifié** : 995 tests (dont 7 e-mails d'essai derrière 5 formes d'en-tête) ; le vrai mail et les deux vrais billets bien lus.
+- **Tests** : `npm test` 995 sur 995. **Versions** : `app.js?v=294`, `app.css?v=294`, service worker `v354`.
+
+### PROCHAINE ÉTAPE
+
+Demande de fusion, puis mise en ligne avec l'accord de Mohamed.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 22/12/2026 (Import : billets bilingues et année) — Import par e-mail essayé avec deux vrais billets : billets bilingues reconnus, date hors du séjour signalée
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Essai** (22/12) : deux vrais billets d'entrée de Mohamed (PDF Trip.com), lus sur son Mac seulement ; la version en ligne ne les reconnaissait pas. Rien de personnel dans le dépôt : essais avec un lieu et une date inventés.
+- **Corrigé** (`js/import-reservation.js`) : billets chinois, japonais, coréen et anglais (nom en lettres latines, adresse coupée en deux lignes, créneau d'entrée) ; pas de référence devinée quand l'ordre du texte ne permet pas d'être sûr.
+- **Corrigé** : l'année lue était perdue ; la fenêtre et le formulaire préviennent si la date est en dehors du séjour ouvert.
+- **Vérifié** : 993 tests ; parcours « import » 32/32 ; 48 parcours sur 48 ; les deux vrais billets bien lus.
+- **Tests** : `npm test` 993 sur 993. **Versions** : `app.js?v=293`, `app.css?v=293`, service worker `v353`.
+
+### PROCHAINE ÉTAPE
+
+Essayer l'e-mail Trip.com de Mohamed, puis demande de fusion et mise en ligne avec son accord.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 22/12/2026 (Import par e-mail en ligne) — L'import d'une réservation par e-mail est en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (22/12).
+- **Fait** : demande de fusion n° 70 (essai corrigé), vérification obligatoire au vert ; fusion (`main` = `9ed46d7`) ; sur `main`, tout au vert, puis publication ; 56 fichiers sur 56 identiques.
+- **Vérifié sur le Mac** : 991 tests, 48 parcours sur 48 (quatre à la fois).
+- **En ligne** : nouveau contrôle de l'import dans la démo, 14/14 (hôtel inventé reconnu, aucune requête pendant la lecture, formulaire prérempli, texte effacé, rien d'ajouté après annulation) ; connexion, lien de lecture, carte, service worker, pastille, commentaires, envies, votes, Mes séjours, profil, idées sans écart.
+- **Pas essayé** : de vrais e-mails de confirmation (seulement des e-mails inventés).
+- **Tests** : `npm test` 991 sur 991. **Versions** : `app.js?v=292`, `app.css?v=292`, service worker `v352`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed d'essayer avec un vrai e-mail, sans le coller dans la conversation.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (Publication bloquée puis essai corrigé) — La vérification automatique a bloqué la mise en ligne de l'import : un essai mesurait une image trop tôt ; corrigé
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
