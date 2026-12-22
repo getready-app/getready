@@ -22,7 +22,7 @@
 
 ### PROCHAINE ÉTAPE
 
-Contrôles de GitHub, puis mise en ligne (accord de Mohamed du 22/12), puis dates de l'itinéraire.
+En ligne le 22/12/2026 (demande de fusion 76, accord de Mohamed ; 56 fichiers identiques, 13 contrôles du vrai site sans écart). Ensuite : dates de l'itinéraire (lot 1c, migration), avec sauvegarde et accord de Mohamed avant toute vraie donnée.
 
 En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
 
