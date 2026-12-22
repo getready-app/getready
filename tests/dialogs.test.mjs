@@ -450,7 +450,7 @@ test('date déjà utilisée pour une étape : message de l’appli, rien n’est
     const calls = [];
     const prog = { id: 'p1', jours: ['2027-04-01', '2027-04-02'], activites: [] };
     vm.runInNewContext(`${helper}\nsaveEditDay('p1', '2027-04-01');`, {
-        requireEditor: () => true, safeId: value => value, dateToStoredValue: value => value,
+        requireEditor: () => true, safeId: value => value, dateToItineraryValue: value => value, itineraryDayText: value => value,
         itineraryFieldError: () => '', reportFieldErrors: () => false, // la date est lisible (vérification de T4 et T5)
         document: { getElementById: () => ({ value: '2027-04-02' }) },
         appData: { programme: [prog] },

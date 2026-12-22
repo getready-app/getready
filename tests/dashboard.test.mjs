@@ -561,6 +561,7 @@ test('calendrier de l’accueil : flèches mois/année et deux touchers pour cha
         appData: { tripStart: '2026-12-20', tripEnd: '2026-12-27' },
         parsePickerDate: parse,
         dateToPickerValue: pickerValue,
+        itineraryDayText: value => value, resolveTripDate: parse, followTripDates: () => false,
         requireEditor: () => true,
         saveToLocalStorage: () => calls.push('save'),
         updateCountdown: () => calls.push('countdown'),

@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
+import { endAfterStart, followTripDates } from '../js/dates-itineraire.js';
 
 const appSource = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
 const epureCss = await readFile(new URL('../css/epure.css', import.meta.url), 'utf8');
@@ -103,7 +104,7 @@ function setup(appData = bretagne(), { answer = true, duringQuestion = null } = 
     const elements = new Map();
     const calls = { saved: 0, closed: [], questions: [], messages: [], toasts: [], undo: null, renders: 0 };
     const context = {
-        appData, Date: fixedClock(), Intl, console,
+        appData, Date: fixedClock(), Intl, console, endAfterStart, followTripDates,
         document: {
             getElementById: id => elements.get(id) || null,
             createElement: () => field('')

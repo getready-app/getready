@@ -72,12 +72,12 @@ test('un texte illisible ou vide est gardé tel quel', () => {
     assert.equal(save(' à voir ', summer), 'à voir');
 });
 
-test('vols, trajets, réservations, calendrier et imports passent par cette règle ; pas l’itinéraire', () => {
+test('vols, trajets, réservations, calendrier et imports passent par cette règle ; l’itinéraire a la sienne', () => {
     for (const name of ['saveVol', 'saveTransport', 'saveBillet', 'syncDatePicker', 'ouvrirImportReservation', 'parseVolPasteText']) {
         assert.match(slice(`function ${name}(`, '\n}\n'), /dateToBookingValue\(/, name);
     }
     for (const name of ['addManagedDay', 'addDayToDestination', 'saveEditDay', 'itineraryDatesBetween', 'itineraryStepDayPlan']) {
-        assert.doesNotMatch(slice(`function ${name}(`, '\n}\n'), /dateToBookingValue\(/, name);
+        assert.match(slice(`function ${name}(`, '\n}\n'), /dateToItineraryValue\(/, name);
     }
 });
 

@@ -12,6 +12,6 @@
    ========================================================================== */
 @layer epure-force, legacy, epure;
 
-@import url("base.css?v=302") layer(legacy);
-@import url("epure.css?v=302") layer(epure);
-@import url("epure-force.css?v=302") layer(epure-force);
+@import url("base.css?v=304") layer(legacy);
+@import url("epure.css?v=304") layer(epure);
+@import url("epure-force.css?v=304") layer(epure-force);
