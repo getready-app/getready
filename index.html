@@ -33,7 +33,7 @@
     <!-- Font Awesome Free 6.4.0 hébergé dans le projet (E1) : les icônes restent visibles hors connexion. -->
     <link rel="stylesheet" href="vendor/icones-getready/icones.css">
 
-    <link rel="stylesheet" href="css/app.css?v=302">
+    <link rel="stylesheet" href="css/app.css?v=304">
 </head>
 <body>
 
@@ -687,6 +687,10 @@
                 <div class="trip-before-import" id="trip-before-import" hidden>
                     <p id="trip-before-import-label"></p>
                     <button type="button" class="trip-backup-button secondary" data-action="restoreTripBeforeImport"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Revenir à cette version</button>
+                </div>
+                <div class="trip-before-import" id="trip-full-dates" hidden>
+                    <p>Itinéraire : les journées sont enregistrées sans leur année.</p>
+                    <button type="button" class="trip-backup-button secondary" data-action="convertTripDates"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Enregistrer l’année</button>
                 </div>
                 <p class="trip-backup-note">Le fichier contient les détails de ton séjour. Garde-le dans un espace privé. Les photos et PDF joints n’y sont pas.</p>
                 </details>
@@ -1675,10 +1679,10 @@
         </div>
     </dialog>
 
-    <script src="js/flight-api-config.js?v=302"></script>
-    <script type="module" src="js/app.js?v=302"></script>
+    <script src="js/flight-api-config.js?v=304"></script>
+    <script type="module" src="js/app.js?v=304"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=302"></script>
+    <script src="js/pwa.js?v=304"></script>
 </body>
 </html>

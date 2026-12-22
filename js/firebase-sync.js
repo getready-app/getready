@@ -1618,6 +1618,11 @@ function mergeObject(base, mine, theirs, mergeEntry) {
 }
 
 function mergeTripVersions(base, mine, theirs) {
+    // Itinéraire à deux formats de date (js/dates-itineraire.js) : les trois versions au même format, sinon on choisit.
+    const formats = globalThis.getReadyItineraryDates;
+    const aligned = formats ? formats.align([base, mine, theirs]) : [base, mine, theirs];
+    if (!aligned) return null;
+    [base, mine, theirs] = aligned;
     try {
         // Départ et retour vont ensemble : le départ de l'un avec le retour de l'autre donnerait un séjour à l'envers.
         const dates = trip => [trip.tripStart ?? null, trip.tripEnd ?? null];

@@ -5,6 +5,25 @@
 
 ---
 
+## 22/12/2026 (Lot 1c : dates de l'itinéraire, préparation) — L'année des journées peut être enregistrée, rien n'est encore converti
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, pas en ligne.
+
+### Ce qui a été fait
+
+- **Constat** : une journée est enregistrée « 5 janv. », sans année, et reliée à ses activités par ce texte. La synchronisation compare le séjour affiché à celui du serveur : une conversion automatique à l'ouverture donnerait de faux « Deux versions ».
+- **Fait** : l'appli lit, affiche et modifie les deux formats (« 5 janv. » et « 2028-01-05 ») ; module `js/dates-itineraire.js` (conversion, contrôle, réunion de deux formats, séjour déplacé d'un an) ; bouton « Enregistrer l'année » dans Réglages, « Copie de secours ».
+- **Interrupteur éteint** : le bouton n'apparaît pas sur le vrai site et aucun séjour n'est converti. Aucune vraie donnée touchée.
+- **Décision** : `docs/decisions/0007-dates-itineraire.md`.
+- **Vérifié** : 1031 tests ; nouveau parcours `dates-itineraire` (66 contrôles, trois tailles d'écran) ; 18 parcours existants rejoués dans une copie jetable où les séjours inventés sont tous au nouveau format.
+- **Tests** : `npm test` 1031 sur 1031. **Versions** : `app.js?v=304`, `app.css?v=304`, service worker `v364`.
+
+### PROCHAINE ÉTAPE
+
+Mise en ligne de cette préparation (interrupteur éteint), avec l'accord de Mohamed. Plus tard : allumer, puis convertir un premier séjour (décision 0007, « Avant d'allumer »).
+
+---
+
 ## 22/12/2026 (Hors connexion : reprise après une panne) — Le mode hors connexion se prépare même si le réseau flanche
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

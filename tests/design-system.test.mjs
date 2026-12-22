@@ -267,7 +267,7 @@ test('accueil : carte photo violette avec badge J-, puces séparées et chiffres
 test('itinéraire : étapes en onglets, titre complet de la journée et frise des activités', () => {
     const start = appSource.indexOf('function shortItineraryRange(');
     const end = appSource.indexOf('\nfunction renderProgramme(', start);
-    const range = vm.runInNewContext(`${appSource.slice(start, end)}\n[shortItineraryRange('23 déc.', '25 déc.'), shortItineraryRange('30 déc.', '2 janv.'), shortItineraryRange('28 déc.', '28 déc.'), shortItineraryRange('', '')]`);
+    const range = vm.runInNewContext(`${appSource.slice(start, end)}\n[shortItineraryRange('23 déc.', '25 déc.'), shortItineraryRange('30 déc.', '2 janv.'), shortItineraryRange('28 déc.', '28 déc.'), shortItineraryRange('', '')]`, { itineraryDayText: value => value });
     assert.deepEqual([...range], ['23 – 25 déc.', '30 déc. – 2 janv.', '28 déc.', 'Dates à choisir']);
     assert.match(appSource, /id="itinerary-city-choice" role="group" aria-label="Étapes du voyage"/);
     assert.doesNotMatch(appSource, /itinerary-route-hint/);

@@ -65,9 +65,9 @@ export function budgetReportHtml(trip, { summary, isExample = false, today = new
 
 // show : { travel, bookings, infos, checklist, budget, memories }. isPrivate : sans références, places, notes, souvenirs ni infos utiles.
 // summary : chiffres de la page Budget, pour la rubrique Budget.
-// helpers (js/app.js) : esc, safeUrl, toDate, sameDay, fullDate, clock, sortKey, days(étape), step(avant, après), arrival(vol ou trajet), category.
+// helpers (js/app.js) : esc, safeUrl, toDate, sameDay, fullDate, clock, sortKey, days(étape), step(avant, après), arrival(vol ou trajet), category, dateText(journée).
 export function tripBookHtml(trip, { show, summary = null, isPrivate = false, isExample = false, today = new Date() }, helpers) {
-    const { esc, safeUrl, toDate, sameDay, fullDate, clock, sortKey, days, step, arrival = () => '', category } = helpers;
+    const { esc, safeUrl, toDate, sameDay, fullDate, clock, sortKey, days, step, arrival = () => '', category, dateText = value => value } = helpers;
     const secret = value => (isPrivate ? '' : value);
     const time = value => clock(value) || String(value || '').trim();
     // Le titre reste avec son premier bloc : Safari ignore « break-after: avoid », le titre finissait seul en bas de page.
@@ -123,7 +123,7 @@ export function tripBookHtml(trip, { show, summary = null, isPrivate = false, is
         const heading = `${index ? '' : '<h2>Planning jour par jour</h2>'}<h3>${esc(stage.ville || 'Étape')}</h3>${stage.hotel ? `<p>${esc(`Hébergement : ${stage.hotel}`)}</p>` : ''}`;
         const [first = '', ...others] = list.map(date => dayHtml(stage, date));
         return `<div class="book-stage">${keep(heading, first)}${others.join('')}${
-            lost.length ? `<div class="book-day"><h4>Sans journée</h4><ul>${lost.map(activity => line({ activity, time: activity.heure, text: join(activity.texte, activity.date) })).join('')}</ul></div>` : ''}</div>`;
+            lost.length ? `<div class="book-day"><h4>Sans journée</h4><ul>${lost.map(activity => line({ activity, time: activity.heure, text: join(activity.texte, dateText(activity.date)) })).join('')}</ul></div>` : ''}</div>`;
     };
     const planning = stages.map(stageHtml).join('');
     // Journées sans étape : leurs souvenirs sont gardés aussi.
@@ -153,7 +153,7 @@ export function tripBookHtml(trip, { show, summary = null, isPrivate = false, is
 
     const budget = show.budget && summary && (trip.budget || []).length ? budgetBlocks(trip, summary, esc) : [];
 
-    const stageList = stages.length ? `<ol class="book-stages">${stages.map(stage => `<li><b>${esc(stage.ville || 'Étape')}</b> ${esc(join([stage.dateStart, stage.dateEnd].filter(Boolean).join(' – '), plural(days(stage).length, 'jour')))}</li>`).join('')}</ol>` : '';
+    const stageList = stages.length ? `<ol class="book-stages">${stages.map(stage => `<li><b>${esc(stage.ville || 'Étape')}</b> ${esc(join([stage.dateStart, stage.dateEnd].filter(Boolean).map(value => dateText(value)).join(' – '), plural(days(stage).length, 'jour')))}</li>`).join('')}</ol>` : '';
     return `${coverHtml(trip, 'GetReady · Carnet de voyage', isExample, helpers, stageList)}${
         planning ? `<section class="book-section">${planning}</section>` : section('Planning jour par jour', ['<p class="book-empty">Pas encore d’étape dans ce voyage.</p>'])}${
         section(planning ? 'Autres souvenirs' : 'Souvenirs', otherMemories)}${section('Vols et trajets', travel)}${section('Réservations', bookingCards)}${section('Infos utiles', infos)}${section('Préparatifs', checklist)}${section('Budget', budget)}${footerHtml(esc, today, 'Vérifie les horaires avant de partir : ce document ne se met pas à jour.')}`;

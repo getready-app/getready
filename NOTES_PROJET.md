@@ -290,7 +290,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (1020 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (1031 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -601,6 +601,7 @@
 - **22/12/2026 (Historique public nettoyé)** — Historique Git nettoyé, à la demande de Mohamed ; 1008 tests.
 - **22/12/2026 (Lot 1c : l'année des réservations)** — Vols, trajets et réservations gardent leur vraie année ; 1016 tests.
 - **22/12/2026 (Hors connexion : reprise après une panne)** — Le mode hors connexion se prépare même si le réseau flanche ; 1020 tests.
+- **22/12/2026 (Lot 1c : dates de l'itinéraire, préparation)** — L'appli lit les deux formats de date ; conversion prête, interrupteur éteint ; 1031 tests.
 
 ## 9. En attente de Mohamed
 

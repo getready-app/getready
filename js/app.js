@@ -8,36 +8,37 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=302';
+} from './currency.js?v=304';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, askText, showMessage } from './dialogs.js?v=302';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=302';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=302';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=302';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=302';
-import { dayAlerts } from './alertes.js?v=302';
-import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=302';
-import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=302';
-import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=302';
-import { tripReminders } from './rappels.js?v=302';
-import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=302';
-import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=302';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=302';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=302';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=302';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=302';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=302';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=302';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=302';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=302';
-import { readProfile, writeProfile } from './profil.js?v=302';
-import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=302';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=302';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=302';
-import { lignesEtat, repond, texteAide } from './etat-service.js?v=302';
-import { alerteDate, lireConfirmation, TYPES as IMPORT_TYPES } from './import-reservation.js?v=302';
-import './lien-lecture.js?v=302'; // avant firebase-sync.js : window.getReadyReadLinks
-import './firebase-sync.js?v=302';
+import { askConfirm, askText, showMessage } from './dialogs.js?v=304';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=304';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=304';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=304';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=304';
+import { dayAlerts } from './alertes.js?v=304';
+import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=304';
+import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=304';
+import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=304';
+import { tripReminders } from './rappels.js?v=304';
+import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=304';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=304';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=304';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=304';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=304';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=304';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=304';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=304';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=304';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=304';
+import { readProfile, writeProfile } from './profil.js?v=304';
+import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=304';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=304';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=304';
+import { lignesEtat, repond, texteAide } from './etat-service.js?v=304';
+import { alerteDate, lireConfirmation, TYPES as IMPORT_TYPES } from './import-reservation.js?v=304';
+import { convertItinerary, alignVersions, endAfterStart, followTripDates, FULL_DATES, fullDatesOpen } from './dates-itineraire.js?v=304';
+import './lien-lecture.js?v=304'; // avant firebase-sync.js : window.getReadyReadLinks
+import './firebase-sync.js?v=304';
 
 /**
  * Cap Commun — client application module.
@@ -193,11 +194,27 @@ function dateToStoredValue(value) {
     return date ? date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : String(value || '').trim();
 }
 
+// Itinéraire, deux formats (js/dates-itineraire.js) : « 5 janv. » (1) ou « 2028-01-05 » (2), selon le séjour. Une étape,
+// ses journées et ses activités sont reliées par ce texte exact : toute écriture passe par ici, tout affichage par
+// itineraryDayText (l'année n'est montrée que si elle serait mal devinée).
+function usesFullDates() {
+    return typeof appData !== 'undefined' && appData?.schemaVersion >= 2;
+}
+
+function dateToItineraryValue(value, full = usesFullDates()) {
+    const date = full ? parsePickerDate(value) : null;
+    return date ? dateToPickerValue(date) : dateToStoredValue(value);
+}
+
+function itineraryDayText(value) {
+    const text = String(value ?? '').trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(text) ? dateToBookingValue(text) : text;
+}
+
 // Date d'un vol, d'un trajet ou d'une réservation. Un billet a une vraie année : on l'écrit (« 5 janv. 2028 ») dès que
 // la date courte serait relue dans une autre année, ou si le séjour n'a pas encore de dates (l'année devinée changerait
 // avec le temps). Sinon la date reste courte (« 2 janv. »), comme avant. Une date déjà enregistrée et non retouchée
-// n'est jamais réécrite : son année devinée n'est pas sûre. Pas pour l'itinéraire : ses journées et leurs activités sont
-// reliées par le texte exact de la date.
+// n'est jamais réécrite : son année devinée n'est pas sûre. L'itinéraire a sa propre règle, juste au-dessus.
 const BOOKING_DATE_FIELDS = ['vol-date', 'transport-date', 'billet-date'];
 
 function dateToBookingValue(value, previous = '') {
@@ -221,7 +238,7 @@ function syncDateText(input) {
 function syncDatePicker(picker) {
     const input = document.getElementById(picker.dataset.dateText);
     if (input && picker.value) {
-        input.value = BOOKING_DATE_FIELDS.includes(input.id) ? dateToBookingValue(picker.value) : dateToStoredValue(picker.value);
+        input.value = BOOKING_DATE_FIELDS.includes(input.id) || usesFullDates() ? dateToBookingValue(picker.value) : dateToStoredValue(picker.value);
         clearFieldError(input);
         clearRangeErrorAfterStartChange(input);
     }
@@ -1745,6 +1762,45 @@ async function restoreTripBeforeImport() {
     }
 }
 
+// Dates complètes (js/dates-itineraire.js) : même chemin que l'import d'une copie, donc la version d'avant est gardée et
+// « Revenir à cette version » l'annule. Proposé seulement si l'interrupteur est allumé.
+function renderFullDatesTool() {
+    const block = document.getElementById('trip-full-dates');
+    if (block) block.hidden = !fullDatesOpen() || isReadOnlyTrip || usesFullDates() || !(appData.programme || []).length;
+}
+
+async function convertTripDates() {
+    if (!requireEditor() || !fullDatesOpen() || usesFullDates()) return;
+    const shownData = appData;
+    const { reason, unread } = convertItinerary(appData, resolveTripDate);
+    if (reason) {
+        setTripBackupFeedback(reason === 'no-dates'
+            ? 'Indique d’abord les dates du séjour : sans elles, l’année des journées n’est pas sûre. Rien n’a changé.'
+            : 'Les dates de ce séjour ne peuvent pas être converties sans risque. Rien n’a changé.', 'error');
+        return;
+    }
+    const confirmed = await askConfirm({
+        title: 'Enregistrer l’année des journées ?',
+        message: `Chaque journée de l’itinéraire garde le jour affiché aujourd’hui, avec son année, pour toutes les personnes du séjour.${unread.length ? ` ${unread.length > 1 ? 'Dates illisibles, gardées telles quelles' : 'Date illisible, gardée telle quelle'} : ${unread.join(', ')}.` : ''} La version d’avant est gardée sur cet appareil : tu pourras y revenir ici.`,
+        confirmLabel: 'Enregistrer l’année'
+    });
+    if (!confirmed) return;
+    if (appData !== shownData) {
+        setTripBackupFeedback('Le séjour affiché a changé pendant la question : rien n’a été converti. Recommence si besoin.', 'error');
+        return;
+    }
+    try {
+        const result = convertItinerary(appData, resolveTripDate);
+        if (result.reason) throw new Error('Les dates ont changé pendant la question : rien n’a été converti.');
+        if (!keepTripBeforeImport()) throw new Error('Pas assez de place pour garder ton séjour actuel : rien n’a été converti.');
+        replaceShownTrip(result.data);
+        setTripBackupFeedback('L’année des journées est enregistrée. Tu peux revenir à la version d’avant, juste au-dessus.', 'success');
+    } catch (error) {
+        setTripBackupFeedback(error.message || 'Conversion impossible. Rien n’a changé.', 'error');
+    }
+}
+if (typeof window !== 'undefined') window.getReadyItineraryDates = { align: versions => alignVersions(versions, resolveTripDate) };
+
 // Recalcule tout l'affichage - appelée au chargement ET quand une donnée arrive de l'autre téléphone
 // « 3 réservations exportées… » devient faux dès que le séjour change (T42).
 function clearExportMessages() {
@@ -1758,6 +1814,7 @@ function refreshAllUI() {
     hideStaleUndoToast();
     clearExportMessages();
     renderTripBeforeImport();
+    renderFullDatesTool();
     applyAppearancePreferences();
     buildChecklistSelector();
     updateCountdown();
@@ -2165,8 +2222,10 @@ function pickCalendarDate(value) {
         renderProgramme();
         renderDashboardSummary();
     };
+    const stages = JSON.stringify(appData.programme);
     appData.tripStart = first;
     appData.tripEnd = last;
+    const moved = followTripDates(appData, resolveTripDate);
     refresh();
     // Dates courtes (« 10 – 12 févr. ») : sur téléphone, le bandeau est le seul avertissement du calendrier.
     const label = shortItineraryRange(shortCalendarLabel(parsePickerDate(first)), shortCalendarLabel(parsePickerDate(last)));
@@ -2178,8 +2237,9 @@ function pickCalendarDate(value) {
     showUndoToast(message, () => {
         appData.tripStart = previous.tripStart;
         appData.tripEnd = previous.tripEnd;
+        if (moved) appData.programme = JSON.parse(stages);
         refresh();
-    }, ['tripStart', 'tripEnd']);
+    }, moved ? ['tripStart', 'tripEnd', 'programme'] : ['tripStart', 'tripEnd']);
 }
 
 function cancelCalendarPick() {
@@ -3351,13 +3411,18 @@ async function nextTripWizardStep() {
         document.querySelector(`[data-new-trip-step="${wizard.step}"] h4`).focus();
         return;
     }
+    const fullDates = fullDatesOpen(); // pas le format du séjour affiché derrière la fenêtre
     const trip = buildNewTrip({
         ...readTripWizard(), type: wizardChoice('type'), group: wizardChoice('group'), people: splitPeople(wizardField('people').value),
         tasks: wizardTasks().filter(task => !wizard.removedTasks.has(task.texte)),
         expenses: modelExpenses(wizardModel()).filter(({ nom }) => !wizard.removedTasks.has(`expense:${nom}`)),
         notes: modelNotes(wizardModel()).filter(({ titre }) => !wizard.removedTasks.has(`note:${titre}`)),
         currency: readProfile(wizard.owner).devise
-    }, { newId: newItemId, storedDate: dateToStoredValue, datesBetween: itineraryDatesBetween });
+    }, {
+        newId: newItemId, storedDate: value => dateToItineraryValue(value, fullDates),
+        datesBetween: (from, until) => itineraryDatesBetween(from, until, fullDates)
+    });
+    if (fullDates) trip.schemaVersion = FULL_DATES;
     wizard.isBusy = true;
     wizardField('next').disabled = true;
     wizardField('status').textContent = 'Création du séjour…';
@@ -3567,6 +3632,7 @@ function saveTripDates() {
     appData.tripTitle = title;
     appData.tripStart = start;
     appData.tripEnd = end;
+    if (datesChanged) followTripDates(appData, resolveTripDate);
     appData.tripType = tripType;
     appData.tripGroup = tripGroup;
     const photoChanged = savePendingTravelBackground();
@@ -5054,8 +5120,8 @@ function openEditProgrammeModal(id) {
         document.getElementById('prog-edit-id').value = item.id;
         document.getElementById('prog-ville').value = item.ville;
         document.getElementById('prog-hotel').value = item.hotel;
-        document.getElementById('prog-date-start').value = item.dateStart;
-        document.getElementById('prog-date-end').value = item.dateEnd;
+        document.getElementById('prog-date-start').value = itineraryDayText(item.dateStart);
+        document.getElementById('prog-date-end').value = itineraryDayText(item.dateEnd);
         document.getElementById('prog-maps').value = item.maps || "";
         syncPickerControls(document.getElementById('modal-programme'));
         openModal('modal-programme');
@@ -5392,7 +5458,7 @@ function createTripBook() {
         isPrivate: isChecked('private'),
         isExample: DEMO_PREVIEW
     }, {
-        esc, safeUrl, toDate: value => resolveTripDate(value), sameDay: isSameDay, fullDate: itineraryFullDate, clock: timeToPickerValue, sortKey: timeSortKey, days: sortedItineraryDays,
+        esc, safeUrl, toDate: value => resolveTripDate(value), sameDay: isSameDay, fullDate: itineraryFullDate, dateText: itineraryDayText, clock: timeToPickerValue, sortKey: timeSortKey, days: sortedItineraryDays,
         step: (before, after) => walkEstimate(positionOf(before), positionOf(after))?.label || '',
         arrival: item => { const times = 'depStation' in item ? transportTimes(item) : flightTimes(item); return !times ? '' : [times.when, times.hasShift && `heure locale, ${times.offset}`].filter(Boolean).join(', '); },
         category: value => checklistCategoryLabel(checklistCategoryGroup(value))
@@ -5579,7 +5645,7 @@ function renderItineraryEditor() {
     const destinationsHtml = programmes.map((item, index) => `
         <article class="itinerary-editor-destination${item.id === selectedProgramme.id ? ' is-current' : ''}">
             <button type="button" class="itinerary-editor-destination-select" ${actionAttrs('selectManagedDestination', [item.id])} aria-pressed="${item.id === selectedProgramme.id}">
-                <span class="itinerary-editor-destination-index">${String(index + 1).padStart(2, '0')}</span><span><strong>${esc(item.ville)}</strong><small>${esc(item.dateStart || 'Dates à définir')} · ${(item.jours || []).length} jour${(item.jours || []).length === 1 ? '' : 's'}</small></span>
+                <span class="itinerary-editor-destination-index">${String(index + 1).padStart(2, '0')}</span><span><strong>${esc(item.ville)}</strong><small>${esc(itineraryDayText(item.dateStart) || 'Dates à définir')} · ${(item.jours || []).length} jour${(item.jours || []).length === 1 ? '' : 's'}</small></span>
             </button>
             <div class="itinerary-editor-row-actions">
                 <button type="button" ${actionAttrs('editManagedDestination', [item.id])} aria-label="Modifier ${esc(item.ville)}" title="Modifier"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button>
@@ -5594,9 +5660,9 @@ function renderItineraryEditor() {
     };
     const daysHtml = days.length ? days.map(date => `
         <div class="itinerary-editor-day${date === selectedDate ? ' is-current' : ''}">
-            <button type="button" class="itinerary-editor-day-select" ${actionAttrs('selectManagedDay', [selectedProgramme.id, date])} aria-pressed="${date === selectedDate}"><i class="fa-regular fa-calendar" aria-hidden="true"></i><span>${esc(date)}</span><small>${pluralActivities((selectedProgramme.activites || []).filter(item => item.date === date).length)}${outsideTag(date)}</small></button>
-            <button type="button" ${actionAttrs('editManagedDay', [selectedProgramme.id, date])} aria-label="Modifier la journée du ${esc(date)}" title="Modifier cette date"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button>
-            <button type="button" ${actionAttrs('deleteManagedDay', [selectedProgramme.id, date])} aria-label="Supprimer la journée du ${esc(date)}" title="Supprimer cette journée"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
+            <button type="button" class="itinerary-editor-day-select" ${actionAttrs('selectManagedDay', [selectedProgramme.id, date])} aria-pressed="${date === selectedDate}"><i class="fa-regular fa-calendar" aria-hidden="true"></i><span>${esc(itineraryDayText(date))}</span><small>${pluralActivities((selectedProgramme.activites || []).filter(item => item.date === date).length)}${outsideTag(date)}</small></button>
+            <button type="button" ${actionAttrs('editManagedDay', [selectedProgramme.id, date])} aria-label="Modifier la journée du ${esc(itineraryDayText(date))}" title="Modifier cette date"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button>
+            <button type="button" ${actionAttrs('deleteManagedDay', [selectedProgramme.id, date])} aria-label="Supprimer la journée du ${esc(itineraryDayText(date))}" title="Supprimer cette journée"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
         </div>
     `).join('') : `<p class="itinerary-editor-note">Aucune journée prévue pour cette étape. Ajoute une date ci-dessous.</p>`;
     const activitiesHtml = activities.length ? activities.map(item => `
@@ -5606,7 +5672,7 @@ function renderItineraryEditor() {
     content.innerHTML = `
         <section class="itinerary-editor-section"><div class="itinerary-editor-section-heading"><h4>Étapes du voyage</h4><button type="button" class="itinerary-editor-add" ${actionAttrs('openAddProgrammeFromEditor')}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter une étape</button></div><div class="itinerary-editor-destination-list">${destinationsHtml}</div></section>
         <section class="itinerary-editor-section"><div class="itinerary-editor-section-heading"><h4>Journées à ${esc(selectedProgramme.ville)}</h4></div><div class="itinerary-editor-day-list">${daysHtml}</div><div class="itinerary-editor-add-row">${datePickerPairHtml(`managed-new-day-${selectedProgramme.id}`, '', 'Ajouter une date')}<button type="button" ${actionAttrs('addManagedDay', [selectedProgramme.id])}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter</button></div></section>
-        <section class="itinerary-editor-section"><div class="itinerary-editor-section-heading"><h4>${selectedDate ? `Activités du ${esc(selectedDate)}` : 'Activités'}</h4></div><div class="itinerary-editor-activity-list">${activitiesHtml}</div>${selectedDate ? `<div class="field-required-note">Heure et nom obligatoires</div><div class="itinerary-editor-add-activity">${timePickerPairHtml(`managed-activity-time-${activitySuffix}`, '', 'Heure', true, 'Heure de début', 'Début')}${timePickerPairHtml(`managed-activity-end-${activitySuffix}`, '', 'Facultatif', false, 'Heure de fin, facultative', 'Fin')}<input type="text" id="managed-activity-name-${activitySuffix}" placeholder="Nom de l’activité" aria-label="Nom de l’activité" aria-required="true"><input type="text" id="managed-activity-link-${activitySuffix}" placeholder="Lien Maps (facultatif)" aria-label="Lien Maps facultatif"><button type="button" ${actionAttrs('addManagedActivity', [selectedProgramme.id, selectedDate])}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter l’activité</button></div>` : ''}</section>
+        <section class="itinerary-editor-section"><div class="itinerary-editor-section-heading"><h4>${selectedDate ? `Activités du ${esc(itineraryDayText(selectedDate))}` : 'Activités'}</h4></div><div class="itinerary-editor-activity-list">${activitiesHtml}</div>${selectedDate ? `<div class="field-required-note">Heure et nom obligatoires</div><div class="itinerary-editor-add-activity">${timePickerPairHtml(`managed-activity-time-${activitySuffix}`, '', 'Heure', true, 'Heure de début', 'Début')}${timePickerPairHtml(`managed-activity-end-${activitySuffix}`, '', 'Facultatif', false, 'Heure de fin, facultative', 'Fin')}<input type="text" id="managed-activity-name-${activitySuffix}" placeholder="Nom de l’activité" aria-label="Nom de l’activité" aria-required="true"><input type="text" id="managed-activity-link-${activitySuffix}" placeholder="Lien Maps (facultatif)" aria-label="Lien Maps facultatif"><button type="button" ${actionAttrs('addManagedActivity', [selectedProgramme.id, selectedDate])}><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter l’activité</button></div>` : ''}</section>
     `;
     syncPickerControls(content);
 }
@@ -5648,7 +5714,7 @@ function addManagedDay(progId) {
     if (!requireEditor()) return;
     const input = document.getElementById(`managed-new-day-${progId}`);
     if (reportFieldErrors([[input, itineraryFieldError(input, 'date', 'Indique une date, par exemple 24/01.')]])) return;
-    const date = dateToStoredValue(input?.value || '');
+    const date = dateToItineraryValue(input?.value || '');
     const destination = (appData.programme || []).find(item => item.id === progId);
     if (!destination || !date) return;
     if (!destination.jours) destination.jours = [];
@@ -5734,7 +5800,7 @@ function addDayToDestination(progId) {
     const input = document.getElementById('new-day-date-' + progId);
     if (!input) return;
     if (reportFieldErrors([[input, itineraryFieldError(input, 'date', 'Indique une date, par exemple 24/01.')]])) return;
-    const date = dateToStoredValue(input.value);
+    const date = dateToItineraryValue(input.value);
     if (!date) return;
     const prog = appData.programme.find(p => p.id === progId);
     if (!prog) return;
@@ -5752,7 +5818,7 @@ function addDayToDestination(progId) {
 function deleteDay(progId, date) {
     if (!requireEditor()) return;
     if (!appData.programme.some(p => p.id === progId)) return;
-    deleteWithUndo(`Supprimé : journée du ${date}`, ['programme'], () => {
+    deleteWithUndo(`Supprimé : journée du ${itineraryDayText(date)}`, ['programme'], () => {
         const prog = appData.programme.find(p => p.id === progId);
         prog.jours = (prog.jours || []).filter(d => d !== date);
         prog.activites = (prog.activites || []).filter(a => a.date !== date);
@@ -5795,8 +5861,8 @@ function saveEditDay(progId, oldDate) {
     const idSuffix = progId + '_' + safeId(oldDate);
     const input = document.getElementById('edit-day-date-' + idSuffix);
     if (!input) return;
-    if (reportFieldErrors([[input, itineraryFieldError(input, 'date', 'Indique une date, par exemple 24/01.', oldDate)]])) return;
-    const newDate = dateToStoredValue(input.value);
+    if (reportFieldErrors([[input, itineraryFieldError(input, 'date', 'Indique une date, par exemple 24/01.', itineraryDayText(oldDate))]])) return;
+    const newDate = dateToItineraryValue(input.value);
     if (!newDate) return;
     const prog = appData.programme.find(p => p.id === progId);
     if (!prog) return;
@@ -6002,15 +6068,15 @@ function renderDestinationDayBar(progId) {
             <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
             <span class="itinerary-outside-text">Cette journée est ${esc(ITINERARY_OUTSIDE_LABELS[selectedOutside])} (${esc(outsideRange)}).</span>
             <span class="itinerary-outside-actions">
-                <button type="button" ${actionAttrs('startEditDay', [progId, selectedDate])} aria-label="${esc(`Changer la date du ${selectedDate}`)}">Changer la date</button>
-                <button type="button" ${actionAttrs('deleteDay', [progId, selectedDate])} aria-label="${esc(`Supprimer la journée du ${selectedDate}`)}">Supprimer</button>
+                <button type="button" ${actionAttrs('startEditDay', [progId, selectedDate])} aria-label="${esc(`Changer la date du ${itineraryDayText(selectedDate)}`)}">Changer la date</button>
+                <button type="button" ${actionAttrs('deleteDay', [progId, selectedDate])} aria-label="${esc(`Supprimer la journée du ${itineraryDayText(selectedDate)}`)}">Supprimer</button>
             </span>
         </div>` : '';
     const routeModeKey = `${progId}|${selectedDate}`;
     const selectedRouteMode = selectedItineraryRouteModeByDay[routeModeKey] || 'walking';
     const dayTools = selectedDate ? (editingDay === `${progId}|${selectedDate}` ? `
         <div class="itinerary-day-edit">
-            ${datePickerPairHtml(`edit-day-date-${selectedSuffix}`, selectedDate, 'Choisir une date')}
+            ${datePickerPairHtml(`edit-day-date-${selectedSuffix}`, itineraryDayText(selectedDate), 'Choisir une date')}
             <button ${actionAttrs('saveEditDay', [progId, selectedDate])}>Enregistrer</button>
             <button ${actionAttrs('cancelEditDay', [progId])}>Annuler</button>
         </div>
@@ -6038,8 +6104,8 @@ function renderDestinationDayBar(progId) {
 
 // « 23 déc. » + « 25 déc. » → « 23 – 25 déc. » ; mois différents : « 30 déc. – 2 janv. ».
 function shortItineraryRange(start, end) {
-    const first = String(start || '').trim();
-    const last = String(end || '').trim();
+    const first = itineraryDayText(start);
+    const last = itineraryDayText(end);
     if (!first && !last) return 'Dates à choisir';
     if (!first || !last || first === last) return first || last;
     const [firstDay, ...firstMonth] = first.split(/\s+/);
@@ -6102,6 +6168,7 @@ let stopPlacePicking = null;
 
 function tripMapPlaces() {
     return tripPlaces(appData.programme, {
+        dateText: itineraryDayText,
         locate: (item, type) => item.position || extractLatLng(type === 'stage' ? item.maps : item.lien) || (type === 'stage' ? findCityCoords(item.ville)?.join(',') : ''),
         sortKey: activity => timeSortKey(activity.heure)
     });
@@ -6135,7 +6202,7 @@ function renderTripMap() {
     missing.hidden = !view.missing.length;
     document.getElementById('trip-map-missing-count').textContent = `À placer sur la carte (${view.missing.length})`;
     document.getElementById('trip-map-missing-list').innerHTML = view.missing.map(place => `
-        <li><span class="trip-map-missing-copy"><strong>${esc(place.name)}</strong><small>${esc([place.city, place.date, place.time].filter(Boolean).join(' · '))}</small></span>
+        <li><span class="trip-map-missing-copy"><strong>${esc(place.name)}</strong><small>${esc([place.city, place.dateText, place.time].filter(Boolean).join(' · '))}</small></span>
         <button type="button" class="ep-btn-tonal trip-map-button" ${actionAttrs('openPlaceModal', [place.key])} aria-label="${esc(`Placer sur la carte : ${place.name}`)}">Placer</button></li>`).join('');
     void drawTripMap(view);
 }
@@ -6182,7 +6249,7 @@ function renderTripMapSelected(shown) {
     const place = shown.find(item => item.key === tripMapSelected);
     card.hidden = !place;
     if (!place) { tripMapSelected = ''; card.innerHTML = ''; return; }
-    const details = [place.city, place.date, place.time].filter(Boolean).join(' · ');
+    const details = [place.city, place.dateText, place.time].filter(Boolean).join(' · ');
     const day = place.type === 'activity' && place.date ? `<button type="button" class="ep-btn-tonal trip-map-button" ${actionAttrs('openDashboardActivity', [place.stageId, place.date])}>Voir la journée</button>` : '';
     card.innerHTML = `<h2>${esc(place.name)}</h2>${details ? `<p>${esc(details)}</p>` : ''}<div class="trip-map-actions">
         <a class="ep-btn-primary trip-map-button" href="${esc(directionsUrl(formatPosition(place.position)))}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-route" aria-hidden="true"></i> Itinéraire</a>${day}
@@ -8219,7 +8286,7 @@ function populateItineraryMapSelect() {
         activites.forEach(act => {
             const query = extractLatLng(act.lien) || `${act.texte}, ${prog.ville}`;
             const rawLink = safeUrl(act.lien);
-            html += `<option value="${esc(query)}" data-link="${rawLink}">${esc(prog.ville)} · ${esc(act.date)} ${esc(act.heure)} — ${esc(act.texte)}</option>`;
+            html += `<option value="${esc(query)}" data-link="${rawLink}">${esc(prog.ville)} · ${esc(itineraryDayText(act.date))} ${esc(act.heure)} — ${esc(act.texte)}</option>`;
         });
     });
     select.innerHTML = html;
@@ -8562,7 +8629,7 @@ function deleteItem(category, id) {
 
 // ================= SAVE ACTIONS =================
 
-function itineraryDatesBetween(startValue, endValue) {
+function itineraryDatesBetween(startValue, endValue, full = usesFullDates()) {
     const start = parsePickerDate(startValue);
     const end = parsePickerDate(endValue);
     if (!start || !end) return [];
@@ -8579,7 +8646,7 @@ function itineraryDatesBetween(startValue, endValue) {
 
     const dates = [];
     for (const day = new Date(first); day <= last; day.setDate(day.getDate() + 1)) {
-        dates.push(dateToStoredValue(dateToPickerValue(day)));
+        dates.push(dateToItineraryValue(dateToPickerValue(day), full));
     }
     return dates;
 }
@@ -8600,7 +8667,7 @@ function itineraryEndBeforeStart(startValue, endValue) {
 // Étape qui a déjà des journées : même durée → on propose de tout décaler du même nombre de jours ; sinon (ou si la
 // personne garde ses journées) on garde les journées, on ajoute celles des nouvelles dates, et on signale celles
 // qui tombent dehors. Séjour : on signale les journées hors des nouvelles dates, sans rien déplacer.
-// Les dates restent enregistrées au même format, sans année (« 22 janv. »).
+// Les dates restent enregistrées au format du séjour (dateToItineraryValue).
 
 // Nombre de jours de « from » (une Date) jusqu'à « value » (« 22 janv. »). Une date sans année est prise dans l'année
 // qui la rapproche le plus de « from » : une étape à cheval sur deux années se décale d'un seul bloc.
@@ -8608,6 +8675,7 @@ function itineraryDayOffset(value, from) {
     const date = parsePickerDate(value);
     if (!date || !from) return null;
     const origin = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+    if (/^\d{4}-/.test(String(value))) return Math.round((date - origin) / 86400000); // format 2 : l'année est sûre
     const nearest = [-1, 0, 1]
         .map(years => buildCalendarDate(date.getFullYear() + years, date.getMonth(), date.getDate()))
         .filter(Boolean)
@@ -8622,7 +8690,7 @@ function itineraryStepDayPlan(prog, newStart, newEnd) {
     const oldPeriod = itineraryDatesBetween(prog?.dateStart, prog?.dateEnd);
     const newPeriod = itineraryDatesBetween(newStart, newEnd);
     const readableDays = days.filter(day => parsePickerDate(day));
-    const outsideDays = newPeriod.length ? readableDays.filter(day => !newPeriod.includes(dateToStoredValue(day))) : [];
+    const outsideDays = newPeriod.length ? readableDays.filter(day => !newPeriod.includes(dateToItineraryValue(day))) : [];
     const activitiesOn = list => activities.filter(activity => list.includes(activity.date)).length;
     const oldStart = parsePickerDate(prog?.dateStart);
     const shift = oldPeriod.length ? itineraryDayOffset(newStart, oldStart) : null;
@@ -8633,7 +8701,7 @@ function itineraryStepDayPlan(prog, newStart, newEnd) {
             const offset = itineraryDayOffset(day, oldStart);
             if (offset === null) return;
             const moved = new Date(oldStart.getFullYear(), oldStart.getMonth(), oldStart.getDate() + offset + shift);
-            moves.set(day, dateToStoredValue(dateToPickerValue(moved)));
+            moves.set(day, dateToItineraryValue(dateToPickerValue(moved)));
         });
     }
     return {
@@ -8657,7 +8725,7 @@ function applyItineraryDayMoves(prog, moves) {
 // Sans décalage : on garde toutes les journées et on ajoute celles des nouvelles dates. Une journée de l'ancienne
 // période que la personne avait supprimée ne revient pas (comme pour T69).
 function addNewItineraryDays(prog, plan) {
-    const present = new Set((prog.jours || []).map(day => dateToStoredValue(day)));
+    const present = new Set((prog.jours || []).map(day => dateToItineraryValue(day)));
     const added = plan.newPeriod.filter(day => !plan.oldPeriod.includes(day) && !present.has(day));
     prog.jours = [...(prog.jours || []), ...added];
 }
@@ -8709,7 +8777,7 @@ function itineraryDayOutside(prog, day, data = appData) {
     const end = parseExactDate(data?.tripEnd);
     if ((start && date < start) || (end && date > end)) return 'trip';
     const period = itineraryDatesBetween(prog?.dateStart, prog?.dateEnd);
-    return period.length && !period.includes(dateToStoredValue(day)) ? 'step' : '';
+    return period.length && !period.includes(dateToItineraryValue(day)) ? 'step' : '';
 }
 
 // Journées et activités de l'itinéraire hors des dates du séjour, et les étapes concernées.
@@ -8753,17 +8821,17 @@ async function saveProgramme() {
     if (reportFieldErrors([
         [villeInput, ville ? '' : 'Indique la ville ou le lieu.'],
         [hotelInput, hotel ? '' : 'Indique l’hébergement ou une adresse.'],
-        [startInput, itineraryFieldError(startInput, 'date', 'Indique la date de début.', saved?.dateStart)],
-        [endInput, itineraryFieldError(endInput, 'date', 'Indique la date de fin.', saved?.dateEnd)]
+        [startInput, itineraryFieldError(startInput, 'date', 'Indique la date de début.', saved && itineraryDayText(saved.dateStart))],
+        [endInput, itineraryFieldError(endInput, 'date', 'Indique la date de fin.', saved && itineraryDayText(saved.dateEnd))]
     ])) return;
-    const datesChanged = !saved || startInput.value.trim() !== String(saved.dateStart ?? '').trim() || endInput.value.trim() !== String(saved.dateEnd ?? '').trim();
+    const datesChanged = !saved || startInput.value.trim() !== itineraryDayText(saved.dateStart) || endInput.value.trim() !== itineraryDayText(saved.dateEnd);
     if (datesChanged && itineraryEndBeforeStart(startInput.value, endInput.value)) {
         showFieldError(endInput, ITINERARY_RANGE_ERROR);
         endInput.focus();
         return;
     }
-    const dateStart = dateToStoredValue(startInput.value);
-    const dateEnd = dateToStoredValue(endInput.value);
+    const dateStart = dateToItineraryValue(startInput.value);
+    const dateEnd = usesFullDates() ? endAfterStart(dateStart, dateToItineraryValue(endInput.value)) : dateToItineraryValue(endInput.value);
     const maps = document.getElementById('prog-maps').value;
 
     // Nouvelles dates d'une étape qui a déjà des journées (T6) : rien n'est supprimé. Même durée : on propose de tout
@@ -9283,6 +9351,7 @@ const ACTIONS = {
     exportBudgetCsv,
     importTripBackup,
     restoreTripBeforeImport,
+    convertTripDates,
     deleteItem,
     // Photos et fichiers joints (js/pieces.js)
     pickPiece,

@@ -20,15 +20,15 @@ export function parsePosition(text) {
 export const formatPosition = ({ lat, lng }) => `${Number(lat).toFixed(5)},${Number(((lng + 540) % 360) - 180).toFixed(5)}`;
 
 // Les étapes et leurs activités, dans l'ordre du voyage. locate(item, type) rend « lat,lng », ou rien si la position est inconnue.
-export function tripPlaces(programmes, { locate, sortKey = () => '' }) {
+export function tripPlaces(programmes, { locate, sortKey = () => '', dateText = value => value }) {
     return (programmes || []).flatMap((stage, index) => {
         const days = new Map((stage.jours || []).map((day, order) => [day, order]));
         const activities = (stage.activites || []).map(activity => ({
             type: 'activity', key: `activity:${activity.id}`, id: activity.id, stageId: stage.id, name: activity.texte || 'Activité', city: stage.ville || '',
-            date: activity.date || '', time: activity.heure || '', order: [days.get(activity.date) ?? 9999, sortKey(activity)], position: parsePosition(locate(activity, 'activity'))
+            date: activity.date || '', dateText: dateText(activity.date || ''), time: activity.heure || '', order: [days.get(activity.date) ?? 9999, sortKey(activity)], position: parsePosition(locate(activity, 'activity'))
         })).sort((a, b) => a.order[0] - b.order[0] || a.order[1].localeCompare(b.order[1]));
         return [{ type: 'stage', key: `stage:${stage.id}`, id: stage.id, stageId: stage.id, number: index + 1, name: stage.ville || 'Étape', city: '',
-            date: [stage.dateStart, stage.dateEnd].filter(Boolean).join(' – '), time: '', position: parsePosition(locate(stage, 'stage')) }, ...activities];
+            dateText: [stage.dateStart, stage.dateEnd].filter(Boolean).map(value => dateText(value)).join(' – '), time: '', position: parsePosition(locate(stage, 'stage')) }, ...activities];
     });
 }
 
@@ -158,7 +158,7 @@ export async function createTripMap(container, { dark = false, still = false, on
             pins.forEach(pin => pin.remove());
             pins = new Map(shown.map(place => {
                 const element = Object.assign(document.createElement('button'), { type: 'button', className: `map-pin is-${place.type}`, textContent: place.type === 'stage' ? place.number : '' });
-                element.setAttribute('aria-label', [place.type === 'stage' ? `Étape ${place.number} : ${place.name}` : place.name, place.date, place.time].filter(Boolean).join(', '));
+                element.setAttribute('aria-label', [place.type === 'stage' ? `Étape ${place.number} : ${place.name}` : place.name, place.dateText, place.time].filter(Boolean).join(', '));
                 element.addEventListener('click', event => { event.stopPropagation(); if (!stopPicking) onSelect(place.key); });
                 return [place.key, new maplibre.Marker({ element }).setLngLat([place.position.lng, place.position.lat]).addTo(map)];
             }));

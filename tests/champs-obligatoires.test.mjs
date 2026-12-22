@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
+import { endAfterStart, followTripDates } from '../js/dates-itineraire.js';
 
 const appSource = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
 const htmlSource = await readFile(new URL('../index.html', import.meta.url), 'utf8');
@@ -144,6 +145,7 @@ function setup(values = {}) {
         describeFocus: () => null, shouldReduceMotion: () => true, bestItineraryDay: prog => prog.jours[0] || ''
     };
     for (const name of ['updateCountdown', 'renderProgramme', 'renderDashboardSummary', 'renderChecklist', 'renderVols', 'applyAppearancePreferences', 'renderTransports', 'renderItineraryEditor', 'renderDestinationDayBar', 'focusSelectedItineraryDay', 'updateBudgetUI', 'renderBillets', 'renderInfos', 'buildChecklistSelector']) context[name] = noop;
+    Object.assign(context, { endAfterStart, followTripDates });
     vm.createContext(context);
     vm.runInContext(`let selectedItineraryProgrammeId = null; let editingDay = null; let editingActivite = null; let currentChecklistScope = 'voyage';
         const selectedItineraryDayByProgramme = {};\n${source}`, context);
