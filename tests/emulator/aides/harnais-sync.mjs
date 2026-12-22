@@ -1,5 +1,5 @@
 // Harnais de bout en bout de la synchronisation : le VRAI js/firebase-sync.js, le VRAI SDK Firestore (paquet npm
-// firebase 13.4.0 ; le site charge la 10.12.2 depuis vendor/) et l'émulateur Firestore. Seul le navigateur est
+// firebase 13.4.0 ; le site charge la même version depuis vendor/) et l'émulateur Firestore. Seul le navigateur est
 // simulé (window, document, localStorage), comme dans tests/firebase-sync.test.mjs ; app.js n'est pas chargé.
 //
 // Chargement du script :

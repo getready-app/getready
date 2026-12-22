@@ -58,7 +58,8 @@ test('connexion : pas de fenêtre Google, et la même mémoire de connexion que 
     const sync = await lire('js/firebase-sync.js');
     assert.doesNotMatch(sync, /authSdk\.getAuth\(|PopupRedirectResolver|signInWithPopup|signInWithRedirect/);
     const ordre = [...sync.match(/persistence: \[([^\]]+)\]/)[1].matchAll(/authSdk\.(\w+)/g)].map(trouvee => trouvee[1]);
-    const sdk = await lire('vendor/firebase-10.12.2/firebase-auth.js');
-    const parDefaut = sdk.match(/popupRedirectResolver:\w+,persistence:\[(\w+),(\w+),(\w+)\]/).slice(1);
-    assert.deepEqual(ordre, parDefaut.map(court => sdk.match(new RegExp(`\\b${court} as (\\w+)`))[1]));
+    // L'ordre par défaut de Google, lu dans le paquet npm dont vendor/ est tiré.
+    const sources = (await readdir(new URL('../node_modules/@firebase/auth/dist/esm/', import.meta.url))).filter(nom => nom.endsWith('.js'));
+    const parDefaut = (await Promise.all(sources.map(nom => lire(`node_modules/@firebase/auth/dist/esm/${nom}`)))).join('\n').match(/popupRedirectResolver: browserPopupRedirectResolver,\s*persistence: \[([^\]]+)\]/);
+    assert.deepEqual(ordre, parDefaut[1].split(',').map(nom => nom.trim()).filter(Boolean));
 });

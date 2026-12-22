@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "test:emulator": "firebase emulators:exec --only firestore --project demo-getready \"node --test tests/emulator/*.test.mjs\"",
     "test:emulator:eager": "GETREADY_FIRESTORE_GC=eager firebase emulators:exec --only firestore --project demo-getready \"node --test tests/emulator/*.test.mjs\"",
+    "test:firebase-reel": "firebase emulators:exec --config firebase-essai.json --only auth,firestore --project demo-getready \"node tests/navigateur-reel/essai.mjs\"",
     "test:navigateur": "node tests/navigateur/lancer.mjs",
     "test:navigateur:construit": "CONSTRUIT=1 node tests/navigateur/lancer.mjs",
     "versions": "node outils/versions.mjs",

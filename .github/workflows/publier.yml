@@ -57,6 +57,8 @@ jobs:
       - run: npm install --global firebase-tools@15.37.0
       - run: npm run test:emulator
       - run: npm run test:emulator:eager
+      # Le vrai Firebase du site dans Chrome, contre les émulateurs (connexion, enregistrement, deux appareils).
+      - run: npm run test:firebase-reel
 
   parcours:
     # Les parcours de tests/navigateur dans Chrome, avec les données inventées (rien ne part sur Internet).

@@ -1,4 +1,4 @@
-// Faux module « firebase-app » (mode données fictives). Il remplace le vrai fichier firebase-app.js du SDK 10.12.2
+// Faux module « firebase-app » (mode données fictives). Il remplace le vrai fichier firebase-app.js du SDK 13.4.0
 // grâce à l'import map ajoutée par outils/donnees-fictives/serveur.mjs. Voir magasin.mjs pour le principe.
 //
 // js/firebase-sync.js n'appelle qu'une fonction de ce module : initializeApp(firebaseConfig).
@@ -6,7 +6,7 @@
 
 import { magasinDuNavigateur } from './magasin.mjs';
 
-export const SDK_VERSION = '10.12.2-fictif';
+export const SDK_VERSION = '13.4.0-fictif';
 
 // options : la configuration Firebase de l'appli (gardée telle quelle, jamais utilisée).
 // reglagesFictifs : réservé aux tests Node, pour donner le magasin à utiliser ({ magasin }).
