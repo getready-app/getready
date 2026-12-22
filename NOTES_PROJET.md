@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 22/12/2026 (Fenêtres <dialog>).
+> Dernière mise à jour : 22/12/2026 (Fenêtres <dialog> : iPhone simulé).
 
 ---
 
@@ -240,6 +240,7 @@
 - **Relecture du code et vitesse actives** (22/12) : avant chaque publication ; site vérifié.
 - **Vitesse obligatoire** (22/12) : main protégée par cinq vérifications.
 - **Fenêtres <dialog>** (22/12) : 28 fenêtres modernisées, même apparence ; mise en ligne avec accord.
+- **Fenêtres <dialog> : iPhone simulé** (22/12) : vérifiées dans Safari ; geste « retour » d'Android pas essayé.
 
 ### En cours
 
@@ -587,6 +588,7 @@
 - **22/12/2026 (Relecture du code et vitesse actives)** — ESLint et Lighthouse actifs avant chaque publication ; 1003 tests.
 - **22/12/2026 (Vitesse obligatoire)** — Protection de main : la vitesse est la cinquième vérification exigée avant toute fusion ; 1003 tests.
 - **22/12/2026 (Fenêtres <dialog>)** — Les 28 fenêtres de l'appli sont de vrais <dialog> (lot 1e) ; 1007 tests.
+- **22/12/2026 (Fenêtres <dialog> : iPhone simulé)** — Fenêtres vérifiées dans Safari (iPhone 18 Pro Max simulé, iOS 27.3) ; 1007 tests.
 
 ## 9. En attente de Mohamed
 
