@@ -1,5 +1,5 @@
 # Publication de la version construite (lot 1a, étape 2 ; docs/decisions/0001-architecture.md, règle 2).
-# - Demande de fusion vers main : vérification seulement (rien n'est publié) : tests, construction, base simulée
+# - Demande de fusion vers main : vérification seulement (rien n'est publié) : relecture du code (ESLint), tests, construction, vitesse (Lighthouse), base simulée
 #   (émulateur Firestore, deux modes) et parcours dans Chrome (site tel quel et version construite).
 # - Fusion dans main (ou lancement à la main) : les mêmes vérifications, puis publication de dist/ sur GitHub Pages
 #   seulement si toutes passent.
@@ -33,6 +33,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run lint
       - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
@@ -86,10 +87,24 @@ jobs:
           path: ${{ runner.temp }}/captures
           retention-days: 7
 
+  vitesse:
+    # Lighthouse sur la version construite, téléphone simulé : poids, accessibilité, bonnes pratiques, référencement, vitesse.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm install --global lighthouse@13.9.1
+      - run: npm run build
+      - run: npm run vitesse
+
   publier:
     # Seulement sur main : une demande de fusion ne publie jamais. Toutes les vérifications doivent passer.
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: [construire, base-simulee, parcours]
+    needs: [construire, base-simulee, parcours, vitesse]
     runs-on: ubuntu-latest
     permissions:
       pages: write

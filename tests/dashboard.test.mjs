@@ -466,7 +466,7 @@ test('l’ajout et la suppression d’une réservation actualisent les priorité
     assert.match(appSource.slice(saveStart, saveEnd), /renderDashboardSummary\(\);/);
 
     const deleteStart = appSource.indexOf('function refreshAfterCategoryChange(category) {');
-    const deleteEnd = appSource.indexOf('\n\/\/ ================= SAVE ACTIONS', deleteStart);
+    const deleteEnd = appSource.indexOf('\n// ================= SAVE ACTIONS', deleteStart);
     assert.ok(deleteStart >= 0 && deleteEnd > deleteStart);
     const deleteBillets = appSource.slice(deleteStart, deleteEnd).match(/if \(category === 'billets'\) \{[\s\S]*?\n    \}/)?.[0] || '';
     assert.match(deleteBillets, /renderDashboardSummary\(\);/);

@@ -125,10 +125,10 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] `package.json`, Vite sert le site actuel à l'identique (port 8000, `npm run dev`), `npm run build` → `dist/`, fichiers statiques copiés sans être déplacés (21/12) ; `.nvmrc` pas fait (`engines` suffit)
 - [x] Service worker généré pour la version construite (21/12) : liste hors ligne refaite à chaque construction et numéro de cache à empreinte, par un petit module maison (`vite.config.mjs`) plutôt que vite-plugin-pwa ; « Nouvelle version » et le reste : inchangés
 - [x] Bascule de la publication sur la version construite (GitHub Actions, réglage Pages) — **faite le 21/12** (deuxième essai, après un retour en arrière : carte corrigée)
-- [ ] Prettier et ESLint (sans formater `js/` avant 1b), TypeScript strict pour `src/`
+- [ ] Prettier (pas avant 1b) et TypeScript strict pour `src/` — **ESLint fait le 22/12** (`npm run lint`)
 - [ ] Vitest ; l'ancienne suite `node:test` tourne toujours
 - [ ] Playwright : fumée (2 démos × 6 pages × 3 tailles × 2 thèmes), axe avec liste des problèmes connus, 4 parcours démo, hors ligne sur la version construite
-- [ ] GitHub Actions : lint, tests, émulateur, build, Playwright, Lighthouse CI — **tests, build, émulateur (deux modes) et les 23 parcours dans Chrome (tel quel et construit) faits le 21/12** ; restent lint et Lighthouse
+- [x] GitHub Actions : relecture du code (ESLint), tests, émulateur (deux modes), build, parcours dans Chrome (tel quel et construit), vitesse et qualité (Lighthouse) — complet le 22/12
 - [x] Workflow de publication GitHub Pages prêt et activé (accord de Mohamed, bascule faite le 21/12 : `.github/workflows/publier.yml`)
 
 ### 1b — Store central et découpage d'`app.js` · `lot-1b-decoupage` · **à décider**

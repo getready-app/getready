@@ -370,7 +370,7 @@ export class Magasin {
     lireBase() {
         const texte = this.stockage.getItem(CLE_BASE);
         if (texte !== null && texte === this._texteBase) return this._base;
-        let base = null;
+        let base;
         try { base = JSON.parse(texte ?? 'null'); } catch { base = null; }
         if (!baseValide(base)) {
             base = creerBaseFictive(new Date());

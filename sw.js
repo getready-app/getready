@@ -11,7 +11,7 @@
 //    laissé au réseau normal.
 // CACHE_VERSION doit être incrémenté à chaque modification de ce fichier pour
 // forcer le nettoyage de l'ancien cache.
-const CACHE_VERSION = 'v356';
+const CACHE_VERSION = 'v357';
 const CACHE_NAME = `cap-commun-cache-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
@@ -20,10 +20,10 @@ const PRECACHE_URLS = [
     './manifest.json',
     './confidentialite.html',
     './css/confidentialite.css',
-    './css/app.css?v=296',
-    './css/base.css?v=296',
-    './css/epure.css?v=296',
-    './css/epure-force.css?v=296',
+    './css/app.css?v=297',
+    './css/base.css?v=297',
+    './css/epure.css?v=297',
+    './css/epure-force.css?v=297',
     // Icônes (E1) : Font Awesome Free réduit aux icônes utilisées (script reduire-icones.py, 21/12/2026) ;
     // une icône ajoutée sans relancer l'outil fait échouer tests/icones-reduites.test.mjs.
     './vendor/icones-getready/icones.css',
@@ -34,38 +34,38 @@ const PRECACHE_URLS = [
     './vendor/firebase-10.12.2/firebase-auth.js',
     './vendor/firebase-10.12.2/firebase-firestore.js',
     // Même adresse que dans index.html : sans le ?v=, le cache ne la retrouvait pas (M6).
-    './js/app.js?v=296',
-    './js/aujourdhui.js?v=296',
-    './js/carte.js?v=296',
-    './js/alertes.js?v=296',
-    './js/carnet-pdf.js?v=296',
-    './js/mes-sejours.js?v=296',
-    './js/documents-voyage.js?v=296',
-    './js/idees-preparatifs.js?v=296',
-    './js/bilan.js?v=296',
-    './js/pays.js?v=296',
-    './js/modeles-sejour.js?v=296',
-    './js/profil.js?v=296',
-    './js/fuseaux.js?v=296',
-    './js/rappels.js?v=296',
-    './js/votes.js?v=296',
-    './js/envies.js?v=296',
-    './js/commentaires.js?v=296',
-    './js/lien-lecture.js?v=296',
-    './js/notifications.js?v=296',
-    './js/plafonds.js?v=296',
-    './js/nouveau-sejour.js?v=296',
-    './js/deplacement.js?v=296',
-    './js/dialogs.js?v=296',
-    './js/firebase-sync.js?v=296',
-    './js/focus.js?v=296',
-    './js/pieces.js?v=296',
-    './js/photo-connexion.js?v=296',
-    './js/import-reservation.js?v=296',
-    './js/etat-service.js?v=296',
-    './js/flight-api-config.js?v=296',
-    './js/currency.js?v=296',
-    './js/pwa.js?v=296',
+    './js/app.js?v=297',
+    './js/aujourdhui.js?v=297',
+    './js/carte.js?v=297',
+    './js/alertes.js?v=297',
+    './js/carnet-pdf.js?v=297',
+    './js/mes-sejours.js?v=297',
+    './js/documents-voyage.js?v=297',
+    './js/idees-preparatifs.js?v=297',
+    './js/bilan.js?v=297',
+    './js/pays.js?v=297',
+    './js/modeles-sejour.js?v=297',
+    './js/profil.js?v=297',
+    './js/fuseaux.js?v=297',
+    './js/rappels.js?v=297',
+    './js/votes.js?v=297',
+    './js/envies.js?v=297',
+    './js/commentaires.js?v=297',
+    './js/lien-lecture.js?v=297',
+    './js/notifications.js?v=297',
+    './js/plafonds.js?v=297',
+    './js/nouveau-sejour.js?v=297',
+    './js/deplacement.js?v=297',
+    './js/dialogs.js?v=297',
+    './js/firebase-sync.js?v=297',
+    './js/focus.js?v=297',
+    './js/pieces.js?v=297',
+    './js/photo-connexion.js?v=297',
+    './js/import-reservation.js?v=297',
+    './js/etat-service.js?v=297',
+    './js/flight-api-config.js?v=297',
+    './js/currency.js?v=297',
+    './js/pwa.js?v=297',
     './images/cap-commun.svg?v=3',
     './images/getready-maskable.svg?v=3',
     './images/icon-192.png?v=3',
@@ -146,7 +146,7 @@ self.addEventListener('fetch', event => {
 // Rappels du séjour (js/notifications.js, relais flight-api/src/rappels.js) : le message arrive chiffré, le navigateur le
 // déchiffre et le donne ici. Chaque message est montré (exigé sur iPhone), avec des textes bornés.
 self.addEventListener('push', event => {
-    let message = {};
+    let message;
     try { message = event.data ? event.data.json() : {}; } catch { message = {}; }
     const title = String(message.title || 'GetReady').slice(0, 80);
     event.waitUntil(self.registration.showNotification(title, {

@@ -87,7 +87,7 @@ export function heuresDuTexte(texte) {
 
 // Référence de réservation : après « Référence », « PNR », « Booking reference », « Confirmation number », « Dossier »…
 export function referenceDuTexte(texte) {
-    const motif = /(?:PNR|code de r[ée]servation|r[ée]f[ée]rence(?: (?:de )?(?:r[ée]servation|dossier))?|num[ée]ro de (?:r[ée]servation|confirmation|dossier)|n[°º](?: de)? (?:r[ée]servation|confirmation|dossier)|r[ée]servation(?= n[°º])|booking (?:reference|number|code)|confirmation (?:number|code)|reservation (?:number|code)|record locator|dossier(?: voyage)?)\s*(?:n[°º]|no\.?|#)?\s*[:\-]?\s*#?([A-Z0-9][A-Z0-9.\-]{3,18}[A-Z0-9])/gi;
+    const motif = /(?:PNR|code de r[ée]servation|r[ée]f[ée]rence(?: (?:de )?(?:r[ée]servation|dossier))?|num[ée]ro de (?:r[ée]servation|confirmation|dossier)|n[°º](?: de)? (?:r[ée]servation|confirmation|dossier)|r[ée]servation(?= n[°º])|booking (?:reference|number|code)|confirmation (?:number|code)|reservation (?:number|code)|record locator|dossier(?: voyage)?)\s*(?:n[°º]|no\.?|#)?\s*[:-]?\s*#?([A-Z0-9][A-Z0-9.-]{3,18}[A-Z0-9])/gi;
     // Une vraie référence est écrite en majuscules ou en chiffres : « dossier » ou « merci » n'en sont pas.
     for (const m of String(texte).matchAll(motif)) {
         if (m[1] === m[1].toUpperCase() && /\d|^[A-Z]{5,8}$/.test(m[1])) return m[1];
@@ -121,7 +121,7 @@ function score(texte) {
 }
 
 // Vol : compagnie, numéros, aéroports « Ville (CDG) », horaires, terminaux, sièges, date.
-function lireVol(texte, liste) {
+function lireVol(texte) {
     const champs = {};
     const compagnie = COMPAGNIES.find(nom => simple(texte).includes(simple(nom)));
     if (compagnie) champs.compagnie = compagnie;
@@ -152,7 +152,7 @@ function lireVol(texte, liste) {
     const terminaux = [...texte.matchAll(/Terminal\s*([A-Za-z0-9]{1,3})\b/gi)].map(m => m[1].toUpperCase());
     if (terminaux[0]) champs.depTerminal = terminaux[0];
     if (terminaux.length >= 2) champs.arrTerminal = terminaux[terminaux.length - 1];
-    const sieges = texte.match(/(?:si[eè]ges?|seats?)\s*(?:n°)?\s*[:\-]?\s*(\d{1,3}[A-K](?:\s*(?:,|et|and)\s*\d{1,3}[A-K])*)/i);
+    const sieges = texte.match(/(?:si[eè]ges?|seats?)\s*(?:n°)?\s*[:-]?\s*(\d{1,3}[A-K](?:\s*(?:,|et|and)\s*\d{1,3}[A-K])*)/i);
     if (sieges) champs.seats = propre(sieges[1]).replace(/\s*(?:et|and)\s*/gi, ', ');
     const reference = referenceDuTexte(texte);
     if (reference) champs.pnr = reference;
@@ -192,7 +192,7 @@ function lireTrain(texte, liste) {
     const voiture = texte.match(/(?:voiture|coach|car)\s*(?:n°)?\s*(\d{1,3})/i);
     const place = texte.match(/(?:place|si[eè]ge|seat)\s*(?:n°)?\s*(\d{1,3}[A-Z]?)/i);
     if (voiture || place) champs.seat = [voiture && `Voiture ${voiture[1]}`, place && `place ${place[1]}`].filter(Boolean).join(', ');
-    const voie = texte.match(/(?:voie|platform|quai)\s*[:\-]?\s*([A-Z0-9]{1,3})\b/i);
+    const voie = texte.match(/(?:voie|platform|quai)\s*[:-]?\s*([A-Z0-9]{1,3})\b/i);
     if (voie) champs.depPlatform = voie[1];
     const reference = referenceDuTexte(texte);
     if (reference) champs.notes = `Référence : ${reference}`;
