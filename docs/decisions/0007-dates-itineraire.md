@@ -31,7 +31,7 @@
 
 ## Limites
 
-- Les heures n'ont toujours pas de fuseau enregistré : étape suivante du lot 1c.
+- Les heures n'ont pas de fuseau enregistré, et c'est voulu (22/12/2026) : `js/fuseaux.js` le calcule avec la ville ou le code de l'aéroport. Rien à convertir ni à synchroniser, et changer la ville d'une étape corrige aussi l'heure. Une ville pas reconnue garde son heure telle quelle. Enregistrer un fuseau choisi à la main reste possible plus tard si ce cas gêne vraiment.
 - L'interrupteur s'allume pour les essais sur `localhost` seulement (`localStorage.getready_essai_dates = '1'`).
 
 ## Essais

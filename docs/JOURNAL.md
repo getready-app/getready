@@ -5,9 +5,29 @@
 
 ---
 
-## 22/12/2026 (Ancienne démo « Lisbonne », M14) — Elle est mise de côté, puis l'appli propose de l'effacer
+## 22/12/2026 (Fuseaux : temps restant et agenda) — L'heure du lieu compte aussi dans « Aujourd'hui » et dans l'agenda
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, pas encore en ligne.
+
+### Ce qui a été fait
+
+- **Déjà juste** : l'affichage des vols et trajets (20/12), et les rappels du téléphone (à 9 h, heure de l'appareil).
+- **Agenda (`.ics`)** : les heures partaient sans fuseau ; un agenda en ligne pouvait prendre 10:00 à Tokyo pour 10:00 à Paris. Elles sont maintenant en heure universelle ; la fiche garde « Heure locale : 10:00 » et l'arrivée du vol.
+- **Mode « Aujourd'hui »** : « Dans 1 h » et l'ordre de la journée tiennent compte du fuseau du lieu. Si l'appareil est à une autre heure : « Heure locale · 20:00 sur cet appareil ».
+- **Prudence** : le fuseau vient du lieu, sinon de l'étape du jour. Il est ignoré si un vol prouve qu'on n'y est pas (« Rendez-vous à l'aéroport » rangé dans l'étape Tokyo). Lieu pas reconnu : heure gardée telle quelle, comme avant, et signalée à l'export.
+- **Aucune donnée ajoutée aux séjours** : le fuseau est calculé, pas enregistré (décision 0007, « Limites »).
+- **Limite** : le jour affiché reste celui de l'appareil.
+- **Tests** : `npm test` 1041 sur 1041, quatre fichiers aussi rejoués à l'heure universelle ; nouveau parcours `fuseaux` (42 contrôles, trois tailles d'écran, tenu aussi avec Chrome ralenti huit fois) ; 31 parcours sans écart sur les deux versions. **Versions** : `app.js?v=308`, `app.css?v=308`, service worker `v368`.
+
+### PROCHAINE ÉTAPE
+
+Mettre en ligne avec l'accord de Mohamed, puis `node outils/controler-en-ligne.mjs`.
+
+---
+
+## 22/12/2026 (Ancienne démo « Lisbonne », M14) — Elle est mise de côté, puis l'appli propose de l'effacer
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, puis en ligne.
 
 ### Ce qui a été fait
 
@@ -21,7 +41,7 @@
 
 ### PROCHAINE ÉTAPE
 
-Mettre en ligne avec l'accord de Mohamed, puis `node outils/controler-en-ligne.mjs`.
+En ligne le 22/12/2026 à 23 h 21 (demande de fusion 78, accord de Mohamed ; 56 fichiers identiques, 14 contrôles du vrai site sans écart). Reste du lot 1c : les fuseaux horaires ; allumer la conversion des dates (décision 0007, avec son accord).
 
 ---
 

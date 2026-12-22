@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { dayPlan, directionsUrl, findPhone, LATE_MINUTES, placeInMapsLink, todayHtml, tripDay, whenText } from '../js/aujourdhui.js';
+import { dayPlan, deviceClock, directionsUrl, findPhone, LATE_MINUTES, placeInMapsLink, todayHtml, tripDay, whenText } from '../js/aujourdhui.js';
 
 const at = (hours, minutes = 0) => new Date(2027, 0, 20, hours, minutes);
 const item = (clock, label = clock) => ({ clock, label, icon: 'fa-ticket', sub: '' });
@@ -43,6 +43,22 @@ test('le prochain rendez-vous reste affiché pendant un petit retard, puis laiss
     assert.equal(dayPlan(items, at(14, LATE_MINUTES)).next.label, '14:00');
     assert.equal(dayPlan(items, at(14, LATE_MINUTES + 1)).next.label, '19:30');
     assert.deepEqual(labels(dayPlan(items, at(23))), { past: ['09:30', '14:00', '19:30'], next: null, later: [], untimed: ['Musée'] });
+});
+
+test('téléphone pas à l’heure du lieu : temps restant réel, ordre réel, heure du téléphone écrite', () => {
+    const [vol, visite, soir] = [item('10:15', 'Vol'), { ...item('14:00', 'Visite'), shift: 360 }, { ...item('19:30', 'Dîner'), shift: 360, clockEnd: '21:00' }];
+    const plan = dayPlan([soir, visite, item('16:00', 'Appel'), vol], at(12));
+    assert.deepEqual([plan.past.map(x => x.label), plan.next.label, plan.later.map(x => x.label)], [['Vol'], 'Appel', ['Visite', 'Dîner']]);
+    assert.equal(whenText('14:00', at(12), '', 360), 'Dans 8 h');
+    assert.equal(whenText('10:00', at(17), '12:30', 360), 'En cours, jusqu’à 12:30');
+    assert.equal(dayPlan([{ ...item('10:00', 'Musée'), clockEnd: '12:30', shift: 360 }], at(18, 29)).next.label, 'Musée');
+    assert.equal(dayPlan([{ ...item('10:00', 'Musée'), clockEnd: '12:30', shift: 360 }], at(18, 30)).next, null);
+    assert.equal(deviceClock(visite), '20:00 sur cet appareil');
+    assert.equal(deviceClock(soir), '01:30 le lendemain sur cet appareil');
+    assert.equal(deviceClock({ clock: '06:00', shift: -480 }), '22:00 la veille sur cet appareil');
+    assert.equal(deviceClock({ clock: '14:00', shift: 0 }), '');
+    assert.match(html({ items: [visite] }), /Heure locale · 20:00 sur cet appareil/);
+    assert.doesNotMatch(html({ items: [item('14:00')] }), /[Hh]eure locale/);
 });
 
 test('temps restant, dit simplement', () => {

@@ -8,38 +8,38 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=306';
+} from './currency.js?v=308';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, askText, showMessage } from './dialogs.js?v=306';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=306';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=306';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=306';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=306';
-import { dayAlerts } from './alertes.js?v=306';
-import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=306';
-import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=306';
-import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=306';
-import { tripReminders } from './rappels.js?v=306';
-import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=306';
-import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=306';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=306';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=306';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=306';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=306';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=306';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=306';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=306';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=306';
-import { readProfile, writeProfile } from './profil.js?v=306';
-import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=306';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=306';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=306';
-import { lignesEtat, repond, texteAide } from './etat-service.js?v=306';
-import { alerteDate, lireConfirmation, TYPES as IMPORT_TYPES } from './import-reservation.js?v=306';
-import { convertItinerary, alignVersions, endAfterStart, followTripDates, FULL_DATES, fullDatesOpen } from './dates-itineraire.js?v=306';
-import { countAdditions, OLD_DEMO_KEY, readOldDemo, setAsideOldDemo } from './ancienne-demo.js?v=306';
-import './lien-lecture.js?v=306'; // avant firebase-sync.js : window.getReadyReadLinks
-import './firebase-sync.js?v=306';
+import { askConfirm, askText, showMessage } from './dialogs.js?v=308';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=308';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=308';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=308';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=308';
+import { dayAlerts } from './alertes.js?v=308';
+import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=308';
+import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=308';
+import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=308';
+import { tripReminders } from './rappels.js?v=308';
+import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=308';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=308';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=308';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=308';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=308';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=308';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=308';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=308';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=308';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=308';
+import { readProfile, writeProfile } from './profil.js?v=308';
+import { calendarInstant, deviceShift, durationLabel, instant, placeZone, sureZone, travelTimes } from './fuseaux.js?v=308';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=308';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=308';
+import { lignesEtat, repond, texteAide } from './etat-service.js?v=308';
+import { alerteDate, lireConfirmation, TYPES as IMPORT_TYPES } from './import-reservation.js?v=308';
+import { convertItinerary, alignVersions, endAfterStart, followTripDates, FULL_DATES, fullDatesOpen } from './dates-itineraire.js?v=308';
+import { countAdditions, OLD_DEMO_KEY, readOldDemo, setAsideOldDemo } from './ancienne-demo.js?v=308';
+import './lien-lecture.js?v=308'; // avant firebase-sync.js : window.getReadyReadLinks
+import './firebase-sync.js?v=308';
 
 /**
  * Cap Commun — client application module.
@@ -401,16 +401,16 @@ function collectScheduleItems() {
     const items = [];
     (appData.vols || []).forEach(v => {
         const d = resolveTripDate(v.date);
-        if (d) items.push({ date: d, time: v.depTime || '', sortKey: timeSortKey(v.depTime), icon: 'fa-plane', label: `${v.depCity || ''} → ${v.arrCity || ''}`, sub: [`Vol ${v.num1 || ''}`.trim(), arrivalText(flightTimes(v), v.arrTime)].filter(Boolean).join(' · '), id: v.id, piece: 'vols', place: v.depAirportName || v.depCity || '', reference: v.pnr || '', ticketLink: v.ticketLink || '' });
+        if (d) items.push({ date: d, time: v.depTime || '', sortKey: timeSortKey(v.depTime), icon: 'fa-plane', label: `${v.depCity || ''} → ${v.arrCity || ''}`, sub: [`Vol ${v.num1 || ''}`.trim(), arrivalText(flightTimes(v), v.arrTime)].filter(Boolean).join(' · '), id: v.id, piece: 'vols', where: { code: v.dep, city: v.depCity, isDeparture: true }, place: v.depAirportName || v.depCity || '', reference: v.pnr || '', ticketLink: v.ticketLink || '' });
     });
     (appData.transports || []).forEach(t => {
         const d = resolveTripDate(t.date);
-        if (d) items.push({ date: d, time: t.depTime || '', sortKey: timeSortKey(t.depTime), icon: 'fa-train', label: `${t.depStation || ''} → ${t.arrStation || ''}`, sub: [t.train || t.type || '', arrivalText(transportTimes(t), t.arrTime)].filter(Boolean).join(' · '), id: t.id, piece: 'transports', place: t.depStation || '' });
+        if (d) items.push({ date: d, time: t.depTime || '', sortKey: timeSortKey(t.depTime), icon: 'fa-train', label: `${t.depStation || ''} → ${t.arrStation || ''}`, sub: [t.train || t.type || '', arrivalText(transportTimes(t), t.arrTime)].filter(Boolean).join(' · '), id: t.id, piece: 'transports', where: { city: t.depStation, isDeparture: true }, place: t.depStation || '' });
     });
     (appData.programme || []).forEach(prog => {
         (prog.activites || []).forEach(act => {
             const d = resolveTripDate(act.date);
-            if (d) items.push({ date: d, time: act.heure || '', sortKey: timeSortKey(act.heure), icon: 'fa-location-dot', label: act.texte || '', sub: prog.ville || '', type: 'activity', end: act.heureFin || '', programmeId: prog.id, activityDate: act.date, id: act.id, mapsLink: act.position || act.lien || '' });
+            if (d) items.push({ date: d, time: act.heure || '', sortKey: timeSortKey(act.heure), icon: 'fa-location-dot', label: act.texte || '', sub: prog.ville || '', type: 'activity', end: act.heureFin || '', programmeId: prog.id, activityDate: act.date, id: act.id, where: { city: prog.ville }, mapsLink: act.position || act.lien || '' });
         });
     });
     (appData.billets || []).forEach(billet => {
@@ -426,7 +426,7 @@ function collectScheduleItems() {
             icon: 'fa-ticket',
             label: billet.nom || 'Réservation',
             sub: details.length ? `Billet · ${details.join(' · ')}` : 'Billet réservé',
-            id: billet.id, piece: 'billets', place: billet.lieu || '', reference: billet.reference || '', ticketLink: billet.lien || '', notes: billet.notes || ''
+            id: billet.id, piece: 'billets', where: { city: billet.lieu, orStage: true }, place: billet.lieu || '', reference: billet.reference || '', ticketLink: billet.lien || '', notes: billet.notes || ''
         });
     });
     return items;
@@ -522,7 +522,11 @@ function renderTodayMode(items, now) {
         if (section) { section.hidden = true; section.innerHTML = todayModeHtml = ''; }
         return false;
     }
-    const plan = dayPlan(items.filter(item => isSameDay(item.date, now)).map(item => ({ ...item, clock: timeToPickerValue(item.time), clockEnd: timeToPickerValue(item.end) })), now);
+    const travels = tripTravels();
+    const plan = dayPlan(items.filter(item => isSameDay(item.date, now)).map(item => {
+        const clock = timeToPickerValue(item.time), day = dateToPickerValue(item.date);
+        return { ...item, clock, clockEnd: timeToPickerValue(item.end), shift: deviceShift(day, clock, appointmentZone(day, clock, item.where, travels)) };
+    }), now);
     if (plan.next) {
         const { mapsLink, place, notes } = plan.next;
         const target = extractLatLng(mapsLink) || placeInMapsLink(mapsLink) || place;
@@ -538,7 +542,7 @@ function renderTodayMode(items, now) {
         fetchAndShowWeather();
     }
     const when = section.querySelector('[data-today-when]');
-    const text = plan.next ? whenText(plan.next.clock, now, plan.next.clockEnd) : '';
+    const text = plan.next ? whenText(plan.next.clock, now, plan.next.clockEnd, plan.next.shift) : '';
     if (when && when.textContent !== text) when.textContent = text;
     return true;
 }
@@ -1350,7 +1354,7 @@ function buildItineraryCalendar(events, tripTitle, generatedAt = new Date()) {
         lines.push(`DTSTAMP:${stamp}`);
         lines.push(`SUMMARY:${escapeICalendarText(event.title)}`);
         if (event.time) {
-            lines.push(`DTSTART:${event.date}T${event.time.replace(':', '')}00`);
+            lines.push(`DTSTART:${event.instant || `${event.date}T${event.time.replace(':', '')}00`}`);
             if (event.duration) lines.push(`DURATION:${event.duration}`);
         } else {
             lines.push(`DTSTART;VALUE=DATE:${event.date}`);
@@ -1379,7 +1383,8 @@ function exportItineraryCalendar() {
                 duration: calendarDurationBetween(timeToPickerValue(activity.heure), timeToPickerValue(activity.heureFin)) || 'PT1H',
                 title: activity.texte || destination.ville || 'Activité du séjour',
                 location: destination.ville || '',
-                description: activity.lien ? `Lien utile : ${activity.lien}` : ''
+                description: activity.lien ? `Lien utile : ${activity.lien}` : '',
+                where: { city: destination.ville }
             });
         });
     });
@@ -1388,7 +1393,7 @@ function exportItineraryCalendar() {
         if (!date) return;
         const dateValue = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
         const route = [flight.depCity || flight.dep, flight.arrCity || flight.arr].filter(Boolean).join(' → ');
-        const details = [flight.compagnie, flight.num1 && `Vol ${flight.num1}`, route && `Trajet : ${route}`].filter(Boolean);
+        const details = [flight.compagnie, flight.num1 && `Vol ${flight.num1}`, route && `Trajet : ${route}`, arrivalText(flightTimes(flight), flight.arrTime).replace(/^a/, 'A')].filter(Boolean);
         events.push({
             uid: `flight-${flight.id ?? index}@getready.local`,
             date: dateValue,
@@ -1396,6 +1401,7 @@ function exportItineraryCalendar() {
             duration: calendarMinutes(flightTimes(flight)?.minutes),
             title: `${flight.type || 'Vol'}${route ? ` · ${route}` : ''}`,
             location: [flight.depCity, flight.dep].filter(Boolean).join(' · '),
+            where: { code: flight.dep, city: flight.depCity, isDeparture: true },
             description: details.join('\n')
         });
     });
@@ -1416,6 +1422,7 @@ function exportItineraryCalendar() {
             duration,
             title: transport.train || transport.type || 'Déplacement du séjour',
             location: transport.depStation || '',
+            where: { city: transport.depStation, isDeparture: true },
             description: details.join('\n')
         });
     });
@@ -1437,8 +1444,22 @@ function exportItineraryCalendar() {
             time: timeToPickerValue(billet.heure),
             title: `Billet · ${billet.nom || 'Réservation'}`,
             location: billet.lieu || '',
+            where: { city: billet.lieu, orStage: true },
             description: details.join('\n')
         });
+    });
+    // Heure du lieu, puis heure universelle : sans cela, un agenda en ligne prenait 10:00 à Tokyo pour 10:00 à Paris. Lieu pas
+    // reconnu : l'heure est écrite telle quelle, comme avant.
+    const travels = tripTravels();
+    let isAbroad = false, unknownCount = 0;
+    events.filter(event => event.time).forEach(event => {
+        const day = event.date.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3');
+        const zone = appointmentZone(day, event.time, event.where, travels);
+        if (!zone) return void (unknownCount += 1);
+        event.instant = calendarInstant(day, event.time, zone);
+        if (!deviceShift(day, event.time, zone)) return;
+        isAbroad = true;
+        event.description = [`Heure locale : ${event.time}`, event.description].filter(Boolean).join('\n');
     });
     if (!events.length) {
         if (status) status.textContent = 'Aucun élément daté à exporter. Ajoute une activité, un trajet, un vol ou une réservation.';
@@ -1456,7 +1477,7 @@ function exportItineraryCalendar() {
         link.click();
         link.remove();
         setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-        if (status) status.textContent = `${events.length} élément${events.length > 1 ? 's exportés' : ' exporté'} dans le calendrier.`;
+        if (status) status.textContent = `${events.length} élément${events.length > 1 ? 's exportés' : ' exporté'} dans le calendrier.${isAbroad && unknownCount ? ` Lieu pas reconnu pour ${unknownCount} : vérifie ${unknownCount > 1 ? 'leur' : 'son'} heure.` : ''}`;
     } catch {
         if (status) status.textContent = 'Le téléchargement a échoué. Réessaie depuis un autre navigateur.';
     }
@@ -4147,6 +4168,36 @@ function flightTimes(vol) {
 function transportTimes(transport) {
     const day = dateToPickerValue(resolveTripDate(transport.date));
     return travelTimes({ day, from: placeZone({ city: transport.depStation }), to: placeZone({ city: transport.arrStation }), depart: timeToPickerValue(transport.depTime), arrive: timeToPickerValue(transport.arrTime) });
+}
+
+// Vols et trajets, pour savoir où l'on est à une heure donnée (sureZone).
+function tripTravels() {
+    const travel = (item, times, from, to, isFlight) => {
+        const day = dateToPickerValue(resolveTripDate(item.date)), depart = timeToPickerValue(item.depTime);
+        const start = day && depart && from ? instant(day, depart, from) : 0;
+        return { day, from, to, start, end: start && times?.minutes ? start + times.minutes * 60000 : 0, isFlight };
+    };
+    return [
+        ...(appData.vols || []).map(vol => travel(vol, flightTimes(vol), placeZone({ code: vol.dep, city: vol.depCity }), placeZone({ code: vol.arr, city: vol.arrCity }), true)),
+        ...(appData.transports || []).map(item => travel(item, transportTimes(item), placeZone({ city: item.depStation }), placeZone({ city: item.arrStation }), false))
+    ].filter(item => item.day);
+}
+
+// Fuseau des étapes de ce jour-là, seulement si elles ont toutes le même.
+function stageZone(day) {
+    const stages = (appData.programme || []).filter(stage => {
+        const start = dateToPickerValue(resolveTripDate(stage.dateStart));
+        return start && start <= day && day <= (dateToPickerValue(resolveTripDate(stage.dateEnd)) || start);
+    });
+    const zones = new Set(stages.map(stage => placeZone({ city: stage.ville })));
+    return zones.size === 1 ? [...zones][0] : '';
+}
+
+// where : { code, city } du lieu ; isDeparture : l'heure est celle du départ ; orStage : à défaut, l'étape du jour. Vide : pas sûr.
+function appointmentZone(day, clock, where, travels) {
+    if (!where || !clock) return '';
+    const zone = placeZone(where) || (where.orStage ? stageZone(day) : '');
+    return where.isDeparture ? zone : sureZone({ day, clock, zone, travels });
 }
 
 // Carte fermée : seulement s'il y a un décalage ou un autre jour d'arrivée.

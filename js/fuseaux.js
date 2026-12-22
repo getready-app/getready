@@ -1,7 +1,7 @@
 // Fuseaux horaires des vols et des trajets : décalage, jour d'arrivée et durée réelle. Calculés sur l'appareil.
 // RÈGLE : un lieu qui n'est pas reconnu, ou qui peut en désigner deux, ne donne rien. On ne devine jamais une heure.
 // Codes d'aéroport vérifiés le 20/12/2026 avec deux bases publiques (OpenFlights, mwgg/Airports) : docs/JOURNAL.md.
-import { COUNTRIES, ELSEWHERE, offsetLabel, plain, zoneOffset } from './pays.js?v=306';
+import { COUNTRIES, ELSEWHERE, offsetLabel, plain, zoneOffset } from './pays.js?v=308';
 
 const AIRPORTS = {
     'Europe/Paris': 'CDG ORY BVA LYS MRS NCE TLS BOD NTE LIL SXB MPL RNS BES BIA AJA',
@@ -108,7 +108,7 @@ const isClock = value => /^([01]\d|2[0-3]):[0-5]\d$/.test(value || '');
 const isDay = value => /^\d{4}-\d\d-\d\d$/.test(value || '');
 
 // L'instant où il est cette heure-là, ce jour-là, dans ce fuseau.
-function instant(day, clock, zone) {
+export function instant(day, clock, zone) {
     const local = Date.parse(`${day}T${clock}:00Z`);
     const first = local - zoneOffset(zone, new Date(local)) * 60000;
     return local - zoneOffset(zone, new Date(first)) * 60000; // changement d'heure entre les deux
@@ -142,3 +142,30 @@ export function travelTimes({ day, from, to, depart, arrive, stops = [] }) {
     const shift = Math.round((Date.parse(localDay(end, to)) - Date.parse(day)) / DAY);
     return { ...result, minutes: Math.round((end - start) / 60000), when: shift ? SHIFTS[shift] || `${shift} jours après` : '' };
 }
+
+// Fuseau d'un rendez-vous, ou vide si on n'en est pas sûr. zone : celui de son lieu ou de son étape. Le jour d'un vol, une
+// étape peut mentir : « Rendez-vous à l'aéroport, 7 h » rangé dans l'étape Tokyo est à l'heure de Paris. On vérifie donc qu'on
+// peut y être à ce moment-là. travels : [{ day, from, to, start, end, isFlight }], start et end en millisecondes, 0 si inconnus.
+export function sureZone({ day, clock, zone, travels = [] }) {
+    if (!zone || !isDay(day) || !isClock(clock)) return '';
+    const time = instant(day, clock, zone);
+    const isElsewhere = travels.some(({ day: travelDay, from, to, start, end, isFlight }) => {
+        if (from && from === to) return false;
+        if (!from || !to) return isFlight && travelDay === day; // trajet en ville, gare pas reconnue : aucun doute
+        if (from !== zone && to !== zone) return travelDay === day;
+        if (!start || !end) return travelDay === day;
+        if (Math.abs(time - start) > DAY && Math.abs(time - end) > DAY) return false;
+        return to === zone ? time < end : time > start;
+    });
+    return isElsewhere ? '' : zone;
+}
+
+// Minutes à ajouter à l'heure du lieu pour avoir celle de cet appareil : 14:00 à Montréal, 20:00 à Paris, donc 360.
+export function deviceShift(day, clock, zone) {
+    if (!zone || !isDay(day) || !isClock(clock)) return 0;
+    const time = new Date(instant(day, clock, zone));
+    return -time.getTimezoneOffset() - zoneOffset(zone, time);
+}
+
+// « 20270416T061000Z » : l'heure universelle, que chaque agenda affiche à l'heure du lieu où l'on se trouve.
+export const calendarInstant = (day, clock, zone) => `${new Date(instant(day, clock, zone)).toISOString().slice(0, 19).replace(/[-:]/g, '')}Z`;

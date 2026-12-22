@@ -5672,6 +5672,7 @@ input::-webkit-date-and-time-value { margin: 0; text-align: left; }
 .travel-zone-note i { margin-right: 2px; color: var(--ep-accent-text); }
 .travel-clock { flex: none; max-width: 50%; color: var(--ep-accent-text); text-align: right; }
 .travel-clock small { display: block; color: var(--ep-ink-2); font-size: 13px; font-weight: 500; line-height: 1.35; }
+.today-item-time small { display: block; color: var(--ep-ink-2); font-size: 13px; font-weight: 500; text-align: right; }
 
 /* Bilan du voyage : « Envoyer aux autres » et « Bilan en CSV » côte à côte, sous « Qui doit quoi ». */
 .review-export { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: auto; }
