@@ -5,6 +5,24 @@
 
 ---
 
+## 22/12/2026 (Vérification obligatoire) — Protection de main : fusion impossible tant que la vérification automatique n'est pas au vert
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, obligatoire » (22/12).
+- **Fait** (réglage du dépôt GitHub) : protection de `main` ; vérifications exigées : `construire`, `base-simulee`, `parcours (tel-quel)`, `parcours (construit)` ; aussi pour les administrateurs ; poussée forcée et suppression interdites ; pas de relecture humaine imposée.
+- **Vérifié** : réglage relu (branche protégée, quatre vérifications).
+- **Noté** : guide `docs/PUBLIER-LA-VERSION-CONSTRUITE.md` (lire, retirer, renommer un travail) ; rappel dans `.github/workflows/publier.yml`.
+- **Tests** : `npm test` 979 sur 979. **Versions** : `app.js?v=291`, `app.css?v=291`, service worker `v351`.
+
+### PROCHAINE ÉTAPE
+
+Suite de la feuille de route avec l'accord de Mohamed.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Vérification automatique active) — Vérification automatique fusionnée : la publication attend tests, base simulée et 23 parcours
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
