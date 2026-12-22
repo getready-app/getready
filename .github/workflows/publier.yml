@@ -3,6 +3,8 @@
 #   (émulateur Firestore, deux modes) et parcours dans Chrome (site tel quel et version construite).
 # - Fusion dans main (ou lancement à la main) : les mêmes vérifications, puis publication de dist/ sur GitHub Pages
 #   seulement si toutes passent.
+# Les noms des travaux construire, base-simulee et parcours (tel-quel / construit) sont exigés par la protection de main
+# (docs/PUBLIER-LA-VERSION-CONSTRUITE.md) : en changer un demande de mettre ce réglage à jour.
 #   Ne marche qu'une fois « Settings → Pages → Source » sur « GitHub Actions » (accord de Mohamed, docs/PUBLIER-LA-VERSION-CONSTRUITE.md).
 name: Publier le site
 

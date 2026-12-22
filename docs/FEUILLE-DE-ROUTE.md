@@ -7,6 +7,8 @@
 
 ## Organisation en deux phases
 
+- **Échéance** (dite par Mohamed le 22/12/2026) : examen du BTS SIO SLAM vers mai-juin 2028. Plan proposé : phase 2 finie fin janvier 2027 ; gros chantiers (1b, 1c, 1d) au printemps 2027 ; lots produit été-automne 2027 ; finitions, vrais téléphones et préparation de l'oral début 2028.
+
 Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - **Décidé par Mohamed le 17/12/2026 :** phase 1 = design et fonctionnalités, avec des données fictives en local à la place de Firebase ; phase 2 = sécurité, Firebase et tout ce qui va avec, après validation de la phase 1.
 - **Proposé puis validé par Mohamed le 17/12 :** le classement des tâches ci-dessous (phase 1 = l'appli existante ; lot 1c en phase 2 ; une seule branche `phase-1-design`).
@@ -202,7 +204,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 
 ## Lot 5 — Effet waouh · à faire
 
-- [ ] Import d'une réservation en collant l'e-mail de confirmation (extraction locale, validation avant enregistrement)
+- [x] Import d'une réservation en collant l'e-mail de confirmation (extraction locale, validation avant enregistrement) — fait le 22/12 : vol, train, hébergement, billet (`js/import-reservation.js`, « Ajouter » → « Coller un e-mail de réservation »)
 - [x] Documents hors ligne : photo, image ou PDF joint à une réservation, un vol, un trajet ou une info (demande de Mohamed, 19/12 ; `js/pieces.js`), stocké dans l'appareil ; stockage en ligne et partage : voir `A-ACTIVER-PLUS-TARD.md`
 - [x] Rappels sur l'accueil (« À ne pas oublier ») : document, réservation à faire, préparatifs, enregistrement en ligne, dépense à régler (20/12, en ligne)
 - [x] Rappels du séjour sur le téléphone, avec consentement, même appli fermée : départ, vols, réservations à faire ; relais Cloudflare et site en ligne le 21/12
