@@ -5,6 +5,25 @@
 
 ---
 
+## 22/12/2026 (Firebase 13.4.0 en ligne) — Firebase récent et allégé en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (22/12).
+- **Fait** : demande de fusion n° 75, cinq vérifications obligatoires au vert (vitesse sur GitHub : démo 98, connexion 95) ; fusion (`main` = `f14d18e`), puis publication ; fichiers en ligne identiques à la construction.
+- **En ligne** : nouveau contrôle (version 13.4.0 seule servie, vraie base joignable sans compte, page de connexion sans Firestore) ; les 14 autres contrôles sans écart.
+- **Pas expliqué** : le parcours « commentaires » s'est arrêté une fois sans résultat sur le Mac ; 13 réussites sur 13 ensuite, dont 12 sous charge. Le lanceur affiche désormais les dernières lignes d'un parcours arrêté.
+- **À faire par Mohamed** : une vraie connexion sur son téléphone (Safari).
+- **Tests** : `npm test` 1008 sur 1008. **Versions** : `app.js?v=299`, `app.css?v=299`, service worker `v359`.
+
+### PROCHAINE ÉTAPE
+
+Décision de Mohamed sur l'historique public, puis les gros chantiers du printemps.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (Firebase 13.4.0 par npm) — Firebase récent et allégé, fabriqué à partir du paquet npm ; vrai Firebase essayé dans Chrome
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

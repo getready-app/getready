@@ -31,6 +31,8 @@ for (const nom of parcours) {
     if (!bon) rates++;
     console.log(`${bon ? '✔' : '✖'} ${nom} : ${total} (${Math.round((Date.now() - debut) / 1000)} s)`);
     for (const ligne of problemes.slice(0, 6)) console.log(`    ${ligne.trim().slice(0, 300)}`);
+    // Parcours arrêté sans résultat : ses dernières lignes disent pourquoi.
+    if (total === 'PAS DE TOTAL') for (const ligne of sortie.texte.trim().split('\n').slice(-12)) console.log(`    ${ligne.slice(0, 300)}`);
 }
 console.log(`\n${parcours.length - rates} parcours sur ${parcours.length} sans écart${process.env.CONSTRUIT ? ' (version construite)' : ''}.`);
 process.exitCode = rates ? 1 : 0;
