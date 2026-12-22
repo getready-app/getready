@@ -237,6 +237,7 @@ test('rouvrir une fenêtre repart sans message d’erreur', () => {
     const modal = app.textField('modal-infos');
     modal.querySelectorAll = () => [app.inputs['info-title']];
     modal.classList = { add() {}, remove() {} };
+    app.run('placeUndoToast = () => {}'); // le bandeau « Annuler » a son essai dans tests/fenetre-page-bloquee.test.mjs
     app.run(`openModal('modal-infos')`);
     assert.deepEqual(shownErrors(app), {});
 });

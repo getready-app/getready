@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 22/12/2026 (Vitesse obligatoire).
+> Dernière mise à jour : 22/12/2026 (Fenêtres <dialog>).
 
 ---
 
@@ -239,6 +239,7 @@
 - **Relecture du code et vitesse sur GitHub** (22/12) : ESLint à zéro, Lighthouse avec planchers ; mise en ligne avec accord.
 - **Relecture du code et vitesse actives** (22/12) : avant chaque publication ; site vérifié.
 - **Vitesse obligatoire** (22/12) : main protégée par cinq vérifications.
+- **Fenêtres <dialog>** (22/12) : 28 fenêtres modernisées, même apparence ; mise en ligne avec accord.
 
 ### En cours
 
@@ -282,7 +283,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (1003 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (1007 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -585,6 +586,7 @@
 - **22/12/2026 (Relecture du code et vitesse sur GitHub)** — ESLint et Lighthouse à chaque demande de fusion et avant chaque publication ; 1003 tests.
 - **22/12/2026 (Relecture du code et vitesse actives)** — ESLint et Lighthouse actifs avant chaque publication ; 1003 tests.
 - **22/12/2026 (Vitesse obligatoire)** — Protection de main : la vitesse est la cinquième vérification exigée avant toute fusion ; 1003 tests.
+- **22/12/2026 (Fenêtres <dialog>)** — Les 28 fenêtres de l'appli sont de vrais <dialog> (lot 1e) ; 1007 tests.
 
 ## 9. En attente de Mohamed
 
