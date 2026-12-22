@@ -1,7 +1,7 @@
 // T21 (tour complet du 18/12/2026) : les cartes de vol et de trajet étaient des <div> cliquables. Au clavier, on pouvait
 // supprimer un vol mais ni l'ouvrir ni le modifier. Attendu : un vrai bouton, avec aria-expanded.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 import * as fuseaux from '../js/fuseaux.js';

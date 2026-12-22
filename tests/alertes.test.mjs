@@ -1,6 +1,6 @@
 // Alertes d'une journée du planning (js/alertes.js).
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import { dayAlerts } from '../js/alertes.js';
 

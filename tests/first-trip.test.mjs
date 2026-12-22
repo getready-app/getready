@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 
@@ -76,6 +76,6 @@ test('le changement de compte ou de séjour repart d’un état neutre', () => {
     const resetStart = appSource.indexOf('window.resetAppDataForSyncContext = function resetAppDataForSyncContext() {');
     const resetEnd = appSource.indexOf('\n};', resetStart);
     assert.ok(resetStart >= 0 && resetEnd > resetStart, 'expected the account and trip reset to be present');
-    assert.match(appSource.slice(resetStart, resetEnd), /appData = createEmptyTripData\(\);/);
+    assert.match(appSource.slice(resetStart, resetEnd), /setAppData\(createEmptyTripData\(\)\);/);
     assert.match(appSource, /if \(!appData\.tripTitle\) appData\.tripTitle = 'Mon séjour';/);
 });

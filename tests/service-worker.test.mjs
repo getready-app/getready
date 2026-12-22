@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 
@@ -260,12 +260,12 @@ test('chaque fichier appelé par les feuilles de style et les scripts du site es
             needed.add(target.pathname.slice(1) + target.search);
         }
     }
-    for (const name of (await readdir(new URL('../js/', import.meta.url))).filter(file => file.endsWith('.js'))) {
+    for (const name of (await readdir(new URL('../js/', import.meta.url), { recursive: true })).filter(file => file.endsWith('.js'))) {
         const js = await readFile(new URL(`../js/${name}`, import.meta.url), 'utf8');
         for (const [, path] of js.matchAll(/['"`](images\/[\w./-]+\.(?:jpe?g|png|webp|svg|gif|avif))['"`]/g)) needed.add(path);
-        // Modules importés (import … from './x.js' ou import './x.js') : chargés avec leur ?v=, depuis js/.
-        for (const [, path] of js.matchAll(/^\s*import\s+(?:[^'"]*?\s+from\s+)?['"](\.\/[\w./-]+\.js(?:\?v=\d+)?)['"]/gm)) {
-            const target = new URL(path, 'https://getready.example/js/');
+        // Modules importés (import … from './x.js' ou import './x.js') : chargés avec leur ?v=, depuis le dossier du fichier.
+        for (const [, path] of js.matchAll(/^\s*import\s+(?:[^'"]*?\s+from\s+)?['"](\.\.?\/[\w./-]+\.js(?:\?v=\d+)?)['"]/gm)) {
+            const target = new URL(path, `https://getready.example/js/${name}`);
             needed.add(target.pathname.slice(1) + target.search);
         }
     }

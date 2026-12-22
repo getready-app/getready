@@ -2,7 +2,8 @@
 // et absence de fenêtres du navigateur dans le code de l'appli. Faux DOM minimal : il imite ce que le module utilise
 // (createElement, <dialog> avec showModal/close, événements, focus).
 import assert from 'node:assert/strict';
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 
@@ -342,7 +343,7 @@ test('navigateur sans <dialog>, ou fenêtre impossible à ouvrir : la question p
 });
 
 test('l’appli n’appelle plus jamais confirm(), prompt() ou alert() du navigateur, sauf dans les replis', async () => {
-    const files = (await readdir(new URL('../js/', import.meta.url))).filter(name => name.endsWith('.js'));
+    const files = (await readdir(new URL('../js/', import.meta.url), { recursive: true })).filter(name => name.endsWith('.js'));
     const calls = {};
     for (const name of files) {
         const code = (await readFile(new URL(`../js/${name}`, import.meta.url), 'utf8'))
@@ -391,6 +392,7 @@ function runImport({ answer, changeDuringQuestion = false, storageFull = false }
         STORAGE_KEY: 'voyage_data', currentTripMark: () => 'sejour-a',
         document: { getElementById: () => null },
         localStorage: { getItem: key => stored.get(key) ?? null, setItem(key, value) { if (storageFull) throw new Error('plein'); stored.set(key, value); } },
+        setAppData(data) { context.appData = data; },
         ensureDataShape() {}, migrateLegacyProgramme() {},
         saveToLocalStorage() { calls.push(['enregistré', context.appData.tripTitle]); },
         refreshAllUI() { calls.push(['affichage']); },

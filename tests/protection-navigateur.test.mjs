@@ -8,7 +8,7 @@ const lire = chemin => readFile(new URL(`../${chemin}`, import.meta.url), 'utf8'
 const html = await lire('index.html');
 const balises = [...html.matchAll(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/g)];
 const regle = new Map(balises[0][1].split(';').map(partie => { const [nom, ...valeurs] = partie.trim().split(/\s+/); return [nom, valeurs]; }));
-const scripts = await Promise.all((await readdir(new URL('../js/', import.meta.url))).filter(nom => nom.endsWith('.js')).map(nom => lire(`js/${nom}`)));
+const scripts = await Promise.all((await readdir(new URL('../js/', import.meta.url), { recursive: true })).filter(nom => nom.endsWith('.js')).map(nom => lire(`js/${nom}`)));
 const code = scripts.join('\n').replace(/^\s*\/\/.*$/gm, '');
 
 test('une seule règle, placée avant tout script et toute feuille de style', () => {

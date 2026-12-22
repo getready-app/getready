@@ -2,7 +2,7 @@
 // Dans Safari, le champ date invisible (131 px) du petit bouton calendrier (44 px) faisait glisser six fenêtres ; Chrome ne
 // le montrait pas. Les mesures réelles sont faites dans Chrome et dans Safari (voir docs/JOURNAL.md).
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 
 const [epure, base, force, app] = await Promise.all(['css/epure.css', 'css/base.css', 'css/epure-force.css', 'js/app.js'].map(path => readFile(new URL(`../${path}`, import.meta.url), 'utf8')));

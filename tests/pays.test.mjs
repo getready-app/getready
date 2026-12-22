@@ -1,6 +1,6 @@
 // Infos pratiques par pays (js/pays.js). Les numéros d'urgence sont figés ici : en changer un oblige à revérifier deux sources officielles.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import { CHECKED, COUNTRIES, countriesOf, countryNames, countrySources, countryTimes, isOutdated, offsetLabel, plugText, tripCountries, zoneOffset } from '../js/pays.js';
 

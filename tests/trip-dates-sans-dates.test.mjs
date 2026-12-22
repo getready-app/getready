@@ -4,7 +4,7 @@
 // Comme les autres tests de app.js, on découpe les vraies fonctions par leur texte et on les fait
 // tourner dans vm, avec une horloge figée (le test ne dépend pas du jour où il tourne).
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 import * as fuseaux from '../js/fuseaux.js';

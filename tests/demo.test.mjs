@@ -1,7 +1,7 @@
 // Démo publique unique « Printemps au Japon » (demande de Mohamed, 06/12/2026) : choix du scénario d'après l'URL,
 // anciens liens des démos retirées, nettoyage de leurs données, et contenu fictif.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 

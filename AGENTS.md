@@ -44,7 +44,8 @@ Site statique, HTML + CSS + JavaScript natif en modules ES. **Le site ne charge 
 | Fichier | Rôle |
 |---|---|
 | `index.html` (1 160 lignes) | Pages `#page-accueil`, `#page-programme`, `#page-checklist`, `#page-budget`, `#page-infos`, `#page-settings`, écran de connexion `#auth-gate`, 13 fenêtres `div.modal[role=dialog]` |
-| `js/app.js` (5 738 lignes) | Tout le reste : données (`appData`), rendu des pages, dates, budget, exports, démos, actions |
+| `js/appli/*.js` | Base de l'appli (décision 0008) : textes, état (`appData`, remplacé seulement par `setAppData`), dates, champs, trajets, calculs du budget, exports, cartes. Un fichier ne se sert que de plus simples que lui, jamais d'`app.js` (`tests/decoupage.test.mjs`). Nouveau fichier : l'ajouter à `sw.js` |
+| `js/app.js` (7 955 lignes) | Rendu des pages et actions ; découpage page par page en cours (lot 1b) |
 | `js/firebase-sync.js` (1 323 lignes) | Connexion, synchronisation `onSnapshot`, séjours multiples, invitations, panneau Compte. SDK Firebase 13.4.0 chargé depuis `vendor/firebase-13.4.0/` |
 | `outils/donnees-fictives/` | Mode données fictives (phase 1, décision 0002) : faux SDK Firebase branché par une import map, données inventées, serveur local sur 127.0.0.1:8010. Jamais chargé par le site publié (tests de sécurité). |
 | `js/dialogs.js` | Fenêtres de l'appli (`askConfirm`, `askText`, `showMessage`, élément `<dialog>`) à la place de `confirm` / `prompt` / `alert` (M9) |

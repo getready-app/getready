@@ -5,8 +5,8 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const racine = new URL('../', import.meta.url);
-export const ADRESSE = /((?:\.\/|\bjs\/|\bcss\/)?[\w./-]+\.(?:js|css))\?v=(\d+)/g;
-export const fichiersDuSite = async () => ['index.html', 'sw.js', 'css/app.css', ...(await readdir(new URL('js/', racine))).filter(nom => nom.endsWith('.js')).map(nom => `js/${nom}`)];
+export const ADRESSE = /((?:\.\.?\/|\bjs\/|\bcss\/)?[\w./-]+\.(?:js|css))\?v=(\d+)/g;
+export const fichiersDuSite = async () => ['index.html', 'sw.js', 'css/app.css', ...(await readdir(new URL('js/', racine), { recursive: true })).filter(nom => nom.endsWith('.js')).map(nom => `js/${nom}`)];
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const actuelle = Number((await readFile(new URL('index.html', racine), 'utf8')).match(/js\/app\.js\?v=(\d+)/)[1]);

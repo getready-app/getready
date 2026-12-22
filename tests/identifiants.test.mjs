@@ -1,6 +1,6 @@
 // F5 : deux ajouts à la même milliseconde (deux personnes, ou un double appui) recevaient le même identifiant.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 

@@ -1,7 +1,7 @@
 // GetReady ajouté à l'écran d'accueil (demande de Mohamed, 19/12/2026) : écran d'ouverture à la taille de l'appareil, fond
 // de l'appli dès le départ, vrai haut de l'écran visible en mode fictif.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 

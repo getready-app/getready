@@ -6,7 +6,7 @@
 // - La valeur « eur » enregistrée avec une dépense n'est plus un faux 0 quand le taux manque.
 // Les fonctions sont découpées dans js/app.js et js/currency.js par leur texte et tournent dans vm avec un faux DOM.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 

@@ -1,6 +1,6 @@
 // Rôle lecteur (règles n° 3) : l'appli ne laisse rien modifier, n'envoie rien, et l'organisateur choisit le rôle.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 

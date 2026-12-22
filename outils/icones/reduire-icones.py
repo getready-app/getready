@@ -33,7 +33,7 @@ POLICES = {'fa-solid-900.woff2': ('icones-pleines.woff2', 'Solid', 900), 'fa-reg
 
 def sources_du_site():
     fichiers = [RACINE / 'index.html', RACINE / 'confidentialite.html']
-    fichiers += sorted((RACINE / 'js').glob('*.js')) + sorted((RACINE / 'css').glob('*.css'))
+    fichiers += sorted((RACINE / 'js').rglob('*.js')) + sorted((RACINE / 'css').glob('*.css'))
     return '\n'.join(f.read_text(encoding='utf-8') for f in fichiers)
 
 

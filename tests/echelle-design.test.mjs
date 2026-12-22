@@ -1,7 +1,7 @@
 // Étape 8 (design unifié) : une seule échelle de textes, de graisses et d'arrondis dans le design épuré. Avant : 29 tailles
 // de texte affichées, 9 graisses et 6 arrondis de cartes.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 
 const read = async path => (await readFile(new URL(`../${path}`, import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');

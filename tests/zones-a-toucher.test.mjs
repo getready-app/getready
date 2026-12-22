@@ -1,7 +1,7 @@
 // T23 (tour complet du 18/12/2026) : beaucoup de boutons et de champs faisaient moins de 44 px au doigt (règle
 // d'AGENTS.md). La vraie taille se mesure dans le navigateur ; ici, on garde la règle et les cas particuliers. T30 aussi.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');

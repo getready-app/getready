@@ -1,7 +1,7 @@
 // T8 (tour complet du 18/12/2026) : après un renommage, de nouvelles dates ou un import, « Mes séjours » et « Changer de
 // séjour » gardaient l'ancien nom et les anciennes dates jusqu'au rechargement.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 

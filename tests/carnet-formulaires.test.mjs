@@ -1,6 +1,6 @@
 // Carnet et formulaires : T41, T91, T93 à T97 (tour complet du 18/12/2026).
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 import * as fuseaux from '../js/fuseaux.js';

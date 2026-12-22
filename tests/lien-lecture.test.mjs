@@ -1,6 +1,6 @@
 // Lien de lecture sans compte (js/lien-lecture.js, règles n° 4) : ce que la copie garde, sa fin, le jeton, et le branchement.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import { isLinkToken, LINK_PARTS, linkCopy, linkExpiry, linkUrl, newLinkToken } from '../js/lien-lecture.js';
 

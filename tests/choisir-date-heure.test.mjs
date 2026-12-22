@@ -1,7 +1,7 @@
 // T28 et T109 (tour complet du 18/12/2026) : le champ « Choisir » était trop étroit pour sa date ou son heure (« 18, »).
 // La valeur se lit dans le champ texte ; le sélecteur est un bouton de 44 px qui garde son nom.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 

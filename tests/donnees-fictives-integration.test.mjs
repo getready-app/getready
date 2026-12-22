@@ -15,7 +15,8 @@
 // Node ne sait pas importer un module par http : chaque module est d'abord demandé au serveur (on vérifie la
 // réponse), puis le MÊME fichier est importé depuis le disque.
 import assert from 'node:assert/strict';
-import { readFile, readdir } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import path from 'node:path';
 import test, { after } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';

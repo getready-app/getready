@@ -1,7 +1,7 @@
 // T32, T33, T50, T51, T98, T99, T100 (tour complet du 18/12/2026) : aucun mot technique à l'écran, et des textes qui disent
 // la situation et quoi faire.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 

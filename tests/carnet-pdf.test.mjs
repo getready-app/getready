@@ -1,6 +1,6 @@
 // Carnet en PDF (js/carnet-pdf.js) : contenu du document.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import { budgetReportHtml, tripBookHtml } from '../js/carnet-pdf.js';
 

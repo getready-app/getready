@@ -1,6 +1,6 @@
 // Version d'avant l'import : gardée, montrée seulement pour son séjour, et échangée (jamais perdue) quand on y revient.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 
@@ -16,7 +16,7 @@ function setup({ answer = true } = {}) {
         localStorage: { getItem: key => stored.get(key) ?? null, setItem: (key, value) => { stored.set(key, value); } },
         document: { getElementById: id => ({ 'trip-before-import': block, 'trip-before-import-label': label })[id] || null },
         askConfirm: async () => { if (context.duringQuestion) context.duringQuestion(); return answer; }, setTripBackupFeedback: text => messages.push(text),
-        ensureDataShape() {}, migrateLegacyProgramme() {}, refreshAllUI() {}, saveToLocalStorage: () => saved.push(context.appData.tripTitle),
+        setAppData(data) { context.appData = data; }, ensureDataShape() {}, migrateLegacyProgramme() {}, refreshAllUI() {}, saveToLocalStorage: () => saved.push(context.appData.tripTitle),
         selectedItineraryDayByProgramme: {}, selectedItineraryRouteModeByDay: {}, collapsedChecklistCategories: new Set(), expandedVols: {}, expandedTransports: {}
     });
     vm.runInContext(`function currentTripMark() { return mark; }\n${code}`, context);

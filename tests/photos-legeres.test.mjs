@@ -1,7 +1,7 @@
 // Vitesse sur téléphone (E3, accord de Mohamed du 19/12/2026) : les quatre images de voyage pesaient 2,4 Mo, et la fenêtre
 // « Modifier le séjour » les chargeait en entier pour des vignettes.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 
 const root = new URL('../', import.meta.url);

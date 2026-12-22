@@ -6,7 +6,7 @@
 // aux parties à remettre (reprise après relecture, donnees-R1).
 // Les fonctions sont découpées dans js/app.js par leur texte et tournent dans vm avec un faux DOM minimal.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 

@@ -1,7 +1,7 @@
 // T12 (tour complet du 18/12/2026) : le panneau « Partager » ne disait pas quel séjour on partage ; on pouvait inviter
 // quelqu'un au mauvais voyage. (L'ancien lien, lui, est effacé depuis T16 : tests/firebase-sync.test.mjs.)
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 

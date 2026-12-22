@@ -1,6 +1,6 @@
 // Mode « Aujourd'hui » (js/aujourdhui.js) : le calcul de la journée et son HTML, sans navigateur.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import { dayPlan, deviceClock, directionsUrl, findPhone, LATE_MINUTES, placeInMapsLink, todayHtml, tripDay, whenText } from '../js/aujourdhui.js';
 

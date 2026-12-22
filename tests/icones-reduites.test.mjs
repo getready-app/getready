@@ -14,7 +14,7 @@ const complete = await read('vendor/fontawesome-free-6.4.0/css/all.min.css');
 async function sourcesDuSite() {
     const fichiers = ['index.html', 'confidentialite.html'];
     for (const dossier of ['js', 'css']) {
-        fichiers.push(...(await readdir(new URL(`${dossier}/`, root))).filter(nom => nom.endsWith(`.${dossier}`)).sort().map(nom => `${dossier}/${nom}`));
+        fichiers.push(...(await readdir(new URL(`${dossier}/`, root), { recursive: true })).filter(nom => nom.endsWith(`.${dossier}`)).sort().map(nom => `${dossier}/${nom}`));
     }
     return (await Promise.all(fichiers.map(read))).join('\n');
 }

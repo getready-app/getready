@@ -7,7 +7,7 @@
 // ajoutée par le serveur local. Le démarrage (initializeFirebase) est le vrai.
 // Plusieurs onglets d'un même navigateur partagent le même localStorage (base fictive et données de l'appli).
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';

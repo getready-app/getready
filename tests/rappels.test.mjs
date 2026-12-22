@@ -1,6 +1,6 @@
 // Rappels de l'accueil (js/rappels.js) : ce qui demande une action, au bon moment, sans rien inventer.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import { tripReminders } from '../js/rappels.js';
 
