@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 22/12/2026 (Historique public nettoyé).
+> Dernière mise à jour : 22/12/2026 (Lot 1c : l'année des réservations).
 
 ---
 
@@ -245,6 +245,7 @@
 - **Firebase 13.4.0 par npm** (22/12) : 50 Ko de moins, personne déconnecté ; mise en ligne avec accord.
 - **Firebase 13.4.0 en ligne** (22/12) : tout vérifié ; vraie connexion sur téléphone à faire par Mohamed.
 - **Historique public nettoyé** (22/12) : site identique ; anciens numéros de version périmés.
+- **Année des réservations** (22/12) : écrite quand elle serait mal devinée ; itinéraire à faire avec la migration.
 
 ### En cours
 
@@ -288,7 +289,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (1008 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (1016 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -597,6 +598,7 @@
 - **22/12/2026 (Firebase 13.4.0 par npm)** — Firebase récent et allégé, fabriqué à partir du paquet npm ; vrai Firebase essayé dans Chrome ; 1008 tests.
 - **22/12/2026 (Firebase 13.4.0 en ligne)** — Firebase récent et allégé en ligne ; 1008 tests.
 - **22/12/2026 (Historique public nettoyé)** — Historique Git nettoyé, à la demande de Mohamed ; 1008 tests.
+- **22/12/2026 (Lot 1c : l'année des réservations)** — Vols, trajets et réservations gardent leur vraie année ; 1016 tests.
 
 ## 9. En attente de Mohamed
 

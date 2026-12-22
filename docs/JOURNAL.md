@@ -5,6 +5,26 @@
 
 ---
 
+## 22/12/2026 (Lot 1c : l'année des réservations) — Vols, trajets et réservations gardent leur vraie année
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « ok continue » (22/12), suite de la feuille de route.
+- **Problème** : la date choisie dans le calendrier était enregistrée sans année, puis l'année était devinée. Six cas essayés sur huit étaient faux : un train du 30 déc. 2026 pour un séjour d'août 2027 était relu le 30 déc. 2027.
+- **Fait** : `dateToBookingValue()` écrit l'année quand la date courte serait relue dans une autre année, ou si le séjour n'a pas de dates. Même règle pour les deux imports d'e-mail, qui lisaient l'année puis la perdaient.
+- **Prudence** : format déjà lu par les versions précédentes (retour arrière possible), règles Firebase inchangées, aucune date existante réécrite. L'itinéraire n'est pas concerné : ses activités sont reliées à leur journée par le texte exact de la date.
+- **Reste** : une réservation enregistrée avant avec une mauvaise année est à corriger à la main ; les journées d'un séjour de plus d'un an gardent l'ancien défaut.
+- **Vérifié** : 1016 tests ; nouveau parcours `dates-reservations` (320, 390 et 1280 px).
+- **Tests** : `npm test` 1016 sur 1016. **Versions** : `app.js?v=300`, `app.css?v=300`, service worker `v360`.
+
+### PROCHAINE ÉTAPE
+
+Mise en ligne avec l'accord de Mohamed, puis dates de l'itinéraire (migration, lot 1c).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (Historique public nettoyé) — Historique Git nettoyé, à la demande de Mohamed
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

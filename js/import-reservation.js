@@ -327,7 +327,7 @@ export function lireConfirmation(texte, forceType = '') {
     }
     if (!type) return { type: null, champs: {}, resume: '', trouves: [], aVerifier: [], points };
     const lecture = LECTEURS[type](brut, lignes(brut));
-    // Le formulaire ne garde que « 12 oct. » : la date complète sert à prévenir si elle tombe hors du séjour.
+    // La date complète : l'année est gardée dans le formulaire si besoin, et prévient quand la date tombe hors du séjour.
     const date = datesDuTexte(brut).find(d => d.annee && dateAffichee(d) === lecture.champs.date);
     const jour = date ? `${date.annee}-${String(date.mois + 1).padStart(2, '0')}-${String(date.jour).padStart(2, '0')}` : '';
     return { type, ...lecture, jour, points };

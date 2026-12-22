@@ -139,6 +139,8 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Parité Playwright : interface identique
 
 ### 1c — Dates ISO, fuseaux et migration · `lot-1c-dates` · **phase 2 (à valider)**
+- [x] Première étape, sans migration (22/12) : un vol, un trajet ou une réservation garde son année quand elle serait mal devinée (« 5 janv. 2028 ») ; imports compris ; aucune donnée existante réécrite
+- [ ] Itinéraire : même garantie pour les journées (reliées à leurs activités par le texte de la date, donc avec la migration)
 - [ ] Modèle : `days` ISO, `day` + `time`, `timeZone` IANA ; affichage via `Intl` (M1)
 - [ ] Migration `schemaVersion` 1 → 2, pure, testée sur démos + cas limites
 - [ ] Sauvegarde avant migration (brouillons compris), double écriture des anciens champs, empreinte pour détecter les modifications faites par une ancienne version, comparaison normalisée, retour arrière documenté
