@@ -1,7 +1,7 @@
 // Lot 1c : dates complètes de l'itinéraire (js/dates-itineraire.js). Conversion vérifiée avec la vraie lecture des dates de
 // js/app.js et une horloge figée : ce qui est affiché avant et après doit être identique. Séjours inventés.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 import { alignVersions, convertItinerary, endAfterStart, followTripDates, fullDatesOpen, sameReading } from '../js/dates-itineraire.js';

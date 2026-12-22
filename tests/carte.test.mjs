@@ -1,7 +1,7 @@
 // Carte du séjour (js/carte.js) : calculs, recherche de lieu, fichiers officiels de MapLibre.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import { formatPosition, MAP_VERSION, mapView, parsePosition, placeSearchUrl, readPlaces, suggestedQuery, tripPlaces, walkEstimate } from '../js/carte.js';
 

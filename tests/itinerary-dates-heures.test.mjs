@@ -6,7 +6,7 @@
 // Les vraies fonctions de app.js sont découpées par leur texte et tournent dans vm, avec un faux DOM minimal
 // et une horloge figée au 18/12/2026 (jour du tour complet).
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 

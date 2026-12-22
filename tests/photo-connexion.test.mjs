@@ -1,7 +1,7 @@
 // Photo de l'écran de connexion au choix (demande de Mohamed, 19/12/2026) : le Fuji par défaut, une photo personnelle
 // gardée dans l'appareil. Le vrai parcours est vérifié dans Chrome et dans Safari.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test, { beforeEach } from 'node:test';
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');

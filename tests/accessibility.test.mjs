@@ -1,7 +1,7 @@
 // Accessibilité (E4 de l'audit du 06/12/2026) : champs reliés à leur étiquette, noms accessibles qui contiennent le
 // texte visible (WCAG 2.5.3), groupes nommés, pastille des taux dans la bonne couleur (F3).
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');

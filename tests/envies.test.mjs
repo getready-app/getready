@@ -1,6 +1,6 @@
 // Liste d'envies (js/envies.js) : saisie, doublons, placement dans une journée, préparation d'un vote ; branchement.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import { cleanWish, placeWish, wishesForVote, WISH_MAX } from '../js/envies.js';
 

@@ -1,7 +1,7 @@
 // Rappels du séjour sur le téléphone (js/notifications.js, sw.js, js/app.js) : quels rappels, à quelle heure, ce qui est
 // envoyé au relais, et ce que fait le service worker quand un rappel arrive.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport, reminderTime } from '../js/notifications.js';

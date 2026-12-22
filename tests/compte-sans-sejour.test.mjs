@@ -1,7 +1,7 @@
 // T11 (tour complet du 18/12/2026) : un compte sans séjour voyait un faux séjour « Mon séjour », et « Créer mon premier
 // séjour » tout en bas (y=2108 sur téléphone). Attendu : le bouton en haut, sans faux séjour, et jamais de données cachées.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 

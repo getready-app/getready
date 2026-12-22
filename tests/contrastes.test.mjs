@@ -2,7 +2,7 @@
 // Ces blocs ne doivent utiliser que les jetons --ep-*, et chaque couple texte / fond doit atteindre 4,5:1
 // en clair comme en sombre (WCAG AA). Les pages entières se mesurent dans le navigateur.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 
 const css = (await readFile(new URL('../css/epure.css', import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');

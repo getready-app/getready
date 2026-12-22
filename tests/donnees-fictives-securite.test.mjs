@@ -47,7 +47,7 @@ test('sw.js : le précache ne contient rien du mode fictif', async () => {
 });
 
 test('js/ : aucun fichier du site ne parle du mode fictif', async () => {
-    const fichiers = (await readdir(path.join(RACINE, 'js'))).filter(nom => /\.m?js$/.test(nom));
+    const fichiers = (await readdir(path.join(RACINE, 'js'), { recursive: true })).filter(nom => /\.m?js$/.test(nom));
     assert.ok(fichiers.includes('app.js') && fichiers.includes('firebase-sync.js'));
     for (const nom of fichiers) {
         const code = await lire(path.join('js', nom));

@@ -1,6 +1,6 @@
 // Petits défauts du Budget (tour complet du 18/12/2026) : T82 à T84, T90, T110, T111, T113.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 

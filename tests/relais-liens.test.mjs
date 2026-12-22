@@ -1,6 +1,6 @@
 // Liens Google Maps courts (M5) : lus par le relais de GetReady, plus par un service public.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 import relais, { FlightQuota } from '../flight-api/src/index.js';

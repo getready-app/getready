@@ -5,9 +5,26 @@
 
 ---
 
+## 23/12/2026 (Ranger le code, lot 1b, première partie) — La base de l'appli sort d'`app.js`
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **`js/app.js` passe de 9 698 à 7 955 lignes.** 12 fichiers dans `js/appli/`, chacun avec un seul rôle, du plus simple au plus complet, sans boucle (décision 0008).
+- **Rien ne change à l'écran, ni dans les données.** Le code est déplacé à l'identique par un script, puis comparé morceau par morceau. Seule nouveauté : `setAppData`, le seul endroit qui remplace le séjour affiché.
+- **Anciens tests gardés** : `tests/aides/lire-site.mjs` leur redonne le code dans l'ordre d'avant. Les contrôles de sécurité, d'icônes et de versions regardent aussi `js/appli/`.
+- **Tests** : `npm test` 1045 sur 1045 (4 nouveaux dans `tests/decoupage.test.mjs`) ; 31 parcours sans écart sur les deux versions (62 sur 62). **Versions** : `app.js?v=309`, `app.css?v=309`, service worker `v369`.
+
+### PROCHAINE ÉTAPE
+
+Mise en ligne (accord de Mohamed), puis la page Budget dans ses propres fichiers.
+
+---
+
 ## 22/12/2026 (Fuseaux : temps restant et agenda) — L'heure du lieu compte aussi dans « Aujourd'hui » et dans l'agenda
 
-**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, pas encore en ligne.
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, puis en ligne.
 
 ### Ce qui a été fait
 
@@ -21,7 +38,7 @@
 
 ### PROCHAINE ÉTAPE
 
-Mettre en ligne avec l'accord de Mohamed, puis `node outils/controler-en-ligne.mjs`.
+En ligne le 23/12/2026 à 0 h 02 (demande de fusion 79, accord de Mohamed ; 56 fichiers identiques, 14 contrôles du vrai site sans écart). Import dans un vrai agenda Google ou Apple : pas encore essayé. Reste du lot 1c : allumer la conversion des dates (décision 0007, avec son accord).
 
 ---
 

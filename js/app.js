@@ -8,394 +8,50 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=308';
+} from './currency.js?v=309';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, askText, showMessage } from './dialogs.js?v=308';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=308';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=308';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=308';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=308';
-import { dayAlerts } from './alertes.js?v=308';
-import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=308';
-import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=308';
-import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=308';
-import { tripReminders } from './rappels.js?v=308';
-import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=308';
-import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=308';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=308';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=308';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=308';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=308';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=308';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=308';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=308';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=308';
-import { readProfile, writeProfile } from './profil.js?v=308';
-import { calendarInstant, deviceShift, durationLabel, instant, placeZone, sureZone, travelTimes } from './fuseaux.js?v=308';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=308';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=308';
-import { lignesEtat, repond, texteAide } from './etat-service.js?v=308';
-import { alerteDate, lireConfirmation, TYPES as IMPORT_TYPES } from './import-reservation.js?v=308';
-import { convertItinerary, alignVersions, endAfterStart, followTripDates, FULL_DATES, fullDatesOpen } from './dates-itineraire.js?v=308';
-import { countAdditions, OLD_DEMO_KEY, readOldDemo, setAsideOldDemo } from './ancienne-demo.js?v=308';
-import './lien-lecture.js?v=308'; // avant firebase-sync.js : window.getReadyReadLinks
-import './firebase-sync.js?v=308';
-
-/**
- * Cap Commun — client application module.
- * State, rendering and actions live here. UI interactions use delegated events.
- */
-// Échappe les caractères HTML pour éviter l'injection de scripts (XSS) via les données saisies
-function esc(str) {
-    if (str === null || str === undefined) return '';
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
-
-// N'autorise que les liens http(s) — bloque javascript: et autres schémas dangereux dans les href
-// Lien tapé sans « https:// » : complété ; autre chose qu'une adresse web : null, à signaler (T97).
-function completeLink(value) {
-    const link = String(value || '').trim();
-    if (!link || /^https?:\/\/[^\s]+$/i.test(link)) return link;
-    return /^[\p{L}\d-]+(\.[\p{L}\d-]+)+([:/?#]\S*)?$/u.test(link) ? `https://${link}` : null;
-}
-
-function safeUrl(url) {
-    if (!url) return '';
-    const trimmed = String(url).trim();
-    if (/^https?:\/\//i.test(trimmed)) return esc(trimmed);
-    return '';
-}
-
-// Affiche une date "31 août" sous forme de pastille jour/mois empilés
-function dateBadgeHtml(dateStr) {
-    if (!dateStr) return '<span class="card-date"></span>';
-    const spaceIndex = dateStr.indexOf(' ');
-    const day = spaceIndex === -1 ? dateStr : dateStr.slice(0, spaceIndex);
-    const month = spaceIndex === -1 ? '' : dateStr.slice(spaceIndex + 1);
-    return `
-        <div class="date-badge">
-            <span class="date-badge-day">${esc(day)}</span>
-            ${month ? `<span class="date-badge-month">${esc(month)}</span>` : ''}
-        </div>
-    `;
-}
-
-// --- CARTE "AUJOURD'HUI" (Accueil) : convertit les dates en texte libre
-// ("31 août", "1er sept.") en vraies dates pour trouver ce qui se passe
-// aujourd'hui (ou le prochain événement) parmi vols/trains/activités.
-function stripAccents(str) {
-    return String(str).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-}
-
-const FR_MONTHS = [
-    ['janv', 0], ['fevr', 1], ['mars', 2], ['avr', 3], ['mai', 4],
-    ['juin', 5], ['juil', 6], ['aout', 7], ['sept', 8], ['oct', 9], ['nov', 10], ['dec', 11]
-];
-
-function parseFrenchDayMonth(dateStr) {
-    if (!dateStr) return null;
-    const cleaned = stripAccents(String(dateStr).toLowerCase()).replace(/[^a-z0-9\s]/g, ' ');
-    const m = cleaned.match(/(\d{1,2})\s*(?:er)?\s+([a-z]+)(?:\s+(\d{4}))?/);
-    if (!m) return null;
-    const day = parseInt(m[1], 10);
-    const monthWord = m[2];
-    const found = FR_MONTHS.find(([prefix]) => monthWord.startsWith(prefix) || prefix.startsWith(monthWord));
-    if (!found || day < 1 || day > 31) return null;
-    return { day, month: found[1], year: m[3] ? parseInt(m[3], 10) : null };
-}
-
-// Construit une date locale en refusant les dates impossibles (31 févr., 31 avr.…).
-function buildCalendarDate(year, monthIndex, day) {
-    const date = new Date(year, monthIndex, day);
-    return date.getFullYear() === year && date.getMonth() === monthIndex && date.getDate() === day ? date : null;
-}
-
-// Date complète sans ambiguïté : « 2027-01-02 » ou « 02/01/2027 ».
-function parseExactDate(value) {
-    const text = String(value || '').trim();
-    const iso = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if (iso) return buildCalendarDate(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
-    const numeric = text.match(/^(\d{1,2})[/. -](\d{1,2})[/. -](\d{4})$/);
-    if (numeric) return buildCalendarDate(Number(numeric[3]), Number(numeric[2]) - 1, Number(numeric[1]));
-    return null;
-}
-
-// Sans dates de séjour, une date sans année est la prochaine fois que ce jour
-// revient : cette année si elle est à venir, sinon l'an prochain (vu le 18 déc.
-// 2026, « 1er août » est le 1er août 2027). Une date passée depuis 30 jours au
-// plus reste dans l'année en cours : le séjour est sans doute en cours, et ses
-// journées doivent rester dans l'ordre. Lecture seulement : le texte enregistré
-// (« 1 août ») ne change pas. On cherche jusqu'à 4 ans plus loin : le 29 février
-// prend le prochain 29 février qui existe (vu le 18 déc. 2026 : 29 févr. 2028).
-// Les autres dates s'arrêtent à la première année trouvée, comme avant.
-const RECENT_PAST_DAYS = 30;
-
-function upcomingDate(day, monthIndex) {
-    const now = new Date();
-    const oldestKept = new Date(now.getFullYear(), now.getMonth(), now.getDate() - RECENT_PAST_DAYS);
-    for (let year = now.getFullYear() - 1; year <= now.getFullYear() + 4; year++) {
-        const date = buildCalendarDate(year, monthIndex, day);
-        if (date && date >= oldestKept) return date;
-    }
-    return null;
-}
-
-// Une date « jour + mois » sans année prend l'année qui la place pendant le
-// séjour : pour un séjour du 28 déc. 2026 au 3 janv. 2027, « 2 janv. » est le
-// 2 janvier 2027. Hors du séjour, on garde l'année la plus proche des dates du
-// séjour ; sans dates de séjour, la prochaine occurrence (upcomingDate).
-function inferTripDate(day, monthIndex, data) {
-    const start = parseExactDate(data?.tripStart);
-    const end = parseExactDate(data?.tripEnd);
-    if (!start && !end) return upcomingDate(day, monthIndex);
-    const from = start || end;
-    const to = end && end >= from ? end : from;
-    const years = [...new Set([from.getFullYear() - 1, from.getFullYear(), to.getFullYear(), to.getFullYear() + 1])];
-    const candidates = years.map(year => buildCalendarDate(year, monthIndex, day)).filter(Boolean);
-    // Une date qui n'existe pendant aucune année du séjour (29 févr. hors année
-    // bissextile) est refusée plutôt que déplacée dans une autre année.
-    if (!candidates.some(date => date.getFullYear() >= from.getFullYear() && date.getFullYear() <= to.getFullYear())) return null;
-    const inside = candidates.find(date => date >= from && date <= to);
-    if (inside) return inside;
-    const distance = date => date < from ? from - date : date - to;
-    return candidates.reduce((best, date) => distance(date) < distance(best) ? date : best);
-}
-
-// Point d'entrée unique pour lire une date saisie dans un séjour.
-function resolveTripDate(value, data = typeof appData === 'undefined' ? null : appData) {
-    const text = String(value || '').trim();
-    if (!text) return null;
-    if (/^\d{4}-\d{2}-\d{2}$/.test(text) || /^\d{1,2}[/. -]\d{1,2}[/. -]\d{4}$/.test(text)) return parseExactDate(text);
-    const numeric = text.match(/^(\d{1,2})[/. -](\d{1,2})$/);
-    if (numeric) return inferTripDate(Number(numeric[1]), Number(numeric[2]) - 1, data);
-    const parts = parseFrenchDayMonth(text);
-    if (!parts) return null;
-    return parts.year ? buildCalendarDate(parts.year, parts.month, parts.day) : inferTripDate(parts.day, parts.month, data);
-}
-
-function parsePickerDate(value) {
-    return resolveTripDate(value);
-}
-
-function dateToPickerValue(date) {
-    if (!date) return '';
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-}
-
-function dateToStoredValue(value) {
-    const date = parsePickerDate(value);
-    return date ? date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : String(value || '').trim();
-}
-
-// Itinéraire, deux formats (js/dates-itineraire.js) : « 5 janv. » (1) ou « 2028-01-05 » (2), selon le séjour. Une étape,
-// ses journées et ses activités sont reliées par ce texte exact : toute écriture passe par ici, tout affichage par
-// itineraryDayText (l'année n'est montrée que si elle serait mal devinée).
-function usesFullDates() {
-    return typeof appData !== 'undefined' && appData?.schemaVersion >= 2;
-}
-
-function dateToItineraryValue(value, full = usesFullDates()) {
-    const date = full ? parsePickerDate(value) : null;
-    return date ? dateToPickerValue(date) : dateToStoredValue(value);
-}
-
-function itineraryDayText(value) {
-    const text = String(value ?? '').trim();
-    return /^\d{4}-\d{2}-\d{2}$/.test(text) ? dateToBookingValue(text) : text;
-}
-
-// Date d'un vol, d'un trajet ou d'une réservation. Un billet a une vraie année : on l'écrit (« 5 janv. 2028 ») dès que
-// la date courte serait relue dans une autre année, ou si le séjour n'a pas encore de dates (l'année devinée changerait
-// avec le temps). Sinon la date reste courte (« 2 janv. »), comme avant. Une date déjà enregistrée et non retouchée
-// n'est jamais réécrite : son année devinée n'est pas sûre. L'itinéraire a sa propre règle, juste au-dessus.
-const BOOKING_DATE_FIELDS = ['vol-date', 'transport-date', 'billet-date'];
-
-function dateToBookingValue(value, previous = '') {
-    const text = String(value || '').trim();
-    if (text && text === String(previous || '').trim()) return text;
-    const short = dateToStoredValue(value);
-    const date = parsePickerDate(value);
-    if (!date) return short;
-    const hasTripDates = parseExactDate(appData?.tripStart) || parseExactDate(appData?.tripEnd);
-    if (hasTripDates && dateToPickerValue(parsePickerDate(short)) === dateToPickerValue(date)) return short;
-    return `${short} ${date.getFullYear()}`;
-}
-
-function syncDateText(input) {
-    clearFieldError(input);
-    clearRangeErrorAfterStartChange(input);
-    const picker = document.getElementById(input.dataset.datePicker);
-    if (picker) picker.value = dateToPickerValue(parsePickerDate(input.value));
-}
-
-function syncDatePicker(picker) {
-    const input = document.getElementById(picker.dataset.dateText);
-    if (input && picker.value) {
-        input.value = BOOKING_DATE_FIELDS.includes(input.id) || usesFullDates() ? dateToBookingValue(picker.value) : dateToStoredValue(picker.value);
-        clearFieldError(input);
-        clearRangeErrorAfterStartChange(input);
-    }
-}
-
-// « La fin est avant le début. » est écrit sous la date de fin, mais l'erreur venait souvent de la date de début :
-// la corriger efface aussi ce message (le prochain « Enregistrer » revérifie). Une date de fin illisible reste signalée.
-function clearRangeErrorAfterStartChange(input) {
-    if (input?.id !== 'prog-date-start') return;
-    if (document.getElementById('prog-date-end-error')?.textContent === ITINERARY_RANGE_ERROR) {
-        clearFieldError(document.getElementById('prog-date-end'));
-    }
-}
-
-// « 14:30 », « 14h30 », « 9h » ou « 9 h 30 » → « 09:30 » ; '' si ce n'est pas une heure.
-function timeToPickerValue(value) {
-    const match = String(value || '').trim().match(/^(\d{1,2})\s*(?::\s*(\d{2})|h\s*(\d{2})?)(?!\d)/i);
-    if (!match) return '';
-    const hours = Number(match[1]), minutes = Number(match[2] ?? match[3] ?? 0);
-    if (hours > 23 || minutes > 59) return '';
-    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
-}
-
-function syncTimeText(input) {
-    clearFieldError(input);
-    const picker = document.getElementById(input.dataset.timePicker);
-    if (picker) picker.value = timeToPickerValue(input.value);
-}
-
-function syncTimePicker(picker) {
-    const input = document.getElementById(picker.dataset.timeText);
-    if (input) {
-        input.value = picker.value;
-        clearFieldError(input);
-    }
-}
-
-function syncPickerControls(root = document) {
-    root.querySelectorAll('[data-date-picker]').forEach(syncDateText);
-    root.querySelectorAll('[data-time-picker]').forEach(syncTimeText);
-}
-
-// --- Message sous un champ (T5) ---
-// Comme le champ des fenêtres de l'appli (js/dialogs.js) : bordure rouge (aria-invalid),
-// texte relié au champ (aria-describedby) et lu aussitôt (role="alert"). Le message se
-// place sous la paire champ + « Choisir », et disparaît dès qu'on corrige le champ.
-// Une <div> et pas un <p> : en mode sombre, l'ancien CSS force la couleur des <p> de la page.
-function showFieldError(input, message) {
-    if (!input) return;
-    clearFieldError(input);
-    const error = document.createElement('div');
-    error.className = 'field-error';
-    error.setAttribute('role', 'alert');
-    error.textContent = message;
-    (input.closest('.picker-pair') || input.closest('.budget-amount-row') || input.closest('.budget-beneficiary-option') || input).after(error);
-    error.id = `${input.id}-error`;
-    const describedBy = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
-    input.setAttribute('aria-describedby', [...describedBy, error.id].join(' '));
-    input.setAttribute('aria-invalid', 'true');
-}
-
-function clearFieldError(input) {
-    if (!input?.id) return;
-    const errorId = `${input.id}-error`;
-    document.getElementById(errorId)?.remove();
-    input.removeAttribute('aria-invalid');
-    const describedBy = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(token => token && token !== errorId);
-    if (describedBy.length) input.setAttribute('aria-describedby', describedBy.join(' '));
-    else input.removeAttribute('aria-describedby');
-}
-
-// --- Champ obligatoire vide (T4) ---
-// « Enregistrer » ne s'arrête plus en silence. entries : [champ, message] dans l'ordre de la fenêtre, message vide
-// si le champ est bon. Tous les messages sont affichés, le focus va sur le premier champ à corriger.
-function reportFieldErrors(entries) {
-    entries.forEach(([input, message]) => (message ? showFieldError(input, message) : clearFieldError(input)));
-    const first = entries.find(([, message]) => message);
-    first?.[0]?.focus();
-    return Boolean(first);
-}
-
-// Dès que la personne corrige le champ, son message disparaît. Seulement les messages de showFieldError :
-// js/dialogs.js gère celui de ses propres fenêtres.
-function clearFieldErrorOnEdit(input) {
-    if (!input?.id) return;
-    if (document.getElementById(`${input.id}-error`)?.classList.contains('field-error')) clearFieldError(input);
-    // Départ et retour du séjour se vérifient ensemble : corriger l'un efface aussi le message de l'autre.
-    if (input.id === 'edit-trip-start') clearFieldError(document.getElementById('edit-trip-end'));
-    if (input.id === 'edit-trip-end') clearFieldError(document.getElementById('edit-trip-start'));
-}
-
-// Champs remplis par l'appli (recherche de vol, e-mail analysé) : aucun événement de saisie n'efface leur message.
-function clearFilledFieldErrors(root) {
-    root?.querySelectorAll?.('[aria-invalid="true"]').forEach(input => {
-        if (String(input.value || '').trim()) clearFieldError(input);
-    });
-}
-
-// --- Dates et heures de l'itinéraire (T5) ---
-// Une date ou une heure que l'appli ne sait pas lire n'est plus enregistrée telle quelle
-// (journée « abc », activité à « demain ») : message sous le champ, rien n'est enregistré.
-// Un champ vide reçoit le message missingMessage (T4). Une valeur déjà enregistrée et non
-// modifiée est gardée telle quelle, même illisible : on ne touche pas aux anciennes données.
-const ITINERARY_DATE_ERROR = 'Date non reconnue : écris 24/01 ou 24 janv.';
-const ITINERARY_TIME_ERROR = 'Heure non reconnue : écris 14:30';
-const ITINERARY_RANGE_ERROR = 'La fin est avant le début.';
-
-function itineraryFieldError(input, kind, missingMessage, storedValue = null) {
-    const value = String(input?.value || '').trim();
-    if (!value) return missingMessage;
-    if (storedValue !== null && storedValue !== undefined && value === String(storedValue).trim()) return '';
-    if (kind === 'time' ? timeToPickerValue(value) : parsePickerDate(value)) return '';
-    return kind === 'time' ? ITINERARY_TIME_ERROR : ITINERARY_DATE_ERROR;
-}
-
-// Formulaires d'activité (Gérer l'itinéraire et page) : l'heure et le nom sont obligatoires.
-// Heure de fin, facultative : après le début, ou dans la nuit pour une soirée (22:00 – 01:00).
-function activityEndError(start, end) {
-    if (!String(end || '').trim()) return '';
-    const [from, to] = [timeToPickerValue(start), timeToPickerValue(end)];
-    if (!to) return ITINERARY_TIME_ERROR;
-    return !from || to > from || (from >= '18:00' && to <= '06:00') ? '' : 'L’heure de fin doit être après l’heure de début.';
-}
-
-// « 09:30 – 11:00 », ou seulement le début.
-function activityTimeLabel(activity) {
-    return [activity.heure, activity.heureFin].filter(Boolean).join(' – ');
-}
-
-function setActivityEnd(activity, end) {
-    if (end) activity.heureFin = end;
-    else delete activity.heureFin;
-}
-
-function reportActivityErrors(timeInput, nameInput, storedTime = null, endInput = null) {
-    const timeError = itineraryFieldError(timeInput, 'time', 'Indique l’heure, par exemple 14:30.', storedTime);
-    return reportFieldErrors([
-        [timeInput, timeError],
-        ...(endInput ? [[endInput, timeError ? '' : activityEndError(timeInput.value, endInput.value)]] : []),
-        [nameInput, nameInput?.value.trim() ? '' : 'Indique le nom de l’activité.']
-    ]);
-}
-
-function timeSortKey(str) {
-    // « 9h », « 9h30 », « 9:05 » : heure puis minutes. Sans cela, « 9h » valait 00:09 (T107).
-    const parts = String(str || '').match(/(\d{1,2})\s*[h:.]\s*(\d{1,2})?/i);
-    if (parts) return parts[1].padStart(2, '0') + (parts[2] || '').padStart(2, '0');
-    const digits = String(str || '').replace(/\D/g, '');
-    if (!digits) return '9999';
-    if (digits.length <= 2) return `${digits.padStart(2, '0')}00`;
-    return digits.length <= 3 ? ('0' + digits).slice(-4) : digits.slice(0, 4);
-}
-
-function isSameDay(a, b) {
-    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-}
+import { askConfirm, askText, showMessage } from './dialogs.js?v=309';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=309';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=309';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=309';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=309';
+import { dayAlerts } from './alertes.js?v=309';
+import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=309';
+import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=309';
+import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=309';
+import { tripReminders } from './rappels.js?v=309';
+import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=309';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=309';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=309';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=309';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=309';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=309';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=309';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=309';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=309';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=309';
+import { readProfile, writeProfile } from './profil.js?v=309';
+import { deviceShift } from './fuseaux.js?v=309';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=309';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=309';
+import { lignesEtat, repond, texteAide } from './etat-service.js?v=309';
+import { alerteDate, lireConfirmation, TYPES as IMPORT_TYPES } from './import-reservation.js?v=309';
+import { convertItinerary, alignVersions, endAfterStart, followTripDates, FULL_DATES, fullDatesOpen } from './dates-itineraire.js?v=309';
+import { countAdditions, OLD_DEMO_KEY, readOldDemo } from './ancienne-demo.js?v=309';
+import './lien-lecture.js?v=309'; // avant firebase-sync.js : window.getReadyReadLinks
+import './firebase-sync.js?v=309';
+// Base de l’appli, du plus simple au plus complet : chaque fichier ne se sert que des précédents (docs/decisions/0008-decoupage.md).
+import { actionAttrs, completeLink, esc, safeId, safeUrl, stripAccents } from './appli/textes.js?v=309';
+import { appData, createEmptyTripData, DEMO_PREVIEW, DEMO_SCENARIO, ensureDataShape, newItemId, READ_LINK_VIEW, setAppData, STORAGE_KEY } from './appli/etat.js?v=309';
+import { activityTimeLabel, dateBadgeHtml, dateToBookingValue, dateToItineraryValue, dateToPickerValue, dateToStoredValue, isSameDay, itineraryDatesBetween, itineraryDayText, itineraryEndBeforeStart, itineraryFullDate, parsePickerDate, resolveTripDate, shortCalendarLabel, shortDayLabel, shortItineraryRange, sortedItineraryDays, timeSortKey, timeToPickerValue, tripRangeLabel, usesFullDates } from './appli/dates.js?v=309';
+import { clearFieldError, clearFieldErrorOnEdit, clearFilledFieldErrors, datePickerPairHtml, ITINERARY_RANGE_ERROR, itineraryFieldError, reportActivityErrors, reportFieldErrors, setActivityEnd, showFieldError, syncDatePicker, syncDateText, syncPickerControls, syncTimePicker, syncTimeText, timePickerPairHtml } from './appli/champs.js?v=309';
+import { appointmentZone, arrivalText, FLIGHT_STATUS_LABELS, flightTimes, terminalLabel, transportTimes, travelClockHtml, travelNoteHtml, travelTimePillsHtml, tripTravels } from './appli/trajets.js?v=309';
+import { billetDateForSort, formatBilletShareText, getBilletStatus, getBilletStatusLabel } from './appli/reservations-statut.js?v=309';
+import { buildBudgetCsv, clearExportMessages, exportBilletsCsv, exportItineraryCalendar, exportTripBackup, setTripBackupFeedback } from './appli/exports.js?v=309';
+import { addUnconvertedAdvance, allocateBudgetMinorUnits, BUDGET_CHART_COLORS, budgetBreakdownRows, budgetCategoryIcons, budgetCategoryTiles, budgetCurrencySymbol, budgetDonutMarkup, budgetExpenseEur, budgetExpenseMatchesFilters, calculateBudgetSettlements, currencyMinorUnits, describeUnconvertedExpenses, getBudgetBeneficiaries, getBudgetShareWeights, getValidBudgetShare } from './appli/calculs-budget.js?v=309';
+import { parseVolPasteText } from './appli/lecture-vol.js?v=309';
+import { buildDayDirectionsUrl, buildDirectionsUrl, buildMapEmbedUrl, buildRouteEmbedUrl, extractLatLng, findCityCoords, isShortMapsLink, mapsOpenLink, resolvedLinkCache, resolveShortLink } from './appli/liens-cartes.js?v=309';
+import { addNewItineraryDays, applyItineraryDayMoves, ITINERARY_OUTSIDE_LABELS, itineraryDayOutside, itineraryDaysOutsideTrip, itineraryShiftQuestion, itineraryStepDayPlan, itineraryStepOutsideMessage, itineraryTripOutsideMessage } from './appli/dates-etapes.js?v=309';
 
 function collectScheduleItems() {
     const items = [];
@@ -581,60 +237,7 @@ const WEATHER_ICONS = {
     95: '⛈️', 96: '⛈️', 99: '⛈️'
 };
 
-const CITY_COORDS = {
-    'lisbonne': [38.7223, -9.1393],
-    'lisbon': [38.7223, -9.1393],
-    'sintra': [38.8029, -9.3817],
-    'cascais': [38.6969, -9.4215],
-    'porto': [41.1579, -8.6291],
-    'baixa': [38.7139, -9.1394],
-    'alfama': [38.7110, -9.1290],
-    'belem': [38.6979, -9.2066],
-    'tokyo': [35.6762, 139.6503],
-    'osaka': [34.6937, 135.5023],
-    'kyoto': [35.0116, 135.7681],
-    'nara': [34.6851, 135.8048],
-    'hiroshima': [34.3853, 132.4553],
-    'fukuoka': [33.5904, 130.4017],
-    'sapporo': [43.0618, 141.3545],
-    'nagoya': [35.1815, 136.9066],
-    'yokohama': [35.4437, 139.6380],
-    'kobe': [34.6901, 135.1955],
-    'kanazawa': [36.5613, 136.6562],
-    'nikko': [36.7199, 139.6982],
-    'hakone': [35.2325, 139.1069],
-    'kamakura': [35.3193, 139.5466],
-    'nagano': [36.6513, 138.1810],
-    'takayama': [36.1461, 137.2521],
-    'naha': [26.2124, 127.6809],
-    'okinawa': [26.2124, 127.6809],
-    'beppu': [33.2846, 131.4914],
-    'kumamoto': [32.7898, 130.7417],
-    'nagasaki': [32.7503, 129.8779],
-    'sendai': [38.2682, 140.8694],
-    'himeji': [34.8394, 134.6939],
-    // Quartiers/zones fréquents : rattachés aux coordonnées de leur ville,
-    // au cas où "ville" contient un nom de quartier plutôt que la ville
-    'shinjuku': [35.6762, 139.6503], 'shibuya': [35.6762, 139.6503],
-    'asakusa': [35.6762, 139.6503], 'ginza': [35.6762, 139.6503],
-    'akihabara': [35.6762, 139.6503], 'roppongi': [35.6762, 139.6503],
-    'ueno': [35.6762, 139.6503], 'harajuku': [35.6762, 139.6503],
-    'namba': [34.6937, 135.5023], 'dotonbori': [34.6937, 135.5023],
-    'umeda': [34.6937, 135.5023], 'shinsaibashi': [34.6937, 135.5023],
-    'gion': [35.0116, 135.7681], 'arashiyama': [35.0116, 135.7681],
-    'higashiyama': [35.0116, 135.7681], 'fushimi': [35.0116, 135.7681],
-    'kawaramachi': [35.0116, 135.7681]
-};
-
 const weatherCache = {};
-
-function findCityCoords(ville) {
-    if (!ville) return null;
-    const key = stripAccents(String(ville).toLowerCase().trim());
-    if (CITY_COORDS[key]) return CITY_COORDS[key];
-    const found = Object.keys(CITY_COORDS).find(k => key.includes(k) || k.includes(key));
-    return found ? CITY_COORDS[found] : null;
-}
 
 function showWeatherBadge(badge, weather, city = '') {
     if (!document.body.contains(badge)) return;
@@ -690,217 +293,6 @@ async function fetchAndShowWeather() {
     }
 }
 
-const demoUrl = new URL(window.location.href);
-// Une seule démonstration publique : le Japon (demande de Mohamed, 06/12/2026). Les anciens liens
-// ?demo=lisbonne et ?demo=newyork, peut-être déjà partagés, y mènent aussi.
-const DEMO_ALIASES = { japon: 'japon', lisbonne: 'japon', newyork: 'japon' };
-const DEMO_SCENARIO = DEMO_ALIASES[demoUrl.searchParams.get('demo')] || null;
-const DEMO_PREVIEW = DEMO_SCENARIO === 'japon';
-const DEMO_STORAGE_KEYS = {
-    japon: 'getready_demo_japon_v1'
-};
-// Les anciennes démos (Lisbonne, New York) n'existent plus : leurs données fictives sont effacées des navigateurs.
-['cap_commun_demo_lisbonne', 'cap_commun_demo_lisbonne_v2', 'cap_commun_demo_newyork_v1'].forEach(key => {
-    try { localStorage.removeItem(key); } catch {}
-});
-if (DEMO_PREVIEW && demoUrl.searchParams.get('demo') !== DEMO_SCENARIO) {
-    demoUrl.searchParams.set('demo', DEMO_SCENARIO);
-    window.history.replaceState(window.history.state, '', demoUrl);
-}
-const RESET_DEMO_PREVIEW = DEMO_PREVIEW && demoUrl.searchParams.get('reset') === '1';
-// Lien de lecture sans compte (?lien=…, js/lien-lecture.js) : le séjour d'un autre, lu une fois, en lecture seule.
-// Rien n'est gardé ni envoyé ; les séjours de cet appareil ne sont jamais montrés à la place.
-const READ_LINK_VIEW = !DEMO_PREVIEW && /^[0-9a-f]{32}$/.test(demoUrl.searchParams.get('lien') || '');
-if (RESET_DEMO_PREVIEW) {
-    localStorage.removeItem(DEMO_STORAGE_KEYS[DEMO_SCENARIO]);
-    demoUrl.searchParams.delete('reset');
-    window.history.replaceState(window.history.state, '', demoUrl);
-}
-
-// Seule démonstration publique (demande de Mohamed, 06/12/2026) : un séjour FICTIF au Japon, inspiré de son
-// propre voyage (Osaka, Kyoto, Tokyo) mais sans aucune donnée personnelle. Voyageurs, hébergements, vols et
-// montants sont inventés ; les lieux cités sont publics. Rien n'est réservé.
-const japanDemoData = {
-    tripTitle: "Printemps au Japon 🌸",
-    tripStart: "2027-03-29",
-    tripEnd: "2027-04-09",
-    tripType: "Vacances",
-    tripGroup: "Amis",
-    budgetCurrency: "EUR",
-    budgetPeople: ["Léa", "Yanis"],
-    vols: [],
-    programme: [
-        {
-            id: 2701, ville: "Osaka", hotel: "Namba · hébergement à choisir", dateStart: "29 mars", dateEnd: "31 mars",
-            maps: "https://maps.google.com/?q=Namba+Osaka", jours: ["29 mars", "30 mars", "31 mars"],
-            activites: [
-                { id: 27101, date: "29 mars", heure: "17:00", texte: "Arrivée à l’aéroport du Kansai · transfert vers Namba à organiser", lien: "https://maps.google.com/?q=Kansai+International+Airport" },
-                { id: 27102, date: "29 mars", heure: "19:30", texte: "Première balade le long du canal de Dōtonbori", lien: "https://maps.google.com/?q=Dotonbori+Osaka" },
-                { id: 27103, date: "30 mars", heure: "09:30", texte: "Château d’Osaka et parc Nishinomaru · cerisiers selon la floraison", lien: "https://maps.google.com/?q=Osaka+Castle" },
-                { id: 27104, date: "30 mars", heure: "13:00", texte: "Déjeuner au marché Kuromon", lien: "https://maps.google.com/?q=Kuromon+Market+Osaka" },
-                { id: 27105, date: "31 mars", heure: "09:00", texte: "Excursion à Nara : parc aux daims et temple Tōdai-ji · trajet en train à vérifier", lien: "https://maps.google.com/?q=Todai-ji+Nara" }
-            ]
-        },
-        {
-            id: 2702, ville: "Kyoto", hotel: "Gion · ryokan à choisir", dateStart: "1 avr.", dateEnd: "4 avr.",
-            maps: "https://maps.google.com/?q=Gion+Kyoto", jours: ["1 avr.", "2 avr.", "3 avr.", "4 avr."],
-            activites: [
-                { id: 27201, date: "1 avr.", heure: "10:00", texte: "Trajet Osaka → Kyoto en train · environ 15 min en Shinkansen, ou train local", lien: "https://maps.google.com/?q=Kyoto+Station" },
-                { id: 27202, date: "1 avr.", heure: "17:00", texte: "Quartier de Gion et ruelle Hanamikōji en fin de journée", lien: "https://maps.google.com/?q=Hanamikoji+Kyoto" },
-                { id: 27203, date: "2 avr.", heure: "07:30", texte: "Sanctuaire Fushimi Inari tôt le matin, pour éviter la foule", lien: "https://maps.google.com/?q=Fushimi+Inari+Taisha" },
-                { id: 27204, date: "2 avr.", heure: "14:00", texte: "Temple Kiyomizu-dera et ruelles de Higashiyama", lien: "https://maps.google.com/?q=Kiyomizu-dera" },
-                { id: 27205, date: "3 avr.", heure: "08:30", texte: "Forêt de bambous d’Arashiyama et pont Togetsukyō", lien: "https://maps.google.com/?q=Arashiyama+Bamboo+Grove" },
-                { id: 27206, date: "3 avr.", heure: "16:00", texte: "Chemin de la Philosophie sous les cerisiers", lien: "https://maps.google.com/?q=Philosopher%27s+Path+Kyoto" },
-                { id: 27207, date: "4 avr.", heure: "10:00", texte: "Pavillon d’or (Kinkaku-ji) · horaires à vérifier", lien: "https://maps.google.com/?q=Kinkaku-ji" }
-            ]
-        },
-        {
-            id: 2703, ville: "Tokyo", hotel: "Shinjuku · hôtel à choisir", dateStart: "5 avr.", dateEnd: "9 avr.",
-            maps: "https://maps.google.com/?q=Shinjuku+Tokyo", jours: ["5 avr.", "6 avr.", "7 avr.", "8 avr.", "9 avr."],
-            activites: [
-                { id: 27301, date: "5 avr.", heure: "10:00", texte: "Trajet Kyoto → Tokyo en Shinkansen · environ 2 h 15, places à réserver", lien: "https://maps.google.com/?q=Tokyo+Station" },
-                { id: 27302, date: "5 avr.", heure: "17:30", texte: "Carrefour de Shibuya à la tombée de la nuit", lien: "https://maps.google.com/?q=Shibuya+Crossing" },
-                { id: 27303, date: "6 avr.", heure: "09:00", texte: "Temple Sensō-ji et quartier d’Asakusa", lien: "https://maps.google.com/?q=Senso-ji+Asakusa" },
-                { id: 27304, date: "6 avr.", heure: "15:00", texte: "Hanami au parc d’Ueno · selon la floraison", lien: "https://maps.google.com/?q=Ueno+Park+Tokyo" },
-                { id: 27305, date: "7 avr.", heure: "10:00", texte: "Sanctuaire Meiji-jingū puis rue Takeshita à Harajuku", lien: "https://maps.google.com/?q=Meiji+Jingu" },
-                { id: 27306, date: "7 avr.", heure: "15:30", texte: "Jardin national Shinjuku Gyoen · entrée payante, horaires à vérifier", lien: "https://maps.google.com/?q=Shinjuku+Gyoen" },
-                { id: 27307, date: "8 avr.", heure: "10:00", texte: "Journée libre : Akihabara, un musée ou une excursion à choisir", lien: "https://maps.google.com/?q=Akihabara+Tokyo" },
-                { id: 27308, date: "9 avr.", heure: "11:00", texte: "Départ de Tokyo · vol et transfert vers l’aéroport à confirmer", lien: "https://maps.google.com/?q=Haneda+Airport" }
-            ]
-        }
-    ],
-    checklist: [
-        { id: 1, categorie: "PAPIERS & RÉSERVATIONS", texte: "Vérifier la validité du passeport et les formalités pour sa nationalité", checked: true },
-        { id: 2, categorie: "PAPIERS & RÉSERVATIONS", texte: "Comparer puis réserver les vols aller-retour", checked: false },
-        { id: 3, categorie: "PAPIERS & RÉSERVATIONS", texte: "Réserver les hébergements : Osaka, Kyoto (ryokan), Tokyo", checked: false },
-        { id: 4, categorie: "PAPIERS & RÉSERVATIONS", texte: "Choisir entre JR Pass et billets à l’unité selon les trajets", checked: false },
-        { id: 5, categorie: "PAPIERS & RÉSERVATIONS", texte: "Souscrire une assurance voyage", checked: false },
-        { id: 6, categorie: "À GLISSER DANS LE SAC", texte: "Adaptateur de prise type A (100 V)", checked: true },
-        { id: 7, categorie: "À GLISSER DANS LE SAC", texte: "Batterie externe", checked: false },
-        { id: 8, categorie: "À GLISSER DANS LE SAC", texte: "Chaussures confortables pour marcher toute la journée", checked: false },
-        { id: 9, categorie: "SUR PLACE", texte: "Carte IC (Suica, ICOCA) ou équivalent sur téléphone · disponibilité à vérifier", checked: false },
-        { id: 10, categorie: "SUR PLACE", texte: "eSIM ou Pocket Wi-Fi", checked: false },
-        { id: 11, categorie: "SUR PLACE", texte: "Un peu d’espèces en yens : certains lieux n’acceptent pas la carte", checked: false },
-        { id: 12, categorie: "PETITS PLAISIRS", texte: "Liste des spécialités à goûter : okonomiyaki, takoyaki, matcha…", checked: true }
-    ],
-    checklistsJour: {
-        2701: [{ id: 1, texte: "Vérifier les prévisions de floraison des cerisiers", checked: false }],
-        2702: [{ id: 2, texte: "Demander au ryokan si le dîner est compris", checked: false }],
-        2703: [{ id: 3, texte: "Réserver les places du Shinkansen Kyoto → Tokyo", checked: false }]
-    },
-    budget: [
-        { id: 27801, nom: "Vols aller-retour · estimation pour deux", amount: 1800, currency: "EUR", eur: 1800, categorie: "Transport", payeurs: [], methode: "", paid: false },
-        { id: 27802, nom: "Hébergements · 11 nuits · estimation", amount: 1900, currency: "EUR", eur: 1900, categorie: "Hébergement", payeurs: [], methode: "", paid: false },
-        { id: 27803, nom: "Trains (Shinkansen et lignes locales) · estimation", amount: 550, currency: "EUR", eur: 550, categorie: "Transport", payeurs: [], methode: "", paid: false },
-        { id: 27804, nom: "Repas et pauses · estimation", amount: 650, currency: "EUR", eur: 650, categorie: "Nourriture", payeurs: [], methode: "", paid: false },
-        { id: 27805, nom: "Visites et activités · estimation", amount: 200, currency: "EUR", eur: 200, categorie: "Activités & Billets", payeurs: [], methode: "", paid: false },
-        { id: 27806, nom: "Marge pour imprévus · estimation", amount: 100, currency: "EUR", eur: 100, categorie: "Autre", payeurs: [], methode: "", paid: false }
-    ],
-    infos: [
-        {
-            id: 27901,
-            titre: "Japon au printemps · repères",
-            desc: "Séjour fictif du 29 mars au 9 avril 2027 pour deux voyageurs. Les créneaux sont des suggestions, pas des horaires confirmés : ouvertures, prix et trajets restent à vérifier avant le départ. La floraison des cerisiers change chaque année.",
-            sources: [
-                { label: "Office national du tourisme japonais (JNTO)", url: "https://www.japan.travel/fr/" },
-                { label: "France Diplomatie · conseils aux voyageurs", url: "https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/" },
-                { label: "Ambassade de France au Japon", url: "https://jp.ambafrance.org/" },
-                { label: "Japan Rail Pass · site officiel", url: "https://japanrailpass.net/" }
-            ]
-        },
-        { id: 27902, titre: "Numéros utiles", desc: "Police : 110\nAmbulance et pompiers : 119\nAmbassade de France à Tokyo : coordonnées sur jp.ambafrance.org" },
-        { id: 27903, titre: "Hébergements · à réserver", desc: "Namba (Osaka), Gion (Kyoto) et Shinjuku (Tokyo) servent seulement de quartiers repères. Aucun établissement ni aucune nuit ne sont réservés." },
-        { id: 27904, titre: "Budget · 5 200 € indicatifs", desc: "Les lignes totalisent 5 200 € pour deux personnes : ce sont des enveloppes fictives, pas des devis ni des achats. Remplace-les par les tarifs réellement trouvés." },
-        { id: 27905, titre: "Voyageurs 🌸", desc: "Léa et Yanis sont les voyageurs fictifs de cette démonstration. Les dates, le programme et les montants peuvent être modifiés dans les pages GetReady." }
-    ],
-    transports: [
-        { id: 27701, type: "Train", train: "Shin-Osaka → Kyoto · Shinkansen ou train local", date: "1 avr.", depStation: "Shin-Osaka", depTime: "", depPlatform: "À vérifier", arrStation: "Kyoto", arrTime: "", arrPlatform: "À vérifier", seat: "—", notes: "Trajet court. Billet à l’unité ou JR Pass à décider. Aucun billet n’est acheté." },
-        { id: 27702, type: "Train", train: "Kyoto → Tokyo · Shinkansen", date: "5 avr.", depStation: "Kyoto", depTime: "", depPlatform: "À vérifier", arrStation: "Tokyo", arrTime: "", arrPlatform: "À vérifier", seat: "À réserver", notes: "Environ 2 h 15 selon le train. Réserver les places, surtout pendant la floraison. Aucun billet n’est acheté." }
-    ],
-    billets: [
-        { id: 27911, nom: "Vols aller-retour · à choisir", date: "29 mars 2027", statut: "a-reserver", lien: "", notes: "Arrivée prévue à Osaka (Kansai), retour depuis Tokyo le 9 avril 2027. Aucune compagnie, aucun horaire ni tarif n’est renseigné." },
-        { id: 27912, nom: "Nuit en ryokan à Kyoto · à réserver", date: "1 avr. 2027", statut: "a-reserver", lien: "", notes: "Auberge traditionnelle, souvent avec dîner et petit-déjeuner. Établissement à choisir." },
-        { id: 27913, nom: "Musée Ghibli · optionnel", date: "8 avr. 2027", statut: "a-reserver", lien: "https://www.ghibli-museum.jp/en/", notes: "Billets à horaire fixe, mis en vente longtemps à l’avance. Vérifier les conditions sur le site officiel." }
-    ]
-};
-
-const STORAGE_KEY = DEMO_PREVIEW ? DEMO_STORAGE_KEYS[DEMO_SCENARIO] : READ_LINK_VIEW ? 'getready_read_link_view' : 'voyage_data';
-if (!DEMO_PREVIEW && !READ_LINK_VIEW) setAsideOldDemo(localStorage); // avant toute lecture et toute synchronisation (M14)
-function createEmptyTripData() {
-    return {
-        tripTitle: 'Mon séjour',
-        tripStart: '',
-        tripEnd: '',
-        tripType: 'Vacances',
-        tripGroup: 'Autre',
-        budgetCurrency: 'EUR',
-        budgetPeople: [],
-        vols: [],
-        programme: [],
-        checklist: [],
-        checklistsJour: {},
-        budget: [],
-        infos: [],
-        transports: [],
-        billets: [],
-        preferences: {}
-    };
-}
-if (typeof window !== 'undefined') window.createEmptyTripData = createEmptyTripData;
-
-// Identifiant d'un nouvel élément : l'heure en millisecondes ne suffit pas, deux personnes (ou deux ajouts à la suite)
-// pouvaient recevoir le même (F5). On ajoute trois chiffres au hasard, et il augmente toujours sur cet appareil. Il reste
-// un nombre exact (moins de 2^53) : les anciens identifiants, plus petits, restent valables.
-let lastItemId = 0;
-function newItemId() {
-    lastItemId = Math.max(lastItemId + 1, Date.now() * 1000 + Math.floor(Math.random() * 1000));
-    return lastItemId;
-}
-
-function createInitialTripData(isDemoPreview, savedData, demoSeed = japanDemoData) {
-    if (savedData) {
-        const parsed = JSON.parse(savedData);
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
-    }
-    return isDemoPreview ? JSON.parse(JSON.stringify(demoSeed)) : createEmptyTripData();
-}
-
-const savedTripData = READ_LINK_VIEW ? null : localStorage.getItem(STORAGE_KEY)
-    || (!DEMO_PREVIEW ? localStorage.getItem('voyage_japon_data') : null);
-let appData = createInitialTripData(DEMO_PREVIEW, savedTripData, japanDemoData);
-Object.defineProperty(window, 'appData', { configurable: true, get: () => appData, set: value => { appData = value; } });
-
-// Rétrocompatibilité : complète les champs manquants sur d'anciennes
-// données (locales OU reçues du cloud). Doit être appelée à chaque fois
-// qu'un nouveau jeu de données remplace appData en entier — pas
-// seulement au chargement initial — sinon un document Firestore créé
-// avant l'ajout d'une fonctionnalité (ex: billets) fait planter les
-// actions qui y touchent (ex: "Enregistrer" un billet) après une sync.
-function ensureDataShape() {
-    if (!appData.tripTitle) appData.tripTitle = 'Mon séjour';
-    if (appData.tripStart === undefined) appData.tripStart = '';
-    if (appData.tripEnd === undefined) appData.tripEnd = '';
-    if (!appData.tripType) appData.tripType = 'Vacances';
-    if (!appData.tripGroup) appData.tripGroup = 'Autre';
-    if (!appData.vols) appData.vols = [];
-    if (!appData.programme) appData.programme = [];
-    if (!appData.checklist) appData.checklist = [];
-    if (!appData.budget) appData.budget = [];
-    if (!appData.infos) appData.infos = [];
-    if (!appData.transports) appData.transports = [];
-    if (!appData.billets) appData.billets = [];
-    if (!appData.checklistsJour) appData.checklistsJour = {};
-    if (!appData.budgetPeople) appData.budgetPeople = [];
-    if (!appData.budgetCurrency) appData.budgetCurrency = 'EUR';
-    if (!appData.preferences || typeof appData.preferences !== 'object' || Array.isArray(appData.preferences)) appData.preferences = {};
-    appData.budget.forEach(exp => {
-        if (!exp.payeurs) exp.payeurs = exp.payeur ? [exp.payeur] : [];
-        if (exp.amount === undefined) exp.amount = Number(exp.eur) || 0;
-        if (!exp.currency) exp.currency = 'EUR';
-    });
-}
-window.ensureDataShape = ensureDataShape;
-ensureDataShape();
 configureCurrency({
     getAppData: () => appData,
     requireEditor,
@@ -1298,252 +690,6 @@ function resetAppearance() {
     changeDeviceAppearance({ colorMode: 'auto', motion: 'system' });
 }
 
-function setTripBackupFeedback(message, state = '') {
-    const feedback = document.getElementById('trip-backup-feedback');
-    if (!feedback) return;
-    feedback.textContent = message;
-    feedback.dataset.state = state;
-}
-
-function escapeICalendarText(value) {
-    return String(value ?? '')
-        .replace(/\\/g, '\\\\')
-        .replace(/\r?\n/g, '\\n')
-        .replace(/,/g, '\\,')
-        .replace(/;/g, '\\;');
-}
-
-function foldICalendarLine(line) {
-    let result = '';
-    let currentLength = 0;
-    for (const character of Array.from(line)) {
-        const byteLength = new TextEncoder().encode(character).length;
-        if (currentLength + byteLength > 75) {
-            result += '\r\n ';
-            currentLength = 1;
-        }
-        result += character;
-        currentLength += byteLength;
-    }
-    return result;
-}
-
-function calendarDurationBetween(startTime, endTime) {
-    if (!startTime || !endTime) return '';
-    const [startHours, startMinutes] = startTime.split(':').map(Number);
-    const [endHours, endMinutes] = endTime.split(':').map(Number);
-    let minutes = endHours * 60 + endMinutes - (startHours * 60 + startMinutes);
-    if (minutes <= 0) minutes += 24 * 60;
-    const hours = Math.floor(minutes / 60);
-    const remainder = minutes % 60;
-    return `PT${hours ? `${hours}H` : ''}${remainder ? `${remainder}M` : ''}`;
-}
-
-// Durée réelle quand les deux fuseaux sont connus : Paris 10:00 – Londres 10:30 dure 1 h 30, pas 30 min.
-const calendarMinutes = minutes => (minutes ? `PT${Math.floor(minutes / 60) ? `${Math.floor(minutes / 60)}H` : ''}${minutes % 60 ? `${minutes % 60}M` : ''}` : '');
-
-function buildItineraryCalendar(events, tripTitle, generatedAt = new Date()) {
-    const stamp = generatedAt.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
-    const lines = [
-        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//GetReady//Itinerary//FR',
-        'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${escapeICalendarText(tripTitle || 'Séjour GetReady')}`
-    ];
-    events.forEach((event, index) => {
-        lines.push('BEGIN:VEVENT');
-        lines.push(`UID:${escapeICalendarText(event.uid || `getready-${index}@getready.local`)}`);
-        lines.push(`DTSTAMP:${stamp}`);
-        lines.push(`SUMMARY:${escapeICalendarText(event.title)}`);
-        if (event.time) {
-            lines.push(`DTSTART:${event.instant || `${event.date}T${event.time.replace(':', '')}00`}`);
-            if (event.duration) lines.push(`DURATION:${event.duration}`);
-        } else {
-            lines.push(`DTSTART;VALUE=DATE:${event.date}`);
-            lines.push('DURATION:P1D');
-        }
-        if (event.location) lines.push(`LOCATION:${escapeICalendarText(event.location)}`);
-        if (event.description) lines.push(`DESCRIPTION:${escapeICalendarText(event.description)}`);
-        lines.push('END:VEVENT');
-    });
-    lines.push('END:VCALENDAR');
-    return `${lines.map(foldICalendarLine).join('\r\n')}\r\n`;
-}
-
-function exportItineraryCalendar() {
-    const status = document.getElementById('calendar-export-status');
-    const events = [];
-    (appData.programme || []).forEach((destination, destinationIndex) => {
-        (destination.activites || []).forEach((activity, activityIndex) => {
-            const date = resolveTripDate(activity.date);
-            if (!date) return;
-            const dateValue = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
-            events.push({
-                uid: `activity-${activity.id ?? `${destinationIndex}-${activityIndex}`}@getready.local`,
-                date: dateValue,
-                time: timeToPickerValue(activity.heure),
-                duration: calendarDurationBetween(timeToPickerValue(activity.heure), timeToPickerValue(activity.heureFin)) || 'PT1H',
-                title: activity.texte || destination.ville || 'Activité du séjour',
-                location: destination.ville || '',
-                description: activity.lien ? `Lien utile : ${activity.lien}` : '',
-                where: { city: destination.ville }
-            });
-        });
-    });
-    (appData.vols || []).forEach((flight, index) => {
-        const date = resolveTripDate(flight.date);
-        if (!date) return;
-        const dateValue = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
-        const route = [flight.depCity || flight.dep, flight.arrCity || flight.arr].filter(Boolean).join(' → ');
-        const details = [flight.compagnie, flight.num1 && `Vol ${flight.num1}`, route && `Trajet : ${route}`, arrivalText(flightTimes(flight), flight.arrTime).replace(/^a/, 'A')].filter(Boolean);
-        events.push({
-            uid: `flight-${flight.id ?? index}@getready.local`,
-            date: dateValue,
-            time: timeToPickerValue(flight.depTime),
-            duration: calendarMinutes(flightTimes(flight)?.minutes),
-            title: `${flight.type || 'Vol'}${route ? ` · ${route}` : ''}`,
-            location: [flight.depCity, flight.dep].filter(Boolean).join(' · '),
-            where: { code: flight.dep, city: flight.depCity, isDeparture: true },
-            description: details.join('\n')
-        });
-    });
-    (appData.transports || []).forEach((transport, index) => {
-        const date = resolveTripDate(transport.date);
-        if (!date) return;
-        const dateValue = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
-        const time = timeToPickerValue(transport.depTime);
-        const arrivalTime = timeToPickerValue(transport.arrTime);
-        const duration = calendarMinutes(transportTimes(transport)?.minutes) || calendarDurationBetween(time, arrivalTime);
-        const details = [];
-        if (transport.arrStation) details.push(`Arrivée : ${transport.arrStation}${arrivalTime ? ` à ${arrivalTime}` : ''}`);
-        if (transport.notes) details.push(transport.notes);
-        events.push({
-            uid: `transport-${transport.id ?? index}@getready.local`,
-            date: dateValue,
-            time,
-            duration,
-            title: transport.train || transport.type || 'Déplacement du séjour',
-            location: transport.depStation || '',
-            where: { city: transport.depStation, isDeparture: true },
-            description: details.join('\n')
-        });
-    });
-    (appData.billets || []).forEach((billet, index) => {
-        const status = getBilletStatus(billet);
-        if (status === 'annule') return;
-        const date = resolveTripDate(billet.date);
-        if (!date) return;
-        const dateValue = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
-        const details = [
-            `Statut : ${getBilletStatusLabel(status)}`,
-            billet.reference && `Référence : ${billet.reference}`,
-            billet.lien && `Billet : ${billet.lien}`,
-            billet.notes
-        ].filter(Boolean);
-        events.push({
-            uid: `billet-${billet.id ?? index}@getready.local`,
-            date: dateValue,
-            time: timeToPickerValue(billet.heure),
-            title: `Billet · ${billet.nom || 'Réservation'}`,
-            location: billet.lieu || '',
-            where: { city: billet.lieu, orStage: true },
-            description: details.join('\n')
-        });
-    });
-    // Heure du lieu, puis heure universelle : sans cela, un agenda en ligne prenait 10:00 à Tokyo pour 10:00 à Paris. Lieu pas
-    // reconnu : l'heure est écrite telle quelle, comme avant.
-    const travels = tripTravels();
-    let isAbroad = false, unknownCount = 0;
-    events.filter(event => event.time).forEach(event => {
-        const day = event.date.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3');
-        const zone = appointmentZone(day, event.time, event.where, travels);
-        if (!zone) return void (unknownCount += 1);
-        event.instant = calendarInstant(day, event.time, zone);
-        if (!deviceShift(day, event.time, zone)) return;
-        isAbroad = true;
-        event.description = [`Heure locale : ${event.time}`, event.description].filter(Boolean).join('\n');
-    });
-    if (!events.length) {
-        if (status) status.textContent = 'Aucun élément daté à exporter. Ajoute une activité, un trajet, un vol ou une réservation.';
-        return;
-    }
-    try {
-        const blob = new Blob([buildItineraryCalendar(events, appData.tripTitle)], { type: 'text/calendar;charset=utf-8' });
-        const objectUrl = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        const safeTitle = String(appData.tripTitle || 'sejour').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-            .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sejour';
-        link.href = objectUrl;
-        link.download = `${safeTitle}-itineraire.ics`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-        if (status) status.textContent = `${events.length} élément${events.length > 1 ? 's exportés' : ' exporté'} dans le calendrier.${isAbroad && unknownCount ? ` Lieu pas reconnu pour ${unknownCount} : vérifie ${unknownCount > 1 ? 'leur' : 'son'} heure.` : ''}`;
-    } catch {
-        if (status) status.textContent = 'Le téléchargement a échoué. Réessaie depuis un autre navigateur.';
-    }
-}
-
-function escapeCsvCell(value, protectFormula = true) {
-    let text = String(value ?? '');
-    // eslint-disable-next-line no-control-regex -- caractères de contrôle cherchés exprès
-    if (protectFormula && /^[\u0000-\u0020]*[=+\-@]/.test(text)) text = `'${text}`;
-    return `"${text.replace(/"/g, '""')}"`;
-}
-
-// Nombre pour un tableur français : virgule décimale, sans espace ni symbole, « - » pour un négatif.
-const csvAmount = (value, digits = 20) => (Number.isFinite(value) ? new Intl.NumberFormat('fr-FR', { useGrouping: false, maximumFractionDigits: digits }).format(value) : '');
-
-// Bilan sous la liste : les chiffres de la page Budget (budgetResult), jamais un second calcul.
-// Total partiel ou remboursements incertains : on le dit au lieu d'écrire un chiffre faux (T3).
-function budgetSummaryCsvRows(summary, people) {
-    const { baseCurrency: base, total, paid, totalsByCategory, paidByPerson, sharedByPerson, settlements, partialNote, splitNote, unpaidNote, isForeign } = summary;
-    const digits = Math.round(Math.log10(summary.minorUnits || 100));
-    const money = value => csvAmount(Math.round(value * 10 ** digits) / 10 ** digits, digits);
-    const participants = [...new Set(people || [])];
-    const rows = [[], ['Bilan du budget', `Montants en ${base}`], ['Total prévu', money(total)], ['Déjà payé', money(paid)], ['Reste à payer', money(total - paid)]];
-    if (partialNote) rows.push(['Attention', `Total partiel : ${partialNote}.`]);
-    const categories = Object.entries(totalsByCategory).filter(([, value]) => value > 0).sort((a, b) => b[1] - a[1]);
-    if (categories.length) rows.push([], ['Par catégorie', `Montant (${base})`, 'Part du total'], ...categories.map(([name, value]) => [name, money(value), `${total > 0 ? Math.round(value / total * 100) : 0} %`]));
-    rows.push([], ['Qui doit quoi']);
-    if (participants.length < 2) rows.push(['Ajoute au moins deux participants dans Budget pour savoir qui doit quoi.']);
-    else if (splitNote) rows.push(['Attention', `Remboursements à recalculer : ${splitNote}.`]);
-    else {
-        rows.push(['Personne', `A payé (${base})`, `Sa part (${base})`, 'Solde (+ à recevoir, - à rendre)'],
-            ...participants.map(name => [name, money(paidByPerson[name] || 0), money(sharedByPerson[name] || 0), money((paidByPerson[name] || 0) - (sharedByPerson[name] || 0))]));
-        rows.push([]);
-        if (settlements.length) rows.push(['De', 'À', `Montant (${base})`], ...settlements.map(({ from, to, amount }) => [from, to, money(amount)]));
-        else rows.push([paid > 0 ? 'Les comptes sont équilibrés : personne ne doit rien.' : 'Aucune dépense payée pour l’instant.']);
-        if (isForeign && settlements.length) rows.push(['Note', 'Calculé avec les taux de change du moment : les montants peuvent bouger un peu.']);
-    }
-    if (unpaidNote) rows.push(['Note', unpaidNote]);
-    return rows.map(row => row.map(cell => escapeCsvCell(cell, !/^-?\d+(,\d+)?$/.test(cell))));
-}
-
-// summary (facultatif) : ajoute le montant converti de chaque dépense et le bilan dessous.
-function buildBudgetCsv(expenses, people, summary = null) {
-    const headers = ['Dépense', 'Montant', 'Devise', ...(summary ? [`Montant en ${summary.baseCurrency}`] : []), 'Catégorie', 'Statut', 'Payé par', 'Partagé entre', 'Parts', 'Moyen de paiement'];
-    const rows = expenses.map((expense, index) => {
-        const amount = Number(expense.amount ?? expense.eur);
-        const beneficiaries = Array.isArray(expense.beneficiaires) ? expense.beneficiaires : (Array.isArray(people) ? people : []);
-        const parts = beneficiaries.map(name => `${name}: ${getValidBudgetShare(expense.parts?.[name])}`).join(', ');
-        const payers = Array.isArray(expense.payeurs) ? expense.payeurs : [];
-        return [
-            escapeCsvCell(expense.nom),
-            escapeCsvCell(Number.isFinite(amount) ? new Intl.NumberFormat('fr-FR', { useGrouping: false, maximumFractionDigits: 20 }).format(amount) : '', false),
-            escapeCsvCell(expense.currency || 'EUR'),
-            ...(summary ? [escapeCsvCell(summary.converted[index] === null ? 'taux indisponible' : csvAmount(summary.converted[index], 2), false)] : []),
-            escapeCsvCell(expense.categorie || 'Autre'),
-            escapeCsvCell(expense.paid ? 'Payée' : 'À payer'),
-            escapeCsvCell(payers.join(', ')),
-            escapeCsvCell(beneficiaries.join(', ')),
-            escapeCsvCell(parts),
-            escapeCsvCell(expense.methode || '')
-        ];
-    });
-    const all = [headers.map(cell => escapeCsvCell(cell)), ...rows, ...(summary ? budgetSummaryCsvRows(summary, people) : [])];
-    return `\uFEFF${all.map(row => row.join(';')).join('\r\n')}\r\n`;
-}
-
 // Mêmes chiffres que la page Budget. Appelé aussi depuis le bilan du voyage, avec sa propre ligne d'état.
 function budgetExportSummary() {
     if (!budgetResult) updateBudgetUI();
@@ -1579,74 +725,6 @@ function exportBudgetCsv(statusId = 'budget-export-status') {
         if (status) status.textContent = `Bilan exporté : ${appData.budget.length} dépense${appData.budget.length > 1 ? 's' : ''}, totaux et remboursements.`;
     } catch {
         if (status) status.textContent = 'Le téléchargement a échoué. Réessaie depuis un autre navigateur.';
-    }
-}
-
-function buildBilletsCsv(billets) {
-    const headers = ['Réservation', 'Date', 'Heure', 'Lieu', 'Référence', 'Statut', 'Lien', 'Notes'];
-    const rows = billets.map(billet => [
-        escapeCsvCell(billet.nom),
-        escapeCsvCell(billet.date),
-        escapeCsvCell(timeToPickerValue(billet.heure)),
-        escapeCsvCell(billet.lieu),
-        escapeCsvCell(billet.reference),
-        escapeCsvCell(getBilletStatusLabel(getBilletStatus(billet))),
-        escapeCsvCell(billet.lien),
-        escapeCsvCell(billet.notes)
-    ]);
-    return `\uFEFF${[headers, ...rows].map(row => row.join(';')).join('\r\n')}\r\n`;
-}
-
-function exportBilletsCsv() {
-    const billets = appData.billets || [];
-    const status = document.getElementById('billet-export-status');
-    if (!billets.length) {
-        if (status) status.textContent = 'Ajoute une réservation pour créer un fichier CSV.';
-        return;
-    }
-    try {
-        const blob = new Blob([buildBilletsCsv(billets)], { type: 'text/csv;charset=utf-8' });
-        const objectUrl = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        const safeTitle = String(appData.tripTitle || 'sejour').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-            .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sejour';
-        link.href = objectUrl;
-        link.download = `${safeTitle}-reservations.csv`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-        if (status) status.textContent = `${billets.length} réservation${billets.length > 1 ? 's exportées' : ' exportée'} au format CSV.`;
-    } catch {
-        if (status) status.textContent = 'Le téléchargement a échoué. Réessaie depuis un autre navigateur.';
-    }
-}
-
-function exportTripBackup(data = appData) {
-    try {
-        const backup = {
-            format: 'cap-commun-backup',
-            version: 1,
-            exportedAt: new Date().toISOString(),
-            data
-        };
-        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-        const objectUrl = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        const safeTitle = String(data.tripTitle || 'sejour')
-            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-            .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sejour';
-        link.href = objectUrl;
-        link.download = `${safeTitle}-getready.json`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-        setTripBackupFeedback('Copie téléchargée. Tu pourras la réimporter sur un autre appareil.', 'success');
-        return true;
-    } catch {
-        setTripBackupFeedback('Le téléchargement a échoué. Réessaie depuis un autre navigateur.', 'error');
-        return false;
     }
 }
 
@@ -1724,13 +802,13 @@ function importTripBackup(fileInput) {
 // Séjour affiché remplacé d'un coup (import, retour à la version d'avant) : enregistré, puis tout est redessiné.
 function replaceShownTrip(data) {
     const previousData = appData;
-    appData = data;
+    setAppData(data);
     try {
         ensureDataShape();
         migrateLegacyProgramme();
         saveToLocalStorage();
     } catch (error) {
-        appData = previousData;
+        setAppData(previousData);
         throw error;
     }
     selectedItineraryProgrammeId = null;
@@ -1854,15 +932,6 @@ async function convertTripDates() {
 }
 if (typeof window !== 'undefined') window.getReadyItineraryDates = { align: versions => alignVersions(versions, resolveTripDate) };
 
-// Recalcule tout l'affichage - appelée au chargement ET quand une donnée arrive de l'autre téléphone
-// « 3 réservations exportées… » devient faux dès que le séjour change (T42).
-function clearExportMessages() {
-    for (const id of ['calendar-export-status', 'budget-export-status', 'billet-export-status', 'billet-share-status']) {
-        const status = document.getElementById(id);
-        if (status?.textContent) status.textContent = '';
-    }
-}
-
 function refreshAllUI() {
     hideStaleUndoToast();
     clearExportMessages();
@@ -1910,7 +979,7 @@ window.saveTripFromSync = () => { saveToLocalStorage(); };
 // Do not leave the previous account or trip visible while its cloud document
 // is being loaded. The sync layer restores a matching local draft when one exists.
 window.resetAppDataForSyncContext = function resetAppDataForSyncContext() {
-    appData = createEmptyTripData();
+    setAppData(createEmptyTripData());
     currentBudgetFilters = { query: '', category: 'all', status: 'all' };
     const budgetSearch = document.getElementById('budget-search');
     const budgetCategory = document.getElementById('budget-category-filter');
@@ -2247,10 +1316,6 @@ function shiftDashboardCalendar(months) {
     const anchor = dashboardCalendarAnchor();
     dashboardCalendarMonth = new Date(anchor.getFullYear(), anchor.getMonth() + (Number(months) || 0), 1);
     renderDashboardMiniCalendar();
-}
-
-function shortCalendarLabel(date) {
-    return date ? date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '';
 }
 
 function pickCalendarDate(value) {
@@ -3492,12 +2557,6 @@ async function nextTripWizardStep() {
     switchDashboardTab('accueil');
 }
 
-// --- GESTION DES DATES & COMPTE À REBOURS ---
-// Séjour d'un seul jour : « 12 janv. 2027 », pas « 12 janv. — 12 janv. 2027 » (T65).
-function tripRangeLabel(start, end, oneDay) {
-    return oneDay ? end : `${start} — ${end}`;
-}
-
 function updateCountdown() {
     const dateDepart = parsePickerDate(appData.tripStart);
     const dateFin = parsePickerDate(appData.tripEnd);
@@ -3975,7 +3034,6 @@ function openModal(modalId) {
     });
 }
 
-
 // --- ANNULER UNE SUPPRESSION ---
 // Plutôt qu'une fenêtre « Supprimer… ? » du navigateur, la suppression est
 // immédiate et un bandeau propose « Annuler » pendant quelques secondes.
@@ -4128,7 +3186,6 @@ function refreshItineraryViews() {
 
 // --- APERÇU ET EDITION DES VOLS ---
 let expandedVols = {};
-const FLIGHT_STATUS_LABELS = { Expected: 'Programmé', EnRoute: 'En vol', CheckIn: 'Enregistrement ouvert', Boarding: 'Embarquement', GateClosed: 'Porte fermée', Departed: 'Parti', Delayed: 'Retardé', Approaching: 'En approche', Arrived: 'Arrivé', Canceled: 'Annulé', Diverted: 'Dérouté', Unknown: 'État inconnu' };
 
 // Titre d'une carte de vol ou de trajet : un vrai bouton (T21), pour ouvrir le détail au clavier et dire s'il est
 // ouvert. Toucher le reste de la carte fait la même chose. Le trajet complète le nom lu par le lecteur d'écran.
@@ -4149,75 +3206,6 @@ function toggleVolExpand(index) {
     card.querySelector('.travel-card-toggle')?.setAttribute('aria-expanded', String(expandedVols[index]));
     const chevron = card.querySelector('.travel-card-chevron');
     if (chevron) chevron.className = 'fa-solid fa-chevron-down travel-card-chevron';
-}
-
-// « Terminal 2E » enregistré par une ancienne analyse d'e-mail s'affichait « Terminal Terminal 2E » (T93).
-function terminalLabel(value) {
-    const name = String(value || '').replace(/^\s*terminal\s*/i, '').trim();
-    return name ? `Terminal ${name}` : '';
-}
-
-// --- FUSEAUX DES VOLS ET TRAJETS (js/fuseaux.js) ---
-// Les heures saisies sont celles du billet : l'heure locale de chaque lieu. null : lieu pas reconnu, rien n'est affiché.
-function flightTimes(vol) {
-    const day = dateToPickerValue(resolveTripDate(vol.date));
-    const stops = vol.layoverCode ? [{ zone: placeZone({ code: vol.layoverCode, city: vol.layoverCode }), arrive: timeToPickerValue(vol.layoverArrTime), depart: timeToPickerValue(vol.layoverDepTime) }] : [];
-    return travelTimes({ day, from: placeZone({ code: vol.dep, city: vol.depCity }), to: placeZone({ code: vol.arr, city: vol.arrCity }), depart: timeToPickerValue(vol.depTime), arrive: timeToPickerValue(vol.arrTime), stops });
-}
-
-function transportTimes(transport) {
-    const day = dateToPickerValue(resolveTripDate(transport.date));
-    return travelTimes({ day, from: placeZone({ city: transport.depStation }), to: placeZone({ city: transport.arrStation }), depart: timeToPickerValue(transport.depTime), arrive: timeToPickerValue(transport.arrTime) });
-}
-
-// Vols et trajets, pour savoir où l'on est à une heure donnée (sureZone).
-function tripTravels() {
-    const travel = (item, times, from, to, isFlight) => {
-        const day = dateToPickerValue(resolveTripDate(item.date)), depart = timeToPickerValue(item.depTime);
-        const start = day && depart && from ? instant(day, depart, from) : 0;
-        return { day, from, to, start, end: start && times?.minutes ? start + times.minutes * 60000 : 0, isFlight };
-    };
-    return [
-        ...(appData.vols || []).map(vol => travel(vol, flightTimes(vol), placeZone({ code: vol.dep, city: vol.depCity }), placeZone({ code: vol.arr, city: vol.arrCity }), true)),
-        ...(appData.transports || []).map(item => travel(item, transportTimes(item), placeZone({ city: item.depStation }), placeZone({ city: item.arrStation }), false))
-    ].filter(item => item.day);
-}
-
-// Fuseau des étapes de ce jour-là, seulement si elles ont toutes le même.
-function stageZone(day) {
-    const stages = (appData.programme || []).filter(stage => {
-        const start = dateToPickerValue(resolveTripDate(stage.dateStart));
-        return start && start <= day && day <= (dateToPickerValue(resolveTripDate(stage.dateEnd)) || start);
-    });
-    const zones = new Set(stages.map(stage => placeZone({ city: stage.ville })));
-    return zones.size === 1 ? [...zones][0] : '';
-}
-
-// where : { code, city } du lieu ; isDeparture : l'heure est celle du départ ; orStage : à défaut, l'étape du jour. Vide : pas sûr.
-function appointmentZone(day, clock, where, travels) {
-    if (!where || !clock) return '';
-    const zone = placeZone(where) || (where.orStage ? stageZone(day) : '');
-    return where.isDeparture ? zone : sureZone({ day, clock, zone, travels });
-}
-
-// Carte fermée : seulement s'il y a un décalage ou un autre jour d'arrivée.
-function travelNoteHtml(times) {
-    const text = !times ? '' : times.hasShift ? `Heures locales · ${times.offset} à l’arrivée${times.when && `, ${times.when.replaceAll(' ', '\u00a0')}`}` : times.when && `Arrivée ${times.when}`;
-    return text ? `<div class="travel-zone-note"><i class="fa-regular fa-clock" aria-hidden="true"></i> ${esc(text)}</div>` : '';
-}
-
-function travelTimePillsHtml(times) {
-    const pill = (label, value) => `<div class="flight-meta-pill"><span>${label}</span><span>${esc(value)}</span></div>`;
-    return !times ? '' : `${times.hasShift ? pill('Décalage à l’arrivée', times.offset) : ''}${times.minutes ? pill('Durée du trajet', durationLabel(times.minutes)) : ''}`;
-}
-
-// « 09:30 », puis « heure locale » et « le lendemain » dessous, quand elles ne sont pas dans le même fuseau.
-const travelClockHtml = (clock, times, when = '') => `<span class="travel-clock">${esc(clock || '')}${clock ? [times?.hasShift && 'heure locale', when].filter(Boolean).map(text => `<small>${esc(text)}</small>`).join('') : ''}</span>`;
-
-// Pour l'accueil et le carnet PDF : « arrivée 09:30 le lendemain, heure locale ».
-function arrivalText(times, clock) {
-    if (!times || !clock || !(times.hasShift || times.when)) return '';
-    return `arrivée ${clock}${times.when ? ` ${times.when}` : ''}${times.hasShift ? ', heure locale' : ''}`;
 }
 
 function buildVolDetailHtml(vol, index) {
@@ -4621,176 +3609,6 @@ function saveVol() {
     applyAppearancePreferences();
     void savePieceDraft('vols', volData.id);
     closeModal('modal-vol');
-}
-
-// --- ANALYSE AUTOMATIQUE D'UN EMAIL DE CONFIRMATION DE VOL ---
-// Best-effort : extrait ce qu'elle reconnaît (aéroports, horaires,
-// numéros de vol, terminaux, avion, escale, PNR, sièges) à partir du
-// texte collé, et pré-remplit le formulaire. Ne devine jamais un champ
-// qu'elle ne trouve pas — l'utilisateur reste maître de la relecture.
-const FLIGHT_PASTE_MONTHS = {
-    jan: 0, janv: 0, january: 0, janvier: 0,
-    feb: 1, fev: 1, fevr: 1, february: 1, fevrier: 1,
-    mar: 2, mars: 2, march: 2,
-    apr: 3, avr: 3, april: 3, avril: 3,
-    may: 4, mai: 4,
-    jun: 5, juin: 5, june: 5,
-    jul: 6, juil: 6, july: 6, juillet: 6,
-    aug: 7, aout: 7, august: 7,
-    sep: 8, sept: 8, september: 8, septembre: 8,
-    oct: 9, october: 9, octobre: 9,
-    nov: 10, november: 10, novembre: 10,
-    dec: 11, dece: 11, december: 11, decembre: 11
-};
-const FLIGHT_PASTE_MONTH_DISPLAY = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-const FLIGHT_PASTE_AIRLINES = ['TAP Air Portugal', 'easyJet', 'Transavia', 'Vueling', 'Qatar Airways', 'Air France', 'ANA', 'JAL', 'Japan Airlines', 'Emirates', 'Turkish Airlines', 'Lufthansa', 'KLM', 'Singapore Airlines', 'Cathay Pacific', 'British Airways'];
-
-function dedupeKeepOrder(arr) {
-    return arr.filter((v, i) => arr.indexOf(v) === i);
-}
-
-function parseFlightPasteDates(text) {
-    const found = [];
-    const patterns = [
-        /\b(\d{1,2})\s+([A-Za-zÀ-ÿ]{3,12})\.?\s+(\d{4})\b/g,
-        /\b(\d{4})-(\d{2})-(\d{2})\b/g,
-        /\b(\d{1,2})[/.](\d{1,2})[/.](\d{2,4})\b/g
-    ];
-    let m;
-    while ((m = patterns[0].exec(text))) {
-        const monthKey = stripAccents(m[2].toLowerCase());
-        const monthIdx = FLIGHT_PASTE_MONTHS[monthKey];
-        if (monthIdx !== undefined) found.push({ day: parseInt(m[1], 10), month: monthIdx, year: parseInt(m[3], 10) });
-    }
-    while ((m = patterns[1].exec(text))) {
-        found.push({ day: parseInt(m[3], 10), month: parseInt(m[2], 10) - 1, year: parseInt(m[1], 10) });
-    }
-    while ((m = patterns[2].exec(text))) {
-        const month = parseInt(m[2], 10) - 1;
-        const year = parseInt(m[3], 10);
-        if (month >= 0 && month <= 11) found.push({ day: parseInt(m[1], 10), month, year: year < 100 ? 2000 + year : year });
-    }
-    return found;
-}
-
-function parseVolPasteText() {
-    const text = document.getElementById('vol-paste-text').value;
-    const feedback = document.getElementById('vol-paste-feedback');
-    if (!text.trim()) {
-        feedback.textContent = "Colle d'abord le texte de ta confirmation de vol ci-dessus.";
-        return;
-    }
-
-    const setIfFound = (id, value) => {
-        if (value) document.getElementById(id).value = value;
-    };
-    const found = [];
-    const missing = [];
-
-    // Compagnie
-    const airline = FLIGHT_PASTE_AIRLINES.find(a => text.toLowerCase().includes(a.toLowerCase()));
-    if (airline) { setIfFound('vol-compagnie', airline); found.push('compagnie'); }
-
-    // Numéros de vol (ex: QR040, QR 813)
-    const flightNumbers = dedupeKeepOrder(
-        [...text.matchAll(/\b([A-Z]{2})\s?(\d{2,4})\b/g)].map(m => m[1] + m[2])
-    );
-    if (flightNumbers[0]) { setIfFound('vol-num-1', flightNumbers[0]); found.push('n° de vol 1'); } else { missing.push('numéros de vol'); }
-
-    // Aéroports : "Ville (XXX)" — l'ordre d'apparition donne dép → escale → arrivée
-    const airportMatches = [...text.matchAll(/([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ.\-'\s]{1,35}?)\s*\(([A-Z]{3})\)/g)];
-    const seenCodes = [];
-    const cityByCode = {};
-    airportMatches.forEach(m => {
-        const city = m[1].trim().replace(/\s{2,}/g, ' ');
-        const code = m[2];
-        if (!seenCodes.includes(code)) { seenCodes.push(code); cityByCode[code] = city; }
-    });
-    const hasLayover = seenCodes.length >= 3;
-    if (seenCodes.length >= 2) {
-        setIfFound('vol-dep', seenCodes[0]);
-        setIfFound('vol-dep-city', cityByCode[seenCodes[0]]);
-        const arrCode = seenCodes[seenCodes.length - 1];
-        setIfFound('vol-arr', arrCode);
-        setIfFound('vol-arr-city', cityByCode[arrCode]);
-        found.push('aéroports');
-        if (hasLayover) {
-            setIfFound('vol-layover-code', seenCodes[1]);
-            if (flightNumbers[1]) setIfFound('vol-num-2', flightNumbers[1]);
-        }
-    } else {
-        missing.push('aéroports (codes à 3 lettres)');
-    }
-
-    // Horaires (HH:MM), dans l'ordre d'apparition dans le texte
-    const times = [...text.matchAll(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g)].map(m => `${m[1].padStart(2, '0')}:${m[2]}`);
-    if (times.length) {
-        setIfFound('vol-dep-time', times[0]);
-        if (hasLayover && times.length >= 4) {
-            setIfFound('vol-layover-arr-time', times[1]);
-            setIfFound('vol-layover-dep-time', times[2]);
-            setIfFound('vol-arr-time', times[3]);
-        } else if (hasLayover && times.length === 3) {
-            setIfFound('vol-layover-arr-time', times[1]);
-            setIfFound('vol-arr-time', times[2]);
-        } else if (times.length >= 2) {
-            setIfFound('vol-arr-time', times[times.length - 1]);
-        }
-        found.push('horaires');
-    } else {
-        missing.push('horaires');
-    }
-
-    // Terminaux (pas de dédoublonnage : "Terminal 1" peut désigner deux
-    // terminaux différents selon l'aéroport, dédoublonner fausserait l'ordre)
-    const terminals = [...text.matchAll(/Terminal\s*([A-Za-z0-9]{1,3})/gi)].map(m => m[1].toUpperCase());
-    if (terminals.length) {
-        setIfFound('vol-dep-terminal', terminals[0]);
-        if (terminals.length >= 2) setIfFound('vol-arr-terminal', terminals[terminals.length - 1]);
-        found.push('terminaux');
-    } else {
-        missing.push('terminaux');
-    }
-
-    // Avion
-    const aircraftMatches = dedupeKeepOrder(
-        [...text.matchAll(/(Airbus\s*A\d{3}(?:-\d{2,3}[A-Z]{0,3})?|Boeing\s*7\d{2}(?:-\d{2,3}[A-Z]{0,3})?|Embraer\s*E?\d{3}|ATR\s*\d{2,3})/gi)].map(m => m[0].trim())
-    );
-    if (aircraftMatches.length) { setIfFound('vol-aircraft', aircraftMatches.join(' & ')); found.push('avion'); } else { missing.push('type d\'avion'); }
-
-    // Durée d'escale (proche du mot "escale"/"layover"/"connection")
-    const layoverDurationMatch = text.match(/(?:escale|layover|connect(?:ing|ion))[^\d]{0,20}(\d{1,2}\s?h(?:\s?\d{1,2}\s?m?)?)/i);
-    if (hasLayover && layoverDurationMatch) { setIfFound('vol-layover-duration', layoverDurationMatch[1].replace(/\s+/g, ' ').trim()); found.push('durée escale'); } else if (hasLayover) { missing.push('durée escale'); }
-
-    // PNR / référence de réservation
-    const pnrMatch = text.match(/(?:PNR|Booking reference|R[ée]f[ée]rence(?:\s+de\s+r[ée]servation)?|Confirmation number|Record locator)[^A-Za-z0-9]{0,5}([A-Z0-9]{5,8})\b/i);
-    if (pnrMatch) { setIfFound('vol-pnr', pnrMatch[1]); found.push('PNR'); } else { missing.push('PNR'); }
-
-    // Sièges
-    const seatsMatch = text.match(/(?:Si[eè]ges?|Seats?)\s*[:-]?\s*([0-9]{1,3}[A-Za-z](?:\s*,\s*[0-9]{1,3}[A-Za-z])*)/i);
-    if (seatsMatch) { setIfFound('vol-seats', seatsMatch[1]); found.push('sièges'); } else { missing.push('sièges'); }
-
-    // Date générale + suffixe (+1j) si l'arrivée est un autre jour que le départ
-    const dates = parseFlightPasteDates(text);
-    if (dates.length) {
-        const d0 = dates[0];
-        document.getElementById('vol-date').value = dateToBookingValue(`${d0.day} ${FLIGHT_PASTE_MONTH_DISPLAY[d0.month]} ${d0.year}`);
-        syncDateText(document.getElementById('vol-date'));
-        found.push('date');
-        const dLast = dates[dates.length - 1];
-        if (dLast && (dLast.day !== d0.day || dLast.month !== d0.month)) {
-            const arrTimeInput = document.getElementById('vol-arr-time');
-            if (arrTimeInput.value && !arrTimeInput.value.includes('+1j')) {
-                arrTimeInput.value += ' (+1j)';
-            }
-        }
-    } else {
-        missing.push('date');
-    }
-
-    clearFilledFieldErrors(document.getElementById('modal-vol'));
-    feedback.innerHTML = `Trouvé automatiquement : ${found.length ? esc(found.join(', ')) : 'rien'}.` +
-        (missing.length ? `<br>À vérifier ou compléter à la main : ${esc(missing.join(', '))}.` : '<br>Relis quand même les champs avant d\'enregistrer.');
 }
 
 // Import d'une réservation en collant l'e-mail de confirmation (lot 5, demande de Mohamed du 22/12/2026) : le texte
@@ -5216,17 +4034,6 @@ const selectedItineraryDayByProgramme = {};
 const selectedItineraryRouteModeByDay = {};
 let itineraryInitialFocusSet = false;
 
-function sortedItineraryDays(prog) {
-    return (prog.jours || []).slice().sort((a, b) => {
-        const da = resolveTripDate(a);
-        const db = resolveTripDate(b);
-        if (da && db) return da - db;
-        if (da) return -1;
-        if (db) return 1;
-        return a.localeCompare(b);
-    });
-}
-
 function bestItineraryDay(prog) {
     const days = sortedItineraryDays(prog);
     if (!days.length) return '';
@@ -5578,11 +4385,6 @@ function createBudgetReport(statusId = 'budget-export-status') {
 // --- DÉPLACER UNE ACTIVITÉ (js/deplacement.js) : poignée à glisser sur une date, ou fenêtre avec toutes les journées ---
 let movingActivity = null; // { stageId, activityId }
 
-function shortDayLabel(date) {
-    const parsed = resolveTripDate(date);
-    return parsed ? parsed.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }) : String(date);
-}
-
 function openMoveActivity(progId, activityId) {
     if (!requireEditor()) return;
     document.getElementById('move-activity-title').textContent = 'Déplacer l’activité';
@@ -5874,10 +4676,6 @@ function deleteManagedActivity(progId, date, activityId) {
     }, refreshItineraryViews);
 }
 
-function safeId(str) {
-    return String(str).replace(/[^a-zA-Z0-9]/g, '_');
-}
-
 function addDayToDestination(progId) {
     if (!requireEditor()) return;
     const input = document.getElementById('new-day-date-' + progId);
@@ -6040,14 +4838,6 @@ function focusItineraryActivity(activiteId) {
         .find(button => button.dataset.itineraryMapActivity === String(activiteId))?.focus({ preventScroll: true });
 }
 
-// « 25 déc. » → « Jeudi 25 décembre » (titre de la journée affichée).
-function itineraryFullDate(value) {
-    const parsed = resolveTripDate(value);
-    if (!parsed) return String(value || '');
-    const label = parsed.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/ 1 /, ' 1er ');
-    return label.charAt(0).toLocaleUpperCase('fr-FR') + label.slice(1);
-}
-
 // Affiche les dates de la ville choisie puis le planning de la date sélectionnée.
 function renderDestinationDayBar(progId) {
     const container = document.getElementById('itinerary-selected-stage');
@@ -6183,17 +4973,6 @@ function renderDestinationDayBar(progId) {
         </section>
     `;
     syncPickerControls(container);
-}
-
-// « 23 déc. » + « 25 déc. » → « 23 – 25 déc. » ; mois différents : « 30 déc. – 2 janv. ».
-function shortItineraryRange(start, end) {
-    const first = itineraryDayText(start);
-    const last = itineraryDayText(end);
-    if (!first && !last) return 'Dates à choisir';
-    if (!first || !last || first === last) return first || last;
-    const [firstDay, ...firstMonth] = first.split(/\s+/);
-    const [lastDay, ...lastMonth] = last.split(/\s+/);
-    return firstMonth.join(' ') === lastMonth.join(' ') && firstMonth.length ? `${firstDay} – ${lastDay} ${lastMonth.join(' ')}` : `${first} – ${last}`;
 }
 
 function renderProgramme() {
@@ -6874,16 +5653,6 @@ function updateBudgetUI() {
     renderDashboardSummary();
 }
 
-// Couleurs de l'anneau : famille violet / bleu de l'identité GetReady.
-const BUDGET_CHART_COLORS = {
-    'Hébergement': '#6352E0',
-    'Transport': '#3F6CE0',
-    'Activités & Billets': '#9B7CF2',
-    'Nourriture': '#6FA0F2',
-    'Shopping': '#C3B5FA',
-    'Autre': '#B7C2D9'
-};
-
 // « Où part le budget » : un anneau et la liste des catégories,
 // de la plus grosse à la plus petite (toutes dépenses, filtres ignorés).
 // --- PLAFONDS (js/plafonds.js) ---
@@ -6958,47 +5727,6 @@ function renderBudgetBreakdown(totalsByCategory, total, baseCurrency) {
             <ul class="budget-breakdown-list">${rows.map(row => `<li><span class="budget-breakdown-dot" style="background:${row.color}" aria-hidden="true"></span><span class="budget-breakdown-name">${esc(row.category)}</span><strong>${esc(formatCurrency(row.value, baseCurrency))}</strong><small>${row.percent} %</small></li>`).join('')}</ul>
         </div>
     `;
-}
-
-// Catégories triées de la plus grosse à la plus petite, avec couleur et part.
-function budgetBreakdownRows(totalsByCategory, total) {
-    return Object.entries(totalsByCategory)
-        .filter(([, value]) => value > 0)
-        .sort((a, b) => b[1] - a[1])
-        .map(([category, value]) => ({ category, value, color: BUDGET_CHART_COLORS[category] || BUDGET_CHART_COLORS.Autre, percent: total > 0 ? Math.round((value / total) * 100) : 0 }));
-}
-
-// Anneau : un arc par catégorie, de la plus grosse à la plus petite, en
-// partant du haut ; un petit espace sépare les arcs. Total prévu au centre.
-// Partagé par la page Budget et la carte Budget de l'accueil.
-function budgetDonutMarkup(rows, total, baseCurrency, format = formatCurrency) {
-    const summary = rows.map(row => `${row.category} ${row.percent} %`).join(', ');
-    const radius = 48;
-    const circumference = 2 * Math.PI * radius;
-    const gap = rows.length > 1 ? 2 : 0;
-    let offset = 0;
-    const arcs = rows.map(row => {
-        const length = Math.max(row.value / total * circumference - gap, 1.5);
-        const arc = `<circle cx="60" cy="60" r="${radius}" fill="none" stroke="${row.color}" stroke-width="16" stroke-dasharray="${length.toFixed(2)} ${(circumference - length).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}"></circle>`;
-        offset += row.value / total * circumference;
-        return arc;
-    }).join('');
-    return `<div class="budget-donut" role="img" aria-label="${esc(`Répartition du budget : ${summary}`)}">
-                <svg viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-90 60 60)"><circle cx="60" cy="60" r="${radius}" fill="none" class="budget-donut-track" stroke-width="16"></circle>${arcs}</g></svg>
-                <span class="budget-donut-center" aria-hidden="true"><strong>${esc(format(total, baseCurrency))}</strong><small>Prévu</small></span>
-            </div>`;
-}
-
-function budgetExpenseMatchesFilters(expense, filters, people) {
-    if (filters.category !== 'all' && (expense.categorie || 'Autre') !== filters.category) return false;
-    if (filters.status === 'paid' && !expense.paid) return false;
-    if (filters.status === 'unpaid' && expense.paid) return false;
-    const beneficiaries = Array.isArray(expense.beneficiaires) ? expense.beneficiaires : people;
-    const payers = Array.isArray(expense.payeurs) ? expense.payeurs : [];
-    const text = [expense.nom, expense.categorie, ...payers, ...beneficiaries]
-        .filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    const query = String(filters.query || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
-    return !query || text.includes(query);
 }
 
 function updateBudgetFilter(control) {
@@ -7137,67 +5865,6 @@ function updateBudgetShare(name, input) {
     clearFieldError(input);
 }
 
-function currencyMinorUnits(currency) {
-    try {
-        return 10 ** new Intl.NumberFormat('fr-FR', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits;
-    } catch { return 100; }
-}
-
-function getBudgetBeneficiaries(expense, participants) {
-    const beneficiaries = Array.isArray(expense.beneficiaires) ? expense.beneficiaires : participants;
-    return [...new Set(beneficiaries.filter(name => participants.includes(name)))];
-}
-
-function getValidBudgetShare(value) {
-    const share = Number(value);
-    return Number.isFinite(share) && share > 0 ? share : 1;
-}
-
-function getBudgetShareWeights(expense, beneficiaries) {
-    return Object.fromEntries(beneficiaries.map(name => [name, getValidBudgetShare(expense.parts?.[name])]));
-}
-
-function allocateBudgetMinorUnits(totalUnits, people, weights = {}) {
-    if (!people.length) return {};
-    const validWeights = people.map(name => getValidBudgetShare(weights[name]));
-    const totalWeight = validWeights.reduce((sum, weight) => sum + weight, 0);
-    const exactParts = validWeights.map(weight => totalUnits * weight / totalWeight);
-    const allocated = exactParts.map(Math.floor);
-    let remainder = totalUnits - allocated.reduce((sum, part) => sum + part, 0);
-    const remainderOrder = exactParts.map((amount, index) => ({ index, remainder: amount - allocated[index] }))
-        .sort((a, b) => b.remainder - a.remainder || a.index - b.index);
-    for (let index = 0; index < remainder; index++) allocated[remainderOrder[index].index]++;
-    return Object.fromEntries(people.map((name, index) => [name, allocated[index]]));
-}
-
-function calculateBudgetSettlements(paidByPerson, sharedByPerson, people, currency) {
-    const participants = [...new Set(people)];
-    if (participants.length < 2) return [];
-
-    const minorUnits = currencyMinorUnits(currency);
-    const cents = amount => Math.round((Number(amount) || 0) * minorUnits);
-    const balances = participants.map(name => ({
-        name,
-        amount: cents(paidByPerson[name]) - cents(sharedByPerson[name])
-    }));
-    const debtors = balances.filter(person => person.amount < 0).map(person => ({ ...person, amount: -person.amount }));
-    const creditors = balances.filter(person => person.amount > 0).map(person => ({ ...person }));
-    const settlements = [];
-    let debtorIndex = 0;
-    let creditorIndex = 0;
-
-    while (debtorIndex < debtors.length && creditorIndex < creditors.length) {
-        const amount = Math.min(debtors[debtorIndex].amount, creditors[creditorIndex].amount);
-        if (amount > 0) settlements.push({ from: debtors[debtorIndex].name, to: creditors[creditorIndex].name, amount: amount / minorUnits });
-        debtors[debtorIndex].amount -= amount;
-        creditors[creditorIndex].amount -= amount;
-        if (debtors[debtorIndex].amount === 0) debtorIndex++;
-        if (creditors[creditorIndex].amount === 0) creditorIndex++;
-    }
-
-    return settlements;
-}
-
 // Répartit les dépenses réglées entre tous les participants et simplifie
 // les remboursements en un nombre réduit de virements.
 // Avances qu'on ne sait pas convertir (unconverted, voir addUnconvertedAdvance) : elles restent
@@ -7236,72 +5903,6 @@ function renderBudgetSplit(paidByPerson, settlements, unconverted = { advances: 
         </div>
     `;
 }
-
-// Dépense payée dans une devise qu'on ne sait pas convertir : si elle compte dans les remboursements
-// (payeurs et bénéficiaires connus), on note sa devise et la part avancée par chaque payeur, dans la
-// devise d'origine. Map plutôt qu'objet : un prénom ne peut pas toucher au prototype.
-function addUnconvertedAdvance(expense, amount, currency, split) {
-    const people = appData.budgetPeople;
-    const payers = [...new Set((expense.payeurs || []).filter(name => people.includes(name)))];
-    if (!payers.length || !getBudgetBeneficiaries(expense, people).length) return;
-    split.currencies.push(currency);
-    const units = currencyMinorUnits(currency);
-    Object.entries(allocateBudgetMinorUnits(Math.round(amount * units), payers)).forEach(([name, part]) => {
-        if (!split.advances.has(name)) split.advances.set(name, new Map());
-        const byCurrency = split.advances.get(name);
-        byCurrency.set(currency, (byCurrency.get(currency) || 0) + part / units);
-    });
-}
-
-// « 3 dépenses en $CA ne sont pas comptées (taux indisponible) », « 2 dépenses payées en $CA… ».
-// currencies : une devise par dépense ; qualifier : mot accordé ajouté après « dépense » (facultatif).
-function describeUnconvertedExpenses(currencies, participle, qualifier = '') {
-    const count = currencies.length;
-    const plural = count > 1 ? 's' : '';
-    const symbols = [...new Set([...new Set(currencies)].map(budgetCurrencySymbol))];
-    const list = symbols.length > 1 ? `${symbols.slice(0, -1).join(', ')} et ${symbols[symbols.length - 1]}` : symbols[0];
-    const verb = count > 1 ? `ne sont pas ${participle}s` : `n’est pas ${participle}`;
-    return `${count} dépense${plural}${qualifier ? ` ${qualifier}${plural}` : ''} en ${list} ${verb} (taux indisponible${symbols.length > 1 ? 's' : ''})`;
-}
-
-// Symbole d'une devise comme on l'écrit en français ($CA, £GB, €) ; le code tel quel si la devise est inconnue.
-function budgetCurrencySymbol(code) {
-    try {
-        return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: code }).formatToParts(0).find(part => part.type === 'currency')?.value || String(code);
-    } catch {
-        return String(code);
-    }
-}
-
-// Valeur « eur » enregistrée avec une dépense. L'affichage ne s'en sert pas : il reconvertit « amount »
-// avec les taux du moment, donc tout redevient juste dès que les taux reviennent. Seules des données
-// très anciennes, sans « amount », la lisent (version en ligne : « exp.amount ?? exp.eur »).
-// Sans taux : la conversion déjà enregistrée est gardée si le montant et la devise n'ont pas changé ;
-// sinon null (inconnu), plus jamais un faux 0 (T3).
-function budgetExpenseEur(amount, currency, previous) {
-    const converted = convertCurrency(amount, currency, 'EUR');
-    if (converted !== null) return converted;
-    const unchanged = Boolean(previous) && previous.amount === amount && previous.currency === currency;
-    return unchanged && Number.isFinite(previous.eur) && (previous.eur !== 0 || amount === 0) ? previous.eur : null;
-}
-
-const budgetCategoryTiles = {
-    'Transport': 'blue',
-    'Hébergement': 'lavender',
-    'Activités & Billets': 'teal',
-    'Nourriture': 'coral',
-    'Shopping': 'yellow',
-    'Autre': 'gray'
-};
-
-const budgetCategoryIcons = {
-    'Transport': 'fa-train',
-    'Hébergement': 'fa-bed',
-    'Activités & Billets': 'fa-ticket',
-    'Nourriture': 'fa-utensils',
-    'Shopping': 'fa-bag-shopping',
-    'Autre': 'fa-circle-dot'
-};
 
 function openAddBudgetModal() {
     document.getElementById('budget-modal-title').innerText = "Ajouter une dépense";
@@ -7616,7 +6217,7 @@ let groupSeen = groupItemKeys(appData);
 function groupChannel(createIfMissing) {
     if (isChannelToken(appData.canalNotif)) return appData.canalNotif;
     if (!createIfMissing || isReadOnlyTrip || hasNoTrip()) return null;
-    appData = { ...appData, canalNotif: newDeviceId() };
+    setAppData({ ...appData, canalNotif: newDeviceId() });
     saveToLocalStorage();
     return appData.canalNotif;
 }
@@ -7627,7 +6228,7 @@ function markGroupSeen() {
 
 window.rotateGroupChannel = () => {
     if (!isChannelToken(appData.canalNotif) || isReadOnlyTrip) return;
-    appData = { ...appData, canalNotif: newDeviceId() };
+    setAppData({ ...appData, canalNotif: newDeviceId() });
     saveToLocalStorage();
 };
 
@@ -8155,112 +6756,6 @@ let mapOriginLink = '';
 let mapDestination = '';
 let mapDestinationLink = '';
 
-function buildMapEmbedUrl(query) {
-    return `https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`;
-}
-
-function buildRouteEmbedUrl(origin, destination) {
-    // dirflg=w force l'affichage à pied plutôt qu'en voiture par défaut
-    return `https://www.google.com/maps?saddr=${encodeURIComponent(origin)}&daddr=${encodeURIComponent(destination)}&dirflg=w&output=embed`;
-}
-
-function buildDirectionsUrl(destination, origin) {
-    let url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}&travelmode=walking`;
-    if (origin) url += `&origin=${encodeURIComponent(origin)}`;
-    return url;
-}
-
-// Essaie d'extraire des coordonnées GPS d'un lien Google Maps déjà collé
-// (ex: .../@34.6656,135.5006,17z/... ou !3d..!4d.. ou ?q=lat,lng), ou de
-// coordonnées collées telles quelles (ex: copiées via "Copier les
-// coordonnées" dans l'appli Maps), pour pointer sur le lieu exact plutôt
-// que de re-chercher par son nom. Les liens raccourcis (maps.app.goo.gl)
-// ne contiennent aucune coordonnée : voir resolveShortLink.
-function extractLatLng(mapsUrl) {
-    if (!mapsUrl) return null;
-    const trimmed = String(mapsUrl).trim();
-    const patterns = [
-        /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/, // le lieu ; « @ » n'est que le centre de l'écran au moment du partage
-        /@(-?\d+\.\d+),(-?\d+\.\d+)/,
-        /[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/,
-        /^(-?\d{1,3}\.\d+),\s*(-?\d{1,3}\.\d+)$/
-    ];
-    for (const pattern of patterns) {
-        const m = trimmed.match(pattern);
-        const lat = m && parseFloat(m[1]);
-        const lng = m && parseFloat(m[2]);
-        if (m && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
-            return `${m[1]},${m[2]}`;
-        }
-    }
-    return null;
-}
-
-function buildDayDirectionsUrl(activities, city, mode = 'walking') {
-    const places = (activities || []).map(activity => {
-        const coordinates = extractLatLng(activity.lien);
-        if (coordinates) return coordinates;
-        return [String(activity.texte || '').trim(), String(city || '').trim()].filter(Boolean).join(', ');
-    }).filter(Boolean);
-    if (!places.length) return '';
-
-    const url = new URL('https://www.google.com/maps/dir/');
-    url.searchParams.set('api', '1');
-    const supportedModes = ['walking', 'driving', 'bicycling', 'transit'];
-    url.searchParams.set('travelmode', supportedModes.includes(mode) ? mode : 'walking');
-    if (places.length > 1) url.searchParams.set('origin', places.shift());
-    url.searchParams.set('destination', places.pop());
-    if (places.length) url.searchParams.set('waypoints', places.join('|'));
-    return url.toString();
-}
-
-// Construit un lien "ouvrir dans Maps" cliquable à partir d'un champ
-// lien/coordonnées : un vrai lien collé est utilisé tel quel, des
-// coordonnées collées (ex: 34.9671, 135.7727) sont transformées en lien
-// d'itinéraire Google Maps valide plutôt que d'être ignorées.
-function mapsOpenLink(value) {
-    const url = safeUrl(value);
-    if (url) return url;
-    const coords = extractLatLng(value);
-    return coords ? esc(buildDirectionsUrl(coords)) : '';
-}
-
-// Recalcule la carte : trajet si hôtel + destination sont choisis,
-// sinon un simple point, sinon une carte de recherche neutre. Pour un
-// point unique, le bouton "Itinéraire" ouvre le lien Maps exact
-// enregistré plutôt qu'une recherche par nom, s'il existe.
-function isShortMapsLink(url) {
-    return /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)\//i.test(String(url || '').trim());
-}
-
-// Lieu exact d'un lien Google Maps court, demandé au relais de GetReady (flight-api/src/map-link.js) : des coordonnées, ou
-// l'adresse écrite si Google ne donne qu'elle. Relais absent ou en panne : la carte garde la recherche par nom.
-const resolvedLinkCache = {};
-async function resolveShortLink(url) {
-    const key = String(url || '').trim();
-    const endpoint = String(window.CAP_COMMUN_FLIGHT_API_URL || '').trim().replace(/\/$/, '');
-    if (!key || !endpoint || DEMO_PREVIEW) return null;
-    if (key in resolvedLinkCache) return resolvedLinkCache[key];
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 6000);
-    try {
-        const response = await fetch(`${endpoint}/api/map-link`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ link: key }),
-            signal: controller.signal
-        });
-        if (!response.ok) return null; // pas retenu : un nouvel essai reste possible
-        const { place } = await response.json();
-        resolvedLinkCache[key] = typeof place === 'string' && place.trim() ? place.trim().slice(0, 300) : null;
-        return resolvedLinkCache[key];
-    } catch {
-        return null;
-    } finally {
-        clearTimeout(timeout);
-    }
-}
-
 function setMapResolvingHint(visible) {
     const hint = document.getElementById('map-resolving-hint');
     if (hint) hint.style.display = visible ? '' : 'none';
@@ -8380,39 +6875,6 @@ function populateItineraryMapSelect() {
     }
 }
 
-// --- BILLETS & TICKETS ---
-const BILLET_STATUS_LABELS = Object.freeze({
-    'a-reserver': 'À réserver',
-    confirme: 'Confirmée',
-    annule: 'Annulée'
-});
-
-function getBilletStatus(billet) {
-    return Object.prototype.hasOwnProperty.call(BILLET_STATUS_LABELS, billet?.statut) ? billet.statut : 'confirme';
-}
-
-function getBilletStatusLabel(status) {
-    return BILLET_STATUS_LABELS[status] || BILLET_STATUS_LABELS.confirme;
-}
-
-function formatBilletShareText(billet) {
-    const fields = [
-        `Statut : ${getBilletStatusLabel(getBilletStatus(billet))}`,
-        [billet.date, timeToPickerValue(billet.heure)].filter(Boolean).length
-            ? `Date : ${[billet.date, timeToPickerValue(billet.heure)].filter(Boolean).join(' à ')}` : '',
-        billet.lieu ? `Lieu : ${billet.lieu}` : '',
-        billet.reference ? `Référence : ${billet.reference}` : '',
-        billet.notes ? `Notes : ${billet.notes}` : ''
-    ].filter(Boolean);
-    let safeLink = '';
-    try {
-        const parsed = new URL(String(billet.lien || '').trim());
-        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') safeLink = parsed.href;
-    } catch { /* Un lien invalide est simplement omis du partage. */ }
-    if (safeLink) fields.push(`Lien : ${safeLink}`);
-    return [billet.nom || 'Réservation', ...fields].join('\n');
-}
-
 async function shareBillet(id) {
     const billet = (appData.billets || []).find(item => String(item.id) === String(id));
     if (!billet) return;
@@ -8482,10 +6944,6 @@ function showBilletsToBook() {
     if (status) status.value = 'a-reserver';
     if (sort) sort.value = 'date';
     renderBillets();
-}
-
-function billetDateForSort(value) {
-    return resolveTripDate(value);
 }
 
 function sortBillets(billets, sort = 'date') {
@@ -8712,178 +7170,6 @@ function deleteItem(category, id) {
 
 // ================= SAVE ACTIONS =================
 
-function itineraryDatesBetween(startValue, endValue, full = usesFullDates()) {
-    const start = parsePickerDate(startValue);
-    const end = parsePickerDate(endValue);
-    if (!start || !end) return [];
-
-    const first = new Date(start.getFullYear(), start.getMonth(), start.getDate());
-    let last = new Date(end.getFullYear(), end.getMonth(), end.getDate());
-    // Fin avant le début : soit l'étape passe le Nouvel An (« 30 déc. – 2 janv. »),
-    // soit les deux dates sans année sont tombées dans deux années différentes
-    // (« 15 nov. – 20 nov. » de part et d'autre de la limite des 30 jours). La fin
-    // passe l'année suivante ; une vraie erreur (« 25 – 20 janv. ») dépasse alors
-    // 60 jours et reste refusée.
-    if (last < first) last.setFullYear(last.getFullYear() + 1);
-    if (last < first || (last - first) / 86400000 > 60) return [];
-
-    const dates = [];
-    for (const day = new Date(first); day <= last; day.setDate(day.getDate() + 1)) {
-        dates.push(dateToItineraryValue(dateToPickerValue(day), full));
-    }
-    return dates;
-}
-
-// Fin avant le début d'une étape (T5) : « 25 – 20 janv. ». Comme itineraryDatesBetween, on
-// essaie d'abord la fin un an plus tard : « 30 déc. – 2 janv. » passe le Nouvel An et reste
-// acceptée ; une vraie erreur dépasse alors 60 jours.
-function itineraryEndBeforeStart(startValue, endValue) {
-    const start = parsePickerDate(startValue);
-    const end = parsePickerDate(endValue);
-    if (!start || !end || end >= start) return false;
-    const nextYear = new Date(end.getFullYear() + 1, end.getMonth(), end.getDate());
-    return nextYear < start || (nextYear - start) / 86400000 > 60;
-}
-
-// --- Nouvelles dates d'une étape ou du séjour (T6) ---
-// Changer des dates ne supprime jamais une journée ni une activité.
-// Étape qui a déjà des journées : même durée → on propose de tout décaler du même nombre de jours ; sinon (ou si la
-// personne garde ses journées) on garde les journées, on ajoute celles des nouvelles dates, et on signale celles
-// qui tombent dehors. Séjour : on signale les journées hors des nouvelles dates, sans rien déplacer.
-// Les dates restent enregistrées au format du séjour (dateToItineraryValue).
-
-// Nombre de jours de « from » (une Date) jusqu'à « value » (« 22 janv. »). Une date sans année est prise dans l'année
-// qui la rapproche le plus de « from » : une étape à cheval sur deux années se décale d'un seul bloc.
-function itineraryDayOffset(value, from) {
-    const date = parsePickerDate(value);
-    if (!date || !from) return null;
-    const origin = new Date(from.getFullYear(), from.getMonth(), from.getDate());
-    if (/^\d{4}-/.test(String(value))) return Math.round((date - origin) / 86400000); // format 2 : l'année est sûre
-    const nearest = [-1, 0, 1]
-        .map(years => buildCalendarDate(date.getFullYear() + years, date.getMonth(), date.getDate()))
-        .filter(Boolean)
-        .reduce((best, candidate) => Math.abs(candidate - origin) < Math.abs(best - origin) ? candidate : best);
-    return Math.round((nearest - origin) / 86400000);
-}
-
-// Ce que deviennent les journées d'une étape si ses dates deviennent newStart – newEnd. Ne modifie rien.
-function itineraryStepDayPlan(prog, newStart, newEnd) {
-    const days = Array.isArray(prog?.jours) ? prog.jours : [];
-    const activities = Array.isArray(prog?.activites) ? prog.activites : [];
-    const oldPeriod = itineraryDatesBetween(prog?.dateStart, prog?.dateEnd);
-    const newPeriod = itineraryDatesBetween(newStart, newEnd);
-    const readableDays = days.filter(day => parsePickerDate(day));
-    const outsideDays = newPeriod.length ? readableDays.filter(day => !newPeriod.includes(dateToItineraryValue(day))) : [];
-    const activitiesOn = list => activities.filter(activity => list.includes(activity.date)).length;
-    const oldStart = parsePickerDate(prog?.dateStart);
-    const shift = oldPeriod.length ? itineraryDayOffset(newStart, oldStart) : null;
-    // Chaque journée lisible et sa nouvelle date si on décale (« 22 janv. » → « 28 janv. »).
-    const moves = new Map();
-    if (shift) {
-        readableDays.forEach(day => {
-            const offset = itineraryDayOffset(day, oldStart);
-            if (offset === null) return;
-            const moved = new Date(oldStart.getFullYear(), oldStart.getMonth(), oldStart.getDate() + offset + shift);
-            moves.set(day, dateToItineraryValue(dateToPickerValue(moved)));
-        });
-    }
-    return {
-        oldPeriod, newPeriod, outsideDays, moves, shift,
-        outsideActivities: activitiesOn(outsideDays),
-        movedDays: moves.size,
-        movedActivities: activitiesOn([...moves.keys()]),
-        // Même durée : tout peut glisser d'un bloc. Inutile de demander si aucune journée ne sort des nouvelles dates.
-        canShift: Boolean(shift) && oldPeriod.length === newPeriod.length && outsideDays.length > 0 && moves.size > 0
-    };
-}
-
-// « Décaler » : chaque journée et les activités de cette journée prennent leur nouvelle date.
-function applyItineraryDayMoves(prog, moves) {
-    prog.jours = [...new Set((prog.jours || []).map(day => moves.get(day) ?? day))];
-    (prog.activites || []).forEach(activity => {
-        if (moves.has(activity.date)) activity.date = moves.get(activity.date);
-    });
-}
-
-// Sans décalage : on garde toutes les journées et on ajoute celles des nouvelles dates. Une journée de l'ancienne
-// période que la personne avait supprimée ne revient pas (comme pour T69).
-function addNewItineraryDays(prog, plan) {
-    const present = new Set((prog.jours || []).map(day => dateToItineraryValue(day)));
-    const added = plan.newPeriod.filter(day => !plan.oldPeriod.includes(day) && !present.has(day));
-    prog.jours = [...(prog.jours || []), ...added];
-}
-
-// « 1 journée et 2 activités » ; plural : faut-il accorder au pluriel (« sont », « elles ») ?
-function itineraryCountPhrase(days, activities) {
-    const dayText = `${days} journée${days > 1 ? 's' : ''}`;
-    return {
-        text: activities ? `${dayText} et ${activities} activité${activities > 1 ? 's' : ''}` : dayText,
-        plural: days > 1 || activities > 0
-    };
-}
-
-function itineraryShiftQuestion(prog, plan, newStart, newEnd) {
-    const days = plan.movedDays;
-    const activities = plan.movedActivities;
-    const what = days === 1 ? 'la journée' : `les ${days} journées`;
-    const their = activities ? ` et ${days === 1 ? 'ses' : 'leurs'} ${activities} activité${activities > 1 ? 's' : ''}` : '';
-    const amount = Math.abs(plan.shift);
-    const when = `${amount} jour${amount > 1 ? 's' : ''} plus ${plan.shift > 0 ? 'tard' : 'tôt'}`;
-    // « 28 – 29 janv. » finit déjà par un point : pas de second point.
-    const range = shortItineraryRange(newStart, newEnd);
-    return {
-        title: `Décaler aussi ${what}${their} ?`,
-        message: `${prog.ville || 'L’étape'} passe au ${range}${range.endsWith('.') ? '' : '.'} Décaler : tout passe ${when}. Garder les journées : elles restent à leur date, et les journées qui manquent sont ajoutées. Rien n’est supprimé.`,
-        confirmLabel: 'Décaler',
-        cancelLabel: 'Garder les journées'
-    };
-}
-
-function itineraryStepOutsideMessage(plan) {
-    const { text, plural } = itineraryCountPhrase(plan.outsideDays.length, plan.outsideActivities);
-    return {
-        title: 'Journées hors des nouvelles dates',
-        message: plural
-            ? `${text} sont hors des nouvelles dates : elles sont gardées, tu peux les déplacer ou les supprimer. Elles sont signalées dans l’itinéraire.`
-            : `${text} est hors des nouvelles dates : elle est gardée, tu peux la déplacer ou la supprimer. Elle est signalée dans l’itinéraire.`
-    };
-}
-
-// Une journée hors des dates : 'trip' (hors des dates du séjour), 'step' (dans le séjour mais hors des dates de son
-// étape) ou '' (dans les dates, ou date illisible : on ne peut pas savoir).
-const ITINERARY_OUTSIDE_LABELS = { trip: 'hors des dates du séjour', step: 'hors des dates de l’étape' };
-
-function itineraryDayOutside(prog, day, data = appData) {
-    const date = resolveTripDate(day, data);
-    if (!date) return '';
-    const start = parseExactDate(data?.tripStart);
-    const end = parseExactDate(data?.tripEnd);
-    if ((start && date < start) || (end && date > end)) return 'trip';
-    const period = itineraryDatesBetween(prog?.dateStart, prog?.dateEnd);
-    return period.length && !period.includes(dateToItineraryValue(day)) ? 'step' : '';
-}
-
-// Journées et activités de l'itinéraire hors des dates du séjour, et les étapes concernées.
-function itineraryDaysOutsideTrip(data = appData) {
-    const result = { days: 0, activities: 0, steps: [] };
-    (data?.programme || []).forEach(prog => {
-        const outside = (prog.jours || []).filter(day => itineraryDayOutside(prog, day, data) === 'trip');
-        if (!outside.length) return;
-        result.days += outside.length;
-        result.activities += (prog.activites || []).filter(activity => outside.includes(activity.date)).length;
-        result.steps.push(prog.ville || 'Étape sans nom');
-    });
-    return result;
-}
-
-function itineraryTripOutsideMessage(outside) {
-    const { text, plural } = itineraryCountPhrase(outside.days, outside.activities);
-    return {
-        title: 'Journées hors des dates du séjour',
-        message: `${text} de l’itinéraire (${outside.steps.join(', ')}) ${plural ? 'sont' : 'est'} hors des nouvelles dates du séjour. Rien n’a été déplacé : tu peux ${plural ? 'les' : 'la'} déplacer ou ${plural ? 'les' : 'la'} supprimer dans l’itinéraire, où ${plural ? 'elles sont signalées' : 'elle est signalée'}.`
-    };
-}
-
 // Message montré une fois la fenêtre refermée (fin de son animation) : le focus revient ensuite au bon endroit.
 function showMessageAfterModal(options) {
     window.setTimeout(() => showMessage(options), shouldReduceMotion() ? 0 : 230);
@@ -9050,35 +7336,6 @@ document.addEventListener('DOMContentLoaded', watchNavigationPlace, { once: true
 document.addEventListener('DOMContentLoaded', watchKeyboard, { once: true });
 document.addEventListener('DOMContentLoaded', initializeApp, { once: true });
 document.addEventListener('DOMContentLoaded', () => renderSyncPill({ state: syncPillState('', '', false) }), { once: true });
-
-function actionAttrs(action, args = [], options = {}) {
-    const attributes = [
-        `data-action="${esc(action)}"`,
-        `data-action-args="${esc(JSON.stringify(args))}"`
-    ];
-    if (options.event) attributes.push(`data-action-event="${esc(options.event)}"`);
-    if (options.target) attributes.push('data-action-target');
-    if (options.value) attributes.push('data-action-value');
-    if (options.eventObject) attributes.push('data-action-event-object');
-    if (options.preventDefault) attributes.push('data-action-prevent-default');
-    return attributes.join(' ');
-}
-
-function datePickerPairHtml(id, value = '', placeholder = 'Ex. : 16 avr.') {
-    const pickerId = `${id}-picker`;
-    return `<div class="picker-pair date-picker-pair compact">
-        <input type="text" id="${esc(id)}" value="${esc(value)}" placeholder="${esc(placeholder)}" aria-label="Saisir une date" data-action="syncDateText" data-action-event="input" data-action-target data-date-picker="${esc(pickerId)}">
-        <label class="picker-companion"><span>Choisir</span><input type="date" id="${esc(pickerId)}" data-action="syncDatePicker" data-action-event="change" data-action-target data-date-text="${esc(id)}" aria-label="Choisir une date"></label>
-    </div>`;
-}
-
-function timePickerPairHtml(id, value = '', placeholder = '09:15', required = false, label = 'Saisir une heure', caption = '') {
-    const pickerId = `${id}-picker`;
-    return `<div class="picker-pair time-picker-pair compact"${caption ? ` data-caption="${esc(caption)}"` : ''}>
-        <input type="text" id="${esc(id)}" value="${esc(value)}" placeholder="${esc(placeholder)}" aria-label="${esc(label)}"${required ? ' aria-required="true"' : ''} data-action="syncTimeText" data-action-event="input" data-action-target data-time-picker="${esc(pickerId)}">
-        <label class="picker-companion"><span>Choisir</span><input type="time" id="${esc(pickerId)}" data-action="syncTimePicker" data-action-event="change" data-action-target data-time-text="${esc(id)}" aria-label="Choisir une heure"></label>
-    </div>`;
-}
 
 function handleBudgetPersonEnter(event) {
     if (event.key === 'Enter') {

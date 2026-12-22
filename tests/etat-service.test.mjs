@@ -1,6 +1,6 @@
 // Écran « État du service » (js/etat-service.js, 22/12/2026) : lignes, dates, texte d'aide sans donnée personnelle, services.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import { lignesEtat, quand, repond, texteAide } from '../js/etat-service.js';
 

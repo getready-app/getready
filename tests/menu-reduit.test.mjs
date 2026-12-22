@@ -1,7 +1,7 @@
 // T26 et T59 (tour complet du 18/12/2026) : menu réduit, le logo était coupé, « GetReady » passait sous le bouton, et après
 // un rechargement le bouton s'appelait encore « Réduire le menu ».
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 

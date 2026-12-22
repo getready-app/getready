@@ -1,7 +1,7 @@
 // T22 (tour complet du 18/12/2026) : « Payé par » et « Partagé entre » montraient les prénoms choisis par la couleur
 // seulement. Attendu : aria-pressed et un nom clair hors contexte. T76 : « Retirer Léa » sur chaque croix du budget.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 

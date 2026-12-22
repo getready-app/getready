@@ -1,7 +1,7 @@
 // Essai dans Safari sur iPhone (19/12/2026) : le clavier cachait « Enregistrer », les listes faisaient 28 px de haut, le
 // montant ouvrait un clavier de symboles et les coins du bas des fenêtres laissaient voir le fond.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 

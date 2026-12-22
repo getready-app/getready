@@ -1,7 +1,7 @@
 // Pastille d'état de la synchronisation (lot 1f, demande de Mohamed du 21/12/2026) : toujours visible dans la barre
 // d'outils ; un toucher ouvre la phrase complète. Le parcours Chrome (essai « pastille ») vérifie l'écran.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 

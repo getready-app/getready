@@ -30,6 +30,7 @@ import {
     TEXTE_BANDEAU,
     URL_VOLS_FICTIFS
 } from '../outils/donnees-fictives/serveur.mjs';
+import { codeAppli } from './aides/lire-site.mjs';
 import { rechercherVolFictif } from '../outils/donnees-fictives/vols.mjs';
 
 const RACINE = fileURLToPath(new URL('..', import.meta.url));
@@ -37,7 +38,7 @@ const lire = chemin => readFile(path.join(RACINE, chemin), 'utf8');
 
 const indexHtml = await lire('index.html');
 const sourceSync = await lire('js/firebase-sync.js');
-const sourceApp = await lire('js/app.js');
+const sourceApp = await codeAppli();
 const sourceCurrency = await lire('js/currency.js');
 const sourceWorker = await lire('flight-api/src/index.js');
 const wrangler = await lire('flight-api/wrangler.toml');

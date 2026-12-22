@@ -1,7 +1,7 @@
 // M14 : l'ancienne démo « Lisbonne » gardée comme un vrai séjour (js/ancienne-demo.js). L'exemple est la vraie démo des
 // versions du 4 au 17 novembre 2026, reprise de l'historique Git (tout y est inventé).
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import { countAdditions, isOldDemo, OLD_DEMO_KEY, readOldDemo, setAsideOldDemo } from '../js/ancienne-demo.js';
 import { creerBaseFictive } from '../outils/donnees-fictives/donnees.mjs';

@@ -1,6 +1,6 @@
 // Relais de vols (flight-api/) : plafonds de recherches (M4), exécutés ici avec un faux Cloudflare et un faux fournisseur.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test, { mock } from 'node:test';
 import relais, { FlightQuota } from '../flight-api/src/index.js';
 import { MESSAGE_LIMITE, rechercherVolFictif } from '../outils/donnees-fictives/vols.mjs';

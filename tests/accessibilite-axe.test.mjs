@@ -1,7 +1,7 @@
 // Défauts trouvés par axe-core le 21/12/2026 (docs/mesures/2026-12-21-accessibilite-rapidite.md), corrigés : ils ne
 // doivent pas revenir.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 
 const lire = name => readFile(new URL(`../${name}`, import.meta.url), 'utf8');

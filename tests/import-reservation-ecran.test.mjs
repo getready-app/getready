@@ -1,7 +1,7 @@
 // Fenêtre « Coller un e-mail de réservation » (22/12/2026) : entrée dans « Ajouter », fenêtre, formulaires préremplis,
 // texte collé effacé, rien d'enregistré sans « Enregistrer », lecteurs exclus, page de confidentialité à jour.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 
 const root = new URL('../', import.meta.url);

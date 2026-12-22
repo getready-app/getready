@@ -1,7 +1,7 @@
 // Photos et fichiers joints (demande de Mohamed, 19/12/2026) : billet papier photographié, capture d'écran, PDF. Gardés
 // dans l'appareil, jamais dans les données du séjour. Le parcours réel est vérifié dans Chrome et dans Safari.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 import { configurePieces, pieceMarkHtml, pieceName, piecesHtml, preparePiece, refreshPieces, sortOrphans } from '../js/pieces.js';

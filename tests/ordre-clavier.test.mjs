@@ -1,7 +1,7 @@
 // T19 (tour complet du 18/12/2026) : Tab suivait le HTML, alors que le CSS (order) affichait les blocs autrement.
 // Le HTML est maintenant dans l'ordre affiché. Les positions à l'écran se comparent dans le navigateur.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 

@@ -4,7 +4,7 @@
 // Hors démo, rien ne change : on le prouve en faisant tourner la vraie fonction avec un faux fetch.
 // Comme les autres tests de app.js, on découpe les fonctions par leur texte et on les fait tourner dans vm.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 

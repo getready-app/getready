@@ -2,7 +2,7 @@
 // Avant, l'année choisie dans le calendrier n'était pas enregistrée : un train du 30 déc. 2026 pour un séjour d'août
 // 2027 était relu le 30 déc. 2027. L'horloge est figée : le résultat ne dépend pas du jour où le test tourne.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 

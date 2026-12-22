@@ -2,7 +2,7 @@
 // tout est inventé et reconnaissable, les chemins et les champs sont ceux de js/firebase-sync.js, et chaque séjour
 // a la forme attendue par js/app.js. Sans réseau.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 
 import {

@@ -2,7 +2,7 @@
 // « Annuler » était le dernier arrêt de Tab. js/focus.js est testé avec un faux DOM ; le parcours complet au
 // clavier se vérifie dans le navigateur.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');

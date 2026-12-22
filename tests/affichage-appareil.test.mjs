@@ -1,7 +1,7 @@
 // T9 (tour complet du 18/12/2026) : le mode sombre et les animations étaient enregistrés dans le séjour. Ils changeaient
 // avec le séjour ouvert et partaient chez les autres membres. Attendu : un choix propre à l'appareil.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 

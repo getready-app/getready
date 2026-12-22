@@ -47,7 +47,7 @@ test('aucun script du site ne vient plus de gstatic, et les trois fichiers sont 
         assert.ok(sw.includes(`'./${DOSSIER}/firebase-${nom}.js'`));
         assert.doesNotMatch(await lire(`${DOSSIER}/firebase-${nom}.js`), /(?:from|import)\s*\(?["']https?:/);
     }
-    for (const fichier of ['index.html', ...(await readdir(new URL('../js/', import.meta.url))).filter(nom => nom.endsWith('.js')).map(nom => `js/${nom}`)]) {
+    for (const fichier of ['index.html', ...(await readdir(new URL('../js/', import.meta.url), { recursive: true })).filter(nom => nom.endsWith('.js')).map(nom => `js/${nom}`)]) {
         assert.doesNotMatch(await lire(fichier), /gstatic\.com/, fichier);
     }
 });

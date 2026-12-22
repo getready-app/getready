@@ -1,6 +1,6 @@
 // Page de confidentialité et mentions légales (RGPD) : complète, à jour avec le code, lisible sans compte ni script.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import { informationsManquantes } from '../outils/avant-publication.mjs';
 import { creerServeur } from '../outils/donnees-fictives/serveur.mjs';

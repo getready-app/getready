@@ -1,6 +1,6 @@
 // Déplacer une activité d'un jour à l'autre (js/deplacement.js).
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile } from './aides/lire-site.mjs';
 import test from 'node:test';
 import { moveActivityTo } from '../js/deplacement.js';
 
