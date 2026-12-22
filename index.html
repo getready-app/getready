@@ -33,7 +33,7 @@
     <!-- Font Awesome Free 6.4.0 hébergé dans le projet (E1) : les icônes restent visibles hors connexion. -->
     <link rel="stylesheet" href="vendor/icones-getready/icones.css">
 
-    <link rel="stylesheet" href="css/app.css?v=294">
+    <link rel="stylesheet" href="css/app.css?v=296">
 </head>
 <body>
 
@@ -653,6 +653,17 @@
                             </div>
                             <button type="button" class="settings-row settings-reset-button" data-action="resetAppearance"><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i><span><strong>Réinitialiser l’affichage</strong><small>Revenir aux préférences par défaut</small></span></button>
                         </div>
+                    </section>
+                    <section class="settings-panel service-panel" id="service-panel" aria-labelledby="service-title" tabindex="-1">
+                        <div class="settings-panel-heading"><span class="settings-panel-icon"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></span><div><h2 id="service-title">État du service</h2><p>Si quelque chose ne marche pas, regarde ici d’abord.</p></div></div>
+                        <dl class="service-rows" id="service-rows"></dl>
+                        <div class="service-actions">
+                            <button type="button" class="ep-btn-tonal" id="service-check" data-action="checkService">Vérifier maintenant</button>
+                            <button type="button" class="ep-btn-tonal" id="service-reload" data-action="reloadForUpdate" hidden>Recharger la page</button>
+                            <button type="button" class="ep-btn-tonal" id="service-copy" data-action="copyServiceInfo">Copier ces informations</button>
+                        </div>
+                        <div class="place-status" id="service-feedback" role="status" aria-live="polite"></div>
+                        <div class="place-privacy">« Copier » prend ces lignes et le nom de ton navigateur, pour demander de l’aide : ni ton nom, ni ton adresse e-mail, ni tes séjours.</div>
                     </section>
                 </div>
 
@@ -1664,10 +1675,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=294"></script>
-    <script type="module" src="js/app.js?v=294"></script>
+    <script src="js/flight-api-config.js?v=296"></script>
+    <script type="module" src="js/app.js?v=296"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=294"></script>
+    <script src="js/pwa.js?v=296"></script>
 </body>
 </html>

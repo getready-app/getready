@@ -35,7 +35,10 @@ test('appels : chaque adresse appelée par le code est dans la liste, et la list
     const firebase = ['firestore', 'identitytoolkit', 'securetoken'].map(nom => `https://${nom}.googleapis.com`);
     assert.deepEqual([...regle.get('connect-src')].sort(), ["'self'", ...new Set(appelees), ...firebase].sort());
     // 6e : les rappels du téléphone, vers le relais (même adresse que les vols, déjà dans la liste).
-    assert.equal((code.match(/\bfetch\(/g) || []).length, 6, 'nouvel appel : vérifier que son adresse est dans connect-src, puis changer ce nombre');
+    // 7e : « État du service » (Réglages) demande si la base, la connexion et le relais répondent (adresses de la liste).
+    assert.deepEqual([...code.matchAll(/repond\('(https:\/\/[^/']+)\/'/g)].map(trouvee => trouvee[1]), ['https://firestore.googleapis.com', 'https://identitytoolkit.googleapis.com']);
+    assert.match(code, /const relais = String\(window\.CAP_COMMUN_FLIGHT_API_URL/);
+    assert.equal((code.match(/\bfetch\(/g) || []).length, 7, 'nouvel appel : vérifier que son adresse est dans connect-src, puis changer ce nombre');
     assert.match(code, /fetch\(`\$\{pushRelay\(\)\}\/api\/reminders`/);
 });
 
