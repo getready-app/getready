@@ -15,7 +15,7 @@
 - **Fait** : demande de fusion n° 75, cinq vérifications obligatoires au vert (vitesse sur GitHub : démo 98, connexion 95) ; fusion (`main` = `f14d18e`), puis publication ; fichiers en ligne identiques à la construction.
 - **En ligne** : nouveau contrôle (version 13.4.0 seule servie, vraie base joignable sans compte, page de connexion sans Firestore) ; les 14 autres contrôles sans écart.
 - **Pas expliqué** : le parcours « commentaires » s'est arrêté une fois sans résultat sur le Mac ; 13 réussites sur 13 ensuite, dont 12 sous charge. Le lanceur affiche désormais les dernières lignes d'un parcours arrêté.
-- **À faire par Mohamed** : une vraie connexion sur son téléphone (Safari).
+- **Vraie connexion** : vérifiée par Mohamed sur son téléphone, avec son compte : « Ça marche » (22/12).
 - **Tests** : `npm test` 1008 sur 1008. **Versions** : `app.js?v=299`, `app.css?v=299`, service worker `v359`.
 
 ### PROCHAINE ÉTAPE
