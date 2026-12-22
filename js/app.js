@@ -8,36 +8,36 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=297';
+} from './currency.js?v=298';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, askText, showMessage } from './dialogs.js?v=297';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=297';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=297';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=297';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=297';
-import { dayAlerts } from './alertes.js?v=297';
-import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=297';
-import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=297';
-import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=297';
-import { tripReminders } from './rappels.js?v=297';
-import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=297';
-import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=297';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=297';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=297';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=297';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=297';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=297';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=297';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=297';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=297';
-import { readProfile, writeProfile } from './profil.js?v=297';
-import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=297';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=297';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=297';
-import { lignesEtat, repond, texteAide } from './etat-service.js?v=297';
-import { alerteDate, lireConfirmation, TYPES as IMPORT_TYPES } from './import-reservation.js?v=297';
-import './lien-lecture.js?v=297'; // avant firebase-sync.js : window.getReadyReadLinks
-import './firebase-sync.js?v=297';
+import { askConfirm, askText, showMessage } from './dialogs.js?v=298';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=298';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=298';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=298';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=298';
+import { dayAlerts } from './alertes.js?v=298';
+import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=298';
+import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=298';
+import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=298';
+import { tripReminders } from './rappels.js?v=298';
+import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=298';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=298';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=298';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=298';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=298';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=298';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=298';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=298';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=298';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=298';
+import { readProfile, writeProfile } from './profil.js?v=298';
+import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=298';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=298';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=298';
+import { lignesEtat, repond, texteAide } from './etat-service.js?v=298';
+import { alerteDate, lireConfirmation, TYPES as IMPORT_TYPES } from './import-reservation.js?v=298';
+import './lien-lecture.js?v=298'; // avant firebase-sync.js : window.getReadyReadLinks
+import './firebase-sync.js?v=298';
 
 /**
  * Cap Commun — client application module.
@@ -3567,6 +3567,32 @@ function saveTripDates() {
     if (outside?.days) showMessageAfterModal(itineraryTripOutsideMessage(outside));
 }
 
+// Fenêtres : de vrais <dialog> (lot 1e, 22/12/2026). showModal() les met au-dessus de tout et rend le reste de la page
+// inatteignable ; à la fermeture, close() part tout de suite et la classe « is-closing » garde la fenêtre visible le temps
+// de l'animation. Sur un navigateur sans <dialog>, la classe « active » suffit à l'afficher, comme avant.
+function showNatively(modal) {
+    if (typeof modal.showModal !== 'function' || modal.open || !modal.isConnected) return;
+    modal.showModal();
+}
+
+function closeNatively(modal) {
+    if (!modal.open) return;
+    // close() rend le focus au bouton d'ouverture : « Annuler » du bandeau le garde s'il l'avait.
+    const kept = undoToastHasFocus() ? document.activeElement : null;
+    modal.close();
+    if (kept) { placeUndoToast(); kept.focus({ preventScroll: true }); }
+}
+
+// Le bandeau « Supprimé · Annuler » vit dans la fenêtre ouverte : ailleurs, il serait caché dessous et inatteignable.
+function placeUndoToast() {
+    const toast = document.getElementById('undo-toast');
+    const host = document.querySelector('.modal.active:not(.is-closing)') || document.body;
+    if (!toast || !host || toast.parentElement === host) return;
+    const focused = toast.contains(document.activeElement) ? document.activeElement : null;
+    host.append(toast);
+    focused?.focus({ preventScroll: true });
+}
+
 // Fenêtre ouverte : la page derrière n'est plus atteignable, ni au clavier ni par un lecteur d'écran (T74). Dès que la
 // fenêtre commence à se fermer, la page redevient libre : le focus peut y retourner.
 function lockPageBehindModal() {
@@ -3574,6 +3600,7 @@ function lockPageBehindModal() {
     for (const area of [document.getElementById('main-content'), document.querySelector('.nav-bar')]) {
         if (area) area.inert = open;
     }
+    placeUndoToast();
 }
 
 // iPhone : le clavier passe par-dessus la page sans la réduire, et cachait « Annuler / Enregistrer ». On mesure la place
@@ -3614,6 +3641,7 @@ function closeModal(modalId) {
     if (!modal) return;
     if (modalId === 'modal-trip-switcher') document.querySelector('.app-topbar-trip')?.setAttribute('aria-expanded', 'false');
     if (!modal.classList.contains('active') || modal.classList.contains('is-closing')) return;
+    closeNatively(modal);
     const finishClose = () => {
         window.clearTimeout(modal.closeTimer);
         modal.closeTimer = null;
@@ -3799,10 +3827,12 @@ function openModal(modalId) {
     modal.classList.remove('is-closing');
     modal.classList.add('active');
     lockPageBehindModal();
+    showNatively(modal);
+    const nativeFocus = document.activeElement; // choisi par le navigateur : remplacé par le bon champ juste après
     requestAnimationFrame(() => {
         syncPickerControls(modal);
         // Un champ précis a déjà reçu le focus (« Ajouter une activité ce jour ») : sur un appareil lent, on le lui laisse.
-        if (modal.contains(document.activeElement)) return;
+        if (modal.contains(document.activeElement) && document.activeElement !== nativeFocus) return;
         const preferredControl = modalId === 'modal-checklist' ? modal.querySelector('#check-text') : null;
         (preferredControl || modal.querySelector('input:not([type="hidden"]), select, textarea, button'))?.focus();
     });
@@ -9470,6 +9500,16 @@ document.addEventListener('click', event => {
 // premier champ reste celui qui reçoit le focus à l'ouverture.
 function addModalCloseButtons(root = document) {
     root.querySelectorAll('.modal[id]').forEach(modal => {
+        // Échap et le geste « retour » d'Android demandent la fermeture au navigateur : elle passe par la nôtre (animation,
+        // focus). « cancel » vient aussi d'un choix de fichier abandonné : seul celui de la fenêtre compte.
+        modal.addEventListener('cancel', event => {
+            if (event.target !== modal) return;
+            event.preventDefault();
+            closeModal(modal.id);
+        });
+        modal.addEventListener('close', event => {
+            if (event.target === modal && !modal.open) closeModal(modal.id);
+        });
         const content = modal.querySelector('.modal-content');
         if (!content || content.querySelector('.modal-close, .itinerary-editor-close')) return;
         const button = document.createElement('button');

@@ -347,8 +347,8 @@ test('fenêtres : une croix « Fermer » par fenêtre, placée après les champs
     const appended = [];
     const makeContent = hasClose => ({ querySelector: () => (hasClose ? {} : null), append: node => appended.push(node) });
     const modals = [
-        { id: 'modal-budget', querySelector: () => makeContent(false) },
-        { id: 'modal-itinerary-editor', querySelector: () => makeContent(true) }
+        { id: 'modal-budget', querySelector: () => makeContent(false), addEventListener() {} },
+        { id: 'modal-itinerary-editor', querySelector: () => makeContent(true), addEventListener() {} }
     ];
     const created = [];
     vm.runInNewContext(`${appSource.slice(start, end)}\naddModalCloseButtons(root);`, {
@@ -371,7 +371,7 @@ test('réglages réorganisés : Compte, Partager le séjour, Affichage, Copie de
     assert.doesNotMatch(syncSource, /Retrouve ton séjour partout|Connecte-toi pour retrouver ton séjour sur tes appareils/);
     assert.match(syncSource, /sharePanel\.id = 'firebase-share-panel';[\s\S]*?if \(shareTools\) sharePanel\.append\(shareTools\);\s*panel\.after\(sharePanel\);/);
     assert.doesNotMatch(html, /settings-background-title/);
-    const editTrip = html.slice(html.indexOf('<div class="modal" id="modal-edit-trip"'), html.indexOf('<div class="modal" id="modal-vol"'));
+    const editTrip = html.slice(html.indexOf('<dialog class="modal" id="modal-edit-trip"'), html.indexOf('<dialog class="modal" id="modal-vol"'));
     assert.match(editTrip, /<h3 id="trip-modal-heading">Modifier le séjour<\/h3>/);
     assert.equal((editTrip.match(/data-action="setTravelBackground"/g) || []).length, 5);
     assert.match(html, /<details class="settings-backup-details">[\s\S]*?<h2 id="trip-backup-title">Copie de secours<\/h2>/);
