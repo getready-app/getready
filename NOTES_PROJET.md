@@ -273,7 +273,7 @@
 2. ~~C1 : deux personnes qui modifient en même temps~~ (fait le 19/12 : transaction et fusion, sans champ `revision`). Identifiants uniques (F5) : fait le 20/12.
 3. ~~E2 (appli utilisable si Firebase ne répond pas)~~ (fait le 20/12). SDK hébergé avec le site : fait le 20/12. Reste du lot 1f : indicateur de synchronisation, écran « état du service ».
 4. ~~E7 pour un séjour partagé~~ (fait le 20/12 : la version qui n'est pas choisie est gardée).
-5. Dates fiables : dates ISO et fuseaux, migration (lot 1c ; principe accepté le 06/12, accord de Mohamed à demander avant de toucher aux vraies données) ; reconnaître l'ancienne démo « Lisbonne » restée dans d'autres navigateurs (M14).
+5. Dates fiables : dates ISO et fuseaux, migration (lot 1c ; principe accepté le 06/12, accord de Mohamed à demander avant de toucher aux vraies données) ; ~~ancienne démo « Lisbonne » dans d'autres navigateurs (M14)~~ (faite le 22/12).
 6. Sécurité du lot 2 : ~~validation des données (M3), e-mail vérifié (M2)~~ (appli et règles prêtes le 20/12), **2e publication des règles** seulement quand la version qui envoie l'e-mail de vérification est en ligne ; ~~RGPD~~ (suppression et page de confidentialité faites le 20/12) ; ~~Worker de vols (M4, M5)~~ (en service le 20/12) ; clé Firebase restreinte ; SDK Firebase par npm ; ~~CSP~~ (faite le 20/12).
 7. Envoi sur GitHub et publication (Mohamed). Proposer à Mohamed d'effacer ou non son vrai voyage de l'historique public (c'est lui qui agit sur GitHub).
 
@@ -290,7 +290,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (1031 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (1038 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -362,7 +362,7 @@
 |---|---|---|
 | Script suspect injecté dans la page ; injection de code possible (XSS) | Script retiré ; textes affichés avec `esc()`, liens filtrés avec `safeUrl()` | juillet |
 | Base Firestore ouverte à tout le monde | Connexion anonyme de Firebase et règles d'accès (18/07), puis modifications réservées à un compte avec mot de passe (20/07) | juillet |
-| Ancienne démo « Lisbonne » enregistrée comme vrai séjour (M14) | Réglé **chez Mohamed seulement** : démo retirée, son vrai voyage récupéré dans l'historique Git et remis en ligne ; une seule démo fictive. Reste à faire dans les autres navigateurs (phase 2) | 06/12 |
+| Ancienne démo « Lisbonne » enregistrée comme vrai séjour (M14) | Réglé **chez Mohamed seulement** : démo retirée, son vrai voyage récupéré dans l'historique Git et remis en ligne ; une seule démo fictive. **Autres navigateurs (22/12)** : démo mise de côté avant toute synchronisation, puis l'appli propose de l'effacer (`js/ancienne-demo.js`) ; un séjour déjà relié à un compte n'est pas touché | 22/12 |
 | La démo encore en ligne affiche deux vrais prénoms | Corrigé dans la branche (démo fictive) ; disparaîtra en ligne à la prochaine publication | 14/12 |
 | En ligne, liste des séjours incomplète (E5) | Index Firestore créé ; les règles publiées sont anciennes : à publier après la correction de E6 (phase 2) | 06/12 |
 | Faille E6 : une invitation à un séjour peut ouvrir le séjour principal du propriétaire | Prouvée par des tests ; **pas encore corrigée** (phase 2) | 06/12 |
@@ -602,6 +602,7 @@
 - **22/12/2026 (Lot 1c : l'année des réservations)** — Vols, trajets et réservations gardent leur vraie année ; 1016 tests.
 - **22/12/2026 (Hors connexion : reprise après une panne)** — Le mode hors connexion se prépare même si le réseau flanche ; 1020 tests.
 - **22/12/2026 (Lot 1c : dates de l'itinéraire, préparation)** — L'appli lit les deux formats de date ; conversion prête, interrupteur éteint ; 1031 tests.
+- **22/12/2026 (Ancienne démo « Lisbonne », M14)** — Mise de côté avant toute synchronisation, puis l'appli propose de l'effacer ; 1038 tests.
 
 ## 9. En attente de Mohamed
 

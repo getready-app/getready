@@ -1,0 +1,348 @@
+{
+ "tripTitle": "Lisbonne entre copines 🌞",
+ "tripStart": "2027-04-16",
+ "tripEnd": "2027-04-20",
+ "tripType": "Vacances",
+ "tripGroup": "Amis",
+ "budgetCurrency": "EUR",
+ "budgetPeople": [
+  "Léa",
+  "Inès",
+  "Maya",
+  "Zoé"
+ ],
+ "vols": [
+  {
+   "id": 501,
+   "type": "Aller · EXEMPLE FICTIF",
+   "compagnie": "À choisir",
+   "date": "16 avr.",
+   "dep": "CDG",
+   "depCity": "Paris",
+   "depTerminal": "Terminal à confirmer",
+   "depTime": "08:10",
+   "num1": "DEMO 01",
+   "arr": "LIS",
+   "arrCity": "Lisbonne",
+   "arrTerminal": "Terminal à confirmer",
+   "arrTime": "10:00",
+   "num2": "DEMO 01"
+  },
+  {
+   "id": 502,
+   "type": "Retour · EXEMPLE FICTIF",
+   "compagnie": "À choisir",
+   "date": "20 avr.",
+   "dep": "LIS",
+   "depCity": "Lisbonne",
+   "depTerminal": "Terminal à confirmer",
+   "depTime": "18:30",
+   "num1": "DEMO 02",
+   "arr": "CDG",
+   "arrCity": "Paris",
+   "arrTerminal": "Terminal à confirmer",
+   "arrTime": "22:10",
+   "num2": "DEMO 02"
+  }
+ ],
+ "programme": [
+  {
+   "id": 701,
+   "ville": "Lisbonne",
+   "hotel": "Baixa · adresse à définir",
+   "dateStart": "16 avr.",
+   "dateEnd": "18 avr.",
+   "maps": "https://maps.google.com/?q=Baixa+Lisbon+Portugal",
+   "jours": [
+    "16 avr.",
+    "17 avr.",
+    "18 avr."
+   ],
+   "activites": [
+    {
+     "id": 7101,
+     "date": "16 avr.",
+     "heure": "12:00",
+     "texte": "Déjeuner gourmand au Time Out Market",
+     "lien": "https://maps.google.com/?q=Time+Out+Market+Lisbon"
+    },
+    {
+     "id": 7102,
+     "date": "16 avr.",
+     "heure": "16:00",
+     "texte": "Première balade dans les ruelles de l’Alfama",
+     "lien": "https://maps.google.com/?q=Alfama+Lisbon"
+    },
+    {
+     "id": 7103,
+     "date": "17 avr.",
+     "heure": "09:30",
+     "texte": "Tramway jusqu’au quartier de Belém",
+     "lien": "https://maps.google.com/?q=Belem+Lisbon"
+    },
+    {
+     "id": 7104,
+     "date": "17 avr.",
+     "heure": "11:00",
+     "texte": "Pastéis et promenade au bord du Tage",
+     "lien": "https://maps.google.com/?q=Pasteis+de+Belem"
+    },
+    {
+     "id": 7105,
+     "date": "18 avr.",
+     "heure": "10:00",
+     "texte": "Miradouro da Senhora do Monte · photos de groupe",
+     "lien": "https://maps.google.com/?q=Miradouro+da+Senhora+do+Monte"
+    }
+   ]
+  },
+  {
+   "id": 702,
+   "ville": "Sintra",
+   "hotel": "Retour à Lisbonne · hébergement à choisir",
+   "dateStart": "19 avr.",
+   "dateEnd": "20 avr.",
+   "maps": "https://maps.google.com/?q=Sintra+Portugal",
+   "jours": [
+    "19 avr.",
+    "20 avr."
+   ],
+   "activites": [
+    {
+     "id": 7201,
+     "date": "19 avr.",
+     "heure": "09:00",
+     "texte": "Train de Lisbonne vers Sintra",
+     "lien": "https://maps.google.com/?q=Rossio+Station+Lisbon"
+    },
+    {
+     "id": 7202,
+     "date": "19 avr.",
+     "heure": "11:00",
+     "texte": "Palais de Pena · billets à vérifier",
+     "lien": "https://maps.google.com/?q=Pena+Palace+Sintra"
+    },
+    {
+     "id": 7203,
+     "date": "19 avr.",
+     "heure": "16:00",
+     "texte": "Pause goûter dans le centre historique",
+     "lien": "https://maps.google.com/?q=Sintra+historic+centre"
+    },
+    {
+     "id": 7204,
+     "date": "20 avr.",
+     "heure": "10:00",
+     "texte": "Dernier café, souvenirs et retour à Lisbonne",
+     "lien": "https://maps.google.com/?q=Lisbon+Portugal"
+    }
+   ]
+  }
+ ],
+ "checklist": [
+  {
+   "id": 1,
+   "categorie": "PAPIERS & RÉSERVATIONS",
+   "texte": "Vérifier les cartes d’identité",
+   "checked": true
+  },
+  {
+   "id": 2,
+   "categorie": "PAPIERS & RÉSERVATIONS",
+   "texte": "Choisir et réserver les vols (exemples fictifs)",
+   "checked": false
+  },
+  {
+   "id": 3,
+   "categorie": "PAPIERS & RÉSERVATIONS",
+   "texte": "Comparer les hébergements à Baixa",
+   "checked": false
+  },
+  {
+   "id": 4,
+   "categorie": "À GLISSER DANS LE SAC",
+   "texte": "Lunettes de soleil et crème solaire",
+   "checked": false
+  },
+  {
+   "id": 5,
+   "categorie": "À GLISSER DANS LE SAC",
+   "texte": "Chaussures confortables pour les pavés",
+   "checked": false
+  },
+  {
+   "id": 6,
+   "categorie": "À GLISSER DANS LE SAC",
+   "texte": "Batterie externe et adaptateur",
+   "checked": false
+  },
+  {
+   "id": 7,
+   "categorie": "PETITS PLAISIRS",
+   "texte": "Créer une playlist pour le trajet",
+   "checked": true
+  },
+  {
+   "id": 8,
+   "categorie": "PETITS PLAISIRS",
+   "texte": "Laisser de la place pour les pastéis 🍮",
+   "checked": false
+  }
+ ],
+ "checklistsJour": {
+  "701": [
+   {
+    "id": 1,
+    "texte": "Chapeau, eau et appareil photo",
+    "checked": false
+   },
+   {
+    "id": 2,
+    "texte": "Repérer le tram vers Belém",
+    "checked": true
+   }
+  ],
+  "702": [
+   {
+    "id": 3,
+    "texte": "Vérifier les billets du palais",
+    "checked": false
+   },
+   {
+    "id": 4,
+    "texte": "Chaussures de marche pour Sintra",
+    "checked": false
+   }
+  ]
+ },
+ "budget": [
+  {
+   "id": 801,
+   "nom": "Vols · estimation pour 4",
+   "amount": 560,
+   "currency": "EUR",
+   "eur": 560,
+   "categorie": "Transport",
+   "payeurs": [
+    "Léa"
+   ],
+   "methode": "Carte bleue",
+   "paid": false
+  },
+  {
+   "id": 802,
+   "nom": "Hébergement · 4 nuits",
+   "amount": 640,
+   "currency": "EUR",
+   "eur": 640,
+   "categorie": "Hébergement",
+   "payeurs": [
+    "Inès"
+   ],
+   "methode": "Carte bleue",
+   "paid": false
+  },
+  {
+   "id": 803,
+   "nom": "Repas & pauses gourmandes",
+   "amount": 320,
+   "currency": "EUR",
+   "eur": 320,
+   "categorie": "Nourriture",
+   "payeurs": [
+    "Maya"
+   ],
+   "methode": "Espèces",
+   "paid": false
+  },
+  {
+   "id": 804,
+   "nom": "Train et visites à Sintra",
+   "amount": 180,
+   "currency": "EUR",
+   "eur": 180,
+   "categorie": "Activités & Billets",
+   "payeurs": [
+    "Zoé"
+   ],
+   "methode": "Carte bleue",
+   "paid": false
+  },
+  {
+   "id": 805,
+   "nom": "Petits extras & souvenirs",
+   "amount": 160,
+   "currency": "EUR",
+   "eur": 160,
+   "categorie": "Shopping",
+   "payeurs": [],
+   "methode": "",
+   "paid": false
+  }
+ ],
+ "infos": [
+  {
+   "id": 901,
+   "titre": "À propos de cet itinéraire",
+   "desc": "Scénario de démonstration : adresses, horaires, vols et montants sont des exemples fictifs. Rien n’est réservé. Vérifiez chaque information avant votre vrai départ."
+  },
+  {
+   "id": 902,
+   "titre": "Notre camp de base",
+   "desc": "Quartier visé : Baixa, Lisbonne. Hébergement à comparer et à réserver ensemble. Garder l’adresse finale dans cette fiche."
+  },
+  {
+   "id": 903,
+   "titre": "Petite règle de groupe 💛",
+   "desc": "On partage les idées et les frais, on garde du temps libre, et chacune peut proposer une pause ou changer le programme."
+  }
+ ],
+ "transports": [
+  {
+   "id": 1001,
+   "type": "Métro",
+   "train": "Trajet d’exemple · aéroport → Baixa",
+   "date": "16 avr.",
+   "depStation": "Aéroport de Lisbonne (LIS)",
+   "depTime": "11:00",
+   "depPlatform": "À vérifier",
+   "arrStation": "Baixa-Chiado",
+   "arrTime": "11:45",
+   "arrPlatform": "À vérifier",
+   "seat": "—",
+   "notes": "Exemple de trajet, vérifier la ligne et les horaires le jour du voyage."
+  },
+  {
+   "id": 1002,
+   "type": "Train",
+   "train": "Excursion à Sintra · à planifier",
+   "date": "19 avr.",
+   "depStation": "Lisbonne · gare à choisir",
+   "depTime": "09:00",
+   "depPlatform": "À vérifier",
+   "arrStation": "Sintra",
+   "arrTime": "10:00",
+   "arrPlatform": "À vérifier",
+   "seat": "—",
+   "notes": "Horaires indicatifs fictifs. Acheter les billets après vérification."
+  }
+ ],
+ "billets": [
+  {
+   "id": 1101,
+   "nom": "Palais de Pena · à réserver",
+   "date": "19 avr. 2027",
+   "reference": "EXEMPLE · NON RÉSERVÉ",
+   "lien": "",
+   "notes": "Vérifier les horaires, le transport jusqu’au palais et la disponibilité avant de réserver."
+  },
+  {
+   "id": 1102,
+   "nom": "Vols aller-retour · à choisir",
+   "date": "16–20 avr. 2027",
+   "reference": "EXEMPLES FICTIFS",
+   "lien": "",
+   "notes": "Les cartes de vol affichées sont des données de démonstration, sans compagnie ni billet réels."
+  }
+ ]
+}

@@ -1924,6 +1924,7 @@ async function signOutFromSettings() {
     // Plus rien ne doit réécrire ces copies. L'état est relu : une modification a pu être faite pendant la question.
     if (activeUser === user) invalidateActiveSyncContext();
     forgetTripsOnDevice(user, tripCopiesOnDevice(user).filter(copy => copy.isSafe).map(copy => copy.suffix));
+    localStorage.removeItem('getready_ancienne_demo'); // js/ancienne-demo.js
 }
 
 async function redeemPendingInvite(user) {

@@ -5,6 +5,25 @@
 
 ---
 
+## 22/12/2026 (Ancienne démo « Lisbonne », M14) — Elle est mise de côté, puis l'appli propose de l'effacer
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, pas encore en ligne.
+
+### Ce qui a été fait
+
+- **Constat** : du 4 au 17 novembre 2026, un navigateur sans séjour recevait la démo « Lisbonne entre copines » et la gardait comme un vrai séjour. À la première connexion à un compte, elle devenait la version « de cet appareil » et pouvait partir en ligne.
+- **Reconnaissance** (`js/ancienne-demo.js`) : au moins deux exemples encore marqués fictifs, avec leur numéro d'origine. Jamais le titre ni les dates : l'ancienne version les donnait aussi à un vrai séjour qui n'en avait pas.
+- **Mise de côté** : avant la lecture du séjour et toute synchronisation, la démo est copiée sous une autre clé, puis retirée. Stockage plein : rien n'est retiré.
+- **Question** : après la connexion, « Effacer l'ancienne démo ? », avec « Plus tard » et une copie à télécharger. Si la copie échoue, rien n'est effacé. Le nombre d'éléments ajoutés par la personne est indiqué.
+- **Limite** : un navigateur qui a déjà relié ses données à un compte n'est pas touché. Si la démo est déjà en ligne dans un compte, la personne la supprime elle-même dans « Mes séjours ».
+- **Tests** : `npm test` 1038 sur 1038 ; nouveau parcours `ancienne-demo` (36 contrôles, trois tailles d'écran, dont un compte sans aucun séjour) ; 30 parcours sans écart sur les deux versions. Sans la correction, le même parcours échoue : la démo empêche le vrai séjour de s'ouvrir. L'exemple des tests est la vraie ancienne démo, entièrement inventée. **Versions** : `app.js?v=306`, `app.css?v=306`, service worker `v366`.
+
+### PROCHAINE ÉTAPE
+
+Mettre en ligne avec l'accord de Mohamed, puis `node outils/controler-en-ligne.mjs`.
+
+---
+
 ## 22/12/2026 (Lot 1c : dates de l'itinéraire, préparation) — L'année des journées peut être enregistrée, rien n'est encore converti
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, puis en ligne.
