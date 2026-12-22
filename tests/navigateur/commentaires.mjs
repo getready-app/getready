@@ -33,7 +33,10 @@ await lancer(import.meta.url,{tailles:[[320,640,false],[390,844,true],[820,1180,
  v('annuler : le message revient',(await messages()).length===1);
  // Message d'une autre personne : pas de corbeille. Posé dans la page après la synchronisation (rien d'enregistré).
  await until(async()=>(await c.etat())==='success','synchronisé');await c.pause(300);
- await js(`(()=>{const w=appData.envies[0];appData.commentaires=[...appData.commentaires,{id:777,cible:'envie:'+w.id,type:'texte',texte:'Trop cher ?',auteur:'Yanis',voter:'autre-personne',at:new Date(Date.now()-3*3600e3).toISOString()}];refreshAllUI();document.querySelector('[data-action="toggleCommentThumb"]').blur()})()`);
+ // « Annuler » vient d'être enregistré : sa réponse peut arriver après et remplacer la page. On repose le message tant qu'il n'y reste pas.
+ for(let essai=0;essai<4;essai++){if(await js(`(appData.commentaires||[]).some(x=>x.id===777)`))break;
+  await js(`(()=>{const w=appData.envies[0];appData.commentaires=[...appData.commentaires,{id:777,cible:'envie:'+w.id,type:'texte',texte:'Trop cher ?',auteur:'Yanis',voter:'autre-personne',at:new Date(Date.now()-3*3600e3).toISOString()}];refreshAllUI();document.querySelector('[data-action="toggleCommentThumb"]').blur()})()`);
+  await c.pause(1200);await until(async()=>(await c.etat())==='success','synchronisé 2');}
  await js(`(()=>{const w=appData.envies[0];document.querySelector('#comments-list')&&0})()`);
  await c.fermer('modal-comments');await js(`(${bulle}).click()`);await until(()=>c.active('modal-comments'),'fenêtre 2');
  const m=await messages();v('message de Yanis : affiché, sans corbeille',m.some(x=>/^Yanis · il y a 3 h Trop cher \?$/.test(x))&&await js(`[...document.querySelectorAll('#comments-list .comment-item')].filter(li=>li.querySelector('.comment-delete')).length===1`),m);

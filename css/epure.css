@@ -5908,3 +5908,24 @@ body.read-link-view .app-topbar-trip > i { display: none !important; }
 .import-result span { color: var(--ep-ink-2); }
 .import-result .import-warning { color: var(--ep-warning-ink); font-weight: 600; }
 .import-note { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; color: var(--ep-accent-text); background: var(--ep-accent-soft); font-size: 14px; font-weight: 600; line-height: 1.4; }
+
+/* ==========================================================================
+   État du service (Réglages, lot 1f, 22/12/2026) : le mot dit l'état, la pastille de couleur l'accompagne.
+   ========================================================================== */
+#page-settings .service-panel { scroll-margin: 90px; }
+#page-settings .service-panel:focus { outline: none; }
+.service-rows { margin: 0; }
+.service-row { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--ep-line); font-size: 14px; line-height: 1.45; }
+.service-row:first-child { border-top: 0; }
+.service-row dt { color: var(--ep-ink-2); }
+.service-row dd { position: relative; margin: 0; padding-left: 18px; overflow-wrap: anywhere; }
+.service-row dd::before { content: ""; position: absolute; top: 6px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--ep-ink-3); }
+.service-row[data-level="ok"] dd::before { background: var(--ep-success); }
+.service-row[data-level="alerte"] dd::before { background: var(--ep-danger); }
+.service-row[data-level="attente"] dd::before { background: var(--ep-accent); }
+.service-row strong { color: var(--ep-ink); font-weight: 600; }
+.service-row small { display: block; margin-top: 2px; color: var(--ep-ink-2); font-size: 13px; }
+.service-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.service-actions button { min-height: 44px; padding-inline: 16px; }
+.service-actions [hidden] { display: none; }
+@media (max-width: 600px) { .service-row { grid-template-columns: minmax(0, 1fr); } }
