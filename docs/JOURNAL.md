@@ -7,7 +7,7 @@
 
 ## 22/12/2026 (Fuseaux : temps restant et agenda) — L'heure du lieu compte aussi dans « Aujourd'hui » et dans l'agenda
 
-**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, pas encore en ligne.
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, puis en ligne.
 
 ### Ce qui a été fait
 
@@ -21,7 +21,7 @@
 
 ### PROCHAINE ÉTAPE
 
-Mettre en ligne avec l'accord de Mohamed, puis `node outils/controler-en-ligne.mjs`.
+En ligne le 23/12/2026 à 0 h 02 (demande de fusion 79, accord de Mohamed ; 56 fichiers identiques, 14 contrôles du vrai site sans écart). Import dans un vrai agenda Google ou Apple : pas encore essayé. Reste du lot 1c : allumer la conversion des dates (décision 0007, avec son accord).
 
 ---
 
