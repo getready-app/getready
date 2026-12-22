@@ -5,6 +5,24 @@
 
 ---
 
+## 22/12/2026 (Fenêtres <dialog> en ligne) — Les 28 fenêtres modernisées sont en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (22/12).
+- **Fait** : demande de fusion n° 74, cinq vérifications obligatoires au vert ; fusion (`main` = `37e3b73`), puis publication après la même vérification complète ; fichiers en ligne identiques à la construction.
+- **En ligne** : nouveau contrôle (les 28 fenêtres ouvertes et fermées dans la démo, focus rendu, téléphone et ordinateur) ; les 13 autres contrôles sans écart.
+- **Pas essayé** : le geste « retour » sur un vrai téléphone Android.
+- **Tests** : `npm test` 1007 sur 1007. **Versions** : `app.js?v=298`, `app.css?v=298`, service worker `v358`.
+
+### PROCHAINE ÉTAPE
+
+Phase 2 : Firebase par npm, puis la décision de Mohamed sur l'historique public.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (Fenêtres <dialog> : iPhone simulé) — Fenêtres vérifiées dans Safari (iPhone 18 Pro Max simulé, iOS 27.3)
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
