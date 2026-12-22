@@ -5,6 +5,24 @@
 
 ---
 
+## 22/12/2026 (Publication bloquée puis essai corrigé) — La vérification automatique a bloqué la mise en ligne de l'import : un essai mesurait une image trop tôt ; corrigé
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (22/12) ; demande de fusion n° 69 fusionnée (`main` = `3031a4c`).
+- **Ce qui s'est passé** : sur `main`, le parcours « nouveausejour » (site tel quel) a raté un contrôle sur 60 (« bouton visible et touchable ») ; GitHub n'a rien publié, l'ancienne version est restée en ligne.
+- **Cause, reproduite sur le Mac** : avec « animations réduites », `transition-duration: 0.01ms` s'applique aussi à `visibility` ; quand l'écran de connexion s'enlève, la page n'est lisible qu'à l'image suivante, et l'essai mesurait parfois dans cette image. Écran de connexion jamais revenu : 36 connexions sur 36, vitesse normale et processeur ralenti 8 fois. Pas un défaut de l'import ni du chargement de Firestore.
+- **Corrigé** (essais seulement, site inchangé) : `tests/navigateur/lib.mjs` laisse passer deux images après la connexion ; `nouveausejour.mjs` attend que la carte soit lisible ; le contrôle est gardé.
+- **Tests** : `npm test` 991 sur 991. **Versions** : `app.js?v=292`, `app.css?v=292`, service worker `v352`.
+
+### PROCHAINE ÉTAPE
+
+Nouvelle demande de fusion, puis publication et contrôles en ligne.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (Import d'une réservation par e-mail) — Coller un e-mail de confirmation : vol, train, hébergement ou billet reconnu et formulaire prérempli, tout sur l'appareil
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
