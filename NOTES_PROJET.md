@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 22/12/2026 (Relecture du code et vitesse actives).
+> Dernière mise à jour : 22/12/2026 (Vitesse obligatoire).
 
 ---
 
@@ -238,6 +238,7 @@
 - **État du service en ligne** (22/12) : tout vérifié ; suite : style du code et vitesse sur GitHub.
 - **Relecture du code et vitesse sur GitHub** (22/12) : ESLint à zéro, Lighthouse avec planchers ; mise en ligne avec accord.
 - **Relecture du code et vitesse actives** (22/12) : avant chaque publication ; site vérifié.
+- **Vitesse obligatoire** (22/12) : main protégée par cinq vérifications.
 
 ### En cours
 
@@ -583,6 +584,7 @@
 - **22/12/2026 (État du service en ligne)** — Écran « État du service » en ligne ; 1002 tests.
 - **22/12/2026 (Relecture du code et vitesse sur GitHub)** — ESLint et Lighthouse à chaque demande de fusion et avant chaque publication ; 1003 tests.
 - **22/12/2026 (Relecture du code et vitesse actives)** — ESLint et Lighthouse actifs avant chaque publication ; 1003 tests.
+- **22/12/2026 (Vitesse obligatoire)** — Protection de main : la vitesse est la cinquième vérification exigée avant toute fusion ; 1003 tests.
 
 ## 9. En attente de Mohamed
 

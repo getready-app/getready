@@ -5,6 +5,23 @@
 
 ---
 
+## 22/12/2026 (Vitesse obligatoire) — Protection de main : la vitesse est la cinquième vérification exigée avant toute fusion
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, obligatoire » (22/12).
+- **Fait** (réglage du dépôt GitHub) : `vitesse` ajoutée à `construire`, `base-simulee`, `parcours (tel-quel)` et `parcours (construit)` ; le reste de la protection est inchangé.
+- **Vérifié** : réglage relu (cinq vérifications, administrateurs compris).
+- **Tests** : `npm test` 1003 sur 1003. **Versions** : `app.js?v=297`, `app.css?v=297`, service worker `v357`.
+
+### PROCHAINE ÉTAPE
+
+Fenêtres au modèle moderne (lot 1e), par petits groupes.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (Relecture du code et vitesse actives) — ESLint et Lighthouse actifs avant chaque publication
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

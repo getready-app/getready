@@ -54,7 +54,7 @@ Le site redevient celui des fichiers tels quels (le code marche toujours sans co
 
 ## Vérification obligatoire (22/12/2026)
 
-Avec l'accord de Mohamed (« Oui, obligatoire »), la branche `main` est protégée : une demande de fusion ne peut être fusionnée que si ces vérifications sont au vert : `construire`, `base-simulee`, `parcours (tel-quel)`, `parcours (construit)`. La règle vaut aussi pour les administrateurs ; poussée forcée et suppression de `main` interdites. Aucune relecture humaine imposée (une seule personne sur le projet).
+Avec l'accord de Mohamed (« Oui, obligatoire »), la branche `main` est protégée : une demande de fusion ne peut être fusionnée que si ces vérifications sont au vert : `construire`, `base-simulee`, `parcours (tel-quel)`, `parcours (construit)`, et `vitesse` depuis le 22/12 (« Oui, obligatoire »). La règle vaut aussi pour les administrateurs ; poussée forcée et suppression de `main` interdites. Aucune relecture humaine imposée (une seule personne sur le projet).
 
 - Lire le réglage : `gh api repos/getready-app/getready/branches/main/protection`
 - Retirer la règle (avec l'accord de Mohamed) : `gh api -X DELETE repos/getready-app/getready/branches/main/protection`
