@@ -33,7 +33,7 @@
     <!-- Font Awesome Free 6.4.0 hébergé dans le projet (E1) : les icônes restent visibles hors connexion. -->
     <link rel="stylesheet" href="vendor/icones-getready/icones.css">
 
-    <link rel="stylesheet" href="css/app.css?v=297">
+    <link rel="stylesheet" href="css/app.css?v=298">
 </head>
 <body>
 
@@ -706,7 +706,7 @@
     </div>
 
     <!-- ================= SÉLECTEUR DE SÉJOUR ================= -->
-    <div class="modal" id="modal-trip-switcher" role="dialog" aria-modal="true" aria-labelledby="trip-switcher-heading" aria-describedby="trip-switcher-copy">
+    <dialog class="modal" id="modal-trip-switcher" aria-labelledby="trip-switcher-heading" aria-describedby="trip-switcher-copy">
         <div class="modal-content trip-switcher-dialog">
             <span class="trip-switcher-eyebrow">Ton espace</span>
             <h3 id="trip-switcher-heading">Changer de séjour</h3>
@@ -719,10 +719,10 @@
                 <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-trip-switcher"]'>Fermer</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- ================= MODAL DATES DU VOYAGE (MODIFICATION) ================= -->
-    <div class="modal" id="modal-new-trip" role="dialog" aria-modal="true" aria-labelledby="new-trip-heading">
+    <dialog class="modal" id="modal-new-trip" aria-labelledby="new-trip-heading">
         <div class="modal-content">
             <h3 id="new-trip-heading">Nouveau séjour</h3>
             <div class="new-trip-progress"><span class="new-trip-track" aria-hidden="true"><span id="new-trip-bar"></span></span><span id="new-trip-progress"></span></div>
@@ -780,8 +780,8 @@
                 <button type="button" class="btn-modal save" id="new-trip-next" data-action="nextTripWizardStep">Suivant</button>
             </div>
         </div>
-    </div>
-    <div class="modal" id="modal-edit-trip" role="dialog" aria-modal="true" aria-labelledby="trip-modal-heading">
+    </dialog>
+    <dialog class="modal" id="modal-edit-trip" aria-labelledby="trip-modal-heading">
         <div class="modal-content">
             <h3 id="trip-modal-heading">Modifier le séjour</h3>
             <div class="input-group">
@@ -844,11 +844,11 @@
                 <button type="button" class="btn-modal save" data-action="saveTripDates">Enregistrer</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- ================= MODAL APERÇU DÉTAILLÉ DU VOL ================= -->
     <!-- ================= MODAL VOLS (MODIFICATION COMPLÈTE) ================= -->
-    <div class="modal" id="modal-vol" role="dialog" aria-modal="true" aria-labelledby="vol-modal-title">
+    <dialog class="modal" id="modal-vol" aria-labelledby="vol-modal-title">
         <div class="modal-content">
             <h3 id="vol-modal-title">Modifier le vol</h3>
             <input type="hidden" id="vol-edit-index" value="">
@@ -1046,10 +1046,10 @@
                 <button type="button" class="btn-modal save" data-action="saveVol"><i class="fa-solid fa-check" aria-hidden="true"></i> Valider le vol</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- ================= MODAL CHOIX DU TYPE À AJOUTER ================= -->
-    <div class="modal" id="modal-choose-type" role="dialog" aria-modal="true" aria-labelledby="choose-type-heading">
+    <dialog class="modal" id="modal-choose-type" aria-labelledby="choose-type-heading">
         <div class="modal-content">
             <h3 id="choose-type-heading">Qu'est-ce que tu veux ajouter ?</h3>
             <div class="modal-buttons" style="flex-direction: column; gap: 12px;">
@@ -1064,10 +1064,10 @@
                 <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-choose-type"]'>Annuler</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- ================= MODAL AJOUT RAPIDE (bouton + de la barre du haut) ================= -->
-    <div class="modal" id="modal-quick-add" role="dialog" aria-modal="true" aria-labelledby="quick-add-heading">
+    <dialog class="modal" id="modal-quick-add" aria-labelledby="quick-add-heading">
         <div class="modal-content quick-add-dialog">
             <h3 id="quick-add-heading">Que veux-tu ajouter ?</h3>
             <div class="quick-add-list">
@@ -1086,10 +1086,10 @@
                 <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-quick-add"]'>Annuler</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- ================= MODAL IMPORT D'UN E-MAIL DE RÉSERVATION (22/12/2026) ================= -->
-    <div class="modal" id="modal-import" role="dialog" aria-modal="true" aria-labelledby="import-heading" aria-describedby="import-hint">
+    <dialog class="modal" id="modal-import" aria-labelledby="import-heading" aria-describedby="import-hint">
         <div class="modal-content">
             <h3 id="import-heading">Coller un e-mail de réservation</h3>
             <div class="modal-scroll-body">
@@ -1116,10 +1116,10 @@
                 <button type="button" class="btn-modal save" id="import-open" data-action="ouvrirImportReservation" disabled>Ouvrir le formulaire</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- ================= MODAL CHOIX INFO / BILLET ================= -->
-    <div class="modal" id="modal-choose-info-type" role="dialog" aria-modal="true" aria-labelledby="choose-info-heading">
+    <dialog class="modal" id="modal-choose-info-type" aria-labelledby="choose-info-heading">
         <div class="modal-content">
             <h3 id="choose-info-heading">Qu'est-ce que tu veux ajouter ?</h3>
             <div class="modal-buttons" style="flex-direction: column; gap: 12px;">
@@ -1134,10 +1134,10 @@
                 <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-choose-info-type"]'>Annuler</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- ================= MODAL BILLET (AJOUT / MODIFICATION) ================= -->
-    <div class="modal" id="modal-billet" role="dialog" aria-modal="true" aria-labelledby="billet-modal-title">
+    <dialog class="modal" id="modal-billet" aria-labelledby="billet-modal-title">
         <div class="modal-content">
             <h3 id="billet-modal-title">Ajouter une réservation</h3>
             <input type="hidden" id="billet-edit-id" value="">
@@ -1192,11 +1192,11 @@
                 <button type="button" class="btn-modal save" data-action="saveBillet">Enregistrer</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- ================= MODAL APERÇU DÉTAILLÉ DU TRANSPORT ================= -->
     <!-- ================= MODAL TRANSPORT (AJOUT / MODIFICATION) ================= -->
-    <div class="modal" id="modal-transport" role="dialog" aria-modal="true" aria-labelledby="transport-modal-title">
+    <dialog class="modal" id="modal-transport" aria-labelledby="transport-modal-title">
         <div class="modal-content">
             <h3 id="transport-modal-title">Ajouter un trajet</h3>
             <input type="hidden" id="transport-edit-id" value="">
@@ -1276,12 +1276,12 @@
                 <button type="button" class="btn-modal save" data-action="saveTransport">Enregistrer</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- ================= MODAL APERÇU ITINÉRAIRE (VISUALISATION) ================= -->
     <!-- ================= MODAL JOURNÉE (PROGRAMMATION D'UN JOUR) ================= -->
     <!-- ================= MODAL PROGRAMME (ÉDITION) ================= -->
-    <div class="modal" id="modal-programme" role="dialog" aria-modal="true" aria-labelledby="prog-modal-title">
+    <dialog class="modal" id="modal-programme" aria-labelledby="prog-modal-title">
         <div class="modal-content">
             <h3 id="prog-modal-title">Ajouter une étape</h3>
             <input type="hidden" id="prog-edit-id" value="">
@@ -1322,9 +1322,9 @@
                 <button type="button" class="btn-modal save" data-action="saveProgramme">Enregistrer</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
-    <div class="modal" id="modal-itinerary-editor" role="dialog" aria-modal="true" aria-labelledby="itinerary-editor-title">
+    <dialog class="modal" id="modal-itinerary-editor" aria-labelledby="itinerary-editor-title">
         <div class="modal-content itinerary-editor-modal">
             <div class="itinerary-editor-heading">
                 <span class="itinerary-editor-icon"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i></span>
@@ -1333,10 +1333,10 @@
             </div>
             <div id="itinerary-editor-content"></div>
         </div>
-    </div>
+    </dialog>
 
     <!-- Modal Checklist -->
-    <div class="modal" id="modal-checklist" role="dialog" aria-modal="true" aria-labelledby="checklist-modal-heading">
+    <dialog class="modal" id="modal-checklist" aria-labelledby="checklist-modal-heading">
         <div class="modal-content">
             <h3 id="checklist-modal-heading">Ajouter un préparatif</h3>
             <div class="input-group">
@@ -1363,10 +1363,10 @@
                 <button type="button" class="btn-modal save" data-action="saveChecklist">Enregistrer</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- Modal Budget -->
-    <div class="modal" id="modal-budget" role="dialog" aria-modal="true" aria-labelledby="budget-modal-title">
+    <dialog class="modal" id="modal-budget" aria-labelledby="budget-modal-title">
         <div class="modal-content">
             <h3 id="budget-modal-title">Ajouter une dépense</h3>
             <input type="hidden" id="bud-edit-id" value="">
@@ -1417,10 +1417,10 @@
                 <button type="button" class="btn-modal save" data-action="saveBudget">Enregistrer</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- Modal Infos -->
-    <div class="modal" id="modal-comments" role="dialog" aria-modal="true" aria-labelledby="comments-title">
+    <dialog class="modal" id="modal-comments" aria-labelledby="comments-title">
         <div class="modal-content">
             <h3 id="comments-title">Commentaires</h3>
             <p class="place-modal-name" id="comments-target"></p>
@@ -1435,8 +1435,8 @@
                 <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-comments"]'>Fermer</button>
             </div>
         </div>
-    </div>
-    <div class="modal" id="modal-vote" role="dialog" aria-modal="true" aria-labelledby="vote-modal-title">
+    </dialog>
+    <dialog class="modal" id="modal-vote" aria-labelledby="vote-modal-title">
         <div class="modal-content">
             <h3 id="vote-modal-title">Nouveau vote</h3>
             <p class="place-privacy">Chaque personne du séjour choisit une réponse. Le site affiche seulement les totaux.</p>
@@ -1454,8 +1454,8 @@
                 <button type="button" class="btn-modal save" data-action="saveVote">Créer le vote</button>
             </div>
         </div>
-    </div>
-    <div class="modal" id="modal-infos" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    </dialog>
+    <dialog class="modal" id="modal-infos" aria-labelledby="info-modal-title">
         <div class="modal-content">
             <h3 id="info-modal-title">Ajouter une info utile</h3>
             <input type="hidden" id="info-edit-id" value="">
@@ -1478,9 +1478,9 @@
                 <button type="button" class="btn-modal save" data-action="saveInfo">Enregistrer</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
-    <div class="modal" id="modal-countries" role="dialog" aria-modal="true" aria-labelledby="countries-heading">
+    <dialog class="modal" id="modal-countries" aria-labelledby="countries-heading">
         <div class="modal-content">
             <h3 id="countries-heading">Pays du voyage</h3>
             <fieldset class="book-options">
@@ -1493,9 +1493,9 @@
                 <button type="button" class="btn-modal save" data-action="saveCountryChoice">Enregistrer</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
-    <div class="modal" id="modal-memory" role="dialog" aria-modal="true" aria-labelledby="memory-title">
+    <dialog class="modal" id="modal-memory" aria-labelledby="memory-title">
         <div class="modal-content">
             <h3 id="memory-title">Un souvenir</h3>
             <div class="memory-day" id="memory-day"></div>
@@ -1512,9 +1512,9 @@
                 <button type="button" class="btn-modal save" data-action="saveMemory">Enregistrer</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
-    <div class="modal" id="modal-ideas" role="dialog" aria-modal="true" aria-labelledby="ideas-heading">
+    <dialog class="modal" id="modal-ideas" aria-labelledby="ideas-heading">
         <div class="modal-content">
             <h3 id="ideas-heading">Des idées pour ta liste</h3>
             <fieldset class="choice-pills" id="ideas-weather" aria-describedby="ideas-weather-hint" data-action="renderTripIdeas" data-action-event="change"><legend>Quel temps attends-tu ?</legend><label class="choice-pill"><input type="checkbox" name="ideas-weather" value="froid"><span>Froid</span></label><label class="choice-pill"><input type="checkbox" name="ideas-weather" value="doux"><span>Doux</span></label><label class="choice-pill"><input type="checkbox" name="ideas-weather" value="chaud"><span>Chaud</span></label>
@@ -1531,9 +1531,9 @@
                 <button type="button" class="btn-modal save" id="ideas-add" data-action="addTripIdeas">Ajouter</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
-    <div class="modal" id="modal-document" role="dialog" aria-modal="true" aria-labelledby="document-modal-title">
+    <dialog class="modal" id="modal-document" aria-labelledby="document-modal-title">
         <div class="modal-content">
             <h3 id="document-modal-title">Ajouter un document</h3>
             <input type="hidden" id="document-edit-id" value="">
@@ -1561,10 +1561,10 @@
                 <button type="button" class="btn-modal save" data-action="saveTravelDocument">Enregistrer</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- Photo ou fichier joint, en grand -->
-    <div class="modal" id="modal-book" role="dialog" aria-modal="true" aria-labelledby="book-title">
+    <dialog class="modal" id="modal-book" aria-labelledby="book-title">
         <div class="modal-content">
             <h3 id="book-title">Carnet en PDF</h3>
             <p class="place-privacy">Ton voyage dans un document à garder ou à imprimer. Il est créé sur ton appareil : rien n’est envoyé.</p>
@@ -1588,8 +1588,8 @@
                 <button type="button" class="btn-modal save" data-action="createTripBook">Créer le PDF</button>
             </div>
         </div>
-    </div>
-    <div class="modal" id="modal-limits" role="dialog" aria-modal="true" aria-labelledby="limits-title">
+    </dialog>
+    <dialog class="modal" id="modal-limits" aria-labelledby="limits-title">
         <div class="modal-content">
             <h3 id="limits-title">Plafonds du budget</h3>
             <p class="place-privacy">Tout est facultatif. Les dépenses prévues comptent, même pas encore payées. Rien n’est bloqué : on te prévient à partir de 80 %.</p>
@@ -1600,8 +1600,8 @@
                 <button type="button" class="btn-modal save" data-action="saveBudgetLimits">Enregistrer</button>
             </div>
         </div>
-    </div>
-    <div class="modal" id="modal-copy-trip" role="dialog" aria-modal="true" aria-labelledby="copy-heading">
+    </dialog>
+    <dialog class="modal" id="modal-copy-trip" aria-labelledby="copy-heading">
         <div class="modal-content">
             <h3 id="copy-heading">Dupliquer le séjour</h3>
             <div class="input-group">
@@ -1622,8 +1622,8 @@
                 <button type="button" class="btn-modal save" id="copy-create" data-action="createTripCopy">Dupliquer</button>
             </div>
         </div>
-    </div>
-    <div class="modal" id="modal-move" role="dialog" aria-modal="true" aria-labelledby="move-activity-title">
+    </dialog>
+    <dialog class="modal" id="modal-move" aria-labelledby="move-activity-title">
         <div class="modal-content">
             <h3 id="move-activity-title">Déplacer l’activité</h3>
             <p class="place-modal-name" id="move-activity-name"></p>
@@ -1633,8 +1633,8 @@
                 <button type="button" class="btn-modal cancel" data-action="closeModal" data-action-args='["modal-move"]'>Annuler</button>
             </div>
         </div>
-    </div>
-    <div class="modal" id="modal-place" role="dialog" aria-modal="true" aria-labelledby="place-modal-title">
+    </dialog>
+    <dialog class="modal" id="modal-place" aria-labelledby="place-modal-title">
         <div class="modal-content">
             <h3 id="place-modal-title">Placer sur la carte</h3>
             <p class="place-modal-name" id="place-modal-name"></p>
@@ -1651,9 +1651,9 @@
                 <button type="button" class="btn-modal cancel" data-action="placeByHand">Placer à la main</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
-    <div class="modal" id="modal-address" role="dialog" aria-modal="true" aria-labelledby="address-view-title">
+    <dialog class="modal" id="modal-address" aria-labelledby="address-view-title">
         <div class="modal-content">
             <h3 id="address-view-title">Adresse à montrer</h3>
             <p class="address-view"><strong id="address-view-name"></strong><span id="address-view-city"></span></p>
@@ -1661,9 +1661,9 @@
                 <button type="button" class="btn-modal save" data-action="closeModal" data-action-args='["modal-address"]'>Fermer</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
-    <div class="modal" id="modal-piece" role="dialog" aria-modal="true" aria-labelledby="piece-view-title">
+    <dialog class="modal" id="modal-piece" aria-labelledby="piece-view-title">
         <div class="modal-content">
             <h3 id="piece-view-title">Fichier joint</h3>
             <img id="piece-view-image" alt="" hidden>
@@ -1673,12 +1673,12 @@
                 <button type="button" class="btn-modal save" data-action="sharePiece">Partager une copie</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
-    <script src="js/flight-api-config.js?v=297"></script>
-    <script type="module" src="js/app.js?v=297"></script>
+    <script src="js/flight-api-config.js?v=298"></script>
+    <script type="module" src="js/app.js?v=298"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=297"></script>
+    <script src="js/pwa.js?v=298"></script>
 </body>
 </html>

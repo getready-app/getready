@@ -83,7 +83,8 @@ body:not(.is-editor) .trip-title-container i.fa-pen-to-square { display: none; }
 .currency-note, .budget-currency-setting p { line-height: 1.45; }
 .budget-currency-setting label { display: block; margin-bottom: 8px; }
 .budget-amount-row input, .budget-amount-row select { min-width: 0px; }
-.modal { display: none; position: fixed; inset: 0px; z-index: 1000; }
+.modal { display: none; position: fixed; inset: 0px; z-index: 1000; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0px; border: 0px; color: inherit; }
+.modal::backdrop { background: none; }
 .modal.active { display: flex; }
 .modal-content { animation: 0.3s ease-out 0s 1 normal none running slideUp; }
 .input-group label { display: block; margin-bottom: 6px; }

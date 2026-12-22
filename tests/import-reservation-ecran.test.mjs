@@ -11,7 +11,7 @@ const fonction = nom => app.slice(app.indexOf(`function ${nom}(`), app.indexOf('
 test('entrée dans « Que veux-tu ajouter ? » et fenêtre : texte, « Lire l’e-mail », résultat annoncé, type modifiable', () => {
     assert.match(html, /data-action="quickAdd" data-action-args='\["import"\]'[\s\S]*?<strong>Coller un e-mail de réservation<\/strong>/);
     assert.match(app, /import: \{ tab: null, open: \(\) => openImportReservation\(\) \}/);
-    assert.match(html, /id="modal-import" role="dialog" aria-modal="true" aria-labelledby="import-heading" aria-describedby="import-hint"/);
+    assert.match(html, /id="modal-import" aria-labelledby="import-heading" aria-describedby="import-hint"/);
     assert.match(html, /rien n’est envoyé ni gardé/);
     assert.match(html, /<textarea id="import-texte"[^>]*autocomplete="off"[^>]*spellcheck="false"/);
     assert.match(html, /id="import-result" role="status" aria-live="polite"/);

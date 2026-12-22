@@ -5,6 +5,23 @@
 
 ---
 
+## 22/12/2026 (Fenêtres <dialog>) — Les 28 fenêtres de l'appli sont de vrais <dialog> (lot 1e)
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Finir la phase 2 » (22/12).
+- **Fait** : `index.html` (28 `<dialog class="modal">`, `role` et `aria-modal` devenus inutiles) ; `js/app.js` : `showModal()` à l'ouverture, `close()` dès le début de la fermeture (la classe `is-closing` garde l'animation), « cancel » et « close » (Échap, geste « retour » d'Android) passent par `closeModal` ; bandeau « Supprimé · Annuler » placé dans la fenêtre ouverte ; sans `<dialog>`, l'ancien affichage par classe reste ; `css/base.css` : dimensions remises à zéro. Même apparence.
+- **Vérifié** : 1007 tests ; nouveau parcours « fenetres » 45/45 (les 28 au-dessus de tout, plein écran, focus dedans puis rendu, Échap, touche dehors, croix, Tab, enchaînement, question par-dessus, choix de fichier abandonné, « Annuler ») ; axe 0 défaut.
+- **Tests** : `npm test` 1007 sur 1007. **Versions** : `app.js?v=298`, `app.css?v=298`, service worker `v358`.
+
+### PROCHAINE ÉTAPE
+
+Demande de fusion, essai sur l'iPhone simulé, puis mise en ligne avec l'accord de Mohamed.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (Vitesse obligatoire) — Protection de main : la vitesse est la cinquième vérification exigée avant toute fusion
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
