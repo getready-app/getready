@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 22/12/2026 (Publication bloquée puis essai corrigé).
+> Dernière mise à jour : 22/12/2026 (Import par e-mail en ligne).
 
 ---
 
@@ -136,7 +136,7 @@
 - **Icône « G » gris dans le simulateur** (20/12) : Vient du simulateur (certificats refusés par `SafariViewService`), pas du site. Pour tester l'icône : servir le site depuis le Mac (`npm run fictif -- --avec-sw`).
 - **Ouverture animée** (20/12) : Appli installée seulement (`display-mode: standalone`). Durée : 2,2 s dans `css/epure.css` (`opening-out`), au moins 2 s demandé par Mohamed (`tests/appli-installee.test.mjs`).
 - **Mode « Aujourd'hui »** (20/12) : `js/aujourdhui.js` et `renderTodayMode` (`js/app.js`), tests `tests/aujourdhui.test.mjs`. Se voit avec le séjour fictif « Hiver à Montréal ». Utilise l'heure du téléphone.
-- **Version en ligne** (21/12) : `main` = `6168a34`, **version construite** publiée par GitHub Actions après vérification complète (tests, base simulée, 23 parcours sur les deux versions) (entrée `assets/index-BN77-jiY.js`, cache `b41579b1c885e`, source `?v=291`, photo d'accueil moyenne sur téléphone, Firestore chargé seulement quand il sert, icônes réduites aux 104 utilisées, pastille d'état de la synchro) (21/12/2026), avec la carte du séjour. Règles en ligne : n° 4 (`firestore.rules`, lien de lecture sans compte, publiées le 21/12/2026).
+- **Version en ligne** (21/12) : `main` = `9ed46d7`, **version construite** publiée par GitHub Actions après vérification complète (tests, base simulée, 23 parcours sur les deux versions) (entrée `assets/index-dH4UZx1V.js`, cache `befc483baf72a`, source `?v=292`, import d'une réservation par e-mail, photo d'accueil moyenne sur téléphone, Firestore chargé seulement quand il sert, icônes réduites aux 104 utilisées, pastille d'état de la synchro) (21/12/2026), avec la carte du séjour. Règles en ligne : n° 4 (`firestore.rules`, lien de lecture sans compte, publiées le 21/12/2026).
 - **Carte du séjour** (20/12) : `js/carte.js` et la section « CARTE DU SÉJOUR » de `js/app.js`, tests `tests/carte.test.mjs`, outil dans `vendor/maplibre-gl-6.20.0/`. Champ `position` (« lat,lng »). Se voit avec le séjour fictif « Hiver à Montréal ». En ligne depuis le 20/12.
 - **Choix Planning / Carte** (20/12) : calculé par `renderTripMap`, appelé au début de `renderProgramme`. Contrôler la démo publique (`?demo=japon`) avant chaque mise en ligne : elle ne passe pas par `refreshAllUI` à l'ouverture.
 - **Du planning à la carte** (20/12) : `showStageOnMap` (`js/app.js`). La carte Google du Carnet (`refreshMapEmbed`) ne reçoit son adresse que si elle est visible. En ligne depuis le 20/12.
@@ -230,6 +230,7 @@
 - **Vérification obligatoire** (22/12) : main protégée par les quatre vérifications.
 - **Import d'une réservation par e-mail** (22/12) : fait et vérifié (48 parcours) ; mise en ligne avec accord.
 - **Publication bloquée puis essai corrigé** (22/12) : un essai mesurait une image trop tôt ; site inchangé.
+- **Import par e-mail en ligne** (22/12) : en ligne et vérifié ; essai avec de vrais e-mails à faire par Mohamed.
 
 ### En cours
 
@@ -269,7 +270,7 @@
 ## 4. Pour reprendre une session
 
 - Dossier : `~/Documents/Moi/ProjetBTS/GetReady` (déplacé en décembre 2026 ; avant : `~/Documents/YnovCampus/ProjetBTS/`, chemin encore cité dans d'anciennes entrées du journal).
-- Branche actuelle : `phase-2-securite` (créée le 19/12 à partir de la fin de `phase-1-design`, qui ne reçoit plus de commits). `main` = `6168a34` = version en ligne, construite par GitHub Actions (21/12/2026).
+- Branche actuelle : `phase-2-securite` (créée le 19/12 à partir de la fin de `phase-1-design`, qui ne reçoit plus de commits). `main` = `9ed46d7` = version en ligne, construite par GitHub Actions (22/12/2026).
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
@@ -567,6 +568,7 @@
 - **22/12/2026 (Vérification obligatoire)** — Protection de main : fusion impossible tant que la vérification automatique n'est pas au vert ; 979 tests.
 - **22/12/2026 (Import d'une réservation par e-mail)** — Coller un e-mail de confirmation : vol, train, hébergement ou billet reconnu et formulaire prérempli, tout sur l'appareil ; 991 tests.
 - **22/12/2026 (Publication bloquée puis essai corrigé)** — La vérification automatique a bloqué la mise en ligne de l'import : un essai mesurait une image trop tôt ; corrigé ; 991 tests.
+- **22/12/2026 (Import par e-mail en ligne)** — L'import d'une réservation par e-mail est en ligne ; 991 tests.
 
 ## 9. En attente de Mohamed
 
