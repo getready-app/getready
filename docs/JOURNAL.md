@@ -5,6 +5,25 @@
 
 ---
 
+## 22/12/2026 (Historique public nettoyé) — Historique Git nettoyé, à la demande de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, prépare-le », puis « Oui, remplace-le » (22/12).
+- **Fait** : historique de `main` et de `phase-2-securite` réécrit (mêmes versions, dates et messages), protection de `main` levée puis remise et relue (cinq vérifications). Site, règles Firebase et relais strictement identiques.
+- **À savoir** : les numéros de version (`main` = …, commits) écrits dans les notes avant cette entrée sont ceux de l'ancien historique.
+- **Vérifié** : téléchargement neuf depuis GitHub ; 1008 tests ; site en ligne : 56 fichiers sur 56 identiques, 15 contrôles sans écart.
+- **Vérification sur `main`** : pas de republication, le parcours « carte-animee » ayant raté (3 positions dessinées pendant l'animation, 4 attendues, machine sans carte graphique). Le site en ligne était déjà identique. Seuil ramené à 3 ; sans animation, l'essai n'en trouve qu'une.
+- **Tests** : `npm test` 1008 sur 1008. **Versions** : `app.js?v=299`, `app.css?v=299`, service worker `v359`.
+
+### PROCHAINE ÉTAPE
+
+Phase 2 : reste le lot 1c (dates et fuseaux), prévu au printemps 2027.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (Firebase 13.4.0 en ligne) — Firebase récent et allégé en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

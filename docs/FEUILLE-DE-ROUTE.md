@@ -55,7 +55,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Lot 2 côté sécurité : SDK par npm (13.4.0, allégé, 22/12)
 - [x] Avant publication : versionner les `@import` de `css/app.css` et les imports de modules (sinon l'ancien service worker sert l'ancien CSS à la première visite) ; ~~message « Invitation laissée de côté » effacé aussitôt~~ (T34, 20/12)
 - [x] Envoi sur GitHub et publication (20/12 ; l'agent envoie, fusion après le « oui » de Mohamed)
-- [ ] Décision de Mohamed : effacer ou non son vrai voyage de l'historique public
+- [x] Décision de Mohamed : historique public nettoyé (22/12)
 
 ### Pas encore placé (à décider avec Mohamed à la fin de la phase 1)
 - Lot 1a sauf les tests Playwright (Vite, TypeScript, intégration continue, publication par GitHub Actions), lot 1b (découpage), Vue 3, et les nouvelles fonctionnalités des lots 2 à 7. L'architecture option A reste acceptée depuis le 06/12 : seul le moment est à choisir.
