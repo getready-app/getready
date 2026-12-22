@@ -33,7 +33,7 @@
     <!-- Font Awesome Free 6.4.0 hébergé dans le projet (E1) : les icônes restent visibles hors connexion. -->
     <link rel="stylesheet" href="vendor/icones-getready/icones.css">
 
-    <link rel="stylesheet" href="css/app.css?v=295">
+    <link rel="stylesheet" href="css/app.css?v=296">
 </head>
 <body>
 
@@ -654,6 +654,17 @@
                             <button type="button" class="settings-row settings-reset-button" data-action="resetAppearance"><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i><span><strong>Réinitialiser l’affichage</strong><small>Revenir aux préférences par défaut</small></span></button>
                         </div>
                     </section>
+                    <section class="settings-panel service-panel" id="service-panel" aria-labelledby="service-title" tabindex="-1">
+                        <div class="settings-panel-heading"><span class="settings-panel-icon"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></span><div><h2 id="service-title">État du service</h2><p>Si quelque chose ne marche pas, regarde ici d’abord.</p></div></div>
+                        <dl class="service-rows" id="service-rows"></dl>
+                        <div class="service-actions">
+                            <button type="button" class="ep-btn-tonal" id="service-check" data-action="checkService">Vérifier maintenant</button>
+                            <button type="button" class="ep-btn-tonal" id="service-reload" data-action="reloadForUpdate" hidden>Recharger la page</button>
+                            <button type="button" class="ep-btn-tonal" id="service-copy" data-action="copyServiceInfo">Copier ces informations</button>
+                        </div>
+                        <div class="place-status" id="service-feedback" role="status" aria-live="polite"></div>
+                        <div class="place-privacy">« Copier » prend ces lignes et le nom de ton navigateur, pour demander de l’aide : ni ton nom, ni ton adresse e-mail, ni tes séjours.</div>
+                    </section>
                 </div>
 
             </div>
@@ -680,17 +691,6 @@
                 <p class="trip-backup-note">Le fichier contient les détails de ton séjour. Garde-le dans un espace privé. Les photos et PDF joints n’y sont pas.</p>
                 </details>
                 <p class="trip-backup-feedback" id="trip-backup-feedback" role="status" aria-live="polite"></p>
-            </section>
-            <section class="settings-panel service-panel" id="service-panel" aria-labelledby="service-title" tabindex="-1">
-                <div class="settings-panel-heading"><span class="settings-panel-icon"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></span><div><h2 id="service-title">État du service</h2><p>Si quelque chose ne marche pas, regarde ici d’abord.</p></div></div>
-                <dl class="service-rows" id="service-rows"></dl>
-                <div class="service-actions">
-                    <button type="button" class="ep-btn-tonal" id="service-check" data-action="checkService">Vérifier maintenant</button>
-                    <button type="button" class="ep-btn-tonal" id="service-reload" data-action="reloadForUpdate" hidden>Recharger la page</button>
-                    <button type="button" class="ep-btn-tonal" id="service-copy" data-action="copyServiceInfo">Copier ces informations</button>
-                </div>
-                <div class="place-status" id="service-feedback" role="status" aria-live="polite"></div>
-                <div class="place-privacy">« Copier » prend ces lignes et le nom de ton navigateur, pour demander de l’aide : ni ton nom, ni ton adresse e-mail, ni tes séjours.</div>
             </section>
             <p class="settings-local-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> Modifications enregistrées automatiquement</p>
             <p class="settings-legal"><a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité et mentions légales</a></p>
@@ -1675,10 +1675,10 @@
         </div>
     </div>
 
-    <script src="js/flight-api-config.js?v=295"></script>
-    <script type="module" src="js/app.js?v=295"></script>
+    <script src="js/flight-api-config.js?v=296"></script>
+    <script type="module" src="js/app.js?v=296"></script>
 
     <!-- ================= SERVICE WORKER (hors-ligne) ================= -->
-    <script src="js/pwa.js?v=295"></script>
+    <script src="js/pwa.js?v=296"></script>
 </body>
 </html>
