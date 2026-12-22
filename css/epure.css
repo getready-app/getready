@@ -5912,7 +5912,7 @@ body.read-link-view .app-topbar-trip > i { display: none !important; }
 /* ==========================================================================
    État du service (Réglages, lot 1f, 22/12/2026) : le mot dit l'état, la pastille de couleur l'accompagne.
    ========================================================================== */
-#page-settings .service-panel { margin-top: 16px; scroll-margin: 90px; }
+#page-settings .service-panel { scroll-margin: 90px; }
 #page-settings .service-panel:focus { outline: none; }
 .service-rows { margin: 0; }
 .service-row { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--ep-line); font-size: 14px; line-height: 1.45; }
