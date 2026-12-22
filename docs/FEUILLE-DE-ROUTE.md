@@ -52,7 +52,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Plafond de recherches de vols (M4) : en service le 20/12
 - [x] Liens Google Maps courts par le relais, AllOrigins retiré (M5) : relais en service le 20/12, utilisé dès la mise en ligne du nouveau site
 - [x] Clé Firebase restreinte aux sites du projet (21/12, avec l'accord de Mohamed)
-- [ ] Lot 2 côté sécurité : SDK par npm
+- [x] Lot 2 côté sécurité : SDK par npm (13.4.0, allégé, 22/12)
 - [x] Avant publication : versionner les `@import` de `css/app.css` et les imports de modules (sinon l'ancien service worker sert l'ancien CSS à la première visite) ; ~~message « Invitation laissée de côté » effacé aussitôt~~ (T34, 20/12)
 - [x] Envoi sur GitHub et publication (20/12 ; l'agent envoie, fusion après le « oui » de Mohamed)
 - [ ] Décision de Mohamed : effacer ou non son vrai voyage de l'historique public
@@ -159,7 +159,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 ### 1f — Résilience et finitions · `lot-1f-resilience` · **phase 2, sauf la vitesse et la meta description : phase 1**
 - [x] Mode hors connexion complet de la coquille : modifications en attente visibles et nouvelle tentative (pastille, 21/12), écran « état du service » (22/12) (suite de E2)
 - [x] Indicateur de synchronisation toujours visible — pastille d'état, 21/12 (ordinateur : toujours ; téléphone : dès que quelque chose n'est pas enregistré)
-- [ ] SDK Firebase via npm (évaluer son cache local persistant avant Dexie), `meta description` (F4) ; CSP (F2) : faite le 20/12
+- [x] SDK Firebase via npm (13.4.0, allégé par `outils/firebase/fabriquer.mjs`, 22/12) ; CSP (F2) : faite le 20/12. Son cache local persistant : à évaluer avec le lot 1b, l'appli garde déjà ses propres copies
 - [ ] Lighthouse mobile ≥ 90 partout, ≥ 95 accessibilité (E3, E4) — accessibilité 100 ; vitesse en ligne au 21/12 : démo 82-86, connexion 85-89 (local avec compression : 95-98 et 95) ; Firestore après connexion fait ; icônes réduites à celles utilisées faites le 21/12 (local : démo 95-98, connexion 95) ; piste restante : code découpé par page
 
 ## Lot 2 — Socle produit · à faire

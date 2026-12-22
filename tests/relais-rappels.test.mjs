@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { createECDH, createHmac, createDecipheriv } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import test from 'node:test';
+import test, { afterEach } from 'node:test';
 import relais, { FlightQuota, PushReminders } from '../flight-api/src/index.js';
 import { CHANNEL_PER_DAY, channelHash, cleanReminders, REMINDER_LIMITS } from '../flight-api/src/rappels.js';
 import { fromBase64Url, toBase64Url } from '../flight-api/src/webpush.js';
@@ -77,6 +77,10 @@ async function ouvrir({ statut = () => 201, sansCle = false } = {}) {
     return { env, envois, demander, tache, rappels, fermer: () => { globalThis.fetch = vraiFetch; } };
 }
 
+// L'horloge avance au lieu d'attendre : l'essai ne dépend plus de la vitesse de la machine (raté quand elle était chargée).
+const horloge = Date.now;
+const plusTard = ms => { const avant = Date.now; Date.now = () => avant() + ms; };
+afterEach(() => { Date.now = horloge; });
 const rappel = (dansHeures, titre = 'Bretagne : départ demain', extra = {}) => ({ at: new Date(Date.now() + dansHeures * HEURE).toISOString(), title: titre, body: 'Plus que 3 préparatifs.', ...extra });
 
 test('rappels nettoyés : passés ignorés, triés ; trop long, trop nombreux ou mal formés : refusés en entier', () => {
@@ -93,11 +97,11 @@ test('enregistrer puis envoyer à l’heure : chiffré pour ce téléphone, puis
     const r = await ouvrir();
     try {
         const tel = telephone();
-        const reponse = await r.demander({ action: 'save', deviceId: APPAREIL, subscription: tel.subscription, tripKey: SEJOUR, reminders: [rappel(0.00002, 'Bientôt'), rappel(30, 'Plus tard')] });
+        const reponse = await r.demander({ action: 'save', deviceId: APPAREIL, subscription: tel.subscription, tripKey: SEJOUR, reminders: [rappel(1, 'Bientôt'), rappel(30, 'Plus tard')] });
         assert.deepEqual(reponse, { statut: 200, saved: 2, group: false });
         const garde = r.rappels().get(`appareil:${APPAREIL}`);
         assert.deepEqual(Object.keys(garde), ['subscription', 'trips', 'channels', 'updatedAt'], 'rien d’autre n’est gardé');
-        await new Promise(resolve => setTimeout(resolve, 120));
+        plusTard(HEURE + 1000);
         await r.tache();
         assert.equal(r.envois.length, 1);
         assert.equal(r.envois[0].adresse, tel.subscription.endpoint);
@@ -129,13 +133,13 @@ test('appareil désabonné (410) : oublié ; service en panne : nouvel essai ; t
     const r = await ouvrir({ statut: () => reponse });
     try {
         const tel = telephone();
-        await r.demander({ action: 'save', deviceId: APPAREIL, subscription: tel.subscription, tripKey: SEJOUR, reminders: [rappel(0.00002), rappel(40)] });
-        await new Promise(resolve => setTimeout(resolve, 120));
+        await r.demander({ action: 'save', deviceId: APPAREIL, subscription: tel.subscription, tripKey: SEJOUR, reminders: [rappel(1), rappel(40)] });
+        plusTard(HEURE + 1000);
         await r.tache();
         assert.equal(r.rappels().get(`appareil:${APPAREIL}`), undefined, 'désabonné : oublié, rappels compris');
         reponse = 503;
-        await r.demander({ action: 'save', deviceId: APPAREIL, subscription: tel.subscription, tripKey: SEJOUR, reminders: [rappel(0.00002, 'Réessayé')] });
-        await new Promise(resolve => setTimeout(resolve, 120));
+        await r.demander({ action: 'save', deviceId: APPAREIL, subscription: tel.subscription, tripKey: SEJOUR, reminders: [rappel(1, 'Réessayé')] });
+        plusTard(HEURE + 1000);
         await r.tache();
         assert.deepEqual(r.rappels().get(`appareil:${APPAREIL}`).trips[SEJOUR].map(x => x.title), ['Réessayé']);
         reponse = 201;

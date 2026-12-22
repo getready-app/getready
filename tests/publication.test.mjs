@@ -31,6 +31,7 @@ test('base simulée : Java 21, firebase-tools figé, émulateur dans les deux mo
     assert.match(base, /uses: actions\/setup-java@v4\n {8}with:\n {10}distribution: temurin\n {10}java-version: 21/);
     assert.match(base, /run: npm install --global firebase-tools@\d+\.\d+\.\d+\n/);
     assert.ok(base.indexOf('run: npm run test:emulator\n') > 0 && base.indexOf('run: npm run test:emulator:eager') > 0);
+    assert.ok(base.indexOf('run: npm run test:firebase-reel') > 0, 'le vrai Firebase du site, dans Chrome');
 });
 
 test('parcours : site tel quel et version construite, tous les parcours, captures gardées en cas d’échec', () => {

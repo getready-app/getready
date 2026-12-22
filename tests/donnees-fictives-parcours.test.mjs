@@ -589,7 +589,7 @@ test('écran « Impossible de charger ce séjour » : recette du mode d’emploi
 
 test('constat (cache du faux SDK) : hors connexion, un séjour déjà lu à la connexion s’ouvre « depuis Firebase »', async () => {
     // Constat fidelite-F4 : le faux garde dans le cache de l'onglet chaque document lu (comme un cache « LRU »).
-    // Le SDK 10.12.2 du site vide peut-être ce cache dès qu'un document n'est plus écouté (mode « eager », non
+    // Le SDK du site vide peut-être ce cache dès qu'un document n'est plus écouté (mode « eager », non
     // vérifié) : en ligne, ce changement de séjour hors connexion donnerait alors « Hors connexion · séjour affiché
     // depuis cet appareil. » ou l'écran « Hors connexion ». Ce test fixe l'écart, écrit dans le mode d'emploi.
     const lea = await connecterLea(creerNavigateur());

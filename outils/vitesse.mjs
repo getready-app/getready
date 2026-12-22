@@ -15,7 +15,7 @@ const PORT = 8000; // le seul port local, avec 5500, admis par la clé Firebase
 const PASSAGES = 3;
 const PAGES = [
     { nom: 'démo', chemin: '/?demo=japon', poidsMax: 520 },
-    { nom: 'connexion', chemin: '/', poidsMax: 540 }
+    { nom: 'connexion', chemin: '/', poidsMax: 500 }
 ];
 const PLANCHERS = { performance: 70, accessibility: 100, 'best-practices': 100, seo: 100 };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };

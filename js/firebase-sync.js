@@ -11,7 +11,7 @@ const firebaseConfig = {
     appId: "1:886930373642:web:c452e44f6ef15e77bbf3f3"
 };
 
-const FIREBASE_VERSION = '10.12.2';
+const FIREBASE_VERSION = '13.4.0';
 // Rangé avec le site (vendor/) et gardé sur l'appareil par sw.js : l'appli s'ouvre sans attendre le réseau.
 const FIREBASE_BASE = `../vendor/firebase-${FIREBASE_VERSION}`;
 let auth = null;
