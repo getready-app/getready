@@ -5,6 +5,24 @@
 
 ---
 
+## 22/12/2026 (Fenêtres <dialog> : iPhone simulé) — Fenêtres vérifiées dans Safari (iPhone 18 Pro Max simulé, iOS 27.3)
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Essayé** (démo, version construite) : « Ajouter », puis « Une dépense », clavier ouvert : champ actif, « Annuler / Enregistrer » au-dessus du clavier ; même image que la version en ligne (la bande grise entre la feuille et le clavier existait déjà).
+- **Sur le Mac** : 52 parcours sur 52.
+- **Sur GitHub** : « etat-service » n'attendait que 20 s la préparation du hors connexion (raté une fois) ; 60 s, comme « horsligne ».
+- **Pas essayé** : le geste « retour » d'Android sur un appareil.
+- **Tests** : `npm test` 1007 sur 1007. **Versions** : `app.js?v=298`, `app.css?v=298`, service worker `v358`.
+
+### PROCHAINE ÉTAPE
+
+Mise en ligne avec l'accord de Mohamed.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (Fenêtres <dialog>) — Les 28 fenêtres de l'appli sont de vrais <dialog> (lot 1e)
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
