@@ -5,6 +5,24 @@
 
 ---
 
+## 22/12/2026 (Import corrigé en ligne) — Corrections de l'import par e-mail en ligne : date de la visite, billets bilingues, mails Trip.com
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (22/12).
+- **Fait** : demande de fusion n° 71, vérification obligatoire au vert, 48 parcours sur 48 sur le Mac ; fusion (`main` = `04a09f8`) ; tout au vert sur `main`, puis publication ; 56 fichiers sur 56 identiques.
+- **En ligne** : import dans la démo 14/14, avec un en-tête de mail inventé (date d'envoi écartée) ; les 11 autres contrôles sans écart.
+- **Reste possible** : lire directement un PDF (aujourd'hui, seulement du texte collé).
+- **Tests** : `npm test` 995 sur 995. **Versions** : `app.js?v=294`, `app.css?v=294`, service worker `v354`.
+
+### PROCHAINE ÉTAPE
+
+Finir la phase 2 (plan : fin janvier 2027).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (Import : date d'envoi jamais prise pour celle du voyage) — Import essayé avec un vrai mail Trip.com : en-têtes de mail écartés, date de visite, nom, adresse entière et référence lus
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
