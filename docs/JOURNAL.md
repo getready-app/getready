@@ -7,7 +7,7 @@
 
 ## 22/12/2026 (Lot 1c : dates de l'itinéraire, préparation) — L'année des journées peut être enregistrée, rien n'est encore converti
 
-**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, pas en ligne.
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, puis en ligne.
 
 ### Ce qui a été fait
 
@@ -20,7 +20,7 @@
 
 ### PROCHAINE ÉTAPE
 
-Mise en ligne de cette préparation (interrupteur éteint), avec l'accord de Mohamed. Plus tard : allumer, puis convertir un premier séjour (décision 0007, « Avant d'allumer »).
+En ligne le 22/12/2026 (demande de fusion 77, accord de Mohamed ; 56 fichiers identiques, 14 contrôles du vrai site sans écart, conversion non proposée). Plus tard, avec son accord : allumer, puis convertir un premier séjour (décision 0007, « Avant d'allumer »).
 
 ---
 

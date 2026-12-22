@@ -69,6 +69,8 @@ try {
         await js(`document.querySelector('.nav-item[data-tab="${page}"]').click()`); await dors(500);
         controle(`page « ${page} » affichée, sans débordement`, await js(`document.getElementById('page-${page}').getClientRects().length>0&&document.documentElement.scrollWidth<=innerWidth`));
     }
+    // Interrupteur de la décision 0007 : éteint en ligne, même avec le réglage d'essai. À retirer quand on l'allumera.
+    controle('conversion des dates non proposée', await js(`localStorage.setItem('getready_essai_dates','1');refreshAllUI();document.getElementById('trip-full-dates').hidden`));
     await envoyer('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
     await ouvrir(`${SITE}?demo=japon`);
     controle('démo rouverte sans réseau', await jusqua(() => js(demo)));
