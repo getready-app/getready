@@ -8,35 +8,35 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=292';
+} from './currency.js?v=294';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, askText, showMessage } from './dialogs.js?v=292';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=292';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=292';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=292';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=292';
-import { dayAlerts } from './alertes.js?v=292';
-import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=292';
-import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=292';
-import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=292';
-import { tripReminders } from './rappels.js?v=292';
-import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=292';
-import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=292';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=292';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=292';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=292';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=292';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=292';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=292';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=292';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=292';
-import { readProfile, writeProfile } from './profil.js?v=292';
-import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=292';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=292';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=292';
-import { lireConfirmation, TYPES as IMPORT_TYPES } from './import-reservation.js?v=292';
-import './lien-lecture.js?v=292'; // avant firebase-sync.js : window.getReadyReadLinks
-import './firebase-sync.js?v=292';
+import { askConfirm, askText, showMessage } from './dialogs.js?v=294';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=294';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=294';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=294';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=294';
+import { dayAlerts } from './alertes.js?v=294';
+import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=294';
+import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=294';
+import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=294';
+import { tripReminders } from './rappels.js?v=294';
+import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=294';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=294';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=294';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=294';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=294';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=294';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=294';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=294';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=294';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=294';
+import { readProfile, writeProfile } from './profil.js?v=294';
+import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=294';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=294';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=294';
+import { alerteDate, lireConfirmation, TYPES as IMPORT_TYPES } from './import-reservation.js?v=294';
+import './lien-lecture.js?v=294'; // avant firebase-sync.js : window.getReadyReadLinks
+import './firebase-sync.js?v=294';
 
 /**
  * Cap Commun — client application module.
@@ -4542,6 +4542,12 @@ function openImportReservation() {
     openModal('modal-import');
 }
 
+// Un billet d'un autre voyage (ou d'une autre année) se voit avant d'être enregistré : le formulaire n'a pas l'année.
+function importDateWarning(lecture, show) {
+    const alerte = alerteDate(lecture.jour, appData.tripStart, appData.tripEnd);
+    return alerte ? show(alerte) : '';
+}
+
 function renderImportResult(lecture) {
     const result = document.getElementById('import-result');
     const typeGroup = document.getElementById('import-type-group');
@@ -4557,6 +4563,7 @@ function renderImportResult(lecture) {
     result.innerHTML = `<strong>${esc(IMPORT_TYPES[lecture.type])}${lecture.resume ? ` : ${esc(lecture.resume)}` : ''}</strong>`
         + `<span>Trouvé : ${lecture.trouves.length ? esc(lecture.trouves.join(', ')) : 'presque rien'}.</span>`
         + (lecture.aVerifier.length ? `<span>À compléter : ${esc(lecture.aVerifier.join(', '))}.</span>` : '')
+        + importDateWarning(lecture, alerte => `<span class="import-warning">${esc(alerte)}</span>`)
         + '<span>Le formulaire s’ouvre prérempli : relis-le avant d’enregistrer.</span>';
 }
 
@@ -4605,7 +4612,7 @@ function showImportNote(modal, lecture) {
     const note = document.createElement('p');
     note.className = 'import-note';
     note.setAttribute('role', 'status');
-    note.textContent = `Prérempli depuis l’e-mail${lecture.aVerifier.length ? ` (à compléter : ${lecture.aVerifier.join(', ')})` : ''}. Relis avant d’enregistrer.`;
+    note.textContent = `Prérempli depuis l’e-mail${lecture.aVerifier.length ? ` (à compléter : ${lecture.aVerifier.join(', ')})` : ''}. ${importDateWarning(lecture, alerte => `${alerte} `)}Relis avant d’enregistrer.`;
     modal.querySelector('h3')?.after(note);
 }
 
