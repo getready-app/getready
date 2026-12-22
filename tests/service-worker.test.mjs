@@ -79,12 +79,15 @@ test('un fichier qui rate est redemandé deux fois, sans redemander les autres',
 
 // js/pwa.js : si l'installation échoue quand même, la page la retente (trois fois au plus), ou attend le réseau.
 const pwaSource = await readFile(new URL('../js/pwa.js', import.meta.url), 'utf8');
-function openPage({ onLine = true, active = null } = {}) {
+function openPage({ onLine = true, active = null, controller = null } = {}) {
+    const messages = [];
     const listeners = new Map(), timers = [], workers = [];
     const window = { addEventListener(name, run) { listeners.set(name, [...(listeners.get(name) || []), run]); } };
     const navigator = {
         onLine, userAgent: 'test', platform: 'test', maxTouchPoints: 0,
         serviceWorker: {
+            controller,
+            ready: active ? Promise.resolve({ active: { postMessage: message => messages.push(message) } }) : new Promise(() => {}),
             async register() {
                 const worker = { state: 'installing', addEventListener(_, run) { this.changed = run; }, become(state) { this.state = state; this.changed?.(); } };
                 workers.push(worker);
@@ -95,7 +98,7 @@ function openPage({ onLine = true, active = null } = {}) {
     const document = { documentElement: { classList: { add() {} } } };
     vm.runInNewContext(pwaSource, { window, navigator, document, requestAnimationFrame() {}, setTimeout: (run, delay) => timers.push([run, delay]) });
     listeners.get('load')[0]();
-    return { workers, timers, listeners, settle: () => new Promise(resolve => setImmediate(resolve)) };
+    return { messages, workers, timers, listeners, settle: () => new Promise(resolve => setImmediate(resolve)) };
 }
 
 test('installation échouée : retentée trois fois au plus, de plus en plus tard', async () => {
@@ -129,6 +132,24 @@ test('sans réseau : on attend son retour ; installation réussie ou version dé
     await updating.settle();
     updating.workers[0].become('redundant');
     assert.equal(updating.timers.length, 0);
+});
+
+test('page oubliée à l’activation : elle demande à être reliée, et le service worker la relie', async () => {
+    const forgotten = openPage({ active: {} });
+    await forgotten.settle();
+    assert.deepEqual(forgotten.messages, ['relier']);
+    const linked = openPage({ active: {}, controller: {} });
+    await linked.settle();
+    assert.deepEqual(linked.messages, []);
+
+    const sw = makeServiceWorker();
+    const claims = data => {
+        let promise = null;
+        sw.handlers.get('message')({ data, waitUntil(value) { promise = value; } });
+        return promise !== null;
+    };
+    assert.equal(claims('relier'), true);
+    assert.equal(claims('autre'), false);
 });
 
 test('l’activation supprime l’ancienne version du cache', async () => {

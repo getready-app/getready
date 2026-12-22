@@ -21,7 +21,14 @@ if ('serviceWorker' in navigator) {
             });
         }).catch(retry);
     };
-    window.addEventListener('load', () => prepareOffline());
+    window.addEventListener('load', () => {
+        prepareOffline();
+        // Page rechargée pendant l'installation : encore en route quand le service worker s'active, elle est oubliée par
+        // clients.claim() et resterait sans mode hors connexion jusqu'à la prochaine ouverture. Elle demande à y être reliée.
+        navigator.serviceWorker.ready.then(registration => {
+            if (!navigator.serviceWorker.controller) registration.active?.postMessage('relier');
+        }).catch(() => {});
+    });
 }
 
 // Ouverture animée de l'appli installée (css/epure.css) : elle commence quand le logo est vraiment affiché. Sinon le temps

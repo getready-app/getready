@@ -11,7 +11,7 @@
 //    laissé au réseau normal.
 // CACHE_VERSION doit être incrémenté à chaque modification de ce fichier pour
 // forcer le nettoyage de l'ancien cache.
-const CACHE_VERSION = 'v361';
+const CACHE_VERSION = 'v362';
 const CACHE_NAME = `cap-commun-cache-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
@@ -20,10 +20,10 @@ const PRECACHE_URLS = [
     './manifest.json',
     './confidentialite.html',
     './css/confidentialite.css',
-    './css/app.css?v=301',
-    './css/base.css?v=301',
-    './css/epure.css?v=301',
-    './css/epure-force.css?v=301',
+    './css/app.css?v=302',
+    './css/base.css?v=302',
+    './css/epure.css?v=302',
+    './css/epure-force.css?v=302',
     // Icônes (E1) : Font Awesome Free réduit aux icônes utilisées (script reduire-icones.py, 21/12/2026) ;
     // une icône ajoutée sans relancer l'outil fait échouer tests/icones-reduites.test.mjs.
     './vendor/icones-getready/icones.css',
@@ -34,38 +34,38 @@ const PRECACHE_URLS = [
     './vendor/firebase-13.4.0/firebase-auth.js',
     './vendor/firebase-13.4.0/firebase-firestore.js',
     // Même adresse que dans index.html : sans le ?v=, le cache ne la retrouvait pas (M6).
-    './js/app.js?v=301',
-    './js/aujourdhui.js?v=301',
-    './js/carte.js?v=301',
-    './js/alertes.js?v=301',
-    './js/carnet-pdf.js?v=301',
-    './js/mes-sejours.js?v=301',
-    './js/documents-voyage.js?v=301',
-    './js/idees-preparatifs.js?v=301',
-    './js/bilan.js?v=301',
-    './js/pays.js?v=301',
-    './js/modeles-sejour.js?v=301',
-    './js/profil.js?v=301',
-    './js/fuseaux.js?v=301',
-    './js/rappels.js?v=301',
-    './js/votes.js?v=301',
-    './js/envies.js?v=301',
-    './js/commentaires.js?v=301',
-    './js/lien-lecture.js?v=301',
-    './js/notifications.js?v=301',
-    './js/plafonds.js?v=301',
-    './js/nouveau-sejour.js?v=301',
-    './js/deplacement.js?v=301',
-    './js/dialogs.js?v=301',
-    './js/firebase-sync.js?v=301',
-    './js/focus.js?v=301',
-    './js/pieces.js?v=301',
-    './js/photo-connexion.js?v=301',
-    './js/import-reservation.js?v=301',
-    './js/etat-service.js?v=301',
-    './js/flight-api-config.js?v=301',
-    './js/currency.js?v=301',
-    './js/pwa.js?v=301',
+    './js/app.js?v=302',
+    './js/aujourdhui.js?v=302',
+    './js/carte.js?v=302',
+    './js/alertes.js?v=302',
+    './js/carnet-pdf.js?v=302',
+    './js/mes-sejours.js?v=302',
+    './js/documents-voyage.js?v=302',
+    './js/idees-preparatifs.js?v=302',
+    './js/bilan.js?v=302',
+    './js/pays.js?v=302',
+    './js/modeles-sejour.js?v=302',
+    './js/profil.js?v=302',
+    './js/fuseaux.js?v=302',
+    './js/rappels.js?v=302',
+    './js/votes.js?v=302',
+    './js/envies.js?v=302',
+    './js/commentaires.js?v=302',
+    './js/lien-lecture.js?v=302',
+    './js/notifications.js?v=302',
+    './js/plafonds.js?v=302',
+    './js/nouveau-sejour.js?v=302',
+    './js/deplacement.js?v=302',
+    './js/dialogs.js?v=302',
+    './js/firebase-sync.js?v=302',
+    './js/focus.js?v=302',
+    './js/pieces.js?v=302',
+    './js/photo-connexion.js?v=302',
+    './js/import-reservation.js?v=302',
+    './js/etat-service.js?v=302',
+    './js/flight-api-config.js?v=302',
+    './js/currency.js?v=302',
+    './js/pwa.js?v=302',
     './images/cap-commun.svg?v=3',
     './images/getready-maskable.svg?v=3',
     './images/icon-192.png?v=3',
@@ -113,6 +113,11 @@ self.addEventListener('activate', event => {
             .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
             .then(() => self.clients.claim())
     );
+});
+
+// Une page restée sans service worker demande à être reliée (js/pwa.js).
+self.addEventListener('message', event => {
+    if (event.data === 'relier') event.waitUntil(self.clients.claim());
 });
 
 self.addEventListener('fetch', event => {
