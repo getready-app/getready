@@ -8,34 +8,35 @@ import {
     setBudgetBaseCurrency,
     fetchExchangeRate,
     populateCurrencySelectors
-} from './currency.js?v=291';
+} from './currency.js?v=292';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, askText, showMessage } from './dialogs.js?v=291';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=291';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=291';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=291';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=291';
-import { dayAlerts } from './alertes.js?v=291';
-import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=291';
-import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=291';
-import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=291';
-import { tripReminders } from './rappels.js?v=291';
-import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=291';
-import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=291';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=291';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=291';
-import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=291';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=291';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=291';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=291';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=291';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=291';
-import { readProfile, writeProfile } from './profil.js?v=291';
-import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=291';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=291';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=291';
-import './lien-lecture.js?v=291'; // avant firebase-sync.js : window.getReadyReadLinks
-import './firebase-sync.js?v=291';
+import { askConfirm, askText, showMessage } from './dialogs.js?v=292';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=292';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=292';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=292';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=292';
+import { dayAlerts } from './alertes.js?v=292';
+import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=292';
+import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=292';
+import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=292';
+import { tripReminders } from './rappels.js?v=292';
+import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=292';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=292';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=292';
+import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=292';
+import { alertText, categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitAlerts, limitRows, limitText } from './plafonds.js?v=292';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=292';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=292';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=292';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=292';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=292';
+import { readProfile, writeProfile } from './profil.js?v=292';
+import { durationLabel, placeZone, travelTimes } from './fuseaux.js?v=292';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=292';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=292';
+import { lireConfirmation, TYPES as IMPORT_TYPES } from './import-reservation.js?v=292';
+import './lien-lecture.js?v=292'; // avant firebase-sync.js : window.getReadyReadLinks
+import './firebase-sync.js?v=292';
 
 /**
  * Cap Commun — client application module.
@@ -4036,6 +4037,7 @@ function buildVolDetailHtml(vol, index) {
 }
 
 function openAddVolModal() {
+    hideImportNote(document.getElementById('modal-vol'));
     document.getElementById('vol-modal-title').innerText = "Ajouter un vol";
     document.getElementById('vol-edit-index').value = "";
     setEditModalDeleteVisible('vols', false);
@@ -4055,6 +4057,7 @@ function openAddVolModal() {
 }
 
 function openEditVolModal(index) {
+    hideImportNote(document.getElementById('modal-vol'));
     const vol = appData.vols[index];
     if (vol) {
         document.getElementById('vol-paste-text').value = '';
@@ -4514,6 +4517,102 @@ function parseVolPasteText() {
         (missing.length ? `<br>À vérifier ou compléter à la main : ${esc(missing.join(', '))}.` : '<br>Relis quand même les champs avant d\'enregistrer.');
 }
 
+// Import d'une réservation en collant l'e-mail de confirmation (lot 5, demande de Mohamed du 22/12/2026) : le texte
+// est lu sur l'appareil (js/import-reservation.js) ; le formulaire du vol, du trajet ou de la réservation s'ouvre
+// prérempli, et rien n'est enregistré avant « Enregistrer ». Le texte collé est effacé dès qu'il a servi.
+const IMPORT_FORMS = {
+    vol: { tab: 'infos', notebook: 'vols', modal: 'modal-vol', open: () => openAddVolModal(), fields: {
+        compagnie: 'vol-compagnie', num1: 'vol-num-1', dep: 'vol-dep', depCity: 'vol-dep-city', arr: 'vol-arr', arrCity: 'vol-arr-city',
+        depTime: 'vol-dep-time', arrTime: 'vol-arr-time', depTerminal: 'vol-dep-terminal', arrTerminal: 'vol-arr-terminal', layoverCode: 'vol-layover-code',
+        num2: 'vol-num-2', layoverArrTime: 'vol-layover-arr-time', layoverDepTime: 'vol-layover-dep-time', seats: 'vol-seats', pnr: 'vol-pnr', date: 'vol-date' } },
+    train: { tab: 'infos', notebook: 'vols', modal: 'modal-transport', open: () => openAddTransportModal(), fields: {
+        type: 'transport-type', train: 'transport-nom', date: 'transport-date', depStation: 'transport-dep-gare', depTime: 'transport-dep-heure',
+        depPlatform: 'transport-dep-voie', arrStation: 'transport-arr-gare', arrTime: 'transport-arr-heure', seat: 'transport-siege', notes: 'transport-notes' } },
+    hebergement: { tab: 'infos', notebook: 'reservations', modal: 'modal-billet', open: () => openAddBilletModal(), fields: {
+        nom: 'billet-nom', lieu: 'billet-lieu', date: 'billet-date', heure: 'billet-heure', statut: 'billet-statut', reference: 'billet-reference', notes: 'billet-notes' } }
+};
+IMPORT_FORMS.billet = IMPORT_FORMS.hebergement;
+
+function openImportReservation() {
+    document.getElementById('import-texte').value = '';
+    document.getElementById('import-result').textContent = '';
+    document.getElementById('import-type-group').hidden = true;
+    document.getElementById('import-type').value = '';
+    document.getElementById('import-open').disabled = true;
+    openModal('modal-import');
+}
+
+function renderImportResult(lecture) {
+    const result = document.getElementById('import-result');
+    const typeGroup = document.getElementById('import-type-group');
+    typeGroup.hidden = false;
+    document.getElementById('import-type').value = lecture.type || '';
+    document.getElementById('import-open').disabled = !lecture.type;
+    if (!lecture.type) {
+        result.dataset.state = 'none';
+        result.textContent = 'Je n’ai reconnu ni vol, ni train, ni hébergement, ni billet. Choisis le type ci-dessous pour essayer quand même, ou remplis le formulaire à la main.';
+        return;
+    }
+    result.dataset.state = 'found';
+    result.innerHTML = `<strong>${esc(IMPORT_TYPES[lecture.type])}${lecture.resume ? ` : ${esc(lecture.resume)}` : ''}</strong>`
+        + `<span>Trouvé : ${lecture.trouves.length ? esc(lecture.trouves.join(', ')) : 'presque rien'}.</span>`
+        + (lecture.aVerifier.length ? `<span>À compléter : ${esc(lecture.aVerifier.join(', '))}.</span>` : '')
+        + '<span>Le formulaire s’ouvre prérempli : relis-le avant d’enregistrer.</span>';
+}
+
+function lireEmailReservation() {
+    const texte = document.getElementById('import-texte').value;
+    if (!texte.trim()) {
+        const result = document.getElementById('import-result');
+        result.dataset.state = 'none';
+        result.textContent = 'Colle d’abord le texte de l’e-mail de confirmation.';
+        document.getElementById('import-texte').focus();
+        return;
+    }
+    renderImportResult(lireConfirmation(texte));
+}
+
+function choisirTypeImport(type) {
+    const texte = document.getElementById('import-texte').value;
+    if (!type) { document.getElementById('import-open').disabled = true; return; }
+    renderImportResult(lireConfirmation(texte, type));
+}
+
+function ouvrirImportReservation() {
+    const type = document.getElementById('import-type').value;
+    const form = IMPORT_FORMS[type];
+    if (!form) return;
+    const lecture = lireConfirmation(document.getElementById('import-texte').value, type);
+    document.getElementById('import-texte').value = '';
+    replaceModal('modal-import', () => {
+        switchDashboardTab(form.tab);
+        switchNotebookTab(form.notebook);
+        form.open();
+        const modal = document.getElementById(form.modal);
+        for (const [key, id] of Object.entries(form.fields)) {
+            const input = document.getElementById(id);
+            if (input && lecture.champs[key]) input.value = lecture.champs[key];
+        }
+        syncPickerControls(modal);
+        clearFilledFieldErrors(modal);
+        showImportNote(modal, lecture);
+    });
+}
+
+// Rappel en haut du formulaire prérempli ; retiré à la prochaine ouverture du formulaire.
+function showImportNote(modal, lecture) {
+    hideImportNote(modal);
+    const note = document.createElement('p');
+    note.className = 'import-note';
+    note.setAttribute('role', 'status');
+    note.textContent = `Prérempli depuis l’e-mail${lecture.aVerifier.length ? ` (à compléter : ${lecture.aVerifier.join(', ')})` : ''}. Relis avant d’enregistrer.`;
+    modal.querySelector('h3')?.after(note);
+}
+
+function hideImportNote(modal) {
+    modal?.querySelectorAll('.import-note').forEach(note => note.remove());
+}
+
 // Les cartes ouvertes sont rangées par position : sans ce calcul, supprimer un vol ouvrait la carte suivante. « Annuler »
 // remet aussi les cartes comme avant.
 function openCardsAfterDelete(expanded, index, count) {
@@ -4709,6 +4808,7 @@ function renderTransports() {
 }
 
 function openAddTransportModal() {
+    hideImportNote(document.getElementById('modal-transport'));
     document.getElementById('transport-modal-title').innerText = "Ajouter un trajet";
     document.getElementById('transport-edit-id').value = "";
     setEditModalDeleteVisible('transports', false);
@@ -4727,6 +4827,7 @@ function openAddTransportModal() {
 }
 
 function openEditTransportModal(index) {
+    hideImportNote(document.getElementById('modal-transport'));
     const t = appData.transports[index];
     if (!t) return;
     document.getElementById('transport-modal-title').innerText = "Modifier le trajet";
@@ -8176,6 +8277,7 @@ function renderBillets() {
 }
 
 function openAddBilletModal() {
+    hideImportNote(document.getElementById('modal-billet'));
     document.getElementById('billet-modal-title').innerText = "Ajouter une réservation";
     setEditModalDeleteVisible('billets', false);
     document.getElementById('billet-edit-id').value = '';
@@ -8191,6 +8293,7 @@ function openAddBilletModal() {
 }
 
 function openEditBilletModal(id) {
+    hideImportNote(document.getElementById('modal-billet'));
     const billet = appData.billets.find(b => b.id === id);
     if (!billet) return;
     document.getElementById('billet-modal-title').innerText = "Modifier la réservation";
@@ -8742,6 +8845,7 @@ const QUICK_ADD_TARGETS = {
     billet: { tab: 'infos', notebook: 'reservations', open: () => openAddBilletModal() },
     info: { tab: 'infos', notebook: 'infos', open: () => openAddInfoModal() },
     trajet: { tab: 'infos', notebook: 'vols', open: () => openModal('modal-choose-type') },
+    import: { tab: null, open: () => openImportReservation() },
     sejour: { tab: null, open: () => startNewTrip() }
 };
 
@@ -8886,6 +8990,9 @@ const ACTIONS = {
     openDashboardReservations,
     openTripSwitcherOrEdit,
     openSyncStatus,
+    lireEmailReservation,
+    choisirTypeImport,
+    ouvrirImportReservation,
     startNewTrip,
     resetDemoScenario,
     openEditTripModal,

@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 22/12/2026 (Vérification obligatoire).
+> Dernière mise à jour : 22/12/2026 (Import d'une réservation par e-mail).
 
 ---
 
@@ -228,6 +228,7 @@
 - **Vérification automatique** (21/12) : base simulée et 23 parcours sur GitHub, tout au vert ; fusion à faire avec accord.
 - **Vérification automatique active** (21/12) : publication seulement si tout passe ; site inchangé et vérifié.
 - **Vérification obligatoire** (22/12) : main protégée par les quatre vérifications.
+- **Import d'une réservation par e-mail** (22/12) : fait et vérifié (48 parcours) ; mise en ligne avec accord.
 
 ### En cours
 
@@ -271,7 +272,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (979 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (991 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -563,6 +564,7 @@
 - **21/12/2026 (Vérification automatique)** — GitHub vérifie aussi la base simulée et les 23 parcours dans Chrome, sur les deux versions ; publication seulement si tout passe ; 979 tests.
 - **21/12/2026 (Vérification automatique active)** — Vérification automatique fusionnée : la publication attend tests, base simulée et 23 parcours ; 979 tests.
 - **22/12/2026 (Vérification obligatoire)** — Protection de main : fusion impossible tant que la vérification automatique n'est pas au vert ; 979 tests.
+- **22/12/2026 (Import d'une réservation par e-mail)** — Coller un e-mail de confirmation : vol, train, hébergement ou billet reconnu et formulaire prérempli, tout sur l'appareil ; 991 tests.
 
 ## 9. En attente de Mohamed
 
