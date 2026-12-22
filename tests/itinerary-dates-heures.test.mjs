@@ -22,8 +22,8 @@ function slice(startMarker, endMarker) {
 }
 
 // Lecture des dates et des heures, synchronisation des champs « Choisir » (et, après la correction,
-// le message sous le champ) : tout ce qui se trouve entre stripAccents et tripYear.
-const pickerHelpers = slice('function stripAccents(', '\nfunction tripYear(');
+// le message sous le champ) : tout ce qui se trouve entre stripAccents et timeSortKey.
+const pickerHelpers = slice('function stripAccents(', '\nfunction timeSortKey(');
 const itinerarySource = [
     slice('function addManagedDay(', '\nfunction editManagedDay('),
     slice('function addManagedActivity(', '\nfunction editManagedActivity('),

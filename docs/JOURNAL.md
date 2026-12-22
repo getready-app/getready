@@ -5,6 +5,45 @@
 
 ---
 
+## 22/12/2026 (Relecture du code et vitesse sur GitHub) — ESLint et Lighthouse à chaque demande de fusion et avant chaque publication
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, télécharge » (22/12) : ESLint 10.17.0, @eslint/js 10.0.1, globals 17.15.1 (npm, MIT, 78 paquets, 15 Mo), outils de développement seulement.
+- **ESLint** (`eslint.config.mjs`, `npm run lint`) : 195 fichiers, 43 signalements, aucun nom inconnu ni défaut visible ; fonctions et variables jamais utilisées retirées, deux contrôles de parcours resserrés, deux exceptions écrites (caractères de contrôle cherchés exprès). Reste à zéro.
+- **Vitesse** (`outils/vitesse.mjs`, `npm run vitesse`) : version construite compressée, téléphone simulé, médiane de trois mesures ; planchers : accessibilité, bonnes pratiques et référencement 100, vitesse 70 (varie selon la machine), poids 520 Ko (démo) et 540 Ko (connexion). Sur le Mac : démo 98 (448 Ko), connexion 94 (467 Ko).
+- **GitHub** : ESLint dans `construire` (donc déjà obligatoire) ; nouveau travail `vitesse`, attendu par `publier`. Les deux garde-fous essayés avec une erreur volontaire : ils bloquent.
+- **Relais** : un paramètre jamais utilisé retiré dans `flight-api/src/rappels.js`, même comportement, rien à redéployer.
+- **Vérifié** : 1003 tests.
+- **Tests** : `npm test` 1003 sur 1003. **Versions** : `app.js?v=297`, `app.css?v=297`, service worker `v357`.
+
+### PROCHAINE ÉTAPE
+
+Demande de fusion ; proposer de rendre `vitesse` obligatoire (réglage GitHub, accord de Mohamed).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 22/12/2026 (État du service en ligne) — Écran « État du service » en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (22/12).
+- **Avant la fusion** : les parcours ont trouvé la carte plus large que les autres dans les Réglages (corrigé, `?v=296`) ; le parcours « commentaires » dépendait du moment où l'enregistrement précédent se terminait (corrigé, essai seulement).
+- **Fait** : demande de fusion n° 72, 50 parcours sur 50 sur le Mac, vérification obligatoire au vert ; fusion (`main` = `3030146`), puis publication ; 56 fichiers sur 56 identiques.
+- **En ligne** : nouveau contrôle de l'écran (vrais services : tous répondent ; démo : pas utilisés) ; les 12 autres contrôles sans écart.
+- **Leçon** : pas plus de trois parcours à la fois sur le Mac, et jamais deux séries en même temps (charge excessive, faux ratés).
+- **Tests** : `npm test` 1002 sur 1002. **Versions** : `app.js?v=296`, `app.css?v=296`, service worker `v356`.
+
+### PROCHAINE ÉTAPE
+
+Style du code (ESLint) et vitesse (Lighthouse) sur GitHub, après accord de Mohamed pour les téléchargements.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (État du service) — Réglages : écran « État du service » (enregistrement, connexion, services, sans réseau, version)
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
