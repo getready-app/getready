@@ -5,6 +5,24 @@
 
 ---
 
+## 22/12/2026 (Import : billets bilingues et année) — Import par e-mail essayé avec deux vrais billets : billets bilingues reconnus, date hors du séjour signalée
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Essai** (22/12) : deux vrais billets d'entrée de Mohamed (PDF Trip.com), lus sur son Mac seulement ; la version en ligne ne les reconnaissait pas. Rien de personnel dans le dépôt : essais avec un lieu et une date inventés.
+- **Corrigé** (`js/import-reservation.js`) : billets chinois, japonais, coréen et anglais (nom en lettres latines, adresse coupée en deux lignes, créneau d'entrée) ; pas de référence devinée quand l'ordre du texte ne permet pas d'être sûr.
+- **Corrigé** : l'année lue était perdue ; la fenêtre et le formulaire préviennent si la date est en dehors du séjour ouvert.
+- **Vérifié** : 993 tests ; parcours « import » 32/32 ; 48 parcours sur 48 ; les deux vrais billets bien lus.
+- **Tests** : `npm test` 993 sur 993. **Versions** : `app.js?v=293`, `app.css?v=293`, service worker `v353`.
+
+### PROCHAINE ÉTAPE
+
+Essayer l'e-mail Trip.com de Mohamed, puis demande de fusion et mise en ligne avec son accord.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (Import par e-mail en ligne) — L'import d'une réservation par e-mail est en ligne
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
