@@ -7,7 +7,7 @@
 
 ## 22/12/2026 (Ancienne démo « Lisbonne », M14) — Elle est mise de côté, puis l'appli propose de l'effacer
 
-**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, pas encore en ligne.
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, puis en ligne.
 
 ### Ce qui a été fait
 
@@ -21,7 +21,7 @@
 
 ### PROCHAINE ÉTAPE
 
-Mettre en ligne avec l'accord de Mohamed, puis `node outils/controler-en-ligne.mjs`.
+En ligne le 22/12/2026 à 23 h 21 (demande de fusion 78, accord de Mohamed ; 56 fichiers identiques, 14 contrôles du vrai site sans écart). Reste du lot 1c : les fuseaux horaires ; allumer la conversion des dates (décision 0007, avec son accord).
 
 ---
 
