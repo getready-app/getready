@@ -2,7 +2,7 @@
 
 > **À relire au début de chaque session, avant de commencer. À mettre à jour à la fin de chaque session** (demande de Mohamed du 17/12/2026).
 > Ce fichier est le résumé. Le détail est dans `docs/JOURNAL.md` (une entrée par session), `docs/FEUILLE-DE-ROUTE.md` (cases à cocher) et `AGENTS.md` (règles de travail, garde-fous).
-> Dernière mise à jour : 22/12/2026 (Import d'une réservation par e-mail).
+> Dernière mise à jour : 22/12/2026 (Publication bloquée puis essai corrigé).
 
 ---
 
@@ -229,6 +229,7 @@
 - **Vérification automatique active** (21/12) : publication seulement si tout passe ; site inchangé et vérifié.
 - **Vérification obligatoire** (22/12) : main protégée par les quatre vérifications.
 - **Import d'une réservation par e-mail** (22/12) : fait et vérifié (48 parcours) ; mise en ligne avec accord.
+- **Publication bloquée puis essai corrigé** (22/12) : un essai mesurait une image trop tôt ; site inchangé.
 
 ### En cours
 
@@ -565,6 +566,7 @@
 - **21/12/2026 (Vérification automatique active)** — Vérification automatique fusionnée : la publication attend tests, base simulée et 23 parcours ; 979 tests.
 - **22/12/2026 (Vérification obligatoire)** — Protection de main : fusion impossible tant que la vérification automatique n'est pas au vert ; 979 tests.
 - **22/12/2026 (Import d'une réservation par e-mail)** — Coller un e-mail de confirmation : vol, train, hébergement ou billet reconnu et formulaire prérempli, tout sur l'appareil ; 991 tests.
+- **22/12/2026 (Publication bloquée puis essai corrigé)** — La vérification automatique a bloqué la mise en ligne de l'import : un essai mesurait une image trop tôt ; corrigé ; 991 tests.
 
 ## 9. En attente de Mohamed
 
