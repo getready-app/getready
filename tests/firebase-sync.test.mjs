@@ -2074,7 +2074,6 @@ test('D1 — après un « Sauvegarder » refusé et un aller-retour de séjour, 
     again.promise.catch(() => {}); // refus prêt, même si aucune écriture ne l’attend
     h.__syncTestHooks.setWriteGate(again.promise);
     h.__syncTestHooks.emitSnapshot('user-a', fromOtherMember, true, false, 'legacy', FROM_SERVER);
-    const auRetour = stateOf(h);
     const timersDone = runPendingTimers(h);
     await flushMicrotasks();
     again.reject(permissionDenied());
@@ -2124,7 +2123,6 @@ test('D2 — une saisie sur l’écran vide de B ne fait pas disparaître le bro
     // Retour sur A.
     await h.__syncTestHooks.changeActiveTrip('user-a');
     h.__syncTestHooks.emitSnapshot('user-a', savedTrip, true, false, 'legacy', FROM_SERVER);
-    const s = h.__syncTestHooks.getState();
     const s1Quelquepart = [...h.__localStorageMap.values()].some(v => v.includes('Visa (S1)')) || tripWrites(h).some(d => JSON.stringify(d).includes('Visa (S1)'));
 
     assert.ok(s1Quelquepart, 'la saisie S1 de A existe encore quelque part');

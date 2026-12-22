@@ -2,7 +2,6 @@ import { lancer } from './lib.mjs';
 // Liste d'envies de l'itinéraire : ajouter, doublon refusé, mettre au vote, placer (bouton), glisser (souris), annuler,
 // modifier, supprimer, rechargement ; rien ne dépasse.
 await lancer(import.meta.url,{tailles:[[320,640,false],[390,844,true],[820,1180,false],[1280,800,true]],ensemble:2,tag:'envies'},async c=>{const {js,v,send,until}=c;
- const net=s=>String(s).replace(/[\s\u00a0\u202f]+/g,' ').trim();
  const envies=()=>js(`[...document.querySelectorAll('#wishlist-items .wish-text')].map(b=>b.textContent.trim())`);
  const tient=async n=>v(n+' : rien ne dépasse, boutons de 44 px',await c.debord()&&await js(`(()=>{const s=document.getElementById('wishlist').getBoundingClientRect();return [...document.querySelectorAll('#wishlist *')].filter(e=>e.offsetParent).every(e=>e.getBoundingClientRect().right<=s.right+.5)&&[...document.querySelectorAll('#wishlist button')].filter(b=>b.offsetParent).every(b=>b.getBoundingClientRect().height>=43.5)})()`));
  const ajouter=async t=>{await js(`document.getElementById('wish-input').value=${JSON.stringify(t)}`);await c.clic('#wish-input');await c.touche('Enter');await c.pause(80);};

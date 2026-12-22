@@ -76,6 +76,8 @@ npm test                             # = node --test tests/*.test.mjs (« node -
 npm run test:emulator                # tests à l'émulateur Firestore (démarre, teste, arrête ; ~1 min)
 npm run test:emulator:eager          # les mêmes, cache du SDK vidé dès la fin d'une écoute : les deux doivent passer
 npm run fictif                       # phase 1 : site sur http://127.0.0.1:8010 avec un faux Firebase local (outils/donnees-fictives/LISEZMOI.md)
+npm run lint                         # relecture automatique du code (ESLint) ; doit rester sans signalement
+npm run vitesse                      # Lighthouse sur dist/ (après npm run build) ; demande la commande lighthouse, sinon GitHub la lance
 npm run build                        # version construite dans dist/ (Vite) ; npm run fictif -- --construit la sert avec les données inventées
 npm run dev                          # Vite sert le site tel quel sur http://localhost:8000 (travail)
 git status && git log -5             # état du dépôt

@@ -24,7 +24,6 @@ let activeOwnerUid = null;
 let missingSharedTrip = null;
 const LEGACY_TRIP_ID = 'legacy';
 let activeTripId = LEGACY_TRIP_ID;
-let activeTripRef = null;
 let stopTripListener = null;
 // Rôle de la personne dans le séjour ouvert (lecteur ou non), suivi en direct : l'organisateur peut le changer.
 let stopRoleListener = null;
@@ -546,7 +545,7 @@ async function recheckEmail(asked = false) {
     if (!asked && Date.now() - lastEmailCheckAt < EMAIL_RECHECK_MS) return;
     lastEmailCheckAt = Date.now();
     if (asked) setEmailCheckStatus('Vérification…');
-    let isConfirmed = false;
+    let isConfirmed;
     try {
         isConfirmed = await isEmailConfirmed(user);
     } catch (error) {
@@ -1448,6 +1447,7 @@ function findOnlineLimit(data) {
         return 'Le nom du séjour est trop long pour être enregistré en ligne. Raccourcis-le. En attendant, tout est gardé sur cet appareil.';
     }
     const json = JSON.stringify(data);
+    // eslint-disable-next-line no-control-regex -- caractères de contrôle cherchés exprès
     const bytes = json.length + 2 * (json.match(/[^\x00-\x7f]/g)?.length || 0); // un accent ou un emoji compte pour trois au plus
     const isTooLong = Object.values(data || {}).some(value => (Array.isArray(value) ? value : Object.keys(Object(value))).length > ONLINE_LIMITS.list && typeof value === 'object');
     return bytes > ONLINE_LIMITS.bytes || isTooLong
@@ -2367,7 +2367,6 @@ async function handleUserState(user) {
         invalidateActiveSyncContext();
         if (stopTripListener) stopTripListener();
         stopTripListener = null;
-        activeTripRef = null;
         activeOwnerUid = null;
         activeTripId = LEGACY_TRIP_ID;
         pendingCloudData = null;
@@ -2386,7 +2385,6 @@ async function handleUserState(user) {
         pendingCloudData = null;
         activeOwnerUid = null;
         activeTripId = LEGACY_TRIP_ID;
-        activeTripRef = null;
         if (stopTripListener) stopTripListener();
         stopTripListener = null;
         publishDashboardTrips([], null, null, true, true);
@@ -2552,7 +2550,6 @@ async function startTripSync(user, ownerUid, tripId = LEGACY_TRIP_ID) {
     resetShareToolsForTrip(activeSyncContext.key);
     renderDeleteTripButton(dashboardAccessibleTrips, ownerUid, tripId);
     const context = activeSyncContext;
-    activeTripRef = context.tripRef;
     syncReady = false;
     pendingCloudData = null;
     missingSharedTrip = null;

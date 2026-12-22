@@ -129,8 +129,8 @@ test('package.json : le site ne dépend d’aucun paquet ; outils de travail seu
     const paquet = JSON.parse(await lire('package.json'));
     assert.equal(paquet.scripts.fictif, 'node outils/donnees-fictives/serveur.mjs');
     assert.equal(paquet.dependencies, undefined, 'le site ne dépend d’aucun paquet');
-    assert.deepEqual(Object.keys(paquet.devDependencies).sort(), ['@firebase/rules-unit-testing', 'firebase', 'vite']);
-    assert.match(paquet.devDependencies.vite, /^\d+\.\d+\.\d+$/, 'version exacte');
+    assert.deepEqual(Object.keys(paquet.devDependencies).sort(), ['@eslint/js', '@firebase/rules-unit-testing', 'eslint', 'firebase', 'globals', 'vite']);
+    for (const [nom, version] of Object.entries(paquet.devDependencies)) assert.match(version, /^\d+\.\d+\.\d+$/, `${nom} : version exacte`);
 });
 
 test('mode d’emploi et serveur : aucun vrai prénom, aucune vraie destination', async () => {
