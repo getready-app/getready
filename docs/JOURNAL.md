@@ -5,6 +5,60 @@
 
 ---
 
+## 22/12/2026 (Import d'une réservation par e-mail) — Coller un e-mail de confirmation : vol, train, hébergement ou billet reconnu et formulaire prérempli, tout sur l'appareil
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Import par e-mail » (22/12).
+- **Fait** : `js/import-reservation.js` (module pur, sans réseau ni page) : type reconnu par indices, champs lus (dates en plusieurs formats et langues, heures 24 h et AM/PM, références en majuscules, gares « de … à … », aéroports « Ville (CDG) », escale, sièges, voiture et place, adresse, arrivée et départ) ; `index.html` : entrée « Coller un e-mail de réservation » dans « Ajouter » et fenêtre `modal-import` (résultat annoncé, type modifiable) ; `js/app.js` : ouverture du formulaire du vol, du trajet ou de la réservation, prérempli, avec un rappel « Relis avant d'enregistrer » ; texte collé effacé ; rien d'enregistré sans « Enregistrer » ; lecteurs exclus ; `sw.js`, icônes réduites (105), page de confidentialité (« Les e-mails de réservation collés »).
+- **Vérifié** : 991 tests (dont 8 e-mails d'essai inventés : vol direct, vol avec escale, SNCF, Eurostar, Booking, Airbnb, billet, message sans rapport) ; nouveau parcours « import » 28/28 (hôtel enregistré, train prérempli puis annulé, texte inconnu) ; les 24 parcours sur les deux versions (48/48).
+- **Échéance notée** : examen du BTS vers mai-juin 2028 ; plan proposé dans la feuille de route.
+- **Tests** : `npm test` 991 sur 991. **Versions** : `app.js?v=292`, `app.css?v=292`, service worker `v352`.
+
+### PROCHAINE ÉTAPE
+
+Demande de fusion (vérification obligatoire de GitHub), puis mise en ligne avec l'accord de Mohamed.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 22/12/2026 (Vérification obligatoire) — Protection de main : fusion impossible tant que la vérification automatique n'est pas au vert
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, obligatoire » (22/12).
+- **Fait** (réglage du dépôt GitHub) : protection de `main` ; vérifications exigées : `construire`, `base-simulee`, `parcours (tel-quel)`, `parcours (construit)` ; aussi pour les administrateurs ; poussée forcée et suppression interdites ; pas de relecture humaine imposée.
+- **Vérifié** : réglage relu (branche protégée, quatre vérifications).
+- **Noté** : guide `docs/PUBLIER-LA-VERSION-CONSTRUITE.md` (lire, retirer, renommer un travail) ; rappel dans `.github/workflows/publier.yml`.
+- **Tests** : `npm test` 979 sur 979. **Versions** : `app.js?v=291`, `app.css?v=291`, service worker `v351`.
+
+### PROCHAINE ÉTAPE
+
+Suite de la feuille de route avec l'accord de Mohamed.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 21/12/2026 (Vérification automatique active) — Vérification automatique fusionnée : la publication attend tests, base simulée et 23 parcours
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, fusionne » (21/12).
+- **Fait** : demande de fusion n° 68 (tout au vert, dernière version vérifiée) fusionnée (`main` = `6168a34`) ; sur `main`, GitHub a refait toutes les vérifications (construction, base simulée, 23 parcours tel quel, 23 construits) puis publié.
+- **En ligne** : 56 fichiers sur 56 identiques à la construction ; pastille, connexion, lien de lecture, carte, service worker sans écart.
+- **Option** : rendre la vérification obligatoire avant toute fusion (réglage du dépôt, accord de Mohamed).
+- **Tests** : `npm test` 979 sur 979. **Versions** : `app.js?v=291`, `app.css?v=291`, service worker `v351`.
+
+### PROCHAINE ÉTAPE
+
+Proposer à Mohamed de rendre la vérification obligatoire, ou la suite de la feuille de route.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 21/12/2026 (Vérification automatique) — GitHub vérifie aussi la base simulée et les 23 parcours dans Chrome, sur les deux versions ; publication seulement si tout passe
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

@@ -1,0 +1,128 @@
+// Import d'une réservation en collant l'e-mail de confirmation (js/import-reservation.js, 22/12/2026).
+// E-mails inventés (compagnies et lieux réels, personnes et références fictives) : chaque type est reconnu et ses
+// champs lus ; rien n'est envoyé (le module n'a ni fetch, ni import, ni accès à la page).
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { datesDuTexte, heuresDuTexte, lireConfirmation, referenceDuTexte } from '../js/import-reservation.js';
+
+const EMAILS = {
+    vol: `Air France — Confirmation de votre réservation
+Référence de réservation : QX7Z9K
+Passager : Léa Exemple
+Vol AF1234 — jeudi 16 avril 2027
+Départ : Paris (CDG) 07:45, Terminal 2E
+Arrivée : Lisbonne (LIS) 09:30, Terminal 1
+Siège : 14C
+Bon voyage !`,
+    volEscale: `Your booking is confirmed — Qatar Airways
+Booking reference: ABC123
+Flight QR 40 Paris (CDG) 16:25 → Doha (DOH) 23:55
+Flight QR 812 Doha (DOH) 02:10 → Tokyo (NRT) 18:20
+Date: March 29, 2027
+Seats: 32A and 32B`,
+    train: `SNCF Connect — Votre voyage est confirmé
+Référence dossier : WXYZAB
+TGV INOUI 6201 — mardi 20 avril 2027
+Départ : Paris Gare de Lyon à 08:07
+Arrivée : Marseille Saint-Charles à 11:26
+Voiture 12 — Place 45
+Bon voyage !`,
+    hotel: `Booking.com — Votre réservation est confirmée
+Hôtel Les Mouettes
+Adresse : 5 quai Duguay-Trouin, 35400 Saint-Malo, France
+Numéro de confirmation : 4021.553.118
+Arrivée : jeu. 21 janvier 2027 (à partir de 15:00)
+Départ : dim. 24 janvier 2027 (jusqu'à 11:00)
+3 nuits, 1 chambre double`,
+    billet: `Merci pour votre achat !
+Événement : Visite guidée du Mont-Saint-Michel
+Lieu : Mont-Saint-Michel, 50170 Le Mont-Saint-Michel
+Date : samedi 23 janvier 2027 à 10h30
+2 billets adultes
+Référence : MSM-88421`,
+    rien: `Bonjour, voici les photos de samedi. À bientôt !`,
+    airbnb: `Airbnb — Reservation confirmed
+Cosy apartment near Alfama
+Check-in: Fri, April 16, 2027 after 4:00 PM
+Checkout: Mon, April 19, 2027 before 11:00 AM
+Address: Rua dos Remédios 12, 1100-445 Lisboa, Portugal
+Confirmation code: HMXK4Q2T9P
+3 nights · 2 guests`,
+    eurostar: `Eurostar booking confirmation
+Booking reference: EQ4TZP
+Train 9012 from London St Pancras International to Paris Gare du Nord
+Departure: Saturday 3 July 2027 at 09:01
+Arrival: 12:20
+Coach 5, Seat 61`,
+};
+
+test('vol direct : compagnie, numéro, aéroports, horaires, terminaux, siège, référence, date', () => {
+    const r = lireConfirmation(EMAILS.vol);
+    assert.equal(r.type, 'vol');
+    assert.deepEqual(r.champs, { compagnie: 'Air France', num1: 'AF1234', dep: 'CDG', depCity: 'Paris', arr: 'LIS', arrCity: 'Lisbonne', depTime: '07:45', arrTime: '09:30', depTerminal: '2E', arrTerminal: '1', seats: '14C', pnr: 'QX7Z9K', date: '16 avr.' });
+    assert.deepEqual(r.aVerifier, []);
+    assert.equal(r.resume, 'Air France · AF1234 · CDG → LIS · 16 avr.');
+});
+
+test('vol avec escale, en anglais : escale, deux numéros, quatre horaires, deux sièges', () => {
+    const r = lireConfirmation(EMAILS.volEscale);
+    assert.equal(r.type, 'vol');
+    assert.equal(r.champs.layoverCode, 'DOH');
+    assert.deepEqual([r.champs.num1, r.champs.num2], ['QR40', 'QR812']);
+    assert.deepEqual([r.champs.depTime, r.champs.layoverArrTime, r.champs.layoverDepTime, r.champs.arrTime], ['16:25', '23:55', '02:10', '18:20']);
+    assert.equal(r.champs.seats, '32A, 32B');
+    assert.equal(r.champs.date, '29 mars');
+});
+
+test('train SNCF : numéro, gares (sans « à » ni heure), horaires, voiture et place, référence', () => {
+    const r = lireConfirmation(EMAILS.train);
+    assert.equal(r.type, 'train');
+    assert.deepEqual(r.champs, { type: 'Train', train: 'TGV INOUI 6201', depStation: 'Paris Gare de Lyon', arrStation: 'Marseille Saint-Charles', depTime: '08:07', arrTime: '11:26', seat: 'Voiture 12, place 45', notes: 'Référence : WXYZAB', date: '20 avr.' });
+});
+
+test('Eurostar en anglais : gares lues dans « from … to … »', () => {
+    const r = lireConfirmation(EMAILS.eurostar);
+    assert.equal(r.type, 'train');
+    assert.deepEqual([r.champs.train, r.champs.depStation, r.champs.arrStation, r.champs.date], ['Eurostar 9012', 'London St Pancras International', 'Paris Gare du Nord', '3 juil.']);
+});
+
+test('hôtel (Booking) et appartement (Airbnb, heure « 4:00 PM ») : réservation du carnet, départ dans les notes', () => {
+    const hotel = lireConfirmation(EMAILS.hotel);
+    assert.equal(hotel.type, 'hebergement');
+    assert.deepEqual(hotel.champs, { statut: 'confirme', nom: 'Hôtel Les Mouettes', lieu: '5 quai Duguay-Trouin, 35400 Saint-Malo, France', date: '21 janv.', heure: '15:00', reference: '4021.553.118', notes: 'Départ : 24 janv. (avant 11:00) · 3 nuits' });
+    const appart = lireConfirmation(EMAILS.airbnb);
+    assert.equal(appart.type, 'hebergement');
+    assert.deepEqual([appart.champs.nom, appart.champs.date, appart.champs.heure, appart.champs.reference], ['Cosy apartment near Alfama', '16 avr.', '16:00', 'HMXK4Q2T9P']);
+});
+
+test('billet : activité, lieu, date, heure « 10h30 », référence, nombre de billets', () => {
+    const r = lireConfirmation(EMAILS.billet);
+    assert.equal(r.type, 'billet');
+    assert.deepEqual(r.champs, { statut: 'confirme', nom: 'Visite guidée du Mont-Saint-Michel', lieu: 'Mont-Saint-Michel, 50170 Le Mont-Saint-Michel', date: '23 janv.', heure: '10:30', reference: 'MSM-88421', notes: '2 billet(s)' });
+});
+
+test('rien de reconnu : un message ordinaire, un texte vide ; le type peut être imposé par la personne', () => {
+    assert.equal(lireConfirmation(EMAILS.rien).type, null);
+    assert.equal(lireConfirmation('   ').type, null);
+    assert.equal(lireConfirmation(undefined).type, null);
+    const impose = lireConfirmation(EMAILS.hotel, 'billet');
+    assert.equal(impose.type, 'billet');
+    assert.equal(lireConfirmation(EMAILS.vol, 'inconnu').type, 'vol', 'un type inconnu est ignoré');
+});
+
+test('petits lecteurs : dates en plusieurs formats, heures 24 h et AM/PM, références en majuscules seulement', () => {
+    assert.deepEqual(datesDuTexte('le 1er mars, le 2027-04-16, le 05/06/2027 et April 7, 2027').map(d => [d.jour, d.mois]), [[1, 2], [16, 3], [5, 5], [7, 3]]);
+    assert.deepEqual(heuresDuTexte('à 9h, 14h30, 23:05, 12:15 AM et 1:30 pm, 45 min').map(h => h.heure), ['09:00', '14:30', '23:05', '00:15', '13:30']);
+    assert.equal(referenceDuTexte('Référence dossier : merci'), '');
+    assert.equal(referenceDuTexte('Booking reference: ab12cd'), '');
+    assert.equal(referenceDuTexte('PNR : X7K2PQ'), 'X7K2PQ');
+});
+
+test('rien n’est envoyé : ni réseau, ni import, ni page ; texte coupé à 20 000 caractères', async () => {
+    const source = await readFile(new URL('../js/import-reservation.js', import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|\bimport\s*\(|^import\s|document\.|window\.|localStorage/m);
+    assert.match(source, /slice\(0, 20000\)/);
+    const long = `${EMAILS.vol}\n${'x'.repeat(50000)}`;
+    assert.equal(lireConfirmation(long).type, 'vol');
+});

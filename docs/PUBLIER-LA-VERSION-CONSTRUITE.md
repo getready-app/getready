@@ -51,3 +51,11 @@ Le site redevient celui des fichiers tels quels (le code marche toujours sans co
 - En ligne : **carte de la démo affichée** (3 étapes, une quarantaine de morceaux de carte ; 14/14 sur deux tailles d'écran) ; connexion, commentaires, envies, votes, Mes séjours, profil, idées, lien de lecture sans écart ; **service worker installé dans Chrome** (38 fichiers gardés hors ligne, cache `b9479baf13c1d`).
 - Lighthouse en ligne (téléphone / ordinateur) : connexion 82 / 88, démo 72 / 99 ; accessibilité, bonnes pratiques, référencement 100 partout.
 - Le navigateur intégré à l'application Claude refuse d'installer un service worker (sur l'ancienne version aussi) : limite de ce navigateur, pas du site.
+
+## Vérification obligatoire (22/12/2026)
+
+Avec l'accord de Mohamed (« Oui, obligatoire »), la branche `main` est protégée : une demande de fusion ne peut être fusionnée que si ces vérifications sont au vert : `construire`, `base-simulee`, `parcours (tel-quel)`, `parcours (construit)`. La règle vaut aussi pour les administrateurs ; poussée forcée et suppression de `main` interdites. Aucune relecture humaine imposée (une seule personne sur le projet).
+
+- Lire le réglage : `gh api repos/getready-app/getready/branches/main/protection`
+- Retirer la règle (avec l'accord de Mohamed) : `gh api -X DELETE repos/getready-app/getready/branches/main/protection`
+- Si un travail de vérification change de nom dans `.github/workflows/publier.yml`, mettre la liste à jour, sinon plus aucune fusion n'est possible.
