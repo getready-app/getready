@@ -18,7 +18,7 @@ async function precachedUrls() {
     const handlers = new Map();
     const added = [];
     const self = { location: new URL('https://getready.example/sw.js'), clients: { async claim() {} }, addEventListener(name, handler) { handlers.set(name, handler); }, async skipWaiting() {} };
-    const caches = { async open() { return { async addAll(requests) { added.push(...requests); } }; } };
+    const caches = { async open() { return { async add(request) { added.push(request); } }; } };
     class Request { constructor(url) { this.url = url; } }
     vm.runInNewContext(sw, { self, caches, fetch: async () => ({}), URL, Request });
     let completion;

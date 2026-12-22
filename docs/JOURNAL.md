@@ -5,6 +5,25 @@
 
 ---
 
+## 22/12/2026 (Hors connexion : reprise après une panne) — Le mode hors connexion se prépare même si le réseau flanche
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Origine** : le contrôle « etat-service » a raté sur GitHub (demande de fusion 76) comme sur le Mac ; il avait déjà raté une fois avant. La mise en ligne a été arrêtée.
+- **Défaut trouvé** : à la première visite, un seul fichier raté sur 40 annulait toute l'installation, sans message et sans nouvel essai avant la prochaine ouverture (prouvé avec une panne simulée).
+- **Fait** : `sw.js` redemande le fichier raté après 1 s puis 4 s ; si tout échoue, `js/pwa.js` recommence après 15 s, 1 min et 3 min, ou au retour du réseau (trois fois au plus, environ 3 Mo). Une version déjà installée continue de servir.
+- **À savoir** : le raté de GitHub n'a pas pu être reproduit (27 ouvertures, 92 rechargements) ; ce défaut l'explique probablement, sans preuve. Le contrôle dit maintenant l'état exact s'il rate encore.
+- **Vérifié** : 1019 tests ; nouveau parcours `hors-connexion-reprise` (option `--pannes-hors-ligne` du serveur fictif).
+- **Tests** : `npm test` 1019 sur 1019. **Versions** : `app.js?v=301`, `app.css?v=301`, service worker `v361`.
+
+### PROCHAINE ÉTAPE
+
+Contrôles de GitHub, puis mise en ligne (accord de Mohamed du 22/12), puis dates de l'itinéraire.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (Lot 1c : l'année des réservations) — Vols, trajets et réservations gardent leur vraie année
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

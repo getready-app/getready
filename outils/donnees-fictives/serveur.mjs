@@ -422,6 +422,11 @@ async function servirFichier(res, contexte, segments, finitParBarre) {
     const base = fictif ? path.join(contexte.depot, 'outils', 'donnees-fictives') : contexte.racine;
     const demande = path.resolve(base, ...(fictif ? segments.slice(2) : segments));
     if (!estDansLeDepot(base, demande)) return envoyerTexte(res, 403, 'Chemin refusé.');
+    // Panne simulée : cette icône n'est demandée que par l'installation du mode hors connexion.
+    if (contexte.pannes.reste > 0 && path.basename(demande) === 'icon-512-maskable.png') {
+        contexte.pannes.reste -= 1;
+        return envoyerTexte(res, 503, 'Panne simulée.');
+    }
     let reel;
     try {
         // realpath suit les liens symboliques : un lien qui sortirait du dépôt est refusé juste après.
@@ -585,6 +590,10 @@ export async function creerServeur({ port = PORT_PAR_DEFAUT, racine = RACINE_DEP
             sansImportmap: Boolean(options.sansImportmap),
             avecSw: Boolean(options.avecSw)
         },
+        // Pannes à simuler (--pannes-hors-ligne N) : un fichier du mode hors connexion échoue les N premières fois.
+        pannes: {
+            reste: Number(options.pannesHorsLigne) || 0
+        },
         hotesAutorises: new Set(),
         telephone: null
     };
@@ -639,6 +648,7 @@ Options :
   --telephone        essai sur un téléphone du même Wi-Fi (chez soi) : lien à code secret, arrêt après 2 heures
   --avec-sw          sert le vrai sw.js (par défaut, un service worker neutre vide les caches)
   --construit        sert la version construite (dist/, après « npm run build »)
+  --pannes-hors-ligne N   fait échouer N fois un fichier du mode hors connexion (avec --avec-sw)
   --aide             affiche cette aide`;
 
 // Lit les options de la ligne de commande (« npm run fictif -- --port 8011 --sans-externe »).
@@ -650,6 +660,7 @@ export function lireArguments(argv = []) {
         else if (argument === '--sans-importmap') options.sansImportmap = true;
         else if (argument === '--avec-sw') options.avecSw = true;
         else if (argument === '--construit') options.construit = true;
+        else if (argument === '--pannes-hors-ligne') options.pannesHorsLigne = Number(argv[(i += 1)]) || 0;
         else if (argument === '--telephone') options.telephone = true;
         else if (argument === '--aide' || argument === '--help' || argument === '-h') options.aide = true;
         else if (argument === '--port' || argument.startsWith('--port=')) {

@@ -9,14 +9,18 @@ assert.ok(version, 'expected the service-worker cache version to be present');
 const currentCacheName = `cap-commun-cache-v${version}`;
 const oldCacheNames = Array.from({ length: Math.max(0, Number(version) - 61) }, (_, index) => `cap-commun-cache-v${index + 61}`);
 
-function makeServiceWorker({ fetchImpl = async () => ({ ok: true, clone() { return this; } }), cachedResponse = null } = {}) {
+function makeServiceWorker({ fetchImpl = async () => ({ ok: true, clone() { return this; } }), cachedResponse = null, failures = 0 } = {}) {
+    const waits = [];
     const handlers = new Map();
     const openedCaches = [];
     const deletedCaches = [];
     const assetsAdded = [];
     const putRequests = [];
     const cache = {
-        async addAll(requests) { assetsAdded.push(...Array.from(requests)); },
+        async add(request) {
+            if (/icon-192/.test(request.url) && failures > 0) { failures -= 1; throw new TypeError('réseau'); }
+            assetsAdded.push(request);
+        },
         async put(request) { putRequests.push(request); },
         async match() { return cachedResponse; }
     };
@@ -33,8 +37,8 @@ function makeServiceWorker({ fetchImpl = async () => ({ ok: true, clone() { retu
         async skipWaiting() {}
     };
     class Request { constructor(url, init = {}) { this.url = url; this.cache = init.cache; } }
-    vm.runInNewContext(source, { self, caches, fetch: fetchImpl, URL, Request });
-    return { handlers, openedCaches, deletedCaches, assetsAdded, putRequests };
+    vm.runInNewContext(source, { self, caches, fetch: fetchImpl, URL, Request, setTimeout: (run, delay) => { waits.push(delay); run(); } });
+    return { waits, handlers, openedCaches, deletedCaches, assetsAdded, putRequests };
 }
 
 test('l’installation met en cache la coquille et les modules essentiels', async () => {
@@ -53,6 +57,78 @@ test('l’installation met en cache la coquille et les modules essentiels', asyn
     assert.ok(urls.includes('./vendor/icones-getready/icones-pleines.woff2'));
     assert.ok(urls.includes('./vendor/icones-getready/icones-contour.woff2'));
     assert.ok(sw.assetsAdded.every(request => request.cache === 'reload'), 'fichiers frais du réseau, jamais du cache HTTP');
+});
+
+async function install(options) {
+    const sw = makeServiceWorker(options);
+    let completion;
+    sw.handlers.get('install')({ waitUntil(promise) { completion = promise; } });
+    const result = await completion.then(() => 'installé', () => 'échec');
+    return { ...sw, result };
+}
+
+test('un fichier qui rate est redemandé deux fois, sans redemander les autres', async () => {
+    const reference = (await install()).assetsAdded.length;
+    for (const [failures, result, waits] of [[1, 'installé', [1000]], [2, 'installé', [1000, 4000]], [3, 'échec', [1000, 4000]]]) {
+        const sw = await install({ failures });
+        assert.equal(sw.result, result);
+        assert.deepEqual(sw.waits, waits);
+        assert.equal(sw.assetsAdded.length, result === 'échec' ? reference - 1 : reference);
+    }
+});
+
+// js/pwa.js : si l'installation échoue quand même, la page la retente (trois fois au plus), ou attend le réseau.
+const pwaSource = await readFile(new URL('../js/pwa.js', import.meta.url), 'utf8');
+function openPage({ onLine = true, active = null } = {}) {
+    const listeners = new Map(), timers = [], workers = [];
+    const window = { addEventListener(name, run) { listeners.set(name, [...(listeners.get(name) || []), run]); } };
+    const navigator = {
+        onLine, userAgent: 'test', platform: 'test', maxTouchPoints: 0,
+        serviceWorker: {
+            async register() {
+                const worker = { state: 'installing', addEventListener(_, run) { this.changed = run; }, become(state) { this.state = state; this.changed?.(); } };
+                workers.push(worker);
+                return { installing: worker, active };
+            }
+        }
+    };
+    const document = { documentElement: { classList: { add() {} } } };
+    vm.runInNewContext(pwaSource, { window, navigator, document, requestAnimationFrame() {}, setTimeout: (run, delay) => timers.push([run, delay]) });
+    listeners.get('load')[0]();
+    return { workers, timers, listeners, settle: () => new Promise(resolve => setImmediate(resolve)) };
+}
+
+test('installation échouée : retentée trois fois au plus, de plus en plus tard', async () => {
+    const page = openPage();
+    for (let attempt = 0; attempt < 4; attempt++) {
+        await page.settle();
+        page.workers[attempt].become('redundant');
+        page.timers[attempt]?.[0]();
+    }
+    await page.settle();
+    assert.equal(page.workers.length, 4);
+    assert.deepEqual(page.timers.map(([, delay]) => delay), [15000, 60000, 180000]);
+});
+
+test('sans réseau : on attend son retour ; installation réussie ou version déjà en place : rien n’est retenté', async () => {
+    const offline = openPage({ onLine: false });
+    await offline.settle();
+    offline.workers[0].become('redundant');
+    assert.equal(offline.timers.length, 0);
+    offline.listeners.get('online')[0]();
+    await offline.settle();
+    assert.equal(offline.workers.length, 2);
+
+    const done = openPage();
+    await done.settle();
+    done.workers[0].become('installed');
+    done.workers[0].become('redundant');
+    assert.equal(done.timers.length, 0);
+
+    const updating = openPage({ active: {} });
+    await updating.settle();
+    updating.workers[0].become('redundant');
+    assert.equal(updating.timers.length, 0);
 });
 
 test('l’activation supprime l’ancienne version du cache', async () => {
@@ -110,7 +186,7 @@ test('une réponse en erreur n’est jamais mise en cache (M6)', async () => {
 });
 
 // Hors connexion, la page ne retrouve un fichier dans le cache que sous l’adresse exacte qu’elle demande
-// (paramètre ?v= compris) ; un fichier absent du dépôt ferait échouer toute l’installation (cache.addAll).
+// (paramètre ?v= compris) ; un fichier absent du dépôt ferait échouer toute l’installation.
 async function precachedUrls() {
     const sw = makeServiceWorker();
     let completion;
