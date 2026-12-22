@@ -30,6 +30,25 @@ const TRAINS = ['TGV INOUI', 'OUIGO', 'Eurostar', 'TER', 'Intercités', 'Lyria',
 const simple = texte => String(texte || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const propre = texte => String(texte || '').replace(/[ \t\u00a0\u202f]+/g, ' ').trim();
 const lignes = texte => String(texte || '').split(/\r?\n/).map(propre).filter(Boolean);
+// En-têtes de messagerie et d'impression (« Trip.com <…@…> 17 octobre 2027 à 12:52 », « 22/12/2027 10:54 Gmail - … »,
+// « Envoyé : … ») retirés : leur date est celle de l'envoi, pas celle du voyage.
+function sansEnTetes(texte) {
+    const toutes = String(texte).split(/\r?\n/);
+    const expediteur = toutes.map(ligne => /^\s*(?:de|from|[àa]|to)\s*:.*@/i.test(ligne));
+    return toutes.filter((ligne, i) => {
+        if (/@/.test(ligne) && datesDuTexte(ligne).length) return false;
+        if (expediteur[i] || /^\s*(?:envoy[ée]|sent|cc)\s*:/i.test(ligne)) return false;
+        if (/^\s*(?:date|objet|subject)\s*:/i.test(ligne) && expediteur.slice(Math.max(0, i - 3), i + 4).some(Boolean)) return false;
+        return !/^\s*\d{1,2}\/\d{1,2}\/\d{2,4},?\s+\d{1,2}:\d{2}\s+.*\b(?:gmail|mail|outlook|courrier)\b/i.test(ligne);
+    }).join('\n');
+}
+
+// Ce qui suit une étiquette, où qu'elle soit dans la ligne (« Date d'utilisation :18 octobre 2027 »).
+function suite(texte, etiquettes, longueur = 60) {
+    const m = String(texte).match(new RegExp(`(?:${etiquettes})\\s*:?\\s*([\\s\\S]{0,${longueur}})`, 'i'));
+    return m ? m[1] : '';
+}
+
 const uniques = liste => liste.filter((valeur, index) => valeur && liste.indexOf(valeur) === index);
 
 // « 16 avril 2027 », « 16 avr. », « April 16, 2027 », « 16/04/2027 », « 2027-04-16 » → { jour, mois, annee, position } (annee 0 si absente).
@@ -68,7 +87,7 @@ export function heuresDuTexte(texte) {
 
 // Référence de réservation : après « Référence », « PNR », « Booking reference », « Confirmation number », « Dossier »…
 export function referenceDuTexte(texte) {
-    const motif = /(?:PNR|code de r[ée]servation|r[ée]f[ée]rence(?: (?:de )?(?:r[ée]servation|dossier))?|num[ée]ro de (?:r[ée]servation|confirmation|dossier)|n° de (?:r[ée]servation|confirmation|dossier)|booking (?:reference|number|code)|confirmation (?:number|code)|reservation (?:number|code)|record locator|dossier(?: voyage)?)\s*(?:n°|no\.?|#)?\s*[:\-]?\s*([A-Z0-9][A-Z0-9.\-]{3,18}[A-Z0-9])/gi;
+    const motif = /(?:PNR|code de r[ée]servation|r[ée]f[ée]rence(?: (?:de )?(?:r[ée]servation|dossier))?|num[ée]ro de (?:r[ée]servation|confirmation|dossier)|n[°º](?: de)? (?:r[ée]servation|confirmation|dossier)|r[ée]servation(?= n[°º])|booking (?:reference|number|code)|confirmation (?:number|code)|reservation (?:number|code)|record locator|dossier(?: voyage)?)\s*(?:n[°º]|no\.?|#)?\s*[:\-]?\s*#?([A-Z0-9][A-Z0-9.\-]{3,18}[A-Z0-9])/gi;
     // Une vraie référence est écrite en majuscules ou en chiffres : « dossier » ou « merci » n'en sont pas.
     for (const m of String(texte).matchAll(motif)) {
         if (m[1] === m[1].toUpperCase() && /\d|^[A-Z]{5,8}$/.test(m[1])) return m[1];
@@ -237,11 +256,20 @@ function titreBilingue(liste) {
     return '';
 }
 
+// Titre répété au début de la ligne suivante : « Tour de Kyoto » puis « Tour de Kyoto Billet d'entrée adulte… ».
+function titreRepete(liste) {
+    return liste.find((ligne, i) => ligne.length >= 4 && ligne.length <= 60 && !/[@:]/.test(ligne)
+        && (liste[i + 1] || '').startsWith(`${ligne} `) && /billet|ticket|entr[ée]e|pass|visite|tour/i.test(liste[i + 1])) || '';
+}
+
 // « … to gain entry.Address: 1-2-3 » puis « Quartier inventé, Kyoto » : adresse en milieu de ligne, coupée en deux.
 function adresseEnLigne(liste) {
     for (let i = 0; i < liste.length; i++) {
-        const m = liste[i].match(/\b(?:address|adresse)\s*:\s*(.+)$/i);
-        if (m) return propre(/[A-Za-zÀ-ÿ]{3}/.test(m[1]) ? m[1] : `${m[1]} ${liste[i + 1] || ''}`);
+        const m = liste[i].match(/\b(?:address|adresse)(?: d[’'][a-zà-ÿ]+| d[eu] [a-zà-ÿ’' ]{3,25})?\s*:\s*(.+)$/i);
+        if (!m || /@/.test(m[1])) continue;
+        // Ligne pleine coupée par l'impression, ou début de numéro seul : la suite est dessous.
+        const coupee = !/[A-Za-zÀ-ÿ]{3}/.test(m[1]) || (liste[i].length >= 70 && !/:/.test(liste[i + 1] || ':'));
+        return propre(coupee ? `${m[1]} ${liste[i + 1] || ''}` : m[1]);
     }
     return '';
 }
@@ -250,20 +278,22 @@ function adresseEnLigne(liste) {
 function lireBillet(texte, liste) {
     const champs = { statut: 'confirme' };
     const nom = apres(liste, ['[ée]v[ée]nement', 'event', 'spectacle', 'activit[ée]', 'visite', 'billet pour', 'tickets? for'])
-        || titreBilingue(liste)
+        || titreBilingue(liste) || titreRepete(liste)
         || liste.find(ligne => /(?:mus[ée]e|museum|concert|spectacle|visite|exposition|tour|match|parc|excursion)/i.test(ligne) && ligne.length <= 80 && !/^(?:merci|thank)/i.test(ligne)) || '';
     if (nom) champs.nom = nom;
     const lieu = apres(liste, ['lieu', 'adresse', 'address', 'venue', 'location', 'rendez-vous', 'point de rendez-vous']) || adresseEnLigne(liste);
     if (lieu) champs.lieu = lieu;
-    const dates = datesDuTexte(texte);
-    if (dates[0]) champs.date = dateAffichee(dates[0]);
-    const heure = heuresDuTexte(texte)[0]?.heure;
+    // La date et l'heure dites « d'utilisation », « de visite » ou « d'entrée » passent avant toutes les autres.
+    const date = datesDuTexte(suite(texte, "date (?:d[’'](?:utilisation|entr[ée]e|activit[ée])|de (?:la )?visite)|(?:visit|entry|use|usage|travel) date|date of (?:visit|use)"))[0] || datesDuTexte(texte)[0];
+    if (date) champs.date = dateAffichee(date);
+    const heure = (heuresDuTexte(suite(texte, "(?:heure|horaire|cr[ée]neau) (?:d[’']entr[ée]e|de (?:la )?visite)|(?:entry|visit) time"))[0] || heuresDuTexte(texte)[0])?.heure;
     if (heure) champs.heure = heure;
     const reference = referenceDuTexte(texte);
     if (reference) champs.reference = reference;
-    const nombre = texte.match(/\b(\d{1,2})\s*(?:billets?|tickets?|personnes?|adultes?|adults?)\b/i);
-    const creneau = texte.match(/\b([0-2]?\d:[0-5]\d)\s*[-–]\s*([0-2]?\d:[0-5]\d)\b/);
-    const notes = [nombre && `${nombre[1]} ${/adult/i.test(nombre[0]) ? 'adulte(s)' : 'billet(s)'}`, creneau && `Entrée entre ${creneau[1]} et ${creneau[2]}`].filter(Boolean);
+    const nombre = texte.match(/\b(\d{1,2})\s*(?:billets?|tickets?|personnes?|adultes?|adults?)\b/i)
+        || texte.match(/(?:billets?|tickets?|voyageurs?|personnes?|quantit[ée])\s*[×x]\s?(\d{1,2})\b/i);
+    const creneau = texte.match(/\b([0-2]?\d)[:h]([0-5]\d)\s*[-–~]\s*([0-2]?\d)[:h]([0-5]\d)\b/);
+    const notes = [nombre && `${nombre[1]} ${/adult/i.test(nombre[0]) ? 'adulte(s)' : 'billet(s)'}`, creneau && `Entrée entre ${creneau[1]}:${creneau[2]} et ${creneau[3]}:${creneau[4]}`].filter(Boolean);
     if (notes.length) champs.notes = notes.join(' · ');
     return {
         champs,
@@ -286,7 +316,7 @@ export const TYPES = { vol: 'Vol', train: 'Train', hebergement: 'Hébergement', 
 
 // Le texte collé → { type, ...lecture } ; type null si rien n'est reconnu. forceType : choisi par la personne.
 export function lireConfirmation(texte, forceType = '') {
-    const brut = String(texte || '').slice(0, 20000);
+    const brut = sansEnTetes(String(texte || '').slice(0, 20000));
     if (!brut.trim()) return { type: null, champs: {}, resume: '', trouves: [], aVerifier: [] };
     const points = score(brut);
     let type = LECTEURS[forceType] ? forceType : null;
