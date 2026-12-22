@@ -15,6 +15,7 @@
 - **Reconnaissance** (`js/ancienne-demo.js`) : au moins deux exemples encore marqués fictifs, avec leur numéro d'origine. Jamais le titre ni les dates : l'ancienne version les donnait aussi à un vrai séjour qui n'en avait pas.
 - **Mise de côté** : avant la lecture du séjour et toute synchronisation, la démo est copiée sous une autre clé, puis retirée. Stockage plein : rien n'est retiré.
 - **Question** : après la connexion, « Effacer l'ancienne démo ? », avec « Plus tard » et une copie à télécharger. Si la copie échoue, rien n'est effacé. Le nombre d'éléments ajoutés par la personne est indiqué.
+- **Premier passage chez GitHub refusé** : le nouveau parcours modifiait la fausse base avant qu'elle soit recréée (ordinateur plus lent). Panne reproduite avec Chrome ralenti huit fois, puis corrigée dans le parcours ; l'appli n'a pas changé.
 - **Limite** : un navigateur qui a déjà relié ses données à un compte n'est pas touché. Si la démo est déjà en ligne dans un compte, la personne la supprime elle-même dans « Mes séjours ».
 - **Tests** : `npm test` 1038 sur 1038 ; nouveau parcours `ancienne-demo` (36 contrôles, trois tailles d'écran, dont un compte sans aucun séjour) ; 30 parcours sans écart sur les deux versions. Sans la correction, le même parcours échoue : la démo empêche le vrai séjour de s'ouvrir. L'exemple des tests est la vraie ancienne démo, entièrement inventée. **Versions** : `app.js?v=306`, `app.css?v=306`, service worker `v366`.
 

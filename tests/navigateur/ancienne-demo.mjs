@@ -20,7 +20,7 @@ await lancer(import.meta.url,{tailles:[[320,720,true],[390,844,false],[1280,800,
  v('le vrai séjour n’a pas bougé, la démo n’est nulle part',await js(`/Bretagne/.test(appData.tripTitle)&&appData.programme.length===3`)&&!await enLigne());
  await c.recharger();await c.pause(1800);v('plus jamais proposée',!await question());
  // Compte sans aucun séjour : c'est là que l'appli proposait d'envoyer « celui de cet appareil ».
- await vieuxNavigateur();await js(`(()=>{const b=JSON.parse(localStorage.getItem('getready_fictif_base_v1'));for(const k of Object.keys(b.documents))if(/^(userTrips|tripInvites)\\//.test(k))delete b.documents[k];localStorage.setItem('getready_fictif_base_v1',JSON.stringify(b))})()`);
+ await vieuxNavigateur();await until(()=>js(`!!localStorage.getItem('getready_fictif_base_v1')`),'base fictive créée');await js(`(()=>{const b=JSON.parse(localStorage.getItem('getready_fictif_base_v1'));for(const k of Object.keys(b.documents))if(/^(userTrips|tripInvites)\\//.test(k))delete b.documents[k];localStorage.setItem('getready_fictif_base_v1',JSON.stringify(b))})()`);
  await c.seConnecter('lea');await until(async()=>/ancienne démo/.test(await question()),'question, compte sans séjour');
  v('compte sans séjour : la démo n’est ni affichée ni envoyée',await js(`!/Lisbonne/.test(JSON.stringify(appData))&&!/Lisbonne entre copines/.test(localStorage.getItem('getready_fictif_base_v1'))`)&&!await enLigne());
  await js(`document.querySelector('#app-dialog [type="submit"]').click()`);await until(async()=>!await cote(),'effacée sans copie');await c.shot('sans-sejour');v('compte sans séjour : pas de débordement',await c.debord());
