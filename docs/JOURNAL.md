@@ -5,6 +5,24 @@
 
 ---
 
+## 22/12/2026 (Import : date d'envoi jamais prise pour celle du voyage) — Import essayé avec un vrai mail Trip.com : en-têtes de mail écartés, date de visite, nom, adresse entière et référence lus
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Essai** (22/12) : un vrai mail Trip.com de Mohamed (imprimé depuis Gmail), lu sur son Mac seulement ; rien de personnel dans le dépôt (essais avec un lieu, une date et des numéros inventés).
+- **Défaut trouvé** : l'import prenait la date d'envoi du mail au lieu de celle de la visite.
+- **Corrigé** (`js/import-reservation.js`) : en-têtes de messagerie et d'impression écartés, pour tous les types ; date et heure « d'utilisation », « de visite » ou « d'entrée » d'abord ; titre répété, adresse coupée en deux lignes, « N° réservation », nombre « ×2 », créneaux « 17h30-17h59 » et « 17:30~17:59 ».
+- **Vérifié** : 995 tests (dont 7 e-mails d'essai derrière 5 formes d'en-tête) ; le vrai mail et les deux vrais billets bien lus.
+- **Tests** : `npm test` 995 sur 995. **Versions** : `app.js?v=294`, `app.css?v=294`, service worker `v354`.
+
+### PROCHAINE ÉTAPE
+
+Demande de fusion, puis mise en ligne avec l'accord de Mohamed.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (Import : billets bilingues et année) — Import par e-mail essayé avec deux vrais billets : billets bilingues reconnus, date hors du séjour signalée
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
