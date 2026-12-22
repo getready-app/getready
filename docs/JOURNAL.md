@@ -5,6 +5,24 @@
 
 ---
 
+## 22/12/2026 (Relecture du code et vitesse actives) — ESLint et Lighthouse actifs avant chaque publication
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (22/12).
+- **Fait** : demande de fusion n° 73, toutes les vérifications au vert (GitHub : démo 98, connexion 95), 50 parcours sur 50 sur le Mac ; fusion (`main` = `a209116`), puis publication après la même vérification complète.
+- **En ligne** : 56 fichiers sur 56 identiques ; les 13 contrôles du vrai site sans écart.
+- **Reste** : `vitesse` bloque la publication, mais pas encore la fusion (protection de `main`, accord de Mohamed).
+- **Tests** : `npm test` 1003 sur 1003. **Versions** : `app.js?v=297`, `app.css?v=297`, service worker `v357`.
+
+### PROCHAINE ÉTAPE
+
+Rendre `vitesse` obligatoire (accord de Mohamed), puis les fenêtres au modèle moderne (lot 1e).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (Relecture du code et vitesse sur GitHub) — ESLint et Lighthouse à chaque demande de fusion et avant chaque publication
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
