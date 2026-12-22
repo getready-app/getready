@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { durationLabel, placeZone, travelTimes } from '../js/fuseaux.js';
+import { calendarInstant, deviceShift, durationLabel, instant, placeZone, sureZone, travelTimes } from '../js/fuseaux.js';
 
 const go = (day, from, depart, to, arrive, stops) => { const times = travelTimes({ day, from: placeZone({ code: from, city: from }), to: placeZone({ code: to, city: to }), depart, arrive, stops }); return times && [times.offset, times.when, durationLabel(times.minutes)]; };
 
@@ -47,4 +47,39 @@ test('chaque code d’aéroport : unique, dans un fuseau que l’appareil conna�
     assert.equal(new Set(codes).size, codes.length);
     assert.match(worker, /'\.\/js\/fuseaux\.js\?v=\d+'/);
     assert.doesNotMatch(source, /fetch\(/);
+});
+
+const [paris, tokyo, montreal] = ['Europe/Paris', 'Asia/Tokyo', 'America/Toronto'];
+const flight = (day, from, depart, to, minutes, more) => { const start = from ? instant(day, depart, from) : 0; return { day, from, to, start, end: minutes ? start + minutes * 60000 : 0, isFlight: true, ...more }; };
+
+test('fuseau d’un rendez-vous : celui de l’étape, sauf si un vol prouve qu’on n’y est pas', () => {
+    const travels = [flight('2027-01-15', paris, '13:30', tokyo, 720), flight('2027-01-22', tokyo, '11:00', paris, 860)];
+    const zone = (day, clock, place = tokyo) => sureZone({ day, clock, zone: place, travels });
+    assert.equal(zone('2027-01-15', '10:30'), '', '« Rendez-vous à l’aéroport » rangé dans l’étape Tokyo');
+    assert.equal(zone('2027-01-16', '09:29'), '', 'encore en vol');
+    assert.equal(zone('2027-01-16', '09:30'), tokyo, 'arrivé');
+    assert.equal(zone('2027-01-18', '10:00'), tokyo);
+    assert.equal(zone('2027-01-22', '08:00'), tokyo, 'avant le vol du retour');
+    assert.equal(zone('2027-01-22', '15:00'), '', 'après le départ');
+    assert.equal(zone('2027-01-15', '10:30', paris), paris);
+    assert.equal(sureZone({ day: '2027-01-15', clock: '18:00', zone: tokyo, travels: [flight('2027-01-15', paris, '13:30', tokyo, 0)] }), '', 'durée du vol inconnue');
+    assert.equal(sureZone({ day: '2027-01-15', clock: '18:00', zone: tokyo, travels: [flight('2027-01-15', '', '13:30', tokyo, 0)] }), '', 'aéroport pas reconnu');
+    assert.equal(sureZone({ day: '2027-01-15', clock: '18:00', zone: tokyo, travels: [{ ...flight('2027-01-15', tokyo, '13:30', '', 0), isFlight: false }] }), tokyo, 'bus vers un arrêt pas reconnu');
+    for (const missing of [{ zone: '' }, { clock: '' }, { day: '' }]) assert.equal(sureZone({ day: '2027-01-18', clock: '10:00', zone: tokyo, ...missing }), '');
+});
+
+test('heure de l’appareil et heure universelle, changement d’heure compris', () => {
+    const before = process.env.TZ;
+    try {
+        process.env.TZ = 'Europe/Paris';
+        assert.equal(deviceShift('2027-01-20', '14:00', montreal), 360);
+        assert.equal(deviceShift('2027-03-20', '14:00', montreal), 300, 'heure d’été au Canada, pas encore en France');
+        assert.equal(deviceShift('2027-01-20', '14:00', tokyo), -480);
+        assert.equal(deviceShift('2027-01-20', '14:00', paris), 0);
+        assert.equal(deviceShift('2027-01-20', '14:00', ''), 0);
+        process.env.TZ = 'America/Toronto';
+        assert.equal(deviceShift('2027-01-20', '14:00', montreal), 0, 'téléphone à l’heure du lieu');
+    } finally { if (before === undefined) delete process.env.TZ; else process.env.TZ = before; }
+    assert.equal(calendarInstant('2027-01-20', '08:00', tokyo), '20270119T230000Z');
+    assert.equal(calendarInstant('2027-07-20', '08:00', paris), '20270720T060000Z');
 });

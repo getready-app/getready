@@ -142,6 +142,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Première étape, sans migration (22/12) : un vol, un trajet ou une réservation garde son année quand elle serait mal devinée (« 5 janv. 2028 ») ; imports compris ; aucune donnée existante réécrite
 - [x] Itinéraire, préparation (22/12) : l'appli lit et modifie les deux formats de date, conversion testée sur des séjours inventés, interrupteur éteint (décision 0007)
 - [ ] Itinéraire, activation : convertir les vrais séjours, un par un, avec copie de secours et accord de Mohamed
+- [x] Fuseaux dans le temps restant et l'agenda (22/12) : mode « Aujourd'hui » et export `.ics` à l'heure réelle du lieu ; fuseau calculé avec la ville, rien d'ajouté aux séjours
 - [ ] Modèle : `days` ISO, `day` + `time`, `timeZone` IANA ; affichage via `Intl` (M1)
 - [x] Migration `schemaVersion` 1 → 2, pure, testée sur séjours inventés + cas limites (22/12)
 - [x] Sauvegarde avant migration, comparaison avant d'enregistrer, retour arrière documenté (22/12) ; double écriture et empreinte remplacées par « lire les deux formats d'abord » (décision 0007)

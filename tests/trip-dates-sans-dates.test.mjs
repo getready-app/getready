@@ -90,8 +90,8 @@ test('l’export du calendrier (.ics) place les dates sans année à venir, pas 
         },
         setTimeout() {}
     });
-    assert.match(downloaded, /DTSTART:20270801T100000/);
-    assert.match(downloaded, /DTSTART:20270731T081000/);
+    assert.match(downloaded, /DTSTART:20270801T090000Z/);
+    assert.match(downloaded, /DTSTART:20270731T061000Z/);
     assert.match(downloaded, /DTSTART;VALUE=DATE:20270802/);
     assert.doesNotMatch(downloaded, /DTSTART[^\r\n]*:2026/);
     assert.match(status.textContent, /3 éléments exportés/);

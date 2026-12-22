@@ -177,6 +177,7 @@
 - **Profil** (20/12) : `js/profil.js`, section « PROFIL » de `js/app.js`, tests `tests/profil.test.mjs`, parcours `profil`. Sur l'appareil seulement. Sur la branche, pas en ligne.
 - **Version 245 en ligne** (20/12) : profil (prénom, devise, ville de départ) mis en ligne ; 872 tests.
 - **Fuseaux horaires visibles** (20/12) : `js/fuseaux.js` : heures locales, décalage, jour d'arrivée et durée réelle des vols et trajets ; rien n'est deviné.
+- **Fuseaux : temps restant et agenda** (22/12) : `appointmentZone` (`js/app.js`) et `sureZone` (`js/fuseaux.js`) : fuseau du lieu, sinon de l'étape, sauf si un vol prouve qu'on n'y est pas. Export `.ics` en heure universelle. Parcours `fuseaux` ; le parcours `aujourdhui` règle l'appareil à l'heure de Montréal.
 - **Version 249 en ligne** (20/12) : fuseaux horaires des vols et trajets mis en ligne ; 877 tests.
 - **Bilan des dépenses en CSV** (20/12) : l'export CSV du budget contient le bilan complet (totaux, catégories, soldes, qui doit quoi), mêmes chiffres que la page.
 - **Version 251 en ligne** (20/12) : bilan des dépenses en CSV mis en ligne ; 881 tests.
@@ -290,7 +291,7 @@
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
-- Tests : `npm test` (1038 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
+- Tests : `npm test` (1041 tests) ; `npm run test:emulator` et `npm run test:emulator:eager` (94 tests chacun, Java 21 requis).
 - Hors du dépôt, dans `~/Documents/Moi/ProjetBTS/` : le PDF de mission, le dossier `Fiche de Suivi/` (fiche BTS et PDF de contexte).
 
 ## 5. Choix validés, et pourquoi
@@ -603,6 +604,7 @@
 - **22/12/2026 (Hors connexion : reprise après une panne)** — Le mode hors connexion se prépare même si le réseau flanche ; 1020 tests.
 - **22/12/2026 (Lot 1c : dates de l'itinéraire, préparation)** — L'appli lit les deux formats de date ; conversion prête, interrupteur éteint ; 1031 tests.
 - **22/12/2026 (Ancienne démo « Lisbonne », M14)** — Mise de côté avant toute synchronisation, puis l'appli propose de l'effacer ; 1038 tests.
+- **22/12/2026 (Fuseaux : temps restant et agenda)** — « Aujourd'hui » et l'export vers l'agenda tiennent compte du fuseau du lieu ; 1041 tests.
 
 ## 9. En attente de Mohamed
 

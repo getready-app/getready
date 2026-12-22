@@ -6,6 +6,8 @@
 export const LATE_MINUTES = 20;
 
 const minutesOf = clock => (/^\d{2}:\d{2}$/.test(clock || '') ? Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3)) : null);
+// shift : minutes entre l'heure du lieu et celle de l'appareil (js/fuseaux.js). Sans lui, les deux sont la même.
+const startOf = item => minutesOf(item.clock) + (item.shift || 0);
 const dayStart = date => new Date(date.getFullYear(), date.getMonth(), date.getDate());
 const dayGap = (from, to) => Math.round((dayStart(to) - dayStart(from)) / 86400000);
 
@@ -24,9 +26,9 @@ function endOf(clock, clockEnd) {
 
 export function dayPlan(items, now) {
     const clock = now.getHours() * 60 + now.getMinutes();
-    const timed = items.filter(item => minutesOf(item.clock) !== null).sort((a, b) => minutesOf(a.clock) - minutesOf(b.clock));
+    const timed = items.filter(item => minutesOf(item.clock) !== null).sort((a, b) => startOf(a) - startOf(b));
     // Avec une heure de fin, l'activité reste affichée tant qu'elle n'est pas finie.
-    const isOver = item => minutesOf(item.clock) < clock - LATE_MINUTES && !(endOf(item.clock, item.clockEnd) > clock);
+    const isOver = item => startOf(item) < clock - LATE_MINUTES && !(item.clockEnd && endOf(item.clock, item.clockEnd) + (item.shift || 0) > clock);
     const index = timed.findIndex(item => !isOver(item));
     return {
         past: index < 0 ? timed : timed.slice(0, index),
@@ -36,13 +38,21 @@ export function dayPlan(items, now) {
     };
 }
 
-export function whenText(clock, now, clockEnd = '') {
-    const gap = minutesOf(clock) - (now.getHours() * 60 + now.getMinutes());
+export function whenText(clock, now, clockEnd = '', shift = 0) {
+    const gap = minutesOf(clock) + shift - (now.getHours() * 60 + now.getMinutes());
     if (gap < 0 && endOf(clock, clockEnd) > minutesOf(clock) - gap) return `En cours, jusqu’à ${clockEnd}`;
     if (gap < 0) return `Prévu il y a ${-gap} min`;
     if (gap === 0) return 'C’est maintenant';
     if (gap < 60) return `Dans ${gap} min`;
     return `Dans ${Math.floor(gap / 60)} h${gap % 60 ? ` ${String(gap % 60).padStart(2, '0')}` : ''}`;
+}
+
+// « 20:00 sur cet appareil » quand il n'est pas à l'heure du lieu ; vide sinon.
+export function deviceClock({ clock, shift }) {
+    if (!shift || minutesOf(clock) === null) return '';
+    const total = minutesOf(clock) + shift, minutes = (total + 2880) % 1440;
+    const day = total < 0 ? ' la veille' : total >= 1440 ? ' le lendemain' : '';
+    return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}${day} sur cet appareil`;
 }
 
 // Numéro écrit dans les notes d'une réservation. Prudent : « + » et l'indicatif, ou un numéro français à 10 chiffres ; une
@@ -76,7 +86,7 @@ export function todayHtml({ plan, now, trip, stay }, { esc, safeUrl, actionAttrs
         return `<li><${tag} class="today-item${isActivity ? ' today-item-action' : ''}${isPast ? ' is-past' : ''}"${isActivity ? ` type="button" ${actionAttrs('openDashboardActivity', [item.programmeId, item.activityDate])}` : ''}>
             <span class="today-item-icon" aria-hidden="true"><i class="fa-solid ${item.icon}"></i></span>
             <span class="today-item-body"><span class="today-item-label">${esc(item.label)}</span>${item.sub ? `<span class="today-item-sub">${esc(item.sub)}</span>` : ''}</span>
-            ${item.clock ? `<span class="today-item-time">${esc(item.clock)}</span>` : ''}
+            ${item.clock ? `<span class="today-item-time">${esc(item.clock)}${item.shift ? '<small>heure locale</small>' : ''}</span>` : ''}
             ${isActivity ? '<span class="visually-hidden"> · ouvrir dans l’itinéraire</span>' : ''}
         </${tag}></li>`;
     };
@@ -86,6 +96,7 @@ export function todayHtml({ plan, now, trip, stay }, { esc, safeUrl, actionAttrs
     const nextHtml = next ? `
         <article class="today-mode-next" aria-labelledby="today-mode-next-label">
             <p class="today-mode-when"><strong>${esc(next.clock)}</strong><span data-today-when></span></p>
+            ${next.shift ? `<p class="today-mode-detail">Heure locale · ${esc(deviceClock(next))}</p>` : ''}
             <h3 id="today-mode-next-label">${esc(next.label)}</h3>
             ${next.sub ? `<p class="today-mode-detail">${esc(next.sub)}</p>` : ''}
             ${next.reference && !String(next.sub).includes(next.reference) ? `<p class="today-mode-detail">Réf. ${esc(next.reference)}</p>` : ''}

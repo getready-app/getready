@@ -4,6 +4,8 @@ import test from 'node:test';
 import vm from 'node:vm';
 import * as fuseaux from '../js/fuseaux.js';
 
+process.env.TZ = 'Europe/Paris'; // l'appareil qui exporte
+
 const appSource = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
 const travelHelpers = appSource.slice(appSource.indexOf('// --- FUSEAUX DES VOLS'), appSource.indexOf('function buildVolDetailHtml('));
 const statusStart = appSource.indexOf('const BILLET_STATUS_LABELS = Object.freeze({');
@@ -103,7 +105,7 @@ test('l’action d’export ajoute les vols avec leur durée réelle, sans duré
 
     const flightEvent = downloadedBlob.content.split('BEGIN:VEVENT\r\n')[1].split('END:VEVENT')[0];
     assert.match(flightEvent, /SUMMARY:Aller · Paris → Lisbonne/);
-    assert.match(flightEvent, /DTSTART:20270416T081000/);
+    assert.match(flightEvent, /DTSTART:20270416T061000Z/, 'heure universelle : 08:10 à Paris, en été');
     assert.match(flightEvent, /LOCATION:Paris · CDG/);
     assert.match(flightEvent, /DESCRIPTION:Air Test\\nVol AT123\\nTrajet : Paris → Lisbonne/);
     assert.match(flightEvent, /DURATION:PT2H50M/, 'Lisbonne a une heure de moins que Paris');
@@ -128,6 +130,7 @@ test('les billets datés sont exportés sur la journée entière avec leurs dét
                 { id: 34, nom: 'Réservation annulée', date: '16 avr.', statut: 'annule' }
             ]
         },
+        ...fuseaux, dateToPickerValue: date => (date ? '2027-04-16' : ''),
         tripYear() { return 2027; },
         resolveTripDate(value) { return value === '16 avr.' ? new Date(2027, 3, 16) : null; },
         timeToPickerValue(value) { return String(value || '').match(/^(\d{1,2}:\d{2})/)?.[1] || ''; },
@@ -140,7 +143,7 @@ test('les billets datés sont exportés sur la journée entière avec leurs dét
         },
         setTimeout() {}
     };
-    vm.runInNewContext(`${calendarHelpers}\n${calendarExportAction}\nexportItineraryCalendar();`, context);
+    vm.runInNewContext(`${calendarHelpers}\n${travelHelpers}\n${calendarExportAction}\nexportItineraryCalendar();`, context);
 
     const ticketEvent = downloadedBlob.content.split('BEGIN:VEVENT\r\n')[1].split('END:VEVENT')[0].replace(/\r\n /g, '');
     assert.match(ticketEvent, /UID:billet-31@getready\.local/);
@@ -162,6 +165,7 @@ test('l’heure facultative d’un billet est exportée sans inventer sa durée'
             tripTitle: 'Séjour', tripStart: '2027-04-16', programme: [], transports: [], vols: [],
             billets: [{ id: 41, nom: 'Visite guidée', date: '16 avr.', heure: '10:30', lieu: 'Place, Lisbonne', reference: 'R42', statut: 'a-reserver' }]
         },
+        ...fuseaux, dateToPickerValue: () => '2027-04-16',
         tripYear() { return 2027; },
         resolveTripDate() { return new Date(2027, 3, 16); },
         timeToPickerValue(value) { return String(value || '').match(/^(\d{1,2}:\d{2})/)?.[1] || ''; },
@@ -174,13 +178,13 @@ test('l’heure facultative d’un billet est exportée sans inventer sa durée'
         },
         setTimeout() {}
     };
-    vm.runInNewContext(`${calendarHelpers}\n${calendarExportAction}\nexportItineraryCalendar();`, context);
+    vm.runInNewContext(`${calendarHelpers}\n${travelHelpers}\n${calendarExportAction}\nexportItineraryCalendar();`, context);
 
     const ticketEvent = downloadedBlob.content.split('BEGIN:VEVENT\r\n')[1].split('END:VEVENT')[0];
-    assert.match(ticketEvent, /DTSTART:20270416T103000/);
+    assert.match(ticketEvent, /DTSTART:20270416T093000Z/);
     assert.match(ticketEvent, /LOCATION:Place\\, Lisbonne/);
     assert.doesNotMatch(ticketEvent, /DURATION:/);
-    assert.match(ticketEvent, /DESCRIPTION:Statut : À réserver\\nRéférence : R42/);
+    assert.match(ticketEvent, /DESCRIPTION:Heure locale : 10:30\\nStatut : À réserver\\nRéférence : R42/);
 });
 
 test('l’export indique qu’aucun événement daté n’est exportable', () => {
@@ -190,7 +194,7 @@ test('l’export indique qu’aucun événement daté n’est exportable', () =>
         tripYear() { return 2027; }, resolveTripDate() { return null; }, timeToPickerValue() { return ''; },
         document: { getElementById() { return status; } }
     };
-    vm.runInNewContext(`${calendarHelpers}\n${calendarExportAction}\nexportItineraryCalendar();`, context);
+    vm.runInNewContext(`${calendarHelpers}\n${travelHelpers}\n${calendarExportAction}\nexportItineraryCalendar();`, context);
 
     assert.match(status.textContent, /Aucun élément daté à exporter/);
 });
