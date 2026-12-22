@@ -5,6 +5,25 @@
 
 ---
 
+## 22/12/2026 (État du service en ligne) — Écran « État du service » en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (22/12).
+- **Avant la fusion** : les parcours ont trouvé la carte plus large que les autres dans les Réglages (corrigé, `?v=296`) ; le parcours « commentaires » dépendait du moment où l'enregistrement précédent se terminait (corrigé, essai seulement).
+- **Fait** : demande de fusion n° 72, 50 parcours sur 50 sur le Mac, vérification obligatoire au vert ; fusion (`main` = `3030146`), puis publication ; 56 fichiers sur 56 identiques.
+- **En ligne** : nouveau contrôle de l'écran (vrais services : tous répondent ; démo : pas utilisés) ; les 12 autres contrôles sans écart.
+- **Leçon** : pas plus de trois parcours à la fois sur le Mac, et jamais deux séries en même temps (charge excessive, faux ratés).
+- **Tests** : `npm test` 1002 sur 1002. **Versions** : `app.js?v=296`, `app.css?v=296`, service worker `v356`.
+
+### PROCHAINE ÉTAPE
+
+Style du code (ESLint) et vitesse (Lighthouse) sur GitHub, après accord de Mohamed pour les téléchargements.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (État du service) — Réglages : écran « État du service » (enregistrement, connexion, services, sans réseau, version)
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
