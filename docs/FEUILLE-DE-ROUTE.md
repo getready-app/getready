@@ -43,7 +43,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] SDK Firebase hébergé avec le site (20/12), ouverture sans réseau
 - [x] Indicateur de synchronisation (pastille, 21/12), écran « état du service » (Réglages, 22/12) (lot 1f)
 - [x] E7 pour un séjour partagé (20/12) : la version qui n'est pas choisie est gardée
-- [ ] Lot 1c (dates ISO et migration ; à valider : tout en phase 2, ou partie locale en phase 1) ; M14 dans les autres navigateurs
+- [ ] Lot 1c (dates ISO et migration ; à valider : tout en phase 2, ou partie locale en phase 1)
 - [x] M2 (20/12), sans la publication : **2e publication des règles** quand la version qui envoie l'e-mail de vérification est en ligne
 - [x] M3 (20/12) : contenu contrôlé, en ligne le 20/12
 - [x] CSP (F2, 20/12) : protection dans le navigateur, `index.html`
@@ -81,7 +81,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Publier les règles corrigées et testées (après l'étape 4 du lot 0.5) — action de Mohamed ; fera disparaître l'erreur de permission (E5)
 - [x] `firestore.indexes.json` (copie exacte de l'index en ligne : membres par compte, groupe de collections) déclaré dans `firebase.json` — 21/12, avec l'accord de Mohamed ; rien publié (identique)
 - [x] M14 chez Mohamed : l'ancienne démo « Lisbonne entre copines 🌞 » retirée de son navigateur et son voyage au Japon remis en ligne (06/12/2026, avec son accord ; copie `notre-voyage-au-japon-cap-commun.json` à côté du dossier GetReady)
-- [ ] M14 ailleurs : reconnaître cette ancienne démo dans les autres navigateurs (titre, « EXEMPLES FICTIFS ») et proposer de l'effacer, sans jamais l'envoyer en ligne (lot 1c)
+- [x] M14 ailleurs (22/12) : l'ancienne démo est reconnue à ses exemples marqués fictifs, mise de côté avant toute synchronisation, puis l'appli propose de l'effacer (`js/ancienne-demo.js`)
 - [x] Transfert sur GitHub : fait le 20/12
 - [x] **Démo unique au Japon** (demande de Mohamed du 06/12/2026, fait le 06/12, `4e106dd`) : supprimer les démos Lisbonne et New York, les remplacer par une démo **fictive** inspirée de son voyage (Osaka, Kyoto, Tokyo ; dates à venir ; vols et hôtels fictifs ; « données fictives » affiché) ; les anciens liens `?demo=lisbonne` et `?demo=newyork` mènent à la nouvelle démo ; mettre à jour tests, `AGENTS.md`, README et procédures de vérification
 
