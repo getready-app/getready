@@ -7,7 +7,7 @@
 
 ## 23/12/2026 (Ranger le code, lot 1b, première partie) — La base de l'appli sort d'`app.js`
 
-**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, puis en ligne.
 
 ### Ce qui a été fait
 
@@ -18,7 +18,7 @@
 
 ### PROCHAINE ÉTAPE
 
-Mise en ligne (accord de Mohamed), puis la page Budget dans ses propres fichiers.
+En ligne le 23/12/2026 à 0 h 48 (demande de fusion 80, accord de Mohamed ; 56 fichiers identiques, 14 contrôles du vrai site sans écart). Ensuite : la page Budget dans ses propres fichiers.
 
 ---
 

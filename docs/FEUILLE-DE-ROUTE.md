@@ -132,7 +132,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Workflow de publication GitHub Pages prêt et activé (accord de Mohamed, bascule faite le 21/12 : `.github/workflows/publier.yml`)
 
 ### 1b — Store central et découpage d'`app.js` · **commencé le 23/12 (décision 0008)**
-- [x] Base de l'appli sortie dans `js/appli/` (textes, état, dates, champs, trajets, budget, exports, cartes : 12 fichiers), sans boucle — 23/12, à mettre en ligne
+- [x] Base de l'appli sortie dans `js/appli/` (textes, état, dates, champs, trajets, budget, exports, cartes : 12 fichiers), sans boucle — en ligne le 23/12
 - [x] Anciens tests gardés sans perte de cas (M10) — `tests/aides/lire-site.mjs`, 23/12
 - [ ] `firebase-sync.js` ne lit plus `window.appData` directement (`setAppData` existe depuis le 23/12)
 - [ ] Rendu découpé par page (`js/appli/`), registre d'actions par page
