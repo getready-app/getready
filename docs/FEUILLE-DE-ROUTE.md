@@ -55,7 +55,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Lot 2 côté sécurité : SDK par npm (13.4.0, allégé, 22/12)
 - [x] Avant publication : versionner les `@import` de `css/app.css` et les imports de modules (sinon l'ancien service worker sert l'ancien CSS à la première visite) ; ~~message « Invitation laissée de côté » effacé aussitôt~~ (T34, 20/12)
 - [x] Envoi sur GitHub et publication (20/12 ; l'agent envoie, fusion après le « oui » de Mohamed)
-- [ ] Décision de Mohamed : effacer ou non son vrai voyage de l'historique public
+- [x] Décision de Mohamed : historique public nettoyé (22/12)
 
 ### Pas encore placé (à décider avec Mohamed à la fin de la phase 1)
 - Lot 1a sauf les tests Playwright (Vite, TypeScript, intégration continue, publication par GitHub Actions), lot 1b (découpage), Vue 3, et les nouvelles fonctionnalités des lots 2 à 7. L'architecture option A reste acceptée depuis le 06/12 : seul le moment est à choisir.
@@ -139,6 +139,8 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [ ] Parité Playwright : interface identique
 
 ### 1c — Dates ISO, fuseaux et migration · `lot-1c-dates` · **phase 2 (à valider)**
+- [x] Première étape, sans migration (22/12) : un vol, un trajet ou une réservation garde son année quand elle serait mal devinée (« 5 janv. 2028 ») ; imports compris ; aucune donnée existante réécrite
+- [ ] Itinéraire : même garantie pour les journées (reliées à leurs activités par le texte de la date, donc avec la migration)
 - [ ] Modèle : `days` ISO, `day` + `time`, `timeZone` IANA ; affichage via `Intl` (M1)
 - [ ] Migration `schemaVersion` 1 → 2, pure, testée sur démos + cas limites
 - [ ] Sauvegarde avant migration (brouillons compris), double écriture des anciens champs, empreinte pour détecter les modifications faites par une ancienne version, comparaison normalisée, retour arrière documenté

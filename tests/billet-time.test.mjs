@@ -17,6 +17,7 @@ function saveBillet(values, existing = []) {
         document: { getElementById(id) { return fields.get(id); } },
         requireEditor() { return true; }, savePieceDraft() {},
         dateToStoredValue(value) { return value.trim(); },
+        dateToBookingValue(value) { return value.trim(); },
         timeToPickerValue(value) { return String(value || '').match(/^(\d{1,2}:\d{2})/)?.[1] || ''; },
         getBilletStatus(billet) { return ['a-reserver', 'confirme', 'annule'].includes(billet.statut) ? billet.statut : 'confirme'; },
         saveToLocalStorage() {}, renderBillets() {}, renderDashboardSummary() {}, closeModal() {}

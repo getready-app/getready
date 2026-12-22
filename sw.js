@@ -11,7 +11,7 @@
 //    laissé au réseau normal.
 // CACHE_VERSION doit être incrémenté à chaque modification de ce fichier pour
 // forcer le nettoyage de l'ancien cache.
-const CACHE_VERSION = 'v359';
+const CACHE_VERSION = 'v362';
 const CACHE_NAME = `cap-commun-cache-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
@@ -20,10 +20,10 @@ const PRECACHE_URLS = [
     './manifest.json',
     './confidentialite.html',
     './css/confidentialite.css',
-    './css/app.css?v=299',
-    './css/base.css?v=299',
-    './css/epure.css?v=299',
-    './css/epure-force.css?v=299',
+    './css/app.css?v=302',
+    './css/base.css?v=302',
+    './css/epure.css?v=302',
+    './css/epure-force.css?v=302',
     // Icônes (E1) : Font Awesome Free réduit aux icônes utilisées (script reduire-icones.py, 21/12/2026) ;
     // une icône ajoutée sans relancer l'outil fait échouer tests/icones-reduites.test.mjs.
     './vendor/icones-getready/icones.css',
@@ -34,38 +34,38 @@ const PRECACHE_URLS = [
     './vendor/firebase-13.4.0/firebase-auth.js',
     './vendor/firebase-13.4.0/firebase-firestore.js',
     // Même adresse que dans index.html : sans le ?v=, le cache ne la retrouvait pas (M6).
-    './js/app.js?v=299',
-    './js/aujourdhui.js?v=299',
-    './js/carte.js?v=299',
-    './js/alertes.js?v=299',
-    './js/carnet-pdf.js?v=299',
-    './js/mes-sejours.js?v=299',
-    './js/documents-voyage.js?v=299',
-    './js/idees-preparatifs.js?v=299',
-    './js/bilan.js?v=299',
-    './js/pays.js?v=299',
-    './js/modeles-sejour.js?v=299',
-    './js/profil.js?v=299',
-    './js/fuseaux.js?v=299',
-    './js/rappels.js?v=299',
-    './js/votes.js?v=299',
-    './js/envies.js?v=299',
-    './js/commentaires.js?v=299',
-    './js/lien-lecture.js?v=299',
-    './js/notifications.js?v=299',
-    './js/plafonds.js?v=299',
-    './js/nouveau-sejour.js?v=299',
-    './js/deplacement.js?v=299',
-    './js/dialogs.js?v=299',
-    './js/firebase-sync.js?v=299',
-    './js/focus.js?v=299',
-    './js/pieces.js?v=299',
-    './js/photo-connexion.js?v=299',
-    './js/import-reservation.js?v=299',
-    './js/etat-service.js?v=299',
-    './js/flight-api-config.js?v=299',
-    './js/currency.js?v=299',
-    './js/pwa.js?v=299',
+    './js/app.js?v=302',
+    './js/aujourdhui.js?v=302',
+    './js/carte.js?v=302',
+    './js/alertes.js?v=302',
+    './js/carnet-pdf.js?v=302',
+    './js/mes-sejours.js?v=302',
+    './js/documents-voyage.js?v=302',
+    './js/idees-preparatifs.js?v=302',
+    './js/bilan.js?v=302',
+    './js/pays.js?v=302',
+    './js/modeles-sejour.js?v=302',
+    './js/profil.js?v=302',
+    './js/fuseaux.js?v=302',
+    './js/rappels.js?v=302',
+    './js/votes.js?v=302',
+    './js/envies.js?v=302',
+    './js/commentaires.js?v=302',
+    './js/lien-lecture.js?v=302',
+    './js/notifications.js?v=302',
+    './js/plafonds.js?v=302',
+    './js/nouveau-sejour.js?v=302',
+    './js/deplacement.js?v=302',
+    './js/dialogs.js?v=302',
+    './js/firebase-sync.js?v=302',
+    './js/focus.js?v=302',
+    './js/pieces.js?v=302',
+    './js/photo-connexion.js?v=302',
+    './js/import-reservation.js?v=302',
+    './js/etat-service.js?v=302',
+    './js/flight-api-config.js?v=302',
+    './js/currency.js?v=302',
+    './js/pwa.js?v=302',
     './images/cap-commun.svg?v=3',
     './images/getready-maskable.svg?v=3',
     './images/icon-192.png?v=3',
@@ -87,12 +87,22 @@ const PRECACHE_URLS = [
     './images/fuji-sakura.webp'
 ];
 
+// Un seul fichier raté annule toute l'installation : on le redemande deux fois avant d'abandonner (réseau faible en voyage).
+const RETRY_DELAYS = [1000, 4000];
+
+function precache(cache, url, attempt = 0) {
+    // cache: 'reload' : chaque fichier vient du réseau, jamais d'une ancienne copie du cache HTTP du
+    // navigateur (sinon une nouvelle version pouvait garder d'anciens styles ou scripts).
+    return cache.add(new Request(url, { cache: 'reload' })).catch(error => {
+        if (attempt >= RETRY_DELAYS.length) throw error;
+        return new Promise(resolve => setTimeout(resolve, RETRY_DELAYS[attempt])).then(() => precache(cache, url, attempt + 1));
+    });
+}
+
 self.addEventListener('install', event => {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            // cache: 'reload' : chaque fichier vient du réseau, jamais d'une ancienne copie du cache HTTP du
-            // navigateur (sinon une nouvelle version pouvait garder d'anciens styles ou scripts).
-            .then(cache => cache.addAll(PRECACHE_URLS.map(url => new Request(url, { cache: 'reload' }))))
+            .then(cache => Promise.all(PRECACHE_URLS.map(url => precache(cache, url))))
             .then(() => self.skipWaiting())
     );
 });
@@ -103,6 +113,11 @@ self.addEventListener('activate', event => {
             .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
             .then(() => self.clients.claim())
     );
+});
+
+// Une page restée sans service worker demande à être reliée (js/pwa.js).
+self.addEventListener('message', event => {
+    if (event.data === 'relier') event.waitUntil(self.clients.claim());
 });
 
 self.addEventListener('fetch', event => {

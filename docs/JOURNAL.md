@@ -5,6 +5,85 @@
 
 ---
 
+## 22/12/2026 (Hors connexion : reprise après une panne) — Le mode hors connexion se prépare même si le réseau flanche
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Origine** : le contrôle « etat-service » a raté sur GitHub (demande de fusion 76) comme sur le Mac ; il avait déjà raté une fois avant. La mise en ligne a été arrêtée.
+- **Défaut trouvé** : à la première visite, un seul fichier raté sur 40 annulait toute l'installation, sans message et sans nouvel essai avant la prochaine ouverture (prouvé avec une panne simulée).
+- **Fait** : `sw.js` redemande le fichier raté après 1 s puis 4 s ; si tout échoue, `js/pwa.js` recommence après 15 s, 1 min et 3 min, ou au retour du réseau (trois fois au plus, environ 3 Mo). Une version déjà installée continue de servir.
+- **Vraie cause du raté de GitHub** (deuxième passage, avec le message détaillé) : le mode hors connexion était installé, mais une page rechargée pendant l'installation n'y était jamais reliée (`clients.claim()` oublie une page encore en route). Reproduit à coup sûr en retenant la page trois secondes. La panne de fichier ci-dessus était un autre défaut, réel.
+- **Fait aussi** : une page oubliée demande à être reliée (`js/pwa.js` envoie « relier », `sw.js` répond).
+- **Outil** : `node outils/controler-en-ligne.mjs` contrôle le site publié (fichiers identiques, connexion, démo, hors connexion).
+- **Vérifié** : 1020 tests ; nouveau parcours `hors-connexion-reprise` : panne d'un fichier, échec complet, page oubliée.
+- **Tests** : `npm test` 1020 sur 1020. **Versions** : `app.js?v=302`, `app.css?v=302`, service worker `v362`.
+
+### PROCHAINE ÉTAPE
+
+Contrôles de GitHub, puis mise en ligne (accord de Mohamed du 22/12), puis dates de l'itinéraire.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 22/12/2026 (Lot 1c : l'année des réservations) — Vols, trajets et réservations gardent leur vraie année
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « ok continue » (22/12), suite de la feuille de route.
+- **Problème** : la date choisie dans le calendrier était enregistrée sans année, puis l'année était devinée. Six cas essayés sur huit étaient faux : un train du 30 déc. 2026 pour un séjour d'août 2027 était relu le 30 déc. 2027.
+- **Fait** : `dateToBookingValue()` écrit l'année quand la date courte serait relue dans une autre année, ou si le séjour n'a pas de dates. Même règle pour les deux imports d'e-mail, qui lisaient l'année puis la perdaient.
+- **Prudence** : format déjà lu par les versions précédentes (retour arrière possible), règles Firebase inchangées, aucune date existante réécrite. L'itinéraire n'est pas concerné : ses activités sont reliées à leur journée par le texte exact de la date.
+- **Reste** : une réservation enregistrée avant avec une mauvaise année est à corriger à la main ; les journées d'un séjour de plus d'un an gardent l'ancien défaut.
+- **Vérifié** : 1016 tests ; nouveau parcours `dates-reservations` (320, 390 et 1280 px).
+- **Tests** : `npm test` 1016 sur 1016. **Versions** : `app.js?v=300`, `app.css?v=300`, service worker `v360`.
+
+### PROCHAINE ÉTAPE
+
+Mise en ligne avec l'accord de Mohamed, puis dates de l'itinéraire (migration, lot 1c).
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 22/12/2026 (Historique public nettoyé) — Historique Git nettoyé, à la demande de Mohamed
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, prépare-le », puis « Oui, remplace-le » (22/12).
+- **Fait** : historique de `main` et de `phase-2-securite` réécrit (mêmes versions, dates et messages), protection de `main` levée puis remise et relue (cinq vérifications). Site, règles Firebase et relais strictement identiques.
+- **À savoir** : les numéros de version (`main` = …, commits) écrits dans les notes avant cette entrée sont ceux de l'ancien historique.
+- **Vérifié** : téléchargement neuf depuis GitHub ; 1008 tests ; site en ligne : 56 fichiers sur 56 identiques, 15 contrôles sans écart.
+- **Vérification sur `main`** : pas de republication, le parcours « carte-animee » ayant raté (3 positions dessinées pendant l'animation, 4 attendues, machine sans carte graphique). Le site en ligne était déjà identique. Seuil ramené à 3 ; sans animation, l'essai n'en trouve qu'une.
+- **Tests** : `npm test` 1008 sur 1008. **Versions** : `app.js?v=299`, `app.css?v=299`, service worker `v359`.
+
+### PROCHAINE ÉTAPE
+
+Phase 2 : reste le lot 1c (dates et fuseaux), prévu au printemps 2027.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
+## 22/12/2026 (Firebase 13.4.0 en ligne) — Firebase récent et allégé en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (22/12).
+- **Fait** : demande de fusion n° 75, cinq vérifications obligatoires au vert (vitesse sur GitHub : démo 98, connexion 95) ; fusion (`main` = `f14d18e`), puis publication ; fichiers en ligne identiques à la construction.
+- **En ligne** : nouveau contrôle (version 13.4.0 seule servie, vraie base joignable sans compte, page de connexion sans Firestore) ; les 14 autres contrôles sans écart.
+- **Pas expliqué** : le parcours « commentaires » s'est arrêté une fois sans résultat sur le Mac ; 13 réussites sur 13 ensuite, dont 12 sous charge. Le lanceur affiche désormais les dernières lignes d'un parcours arrêté.
+- **Vraie connexion** : vérifiée par Mohamed sur son téléphone, avec son compte : « Ça marche » (22/12).
+- **Tests** : `npm test` 1008 sur 1008. **Versions** : `app.js?v=299`, `app.css?v=299`, service worker `v359`.
+
+### PROCHAINE ÉTAPE
+
+Décision de Mohamed sur l'historique public, puis les gros chantiers du printemps.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (Firebase 13.4.0 par npm) — Firebase récent et allégé, fabriqué à partir du paquet npm ; vrai Firebase essayé dans Chrome
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.

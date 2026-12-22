@@ -1,6 +1,33 @@
 if ('serviceWorker' in navigator) {
+    // Première visite avec un mauvais réseau : si l'installation échoue, on réessaie plus tard ou dès que le réseau
+    // revient, au lieu d'attendre la prochaine ouverture. Trois fois au plus : elle télécharge environ 3 Mo. Une version
+    // déjà installée n'est pas concernée : elle continue de servir.
+    const RETRY_DELAYS = [15000, 60000, 180000];
+    const prepareOffline = (attempt = 0) => {
+        let ended = false;
+        const retry = () => {
+            if (ended || attempt >= RETRY_DELAYS.length) return;
+            ended = true;
+            const again = () => prepareOffline(attempt + 1);
+            if (navigator.onLine === false) window.addEventListener('online', again, { once: true });
+            else setTimeout(again, RETRY_DELAYS[attempt]);
+        };
+        navigator.serviceWorker.register('sw.js').then(registration => {
+            const worker = registration.installing;
+            if (!worker || registration.active) return;
+            worker.addEventListener('statechange', () => {
+                if (worker.state === 'installed') ended = true;
+                else if (worker.state === 'redundant') retry();
+            });
+        }).catch(retry);
+    };
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch(() => {});
+        prepareOffline();
+        // Page rechargée pendant l'installation : encore en route quand le service worker s'active, elle est oubliée par
+        // clients.claim() et resterait sans mode hors connexion jusqu'à la prochaine ouverture. Elle demande à y être reliée.
+        navigator.serviceWorker.ready.then(registration => {
+            if (!navigator.serviceWorker.controller) registration.active?.postMessage('relier');
+        }).catch(() => {});
     });
 }
 

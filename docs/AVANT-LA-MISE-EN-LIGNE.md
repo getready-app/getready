@@ -90,4 +90,4 @@ Les séjours en ligne ne sont effacés par aucun de ces retours.
 ## Après, sans urgence
 
 - Restreindre la clé web Firebase au site (`docs/A-ACTIVER-PLUS-TARD.md`, point 4).
-- Décider si ton vrai voyage doit être retiré de l'historique public de GitHub.
+- ~~Décider si ton vrai voyage doit être retiré de l'historique public de GitHub.~~ (fait le 22/12/2026)
