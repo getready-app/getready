@@ -5,6 +5,25 @@
 
 ---
 
+## 22/12/2026 (Import par e-mail en ligne) — L'import d'une réservation par e-mail est en ligne
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Demande** : « Oui, mets en ligne » (22/12).
+- **Fait** : demande de fusion n° 70 (essai corrigé), vérification obligatoire au vert ; fusion (`main` = `9ed46d7`) ; sur `main`, tout au vert, puis publication ; 56 fichiers sur 56 identiques.
+- **Vérifié sur le Mac** : 991 tests, 48 parcours sur 48 (quatre à la fois).
+- **En ligne** : nouveau contrôle de l'import dans la démo, 14/14 (hôtel inventé reconnu, aucune requête pendant la lecture, formulaire prérempli, texte effacé, rien d'ajouté après annulation) ; connexion, lien de lecture, carte, service worker, pastille, commentaires, envies, votes, Mes séjours, profil, idées sans écart.
+- **Pas essayé** : de vrais e-mails de confirmation (seulement des e-mails inventés).
+- **Tests** : `npm test` 991 sur 991. **Versions** : `app.js?v=292`, `app.css?v=292`, service worker `v352`.
+
+### PROCHAINE ÉTAPE
+
+Demander à Mohamed d'essayer avec un vrai e-mail, sans le coller dans la conversation.
+
+En attente de Mohamed : voir `NOTES_PROJET.md`, section 9.
+
 ## 22/12/2026 (Publication bloquée puis essai corrigé) — La vérification automatique a bloqué la mise en ligne de l'import : un essai mesurait une image trop tôt ; corrigé
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
