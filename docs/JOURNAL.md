@@ -7,7 +7,7 @@
 
 ## 23/12/2026 (Ranger le code, lot 1b, Réservations et documents) — Deux parties du Carnet dans leurs fichiers
 
-**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, puis en ligne.
 
 ### Ce qui a été fait
 
@@ -18,7 +18,7 @@
 
 ### PROCHAINE ÉTAPE
 
-Mise en ligne (accord de Mohamed), puis la page Préparatifs.
+En ligne le 23/12/2026 à 3 h 07 (demande de fusion 82, accord de Mohamed ; 56 fichiers identiques, 14 contrôles du vrai site sans écart). Ensuite : la page Préparatifs.
 
 ---
 
