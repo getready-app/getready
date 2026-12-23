@@ -16,7 +16,7 @@ function setup({ answer = true } = {}) {
         localStorage: { getItem: key => stored.get(key) ?? null, setItem: (key, value) => { stored.set(key, value); } },
         document: { getElementById: id => ({ 'trip-before-import': block, 'trip-before-import-label': label })[id] || null },
         askConfirm: async () => { if (context.duringQuestion) context.duringQuestion(); return answer; }, setTripBackupFeedback: text => messages.push(text),
-        setAppData(data) { context.appData = data; }, ensureDataShape() {}, migrateLegacyProgramme() {}, refreshAllUI() {}, saveToLocalStorage: () => saved.push(context.appData.tripTitle),
+        setAppData(data) { context.appData = data; }, showChecklist() {}, ensureDataShape() {}, migrateLegacyProgramme() {}, refreshAllUI() {}, saveToLocalStorage: () => saved.push(context.appData.tripTitle),
         selectedItineraryDayByProgramme: {}, selectedItineraryRouteModeByDay: {}, collapsedChecklistCategories: new Set(), expandedVols: {}, expandedTransports: {}
     });
     vm.runInContext(`function currentTripMark() { return mark; }\n${code}`, context);

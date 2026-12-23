@@ -181,6 +181,7 @@
 - **Base de l'appli dans `js/appli/`** (23/12) : lot 1b, première partie (décision 0008). Une fonction citée dans `js/app.js` plus haut peut maintenant s'y trouver : la chercher par son nom. Un test qui lit `js/app.js` doit passer par `tests/aides/lire-site.mjs`. En ligne depuis le 23/12.
 - **Page Budget dans `js/pages/budget.js`** (23/12) : ses boutons sont dans `BUDGET_ACTIONS` ; ce qu'elle demande à `app.js` passe par `js/appli/appels.js`. En ligne depuis le 23/12.
 - **Réservations et Documents dans `js/pages/`** (23/12) : `reservations.js` et `documents.js`, comme le Budget. En ligne depuis le 23/12.
+- **Préparatifs dans `js/pages/preparatifs.js`** (23/12) : listes, filtres et idées ; parcours `preparatifs`. Une fonction donnée à `brancher` doit être une `function` (pas une constante), sinon l'appli ne démarre pas. Pas encore en ligne.
 - **Version 249 en ligne** (20/12) : fuseaux horaires des vols et trajets mis en ligne ; 877 tests.
 - **Bilan des dépenses en CSV** (20/12) : l'export CSV du budget contient le bilan complet (totaux, catégories, soldes, qui doit quoi), mêmes chiffres que la page.
 - **Version 251 en ligne** (20/12) : bilan des dépenses en CSV mis en ligne ; 881 tests.
@@ -326,8 +327,8 @@
 |---|---|
 | `index.html` (~1 160 lignes) | Toutes les pages, la navigation, l'écran de connexion et 13 fenêtres |
 | `js/appli/*.js` | Base de l'appli : séjour ouvert (`appData`), dates, calculs du budget, exports, démo (décision 0008) |
-| `js/pages/*.js` | Une page par fichier, avec ses boutons : Budget, Réservations, Documents |
-| `js/app.js` (7 117 lignes) | Affichage de chaque page et actions des boutons |
+| `js/pages/*.js` | Une page par fichier, avec ses boutons : Budget, Réservations, Documents, Préparatifs |
+| `js/app.js` (6 606 lignes) | Affichage de chaque page et actions des boutons |
 | `js/firebase-sync.js` | Comptes, synchronisation avec Firestore, séjours multiples, invitations ; il écrit aussi le HTML des écrans Compte et Partager (logique : phase 2 ; textes et style : modifiables en phase 1) |
 | `js/dialogs.js` | Fenêtres de l'appli : question oui/non, question avec champ, message (M9) |
 | `js/currency.js` | Taux de change et convertisseur de devises |
@@ -613,6 +614,7 @@
 - **23/12/2026 (Ranger le code, lot 1b, première partie)** — la base de l'appli sort d'`app.js` dans `js/appli/` ; 1045 tests.
 - **23/12/2026 (Ranger le code, page Budget)** — la page Budget a son propre fichier, `js/pages/budget.js` ; 1047 tests.
 - **23/12/2026 (Ranger le code, Réservations et documents)** — deux parties du Carnet ont leur fichier dans `js/pages/` ; 1047 tests.
+- **23/12/2026 (Ranger le code, Préparatifs)** — la page Préparatifs a son fichier ; nouveau parcours ; 1047 tests.
 
 ## 9. En attente de Mohamed
 

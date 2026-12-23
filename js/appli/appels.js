@@ -16,3 +16,5 @@ export const syncFilterToggle = (...args) => fonctions.syncFilterToggle(...args)
 export const updateCountdown = (...args) => fonctions.updateCountdown(...args);
 export const hideImportNote = (...args) => fonctions.hideImportNote(...args);
 export const refreshAfterCategoryChange = (...args) => fonctions.refreshAfterCategoryChange(...args);
+export const addWithUndo = (...args) => fonctions.addWithUndo(...args);
+export const deletedLabel = (...args) => fonctions.deletedLabel(...args);

@@ -392,7 +392,7 @@ function runImport({ answer, changeDuringQuestion = false, storageFull = false }
         STORAGE_KEY: 'voyage_data', currentTripMark: () => 'sejour-a',
         document: { getElementById: () => null },
         localStorage: { getItem: key => stored.get(key) ?? null, setItem(key, value) { if (storageFull) throw new Error('plein'); stored.set(key, value); } },
-        setAppData(data) { context.appData = data; },
+        setAppData(data) { context.appData = data; }, showChecklist() {},
         ensureDataShape() {}, migrateLegacyProgramme() {},
         saveToLocalStorage() { calls.push(['enregistré', context.appData.tripTitle]); },
         refreshAllUI() { calls.push(['affichage']); },
