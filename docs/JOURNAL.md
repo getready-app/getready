@@ -7,7 +7,7 @@
 
 ## 23/12/2026 (Ranger le code, lot 1b, page Itinéraire) — Le planning et son éditeur dans leur fichier
 
-**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, puis en ligne.
 
 ### Ce qui a été fait
 
@@ -21,7 +21,7 @@
 
 ### PROCHAINE ÉTAPE
 
-Mise en ligne (accord de Mohamed), puis le reste du Carnet (vols et trajets, infos, envies, votes, commentaires).
+En ligne le 23/12/2026 à 12 h 41 (demande de fusion 85, accord de Mohamed ; 56 fichiers identiques, 14 contrôles du vrai site sans écart). Ensuite : le reste du Carnet (vols et trajets, infos, envies, votes, commentaires).
 
 ---
 

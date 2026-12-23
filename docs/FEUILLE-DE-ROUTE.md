@@ -135,7 +135,7 @@ Résumé, règles et ordre de travail : `NOTES_PROJET.md` (sections 2 et 3).
 - [x] Base de l'appli sortie dans `js/appli/` (textes, état, dates, champs, trajets, budget, exports, cartes : 12 fichiers), sans boucle — en ligne le 23/12
 - [x] Anciens tests gardés sans perte de cas (M10) — `tests/aides/lire-site.mjs`, 23/12
 - [ ] `firebase-sync.js` ne lit plus `window.appData` directement (`setAppData` existe depuis le 23/12)
-- [ ] Rendu découpé par page (`js/pages/`), registre d'actions par page — Budget, Réservations, Documents, Préparatifs et les deux cartes en ligne le 23/12 ; Itinéraire fait le 23/12
+- [ ] Rendu découpé par page (`js/pages/`), registre d'actions par page — Budget, Réservations, Documents, Préparatifs, Itinéraire et les deux cartes en ligne le 23/12
 - [ ] Parité Playwright : interface identique
 
 ### 1c — Dates ISO, fuseaux et migration · `lot-1c-dates` · **phase 2 (à valider)**
