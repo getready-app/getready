@@ -14,6 +14,7 @@
 - **Compteur corrigé** : cocher un préparatif d'une ancienne catégorie (« ADMINISTRATIF »…) met tout de suite à jour le compteur de sa carte (`updateChecklistTaskInPlace` cherche maintenant la catégorie affichée). Contrôle ajouté au parcours `preparatifs`.
 - **`js/pages/carte-sejour.js`** (226 lignes, 8 boutons) : carte du séjour et « Placer sur la carte ». **`js/pages/adresses.js`** (136 lignes, 2 boutons) : « Carte & adresses » du Carnet. `js/app.js` passe de 6 606 à 6 270 lignes.
 - **À part le compteur, rien ne change à l'écran ni dans les données.** Code déplacé à l'identique, puis comparé ; mêmes 207 boutons.
+- **Outil des parcours corrigé** (`clic`, `tests/navigateur/lib.mjs`) : le parcours `preparatifs` a échoué une fois chez GitHub. Un clic envoyé avant la première image dessinée par Chrome peut tomber à côté de l'élément (reproduit sous charge : 2 fois sur 31 ; jamais sur 61 après la première image). `clic` attend maintenant cette image. L'appli n'est pas en cause : personne ne clique sur un écran pas encore affiché.
 - **Nouveau parcours `cartes`** (38 contrôles) : joué aussi sur la version d'avant, même résultat. La recherche de lieu y répond avec un lieu inventé.
 - **Tests** : `npm test` 1047 sur 1047 ; 33 parcours sans écart sur les deux versions (66 sur 66). **Versions** : `app.js?v=313`, `app.css?v=313`, service worker `v373`.
 
