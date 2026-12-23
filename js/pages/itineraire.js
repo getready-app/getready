@@ -1,19 +1,19 @@
 // Page Itinéraire : étapes, journées et activités, planning affiché, éditeur du planning, déplacement d’une activité.
 // La carte du séjour est dans carte-sejour.js ; le calcul des dates d’étape dans js/appli/dates-etapes.js.
-import { askConfirm, showMessage } from '../dialogs.js?v=314';
-import { parsePosition } from '../carte.js?v=314';
-import { dayAlerts } from '../alertes.js?v=314';
-import { moveActivityTo, startActivityDrag } from '../deplacement.js?v=314';
-import { endAfterStart } from '../dates-itineraire.js?v=314';
-import { actionAttrs, esc, safeId } from '../appli/textes.js?v=314';
-import { appData, newItemId } from '../appli/etat.js?v=314';
-import { activityTimeLabel, dateToItineraryValue, dateToStoredValue, itineraryDatesBetween, itineraryDayText, itineraryEndBeforeStart, itineraryFullDate, resolveTripDate, shortDayLabel, shortItineraryRange, sortedItineraryDays, timeSortKey, timeToPickerValue, usesFullDates } from '../appli/dates.js?v=314';
-import { datePickerPairHtml, ITINERARY_RANGE_ERROR, itineraryFieldError, reportActivityErrors, reportFieldErrors, setActivityEnd, showFieldError, syncPickerControls, timePickerPairHtml } from '../appli/champs.js?v=314';
-import { buildDayDirectionsUrl, extractLatLng, mapsOpenLink } from '../appli/liens-cartes.js?v=314';
-import { addNewItineraryDays, applyItineraryDayMoves, ITINERARY_OUTSIDE_LABELS, itineraryDayOutside, itineraryShiftQuestion, itineraryStepDayPlan, itineraryStepOutsideMessage } from '../appli/dates-etapes.js?v=314';
-import { buildChecklistSelector } from './preparatifs.js?v=314';
-import { renderTripMap } from './carte-sejour.js?v=314';
-import { closeModal, commentBadgeHtml, deletedLabel, deleteWithUndo, isTripReadOnly, openModal, placeWishOn, refreshItineraryViews, renderDashboardSummary, requireEditor, saveToLocalStorage, shouldReduceMotion, showMessageAfterModal } from '../appli/appels.js?v=314';
+import { askConfirm, showMessage } from '../dialogs.js?v=315';
+import { parsePosition } from '../carte.js?v=315';
+import { dayAlerts } from '../alertes.js?v=315';
+import { moveActivityTo, startActivityDrag } from '../deplacement.js?v=315';
+import { endAfterStart } from '../dates-itineraire.js?v=315';
+import { actionAttrs, esc, safeId } from '../appli/textes.js?v=315';
+import { appData, newItemId } from '../appli/etat.js?v=315';
+import { activityTimeLabel, dateToItineraryValue, dateToStoredValue, itineraryDatesBetween, itineraryDayText, itineraryEndBeforeStart, itineraryFullDate, resolveTripDate, shortDayLabel, shortItineraryRange, sortedItineraryDays, timeSortKey, timeToPickerValue, usesFullDates } from '../appli/dates.js?v=315';
+import { datePickerPairHtml, ITINERARY_RANGE_ERROR, itineraryFieldError, reportActivityErrors, reportFieldErrors, setActivityEnd, showFieldError, syncPickerControls, timePickerPairHtml } from '../appli/champs.js?v=315';
+import { buildDayDirectionsUrl, extractLatLng, mapsOpenLink } from '../appli/liens-cartes.js?v=315';
+import { addNewItineraryDays, applyItineraryDayMoves, ITINERARY_OUTSIDE_LABELS, itineraryDayOutside, itineraryShiftQuestion, itineraryStepDayPlan, itineraryStepOutsideMessage } from '../appli/dates-etapes.js?v=315';
+import { buildChecklistSelector } from './preparatifs.js?v=315';
+import { renderTripMap } from './carte-sejour.js?v=315';
+import { closeModal, commentBadgeHtml, deletedLabel, deleteWithUndo, isTripReadOnly, openModal, placeWishOn, refreshItineraryViews, renderDashboardSummary, requireEditor, saveToLocalStorage, shouldReduceMotion, showMessageAfterModal } from '../appli/appels.js?v=315';
 
 // --- PROGRAMME ---
 function openAddProgrammeModal() {

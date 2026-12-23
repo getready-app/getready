@@ -183,7 +183,7 @@
 - **Réservations et Documents dans `js/pages/`** (23/12) : `reservations.js` et `documents.js`, comme le Budget. En ligne depuis le 23/12.
 - **Préparatifs dans `js/pages/preparatifs.js`** (23/12) : listes, filtres et idées ; parcours `preparatifs`. Une fonction donnée à `brancher` doit être une `function` (pas une constante), sinon l'appli ne démarre pas. En ligne depuis le 23/12.
 - **Les deux cartes dans `js/pages/carte-sejour.js` et `js/pages/adresses.js`** (23/12) ; parcours `cartes`. Compteur des anciennes catégories de préparatifs corrigé. En ligne depuis le 23/12.
-- **Itinéraire dans `js/pages/itineraire.js`** (23/12) ; parcours `planning`. Le reste de l'appli choisit la journée affichée par `showItineraryDay`, jamais en écrivant dans l'état de la page. Pas encore en ligne.
+- **Itinéraire dans `js/pages/itineraire.js`** (23/12) ; parcours `planning`. Le reste de l'appli choisit la journée affichée par `showItineraryDay`, jamais en écrivant dans l'état de la page. « Réduire les animations » : transitions à 0 s et non 0,01 ms (`css/base.css`), sinon la page reste cachée une image à l'ouverture. Pas encore en ligne.
 - **Version 249 en ligne** (20/12) : fuseaux horaires des vols et trajets mis en ligne ; 877 tests.
 - **Bilan des dépenses en CSV** (20/12) : l'export CSV du budget contient le bilan complet (totaux, catégories, soldes, qui doit quoi), mêmes chiffres que la page.
 - **Version 251 en ligne** (20/12) : bilan des dépenses en CSV mis en ligne ; 881 tests.

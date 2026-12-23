@@ -14,9 +14,10 @@
 - **`js/pages/itineraire.js`** (888 lignes, 31 boutons) : étapes, journées, activités, planning affiché, « Gérer l'itinéraire », déplacement d'une activité. `js/app.js` passe de 6 270 à 5 421 lignes.
 - **Rien ne change à l'écran, ni dans les données.** Code déplacé à l'identique, puis comparé ; mêmes 207 boutons. Seules réécritures : quatre petites fonctions pour que le reste de l'appli ne modifie plus directement l'état de la page (`showItineraryDay`, `forgetItineraryChoices`, `setMovingWish`) ni ne lise celui d'`app.js` (`isTripReadOnly`).
 - **La carte du séjour redemande le planning par `appels.js`** : la page Itinéraire se sert de la carte, l'inverse ferait une boucle. Le test du découpage accepte donc aussi une fonction venue d'une page.
-- **Nouveau parcours `planning`** (56 contrôles) : joué aussi sur la version d'avant, même résultat. La plupart des boutons de l'éditeur n'avaient pas encore de parcours.
+- **Défaut corrigé, « Réduire les animations » du téléphone** : à l'ouverture, quand l'écran d'entrée s'en allait, la page restait cachée une image ou plus, et un clic à ce moment-là tombait à côté. `css/base.css` donnait à tout élément une transition de 0,01 ms, donc aussi au passage « caché → visible » ; elle vaut maintenant 0 s (rien n'attendait la fin d'une transition). Trouvé parce que le premier clic d'un parcours se perdait parfois chez GitHub (`preparatifs`, puis `planning`). Contrôle ajouté : il échoue à tous les coups sur la version d'avant.
+- **Nouveau parcours `planning`** (60 contrôles) : à part ce défaut, même résultat sur la version d'avant. La plupart des boutons de l'éditeur n'avaient pas encore de parcours.
 - **Repéré, pas touché** : `addDayToDestination`, `addInlineDayActivite` et `deleteDayActivite` n'ont plus de bouton à l'écran. À retirer dans un nettoyage à part.
-- **Tests** : `npm test` 1047 sur 1047 ; 34 parcours sans écart sur les deux versions (68 sur 68). **Versions** : `app.js?v=314`, `app.css?v=314`, service worker `v374`.
+- **Tests** : `npm test` 1047 sur 1047 ; 34 parcours sans écart sur les deux versions (68 sur 68). **Versions** : `app.js?v=315`, `app.css?v=315`, service worker `v375`.
 
 ### PROCHAINE ÉTAPE
 
@@ -33,7 +34,7 @@ Mise en ligne (accord de Mohamed), puis le reste du Carnet (vols et trajets, inf
 - **Compteur corrigé** : cocher un préparatif d'une ancienne catégorie (« ADMINISTRATIF »…) met tout de suite à jour le compteur de sa carte (`updateChecklistTaskInPlace` cherche maintenant la catégorie affichée). Contrôle ajouté au parcours `preparatifs`.
 - **`js/pages/carte-sejour.js`** (226 lignes, 8 boutons) : carte du séjour et « Placer sur la carte ». **`js/pages/adresses.js`** (136 lignes, 2 boutons) : « Carte & adresses » du Carnet. `js/app.js` passe de 6 606 à 6 270 lignes.
 - **À part le compteur, rien ne change à l'écran ni dans les données.** Code déplacé à l'identique, puis comparé ; mêmes 207 boutons.
-- **Outil des parcours corrigé** (`clic`, `tests/navigateur/lib.mjs`) : le parcours `preparatifs` a échoué une fois chez GitHub. Un clic envoyé avant la première image dessinée par Chrome peut tomber à côté de l'élément (reproduit sous charge : 2 fois sur 62 ; jamais sur 61 après la première image). `clic` attend maintenant cette image. L'appli n'est pas en cause : personne ne clique sur un écran pas encore affiché.
+- **Outil des parcours corrigé** (`clic`, `tests/navigateur/lib.mjs`) : le parcours `preparatifs` a échoué une fois chez GitHub. Un clic envoyé avant la première image dessinée par Chrome peut tomber à côté de l'élément (reproduit sous charge : 2 fois sur 62 ; jamais sur 61 après la première image). `clic` attend maintenant cette image. **Explication incomplète, corrigée le même jour** (page Itinéraire, ci-dessus) : la page était encore cachée une image ou plus, à cause d'une règle de style.
 - **Nouveau parcours `cartes`** (38 contrôles) : joué aussi sur la version d'avant, même résultat. La recherche de lieu y répond avec un lieu inventé.
 - **Tests** : `npm test` 1047 sur 1047 ; 33 parcours sans écart sur les deux versions (66 sur 66). **Versions** : `app.js?v=313`, `app.css?v=313`, service worker `v373`.
 

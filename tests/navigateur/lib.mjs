@@ -55,8 +55,8 @@ export async function lancer(url,{tailles=[[375,812,true],[1280,800,false]],repo
       const fermer=async m=>{await act('closeModal',[m]);await until(async()=>!await active(m),'fermée '+m);};
       const CODES={Escape:27,Tab:9,Enter:13,' ':32,ArrowDown:40,ArrowUp:38};
       const touche=async(key,mod=0)=>{for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key,code:key===' '?'Space':key,modifiers:mod,windowsVirtualKeyCode:CODES[key]||key.toUpperCase().charCodeAt(0),...(type==='keyDown'&&key==='Enter'?{text:'\r'}:type==='keyDown'&&key.length===1?{text:key}:{})});await pause(60);};
-      // Un clic parti avant la première image dessinée par Chrome peut tomber à côté (raté sur GitHub, 23/12/2026) : on attend
-      // cette image, comme une personne, puis deux images après le défilement avant de mesurer la place de l'élément.
+      // Comme une personne : on attend que Chrome ait dessiné la page, puis deux images après le défilement, avant de mesurer la
+      // place de l'élément. (Les clics perdus sur GitHub le 23/12/2026 venaient de la page encore cachée : css/base.css, « réduire les animations ».)
       const clic=async sel=>{await until(()=>js(`performance.getEntriesByName('first-contentful-paint').length>0`),'première image');await js(`document.querySelector(${JSON.stringify(sel)}).scrollIntoView({block:'center'})`);await deuxImages();const p=await js(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()`);for(const type of ['mousePressed','mouseReleased'])await send('Input.dispatchMouseEvent',{type,x:p[0],y:p[1],button:'left',clickCount:1});await pause(80);};
       const v=(t,bon,i)=>{if(bon)ok++;else pbs.push('RATÉ '+t+(i===undefined?'':' -> '+(typeof i==='string'?i:JSON.stringify(i))));return bon;};
       const debord=()=>js('document.documentElement.scrollWidth<=innerWidth');

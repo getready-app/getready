@@ -167,7 +167,7 @@ body:not(.is-editor) .empty-state button { display: none; }
 .demo-banner { width: min(1080px, 100% - 36px); }
 .demo-banner span:not(.demo-banner-icon) { line-height: 1.45; }
 @media (prefers-reduced-motion: reduce) {
-    *, ::before, ::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    *, ::before, ::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
 }
 @media (min-width: 900px) {
     .page-header h1, .page-header p { width: min(1080px, 100%); margin-left: auto; margin-right: auto; }
@@ -252,7 +252,7 @@ body { transition: background-color 0.28s, color 0.28s; }
 .settings-reset-button small { margin-top: 3px; }
 .settings-local-note { padding: 15px 12px 4px; text-align: center; }
 .settings-local-note i { color: var(--accent-primary); }
-body.reduce-motion *, body.reduce-motion ::before, body.reduce-motion ::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+body.reduce-motion *, body.reduce-motion ::before, body.reduce-motion ::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
 @media (max-width: 760px) {
     .settings-hero-mark { width: 76px; height: 76px; margin-right: 3%; border-radius: 27px; font-size: 1.9rem; }
     .settings-side-column { grid-template-columns: repeat(2, minmax(0px, 1fr)); align-items: start; }

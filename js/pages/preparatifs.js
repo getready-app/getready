@@ -1,13 +1,13 @@
 // Page Préparatifs : liste du séjour et de chaque étape, filtres, cases à cocher, idées pour compléter la liste.
 // Les idées proposées sont calculées dans js/idees-preparatifs.js.
-import { parsePosition } from '../carte.js?v=314';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from '../idees-preparatifs.js?v=314';
-import { actionAttrs, esc, stripAccents } from '../appli/textes.js?v=314';
-import { appData, newItemId } from '../appli/etat.js?v=314';
-import { dateToPickerValue, parsePickerDate } from '../appli/dates.js?v=314';
-import { reportFieldErrors } from '../appli/champs.js?v=314';
-import { extractLatLng, findCityCoords } from '../appli/liens-cartes.js?v=314';
-import { addWithUndo, closeModal, deletedLabel, deleteWithUndo, openModal, renderDashboardSummary, requireEditor, saveToLocalStorage } from '../appli/appels.js?v=314';
+import { parsePosition } from '../carte.js?v=315';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from '../idees-preparatifs.js?v=315';
+import { actionAttrs, esc, stripAccents } from '../appli/textes.js?v=315';
+import { appData, newItemId } from '../appli/etat.js?v=315';
+import { dateToPickerValue, parsePickerDate } from '../appli/dates.js?v=315';
+import { reportFieldErrors } from '../appli/champs.js?v=315';
+import { extractLatLng, findCityCoords } from '../appli/liens-cartes.js?v=315';
+import { addWithUndo, closeModal, deletedLabel, deleteWithUndo, openModal, renderDashboardSummary, requireEditor, saveToLocalStorage } from '../appli/appels.js?v=315';
 
 // --- CHECKLIST ---
 export let currentChecklistScope = 'voyage'; // 'voyage' or a programme id number
