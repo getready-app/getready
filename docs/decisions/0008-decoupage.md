@@ -1,6 +1,6 @@
 # 0008 — Découper `app.js` par couches, sans changer de technologie
 
-- **Statut :** base en ligne et page Budget faite le 23/12/2026, à la demande de Mohamed (« Ranger le code », lot 1b).
+- **Statut :** base et page Budget en ligne, Réservations et Documents faits le 23/12/2026, à la demande de Mohamed (« Ranger le code », lot 1b).
 - **Contexte :** `js/app.js` faisait 9 698 lignes et 519 fonctions. Tout y était mélangé : calculs, données, pages. Difficile à relire, à expliquer, et à modifier sans risque.
 
 ## Choix
@@ -32,12 +32,14 @@ Chaque page est un fichier de `js/pages/`. Elle se sert de la base, jamais d'`ap
 | Page | Fichier |
 |---|---|
 | Budget (dépenses, filtres, plafonds, participants, qui doit quoi) | `budget.js` |
+| Réservations du Carnet (liste, filtres et tri, formulaire, partage) | `reservations.js` |
+| Documents de voyage du Carnet | `documents.js` |
 
 `tests/decoupage.test.mjs` vérifie tout cela : pas de boucle, pas de fichier inutile, pas de nom en double, chaque appel branché, chaque bouton dans la liste, chaque fichier gardé hors ligne.
 
 ## Suite
 
-Une page à la fois, chacune avec ses boutons, dans une demande de fusion à part : Réservations et documents, Préparatifs, Itinéraire et carte, Accueil et « Mes séjours », Réglages. À la fin, `app.js` ne fait plus que démarrer l'appli.
+Une page à la fois, chacune avec ses boutons, dans une demande de fusion à part : Préparatifs, Itinéraire et carte, reste du Carnet (vols et trajets, infos, envies, votes, commentaires), Accueil et « Mes séjours », Réglages. À la fin, `app.js` ne fait plus que démarrer l'appli.
 
 ## Retour en arrière
 

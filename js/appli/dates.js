@@ -1,6 +1,6 @@
 // Dates et heures : lire ce qui est saisi (« 5 janv. », « 24/01 », « 2028-01-05 »), retrouver l’année, écrire en français.
-import { esc, stripAccents } from './textes.js?v=310';
-import { appData } from './etat.js?v=310';
+import { esc, stripAccents } from './textes.js?v=311';
+import { appData } from './etat.js?v=311';
 
 // Affiche une date "31 août" sous forme de pastille jour/mois empilés
 export function dateBadgeHtml(dateStr) {

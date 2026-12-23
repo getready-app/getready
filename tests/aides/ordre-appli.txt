@@ -645,6 +645,7 @@ shareBillet
 currentBilletFilters
 billetMatchesFilters
 updateBilletFilter
+clearBilletFilters
 resetBilletFilters
 showBilletsToBook
 billetDateForSort
