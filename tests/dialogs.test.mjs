@@ -392,11 +392,10 @@ function runImport({ answer, changeDuringQuestion = false, storageFull = false }
         STORAGE_KEY: 'voyage_data', currentTripMark: () => 'sejour-a',
         document: { getElementById: () => null },
         localStorage: { getItem: key => stored.get(key) ?? null, setItem(key, value) { if (storageFull) throw new Error('plein'); stored.set(key, value); } },
-        setAppData(data) { context.appData = data; }, showChecklist() {},
+        setAppData(data) { context.appData = data; }, showChecklist() {}, forgetItineraryChoices() {},
         ensureDataShape() {}, migrateLegacyProgramme() {},
         saveToLocalStorage() { calls.push(['enregistré', context.appData.tripTitle]); },
         refreshAllUI() { calls.push(['affichage']); },
-        selectedItineraryDayByProgramme: {}, selectedItineraryRouteModeByDay: {},
         collapsedChecklistCategories: new Set(), expandedVols: {}, expandedTransports: {}
     };
     vm.runInNewContext(`${sliceApp('function importTripBackup(', "\n// Recalcule tout l'affichage")}\nimportTripBackup(fileInput);`, { ...context, fileInput, get appData() { return context.appData; }, set appData(v) { context.appData = v; } });

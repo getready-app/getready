@@ -90,6 +90,7 @@ document.addEventListener('visibilitychange', refreshTodayMode);
 configurePieces({
 window.isEditor = true;
 isReadOnlyTrip
+isTripReadOnly
 requireEditor
 showReadOnlyMessage
 migrateLegacyProgramme
@@ -377,6 +378,8 @@ selectedItineraryProgrammeId
 selectedItineraryDayByProgramme
 selectedItineraryRouteModeByDay
 itineraryInitialFocusSet
+showItineraryDay
+forgetItineraryChoices
 sortedItineraryDays
 bestItineraryDay
 focusInitialItineraryDay
@@ -406,6 +409,7 @@ updateTripBookChoices
 createTripBook
 createBudgetReport
 movingActivity
+setMovingWish
 shortDayLabel
 openMoveActivity
 chooseActivityDay

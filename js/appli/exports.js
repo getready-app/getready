@@ -1,10 +1,10 @@
 // Fichiers à télécharger : calendrier (.ics), tableaux (.csv), copie de secours du séjour.
-import { calendarInstant, deviceShift } from '../fuseaux.js?v=313';
-import { appData } from './etat.js?v=313';
-import { resolveTripDate, timeToPickerValue } from './dates.js?v=313';
-import { appointmentZone, arrivalText, flightTimes, transportTimes, tripTravels } from './trajets.js?v=313';
-import { getBilletStatus, getBilletStatusLabel } from './reservations-statut.js?v=313';
-import { getValidBudgetShare } from './calculs-budget.js?v=313';
+import { calendarInstant, deviceShift } from '../fuseaux.js?v=314';
+import { appData } from './etat.js?v=314';
+import { resolveTripDate, timeToPickerValue } from './dates.js?v=314';
+import { appointmentZone, arrivalText, flightTimes, transportTimes, tripTravels } from './trajets.js?v=314';
+import { getBilletStatus, getBilletStatusLabel } from './reservations-statut.js?v=314';
+import { getValidBudgetShare } from './calculs-budget.js?v=314';
 
 export function setTripBackupFeedback(message, state = '') {
     const feedback = document.getElementById('trip-backup-feedback');

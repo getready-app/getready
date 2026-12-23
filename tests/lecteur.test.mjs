@@ -31,7 +31,8 @@ test('le contrôle est central : toute action hors liste est refusée, même une
     assert.ok(body.indexOf('READ_ONLY_ACTIONS.has') < body.indexOf('handler(...args)'), 'avant d’appeler l’action');
     assert.match(app, /function requireEditor\(\) \{\n {4}if \(!isReadOnlyTrip\) return true;\n {4}showReadOnlyMessage\(\);\n {4}return false;\n\}/);
     // Glisser une activité ou une envie : jamais en lecture seule.
-    assert.equal(app.match(/if \(!handle \|\| isReadOnlyTrip\) return;/g).length, 2);
+    assert.match(app, /function isTripReadOnly\(\) \{\n {4}return isReadOnlyTrip;\n\}/);
+    assert.equal(app.match(/if \(!handle \|\| isTripReadOnly\(\)\) return;/g).length, 2);
     // La démo n'est jamais en lecture seule.
     assert.match(app, /const next = \(typeof READ_LINK_VIEW !== 'undefined' && READ_LINK_VIEW\) \|\| \(Boolean\(value\) && !DEMO_PREVIEW\);/);
 });
