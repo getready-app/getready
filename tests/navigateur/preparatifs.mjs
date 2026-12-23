@@ -8,6 +8,10 @@ await lancer(import.meta.url,{tailles:[[390,844,true],[1280,800,false]],tag:'pre
  await clic('[data-checklist-item-id="2"] input');
  v('case cochée : enregistrée',await js(`appData.checklist.find(i=>i.id===2).checked&&JSON.parse(localStorage.getItem('getready_demo_japon_v1')).checklist.find(i=>i.id===2).checked`));
  v('case cochée : avancement et catégorie à jour',await texte('checklist-progress')==='4 sur 12 préparatifs terminés'&&/^2 \/ 5/.test(await compte('PAPIERS & RÉSERVATIONS')),[await texte('checklist-progress'),await compte('PAPIERS & RÉSERVATIONS')]);
+ // Ancienne catégorie, regroupée à l'écran avec « Papiers & réservations » : son compteur suit aussi, tout de suite.
+ await js(`appData.checklist.push({id:99,categorie:'ADMINISTRATIF',texte:'Ancien préparatif fictif',checked:false})`);await act('switchChecklistScope',['voyage']);const avant=await compte('PAPIERS & RÉSERVATIONS');await clic('[data-checklist-item-id="99"] input');
+ v('ancienne catégorie : compteur à jour',/^2 \/ 6/.test(avant)&&/^3 \/ 6/.test(await compte('PAPIERS & RÉSERVATIONS')),[avant,await compte('PAPIERS & RÉSERVATIONS')]);
+ await js(`appData.checklist.pop()`);await act('switchChecklistScope',['voyage']);
  await clic('[data-filter="done"]');v('filtre « Terminés »',await lignes()===4,await lignes());
  await clic('[data-filter="todo"]');v('filtre « À faire »',await lignes()===8,await lignes());
  await clic('[data-filter="all"]');await js(`(()=>{const s=document.getElementById('checklist-search');s.focus();s.value='réservér';s.dispatchEvent(new Event('input',{bubbles:true}))})()`);

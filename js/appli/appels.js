@@ -18,3 +18,6 @@ export const hideImportNote = (...args) => fonctions.hideImportNote(...args);
 export const refreshAfterCategoryChange = (...args) => fonctions.refreshAfterCategoryChange(...args);
 export const addWithUndo = (...args) => fonctions.addWithUndo(...args);
 export const deletedLabel = (...args) => fonctions.deletedLabel(...args);
+export const renderProgramme = (...args) => fonctions.renderProgramme(...args);
+export const renderTodayCard = (...args) => fonctions.renderTodayCard(...args);
+export const shouldReduceMotion = (...args) => fonctions.shouldReduceMotion(...args);

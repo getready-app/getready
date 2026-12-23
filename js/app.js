@@ -1,55 +1,57 @@
-import { configureCurrency, convertCurrency, currencyOptionsHTML, formatCurrency, updateCurrencyConverter, swapCurrencies, setBudgetBaseCurrency, fetchExchangeRate } from './currency.js?v=312';
+import { configureCurrency, convertCurrency, currencyOptionsHTML, formatCurrency, updateCurrencyConverter, swapCurrencies, setBudgetBaseCurrency, fetchExchangeRate } from './currency.js?v=313';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, askText, showMessage } from './dialogs.js?v=312';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=312';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=312';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=312';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=312';
-import { dayAlerts } from './alertes.js?v=312';
-import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=312';
-import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=312';
-import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=312';
-import { tripReminders } from './rappels.js?v=312';
-import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=312';
-import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=312';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=312';
-import { documentTitle, rowsToCheck } from './documents-voyage.js?v=312';
-import { alertText, convertLimits, limitAlerts, limitRows } from './plafonds.js?v=312';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=312';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=312';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=312';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=312';
-import { readProfile, writeProfile } from './profil.js?v=312';
-import { deviceShift } from './fuseaux.js?v=312';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=312';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=312';
-import { lignesEtat, repond, texteAide } from './etat-service.js?v=312';
-import { alerteDate, lireConfirmation, TYPES as IMPORT_TYPES } from './import-reservation.js?v=312';
-import { convertItinerary, alignVersions, endAfterStart, followTripDates, FULL_DATES, fullDatesOpen } from './dates-itineraire.js?v=312';
-import { countAdditions, OLD_DEMO_KEY, readOldDemo } from './ancienne-demo.js?v=312';
-import './lien-lecture.js?v=312'; // avant firebase-sync.js : window.getReadyReadLinks
-import './firebase-sync.js?v=312';
+import { askConfirm, askText, showMessage } from './dialogs.js?v=313';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=313';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=313';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=313';
+import { parsePosition, walkEstimate } from './carte.js?v=313';
+import { dayAlerts } from './alertes.js?v=313';
+import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=313';
+import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=313';
+import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=313';
+import { tripReminders } from './rappels.js?v=313';
+import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=313';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=313';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=313';
+import { documentTitle, rowsToCheck } from './documents-voyage.js?v=313';
+import { alertText, convertLimits, limitAlerts, limitRows } from './plafonds.js?v=313';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=313';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=313';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=313';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=313';
+import { readProfile, writeProfile } from './profil.js?v=313';
+import { deviceShift } from './fuseaux.js?v=313';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=313';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=313';
+import { lignesEtat, repond, texteAide } from './etat-service.js?v=313';
+import { alerteDate, lireConfirmation, TYPES as IMPORT_TYPES } from './import-reservation.js?v=313';
+import { convertItinerary, alignVersions, endAfterStart, followTripDates, FULL_DATES, fullDatesOpen } from './dates-itineraire.js?v=313';
+import { countAdditions, OLD_DEMO_KEY, readOldDemo } from './ancienne-demo.js?v=313';
+import './lien-lecture.js?v=313'; // avant firebase-sync.js : window.getReadyReadLinks
+import './firebase-sync.js?v=313';
 // Base de l’appli, du plus simple au plus complet : chaque fichier ne se sert que des précédents (docs/decisions/0008-decoupage.md).
-import { actionAttrs, completeLink, esc, safeId, safeUrl, stripAccents } from './appli/textes.js?v=312';
-import { appData, createEmptyTripData, DEMO_PREVIEW, DEMO_SCENARIO, ensureDataShape, newItemId, READ_LINK_VIEW, setAppData, STORAGE_KEY } from './appli/etat.js?v=312';
-import { activityTimeLabel, dateBadgeHtml, dateToBookingValue, dateToItineraryValue, dateToPickerValue, dateToStoredValue, isSameDay, itineraryDatesBetween, itineraryDayText, itineraryEndBeforeStart, itineraryFullDate, parsePickerDate, resolveTripDate, shortCalendarLabel, shortDayLabel, shortItineraryRange, sortedItineraryDays, timeSortKey, timeToPickerValue, tripRangeLabel, usesFullDates } from './appli/dates.js?v=312';
-import { clearFieldError, clearFieldErrorOnEdit, clearFilledFieldErrors, datePickerPairHtml, ITINERARY_RANGE_ERROR, itineraryFieldError, reportActivityErrors, reportFieldErrors, setActivityEnd, showFieldError, syncDatePicker, syncDateText, syncPickerControls, syncTimePicker, syncTimeText, timePickerPairHtml } from './appli/champs.js?v=312';
-import { appointmentZone, arrivalText, FLIGHT_STATUS_LABELS, flightTimes, terminalLabel, transportTimes, travelClockHtml, travelNoteHtml, travelTimePillsHtml, tripTravels } from './appli/trajets.js?v=312';
-import { getBilletStatus, getBilletStatusLabel } from './appli/reservations-statut.js?v=312';
-import { clearExportMessages, exportItineraryCalendar, exportTripBackup, setTripBackupFeedback } from './appli/exports.js?v=312';
-import { BUDGET_CHART_COLORS, budgetBreakdownRows, budgetCategoryTiles, budgetDonutMarkup, describeUnconvertedExpenses } from './appli/calculs-budget.js?v=312';
-import { parseVolPasteText } from './appli/lecture-vol.js?v=312';
-import { buildDayDirectionsUrl, buildDirectionsUrl, buildMapEmbedUrl, buildRouteEmbedUrl, extractLatLng, findCityCoords, isShortMapsLink, mapsOpenLink, resolvedLinkCache, resolveShortLink } from './appli/liens-cartes.js?v=312';
-import { addNewItineraryDays, applyItineraryDayMoves, ITINERARY_OUTSIDE_LABELS, itineraryDayOutside, itineraryDaysOutsideTrip, itineraryShiftQuestion, itineraryStepDayPlan, itineraryStepOutsideMessage, itineraryTripOutsideMessage } from './appli/dates-etapes.js?v=312';
-import { brancher } from './appli/appels.js?v=312';
+import { actionAttrs, completeLink, esc, safeId, safeUrl, stripAccents } from './appli/textes.js?v=313';
+import { appData, createEmptyTripData, DEMO_PREVIEW, DEMO_SCENARIO, ensureDataShape, newItemId, READ_LINK_VIEW, setAppData, STORAGE_KEY } from './appli/etat.js?v=313';
+import { activityTimeLabel, dateBadgeHtml, dateToBookingValue, dateToItineraryValue, dateToPickerValue, dateToStoredValue, isSameDay, itineraryDatesBetween, itineraryDayText, itineraryEndBeforeStart, itineraryFullDate, parsePickerDate, resolveTripDate, shortCalendarLabel, shortDayLabel, shortItineraryRange, sortedItineraryDays, timeSortKey, timeToPickerValue, tripRangeLabel, usesFullDates } from './appli/dates.js?v=313';
+import { clearFieldError, clearFieldErrorOnEdit, clearFilledFieldErrors, datePickerPairHtml, ITINERARY_RANGE_ERROR, itineraryFieldError, reportActivityErrors, reportFieldErrors, setActivityEnd, showFieldError, syncDatePicker, syncDateText, syncPickerControls, syncTimePicker, syncTimeText, timePickerPairHtml } from './appli/champs.js?v=313';
+import { appointmentZone, arrivalText, FLIGHT_STATUS_LABELS, flightTimes, terminalLabel, transportTimes, travelClockHtml, travelNoteHtml, travelTimePillsHtml, tripTravels } from './appli/trajets.js?v=313';
+import { getBilletStatus, getBilletStatusLabel } from './appli/reservations-statut.js?v=313';
+import { clearExportMessages, exportItineraryCalendar, exportTripBackup, setTripBackupFeedback } from './appli/exports.js?v=313';
+import { BUDGET_CHART_COLORS, budgetBreakdownRows, budgetCategoryTiles, budgetDonutMarkup, describeUnconvertedExpenses } from './appli/calculs-budget.js?v=313';
+import { parseVolPasteText } from './appli/lecture-vol.js?v=313';
+import { buildDayDirectionsUrl, extractLatLng, findCityCoords, mapsOpenLink } from './appli/liens-cartes.js?v=313';
+import { addNewItineraryDays, applyItineraryDayMoves, ITINERARY_OUTSIDE_LABELS, itineraryDayOutside, itineraryDaysOutsideTrip, itineraryShiftQuestion, itineraryStepDayPlan, itineraryStepOutsideMessage, itineraryTripOutsideMessage } from './appli/dates-etapes.js?v=313';
+import { brancher } from './appli/appels.js?v=313';
 // Les pages : chacune se sert de la base, jamais d’app.js.
-import { BUDGET_ACTIONS, budgetExportSummary, budgetResult, clearBudgetFilters, openAddBudgetModal, updateBudgetUI } from './pages/budget.js?v=312';
-import { clearBilletFilters, openAddBilletModal, renderBillets, RESERVATIONS_ACTIONS, resetBilletFilters, showBilletsToBook, sortBillets } from './pages/reservations.js?v=312';
-import { DOCUMENTS_ACTIONS, renderTravelDocuments, travelDocumentRows } from './pages/documents.js?v=312';
-import { buildChecklistSelector, checklistCategoryGroup, checklistCategoryLabel, collapsedChecklistCategories, currentChecklistScope, populateChecklistScopeSelector, PREPARATIFS_ACTIONS, renderChecklist, showChecklist, updateChecklistScopeVisibility } from './pages/preparatifs.js?v=312';
+import { BUDGET_ACTIONS, budgetExportSummary, budgetResult, clearBudgetFilters, openAddBudgetModal, updateBudgetUI } from './pages/budget.js?v=313';
+import { clearBilletFilters, openAddBilletModal, renderBillets, RESERVATIONS_ACTIONS, resetBilletFilters, showBilletsToBook, sortBillets } from './pages/reservations.js?v=313';
+import { DOCUMENTS_ACTIONS, renderTravelDocuments, travelDocumentRows } from './pages/documents.js?v=313';
+import { buildChecklistSelector, checklistCategoryGroup, checklistCategoryLabel, collapsedChecklistCategories, currentChecklistScope, populateChecklistScopeSelector, PREPARATIFS_ACTIONS, renderChecklist, showChecklist, updateChecklistScopeVisibility } from './pages/preparatifs.js?v=313';
+import { CARTE_SEJOUR_ACTIONS, renderTripMap, searchPlace, setItineraryView } from './pages/carte-sejour.js?v=313';
+import { ADRESSES_ACTIONS, populateHotelMapSelect, populateItineraryMapSelect, refreshMapEmbed } from './pages/adresses.js?v=313';
 
 // Ce que les pages demandent à app.js (js/appli/appels.js).
-brancher({ addWithUndo, closeModal, deleteWithUndo, deletedLabel, hideImportNote, openModal, refreshAfterCategoryChange, renderDashboardSummary, requireEditor, saveToLocalStorage, setEditModalDeleteVisible, syncFilterToggle, updateCountdown });
+brancher({ addWithUndo, closeModal, deleteWithUndo, deletedLabel, hideImportNote, openModal, refreshAfterCategoryChange, renderDashboardSummary, renderProgramme, renderTodayCard, requireEditor, saveToLocalStorage, setEditModalDeleteVisible, shouldReduceMotion, syncFilterToggle, updateCountdown });
 
 function collectScheduleItems() {
     const items = [];
@@ -4262,21 +4264,6 @@ document.addEventListener('pointerdown', event => {
     window.addEventListener('pointercancel', () => row.classList.remove('is-moving'), { once: true });
 });
 
-// Du planning à la carte du séjour, cadrée sur l'étape. L'activité touchée y est choisie ; sans position, on propose de la placer.
-function showStageOnMap(progId, activityId = '') {
-    const key = activityId ? `activity:${activityId}` : `stage:${progId}`;
-    const place = tripMapPlaces().find(item => item.key === key);
-    if (!place) return;
-    tripMapStage = String(progId);
-    tripMapSelected = place.position ? key : '';
-    tripMapDrawn = ''; // la carte se recadre, même si on l'avait déplacée
-    setItineraryView('map');
-    const tab = document.getElementById('itinerary-view-map');
-    tab.focus({ preventScroll: true }); // le planning est caché : le focus suit
-    window.scrollTo({ top: 0, behavior: 'auto' });
-    if (!place.position) openPlaceModal(key);
-}
-
 function changeItineraryRouteMode(progId, mode) {
     const programme = (appData.programme || []).find(item => String(item.id) === String(progId));
     const date = selectedItineraryDayByProgramme[progId];
@@ -4816,196 +4803,6 @@ function renderProgramme() {
     `;
     renderDestinationDayBar(selectedProgramme.id);
     renderDashboardSummary();
-}
-
-// --- CARTE DU SÉJOUR (js/carte.js) : toutes les étapes et activités dont la position est connue ---
-// position (« lat,lng ») est ajoutée à une étape ou une activité par « Placer sur la carte ». Sinon, la position du lien.
-let itineraryView = 'list';
-let tripMap = null;         // carte affichée, ou null
-let tripMapOpening = null;  // ouverture en cours
-let tripMapDark = false;
-let tripMapStage = '';      // étape choisie, vide : tout le séjour
-let tripMapSelected = '';
-let tripMapDrawn = '';      // lieux et étape déjà dessinés : la carte ne bouge que s'ils changent
-let placeTarget = null;     // lieu que la fenêtre « Placer sur la carte » modifie
-let stopPlacePicking = null;
-
-function tripMapPlaces() {
-    return tripPlaces(appData.programme, {
-        dateText: itineraryDayText,
-        locate: (item, type) => item.position || extractLatLng(type === 'stage' ? item.maps : item.lien) || (type === 'stage' ? findCityCoords(item.ville)?.join(',') : ''),
-        sortKey: activity => timeSortKey(activity.heure)
-    });
-}
-
-const isAppDark = () => document.documentElement.dataset.colorMode === 'dark' || (!document.documentElement.dataset.colorMode && window.matchMedia('(prefers-color-scheme: dark)').matches);
-
-function setItineraryView(view) {
-    itineraryView = view === 'map' ? 'map' : 'list';
-    renderTripMap();
-}
-
-function renderTripMap() {
-    const panel = document.getElementById('trip-map-panel');
-    const list = document.getElementById('programme-list');
-    const hasStages = (appData.programme || []).length > 0;
-    document.getElementById('itinerary-view-switch').hidden = !hasStages;
-    const isMap = hasStages && itineraryView === 'map';
-    document.querySelectorAll('#itinerary-view-switch button').forEach(button => button.setAttribute('aria-pressed', String((button.id === 'itinerary-view-map') === isMap)));
-    panel.hidden = !isMap;
-    list.hidden = isMap;
-    if (!isMap) { stopPlacePicking?.(); return; }
-
-    const places = tripMapPlaces();
-    const stages = places.filter(place => place.type === 'stage');
-    if (!stages.some(stage => String(stage.id) === tripMapStage)) tripMapStage = '';
-    document.getElementById('trip-map-filter').innerHTML = `<option value="">Tout le séjour</option>${stages.map(stage => `<option value="${esc(stage.id)}"${String(stage.id) === tripMapStage ? ' selected' : ''}>${stage.number} · ${esc(stage.name)}</option>`).join('')}`;
-    const view = mapView(places, tripMapStage);
-    renderTripMapSelected(view.shown);
-    const missing = document.getElementById('trip-map-missing');
-    missing.hidden = !view.missing.length;
-    document.getElementById('trip-map-missing-count').textContent = `À placer sur la carte (${view.missing.length})`;
-    document.getElementById('trip-map-missing-list').innerHTML = view.missing.map(place => `
-        <li><span class="trip-map-missing-copy"><strong>${esc(place.name)}</strong><small>${esc([place.city, place.dateText, place.time].filter(Boolean).join(' · '))}</small></span>
-        <button type="button" class="ep-btn-tonal trip-map-button" ${actionAttrs('openPlaceModal', [place.key])} aria-label="${esc(`Placer sur la carte : ${place.name}`)}">Placer</button></li>`).join('');
-    void drawTripMap(view);
-}
-
-async function drawTripMap(view) {
-    const message = document.getElementById('trip-map-message');
-    const retry = document.getElementById('trip-map-retry');
-    const dark = isAppDark();
-    if (tripMap && dark !== tripMapDark) { tripMap.destroy(); tripMap = null; tripMapDrawn = ''; }
-    if (!tripMap) {
-        if (tripMapOpening) return;
-        message.textContent = 'Ouverture de la carte…';
-        message.hidden = false;
-        retry.hidden = true;
-        try {
-            tripMapOpening = createTripMap(document.getElementById('trip-map'), { dark, still: shouldReduceMotion(), onSelect: selectTripMapPlace });
-            tripMap = await tripMapOpening;
-            tripMapDark = dark;
-        } catch (error) {
-            console.warn('Carte indisponible :', error);
-            message.textContent = navigator.onLine === false ? 'La carte a besoin d’Internet. Ton planning reste disponible.' : 'La carte ne s’affiche pas pour le moment. Ton planning reste disponible.';
-            retry.hidden = false;
-            return;
-        } finally {
-            tripMapOpening = null;
-        }
-        if (itineraryView === 'map') renderTripMap(); // le séjour a pu changer pendant l'ouverture
-        return;
-    }
-    message.hidden = true;
-    retry.hidden = true;
-    const drawn = JSON.stringify([tripMapStage, view.shown, view.line]);
-    if (drawn !== tripMapDrawn) {
-        const [stage] = JSON.parse(tripMapDrawn || '[null]');
-        const isOnePlaceMoved = stage === tripMapStage && Boolean(tripMapSelected);
-        tripMapDrawn = drawn;
-        tripMap.show(view, { recenter: !isOnePlaceMoved });
-    }
-    tripMap.select(tripMapSelected);
-}
-
-function renderTripMapSelected(shown) {
-    const card = document.getElementById('trip-map-selected');
-    const place = shown.find(item => item.key === tripMapSelected);
-    card.hidden = !place;
-    if (!place) { tripMapSelected = ''; card.innerHTML = ''; return; }
-    const details = [place.city, place.dateText, place.time].filter(Boolean).join(' · ');
-    const day = place.type === 'activity' && place.date ? `<button type="button" class="ep-btn-tonal trip-map-button" ${actionAttrs('openDashboardActivity', [place.stageId, place.date])}>Voir la journée</button>` : '';
-    card.innerHTML = `<h2>${esc(place.name)}</h2>${details ? `<p>${esc(details)}</p>` : ''}<div class="trip-map-actions">
-        <a class="ep-btn-primary trip-map-button" href="${esc(directionsUrl(formatPosition(place.position)))}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-route" aria-hidden="true"></i> Itinéraire</a>${day}
-        <button type="button" class="ep-btn-tonal trip-map-button" ${actionAttrs('openPlaceModal', [place.key])}>Changer la position</button></div>`;
-}
-
-function selectTripMapPlace(key) {
-    tripMapSelected = key;
-    renderTripMapSelected(mapView(tripMapPlaces(), tripMapStage).shown);
-    tripMap?.select(key);
-}
-
-function filterTripMap(stageId) {
-    tripMapStage = String(stageId || '');
-    tripMapSelected = '';
-    renderTripMap();
-}
-
-// --- Placer un lieu : par son nom (recherche demandée par la personne), ou en touchant la carte ---
-function openPlaceModal(key) {
-    if (!requireEditor()) return;
-    const place = tripMapPlaces().find(item => item.key === key);
-    if (!place) return;
-    stopPlacePicking?.();
-    placeTarget = place;
-    document.getElementById('place-modal-name').textContent = place.name;
-    const stage = appData.programme.find(entry => entry.id === place.stageId);
-    const link = place.type === 'stage' ? stage?.maps : stage?.activites?.find(entry => entry.id === place.id)?.lien;
-    document.getElementById('place-query').value = suggestedQuery(place, placeInMapsLink(link));
-    document.getElementById('place-status').textContent = '';
-    document.getElementById('place-results').innerHTML = '';
-    openModal('modal-place');
-}
-
-let placeSearchTurn = 0;
-let placeFound = [];
-
-async function searchPlace() {
-    const query = document.getElementById('place-query').value.trim();
-    const status = document.getElementById('place-status');
-    const results = document.getElementById('place-results');
-    const turn = ++placeSearchTurn;
-    results.innerHTML = '';
-    if (query.length < 2) { status.textContent = 'Écris le nom du lieu.'; return; }
-    status.textContent = 'Recherche…';
-    const stage = tripMapPlaces().find(item => item.type === 'stage' && item.stageId === placeTarget?.stageId);
-    try {
-        placeFound = await searchPlaces(query, stage?.position);
-    } catch (error) {
-        console.warn('Recherche de lieu impossible :', error);
-        if (turn === placeSearchTurn) status.textContent = 'Recherche impossible pour le moment. Tu peux placer le lieu à la main.';
-        return;
-    }
-    if (turn !== placeSearchTurn) return;
-    status.textContent = placeFound.length ? 'Touche le bon lieu :' : 'Aucun lieu trouvé. Essaie un nom plus court, ou place-le à la main.';
-    results.innerHTML = placeFound.map((place, index) => `<li><button type="button" ${actionAttrs('choosePlace', [index])}><strong>${esc(place.name)}</strong>${place.detail ? `<small>${esc(place.detail)}</small>` : ''}</button></li>`).join('');
-}
-
-function choosePlace(index) {
-    const place = placeFound[index];
-    if (!place || !placeTarget) return;
-    savePlacePosition(placeTarget.key, place.position);
-    closeModal('modal-place');
-}
-
-function placeByHand() {
-    const target = placeTarget;
-    if (!target || !tripMap) return;
-    closeModal('modal-place');
-    document.getElementById('trip-map-picking-name').textContent = target.name;
-    const banner = document.getElementById('trip-map-picking');
-    banner.hidden = false;
-    const stop = tripMap.pickPoint(position => { finish(); savePlacePosition(target.key, position); });
-    const finish = () => { banner.hidden = true; stopPlacePicking = null; };
-    stopPlacePicking = () => { stop(); finish(); };
-    document.getElementById('trip-map').scrollIntoView({ block: 'center', behavior: shouldReduceMotion() ? 'auto' : 'smooth' });
-}
-
-function cancelPlaceByHand() {
-    stopPlacePicking?.();
-}
-
-function savePlacePosition(key, position) {
-    const [type, id] = key.split(':');
-    const items = (appData.programme || []).flatMap(stage => (type === 'stage' ? [stage] : stage.activites || []));
-    const item = items.find(entry => String(entry.id) === id);
-    if (!item) return;
-    item.position = formatPosition(position);
-    tripMapSelected = key;
-    saveToLocalStorage();
-    renderProgramme();
-    renderTodayCard();
 }
 
 // --- INFOS ---
@@ -5678,131 +5475,6 @@ async function deleteVote(voteId) {
     renderDashboardSummary();
 }
 
-// --- CARTE & ADRESSES (sans clé API — iframe Google Maps publique) ---
-let mapOrigin = '';
-let mapOriginLink = '';
-let mapDestination = '';
-let mapDestinationLink = '';
-
-function setMapResolvingHint(visible) {
-    const hint = document.getElementById('map-resolving-hint');
-    if (hint) hint.style.display = visible ? '' : 'none';
-}
-
-function refreshMapEmbed() {
-    const iframe = document.getElementById('map-embed-iframe');
-    const link = document.getElementById('map-directions-link');
-    if (!iframe) return;
-    iframe.hidden = !mapOrigin && !mapDestination;
-    if (link) link.hidden = iframe.hidden;
-
-    let src = '';
-    if (mapOrigin && mapDestination) {
-        src = buildRouteEmbedUrl(mapOrigin, mapDestination);
-        if (link) link.href = buildDirectionsUrl(mapDestination, mapOrigin);
-    } else if (mapDestination) {
-        src = buildMapEmbedUrl(mapDestination);
-        if (link) link.href = mapDestinationLink || buildDirectionsUrl(mapDestination);
-    } else if (mapOrigin) {
-        src = buildMapEmbedUrl(mapOrigin);
-        if (link) link.href = mapOriginLink || buildDirectionsUrl(mapOrigin);
-    } else {
-        // Aucun lieu choisi : ni carte vide, ni lien qui rouvrirait GetReady (T96).
-        iframe.removeAttribute('src');
-        link?.removeAttribute('href');
-    }
-    // Google ne reçoit le lieu que si la carte se voit : Carnet ouvert, rubrique « Infos ».
-    if (src && iframe.getClientRects().length && iframe.getAttribute('src') !== src) iframe.src = src;
-}
-
-function updateMapFromHotelSelect() {
-    const select = document.getElementById('map-hotel-select');
-    const opt = select && select.selectedIndex >= 0 ? select.options[select.selectedIndex] : null;
-    mapOrigin = select ? select.value : '';
-    mapOriginLink = opt ? (opt.dataset.link || '') : '';
-    refreshMapEmbed();
-    resolveSelectedLinkIfNeeded(select, opt, coords => { mapOrigin = coords; refreshMapEmbed(); });
-}
-
-function updateMapFromItinerarySelect() {
-    const select = document.getElementById('map-itinerary-select');
-    const opt = select && select.selectedIndex >= 0 ? select.options[select.selectedIndex] : null;
-    mapDestination = select ? select.value : '';
-    mapDestinationLink = opt ? (opt.dataset.link || '') : '';
-    refreshMapEmbed();
-    resolveSelectedLinkIfNeeded(select, opt, coords => { mapDestination = coords; refreshMapEmbed(); });
-}
-
-// Si l'option choisie a un lien raccourci non résolu, tente de récupérer
-// les coordonnées exactes en arrière-plan et met à jour la carte une fois
-// trouvées (sans bloquer l'affichage immédiat par recherche de nom). Ignore
-// le résultat si l'utilisateur a changé de sélection entre-temps.
-function resolveSelectedLinkIfNeeded(select, opt, applyCoords) {
-    if (!opt || !opt.dataset.link || !isShortMapsLink(opt.dataset.link)) return;
-    if (extractLatLng(opt.dataset.link)) return;
-    const key = opt.dataset.link.trim();
-    const stillSelected = () => select && select.options[select.selectedIndex] === opt;
-    if (key in resolvedLinkCache) {
-        if (resolvedLinkCache[key] && stillSelected()) applyCoords(resolvedLinkCache[key]);
-        return;
-    }
-    setMapResolvingHint(true);
-    resolveShortLink(opt.dataset.link).then(coords => {
-        setMapResolvingHint(false);
-        if (coords && stillSelected()) applyCoords(coords);
-    });
-}
-
-function populateHotelMapSelect() {
-    const select = document.getElementById('map-hotel-select');
-    if (!select) return;
-    const previousProgId = select.selectedIndex >= 0 ? select.options[select.selectedIndex].dataset.progId : '';
-
-    let html = '<option value="">Choisir une destination</option>';
-    (appData.programme || []).forEach(prog => {
-        const nameQuery = `${prog.hotel}, ${prog.ville}`;
-        const query = extractLatLng(prog.maps) || nameQuery;
-        const rawLink = safeUrl(prog.maps);
-        html += `<option value="${esc(query)}" data-link="${rawLink}" data-prog-id="${prog.id}">${esc(prog.ville)} — ${esc(prog.hotel)}</option>`;
-    });
-    select.innerHTML = html;
-
-    const matchIndex = [...select.options].findIndex(o => o.dataset.progId === previousProgId && previousProgId);
-    if (matchIndex >= 0) {
-        select.selectedIndex = matchIndex;
-    } else if (!mapOrigin && appData.programme && appData.programme.length > 0) {
-        select.selectedIndex = 1;
-    }
-    updateMapFromHotelSelect();
-}
-
-// Liste toutes les activités déjà renseignées dans Itinéraire (avec heure et
-// journée) pour pouvoir choisir directement une destination sans la retaper.
-// Utilise le lien Google Maps propre à l'activité quand il existe.
-function populateItineraryMapSelect() {
-    const select = document.getElementById('map-itinerary-select');
-    if (!select) return;
-    const previousValue = select.value;
-
-    let html = '<option value="">-- Choisir une activité --</option>';
-    (appData.programme || []).forEach(prog => {
-        const activites = (prog.activites || [])
-            .filter(act => mapsOpenLink(act.lien)) // uniquement les activités avec un lien Maps ou des coordonnées renseignés
-            .slice().sort((a, b) => (a.date + ' ' + a.heure).localeCompare(b.date + ' ' + b.heure));
-        activites.forEach(act => {
-            const query = extractLatLng(act.lien) || `${act.texte}, ${prog.ville}`;
-            const rawLink = safeUrl(act.lien);
-            html += `<option value="${esc(query)}" data-link="${rawLink}">${esc(prog.ville)} · ${esc(itineraryDayText(act.date))} ${esc(act.heure)} — ${esc(act.texte)}</option>`;
-        });
-    });
-    select.innerHTML = html;
-
-    if (previousValue && [...select.options].some(o => o.value === previousValue)) {
-        select.value = previousValue;
-        mapDestinationLink = select.options[select.selectedIndex].dataset.link || '';
-    }
-}
-
 function saveInfo() {
     if (!requireEditor()) return;
     const editId = document.getElementById('info-edit-id').value;
@@ -6192,13 +5864,6 @@ const ACTIONS = {
     openMemory,
     saveMemory,
     shareSettlements,
-    setItineraryView,
-    filterTripMap,
-    openPlaceModal,
-    searchPlace,
-    choosePlace,
-    placeByHand,
-    cancelPlaceByHand,
     showStayAddress,
     updateCurrencyConverter,
     swapCurrencies,
@@ -6247,8 +5912,6 @@ const ACTIONS = {
     parseVolPasteText,
     searchFlightByNumber,
     selectFlightLookupResult,
-    updateMapFromHotelSelect,
-    updateMapFromItinerarySelect,
     // Flights and other transport
     toggleVolExpand,
     openAddVolModal,
@@ -6268,7 +5931,6 @@ const ACTIONS = {
     openEditProgrammeModal,
     selectItineraryDestination,
     selectItineraryDay,
-    showStageOnMap,
     openTripBook,
     showTripsPage,
     openTripFromPage,
@@ -6314,6 +5976,8 @@ const ACTIONS = {
     ...RESERVATIONS_ACTIONS,
     ...DOCUMENTS_ACTIONS,
     ...PREPARATIFS_ACTIONS,
+    ...CARTE_SEJOUR_ACTIONS,
+    ...ADRESSES_ACTIONS,
     // Notes and reservations
     openAddInfoModal,
     openAddVoteModal,

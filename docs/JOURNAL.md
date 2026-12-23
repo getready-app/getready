@@ -5,6 +5,24 @@
 
 ---
 
+## 23/12/2026 (Ranger le code, lot 1b, les deux cartes ; compteur des préparatifs) — Itinéraire, première partie
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Compteur corrigé** : cocher un préparatif d'une ancienne catégorie (« ADMINISTRATIF »…) met tout de suite à jour le compteur de sa carte (`updateChecklistTaskInPlace` cherche maintenant la catégorie affichée). Contrôle ajouté au parcours `preparatifs`.
+- **`js/pages/carte-sejour.js`** (226 lignes, 8 boutons) : carte du séjour et « Placer sur la carte ». **`js/pages/adresses.js`** (136 lignes, 2 boutons) : « Carte & adresses » du Carnet. `js/app.js` passe de 6 606 à 6 270 lignes.
+- **À part le compteur, rien ne change à l'écran ni dans les données.** Code déplacé à l'identique, puis comparé ; mêmes 207 boutons.
+- **Nouveau parcours `cartes`** (38 contrôles) : joué aussi sur la version d'avant, même résultat. La recherche de lieu y répond avec un lieu inventé.
+- **Tests** : `npm test` 1047 sur 1047 ; 33 parcours sans écart sur les deux versions (66 sur 66). **Versions** : `app.js?v=313`, `app.css?v=313`, service worker `v373`.
+
+### PROCHAINE ÉTAPE
+
+Mise en ligne (accord de Mohamed), puis le planning de l'Itinéraire et son éditeur.
+
+---
+
 ## 23/12/2026 (Ranger le code, lot 1b, page Préparatifs) — Les listes et les idées dans leur fichier
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, puis en ligne.

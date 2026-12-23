@@ -1,14 +1,14 @@
 // Page Budget : dépenses, filtres, plafonds, participants, qui doit quoi, export CSV.
 // Les calculs sont dans js/appli/calculs-budget.js, les règles des plafonds dans js/plafonds.js.
-import { convertCurrency, formatCurrency, populateCurrencySelectors } from '../currency.js?v=312';
-import { categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitRows, limitText } from '../plafonds.js?v=312';
-import { unpaidNote } from '../bilan.js?v=312';
-import { actionAttrs, esc, stripAccents } from '../appli/textes.js?v=312';
-import { appData, newItemId } from '../appli/etat.js?v=312';
-import { clearFieldError, reportFieldErrors } from '../appli/champs.js?v=312';
-import { buildBudgetCsv } from '../appli/exports.js?v=312';
-import { addUnconvertedAdvance, allocateBudgetMinorUnits, budgetBreakdownRows, budgetCategoryIcons, budgetCategoryTiles, budgetCurrencySymbol, budgetDonutMarkup, budgetExpenseEur, budgetExpenseMatchesFilters, calculateBudgetSettlements, currencyMinorUnits, describeUnconvertedExpenses, getBudgetBeneficiaries, getBudgetShareWeights, getValidBudgetShare } from '../appli/calculs-budget.js?v=312';
-import { closeModal, deleteWithUndo, openModal, renderDashboardSummary, requireEditor, saveToLocalStorage, setEditModalDeleteVisible, syncFilterToggle, updateCountdown } from '../appli/appels.js?v=312';
+import { convertCurrency, formatCurrency, populateCurrencySelectors } from '../currency.js?v=313';
+import { categoriesOverTotal, cleanLimits, convertLimits, LIMIT_CATEGORIES, limitRows, limitText } from '../plafonds.js?v=313';
+import { unpaidNote } from '../bilan.js?v=313';
+import { actionAttrs, esc, stripAccents } from '../appli/textes.js?v=313';
+import { appData, newItemId } from '../appli/etat.js?v=313';
+import { clearFieldError, reportFieldErrors } from '../appli/champs.js?v=313';
+import { buildBudgetCsv } from '../appli/exports.js?v=313';
+import { addUnconvertedAdvance, allocateBudgetMinorUnits, budgetBreakdownRows, budgetCategoryIcons, budgetCategoryTiles, budgetCurrencySymbol, budgetDonutMarkup, budgetExpenseEur, budgetExpenseMatchesFilters, calculateBudgetSettlements, currencyMinorUnits, describeUnconvertedExpenses, getBudgetBeneficiaries, getBudgetShareWeights, getValidBudgetShare } from '../appli/calculs-budget.js?v=313';
+import { closeModal, deleteWithUndo, openModal, renderDashboardSummary, requireEditor, saveToLocalStorage, setEditModalDeleteVisible, syncFilterToggle, updateCountdown } from '../appli/appels.js?v=313';
 
 // --- BUDGET ---
 let currentBudgetFilters = { query: '', category: 'all', status: 'all' };
