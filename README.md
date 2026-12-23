@@ -59,7 +59,8 @@ node --test tests/*.test.mjs
 | `index.html` | Pages, navigation et formulaires |
 | `css/epure.css`, `css/epure-force.css`, `css/base.css` | Design, composants et adaptation aux écrans |
 | `js/appli/` | Base de l'application : état du séjour, dates, calculs du budget, exports, liens |
-| `js/app.js` | Affichage des pages et interactions |
+| `js/pages/` | Une page par fichier (Budget ; les autres suivent) |
+| `js/app.js` | Affichage des autres pages et interactions |
 | `js/firebase-sync.js` | Connexion, synchronisation et invitations de séjour |
 | `js/currency.js` | Conversion et affichage des devises |
 | `js/pwa.js`, `sw.js`, `manifest.json` | Installation PWA et cache hors ligne |

@@ -1,7 +1,7 @@
 // État de l’appli : le séjour ouvert (appData), et ce que dit l’adresse de la page (démo, lien de lecture).
 // Lu partout, remplacé seulement ici (setAppData). Lancé après js/firebase-sync.js, comme avant le découpage.
-import { setAsideOldDemo } from '../ancienne-demo.js?v=309';
-import { japanDemoData } from './demo-japon.js?v=309';
+import { setAsideOldDemo } from '../ancienne-demo.js?v=310';
+import { japanDemoData } from './demo-japon.js?v=310';
 
 const demoUrl = new URL(window.location.href);
 // Une seule démonstration publique : le Japon (demande de Mohamed, 06/12/2026). Les anciens liens

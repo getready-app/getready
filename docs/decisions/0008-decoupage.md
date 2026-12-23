@@ -1,6 +1,6 @@
 # 0008 — Découper `app.js` par couches, sans changer de technologie
 
-- **Statut :** première partie faite le 23/12/2026, à la demande de Mohamed (« Ranger le code », lot 1b).
+- **Statut :** base en ligne et page Budget faite le 23/12/2026, à la demande de Mohamed (« Ranger le code », lot 1b).
 - **Contexte :** `js/app.js` faisait 9 698 lignes et 519 fonctions. Tout y était mélangé : calculs, données, pages. Difficile à relire, à expliquer, et à modifier sans risque.
 
 ## Choix
@@ -22,11 +22,22 @@
 | `trajets.js`, `lecture-vol.js`, `liens-cartes.js` | Vols et fuseaux ; vol collé depuis un e-mail ; liens Google Maps |
 | `reservations-statut.js`, `calculs-budget.js`, `exports.js` | Statuts ; parts et remboursements ; fichiers à télécharger |
 
-`tests/decoupage.test.mjs` vérifie tout cela : pas de boucle, pas de fichier inutile, pas de nom en double, chaque fichier gardé hors ligne.
+## Les pages
+
+Chaque page est un fichier de `js/pages/`. Elle se sert de la base, jamais d'`app.js`.
+
+- **Ses boutons sont avec elle** : `BUDGET_ACTIONS`, ajouté à la liste `ACTIONS` d'`app.js`. La liste des actions permises en lecture seule reste à un seul endroit, dans `app.js` : c'est un contrôle de sécurité, on doit pouvoir la relire d'un coup.
+- **Ce qui reste dans `app.js` et dont une page a besoin** (ouvrir une fenêtre, enregistrer, annuler…) passe par `js/appli/appels.js`. Au démarrage, `app.js` y branche ses fonctions (`brancher`), et la page les appelle par leur nom. Sans cela, la page et `app.js` se demanderaient l'un l'autre. Cette liste diminuera quand les fenêtres et l'enregistrement seront sortis à leur tour.
+
+| Page | Fichier |
+|---|---|
+| Budget (dépenses, filtres, plafonds, participants, qui doit quoi) | `budget.js` |
+
+`tests/decoupage.test.mjs` vérifie tout cela : pas de boucle, pas de fichier inutile, pas de nom en double, chaque appel branché, chaque bouton dans la liste, chaque fichier gardé hors ligne.
 
 ## Suite
 
-Une page à la fois, chacune avec ses boutons (liste `ACTIONS`), dans une demande de fusion à part : Budget, Réservations et documents, Préparatifs, Itinéraire et carte, Accueil et « Mes séjours », Réglages. À la fin, `app.js` ne fait plus que démarrer l'appli.
+Une page à la fois, chacune avec ses boutons, dans une demande de fusion à part : Réservations et documents, Préparatifs, Itinéraire et carte, Accueil et « Mes séjours », Réglages. À la fin, `app.js` ne fait plus que démarrer l'appli.
 
 ## Retour en arrière
 

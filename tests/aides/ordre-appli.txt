@@ -519,6 +519,7 @@ budgetBreakdownRows
 budgetDonutMarkup
 budgetExpenseMatchesFilters
 updateBudgetFilter
+clearBudgetFilters
 resetBudgetFilters
 renderBudgetPeopleManageList
 addBudgetPerson

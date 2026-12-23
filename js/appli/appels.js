@@ -1,0 +1,16 @@
+// Appels : ce qu'une page (js/pages/) demande au reste de l'appli, sans dépendre d'app.js. Au démarrage, app.js donne ici ses
+// fonctions (brancher) ; une page les importe comme si elles étaient écrites ici.
+const fonctions = {};
+export function brancher(nouvelles) {
+    Object.assign(fonctions, nouvelles);
+}
+
+export const closeModal = (...args) => fonctions.closeModal(...args);
+export const deleteWithUndo = (...args) => fonctions.deleteWithUndo(...args);
+export const openModal = (...args) => fonctions.openModal(...args);
+export const renderDashboardSummary = (...args) => fonctions.renderDashboardSummary(...args);
+export const requireEditor = (...args) => fonctions.requireEditor(...args);
+export const saveToLocalStorage = (...args) => fonctions.saveToLocalStorage(...args);
+export const setEditModalDeleteVisible = (...args) => fonctions.setEditModalDeleteVisible(...args);
+export const syncFilterToggle = (...args) => fonctions.syncFilterToggle(...args);
+export const updateCountdown = (...args) => fonctions.updateCountdown(...args);
