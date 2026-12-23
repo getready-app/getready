@@ -5,9 +5,27 @@
 
 ---
 
-## 23/12/2026 (Ranger le code, lot 1b, Réservations et documents) — Deux parties du Carnet dans leurs fichiers
+## 23/12/2026 (Ranger le code, lot 1b, page Préparatifs) — Les listes et les idées dans leur fichier
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **`js/pages/preparatifs.js`** (527 lignes, 18 boutons) : listes du séjour et de chaque étape, filtres, cases, idées. `js/app.js` passe de 7 117 à 6 606 lignes.
+- **Rien ne change à l'écran, ni dans les données.** Code déplacé à l'identique, puis comparé ; mêmes 207 boutons. Seules réécritures : `showChecklist` (la remise à zéro de la liste était écrite trois fois) et `addWithUndo`, devenue une fonction pour pouvoir être branchée au démarrage.
+- **Nouveau parcours `preparatifs`** (44 contrôles) : joué aussi sur la version d'avant, même résultat.
+- **Défaut déjà présent, pas corrigé ici** : cocher un préparatif d'une ancienne catégorie (« ADMINISTRATIF »…) ne met pas tout de suite à jour le compteur de sa catégorie (`updateChecklistTaskInPlace` cherche l'ancien nom, l'écran affiche le nouveau). Le total de la page, lui, est juste.
+- **Tests** : `npm test` 1047 sur 1047 ; 32 parcours sans écart sur les deux versions (64 sur 64). **Versions** : `app.js?v=312`, `app.css?v=312`, service worker `v372`.
+
+### PROCHAINE ÉTAPE
+
+Mise en ligne (accord de Mohamed), le compteur des anciennes catégories, puis Itinéraire et carte.
+
+---
+
+## 23/12/2026 (Ranger le code, lot 1b, Réservations et documents) — Deux parties du Carnet dans leurs fichiers
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, puis en ligne.
 
 ### Ce qui a été fait
 
@@ -18,7 +36,7 @@
 
 ### PROCHAINE ÉTAPE
 
-Mise en ligne (accord de Mohamed), puis la page Préparatifs.
+En ligne le 23/12/2026 à 3 h 07 (demande de fusion 82, accord de Mohamed ; 56 fichiers identiques, 14 contrôles du vrai site sans écart). Ensuite : la page Préparatifs.
 
 ---
 

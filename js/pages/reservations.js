@@ -1,13 +1,13 @@
 // Réservations (Carnet) : liste, filtres et tri, formulaire, partage.
 // Statuts et texte partagé : js/appli/reservations-statut.js. Export CSV : js/appli/exports.js.
-import { pieceMarkHtml, piecesHtml, savePieceDraft } from '../pieces.js?v=311';
-import { actionAttrs, completeLink, esc, safeUrl, stripAccents } from '../appli/textes.js?v=311';
-import { appData, newItemId } from '../appli/etat.js?v=311';
-import { dateToBookingValue, timeToPickerValue } from '../appli/dates.js?v=311';
-import { reportFieldErrors } from '../appli/champs.js?v=311';
-import { billetDateForSort, formatBilletShareText, getBilletStatus, getBilletStatusLabel } from '../appli/reservations-statut.js?v=311';
-import { exportBilletsCsv } from '../appli/exports.js?v=311';
-import { closeModal, hideImportNote, openModal, renderDashboardSummary, requireEditor, saveToLocalStorage, setEditModalDeleteVisible, syncFilterToggle } from '../appli/appels.js?v=311';
+import { pieceMarkHtml, piecesHtml, savePieceDraft } from '../pieces.js?v=312';
+import { actionAttrs, completeLink, esc, safeUrl, stripAccents } from '../appli/textes.js?v=312';
+import { appData, newItemId } from '../appli/etat.js?v=312';
+import { dateToBookingValue, timeToPickerValue } from '../appli/dates.js?v=312';
+import { reportFieldErrors } from '../appli/champs.js?v=312';
+import { billetDateForSort, formatBilletShareText, getBilletStatus, getBilletStatusLabel } from '../appli/reservations-statut.js?v=312';
+import { exportBilletsCsv } from '../appli/exports.js?v=312';
+import { closeModal, hideImportNote, openModal, renderDashboardSummary, requireEditor, saveToLocalStorage, setEditModalDeleteVisible, syncFilterToggle } from '../appli/appels.js?v=312';
 
 let currentBilletFilters = { query: '', status: 'all', sort: 'date' };
 

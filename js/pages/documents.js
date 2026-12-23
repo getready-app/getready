@@ -1,11 +1,11 @@
 // Documents de voyage (Carnet) : passeport, visa, assurance et leur date de fin.
 // Les règles de validité sont dans js/documents-voyage.js.
-import { DOCUMENT_TYPES, documentRows, isExpiryDay, looksLikeNumber } from '../documents-voyage.js?v=311';
-import { actionAttrs, esc } from '../appli/textes.js?v=311';
-import { appData, newItemId } from '../appli/etat.js?v=311';
-import { dateToPickerValue, parsePickerDate } from '../appli/dates.js?v=311';
-import { clearFieldError, reportFieldErrors } from '../appli/champs.js?v=311';
-import { closeModal, openModal, refreshAfterCategoryChange, requireEditor, saveToLocalStorage, setEditModalDeleteVisible } from '../appli/appels.js?v=311';
+import { DOCUMENT_TYPES, documentRows, isExpiryDay, looksLikeNumber } from '../documents-voyage.js?v=312';
+import { actionAttrs, esc } from '../appli/textes.js?v=312';
+import { appData, newItemId } from '../appli/etat.js?v=312';
+import { dateToPickerValue, parsePickerDate } from '../appli/dates.js?v=312';
+import { clearFieldError, reportFieldErrors } from '../appli/champs.js?v=312';
+import { closeModal, openModal, refreshAfterCategoryChange, requireEditor, saveToLocalStorage, setEditModalDeleteVisible } from '../appli/appels.js?v=312';
 
 // --- DOCUMENTS DE VOYAGE (js/documents-voyage.js) ---
 // Type, personne et date de fin de validité. Jamais le numéro : le formulaire le refuse.

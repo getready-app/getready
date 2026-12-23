@@ -1,8 +1,8 @@
 // Vols et trajets : fuseaux, durée réelle, heure d’arrivée. Le calcul est dans js/fuseaux.js.
-import { durationLabel, instant, placeZone, sureZone, travelTimes } from '../fuseaux.js?v=311';
-import { esc } from './textes.js?v=311';
-import { appData } from './etat.js?v=311';
-import { dateToPickerValue, resolveTripDate, timeToPickerValue } from './dates.js?v=311';
+import { durationLabel, instant, placeZone, sureZone, travelTimes } from '../fuseaux.js?v=312';
+import { esc } from './textes.js?v=312';
+import { appData } from './etat.js?v=312';
+import { dateToPickerValue, resolveTripDate, timeToPickerValue } from './dates.js?v=312';
 
 export const FLIGHT_STATUS_LABELS = { Expected: 'Programmé', EnRoute: 'En vol', CheckIn: 'Enregistrement ouvert', Boarding: 'Embarquement', GateClosed: 'Porte fermée', Departed: 'Parti', Delayed: 'Retardé', Approaching: 'En approche', Arrived: 'Arrivé', Canceled: 'Annulé', Diverted: 'Dérouté', Unknown: 'État inconnu' };
 
