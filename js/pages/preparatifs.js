@@ -1,13 +1,13 @@
 // Page Préparatifs : liste du séjour et de chaque étape, filtres, cases à cocher, idées pour compléter la liste.
 // Les idées proposées sont calculées dans js/idees-preparatifs.js.
-import { parsePosition } from '../carte.js?v=312';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from '../idees-preparatifs.js?v=312';
-import { actionAttrs, esc, stripAccents } from '../appli/textes.js?v=312';
-import { appData, newItemId } from '../appli/etat.js?v=312';
-import { dateToPickerValue, parsePickerDate } from '../appli/dates.js?v=312';
-import { reportFieldErrors } from '../appli/champs.js?v=312';
-import { extractLatLng, findCityCoords } from '../appli/liens-cartes.js?v=312';
-import { addWithUndo, closeModal, deletedLabel, deleteWithUndo, openModal, renderDashboardSummary, requireEditor, saveToLocalStorage } from '../appli/appels.js?v=312';
+import { parsePosition } from '../carte.js?v=313';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from '../idees-preparatifs.js?v=313';
+import { actionAttrs, esc, stripAccents } from '../appli/textes.js?v=313';
+import { appData, newItemId } from '../appli/etat.js?v=313';
+import { dateToPickerValue, parsePickerDate } from '../appli/dates.js?v=313';
+import { reportFieldErrors } from '../appli/champs.js?v=313';
+import { extractLatLng, findCityCoords } from '../appli/liens-cartes.js?v=313';
+import { addWithUndo, closeModal, deletedLabel, deleteWithUndo, openModal, renderDashboardSummary, requireEditor, saveToLocalStorage } from '../appli/appels.js?v=313';
 
 // --- CHECKLIST ---
 export let currentChecklistScope = 'voyage'; // 'voyage' or a programme id number
@@ -326,12 +326,12 @@ function updateChecklistTaskInPlace(item) {
         .find(element => element.dataset.checklistItemId === String(item.id));
     if (row) row.classList.toggle('checked', Boolean(item.checked));
 
-    const category = item.categorie || 'AUTRE';
+    const category = checklistCategoryGroup(item.categorie); // la carte à l'écran regroupe les anciennes catégories (T78)
     if (currentChecklistScope === 'voyage') {
         const categoryCard = [...document.querySelectorAll('#checklist-categories .prep-category[data-category-label]')]
             .find(element => element.dataset.categoryLabel === category);
         if (categoryCard) {
-            const items = (appData.checklist || []).filter(entry => (entry.categorie || 'AUTRE') === category);
+            const items = (appData.checklist || []).filter(entry => checklistCategoryGroup(entry.categorie) === category);
             const completed = items.filter(entry => entry.checked).length;
             const percentage = items.length ? Math.round((completed / items.length) * 100) : 0;
             const small = categoryCard.querySelector('.prep-category-name small');
