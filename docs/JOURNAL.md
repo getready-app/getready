@@ -5,6 +5,23 @@
 
 ---
 
+## 23/12/2026 (Ranger le code, lot 1b, Réservations et documents) — Deux parties du Carnet dans leurs fichiers
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **`js/pages/reservations.js`** (249 lignes, 8 boutons) et **`js/pages/documents.js`** (97 lignes, 4 boutons). `js/app.js` passe de 7 435 à 7 117 lignes.
+- **Rien ne change à l'écran, ni dans les données.** Code déplacé à l'identique, puis comparé ; mêmes 207 boutons. Seule réécriture : remettre les filtres à zéro était écrit deux fois, c'est maintenant `clearBilletFilters`.
+- **`js/appli/appels.js`** : deux appels de plus (`hideImportNote`, `refreshAfterCategoryChange`).
+- **Tests** : `npm test` 1047 sur 1047 (le test du tri vérifie maintenant les deux remises à zéro) ; 31 parcours sans écart sur les deux versions (62 sur 62). **Versions** : `app.js?v=311`, `app.css?v=311`, service worker `v371`.
+
+### PROCHAINE ÉTAPE
+
+Mise en ligne (accord de Mohamed), puis la page Préparatifs.
+
+---
+
 ## 23/12/2026 (Ranger le code, lot 1b, page Budget) — Première page dans son propre fichier
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, puis en ligne.

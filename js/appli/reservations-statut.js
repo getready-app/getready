@@ -1,5 +1,5 @@
 // Réservations : statut (à réserver, confirmée, annulée), tri et texte à partager.
-import { resolveTripDate, timeToPickerValue } from './dates.js?v=310';
+import { resolveTripDate, timeToPickerValue } from './dates.js?v=311';
 
 // --- BILLETS & TICKETS ---
 const BILLET_STATUS_LABELS = Object.freeze({

@@ -1,53 +1,55 @@
-import { configureCurrency, convertCurrency, currencyOptionsHTML, formatCurrency, updateCurrencyConverter, swapCurrencies, setBudgetBaseCurrency, fetchExchangeRate } from './currency.js?v=310';
+import { configureCurrency, convertCurrency, currencyOptionsHTML, formatCurrency, updateCurrencyConverter, swapCurrencies, setBudgetBaseCurrency, fetchExchangeRate } from './currency.js?v=311';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, askText, showMessage } from './dialogs.js?v=310';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=310';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=310';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=310';
-import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=310';
-import { dayAlerts } from './alertes.js?v=310';
-import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=310';
-import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=310';
-import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=310';
-import { tripReminders } from './rappels.js?v=310';
-import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=310';
-import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=310';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=310';
-import { DOCUMENT_TYPES, documentRows, documentTitle, isExpiryDay, looksLikeNumber, rowsToCheck } from './documents-voyage.js?v=310';
-import { alertText, convertLimits, limitAlerts, limitRows } from './plafonds.js?v=310';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=310';
-import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=310';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=310';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=310';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=310';
-import { readProfile, writeProfile } from './profil.js?v=310';
-import { deviceShift } from './fuseaux.js?v=310';
-import { moveActivityTo, startActivityDrag } from './deplacement.js?v=310';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=310';
-import { lignesEtat, repond, texteAide } from './etat-service.js?v=310';
-import { alerteDate, lireConfirmation, TYPES as IMPORT_TYPES } from './import-reservation.js?v=310';
-import { convertItinerary, alignVersions, endAfterStart, followTripDates, FULL_DATES, fullDatesOpen } from './dates-itineraire.js?v=310';
-import { countAdditions, OLD_DEMO_KEY, readOldDemo } from './ancienne-demo.js?v=310';
-import './lien-lecture.js?v=310'; // avant firebase-sync.js : window.getReadyReadLinks
-import './firebase-sync.js?v=310';
+import { askConfirm, askText, showMessage } from './dialogs.js?v=311';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=311';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=311';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=311';
+import { createTripMap, formatPosition, mapView, parsePosition, searchPlaces, suggestedQuery, tripPlaces, walkEstimate } from './carte.js?v=311';
+import { dayAlerts } from './alertes.js?v=311';
+import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=311';
+import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=311';
+import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=311';
+import { tripReminders } from './rappels.js?v=311';
+import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=311';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=311';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=311';
+import { documentTitle, rowsToCheck } from './documents-voyage.js?v=311';
+import { alertText, convertLimits, limitAlerts, limitRows } from './plafonds.js?v=311';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=311';
+import { isFarFromFrance, isOutsideEurope, tripIdeas, tripWeather } from './idees-preparatifs.js?v=311';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=311';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=311';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=311';
+import { readProfile, writeProfile } from './profil.js?v=311';
+import { deviceShift } from './fuseaux.js?v=311';
+import { moveActivityTo, startActivityDrag } from './deplacement.js?v=311';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=311';
+import { lignesEtat, repond, texteAide } from './etat-service.js?v=311';
+import { alerteDate, lireConfirmation, TYPES as IMPORT_TYPES } from './import-reservation.js?v=311';
+import { convertItinerary, alignVersions, endAfterStart, followTripDates, FULL_DATES, fullDatesOpen } from './dates-itineraire.js?v=311';
+import { countAdditions, OLD_DEMO_KEY, readOldDemo } from './ancienne-demo.js?v=311';
+import './lien-lecture.js?v=311'; // avant firebase-sync.js : window.getReadyReadLinks
+import './firebase-sync.js?v=311';
 // Base de l’appli, du plus simple au plus complet : chaque fichier ne se sert que des précédents (docs/decisions/0008-decoupage.md).
-import { actionAttrs, completeLink, esc, safeId, safeUrl, stripAccents } from './appli/textes.js?v=310';
-import { appData, createEmptyTripData, DEMO_PREVIEW, DEMO_SCENARIO, ensureDataShape, newItemId, READ_LINK_VIEW, setAppData, STORAGE_KEY } from './appli/etat.js?v=310';
-import { activityTimeLabel, dateBadgeHtml, dateToBookingValue, dateToItineraryValue, dateToPickerValue, dateToStoredValue, isSameDay, itineraryDatesBetween, itineraryDayText, itineraryEndBeforeStart, itineraryFullDate, parsePickerDate, resolveTripDate, shortCalendarLabel, shortDayLabel, shortItineraryRange, sortedItineraryDays, timeSortKey, timeToPickerValue, tripRangeLabel, usesFullDates } from './appli/dates.js?v=310';
-import { clearFieldError, clearFieldErrorOnEdit, clearFilledFieldErrors, datePickerPairHtml, ITINERARY_RANGE_ERROR, itineraryFieldError, reportActivityErrors, reportFieldErrors, setActivityEnd, showFieldError, syncDatePicker, syncDateText, syncPickerControls, syncTimePicker, syncTimeText, timePickerPairHtml } from './appli/champs.js?v=310';
-import { appointmentZone, arrivalText, FLIGHT_STATUS_LABELS, flightTimes, terminalLabel, transportTimes, travelClockHtml, travelNoteHtml, travelTimePillsHtml, tripTravels } from './appli/trajets.js?v=310';
-import { billetDateForSort, formatBilletShareText, getBilletStatus, getBilletStatusLabel } from './appli/reservations-statut.js?v=310';
-import { clearExportMessages, exportBilletsCsv, exportItineraryCalendar, exportTripBackup, setTripBackupFeedback } from './appli/exports.js?v=310';
-import { BUDGET_CHART_COLORS, budgetBreakdownRows, budgetCategoryTiles, budgetDonutMarkup, describeUnconvertedExpenses } from './appli/calculs-budget.js?v=310';
-import { parseVolPasteText } from './appli/lecture-vol.js?v=310';
-import { buildDayDirectionsUrl, buildDirectionsUrl, buildMapEmbedUrl, buildRouteEmbedUrl, extractLatLng, findCityCoords, isShortMapsLink, mapsOpenLink, resolvedLinkCache, resolveShortLink } from './appli/liens-cartes.js?v=310';
-import { addNewItineraryDays, applyItineraryDayMoves, ITINERARY_OUTSIDE_LABELS, itineraryDayOutside, itineraryDaysOutsideTrip, itineraryShiftQuestion, itineraryStepDayPlan, itineraryStepOutsideMessage, itineraryTripOutsideMessage } from './appli/dates-etapes.js?v=310';
-import { brancher } from './appli/appels.js?v=310';
+import { actionAttrs, completeLink, esc, safeId, safeUrl, stripAccents } from './appli/textes.js?v=311';
+import { appData, createEmptyTripData, DEMO_PREVIEW, DEMO_SCENARIO, ensureDataShape, newItemId, READ_LINK_VIEW, setAppData, STORAGE_KEY } from './appli/etat.js?v=311';
+import { activityTimeLabel, dateBadgeHtml, dateToBookingValue, dateToItineraryValue, dateToPickerValue, dateToStoredValue, isSameDay, itineraryDatesBetween, itineraryDayText, itineraryEndBeforeStart, itineraryFullDate, parsePickerDate, resolveTripDate, shortCalendarLabel, shortDayLabel, shortItineraryRange, sortedItineraryDays, timeSortKey, timeToPickerValue, tripRangeLabel, usesFullDates } from './appli/dates.js?v=311';
+import { clearFieldError, clearFieldErrorOnEdit, clearFilledFieldErrors, datePickerPairHtml, ITINERARY_RANGE_ERROR, itineraryFieldError, reportActivityErrors, reportFieldErrors, setActivityEnd, showFieldError, syncDatePicker, syncDateText, syncPickerControls, syncTimePicker, syncTimeText, timePickerPairHtml } from './appli/champs.js?v=311';
+import { appointmentZone, arrivalText, FLIGHT_STATUS_LABELS, flightTimes, terminalLabel, transportTimes, travelClockHtml, travelNoteHtml, travelTimePillsHtml, tripTravels } from './appli/trajets.js?v=311';
+import { getBilletStatus, getBilletStatusLabel } from './appli/reservations-statut.js?v=311';
+import { clearExportMessages, exportItineraryCalendar, exportTripBackup, setTripBackupFeedback } from './appli/exports.js?v=311';
+import { BUDGET_CHART_COLORS, budgetBreakdownRows, budgetCategoryTiles, budgetDonutMarkup, describeUnconvertedExpenses } from './appli/calculs-budget.js?v=311';
+import { parseVolPasteText } from './appli/lecture-vol.js?v=311';
+import { buildDayDirectionsUrl, buildDirectionsUrl, buildMapEmbedUrl, buildRouteEmbedUrl, extractLatLng, findCityCoords, isShortMapsLink, mapsOpenLink, resolvedLinkCache, resolveShortLink } from './appli/liens-cartes.js?v=311';
+import { addNewItineraryDays, applyItineraryDayMoves, ITINERARY_OUTSIDE_LABELS, itineraryDayOutside, itineraryDaysOutsideTrip, itineraryShiftQuestion, itineraryStepDayPlan, itineraryStepOutsideMessage, itineraryTripOutsideMessage } from './appli/dates-etapes.js?v=311';
+import { brancher } from './appli/appels.js?v=311';
 // Les pages : chacune se sert de la base, jamais d’app.js.
-import { BUDGET_ACTIONS, budgetExportSummary, budgetResult, clearBudgetFilters, openAddBudgetModal, updateBudgetUI } from './pages/budget.js?v=310';
+import { BUDGET_ACTIONS, budgetExportSummary, budgetResult, clearBudgetFilters, openAddBudgetModal, updateBudgetUI } from './pages/budget.js?v=311';
+import { clearBilletFilters, openAddBilletModal, renderBillets, RESERVATIONS_ACTIONS, resetBilletFilters, showBilletsToBook, sortBillets } from './pages/reservations.js?v=311';
+import { DOCUMENTS_ACTIONS, renderTravelDocuments, travelDocumentRows } from './pages/documents.js?v=311';
 
 // Ce que les pages demandent à app.js (js/appli/appels.js).
-brancher({ closeModal, deleteWithUndo, openModal, renderDashboardSummary, requireEditor, saveToLocalStorage, setEditModalDeleteVisible, syncFilterToggle, updateCountdown });
+brancher({ closeModal, deleteWithUndo, hideImportNote, openModal, refreshAfterCategoryChange, renderDashboardSummary, requireEditor, saveToLocalStorage, setEditModalDeleteVisible, syncFilterToggle, updateCountdown });
 
 function collectScheduleItems() {
     const items = [];
@@ -939,13 +941,7 @@ window.saveTripFromSync = () => { saveToLocalStorage(); };
 window.resetAppDataForSyncContext = function resetAppDataForSyncContext() {
     setAppData(createEmptyTripData());
     clearBudgetFilters();
-    currentBilletFilters = { query: '', status: 'all', sort: 'date' };
-    const billetSearch = document.getElementById('billet-search');
-    const billetStatus = document.getElementById('billet-status-filter');
-    const billetSort = document.getElementById('billet-sort-filter');
-    if (billetSearch) billetSearch.value = '';
-    if (billetStatus) billetStatus.value = 'all';
-    if (billetSort) billetSort.value = 'date';
+    clearBilletFilters();
     ensureDataShape();
     refreshAllUI();
 };
@@ -6172,87 +6168,6 @@ async function deleteVote(voteId) {
     renderDashboardSummary();
 }
 
-// --- DOCUMENTS DE VOYAGE (js/documents-voyage.js) ---
-// Type, personne et date de fin de validité. Jamais le numéro : le formulaire le refuse.
-function travelDocumentRows() {
-    const day = value => dateToPickerValue(parsePickerDate(value));
-    return documentRows(appData.travelDocuments, { start: day(appData.tripStart), end: day(appData.tripEnd) }, dateToPickerValue(new Date()));
-}
-
-function renderTravelDocuments() {
-    const list = document.getElementById('documents-list');
-    if (!list) return;
-    const rows = travelDocumentRows();
-    const marks = { alert: 'fa-triangle-exclamation', warn: 'fa-triangle-exclamation', ok: 'fa-circle-check' };
-    list.innerHTML = rows.map(({ doc, title, icon, level, text }) => {
-        const until = isExpiryDay(doc.expire) ? `Jusqu’au ${parsePickerDate(doc.expire).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}` : '';
-        return `
-        <button type="button" class="notebook-row document-row is-${level}" ${actionAttrs('openEditDocument', [doc.id])} aria-haspopup="dialog">
-            <span class="notebook-row-icon is-blue" aria-hidden="true"><i class="fa-solid ${icon}"></i></span>
-            <span class="notebook-row-copy"><strong>${esc(title)}</strong>${until ? `<small>${esc(until)}</small>` : ''}${text ? `<span class="document-state">${marks[level] ? `<i class="fa-solid ${marks[level]}" aria-hidden="true"></i> ` : ''}${esc(text)}</span>` : ''}</span>
-            <i class="fa-solid fa-chevron-right notebook-row-chevron" aria-hidden="true"></i>
-        </button>`;
-    }).join('') || '<div class="documents-empty">Note la date de fin de ton passeport ou de ton visa : GetReady te prévient s’il expire avant la fin du voyage.</div>';
-    document.getElementById('documents-margin').hidden = !rows.some(row => row.isMargin);
-}
-
-function openDocumentForm(doc = null) {
-    document.getElementById('document-modal-title').textContent = doc ? 'Modifier le document' : 'Ajouter un document';
-    document.getElementById('document-edit-id').value = doc?.id ?? '';
-    const type = document.getElementById('document-type');
-    type.innerHTML = DOCUMENT_TYPES.map(([key, label]) => `<option value="${key}">${esc(label)}</option>`).join('');
-    type.value = DOCUMENT_TYPES.some(([key]) => key === doc?.type) ? doc.type : doc ? 'autre' : 'passeport';
-    for (const [field, value] of [['name', doc?.nom], ['who', doc?.qui], ['expiry', doc?.expire]]) {
-        const input = document.getElementById(`document-${field}`);
-        input.value = value || '';
-        clearFieldError(input);
-    }
-    document.getElementById('document-people').innerHTML = (appData.budgetPeople || []).map(name => `<option value="${esc(name)}"></option>`).join('');
-    setEditModalDeleteVisible('travelDocuments', Boolean(doc));
-    updateDocumentForm();
-    openModal('modal-document');
-}
-
-function openAddDocument() {
-    if (requireEditor()) openDocumentForm();
-}
-
-function openEditDocument(id) {
-    const doc = (appData.travelDocuments || []).find(item => item.id === id);
-    if (doc) openDocumentForm(doc);
-}
-
-function updateDocumentForm() {
-    document.getElementById('document-name-group').hidden = document.getElementById('document-type').value !== 'autre';
-    const expiry = document.getElementById('document-expiry');
-    expiry.classList.toggle('is-empty', !expiry.value);
-}
-
-function saveTravelDocument() {
-    if (!requireEditor()) return;
-    const [typeInput, nameInput, whoInput, expiryInput] = ['type', 'name', 'who', 'expiry'].map(field => document.getElementById(`document-${field}`));
-    const type = typeInput.value;
-    const nom = type === 'autre' ? nameInput.value.trim() : '';
-    const qui = whoInput.value.trim();
-    const expire = expiryInput.value;
-    const noNumber = value => (looksLikeNumber(value) ? 'N’écris pas le numéro du document ici.' : '');
-    if (reportFieldErrors([
-        [nameInput, type === 'autre' && !nom ? 'Indique le nom du document.' : noNumber(nom)],
-        [whoInput, noNumber(qui)],
-        [expiryInput, !expire ? 'Indique la date de fin de validité.' : isExpiryDay(expire) ? '' : 'Vérifie l’année.']
-    ])) return;
-    const editId = document.getElementById('document-edit-id').value;
-    const documents = Array.isArray(appData.travelDocuments) ? appData.travelDocuments : (appData.travelDocuments = []);
-    const index = editId ? documents.findIndex(item => String(item.id) === editId) : -1;
-    const doc = { id: editId ? Number(editId) : newItemId(), type, ...(nom ? { nom } : {}), ...(qui ? { qui } : {}), expire };
-    // Supprimé par quelqu'un d'autre pendant la modification : ce qui vient d'être saisi est gardé.
-    if (index < 0) documents.push(doc);
-    else documents[index] = doc;
-    saveToLocalStorage();
-    refreshAfterCategoryChange('travelDocuments');
-    closeModal('modal-document');
-}
-
 // --- CARTE & ADRESSES (sans clé API — iframe Google Maps publique) ---
 let mapOrigin = '';
 let mapOriginLink = '';
@@ -6376,229 +6291,6 @@ function populateItineraryMapSelect() {
         select.value = previousValue;
         mapDestinationLink = select.options[select.selectedIndex].dataset.link || '';
     }
-}
-
-async function shareBillet(id) {
-    const billet = (appData.billets || []).find(item => String(item.id) === String(id));
-    if (!billet) return;
-    const text = formatBilletShareText(billet);
-    const status = document.getElementById('billet-share-status');
-    try {
-        if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-            await navigator.share({ title: billet.nom || 'Réservation GetReady', text });
-            if (status) status.textContent = 'La réservation a été partagée.';
-            return;
-        }
-        if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-            await navigator.clipboard.writeText(text);
-        } else {
-            const field = document.createElement('textarea');
-            field.value = text;
-            field.setAttribute('readonly', '');
-            field.style.position = 'fixed';
-            field.style.opacity = '0';
-            document.body.appendChild(field);
-            field.select();
-            const copied = document.execCommand('copy');
-            field.remove();
-            if (!copied) throw new Error('Copie indisponible');
-        }
-        if (status) status.textContent = 'Les détails de la réservation ont été copiés.';
-    } catch (error) {
-        if (error?.name === 'AbortError') return;
-        if (status) status.textContent = 'Le partage a échoué. Réessaie ou copie les détails manuellement.';
-    }
-}
-
-let currentBilletFilters = { query: '', status: 'all', sort: 'date' };
-
-function billetMatchesFilters(billet, filters) {
-    const status = getBilletStatus(billet);
-    if (filters.status !== 'all' && status !== filters.status) return false;
-    const searchable = [billet.nom, billet.date, timeToPickerValue(billet.heure), billet.lieu, billet.reference, billet.notes]
-        .filter(Boolean).join(' ');
-    return !filters.query || stripAccents(searchable).toLowerCase().includes(stripAccents(filters.query).trim().toLowerCase());
-}
-
-function updateBilletFilter(control) {
-    const key = control.dataset.billetFilter;
-    if (!['query', 'status', 'sort'].includes(key)) return;
-    currentBilletFilters = { ...currentBilletFilters, [key]: control.value };
-    renderBillets();
-}
-
-function resetBilletFilters() {
-    currentBilletFilters = { query: '', status: 'all', sort: 'date' };
-    const search = document.getElementById('billet-search');
-    const status = document.getElementById('billet-status-filter');
-    const sort = document.getElementById('billet-sort-filter');
-    if (search) search.value = '';
-    if (status) status.value = 'all';
-    if (sort) sort.value = 'date';
-    renderBillets();
-}
-
-function showBilletsToBook() {
-    currentBilletFilters = { query: '', status: 'a-reserver', sort: 'date' };
-    const search = document.getElementById('billet-search');
-    const status = document.getElementById('billet-status-filter');
-    const sort = document.getElementById('billet-sort-filter');
-    if (search) search.value = '';
-    if (status) status.value = 'a-reserver';
-    if (sort) sort.value = 'date';
-    renderBillets();
-}
-
-function sortBillets(billets, sort = 'date') {
-    const collator = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
-    return billets.map((billet, index) => ({ billet, index })).sort((a, b) => {
-        if (sort === 'name') {
-            return collator.compare(a.billet.nom || '', b.billet.nom || '') || a.index - b.index;
-        }
-        const dateA = billetDateForSort(a.billet.date)?.getTime() ?? Number.POSITIVE_INFINITY;
-        const dateB = billetDateForSort(b.billet.date)?.getTime() ?? Number.POSITIVE_INFINITY;
-        const timeA = timeToPickerValue(a.billet.heure);
-        const timeB = timeToPickerValue(b.billet.heure);
-        const minutesA = timeA ? Number(timeA.slice(0, 2)) * 60 + Number(timeA.slice(3, 5)) : Number.POSITIVE_INFINITY;
-        const minutesB = timeB ? Number(timeB.slice(0, 2)) * 60 + Number(timeB.slice(3, 5)) : Number.POSITIVE_INFINITY;
-        return dateA - dateB || minutesA - minutesB || collator.compare(a.billet.nom || '', b.billet.nom || '') || a.index - b.index;
-    }).map(entry => entry.billet);
-}
-
-function renderBillets() {
-    const list = document.getElementById('billets-list');
-    if (!list) return;
-    list.innerHTML = '';
-    const count = document.getElementById('billet-filter-count');
-    const billets = appData.billets || [];
-    if (typeof syncFilterToggle === 'function') syncFilterToggle('billet-filter-toggle', currentBilletFilters.status && currentBilletFilters.status !== 'all' ? 1 : 0);
-
-    if (billets.length === 0) {
-        if (count) count.textContent = '0 réservation';
-        list.innerHTML = `<p class="notebook-empty">Aucune réservation pour le moment.</p>`;
-        return;
-    }
-
-    const visibleBillets = sortBillets(
-        billets.filter(billet => billetMatchesFilters(billet, currentBilletFilters)),
-        currentBilletFilters.sort
-    );
-    if (count) count.textContent = `${visibleBillets.length} sur ${billets.length} réservation${billets.length > 1 ? 's' : ''}`;
-    if (visibleBillets.length === 0) {
-        list.innerHTML = `<div class="billet-filter-empty" role="status" aria-live="polite"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Aucune réservation ne correspond à ces critères.</span><button type="button" data-action="resetBilletFilters">Effacer les filtres</button></div>`;
-        return;
-    }
-
-    let html = '';
-    visibleBillets.forEach(billet => {
-        const lienUrl = safeUrl(billet.lien);
-        const lienHtml = lienUrl ? `<a href="${lienUrl}" target="_blank" rel="noopener" class="billet-link">Ouvrir le billet</a>` : '';
-        const billetDateTime = [billet.date, timeToPickerValue(billet.heure)].filter(Boolean).join(' · ');
-        const status = getBilletStatus(billet);
-        // Une ligne par réservation : nom, date et lieu, statut. Le détail
-        // (référence, notes, lien, partage, modification) s'ouvre en touchant.
-        const meta = [billetDateTime, billet.lieu].filter(Boolean).join(' · ');
-        html += `
-            <details class="notebook-row billet-row">
-                <summary>
-                    <span class="notebook-row-icon is-lavender" aria-hidden="true"><i class="fa-solid fa-ticket"></i></span>
-                    <span class="notebook-row-copy"><strong>${esc(billet.nom)}</strong>${meta ? `<small>${esc(meta)}</small>` : ''}</span>
-                    ${pieceMarkHtml('billets', billet.id)}
-                    <span class="billet-status-badge is-${status}">${esc(getBilletStatusLabel(status))}</span>
-                    <i class="fa-solid fa-chevron-down notebook-row-chevron" aria-hidden="true"></i>
-                </summary>
-                <div class="notebook-row-body">
-                    ${billet.reference ? `<p class="notebook-row-ref">Réf. ${esc(billet.reference)}</p>` : ''}
-                    ${billet.notes ? `<p class="notebook-text">${esc(billet.notes)}</p>` : ''}
-                    ${piecesHtml('billets', billet.id)}
-                    <div class="notebook-row-actions">
-                        ${lienHtml}
-                        <button type="button" class="billet-share-button" ${actionAttrs('shareBillet', [billet.id])}><i class="fa-solid fa-share-nodes" aria-hidden="true"></i><span>Partager</span></button>
-                        <button type="button" class="notebook-row-edit" ${actionAttrs('openEditBilletModal', [billet.id])}><i class="fa-solid fa-pen" aria-hidden="true"></i> Modifier</button>
-                    </div>
-                </div>
-            </details>
-        `;
-    });
-    list.innerHTML = html;
-}
-
-function openAddBilletModal() {
-    hideImportNote(document.getElementById('modal-billet'));
-    document.getElementById('billet-modal-title').innerText = "Ajouter une réservation";
-    setEditModalDeleteVisible('billets', false);
-    document.getElementById('billet-edit-id').value = '';
-    document.getElementById('billet-nom').value = '';
-    document.getElementById('billet-lieu').value = '';
-    document.getElementById('billet-date').value = '';
-    document.getElementById('billet-heure').value = '';
-    document.getElementById('billet-statut').value = 'confirme';
-    document.getElementById('billet-reference').value = '';
-    document.getElementById('billet-lien').value = '';
-    document.getElementById('billet-notes').value = '';
-    openModal('modal-billet');
-}
-
-function openEditBilletModal(id) {
-    hideImportNote(document.getElementById('modal-billet'));
-    const billet = appData.billets.find(b => b.id === id);
-    if (!billet) return;
-    document.getElementById('billet-modal-title').innerText = "Modifier la réservation";
-    setEditModalDeleteVisible('billets', true);
-    document.getElementById('billet-edit-id').value = billet.id;
-    document.getElementById('billet-nom').value = billet.nom || '';
-    document.getElementById('billet-lieu').value = billet.lieu || '';
-    document.getElementById('billet-date').value = billet.date || '';
-    document.getElementById('billet-heure').value = timeToPickerValue(billet.heure);
-    document.getElementById('billet-statut').value = getBilletStatus(billet);
-    document.getElementById('billet-reference').value = billet.reference || '';
-    document.getElementById('billet-lien').value = billet.lien || '';
-    document.getElementById('billet-notes').value = billet.notes || '';
-    openModal('modal-billet');
-}
-
-function saveBillet() {
-    if (!requireEditor()) return;
-    const editId = document.getElementById('billet-edit-id').value;
-    const nom = document.getElementById('billet-nom').value.trim();
-    const lieu = document.getElementById('billet-lieu').value.trim();
-    const date = dateToBookingValue(document.getElementById('billet-date').value, editId ? appData.billets?.find(b => b.id === parseInt(editId))?.date : '');
-    const heure = timeToPickerValue(document.getElementById('billet-heure').value);
-    const statut = getBilletStatus({ statut: document.getElementById('billet-statut').value });
-    const reference = document.getElementById('billet-reference').value.trim();
-    const lien = completeLink(document.getElementById('billet-lien').value);
-    const notes = document.getElementById('billet-notes').value.trim();
-    if (!nom || lien === null) {
-        reportFieldErrors([
-            [document.getElementById('billet-nom'), nom ? '' : 'Indique le lieu ou l’activité.'],
-            [document.getElementById('billet-lien'), lien === null ? 'Lien non valide. Ex. : https://exemple.fr/billet' : '']
-        ]);
-        return;
-    }
-    if (!appData.billets) appData.billets = [];
-
-    const id = editId ? parseInt(editId) : newItemId();
-    if (editId) {
-        const billet = appData.billets.find(b => b.id === parseInt(editId));
-        if (billet) {
-            billet.nom = nom;
-            billet.lieu = lieu;
-            billet.date = date;
-            billet.heure = heure;
-            billet.statut = statut;
-            billet.reference = reference;
-            billet.lien = lien;
-            billet.notes = notes;
-        }
-    } else {
-        appData.billets.push({ id, nom: nom, lieu, date, heure, statut, reference, lien, notes });
-    }
-
-    saveToLocalStorage();
-    renderBillets();
-    renderDashboardSummary();
-    void savePieceDraft('billets', id);
-    closeModal('modal-billet');
 }
 
 function saveInfo() {
@@ -6999,10 +6691,6 @@ const ACTIONS = {
     toggleTripIdea,
     toggleAllTripIdeas,
     addTripIdeas,
-    openAddDocument,
-    openEditDocument,
-    updateDocumentForm,
-    saveTravelDocument,
     setItineraryView,
     filterTripMap,
     openPlaceModal,
@@ -7135,6 +6823,8 @@ const ACTIONS = {
     toggleCheckJour,
     deleteItemJour,
     ...BUDGET_ACTIONS,
+    ...RESERVATIONS_ACTIONS,
+    ...DOCUMENTS_ACTIONS,
     // Notes and reservations
     openAddInfoModal,
     openAddVoteModal,
@@ -7158,14 +6848,6 @@ const ACTIONS = {
     toggleVoteClosed,
     deleteVote,
     openEditInfoModal,
-    openAddBilletModal,
-    openEditBilletModal,
-    saveBillet,
-    updateBilletFilter,
-    resetBilletFilters,
-    shareBillet,
-    sortBillets,
-    exportBilletsCsv,
     saveInfo,
     exportTripBackup,
     exportItineraryCalendar,

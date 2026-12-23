@@ -1,6 +1,6 @@
 // Liens Google Maps et coordonnées des villes.
-import { esc, safeUrl, stripAccents } from './textes.js?v=310';
-import { DEMO_PREVIEW } from './etat.js?v=310';
+import { esc, safeUrl, stripAccents } from './textes.js?v=311';
+import { DEMO_PREVIEW } from './etat.js?v=311';
 
 const CITY_COORDS = {
     'lisbonne': [38.7223, -9.1393],

@@ -14,3 +14,5 @@ export const saveToLocalStorage = (...args) => fonctions.saveToLocalStorage(...a
 export const setEditModalDeleteVisible = (...args) => fonctions.setEditModalDeleteVisible(...args);
 export const syncFilterToggle = (...args) => fonctions.syncFilterToggle(...args);
 export const updateCountdown = (...args) => fonctions.updateCountdown(...args);
+export const hideImportNote = (...args) => fonctions.hideImportNote(...args);
+export const refreshAfterCategoryChange = (...args) => fonctions.refreshAfterCategoryChange(...args);

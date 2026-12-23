@@ -54,5 +54,10 @@ test('le tri replace correctement les dates courtes d’un séjour qui traverse 
 test('le sélecteur de tri est relié aux filtres et remis à zéro avec eux', () => {
     assert.match(htmlSource, /data-billet-filter="sort"/);
     assert.match(appSource, /currentBilletFilters = \{ query: '', status: 'all', sort: 'date' \}/);
-    assert.match(appSource, /const billetSort = document\.getElementById\('billet-sort-filter'\)/);
+    const corps = nom => appSource.slice(appSource.indexOf(nom), appSource.indexOf('\n}', appSource.indexOf(nom)));
+    const vider = corps('function clearBilletFilters() {');
+    assert.match(vider, /currentBilletFilters = \{ query: '', status: 'all', sort: 'date' \}/);
+    assert.match(vider, /const sort = document\.getElementById\('billet-sort-filter'\);[\s\S]*sort\.value = 'date'/);
+    // Bouton « Effacer les filtres », et changement de compte ou de séjour.
+    for (const nom of ['function resetBilletFilters() {', 'window.resetAppDataForSyncContext = ']) assert.match(corps(nom), /\n    clearBilletFilters\(\);/, nom);
 });
