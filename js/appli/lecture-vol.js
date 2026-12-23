@@ -1,7 +1,7 @@
 // Vol collé depuis un e-mail : retrouver la compagnie, les aéroports, les dates et les heures.
-import { esc, stripAccents } from './textes.js?v=313';
-import { dateToBookingValue } from './dates.js?v=313';
-import { clearFilledFieldErrors, syncDateText } from './champs.js?v=313';
+import { esc, stripAccents } from './textes.js?v=315';
+import { dateToBookingValue } from './dates.js?v=315';
+import { clearFilledFieldErrors, syncDateText } from './champs.js?v=315';
 
 // --- ANALYSE AUTOMATIQUE D'UN EMAIL DE CONFIRMATION DE VOL ---
 // Best-effort : extrait ce qu'elle reconnaît (aéroports, horaires,

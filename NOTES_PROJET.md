@@ -136,7 +136,7 @@
 - **Icône « G » gris dans le simulateur** (20/12) : Vient du simulateur (certificats refusés par `SafariViewService`), pas du site. Pour tester l'icône : servir le site depuis le Mac (`npm run fictif -- --avec-sw`).
 - **Ouverture animée** (20/12) : Appli installée seulement (`display-mode: standalone`). Durée : 2,2 s dans `css/epure.css` (`opening-out`), au moins 2 s demandé par Mohamed (`tests/appli-installee.test.mjs`).
 - **Mode « Aujourd'hui »** (20/12) : `js/aujourdhui.js` et `renderTodayMode` (`js/app.js`), tests `tests/aujourdhui.test.mjs`. Se voit avec le séjour fictif « Hiver à Montréal ». Utilise l'heure du téléphone.
-- **Version en ligne** (23/12) : `main` = `a3be265`, **version construite** publiée par GitHub Actions après vérification complète (tests, base simulée, 32 parcours sur les deux versions) (entrée `assets/index-BpgSpQYR.js`, cache `befded2db88d6`, source `?v=312`, Firebase 13.4.0 allégé, fenêtres `<dialog>`, écran « État du service », import d'une réservation par e-mail, photo d'accueil moyenne sur téléphone, Firestore chargé seulement quand il sert, icônes réduites aux 104 utilisées, pastille d'état de la synchro) (21/12/2026), avec la carte du séjour. Règles en ligne : n° 4 (`firestore.rules`, lien de lecture sans compte, publiées le 21/12/2026).
+- **Version en ligne** (23/12) : `main` = `72fa068`, **version construite** publiée par GitHub Actions après vérification complète (tests, base simulée, 33 parcours sur les deux versions) (entrée `assets/index-1SCdkSzX.js`, cache `bc5a36e7227b4`, source `?v=313`, Firebase 13.4.0 allégé, fenêtres `<dialog>`, écran « État du service », import d'une réservation par e-mail, photo d'accueil moyenne sur téléphone, Firestore chargé seulement quand il sert, icônes réduites aux 104 utilisées, pastille d'état de la synchro) (21/12/2026), avec la carte du séjour. Règles en ligne : n° 4 (`firestore.rules`, lien de lecture sans compte, publiées le 21/12/2026).
 - **Carte du séjour** (20/12) : `js/carte.js` et la section « CARTE DU SÉJOUR » de `js/app.js`, tests `tests/carte.test.mjs`, outil dans `vendor/maplibre-gl-6.20.0/`. Champ `position` (« lat,lng »). Se voit avec le séjour fictif « Hiver à Montréal ». En ligne depuis le 20/12.
 - **Choix Planning / Carte** (20/12) : calculé par `renderTripMap`, appelé au début de `renderProgramme`. Contrôler la démo publique (`?demo=japon`) avant chaque mise en ligne : elle ne passe pas par `refreshAllUI` à l'ouverture.
 - **Du planning à la carte** (20/12) : `showStageOnMap` (`js/app.js`). La carte Google du Carnet (`refreshMapEmbed`) ne reçoit son adresse que si elle est visible. En ligne depuis le 20/12.
@@ -182,7 +182,8 @@
 - **Page Budget dans `js/pages/budget.js`** (23/12) : ses boutons sont dans `BUDGET_ACTIONS` ; ce qu'elle demande à `app.js` passe par `js/appli/appels.js`. En ligne depuis le 23/12.
 - **Réservations et Documents dans `js/pages/`** (23/12) : `reservations.js` et `documents.js`, comme le Budget. En ligne depuis le 23/12.
 - **Préparatifs dans `js/pages/preparatifs.js`** (23/12) : listes, filtres et idées ; parcours `preparatifs`. Une fonction donnée à `brancher` doit être une `function` (pas une constante), sinon l'appli ne démarre pas. En ligne depuis le 23/12.
-- **Les deux cartes dans `js/pages/carte-sejour.js` et `js/pages/adresses.js`** (23/12) ; parcours `cartes`. Compteur des anciennes catégories de préparatifs corrigé. Pas encore en ligne.
+- **Les deux cartes dans `js/pages/carte-sejour.js` et `js/pages/adresses.js`** (23/12) ; parcours `cartes`. Compteur des anciennes catégories de préparatifs corrigé. En ligne depuis le 23/12.
+- **Itinéraire dans `js/pages/itineraire.js`** (23/12) ; parcours `planning`. Le reste de l'appli choisit la journée affichée par `showItineraryDay`, jamais en écrivant dans l'état de la page. « Réduire les animations » : transitions à 0 s et non 0,01 ms (`css/base.css`), sinon la page reste cachée une image à l'ouverture. Pas encore en ligne.
 - **Version 249 en ligne** (20/12) : fuseaux horaires des vols et trajets mis en ligne ; 877 tests.
 - **Bilan des dépenses en CSV** (20/12) : l'export CSV du budget contient le bilan complet (totaux, catégories, soldes, qui doit quoi), mêmes chiffres que la page.
 - **Version 251 en ligne** (20/12) : bilan des dépenses en CSV mis en ligne ; 881 tests.
@@ -292,7 +293,7 @@
 ## 4. Pour reprendre une session
 
 - Dossier : `~/Documents/Moi/ProjetBTS/GetReady` (déplacé en décembre 2026 ; avant : `~/Documents/YnovCampus/ProjetBTS/`, chemin encore cité dans d'anciennes entrées du journal).
-- Branche actuelle : `phase-2-securite` (créée le 19/12 à partir de la fin de `phase-1-design`, qui ne reçoit plus de commits). `main` = `a3be265` = version en ligne, construite par GitHub Actions (23/12/2026).
+- Branche actuelle : `phase-2-securite` (créée le 19/12 à partir de la fin de `phase-1-design`, qui ne reçoit plus de commits). `main` = `72fa068` = version en ligne, construite par GitHub Actions (23/12/2026).
 - **Mode données fictives (phase 1)** : `npm run fictif`, puis http://127.0.0.1:8010 (comptes et mot de passe de test dans `outils/donnees-fictives/LISEZMOI.md`). Remise à zéro : http://127.0.0.1:8010/__fictif/reinitialiser.
 - Lancer le site normal : `python3 -m http.server 8000`, puis http://localhost:8000/?demo=japon. Garder le port 8000 (autorisé par le Worker de vols). Pour repartir d'un cache neuf, prendre un autre port, par exemple 8001.
 - **Piège du cache :** après une modification du site, lancer `npm run versions` : un seul numéro `?v=` sur tous les scripts et styles.
@@ -328,8 +329,8 @@
 |---|---|
 | `index.html` (~1 160 lignes) | Toutes les pages, la navigation, l'écran de connexion et 13 fenêtres |
 | `js/appli/*.js` | Base de l'appli : séjour ouvert (`appData`), dates, calculs du budget, exports, démo (décision 0008) |
-| `js/pages/*.js` | Une page par fichier, avec ses boutons : Budget, Réservations, Documents, Préparatifs, carte du séjour, adresses |
-| `js/app.js` (6 270 lignes) | Affichage de chaque page et actions des boutons |
+| `js/pages/*.js` | Une page par fichier, avec ses boutons : Budget, Réservations, Documents, Préparatifs, Itinéraire, carte du séjour, adresses |
+| `js/app.js` (5 421 lignes) | Affichage de chaque page et actions des boutons |
 | `js/firebase-sync.js` | Comptes, synchronisation avec Firestore, séjours multiples, invitations ; il écrit aussi le HTML des écrans Compte et Partager (logique : phase 2 ; textes et style : modifiables en phase 1) |
 | `js/dialogs.js` | Fenêtres de l'appli : question oui/non, question avec champ, message (M9) |
 | `js/currency.js` | Taux de change et convertisseur de devises |
@@ -617,6 +618,7 @@
 - **23/12/2026 (Ranger le code, Réservations et documents)** — deux parties du Carnet ont leur fichier dans `js/pages/` ; 1047 tests.
 - **23/12/2026 (Ranger le code, Préparatifs)** — la page Préparatifs a son fichier ; nouveau parcours ; 1047 tests.
 - **23/12/2026 (Ranger le code, les deux cartes)** — carte du séjour et adresses dans leurs fichiers ; compteur des préparatifs corrigé ; 1047 tests.
+- **23/12/2026 (Ranger le code, Itinéraire)** — le planning et son éditeur ont leur fichier ; nouveau parcours ; 1047 tests.
 
 ## 9. En attente de Mohamed
 

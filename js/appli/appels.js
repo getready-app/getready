@@ -21,3 +21,8 @@ export const deletedLabel = (...args) => fonctions.deletedLabel(...args);
 export const renderProgramme = (...args) => fonctions.renderProgramme(...args);
 export const renderTodayCard = (...args) => fonctions.renderTodayCard(...args);
 export const shouldReduceMotion = (...args) => fonctions.shouldReduceMotion(...args);
+export const commentBadgeHtml = (...args) => fonctions.commentBadgeHtml(...args);
+export const isTripReadOnly = (...args) => fonctions.isTripReadOnly(...args);
+export const placeWishOn = (...args) => fonctions.placeWishOn(...args);
+export const refreshItineraryViews = (...args) => fonctions.refreshItineraryViews(...args);
+export const showMessageAfterModal = (...args) => fonctions.showMessageAfterModal(...args);

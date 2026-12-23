@@ -57,7 +57,10 @@ test('appels.js : chaque appel transmis est branché par app.js à une vraie fon
     const pages = [...codes].filter(([nom]) => nom.startsWith('pages/')).map(([, code]) => code.match(/^import \{ (.+) \} from '\.\.\/appli\/appels\.js/m)?.[1].split(', ') || []).flat();
     for (const [, nom, transmis] of appels) {
         assert.equal(nom, transmis);
-        assert.match(principal, new RegExp(`^(?:async )?function ${nom}\\(`, 'm'), nom);
+        // Une vraie fonction d'app.js, ou d'une page qu'app.js importe (la carte redemande ainsi le planning, sans boucle).
+        const estFonction = code => new RegExp(`^(?:export )?(?:async )?function ${nom}\\(`, 'm').test(code);
+        const dePage = [...principal.matchAll(/^import \{ (.+) \} from '\.\/(pages\/\w[\w-]*\.js)/gm)].find(([, noms]) => noms.split(', ').includes(nom));
+        assert.ok(estFonction(dePage ? codes.get(dePage[2]) : principal), nom);
         assert.ok(pages.includes(nom), `${nom} ne sert à aucune page`);
     }
 });
