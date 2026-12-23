@@ -1,6 +1,6 @@
 // Changer les dates d’une étape : journées à déplacer, à ajouter ou restées en dehors du séjour.
-import { appData } from './etat.js?v=309';
-import { buildCalendarDate, dateToItineraryValue, dateToPickerValue, itineraryDatesBetween, parseExactDate, parsePickerDate, resolveTripDate, shortItineraryRange } from './dates.js?v=309';
+import { appData } from './etat.js?v=310';
+import { buildCalendarDate, dateToItineraryValue, dateToPickerValue, itineraryDatesBetween, parseExactDate, parsePickerDate, resolveTripDate, shortItineraryRange } from './dates.js?v=310';
 
 // --- Nouvelles dates d'une étape ou du séjour (T6) ---
 // Changer des dates ne supprime jamais une journée ni une activité.

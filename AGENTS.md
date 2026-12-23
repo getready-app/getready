@@ -45,7 +45,8 @@ Site statique, HTML + CSS + JavaScript natif en modules ES. **Le site ne charge 
 |---|---|
 | `index.html` (1 160 lignes) | Pages `#page-accueil`, `#page-programme`, `#page-checklist`, `#page-budget`, `#page-infos`, `#page-settings`, écran de connexion `#auth-gate`, 13 fenêtres `div.modal[role=dialog]` |
 | `js/appli/*.js` | Base de l'appli (décision 0008) : textes, état (`appData`, remplacé seulement par `setAppData`), dates, champs, trajets, calculs du budget, exports, cartes. Un fichier ne se sert que de plus simples que lui, jamais d'`app.js` (`tests/decoupage.test.mjs`). Nouveau fichier : l'ajouter à `sw.js` |
-| `js/app.js` (7 955 lignes) | Rendu des pages et actions ; découpage page par page en cours (lot 1b) |
+| `js/pages/*.js` | Une page par fichier, avec ses boutons (`BUDGET_ACTIONS`…, ajoutés à `ACTIONS`). Budget fait. Une page n'importe jamais `app.js` : ce qu'elle lui demande passe par `js/appli/appels.js` (`brancher`) |
+| `js/app.js` (7 435 lignes) | Rendu des pages et actions ; découpage page par page en cours (lot 1b) |
 | `js/firebase-sync.js` (1 323 lignes) | Connexion, synchronisation `onSnapshot`, séjours multiples, invitations, panneau Compte. SDK Firebase 13.4.0 chargé depuis `vendor/firebase-13.4.0/` |
 | `outils/donnees-fictives/` | Mode données fictives (phase 1, décision 0002) : faux SDK Firebase branché par une import map, données inventées, serveur local sur 127.0.0.1:8010. Jamais chargé par le site publié (tests de sécurité). |
 | `js/dialogs.js` | Fenêtres de l'appli (`askConfirm`, `askText`, `showMessage`, élément `<dialog>`) à la place de `confirm` / `prompt` / `alert` (M9) |
@@ -98,7 +99,7 @@ Le port 8000 est une origine autorisée par le Worker de vols : garde-le.
 
 ## Conventions du code actuel
 
-- **Aucun JavaScript dans le HTML.** Boutons : `data-action="nomDeFonction"`, arguments JSON dans `data-action-args`, options `data-action-target`, `data-action-event`… Un écouteur délégué n'appelle que les fonctions de la liste blanche `const ACTIONS = { … }` (fin de `app.js`). **Toute nouvelle action doit y être ajoutée.**
+- **Aucun JavaScript dans le HTML.** Boutons : `data-action="nomDeFonction"`, arguments JSON dans `data-action-args`, options `data-action-target`, `data-action-event`… Un écouteur délégué n'appelle que les fonctions de la liste blanche `const ACTIONS = { … }` (fin de `app.js`). **Toute nouvelle action doit y être ajoutée**, ou dans la liste de sa page (`js/pages/`).
 - Toute donnée affichée en HTML passe par `esc()` ; tout lien par `safeUrl()` (http/https seulement).
 - CSS : le nouveau style va dans `epure.css` (couche `epure`) ; `epure-force.css` seulement pour battre un `!important` ancien.
 - **Après chaque changement du site** : `npm run versions`. Un seul numéro `?v=` sur tous les scripts et styles, même ceux appelés entre eux, et un nouveau `CACHE_VERSION`. Sinon, un appareil déjà utilisé mélange ses anciens fichiers et les nouveaux (`tests/versions.test.mjs`).

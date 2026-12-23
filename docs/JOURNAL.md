@@ -5,9 +5,26 @@
 
 ---
 
-## 23/12/2026 (Ranger le code, lot 1b, première partie) — La base de l'appli sort d'`app.js`
+## 23/12/2026 (Ranger le code, lot 1b, page Budget) — Première page dans son propre fichier
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **`js/pages/budget.js`** (530 lignes) : dépenses, filtres, plafonds, participants, qui doit quoi, export CSV, et ses 17 boutons (`BUDGET_ACTIONS`). `js/app.js` passe de 7 955 à 7 435 lignes.
+- **`js/appli/appels.js`** : ce que la page demande au reste de l'appli (ouvrir une fenêtre, enregistrer, annuler…). La page ne dépend jamais d'`app.js` : aucune boucle (décision 0008).
+- **Rien ne change à l'écran, ni dans les données.** Code déplacé à l'identique, puis comparé. Seule réécriture : remettre les filtres à zéro était écrit deux fois, c'est maintenant `clearBudgetFilters`.
+- **Tests** : `npm test` 1047 sur 1047 (2 nouveaux : appels branchés, boutons dans la liste) ; 31 parcours sans écart sur les deux versions (62 sur 62). **Versions** : `app.js?v=310`, `app.css?v=310`, service worker `v370`.
+
+### PROCHAINE ÉTAPE
+
+Mise en ligne (accord de Mohamed), puis la page Réservations et documents.
+
+---
+
+## 23/12/2026 (Ranger le code, lot 1b, première partie) — La base de l'appli sort d'`app.js`
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, puis en ligne.
 
 ### Ce qui a été fait
 
@@ -18,7 +35,7 @@
 
 ### PROCHAINE ÉTAPE
 
-Mise en ligne (accord de Mohamed), puis la page Budget dans ses propres fichiers.
+En ligne le 23/12/2026 à 0 h 48 (demande de fusion 80, accord de Mohamed ; 56 fichiers identiques, 14 contrôles du vrai site sans écart). Ensuite : la page Budget dans ses propres fichiers.
 
 ---
 
