@@ -1,6 +1,6 @@
 # 0008 — Découper `app.js` par couches, sans changer de technologie
 
-- **Statut :** base, Budget, Réservations et Documents en ligne, Préparatifs faits le 23/12/2026, à la demande de Mohamed (« Ranger le code », lot 1b).
+- **Statut :** base, Budget, Réservations, Documents et Préparatifs en ligne le 23/12/2026, à la demande de Mohamed (« Ranger le code », lot 1b).
 - **Contexte :** `js/app.js` faisait 9 698 lignes et 519 fonctions. Tout y était mélangé : calculs, données, pages. Difficile à relire, à expliquer, et à modifier sans risque.
 
 ## Choix

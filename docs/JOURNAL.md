@@ -7,7 +7,7 @@
 
 ## 23/12/2026 (Ranger le code, lot 1b, page Préparatifs) — Les listes et les idées dans leur fichier
 
-**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, puis en ligne.
 
 ### Ce qui a été fait
 
@@ -19,7 +19,7 @@
 
 ### PROCHAINE ÉTAPE
 
-Mise en ligne (accord de Mohamed), le compteur des anciennes catégories, puis Itinéraire et carte.
+En ligne le 23/12/2026 à 10 h 06 (demande de fusion 83, accord de Mohamed ; 56 fichiers identiques, 14 contrôles du vrai site sans écart). Ensuite : le compteur des anciennes catégories, puis Itinéraire et carte.
 
 ---
 
