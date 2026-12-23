@@ -7,7 +7,7 @@
 
 ## 23/12/2026 (Ranger le code, lot 1b, page Budget) — Première page dans son propre fichier
 
-**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, puis en ligne.
 
 ### Ce qui a été fait
 
@@ -18,7 +18,7 @@
 
 ### PROCHAINE ÉTAPE
 
-Mise en ligne (accord de Mohamed), puis la page Réservations et documents.
+En ligne le 23/12/2026 à 2 h 25 (demande de fusion 81, accord de Mohamed ; 56 fichiers identiques, 14 contrôles du vrai site sans écart). La première publication a été bloquée par le parcours `carte-animee`, trop dépendant de la vitesse de la machine (même échec sur la version d'avant) ; relancée, elle est passée. Parcours réécrit : il compare la place du repère au départ et à l'arrivée, avec un contre-essai sans animation. Ensuite : la page Réservations et documents.
 
 ---
 
