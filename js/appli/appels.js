@@ -26,3 +26,8 @@ export const isTripReadOnly = (...args) => fonctions.isTripReadOnly(...args);
 export const placeWishOn = (...args) => fonctions.placeWishOn(...args);
 export const refreshItineraryViews = (...args) => fonctions.refreshItineraryViews(...args);
 export const showMessageAfterModal = (...args) => fonctions.showMessageAfterModal(...args);
+export const applyAppearancePreferences = (...args) => fonctions.applyAppearancePreferences(...args);
+export const usualDeparture = (...args) => fonctions.usualDeparture(...args);
+export const replaceModal = (...args) => fonctions.replaceModal(...args);
+export const switchDashboardTab = (...args) => fonctions.switchDashboardTab(...args);
+export const switchNotebookTab = (...args) => fonctions.switchNotebookTab(...args);

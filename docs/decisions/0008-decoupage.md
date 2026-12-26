@@ -1,6 +1,6 @@
 # 0008 — Découper `app.js` par couches, sans changer de technologie
 
-- **Statut :** base, Budget, Réservations, Documents, Préparatifs, Itinéraire et les deux cartes en ligne le 23/12/2026, à la demande de Mohamed (« Ranger le code », lot 1b).
+- **Statut :** base, Budget, Réservations, Documents, Préparatifs, Itinéraire et les deux cartes en ligne le 23/12/2026 ; vols et trajets faits le 26/12, à la demande de Mohamed (« Ranger le code », lot 1b).
 - **Contexte :** `js/app.js` faisait 9 698 lignes et 519 fonctions. Tout y était mélangé : calculs, données, pages. Difficile à relire, à expliquer, et à modifier sans risque.
 
 ## Choix
@@ -34,6 +34,8 @@ Chaque page est un fichier de `js/pages/`. Elle se sert de la base, jamais d'`ap
 | Budget (dépenses, filtres, plafonds, participants, qui doit quoi) | `budget.js` |
 | Réservations du Carnet (liste, filtres et tri, formulaire, partage) | `reservations.js` |
 | Documents de voyage du Carnet | `documents.js` |
+| Vols et trajets du Carnet (cartes, formulaires, recherche de vol) | `vols-trajets.js` |
+| Import d'un e-mail de réservation | `import-email.js` |
 | Préparatifs (listes, filtres, idées) | `preparatifs.js` |
 | Itinéraire (étapes, journées, activités, éditeur, déplacement) | `itineraire.js` |
 | Carte du séjour (page Itinéraire), placer un lieu | `carte-sejour.js` |
@@ -43,7 +45,7 @@ Chaque page est un fichier de `js/pages/`. Elle se sert de la base, jamais d'`ap
 
 ## Suite
 
-Une page à la fois, chacune avec ses boutons, dans une demande de fusion à part : reste du Carnet (vols et trajets, infos, envies, votes, commentaires), Accueil et « Mes séjours », Réglages. À la fin, `app.js` ne fait plus que démarrer l'appli.
+Une page à la fois, chacune avec ses boutons, dans une demande de fusion à part : reste du Carnet (infos, envies, votes, commentaires), Accueil et « Mes séjours », Réglages. À la fin, `app.js` ne fait plus que démarrer l'appli.
 
 ## Retour en arrière
 

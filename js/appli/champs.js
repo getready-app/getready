@@ -1,6 +1,6 @@
 // Champs des formulaires : dates et heures à saisir, messages d’erreur sous un champ.
-import { esc } from './textes.js?v=315';
-import { BOOKING_DATE_FIELDS, dateToBookingValue, dateToPickerValue, dateToStoredValue, parsePickerDate, timeToPickerValue, usesFullDates } from './dates.js?v=315';
+import { esc } from './textes.js?v=316';
+import { BOOKING_DATE_FIELDS, dateToBookingValue, dateToPickerValue, dateToStoredValue, parsePickerDate, timeToPickerValue, usesFullDates } from './dates.js?v=316';
 
 export function syncDateText(input) {
     clearFieldError(input);
