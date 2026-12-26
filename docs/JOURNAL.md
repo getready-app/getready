@@ -5,9 +5,26 @@
 
 ---
 
-## 23/12/2026 (Ranger le code, lot 1b, page Itinéraire) — Le planning et son éditeur dans leur fichier
+## 26/12/2026 (Ranger le code, lot 1b, vols et trajets) — Une partie du Carnet dans ses fichiers
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **`js/pages/vols-trajets.js`** (737 lignes, 11 boutons) : cartes et détail des vols et trajets, formulaires, recherche d'un vol par son numéro. **`js/pages/import-email.js`** (122 lignes, 3 boutons) : fenêtre « Importer une réservation ». `js/app.js` passe de 5 421 à 4 594 lignes.
+- **Rien ne change à l'écran, ni dans les données.** Code déplacé à l'identique, puis comparé ; mêmes 207 boutons. Seule réécriture : `usualDeparture` devient une vraie fonction, pour pouvoir être branchée au démarrage.
+- **Nouveau parcours `vols-trajets`** (50 contrôles) : joué aussi sur la version d'avant, même résultat. Chercher, coller, enregistrer et déplier un vol n'avaient pas encore de parcours.
+- **Tests** : `npm test` 1047 sur 1047 ; 35 parcours sans écart sur les deux versions (70 sur 70). **Versions** : `app.js?v=316`, `app.css?v=316`, service worker `v376`.
+
+### PROCHAINE ÉTAPE
+
+Mise en ligne (accord de Mohamed), puis la fin du Carnet (infos, envies, votes, commentaires).
+
+---
+
+## 23/12/2026 (Ranger le code, lot 1b, page Itinéraire) — Le planning et son éditeur dans leur fichier
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, puis en ligne.
 
 ### Ce qui a été fait
 
@@ -21,7 +38,7 @@
 
 ### PROCHAINE ÉTAPE
 
-Mise en ligne (accord de Mohamed), puis le reste du Carnet (vols et trajets, infos, envies, votes, commentaires).
+En ligne le 23/12/2026 à 12 h 41 (demande de fusion 85, accord de Mohamed ; 56 fichiers identiques, 14 contrôles du vrai site sans écart). Ensuite : le reste du Carnet (vols et trajets, infos, envies, votes, commentaires).
 
 ---
 
