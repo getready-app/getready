@@ -7,7 +7,7 @@
 
 ## 26/12/2026 (Ranger le code, lot 1b, vols et trajets) — Une partie du Carnet dans ses fichiers
 
-**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, puis en ligne.
 
 ### Ce qui a été fait
 
@@ -18,7 +18,7 @@
 
 ### PROCHAINE ÉTAPE
 
-Mise en ligne (accord de Mohamed), puis la fin du Carnet (infos, envies, votes, commentaires).
+En ligne le 26/12/2026 à 23 h 22 (demande de fusion 86, accord de Mohamed ; 56 fichiers identiques, 14 contrôles du vrai site sans écart). Ensuite : la fin du Carnet (infos, envies, votes, commentaires).
 
 ---
 
