@@ -53,3 +53,6 @@ export function actionAttrs(action, args = [], options = {}) {
     if (options.preventDefault) attributes.push('data-action-prevent-default');
     return attributes.join(' ');
 }
+
+// Début d’un texte (envie, message), pour le message « Supprimé : … ».
+export const shortText = text => (String(text).length > 40 ? `${String(text).slice(0, 39)}…` : String(text));

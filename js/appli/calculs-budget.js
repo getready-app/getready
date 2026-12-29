@@ -1,7 +1,7 @@
 // Budget : parts de chacun, remboursements, catégories. Uniquement des calculs, aucune page.
-import { convertCurrency, formatCurrency } from '../currency.js?v=316';
-import { esc } from './textes.js?v=316';
-import { appData } from './etat.js?v=316';
+import { convertCurrency, formatCurrency } from '../currency.js?v=317';
+import { esc } from './textes.js?v=317';
+import { appData } from './etat.js?v=317';
 
 // Couleurs de l'anneau : famille violet / bleu de l'identité GetReady.
 export const BUDGET_CHART_COLORS = {

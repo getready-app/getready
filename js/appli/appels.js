@@ -31,3 +31,7 @@ export const usualDeparture = (...args) => fonctions.usualDeparture(...args);
 export const replaceModal = (...args) => fonctions.replaceModal(...args);
 export const switchDashboardTab = (...args) => fonctions.switchDashboardTab(...args);
 export const switchNotebookTab = (...args) => fonctions.switchNotebookTab(...args);
+export const commentAuthor = (...args) => fonctions.commentAuthor(...args);
+export const currentVoter = (...args) => fonctions.currentVoter(...args);
+export const renderVotes = (...args) => fonctions.renderVotes(...args);
+export const renderWishlist = (...args) => fonctions.renderWishlist(...args);

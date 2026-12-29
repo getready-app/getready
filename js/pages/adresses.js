@@ -1,8 +1,8 @@
 // Carte & adresses du Carnet : hébergement de départ, activité d’arrivée, carte Google Maps publique et lien d’itinéraire.
-import { esc, safeUrl } from '../appli/textes.js?v=316';
-import { appData } from '../appli/etat.js?v=316';
-import { itineraryDayText } from '../appli/dates.js?v=316';
-import { buildDirectionsUrl, buildMapEmbedUrl, buildRouteEmbedUrl, extractLatLng, isShortMapsLink, mapsOpenLink, resolvedLinkCache, resolveShortLink } from '../appli/liens-cartes.js?v=316';
+import { esc, safeUrl } from '../appli/textes.js?v=317';
+import { appData } from '../appli/etat.js?v=317';
+import { itineraryDayText } from '../appli/dates.js?v=317';
+import { buildDirectionsUrl, buildMapEmbedUrl, buildRouteEmbedUrl, extractLatLng, isShortMapsLink, mapsOpenLink, resolvedLinkCache, resolveShortLink } from '../appli/liens-cartes.js?v=317';
 
 // --- CARTE & ADRESSES (sans clé API — iframe Google Maps publique) ---
 let mapOrigin = '';

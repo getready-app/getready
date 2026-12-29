@@ -1,57 +1,58 @@
-import { configureCurrency, convertCurrency, currencyOptionsHTML, formatCurrency, updateCurrencyConverter, swapCurrencies, setBudgetBaseCurrency, fetchExchangeRate } from './currency.js?v=316';
+import { configureCurrency, convertCurrency, currencyOptionsHTML, formatCurrency, updateCurrencyConverter, swapCurrencies, setBudgetBaseCurrency, fetchExchangeRate } from './currency.js?v=317';
 // Fenêtres de l'appli (M9) : chargées avant ./firebase-sync.js, qui les trouve dans window.getReadyDialogs.
-import { askConfirm, askText, showMessage } from './dialogs.js?v=316';
-import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=316';
-import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, pieceMarkHtml, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=316';
-import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=316';
-import { parsePosition, walkEstimate } from './carte.js?v=316';
-import { addComment, cleanComment, commentCount, commentsOf, removeComment, retarget, timeLabel, toggleThumb, withoutTarget } from './commentaires.js?v=316';
-import { cleanWish, placeWish, wishesForVote, WISH_MAX } from './envies.js?v=316';
-import { castBallot, cleanVoteDraft, closeVote, removeBallot, VOTE_LIMITS, voteResults, waitingVotes } from './votes.js?v=316';
-import { tripReminders } from './rappels.js?v=316';
-import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=316';
-import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=316';
-import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=316';
-import { documentTitle, rowsToCheck } from './documents-voyage.js?v=316';
-import { alertText, convertLimits, limitAlerts, limitRows } from './plafonds.js?v=316';
-import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=316';
-import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=316';
-import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=316';
-import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=316';
-import { readProfile, writeProfile } from './profil.js?v=316';
-import { deviceShift } from './fuseaux.js?v=316';
-import { startActivityDrag } from './deplacement.js?v=316';
-import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=316';
-import { lignesEtat, repond, texteAide } from './etat-service.js?v=316';
-import { convertItinerary, alignVersions, followTripDates, FULL_DATES, fullDatesOpen } from './dates-itineraire.js?v=316';
-import { countAdditions, OLD_DEMO_KEY, readOldDemo } from './ancienne-demo.js?v=316';
-import './lien-lecture.js?v=316'; // avant firebase-sync.js : window.getReadyReadLinks
-import './firebase-sync.js?v=316';
+import { askConfirm, showMessage } from './dialogs.js?v=317';
+import { describeFocus, findFocus, isFocusLost, isReachable, keepFocus, regionHeading } from './focus.js?v=317';
+import { addPieces, configurePieces, forgetPieces, openPiece, pickPiece, piecesHtml, preparePieceEditor, refreshPieces, removePiece, savePieceDraft, sharePiece } from './pieces.js?v=317';
+import { dayPlan, directionsUrl, findPhone, placeInMapsLink, todayHtml, tripDay, whenText } from './aujourdhui.js?v=317';
+import { parsePosition, walkEstimate } from './carte.js?v=317';
+import { waitingVotes } from './votes.js?v=317';
+import { tripReminders } from './rappels.js?v=317';
+import { GROUP_EVENTS_MAX, groupEvents, groupItemKeys, isChannelToken, keyBytes, newDeviceId, pushReminders, pushSupport } from './notifications.js?v=317';
+import { budgetReportHtml, tripBookHtml } from './carnet-pdf.js?v=317';
+import { copyTitle, copyTrip, groupTrips, nextThing } from './mes-sejours.js?v=317';
+import { documentTitle, rowsToCheck } from './documents-voyage.js?v=317';
+import { alertText, convertLimits, limitAlerts, limitRows } from './plafonds.js?v=317';
+import { addDays, buildNewTrip, checkNewTrip, MAX_STOPS, nextArrival, splitPeople, suggestedTasks } from './nouveau-sejour.js?v=317';
+import { activitiesLine, reviewDays, reviewFacts, reviewMoment, settlementText, unpaidNote } from './bilan.js?v=317';
+import { CHECKED, COUNTRIES, countryNames, countrySources, countryTimes, isOutdated, plugText, tripCountries } from './pays.js?v=317';
+import { findModel, MODELS, modelExpenses, modelHint, modelNotes, modelTasks } from './modeles-sejour.js?v=317';
+import { readProfile, writeProfile } from './profil.js?v=317';
+import { deviceShift } from './fuseaux.js?v=317';
+import { pickLoginPhoto, resetLoginPhoto, restoreLoginPhoto, setLoginPhoto } from './photo-connexion.js?v=317';
+import { lignesEtat, repond, texteAide } from './etat-service.js?v=317';
+import { convertItinerary, alignVersions, followTripDates, FULL_DATES, fullDatesOpen } from './dates-itineraire.js?v=317';
+import { countAdditions, OLD_DEMO_KEY, readOldDemo } from './ancienne-demo.js?v=317';
+import './lien-lecture.js?v=317'; // avant firebase-sync.js : window.getReadyReadLinks
+import './firebase-sync.js?v=317';
 // Base de l’appli, du plus simple au plus complet : chaque fichier ne se sert que des précédents (docs/decisions/0008-decoupage.md).
-import { actionAttrs, completeLink, esc, safeUrl, stripAccents } from './appli/textes.js?v=316';
-import { appData, createEmptyTripData, DEMO_PREVIEW, DEMO_SCENARIO, ensureDataShape, newItemId, READ_LINK_VIEW, setAppData, STORAGE_KEY } from './appli/etat.js?v=316';
-import { dateToItineraryValue, dateToPickerValue, isSameDay, itineraryDatesBetween, itineraryDayText, itineraryFullDate, parsePickerDate, resolveTripDate, shortCalendarLabel, shortDayLabel, shortItineraryRange, sortedItineraryDays, timeSortKey, timeToPickerValue, tripRangeLabel, usesFullDates } from './appli/dates.js?v=316';
-import { clearFieldError, clearFieldErrorOnEdit, reportFieldErrors, syncDatePicker, syncDateText, syncPickerControls, syncTimePicker, syncTimeText } from './appli/champs.js?v=316';
-import { appointmentZone, arrivalText, flightTimes, transportTimes, tripTravels } from './appli/trajets.js?v=316';
-import { getBilletStatus, getBilletStatusLabel } from './appli/reservations-statut.js?v=316';
-import { clearExportMessages, exportItineraryCalendar, exportTripBackup, setTripBackupFeedback } from './appli/exports.js?v=316';
-import { BUDGET_CHART_COLORS, budgetBreakdownRows, budgetCategoryTiles, budgetDonutMarkup, describeUnconvertedExpenses } from './appli/calculs-budget.js?v=316';
-import { extractLatLng, findCityCoords } from './appli/liens-cartes.js?v=316';
-import { itineraryDaysOutsideTrip, itineraryTripOutsideMessage } from './appli/dates-etapes.js?v=316';
-import { brancher } from './appli/appels.js?v=316';
+import { actionAttrs, esc, safeUrl, stripAccents } from './appli/textes.js?v=317';
+import { appData, createEmptyTripData, DEMO_PREVIEW, DEMO_SCENARIO, ensureDataShape, newItemId, READ_LINK_VIEW, setAppData, STORAGE_KEY } from './appli/etat.js?v=317';
+import { dateToItineraryValue, dateToPickerValue, isSameDay, itineraryDatesBetween, itineraryDayText, itineraryFullDate, parsePickerDate, resolveTripDate, shortCalendarLabel, shortDayLabel, shortItineraryRange, sortedItineraryDays, timeSortKey, timeToPickerValue, tripRangeLabel, usesFullDates } from './appli/dates.js?v=317';
+import { clearFieldError, clearFieldErrorOnEdit, reportFieldErrors, syncDatePicker, syncDateText, syncPickerControls, syncTimePicker, syncTimeText } from './appli/champs.js?v=317';
+import { appointmentZone, arrivalText, flightTimes, transportTimes, tripTravels } from './appli/trajets.js?v=317';
+import { getBilletStatus, getBilletStatusLabel } from './appli/reservations-statut.js?v=317';
+import { clearExportMessages, exportItineraryCalendar, exportTripBackup, setTripBackupFeedback } from './appli/exports.js?v=317';
+import { BUDGET_CHART_COLORS, budgetBreakdownRows, budgetCategoryTiles, budgetDonutMarkup, describeUnconvertedExpenses } from './appli/calculs-budget.js?v=317';
+import { extractLatLng, findCityCoords } from './appli/liens-cartes.js?v=317';
+import { itineraryDaysOutsideTrip, itineraryTripOutsideMessage } from './appli/dates-etapes.js?v=317';
+import { brancher } from './appli/appels.js?v=317';
 // Les pages : chacune se sert de la base, jamais d’app.js.
-import { BUDGET_ACTIONS, budgetExportSummary, budgetResult, clearBudgetFilters, openAddBudgetModal, updateBudgetUI } from './pages/budget.js?v=316';
-import { clearBilletFilters, openAddBilletModal, renderBillets, RESERVATIONS_ACTIONS, resetBilletFilters, showBilletsToBook, sortBillets } from './pages/reservations.js?v=316';
-import { DOCUMENTS_ACTIONS, renderTravelDocuments, travelDocumentRows } from './pages/documents.js?v=316';
-import { buildChecklistSelector, checklistCategoryGroup, checklistCategoryLabel, collapsedChecklistCategories, currentChecklistScope, populateChecklistScopeSelector, PREPARATIFS_ACTIONS, renderChecklist, showChecklist, updateChecklistScopeVisibility } from './pages/preparatifs.js?v=316';
-import { CARTE_SEJOUR_ACTIONS, searchPlace, setItineraryView } from './pages/carte-sejour.js?v=316';
-import { ADRESSES_ACTIONS, populateHotelMapSelect, populateItineraryMapSelect, refreshMapEmbed } from './pages/adresses.js?v=316';
-import { dropBarDays, forgetItineraryChoices, ITINERAIRE_ACTIONS, openItineraryEditor, pluralActivities, renderItineraryEditor, renderProgramme, selectedItineraryProgrammeId, setMovingWish, showItineraryDay } from './pages/itineraire.js?v=316';
-import { deleteTransport, deleteVol, expandedTransports, expandedVols, openAddTransportModal, openAddVolModal, renderTransports, renderVols, VOLS_TRAJETS_ACTIONS } from './pages/vols-trajets.js?v=316';
-import { hideImportNote, IMPORT_EMAIL_ACTIONS, openImportReservation } from './pages/import-email.js?v=316';
+import { BUDGET_ACTIONS, budgetExportSummary, budgetResult, clearBudgetFilters, openAddBudgetModal, updateBudgetUI } from './pages/budget.js?v=317';
+import { clearBilletFilters, openAddBilletModal, renderBillets, RESERVATIONS_ACTIONS, resetBilletFilters, showBilletsToBook, sortBillets } from './pages/reservations.js?v=317';
+import { DOCUMENTS_ACTIONS, renderTravelDocuments, travelDocumentRows } from './pages/documents.js?v=317';
+import { buildChecklistSelector, checklistCategoryGroup, checklistCategoryLabel, collapsedChecklistCategories, currentChecklistScope, populateChecklistScopeSelector, PREPARATIFS_ACTIONS, renderChecklist, showChecklist, updateChecklistScopeVisibility } from './pages/preparatifs.js?v=317';
+import { CARTE_SEJOUR_ACTIONS, searchPlace, setItineraryView } from './pages/carte-sejour.js?v=317';
+import { ADRESSES_ACTIONS, populateHotelMapSelect, populateItineraryMapSelect, refreshMapEmbed } from './pages/adresses.js?v=317';
+import { forgetItineraryChoices, ITINERAIRE_ACTIONS, openItineraryEditor, renderItineraryEditor, renderProgramme, showItineraryDay } from './pages/itineraire.js?v=317';
+import { deleteTransport, deleteVol, expandedTransports, expandedVols, openAddTransportModal, openAddVolModal, renderTransports, renderVols, VOLS_TRAJETS_ACTIONS } from './pages/vols-trajets.js?v=317';
+import { hideImportNote, IMPORT_EMAIL_ACTIONS, openImportReservation } from './pages/import-email.js?v=317';
+import { COMMENTAIRES_ACTIONS, commentBadgeHtml, renderComments } from './pages/fil-commentaires.js?v=317';
+import { currentVoter, renderVotes, VOTES_ACTIONS } from './pages/votes-groupe.js?v=317';
+import { ENVIES_ACTIONS, placeWishOn, renderWishlist } from './pages/liste-envies.js?v=317';
+import { INFOS_ACTIONS, openAddInfoModal, renderInfos } from './pages/infos.js?v=317';
 
 // Ce que les pages demandent à app.js (js/appli/appels.js).
-brancher({ addWithUndo, applyAppearancePreferences, closeModal, commentBadgeHtml, deleteWithUndo, deletedLabel, hideImportNote, isTripReadOnly, openModal, placeWishOn, refreshAfterCategoryChange, refreshItineraryViews, renderDashboardSummary, renderProgramme, renderTodayCard, replaceModal, requireEditor, saveToLocalStorage, setEditModalDeleteVisible, shouldReduceMotion, showMessageAfterModal, switchDashboardTab, switchNotebookTab, syncFilterToggle, updateCountdown, usualDeparture });
+brancher({ addWithUndo, applyAppearancePreferences, closeModal, commentAuthor, commentBadgeHtml, currentVoter, deleteWithUndo, deletedLabel, hideImportNote, isTripReadOnly, openModal, placeWishOn, refreshAfterCategoryChange, refreshItineraryViews, renderDashboardSummary, renderProgramme, renderTodayCard, renderVotes, renderWishlist, replaceModal, requireEditor, saveToLocalStorage, setEditModalDeleteVisible, shouldReduceMotion, showMessageAfterModal, switchDashboardTab, switchNotebookTab, syncFilterToggle, updateCountdown, usualDeparture });
 
 function collectScheduleItems() {
     const items = [];
@@ -3268,85 +3269,6 @@ function createBudgetReport(statusId = 'budget-export-status') {
     catch { if (status) status.textContent = 'Ce navigateur ne sait pas imprimer. Ouvre GetReady dans Safari ou Chrome, puis réessaie.'; }
 }
 
-// --- INFOS ---
-function renderInfos() {
-    const list = document.getElementById('infos-list');
-    list.innerHTML = '';
-
-    const iconsMap = {
-        "urgence": '<i class="fa-solid fa-phone"></i>',
-        "hôtel": '<i class="fa-solid fa-bed"></i>',
-        "pass": '<i class="fa-solid fa-train"></i>',
-        "wifi": '<i class="fa-solid fa-wifi"></i>'
-    };
-
-    let html = '';
-    appData.infos.forEach(info => {
-        let currentIcon = '<i class="fa-solid fa-circle-info"></i>';
-        const lowerTitle = info.titre.toLowerCase();
-        const link = safeUrl(info.lien);
-        const sourcesHtml = (Array.isArray(info.sources) ? info.sources : []).map(source => {
-            const href = safeUrl(source?.url);
-            if (!href) return '';
-            const label = esc(source?.label || 'Source officielle');
-            return `<a class="info-source-link" href="${href}" target="_blank" rel="noopener noreferrer">${label}<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>`;
-        }).filter(Boolean).join('');
-
-        for (const [key, icon] of Object.entries(iconsMap)) {
-            if (lowerTitle.includes(key)) {
-                currentIcon = icon;
-                break;
-            }
-        }
-
-        html += `
-            <details class="notebook-row info-row">
-                <summary>
-                    <span class="notebook-row-icon is-blue" aria-hidden="true">${currentIcon}</span>
-                    <span class="notebook-row-copy"><strong>${esc(info.titre)}</strong>${info.desc ? `<small>${esc(info.desc)}</small>` : ''}</span>
-                    ${pieceMarkHtml('infos', info.id)}
-                    <i class="fa-solid fa-chevron-down notebook-row-chevron" aria-hidden="true"></i>
-                </summary>
-                <div class="notebook-row-body">
-                    ${info.desc ? `<p class="notebook-text">${esc(info.desc)}</p>` : ''}
-                    ${sourcesHtml ? `<div class="info-source-list" role="group" aria-label="Sources officielles">${sourcesHtml}</div>` : ''}
-                    ${piecesHtml('infos', info.id)}
-                    <div class="notebook-row-actions">
-                        ${link ? `<a href="${link}" target="_blank" rel="noopener noreferrer" class="billet-link">Ouvrir le lien</a>` : ''}
-                        <button type="button" class="notebook-row-edit" ${actionAttrs('openEditInfoModal', [info.id])}><i class="fa-solid fa-pen" aria-hidden="true"></i> Modifier</button>
-                    </div>
-                </div>
-            </details>
-        `;
-    });
-    list.innerHTML = html || '<p>Aucune info pour le moment. Garde ici une adresse, un code ou un numéro utile.</p>';
-
-    populateHotelMapSelect();
-    populateItineraryMapSelect();
-}
-
-function openAddInfoModal() {
-    document.getElementById('info-modal-title').innerText = "Ajouter une info utile";
-    setEditModalDeleteVisible('infos', false);
-    document.getElementById('info-edit-id').value = '';
-    document.getElementById('info-title').value = '';
-    document.getElementById('info-desc').value = '';
-    document.getElementById('info-lien').value = '';
-    openModal('modal-infos');
-}
-
-function openEditInfoModal(id) {
-    const info = appData.infos.find(i => i.id === id);
-    if (!info) return;
-    document.getElementById('info-modal-title').innerText = "Modifier l'info";
-    setEditModalDeleteVisible('infos', true);
-    document.getElementById('info-edit-id').value = info.id;
-    document.getElementById('info-title').value = info.titre || '';
-    document.getElementById('info-desc').value = info.desc || '';
-    document.getElementById('info-lien').value = info.lien || '';
-    openModal('modal-infos');
-}
-
 // --- RAPPELS SUR CET APPAREIL (js/notifications.js ; relais flight-api/src/rappels.js) ---
 // Avec l'accord de la personne, appareil par appareil et compte par compte. Le relais ne voit ni le compte, ni le séjour :
 // seulement une empreinte du séjour, l'adresse d'envoi du navigateur, et l'heure, le titre et la phrase de chaque rappel.
@@ -3557,415 +3479,9 @@ function renderPushPanel(feedback) {
     if (feedback !== undefined) document.getElementById('push-feedback').textContent = feedback;
 }
 
-// --- COMMENTAIRES ET 👍 (js/commentaires.js) ---
-// Sur les envies et les votes (toujours), et sur l'activité née d'une envie placée (seulement s'il y a déjà des messages).
-let openCommentTarget = '';
-
 function commentAuthor() {
     if (DEMO_PREVIEW) return 'Toi';
     return readProfile(profileOwner).prenom || dashboardUserName.split(/\s+/)[0] || 'Un membre';
-}
-
-function commentTargetLabel(cible) {
-    const [kind, id] = String(cible).split(':');
-    const same = item => String(item?.id) === id;
-    if (kind === 'envie') return (appData.envies || []).find(same)?.texte || '';
-    if (kind === 'vote') return (appData.votes || []).find(same)?.question || '';
-    return (appData.programme || []).flatMap(stage => stage.activites || []).find(same)?.texte || '';
-}
-
-// always : bulle même sans message. className : pour l'aligner sur les boutons voisins (votes).
-function commentBadgeHtml(kind, id, label, always, className = '') {
-    const { textes, pouces } = commentCount(appData.commentaires, `${kind}:${id}`);
-    if (!always && !textes && !pouces) return '';
-    const count = [textes && `${textes} message${textes > 1 ? 's' : ''}`, pouces && `${pouces} 👍`].filter(Boolean).join(', ') || 'aucun message';
-    const inside = className ? `<i class="fa-regular fa-comment" aria-hidden="true"></i> Commentaires${textes || pouces ? ` (${textes + pouces})` : ''}`
-        : `<i class="fa-regular fa-comment" aria-hidden="true"></i>${textes || pouces ? `<span>${textes + pouces}</span>` : ''}`;
-    return `<button type="button" class="${className || 'comment-badge'}" ${actionAttrs('openComments', [kind, id])} aria-label="${esc(`Commentaires sur « ${label} » : ${count}`)}">${inside}</button>`;
-}
-
-function openComments(kind, id) {
-    openCommentTarget = `${kind}:${id}`;
-    const input = document.getElementById('comment-input');
-    input.value = '';
-    clearFieldError(input);
-    renderComments();
-    openModal('modal-comments');
-}
-
-function renderComments() {
-    if (!openCommentTarget) return;
-    const voter = currentVoter();
-    const { textes, pouces, mine, names } = commentsOf(appData.commentaires, openCommentTarget, voter);
-    document.getElementById('comments-target').textContent = commentTargetLabel(openCommentTarget) || 'Idée supprimée entre-temps';
-    const thumb = document.getElementById('comments-thumb');
-    thumb.setAttribute('aria-pressed', String(mine));
-    thumb.disabled = !voter;
-    thumb.textContent = `👍 ${mine ? 'Partant·e' : 'Je suis partant·e'}${pouces.length ? ` · ${pouces.length}` : ''}`;
-    thumb.title = names.join(', ');
-    const now = new Date();
-    document.getElementById('comments-list').innerHTML = textes.length ? textes.map(item => `<li class="comment-item${item.isMine ? ' is-mine' : ''}">
-        <div class="comment-body"><div class="comment-meta"><strong>${esc(item.auteur)}</strong>${timeLabel(item.at, now) ? ` · ${esc(timeLabel(item.at, now))}` : ''}</div><div class="comment-text">${esc(item.texte)}</div></div>
-        ${item.isMine ? `<button type="button" class="comment-delete" ${actionAttrs('deleteComment', [item.id])} aria-label="Supprimer mon message"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>` : ''}
-    </li>`).join('') : '<li class="comments-empty">Pas encore de message. Écris le premier.</li>';
-    // Sans prénom (un compte créé avec une adresse e-mail n'a pas de nom) : « Un membre », jamais l'adresse.
-    const unnamed = !DEMO_PREVIEW && commentAuthor() === 'Un membre';
-    document.getElementById('comments-who').textContent = isReadOnlyTrip ? 'Lecture seule : tu peux lire les messages, sans en écrire.' : voter
-        ? `Signé « ${commentAuthor()} »${DEMO_PREVIEW ? ' (démo)' : ''}.${unnamed ? ' Ajoute ton prénom dans Réglages, « Profil », pour signer de ton prénom.' : ''}${names.length ? ` 👍 : ${names.join(', ')}.` : ''}`
-        : 'Connecte-toi pour écrire un message.';
-}
-
-function refreshCommentViews() {
-    renderComments();
-    renderWishlist();
-    renderVotes();
-    renderProgramme();
-}
-
-function handleCommentEnter(event) {
-    if (event.key === 'Enter') {
-        event.preventDefault();
-        sendComment();
-    } else clearFieldError(event.target);
-}
-
-function sendComment() {
-    const voter = currentVoter();
-    if (!openCommentTarget || !voter || !requireEditor()) return;
-    const input = document.getElementById('comment-input');
-    const cleaned = cleanComment(input.value);
-    if (cleaned.error) {
-        reportFieldErrors([[input, cleaned.error]]);
-        return;
-    }
-    appData.commentaires = addComment(appData.commentaires, { id: newItemId(), cible: openCommentTarget, texte: cleaned.texte, auteur: commentAuthor(), voter, at: new Date().toISOString() });
-    input.value = '';
-    clearFieldError(input);
-    saveToLocalStorage();
-    refreshCommentViews();
-    input.focus();
-}
-
-function toggleCommentThumb() {
-    const voter = currentVoter();
-    if (!openCommentTarget || !voter || !requireEditor()) return;
-    appData.commentaires = toggleThumb(appData.commentaires, { cible: openCommentTarget, auteur: commentAuthor(), voter, at: new Date().toISOString() });
-    saveToLocalStorage();
-    refreshCommentViews();
-}
-
-function deleteComment(commentId) {
-    const voter = currentVoter();
-    const item = (appData.commentaires || []).find(entry => String(entry?.id) === String(commentId) && entry.voter === voter);
-    if (!item || !requireEditor()) return;
-    deleteWithUndo(`Supprimé : « ${shortText(item.texte)} »`, ['commentaires'], () => {
-        appData.commentaires = removeComment(appData.commentaires, commentId, voter);
-    }, refreshCommentViews);
-}
-
-// --- LISTE D'ENVIES (js/envies.js) ---
-// Idées sans date, puis placées dans une journée (bouton « Placer », ou glissées sur une date de l'itinéraire).
-function renderWishlist() {
-    const list = document.getElementById('wishlist-items');
-    if (!list) return;
-    const wishes = (appData.envies || []).filter(wish => wish && wish.texte);
-    const vote = document.getElementById('wishlist-vote');
-    if (vote) vote.hidden = wishes.length < 2;
-    list.innerHTML = wishes.length ? wishes.map(wish => `<li class="wish-item">
-        <span class="wish-drag" data-wish-id="${esc(wish.id)}" aria-hidden="true" title="Glisser sur une journée"><i class="fa-solid fa-grip-vertical"></i></span>
-        <button type="button" class="wish-text" ${actionAttrs('editWish', [wish.id])} aria-label="${esc(`${wish.texte} · modifier`)}">${esc(wish.texte)}</button>
-        ${commentBadgeHtml('envie', wish.id, wish.texte, true)}
-        <button type="button" class="wish-place" ${actionAttrs('openPlaceWish', [wish.id])} aria-label="${esc(`Placer « ${wish.texte} » dans une journée`)}"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i><span class="wish-place-label"> Placer</span></button>
-        <button type="button" class="wish-delete" ${actionAttrs('deleteWish', [wish.id])} aria-label="${esc(`Supprimer « ${wish.texte} »`)}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
-    </li>`).join('') : '<li class="wishlist-empty">Aucune envie pour l’instant.</li>';
-}
-
-function handleWishEnter(event) {
-    if (event.key === 'Enter') {
-        event.preventDefault();
-        addWish();
-    } else clearFieldError(event.target);
-}
-
-function addWish() {
-    if (!requireEditor()) return;
-    const input = document.getElementById('wish-input');
-    const wish = cleanWish(input.value, appData.envies);
-    if (wish.error) {
-        reportFieldErrors([[input, wish.error]]);
-        return;
-    }
-    appData.envies = [...(appData.envies || []), { id: newItemId(), texte: wish.texte, at: new Date().toISOString() }];
-    input.value = '';
-    clearFieldError(input);
-    saveToLocalStorage();
-    renderWishlist();
-    input.focus();
-}
-
-const findWish = wishId => (appData.envies || []).find(wish => String(wish?.id) === String(wishId));
-const shortText = text => (String(text).length > 40 ? `${String(text).slice(0, 39)}…` : String(text));
-
-async function editWish(wishId) {
-    const wish = findWish(wishId);
-    if (!wish || !requireEditor()) return;
-    const text = await askText({ title: 'Modifier l’envie', label: 'Envie', value: wish.texte, confirmLabel: 'Enregistrer', maxLength: WISH_MAX });
-    if (text === null || !findWish(wishId)) return;
-    const cleaned = cleanWish(text, appData.envies, wishId);
-    if (cleaned.error) {
-        await showMessage({ title: 'Pas enregistré', message: cleaned.error });
-        return;
-    }
-    appData.envies = appData.envies.map(item => (String(item?.id) === String(wishId) ? { ...item, texte: cleaned.texte } : item));
-    saveToLocalStorage();
-    renderWishlist();
-}
-
-function deleteWish(wishId) {
-    const wish = findWish(wishId);
-    if (!wish || !requireEditor()) return;
-    deleteWithUndo(`Supprimé : « ${shortText(wish.texte)} »`, ['envies', 'commentaires'], () => {
-        appData.envies = (appData.envies || []).filter(item => String(item?.id) !== String(wishId));
-        if (appData.commentaires) appData.commentaires = withoutTarget(appData.commentaires, `envie:${wishId}`);
-    }, renderWishlist);
-}
-
-// Même fenêtre que « Déplacer l'activité » : la liste des journées de chaque étape.
-function openPlaceWish(wishId) {
-    const wish = findWish(wishId);
-    if (!wish || !requireEditor()) return;
-    setMovingWish(wish.id);
-    document.getElementById('move-activity-title').textContent = 'Placer l’envie';
-    document.getElementById('move-activity-name').textContent = wish.texte;
-    const stages = (appData.programme || []).filter(item => item.jours?.length);
-    document.getElementById('move-activity-hint').textContent = stages.length
-        ? 'Choisis la journée. Tu pourras ajouter l’heure ensuite.'
-        : 'Ajoute d’abord une étape et ses journées dans l’itinéraire.';
-    document.getElementById('move-activity-days').innerHTML = stages.map(item => `
-        <div class="move-stage" role="group" aria-label="${esc(item.ville || 'Étape')}">${stages.length > 1 ? `<h4>${esc(item.ville || 'Étape')}</h4>` : ''}<div class="move-days">${sortedItineraryDays(item).map(date => {
-            const count = (item.activites || []).filter(entry => entry.date === date).length;
-            return `<button type="button" class="move-day" ${actionAttrs('chooseActivityDay', [item.id, date])} aria-label="${esc(`${itineraryFullDate(date)}, ${pluralActivities(count)}`)}">${esc(shortDayLabel(date))}</button>`;
-        }).join('')}</div></div>`).join('');
-    openModal('modal-move');
-}
-
-// L'envie devient une activité sans heure de cette journée ; la journée s'affiche dans l'itinéraire. « Annuler » remet tout.
-function placeWishOn(wishId, stageId, date) {
-    setMovingWish(null);
-    const wish = findWish(wishId);
-    if (!wish || !requireEditor()) return;
-    const trial = { programme: JSON.parse(JSON.stringify(appData.programme || [])), envies: JSON.parse(JSON.stringify(appData.envies || [])) };
-    if (!placeWish(trial, { wishId, stageId, date }, () => 0)) return;
-    deleteWithUndo(`Placée au ${shortDayLabel(date)} : « ${shortText(wish.texte)} »`, ['programme', 'envies', 'commentaires'], () => {
-        let activityId = null;
-        placeWish(appData, { wishId, stageId, date }, () => (activityId = newItemId()));
-        if (appData.commentaires && activityId !== null) appData.commentaires = retarget(appData.commentaires, `envie:${wishId}`, `activite:${activityId}`);
-        showItineraryDay((appData.programme || []).find(item => String(item.id) === String(stageId))?.id ?? selectedItineraryProgrammeId, date);
-    }, refreshItineraryViews);
-}
-
-// Mettre au vote : la fenêtre « Nouveau vote », avec les envies comme choix (6 au plus).
-function openVoteFromWishes() {
-    const options = wishesForVote(appData.envies);
-    if (options.length < 2) return;
-    openAddVoteModal();
-    document.getElementById('vote-question').value = 'Quelle envie choisir ?';
-    document.getElementById('vote-options-fields').innerHTML = options.map((text, index) => voteOptionFieldHtml(index, text)).join('');
-    document.getElementById('vote-option-add').hidden = options.length >= VOTE_LIMITS.maxOptions;
-}
-
-document.addEventListener('pointerdown', event => {
-    const handle = event.target.closest?.('.wish-drag');
-    if (!handle || isTripReadOnly()) return;
-    const wish = findWish(handle.dataset.wishId);
-    const row = handle.closest('.wish-item');
-    if (!wish || !row) return;
-    startActivityDrag(event, {
-        label: wish.texte,
-        findTarget: (x, y) => document.elementFromPoint(x, y)?.closest('.itinerary-date-card') || null,
-        dropDays: () => dropBarDays('.itinerary-date-card'),
-        onStart: () => row.classList.add('is-moving'),
-        onDrop: card => placeWishOn(wish.id, ...JSON.parse(card.dataset.actionArgs))
-    });
-    window.addEventListener('pointerup', () => row.classList.remove('is-moving'), { once: true });
-    window.addEventListener('pointercancel', () => row.classList.remove('is-moving'), { once: true });
-});
-
-// --- VOTES DU GROUPE (js/votes.js) ---
-// Chaque compte vote pour lui-même : son empreinte (jamais son nom ni son adresse). Démo : un seul votant, sur cet appareil.
-function currentVoter() {
-    return DEMO_PREVIEW ? 'demo' : (window.getReadyTrips?.archiveKey?.() || '');
-}
-
-function voteCardHtml(vote, voter) {
-    const result = voteResults(vote, appData.voteBallots, voter);
-    const canVote = Boolean(voter) && !result.isClosed;
-    const winner = result.rows.find(row => String(row.id) === String(result.winner));
-    const plural = (count, word) => `${count} ${word}${count > 1 ? 's' : ''}`;
-    const state = result.isClosed ? `Terminé · choisi : ${winner?.texte || '—'}` : `Ouvert · ${plural(result.total, 'réponse')}`;
-    const options = result.rows.map(row => {
-        const isWinner = result.isClosed && String(row.id) === String(result.winner);
-        const label = `${row.texte} : ${plural(row.count, 'voix')}${row.isMine ? ', ton choix' : ''}${isWinner ? ', choix gardé' : ''}`;
-        return `<li><button type="button" class="vote-option${row.isMine ? ' is-mine' : ''}${isWinner ? ' is-winner' : ''}" ${canVote ? actionAttrs('castVote', [vote.id, row.id]) : 'disabled'} aria-pressed="${row.isMine}" aria-label="${esc(label)}">
-            <span class="vote-bar" style="width: ${row.percent}%" aria-hidden="true"></span>
-            <span class="vote-option-text">${isWinner ? '<i class="fa-solid fa-trophy" aria-hidden="true"></i> ' : row.isMine ? '<i class="fa-solid fa-check" aria-hidden="true"></i> ' : ''}${esc(row.texte)}</span>
-            <span class="vote-option-count" aria-hidden="true">${row.count} · ${row.percent} %</span></button></li>`;
-    }).join('');
-    const actions = [
-        result.mine !== null && !result.isClosed ? `<button type="button" class="vote-action" ${actionAttrs('removeMyVote', [vote.id])}>Retirer mon vote</button>` : '',
-        `<button type="button" class="vote-action" ${actionAttrs('toggleVoteClosed', [vote.id])}>${result.isClosed ? 'Rouvrir le vote' : 'Terminer le vote'}</button>`,
-        commentBadgeHtml('vote', vote.id, vote.question, true, 'vote-action'),
-        `<button type="button" class="vote-action is-danger" ${actionAttrs('deleteVote', [vote.id])}>Supprimer</button>`
-    ].join('');
-    return `<article class="vote-card${result.isClosed ? ' is-closed' : ''}" data-vote-id="${esc(vote.id)}">
-        <div class="vote-head"><h3>${esc(vote.question)}</h3><span class="vote-state">${esc(state)}</span></div>
-        ${voter ? '' : '<div class="vote-note">Connecte-toi pour voter.</div>'}
-        <ul class="vote-options">${options}</ul>
-        <div class="vote-actions">${actions}</div>
-    </article>`;
-}
-
-function renderVotes() {
-    const list = document.getElementById('votes-list');
-    if (!list) return;
-    const votes = (appData.votes || []).filter(vote => vote && Array.isArray(vote.options));
-    const voter = currentVoter();
-    // Ouverts d'abord, puis les plus récents.
-    const sorted = votes.slice().sort((a, b) => Number(Boolean(a.closed)) - Number(Boolean(b.closed)) || String(b.at || '').localeCompare(String(a.at || '')));
-    list.innerHTML = sorted.length ? sorted.map(vote => voteCardHtml(vote, voter)).join('')
-        : '<div class="empty-state votes-empty"><span class="empty-state-icon"><i class="fa-solid fa-square-poll-vertical" aria-hidden="true"></i></span><h3>Pas encore de vote</h3><div>Propose un choix au groupe : un restaurant, une activité, une date.</div></div>';
-}
-
-function voteOptionFieldHtml(index, value = '') {
-    return `<div class="input-group vote-option-field"><label for="vote-option-${index}">Choix ${index + 1}</label><input type="text" id="vote-option-${index}" maxlength="${VOTE_LIMITS.option}" value="${esc(value)}" placeholder="${index ? 'Ex. : fruits de mer' : 'Ex. : crêperie du port'}"></div>`;
-}
-
-function voteOptionInputs() {
-    return [...document.querySelectorAll('#vote-options-fields input')];
-}
-
-function openAddVoteModal() {
-    if (!requireEditor()) return;
-    const question = document.getElementById('vote-question');
-    question.value = '';
-    clearFieldError(question); // message d'un essai précédent
-    document.getElementById('vote-options-fields').innerHTML = [0, 1].map(index => voteOptionFieldHtml(index)).join('');
-    document.getElementById('vote-option-add').hidden = false;
-    openModal('modal-vote');
-}
-
-function addVoteOptionField() {
-    const inputs = voteOptionInputs();
-    if (inputs.length >= VOTE_LIMITS.maxOptions) return;
-    document.getElementById('vote-options-fields').insertAdjacentHTML('beforeend', voteOptionFieldHtml(inputs.length));
-    document.getElementById('vote-option-add').hidden = inputs.length + 1 >= VOTE_LIMITS.maxOptions;
-    document.getElementById(`vote-option-${inputs.length}`)?.focus();
-}
-
-function saveVote() {
-    if (!requireEditor()) return;
-    const question = document.getElementById('vote-question');
-    const inputs = voteOptionInputs();
-    const draft = cleanVoteDraft({ question: question.value, options: inputs.map(input => input.value) });
-    if (draft.error) {
-        const target = draft.field === 'question' ? question : (inputs.find(input => !input.value.trim()) || inputs[0]);
-        reportFieldErrors([[target, draft.error]]);
-        return;
-    }
-    appData.votes = [...(appData.votes || []), { id: newItemId(), question: draft.question, options: draft.options.map(texte => ({ id: newItemId(), texte })), at: new Date().toISOString() }];
-    saveToLocalStorage();
-    renderVotes();
-    renderDashboardSummary();
-    closeModal('modal-vote');
-}
-
-function findVote(voteId) {
-    return (appData.votes || []).find(vote => String(vote?.id) === String(voteId));
-}
-
-function castVote(voteId, optionId) {
-    const vote = findVote(voteId);
-    const voter = currentVoter();
-    if (!vote || !voter || vote.closed || !requireEditor()) return;
-    appData.voteBallots = castBallot(appData.voteBallots, vote, voter, optionId);
-    saveToLocalStorage();
-    renderVotes();
-    renderDashboardSummary();
-}
-
-function removeMyVote(voteId) {
-    const vote = findVote(voteId);
-    const voter = currentVoter();
-    if (!vote || !voter || vote.closed || !requireEditor()) return;
-    appData.voteBallots = removeBallot(appData.voteBallots, vote, voter);
-    saveToLocalStorage();
-    renderVotes();
-    renderDashboardSummary();
-}
-
-async function toggleVoteClosed(voteId) {
-    const vote = findVote(voteId);
-    if (!vote || !requireEditor()) return;
-    let next;
-    if (vote.closed) {
-        const { closed, ...open } = vote;
-        next = open;
-    } else {
-        const done = closeVote(vote, appData.voteBallots, new Date().toISOString());
-        if (done.error) {
-            await showMessage({ title: 'Pas encore possible', message: done.error });
-            return;
-        }
-        next = done.vote;
-    }
-    appData.votes = (appData.votes || []).map(item => (String(item?.id) === String(voteId) ? next : item));
-    saveToLocalStorage();
-    renderVotes();
-    renderDashboardSummary();
-}
-
-async function deleteVote(voteId) {
-    const vote = findVote(voteId);
-    if (!vote || !requireEditor()) return;
-    const isSure = await askConfirm({ title: 'Supprimer ce vote ?', message: `« ${vote.question} » et les réponses de tout le groupe seront effacés.`, confirmLabel: 'Supprimer', cancelLabel: 'Garder' });
-    if (!isSure || !findVote(voteId)) return;
-    appData.votes = (appData.votes || []).filter(item => String(item?.id) !== String(voteId));
-    appData.voteBallots = (appData.voteBallots || []).filter(ballot => String(ballot?.vote) !== String(voteId));
-    if (appData.commentaires) appData.commentaires = withoutTarget(appData.commentaires, `vote:${voteId}`);
-    saveToLocalStorage();
-    renderVotes();
-    renderDashboardSummary();
-}
-
-function saveInfo() {
-    if (!requireEditor()) return;
-    const editId = document.getElementById('info-edit-id').value;
-    const titre = document.getElementById('info-title').value.trim();
-    const desc = document.getElementById('info-desc').value.trim();
-    const lien = completeLink(document.getElementById('info-lien').value);
-    if (!titre || lien === null) {
-        reportFieldErrors([
-            [document.getElementById('info-title'), titre ? '' : 'Indique un titre.'],
-            [document.getElementById('info-lien'), lien === null ? 'Lien non valide. Ex. : https://exemple.fr' : '']
-        ]);
-        return;
-    }
-
-    const id = editId ? parseInt(editId) : newItemId();
-    if (editId) {
-        const info = appData.infos.find(i => i.id === parseInt(editId));
-        if (info) {
-            info.titre = titre;
-            info.desc = desc;
-            info.lien = lien;
-        }
-    } else {
-        appData.infos.push({ id, titre: titre, desc: desc, lien });
-    }
-    saveToLocalStorage();
-    renderInfos();
-    void savePieceDraft('infos', id);
-    closeModal('modal-infos');
 }
 
 function refreshAfterCategoryChange(category) {
@@ -4219,8 +3735,6 @@ function editTripFromSwitcher() {
     replaceModal('modal-trip-switcher', () => openEditTripModal());
 }
 
-// All UI actions are routed through one delegated listener. No HTML expression
-// is evaluated; each action is looked up in this explicit allowlist.
 const ACTIONS = {
     saveProfile,
     chooseTripModel,
@@ -4302,30 +3816,13 @@ const ACTIONS = {
     ...ADRESSES_ACTIONS,
     ...VOLS_TRAJETS_ACTIONS,
     ...IMPORT_EMAIL_ACTIONS,
+    ...INFOS_ACTIONS,
+    ...VOTES_ACTIONS,
+    ...ENVIES_ACTIONS,
+    ...COMMENTAIRES_ACTIONS,
     // Notes and reservations
-    openAddInfoModal,
-    openAddVoteModal,
-    openComments,
     togglePushReminders,
     togglePushGroup,
-    sendComment,
-    handleCommentEnter,
-    deleteComment,
-    toggleCommentThumb,
-    addWish,
-    handleWishEnter,
-    editWish,
-    deleteWish,
-    openPlaceWish,
-    openVoteFromWishes,
-    addVoteOptionField,
-    saveVote,
-    castVote,
-    removeMyVote,
-    toggleVoteClosed,
-    deleteVote,
-    openEditInfoModal,
-    saveInfo,
     exportTripBackup,
     exportItineraryCalendar,
     importTripBackup,

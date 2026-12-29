@@ -1,13 +1,13 @@
 // Fenêtre « Importer une réservation » : l’e-mail collé est lu sur l’appareil, puis le bon formulaire s’ouvre prérempli.
 // La lecture du texte est dans js/import-reservation.js.
-import { alerteDate, lireConfirmation, TYPES as IMPORT_TYPES } from '../import-reservation.js?v=316';
-import { esc } from '../appli/textes.js?v=316';
-import { appData } from '../appli/etat.js?v=316';
-import { dateToBookingValue } from '../appli/dates.js?v=316';
-import { clearFilledFieldErrors, syncPickerControls } from '../appli/champs.js?v=316';
-import { openAddBilletModal } from './reservations.js?v=316';
-import { openAddTransportModal, openAddVolModal } from './vols-trajets.js?v=316';
-import { openModal, replaceModal, switchDashboardTab, switchNotebookTab } from '../appli/appels.js?v=316';
+import { alerteDate, lireConfirmation, TYPES as IMPORT_TYPES } from '../import-reservation.js?v=317';
+import { esc } from '../appli/textes.js?v=317';
+import { appData } from '../appli/etat.js?v=317';
+import { dateToBookingValue } from '../appli/dates.js?v=317';
+import { clearFilledFieldErrors, syncPickerControls } from '../appli/champs.js?v=317';
+import { openAddBilletModal } from './reservations.js?v=317';
+import { openAddTransportModal, openAddVolModal } from './vols-trajets.js?v=317';
+import { openModal, replaceModal, switchDashboardTab, switchNotebookTab } from '../appli/appels.js?v=317';
 
 // Import d'une réservation en collant l'e-mail de confirmation (lot 5, demande de Mohamed du 22/12/2026) : le texte
 // est lu sur l'appareil (js/import-reservation.js) ; le formulaire du vol, du trajet ou de la réservation s'ouvre

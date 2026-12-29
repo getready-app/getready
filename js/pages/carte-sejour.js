@@ -1,12 +1,12 @@
 // Carte du séjour (page Itinéraire) : étapes et activités placées, filtre par étape, « Placer sur la carte ».
 // La carte elle-même (MapLibre) et le calcul des lieux sont dans js/carte.js.
-import { directionsUrl, placeInMapsLink } from '../aujourdhui.js?v=316';
-import { createTripMap, formatPosition, mapView, searchPlaces, suggestedQuery, tripPlaces } from '../carte.js?v=316';
-import { actionAttrs, esc } from '../appli/textes.js?v=316';
-import { appData } from '../appli/etat.js?v=316';
-import { itineraryDayText, timeSortKey } from '../appli/dates.js?v=316';
-import { extractLatLng, findCityCoords } from '../appli/liens-cartes.js?v=316';
-import { closeModal, openModal, renderProgramme, renderTodayCard, requireEditor, saveToLocalStorage, shouldReduceMotion } from '../appli/appels.js?v=316';
+import { directionsUrl, placeInMapsLink } from '../aujourdhui.js?v=317';
+import { createTripMap, formatPosition, mapView, searchPlaces, suggestedQuery, tripPlaces } from '../carte.js?v=317';
+import { actionAttrs, esc } from '../appli/textes.js?v=317';
+import { appData } from '../appli/etat.js?v=317';
+import { itineraryDayText, timeSortKey } from '../appli/dates.js?v=317';
+import { extractLatLng, findCityCoords } from '../appli/liens-cartes.js?v=317';
+import { closeModal, openModal, renderProgramme, renderTodayCard, requireEditor, saveToLocalStorage, shouldReduceMotion } from '../appli/appels.js?v=317';
 
 // --- CARTE DU SÉJOUR (js/carte.js) : toutes les étapes et activités dont la position est connue ---
 // position (« lat,lng ») est ajoutée à une étape ou une activité par « Placer sur la carte ». Sinon, la position du lien.
