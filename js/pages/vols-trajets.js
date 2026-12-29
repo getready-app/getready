@@ -1,13 +1,13 @@
 // Vols et trajets du Carnet : cartes, détail, formulaires, recherche d’un vol par son numéro.
 // Le texte d’un vol collé est lu dans js/appli/lecture-vol.js ; l’e-mail de confirmation dans import-email.js.
-import { pieceMarkHtml, piecesHtml, savePieceDraft } from '../pieces.js?v=316';
-import { actionAttrs, completeLink, esc, safeUrl } from '../appli/textes.js?v=316';
-import { appData, DEMO_PREVIEW, newItemId } from '../appli/etat.js?v=316';
-import { dateBadgeHtml, dateToBookingValue, dateToPickerValue, parsePickerDate } from '../appli/dates.js?v=316';
-import { clearFilledFieldErrors, reportFieldErrors, syncPickerControls } from '../appli/champs.js?v=316';
-import { FLIGHT_STATUS_LABELS, flightTimes, terminalLabel, transportTimes, travelClockHtml, travelNoteHtml, travelTimePillsHtml } from '../appli/trajets.js?v=316';
-import { parseVolPasteText } from '../appli/lecture-vol.js?v=316';
-import { applyAppearancePreferences, closeModal, deleteWithUndo, hideImportNote, openModal, requireEditor, saveToLocalStorage, setEditModalDeleteVisible, usualDeparture } from '../appli/appels.js?v=316';
+import { pieceMarkHtml, piecesHtml, savePieceDraft } from '../pieces.js?v=317';
+import { actionAttrs, completeLink, esc, safeUrl } from '../appli/textes.js?v=317';
+import { appData, DEMO_PREVIEW, newItemId } from '../appli/etat.js?v=317';
+import { dateBadgeHtml, dateToBookingValue, dateToPickerValue, parsePickerDate } from '../appli/dates.js?v=317';
+import { clearFilledFieldErrors, reportFieldErrors, syncPickerControls } from '../appli/champs.js?v=317';
+import { FLIGHT_STATUS_LABELS, flightTimes, terminalLabel, transportTimes, travelClockHtml, travelNoteHtml, travelTimePillsHtml } from '../appli/trajets.js?v=317';
+import { parseVolPasteText } from '../appli/lecture-vol.js?v=317';
+import { applyAppearancePreferences, closeModal, deleteWithUndo, hideImportNote, openModal, requireEditor, saveToLocalStorage, setEditModalDeleteVisible, usualDeparture } from '../appli/appels.js?v=317';
 
 // --- APERÇU ET EDITION DES VOLS ---
 export let expandedVols = {};

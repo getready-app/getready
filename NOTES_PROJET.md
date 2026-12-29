@@ -185,6 +185,7 @@
 - **Les deux cartes dans `js/pages/carte-sejour.js` et `js/pages/adresses.js`** (23/12) ; parcours `cartes`. Compteur des anciennes catégories de préparatifs corrigé. En ligne depuis le 23/12.
 - **Itinéraire dans `js/pages/itineraire.js`** (23/12) ; parcours `planning`. Le reste de l'appli choisit la journée affichée par `showItineraryDay`, jamais en écrivant dans l'état de la page. « Réduire les animations » : transitions à 0 s et non 0,01 ms (`css/base.css`), sinon la page reste cachée une image à l'ouverture. En ligne depuis le 23/12.
 - **Vols et trajets dans `js/pages/vols-trajets.js`, import d'un e-mail dans `js/pages/import-email.js`** (26/12) ; parcours `vols-trajets`. En ligne depuis le 26/12.
+- **Fin du Carnet dans `js/pages/`** (29/12) : `infos.js`, `fil-commentaires.js`, `votes-groupe.js`, `liste-envies.js` ; parcours `infos`. Pas encore en ligne.
 - **Version 249 en ligne** (20/12) : fuseaux horaires des vols et trajets mis en ligne ; 877 tests.
 - **Bilan des dépenses en CSV** (20/12) : l'export CSV du budget contient le bilan complet (totaux, catégories, soldes, qui doit quoi), mêmes chiffres que la page.
 - **Version 251 en ligne** (20/12) : bilan des dépenses en CSV mis en ligne ; 881 tests.
@@ -330,8 +331,8 @@
 |---|---|
 | `index.html` (~1 160 lignes) | Toutes les pages, la navigation, l'écran de connexion et 13 fenêtres |
 | `js/appli/*.js` | Base de l'appli : séjour ouvert (`appData`), dates, calculs du budget, exports, démo (décision 0008) |
-| `js/pages/*.js` | Une page par fichier, avec ses boutons : Budget, Réservations, Documents, Préparatifs, Itinéraire, carte du séjour, adresses, vols et trajets, import d'un e-mail |
-| `js/app.js` (4 594 lignes) | Affichage de chaque page et actions des boutons |
+| `js/pages/*.js` | Une page par fichier, avec ses boutons : Budget, Réservations, Documents, Préparatifs, Itinéraire, carte du séjour, adresses, vols et trajets, import d'un e-mail, infos, envies, votes, commentaires |
+| `js/app.js` (4 091 lignes) | Affichage de chaque page et actions des boutons |
 | `js/firebase-sync.js` | Comptes, synchronisation avec Firestore, séjours multiples, invitations ; il écrit aussi le HTML des écrans Compte et Partager (logique : phase 2 ; textes et style : modifiables en phase 1) |
 | `js/dialogs.js` | Fenêtres de l'appli : question oui/non, question avec champ, message (M9) |
 | `js/currency.js` | Taux de change et convertisseur de devises |
@@ -621,6 +622,7 @@
 - **23/12/2026 (Ranger le code, les deux cartes)** — carte du séjour et adresses dans leurs fichiers ; compteur des préparatifs corrigé ; 1047 tests.
 - **23/12/2026 (Ranger le code, Itinéraire)** — le planning et son éditeur ont leur fichier ; nouveau parcours ; 1047 tests.
 - **26/12/2026 (Ranger le code, vols et trajets)** — vols, trajets et import d'un e-mail dans leurs fichiers ; nouveau parcours ; 1047 tests.
+- **29/12/2026 (Ranger le code, fin du Carnet)** — infos, envies, votes et commentaires dans leurs fichiers ; nouveau parcours ; 1047 tests.
 
 ## 9. En attente de Mohamed
 

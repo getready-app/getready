@@ -5,6 +5,24 @@
 
 ---
 
+## 29/12/2026 (Ranger le code, lot 1b, fin du Carnet) — Infos, envies, votes et commentaires dans leurs fichiers
+
+**Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche.
+
+### Ce qui a été fait
+
+- **Quatre fichiers dans `js/pages/`** : `infos.js` (125 lignes, 3 boutons), `fil-commentaires.js` (117 lignes, 5 boutons), `votes-groupe.js` (166 lignes, 7 boutons), `liste-envies.js` (151 lignes, 6 boutons). `js/app.js` passe de 4 594 à 4 091 lignes. Tout le Carnet est sorti d'`app.js`.
+- **Rien ne change à l'écran, ni dans les données.** Code déplacé à l'identique, puis comparé ; mêmes 207 boutons. Deux retouches : `shortText` (début d'un texte) va dans `js/appli/textes.js`, car deux pages s'en servent ; la fenêtre des messages demande « lecture seule ? » par une fonction.
+- **Rappels et activité du groupe** : laissés dans `app.js`, ils partiront avec les Réglages, où ils s'affichent.
+- **Nouveau parcours `infos`** (32 contrôles) : joué aussi sur la version d'avant, même résultat. Il couvre les infos, l'ajout de choix à un vote et « Retirer mon vote ».
+- **Tests** : `npm test` 1047 sur 1047 ; 36 parcours sans écart sur les deux versions. Au premier passage, 19 essais sur 72 ont dépassé leur délai : l'ordinateur était surchargé (redémarrage, autre application). Les 12 parcours concernés, rejoués un par un sur les deux versions, passent tous (24 sur 24). **Versions** : `app.js?v=317`, `app.css?v=317`, service worker `v377`.
+
+### PROCHAINE ÉTAPE
+
+Mise en ligne (accord de Mohamed), puis l'Accueil et « Mes séjours ».
+
+---
+
 ## 26/12/2026 (Ranger le code, lot 1b, vols et trajets) — Une partie du Carnet dans ses fichiers
 
 **Branche :** `phase-2-securite`. **Outil :** Claude Code (appli de bureau Claude). Commit envoyé sur la branche, puis en ligne.
